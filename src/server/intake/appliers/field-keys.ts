@@ -1,0 +1,23 @@
+// Field keys of intake proposals. A key is "<area>.<field>"; the area picks the applier.
+export const COMPANY_KEY_PREFIX = "company.";
+export const CONTACT_KEY_PREFIX = "contact.";
+export const COMPANY_ADDRESS_KEY = "company.registeredAddress";
+
+// Company fields the company service accepts (updateCompanySchema). Anything else, such as the UEN, is not claimed.
+export const COMPANY_PROFILE_KEYS: readonly string[] = [
+  "name", "displayAlias", "entityType", "status", "riskRating", "primarySsicCode", "primarySsicDescription",
+  "secondarySsicCode", "secondarySsicDescription", "financialYearEndDay", "financialYearEndMonth",
+  "incorporationDate", "registrationDate", "lastAgmDate", "lastArFiledDate", "accountsDueDate",
+  "isGstRegistered", "gstRegistrationNumber", "gstRegistrationDate", "isRegisteredCharity", "charityUEN",
+];
+
+// Contact fields the contact service accepts (updateContact), including the ID number and its type.
+export const CONTACT_FIELD_KEYS: readonly string[] = [
+  "contactType", "firstName", "lastName", "fullName", "alias", "nationality", "dateOfBirth", "gender",
+  "corporateName", "corporateUen", "fullAddress", "identificationType", "idNumber",
+];
+
+// The part of a key after its area prefix ("company.name" gives "name").
+export function keyWithin(fieldKey: string, prefix: string): string {
+  return fieldKey.slice(prefix.length);
+}

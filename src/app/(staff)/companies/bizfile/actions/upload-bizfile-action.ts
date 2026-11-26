@@ -1,0 +1,58 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { AppError, ValidationError } from "@/lib/errors";
+import { extractDocument } from "@/server/intake/extraction/extract-document";
+import type { ExtractDocumentResult } from "@/server/intake/extraction/extract-document-result";
+import { updateVaultDocument } from "@/server/vault/update-vault-document";
+import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
+import type { BizfileUploadState } from "../_lib/bizfile-upload-state";
+import { textFormField } from "../_lib/text-form-field";
+
+const BIZFILE_CATEGORY = "CORPORATE_SECRETARIAL";
+
+// Stores the BizFile in the vault as a BizFile sub-category of the company, reads it, and opens the intake item.
+// With no AI connector the file stays in the vault and the form says so.
+export async function uploadBizfileAction(_previous: BizfileUploadState, formData: FormData): Promise<BizfileUploadState> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { status: "error", error: "Choose a BizFile to upload.", fieldErrors: {} };
+  }
+  const companyId = textFormField(formData, "companyId");
+  if (!companyId) {
+    return { status: "error", error: "Choose the company first.", fieldErrors: { companyId: ["Choose the company this BizFile is for."] } };
+  }
+  const additionalContext = textFormField(formData, "additionalContext") || null;
+  let documentId = "";
+  let result: ExtractDocumentResult;
+  try {
+    const ctx = await requireCtx();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const uploaded = await uploadVaultDocument(ctx, {
+      file: { name: file.name, type: file.type, bytes },
+      companyId,
+      category: BIZFILE_CATEGORY,
+      source: "STAFF",
+    });
+    documentId = uploaded.documentId;
+    await updateVaultDocument(ctx, {
+      documentId,
+      name: file.name,
+      category: BIZFILE_CATEGORY,
+      subCategory: "BIZFILE",
+      companyId,
+    });
+    result = await extractDocument(ctx, { documentId, additionalContext });
+  } catch (err) {
+    if (err instanceof ValidationError || err instanceof AppError) {
+      return { status: "error", error: err.message, fieldErrors: err instanceof ValidationError ? err.fieldErrors : {} };
+    }
+    return { status: "error", error: "Something went wrong. Try again.", fieldErrors: {} };
+  }
+  revalidatePath("/documents/intake");
+  if (result.status === "SUCCEEDED") redirect("/documents/intake?item=" + result.proposalId);
+  if (result.status === "NOT_CONFIGURED") return { status: "notConfigured", documentId };
+  return { status: "failed", documentId, error: result.message };
+}

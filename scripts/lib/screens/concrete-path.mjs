@@ -10,6 +10,7 @@ const KINDS = [
   ["/documents/vault/", "vault"],
   ["/documents/generated/", "generated"],
   ["/documents/esigning/", "envelope"],
+  ["/documents/forms/", "form"],
   ["/setup/templates/", "template"],
   ["/setup/partials/", "partial"],
 ];

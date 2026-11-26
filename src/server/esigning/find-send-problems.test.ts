@@ -44,6 +44,17 @@ describe("findSendProblems", () => {
     expect(findSendProblems({ ...noEmail, deliveryMethod: "EMAIL" }).map((p) => p.code)).toContain("EMAIL_REQUIRED");
   });
 
+  it("needs an email for a signer who must enter an access code, however the link is delivered", () => {
+    const noEmail = snapshot({
+      recipients: [{ id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: null, requiresAccessCode: true, signingOrder: null, signingGroup: null }],
+    });
+    expect(findSendProblems(noEmail)).toEqual([expect.objectContaining({ code: "ACCESS_CODE_EMAIL_REQUIRED", recipientId: "r1" })]);
+    const withEmail = snapshot({
+      recipients: [{ id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: "mei.ling@kopi.example", requiresAccessCode: true, signingOrder: null, signingGroup: null }],
+    });
+    expect(findSendProblems(withEmail)).toEqual([]);
+  });
+
   it("needs a step for sequential and a group for mixed signing", () => {
     expect(findSendProblems(snapshot({ signingOrder: "SEQUENTIAL" })).map((p) => p.code)).toContain("SIGNING_ORDER_MISSING");
     expect(findSendProblems(snapshot({ signingOrder: "MIXED" })).map((p) => p.code)).toContain("GROUP_MISSING");

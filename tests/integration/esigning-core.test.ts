@@ -2,6 +2,10 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { db } from "@/lib/db/client";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeUser } from "./helpers/make-user";
+import { personCtx } from "./helpers/person-ctx";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
@@ -15,6 +19,8 @@ import { fixRecipientEmail } from "@/server/esigning/fix-recipient-email";
 import { getEnvelopeDocumentFile } from "@/server/esigning/get-envelope-document-file";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { removeEnvelopeDocument } from "@/server/esigning/remove-envelope-document";
+import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
+import { requestAccessCode } from "@/server/esigning/public/request-access-code";
 import { resendToRecipient } from "@/server/esigning/resend-to-recipient";
 import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
@@ -224,8 +230,44 @@ describe("e-signing draft edits, resend and listing", () => {
       expect(decryptText(after.accessTokenEncrypted!)).toBe(tokenFrom(resent.url));
       await expect(resendToRecipient(ctx, { envelopeId, recipientId: "missing-recipient" })).rejects.toBeInstanceOf(NotFoundError);
 
+      // Five wrong codes lock the signer out of new codes; a staff resend lifts the lock.
+      await db.esigningEnvelopeRecipient.update({
+        where: { id: mei!.id },
+        data: { requiresAccessCode: true, accessCodeAttempts: 5, accessCodeHash: "stale-hash", accessCodeExpiresAt: new Date(Date.now() + 600_000) },
+      });
+      const publicCtx = publicSigningCtx(staff.workspaceId, "Mei Ling Tan", mei!.id);
+      await expect(requestAccessCode(publicCtx, { recipientId: mei!.id, ip: null })).rejects.toBeInstanceOf(ConflictError);
+      const lockedVersion = (await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } })).sessionVersion;
+      await resendToRecipient(ctx, { envelopeId, recipientId: mei!.id });
+      const unlocked = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
+      expect(unlocked.accessCodeAttempts).toBe(0);
+      expect(unlocked.accessCodeHash).toBeNull();
+      expect(unlocked.accessCodeExpiresAt).toBeNull();
+      expect(unlocked.sessionVersion).toBe(lockedVersion + 1);
+      await expect(requestAccessCode(publicCtx, { recipientId: mei!.id, ip: null })).resolves.toEqual({ sentTo: "mei.ling@kopi.example" });
+      await db.esigningEnvelopeRecipient.update({ where: { id: mei!.id }, data: { requiresAccessCode: false, accessCodeHash: null, accessCodeExpiresAt: null } });
+
+      await db.esigningEnvelopeRecipient.update({
+        where: { id: mei!.id },
+        data: { accessCodeHash: "pending-code-hash", accessCodeExpiresAt: new Date(Date.now() + 600_000) },
+      });
+      const beforeFix = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
       await fixRecipientEmail(ctx, { envelopeId, recipientId: mei!.id, email: "meiling.tan@kopi.example" });
-      expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } })).email).toBe("meiling.tan@kopi.example");
+      const fixed = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
+      expect(fixed.email).toBe("meiling.tan@kopi.example");
+      expect(fixed.accessTokenHash).not.toBe(beforeFix.accessTokenHash);
+      expect(fixed.accessTokenEncrypted).not.toBe(beforeFix.accessTokenEncrypted);
+      expect(fixed.accessCodeHash).toBeNull();
+      expect(fixed.accessCodeExpiresAt).toBeNull();
+      expect(fixed.sessionVersion).toBe(beforeFix.sessionVersion + 1);
+
+      // A read-only member and an agent cannot copy a working signing link.
+      const role = await makeRole(staff.workspaceId, [["esigning", "READ"]]);
+      const reader = await makeUser({ name: "Ravi Kumar" });
+      await makeMembership(reader.id, staff.workspaceId, role.id);
+      const readerCtx = personCtx(reader.id, staff.workspaceId, role.id);
+      await expect(getRecipientLink(readerCtx, { envelopeId, recipientId: mei!.id })).rejects.toBeInstanceOf(PermissionError);
+      await expect(getRecipientLink({ ...ctx, actor: "agent" }, { envelopeId, recipientId: mei!.id })).rejects.toBeInstanceOf(PermissionError);
 
       const live = await listEnvelopes(ctx, { status: "wait", q: "share" });
       expect(live.rows.map((row) => row.id)).toEqual([envelopeId]);

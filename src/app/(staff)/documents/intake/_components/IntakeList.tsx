@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { EmptyState, Pill } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
+import { formatDateTime } from "@/lib/time/format-date-time";
+import { intakeKindLabel } from "@/server/intake/intake-kind-label";
+import { intakeKindTone } from "@/server/intake/intake-kind-tone";
+import type { IntakeListItem } from "@/server/intake/list-intake-items";
+import { intakeHref } from "../_lib/intake-href";
+
+export interface IntakeListProps {
+  items: IntakeListItem[];
+  selectedId: string | null;
+  source: IntakeListItem["kind"] | null;
+}
+
+// Pending items, newest first. Each row links to its item, and the page scroll carries the long list.
+export function IntakeList({ items, selectedId, source }: IntakeListProps) {
+  if (items.length === 0) {
+    return (
+      <section className="card flush intake-list">
+        <EmptyState title="Nothing from this source" />
+      </section>
+    );
+  }
+  return (
+    <section className="card flush intake-list">
+      {items.map((item) => {
+        const selected = item.id === selectedId;
+        return (
+          <Link
+            key={item.id}
+            href={intakeHref(source, item.id)}
+            className={cx("li", "li-link", "intake-row", selected && "on")}
+            aria-current={selected ? "true" : undefined}
+          >
+            <span className="intake-row-top">
+              <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
+              <span className="s">{formatDateTime(item.createdAt)}</span>
+            </span>
+            <b>{item.title}</b>
+            <span className="s">
+              {item.companyName ? item.companyName + " · " : ""}
+              {item.fieldCount} {item.fieldCount === 1 ? "field" : "fields"}
+            </span>
+          </Link>
+        );
+      })}
+    </section>
+  );
+}

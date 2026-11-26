@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
   if (!link || link.session.state !== "consent") return redirectToLink(token, "conflict");
-  if (!(await allowLinkPost(token))) return redirectToLink(token, "rate");
+  if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const info = clientInfo(request);
   try {
     await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ...info, now: link.now });

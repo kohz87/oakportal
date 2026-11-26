@@ -8,5 +8,10 @@ describe("rollupBatchStatus", () => {
     expect(rollupBatchStatus(["GENERATED", "GENERATED"])).toBe("COMPLETED");
     expect(rollupBatchStatus([])).toBe("DRAFT");
   });
+
+  it("is FAILED only when every item failed", () => {
+    expect(rollupBatchStatus(["FAILED", "FAILED"])).toBe("FAILED");
+    expect(rollupBatchStatus(["FAILED", "NOT_STARTED"])).toBe("DRAFT");
+  });
 });
 

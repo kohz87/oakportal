@@ -100,6 +100,11 @@ describe("middleware matcher", () => {
     expect(matcher.test("/verify/OAK-7F3K-29QD/check")).toBe(false);
   });
 
+  it("skips the public form save-draft, upload and submit routes only", () => {
+    for (const action of ["save-draft", "upload", "submit"]) expect(matcher.test("/f/hl-abc123/" + action), action).toBe(false);
+    for (const path of ["/f/hl-abc123", "/f/hl-abc123/other"]) expect(matcher.test(path), path).toBe(true);
+  });
+
   it("still matches request pages, staff pages and other routes", () => {
     for (const path of ["/r/some-token-value", "/companies", "/s/abc/upload", "/r/tok/other", "/verify/OAK-7F3K-29QD"]) {
       expect(matcher.test(path), path).toBe(true);

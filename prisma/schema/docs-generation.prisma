@@ -39,6 +39,7 @@ model GeneratedDocument {
   batchItem                            DocumentGenerationBatchItem?
   // work-tasks.generatedDocumentId stays a plain id: the tasks file is outside this batch.
   // Phase 3 part 3: e-signing envelope documents and service agreements link here.
+  esigningDocuments                    EsigningEnvelopeDocument[]   @relation("EsigningGeneratedDocument")
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
@@ -47,7 +48,6 @@ model GeneratedDocument {
   @@index([workspaceId, status, updatedAt])
   @@index([workspaceId, deletedAt])
   @@index([workspaceId, companyId, signedAt])
-  esigningDocuments                EsigningEnvelopeDocument[]  @relation("EsigningGeneratedDocument")
 }
 
 // Headings of a generated document, used for navigation and page breaks.

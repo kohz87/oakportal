@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from "vitest";
+
+// The appliers import the services, which open a database client. Grouping needs none of it.
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+import { groupFieldsByApplier } from "./group-fields-by-applier";
+
+const field = (id: string, fieldKey: string) => ({ id, fieldKey, incomingValue: "x" });
+
+describe("groupFieldsByApplier", () => {
+  it("groups company, address and contact fields under their own appliers", () => {
+    const { groups, unclaimed } = groupFieldsByApplier([
+      field("1", "company.name"),
+      field("2", "company.registeredAddress"),
+      field("3", "contact.idNumber"),
+      field("4", "company.status"),
+    ]);
+    expect(unclaimed).toEqual([]);
+    const byId = Object.fromEntries(groups.map((group) => [group.applier.id, group.fields.map((f) => f.id)]));
+    expect(byId).toEqual({
+      "company-profile": ["1", "4"],
+      "company-address": ["2"],
+      "contact-fields": ["3"],
+    });
+  });
+
+  it("returns fields no applier writes as unclaimed, so they are refused", () => {
+    const { groups, unclaimed } = groupFieldsByApplier([field("9", "calendar.dueDate"), field("8", "company.uen")]);
+    expect(groups).toEqual([]);
+    expect(unclaimed.map((f) => f.id)).toEqual(["9", "8"]);
+  });
+});

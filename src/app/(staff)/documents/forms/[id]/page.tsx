@@ -1,9 +1,110 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ButtonLink, Card, ListRow, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { NotFoundError } from "@/lib/errors";
+import { formatDate } from "@/lib/time/format";
+import { getForm } from "@/server/forms/get-form";
+import { listDrafts } from "@/server/forms/list-drafts";
+import { listSubmissions } from "@/server/forms/list-submissions";
+import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
+import { CopyLinkButton } from "../_components/CopyLinkButton";
+import { FormStatusButton } from "./_components/FormStatusButton";
+import { FormOverviewStats } from "./_components/FormOverviewStats";
+import { FormPublicLinkCard } from "./_components/FormPublicLinkCard";
+import { FormResponsesTable } from "./_components/FormResponsesTable";
+import { FormDraftsTable } from "./_components/FormDraftsTable";
+import { FormSettingsSection } from "./_components/FormSettingsSection";
+import { FormTabNav } from "../_components/FormTabNav";
+import { FORM_STATUS_LABEL } from "../_lib/form-status-tone";
+import { readTab } from "../_lib/read-tab";
 
 export const metadata: Metadata = { title: "Form · Oakportal" };
 
-export default async function Page(props: { params: Promise<{ id: string }> }) {
+const TABS = ["overview", "responses", "drafts", "settings"] as const;
+
+// One form: overview numbers and latest responses, the full responses and saved drafts, and the settings.
+export default async function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await props.params;
-  return <PlaceholderPage pageId="formdetail" params={{ id }} />;
+  const params = await props.searchParams;
+  const ctx = await requireCtx();
+  let form;
+  try {
+    form = await getForm(ctx, id);
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    throw err;
+  }
+  const tab = readTab(params.tab, TABS);
+  const [responses, drafts] = await Promise.all([
+    listSubmissions(ctx, { formId: id, filter: "all" }),
+    listDrafts(ctx, id),
+  ]);
+  const url = buildFormPublicUrl(form.publicId);
+  const tabs = TABS.map((value) => ({
+    value,
+    label: value === "overview" ? "Overview" : value === "responses" ? "Responses " + form.submissionsCount : value === "drafts" ? "Saved drafts " + drafts.length : "Settings",
+    href: "/documents/forms/" + id + "?tab=" + value,
+  }));
+  return (
+    <>
+      <PageHead
+        breadcrumb={
+          <>
+            <Link href="/documents/forms">Forms</Link> / {form.title}
+          </>
+        }
+        title={form.title}
+        subtitle={form.fields.length + " fields · updated " + formatDate(form.updatedAt) + " · " + FORM_STATUS_LABEL[form.status]}
+        actions={
+          <>
+            <CopyLinkButton url={url} />
+            <ButtonLink href={"/documents/forms/" + id + "/builder"} icon="pen">Edit form</ButtonLink>
+            <FormStatusButton formId={id} status={form.status} />
+          </>
+        }
+      />
+      <FormTabNav items={tabs} active={tab} />
+      {tab === "overview" ? (
+        <>
+          <FormOverviewStats responses={form.submissionsCount} questions={form.fields.length} drafts={drafts.length} formId={id} />
+          <div className="row">
+            <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
+              <FormResponsesTable formId={id} rows={responses.slice(0, 8)} />
+            </Card>
+            <div className="side-col">
+              <FormPublicLinkCard path={"/f/" + form.publicId} url={url} />
+              <Card title="Where answers go">
+                <div className="list">
+                  <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" />
+                  <ListRow title="AI review" subtitle="Flags expiring IDs and mismatches with BizFile" />
+                </div>
+              </Card>
+            </div>
+          </div>
+        </>
+      ) : null}
+      {tab === "responses" ? (
+        <Card title="Responses" subtitle={"Showing " + responses.length + " of " + form.submissionsCount + " responses"}>
+          <FormResponsesTable formId={id} rows={responses} />
+        </Card>
+      ) : null}
+      {tab === "drafts" ? (
+        <Card title="Saved drafts" subtitle="People who saved part of the form. Their link keeps their answers for 30 days.">
+          <FormDraftsTable formId={id} rows={drafts} />
+        </Card>
+      ) : null}
+      {tab === "settings" ? (
+        <FormSettingsSection
+          formId={id}
+          title={form.title}
+          description={form.description ?? ""}
+          tags={form.tags}
+          status={form.status}
+          link={"/f/" + form.publicId}
+        />
+      ) : null}
+    </>
+  );
 }

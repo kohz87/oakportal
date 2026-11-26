@@ -51,7 +51,7 @@ export async function loadSigningSession(
   if (!recipient || recipient.removedAt) throw new NotFoundError("This signing link is not active.");
   const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: recipient.envelopeId } });
   if (!envelope || envelope.deletedAt) throw new NotFoundError("This signing link is not active.");
-  const [company, everyone, documents, fields, values] = await Promise.all([
+  const [company, everyone, allDocuments, assigned, fields, values] = await Promise.all([
     envelope.companyId
       ? scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true } })
       : Promise.resolve(null),
@@ -64,12 +64,16 @@ export async function loadSigningSession(
       orderBy: { sortOrder: "asc" },
       select: { id: true, fileName: true, pageCount: true },
     }),
+    scoped.esigningRecipientDocument.findMany({ where: { recipientId: recipient.id }, select: { documentId: true } }),
     scoped.esigningDocumentFieldDefinition.findMany({
       where: { recipientId: recipient.id },
       orderBy: [{ documentId: "asc" }, { sortOrder: "asc" }],
     }),
     scoped.esigningDocumentFieldValue.findMany({ where: { recipientId: recipient.id } }),
   ]);
+  // A signer sees only the documents assigned to them, never the names of the others.
+  const assignedIds = new Set(assigned.map((row) => row.documentId));
+  const documents = allDocuments.filter((doc) => assignedIds.has(doc.id));
   const valueByField = new Map(values.map((v) => [v.fieldDefinitionId, v]));
   const turnList: TurnRecipient[] = everyone.map((r) => ({
     id: r.id,

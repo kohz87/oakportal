@@ -1,0 +1,124 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { newId } from "@/lib/ids/new-id";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertCanSubmitForm } from "./assert-can-submit-form";
+import { buildSubmissionFlags } from "./build-submission-flags";
+import { collectMappedAnswers } from "./collect-mapped-answers";
+import { collectUploadFileIds } from "./collect-upload-file-ids";
+import { encodeAnswers } from "./encode-answers";
+import { findRespondentEmail } from "./find-respondent-email";
+import { loadCurrentValues } from "./load-current-values";
+import { loadDraftForSubmit } from "./load-draft-for-submit";
+import { loadOpenContactLink } from "./load-open-contact-link";
+import { loadPublishedForm } from "./load-published-form";
+import { pickRespondent } from "./pick-respondent";
+import { submitFormAnswersSchema } from "./schemas";
+import { toAnswerFields } from "./to-answer-fields";
+import { toInputJson } from "./to-input-json";
+import { toJsonOrDbNull } from "./to-json-or-db-null";
+import { toProposalFieldRows } from "./to-proposal-field-rows";
+import { validateFormAnswers } from "./validate-form-answers";
+import { verifyUploadAnswers } from "./verify-upload-answers";
+
+export interface SubmitFormAnswersResult {
+  submissionId: string;
+  // Null when no answer maps onto a record, so no intake item was needed.
+  proposalId: string | null;
+}
+
+// The one path for a finished response. Validates the answers, stores the submission (ID numbers encrypted), attaches
+// the files answered (a draft's files move from the draft), deletes the draft, marks a personal link used, and creates
+// the intake proposal for mapped answers. Nothing changes on a company or contact until a person accepts a field in intake.
+export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<SubmitFormAnswersResult> {
+  const data = parseOrThrow(submitFormAnswersSchema, input);
+  await assertCanSubmitForm(ctx, data.formId);
+  const form = await loadPublishedForm(ctx, data.formId);
+  const fields = toAnswerFields(form.fields);
+  const values = validateFormAnswers(fields, data.answers);
+  const draft = data.draftId ? await loadDraftForSubmit(ctx, form.id, data.draftId) : null;
+  await verifyUploadAnswers(ctx, { formId: form.id, draftId: draft?.id ?? null, fields, values });
+  const link = data.contactLinkId ? await loadOpenContactLink(ctx, form.id, data.contactLinkId) : null;
+  const companyId = draft?.companyId ?? null;
+  const contactId = link?.contactId ?? null;
+
+  const { mapped, clearByTarget } = collectMappedAnswers(form.fields, values);
+  const current = await loadCurrentValues(ctx, { companyId, contactId }, mapped.map((entry) => entry.target));
+  const rows = toProposalFieldRows(mapped, current);
+  const flags = await buildSubmissionFlags(ctx, {
+    fields: form.fields,
+    values,
+    contactId,
+    companyId,
+    mapsCompany: mapped.some((entry) => entry.target.startsWith("company.")),
+  });
+  const respondent = pickRespondent(clearByTarget, findRespondentEmail(fields, values));
+  const answers = encodeAnswers(fields, values);
+  const uploadIds = collectUploadFileIds(fields, values);
+  const submissionId = newId();
+  const proposalId = rows.length > 0 ? newId() : null;
+
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    await tx.formSubmission.create({
+      data: {
+        id: submissionId,
+        workspaceId: ctx.workspaceId,
+        formId: form.id,
+        companyId,
+        status: "COMPLETED",
+        respondentName: respondent.name,
+        respondentEmail: respondent.email,
+        answers: toInputJson(answers),
+        submittedAt: new Date(),
+      },
+    });
+    await tx.form.updateMany({ where: { id: form.id }, data: { submissionsCount: { increment: 1 } } });
+    if (uploadIds.length > 0) {
+      await tx.formUpload.updateMany({ where: { formId: form.id, fileId: { in: uploadIds }, submissionId: null }, data: { submissionId } });
+    }
+    if (draft) {
+      // A draft's uploads are detached from the draft before the draft goes, so its cascade cannot delete them.
+      await tx.formUpload.updateMany({ where: { draftId: draft.id }, data: { draftId: null } });
+      await tx.formDraft.deleteMany({ where: { id: draft.id } });
+    }
+    if (link) await tx.contactFormLink.updateMany({ where: { id: link.id }, data: { submissionId } });
+    if (proposalId) {
+      await tx.proposal.create({
+        data: {
+          id: proposalId,
+          workspaceId: ctx.workspaceId,
+          source: "FORM",
+          sourceName: form.title,
+          resource: "forms",
+          changes: toInputJson({ flags }),
+          sourceKind: "FORM",
+          title: respondent.name ? "Response from " + respondent.name : "Response to " + form.title,
+          sourceRef: submissionId,
+          companyId,
+          contactId,
+        },
+      });
+      for (const row of rows) {
+        await tx.proposalField.create({
+          data: {
+            workspaceId: ctx.workspaceId,
+            proposalId,
+            fieldKey: row.fieldKey,
+            label: row.label,
+            currentValue: toJsonOrDbNull(row.currentValue),
+            incomingValue: toInputJson(row.incomingValue),
+          },
+        });
+      }
+    }
+    await writeAudit(tx, ctx, {
+      action: "FORM_SUBMITTED",
+      resource: "forms",
+      resourceId: submissionId,
+      summary: "Response received for " + form.title,
+      proposalId: proposalId ?? undefined,
+    });
+    return { submissionId, proposalId };
+  });
+}

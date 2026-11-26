@@ -1,0 +1,64 @@
+import { complete } from "@/lib/ai/complete";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { AppError, NotFoundError, ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { extractDocumentSchema } from "../schemas";
+import { buildBizfileMessages } from "./bizfile-prompt";
+import type { ExtractDocumentResult } from "./extract-document-result";
+import { loadDocumentText } from "./load-document-text";
+import { parseBizfileReply } from "./parse-bizfile-reply";
+import { recordBizfileExtraction } from "./record-bizfile-extraction";
+import { recordFailedExtraction } from "./record-failed-extraction";
+
+const NO_TEXT = "No text could be read from this file. Scanned images are not read yet.";
+const BAD_REPLY = "The AI reply could not be read as BizFile details. Try again.";
+const REQUEST_FAILED = "The AI request failed. Try again in a few minutes.";
+
+// Reads a vault BizFile: page text, then the AI connector, then a company Proposal for review.
+// No connector means NOT_CONFIGURED and no row is written. The model is never asked about an empty document.
+export async function extractDocument(ctx: Ctx, input: unknown): Promise<ExtractDocumentResult> {
+  const { documentId, additionalContext } = parseOrThrow(extractDocumentSchema, input);
+  await requirePermission(ctx, "vault", "update");
+  await requirePermission(ctx, "intake", "create");
+  const document = await getScopedDb(ctx).document.findFirst({
+    where: { id: documentId, deletedAt: null },
+    select: { id: true, fileName: true, companyId: true },
+  });
+  if (!document) throw new NotFoundError("Document not found.");
+  if (!document.companyId) {
+    throw new ValidationError("Link the BizFile to a company first.", { companyId: ["Choose the company this BizFile is for."] });
+  }
+  const text = await loadDocumentText(ctx, documentId);
+  if (!text) {
+    await recordFailedExtraction(ctx, documentId, NO_TEXT, "");
+    return { status: "FAILED", documentId, message: NO_TEXT };
+  }
+  let reply;
+  try {
+    reply = await complete(ctx, {
+      purpose: "bizfile-extraction",
+      messages: buildBizfileMessages(text, additionalContext),
+      maxTokens: 2000,
+    });
+  } catch (err) {
+    if (err instanceof AppError && err.code === "AI_NOT_SET_UP") return { status: "NOT_CONFIGURED" };
+    const message = err instanceof AppError ? err.message : REQUEST_FAILED;
+    await recordFailedExtraction(ctx, documentId, message, "");
+    return { status: "FAILED", documentId, message };
+  }
+  const parsed = parseBizfileReply(reply.text);
+  if (!parsed.ok) {
+    await recordFailedExtraction(ctx, documentId, BAD_REPLY, reply.model);
+    return { status: "FAILED", documentId, message: BAD_REPLY };
+  }
+  const { proposalId } = await recordBizfileExtraction(ctx, {
+    documentId,
+    documentName: document.fileName,
+    companyId: document.companyId,
+    extracted: parsed.value,
+    model: reply.model,
+  });
+  return { status: "SUCCEEDED", documentId, proposalId };
+}

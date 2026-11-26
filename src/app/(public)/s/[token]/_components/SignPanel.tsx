@@ -1,21 +1,42 @@
 import type { SigningSessionView } from "@/server/esigning/public/load-signing-session";
 import { Button } from "@/components/ui/Button";
 import { SignDocumentFields } from "./SignDocumentFields";
+import { SignDocumentPages, type SignDocumentView } from "./SignDocumentPages";
 import { SignatureCanvas } from "./SignatureCanvas";
 import { DeclinePanel } from "./DeclinePanel";
 
-// The signing form: the documents, the answers, and one signature drawn or typed. Posts to the sign route.
+// The signing screen: the signer's own documents with their field boxes, then one form that holds every answer, the
+// signature drawn or typed, and the Sign button, so everything posts to the sign route together.
 export function SignPanel({ token, session }: { token: string; session: SigningSessionView }) {
   const signatureFields = session.documents.flatMap((d) => d.fields).filter((f) => f.type === "SIGNATURE" || f.type === "INITIALS");
+  const pages: SignDocumentView[] = session.documents.map((doc) => ({
+    id: doc.id,
+    name: doc.fileName,
+    pageCount: doc.pageCount,
+    fileUrl: "/s/" + encodeURIComponent(token) + "/documents/" + encodeURIComponent(doc.id) + "/file",
+    fields: doc.fields.map((f) => ({
+      id: f.id,
+      page: f.pageNumber,
+      x: f.xPercent,
+      y: f.yPercent,
+      width: f.widthPercent,
+      height: f.heightPercent,
+      type: f.type,
+      label: f.label,
+    })),
+  }));
   return (
     <>
-      <section className="card">
-        {session.envelope.message ? <p>{session.envelope.message}</p> : null}
+      {session.envelope.message ? (
+        <section className="card">
+          <p>{session.envelope.message}</p>
+        </section>
+      ) : null}
+      <SignDocumentPages documents={pages} />
+      <form method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} className="card">
         {session.documents.map((doc) => (
           <SignDocumentFields key={doc.id} doc={doc} />
         ))}
-      </section>
-      <form method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} className="card">
         {signatureFields.length > 0 ? <SignatureCanvas /> : null}
         <Button type="submit" variant="primary">Sign</Button>
       </form>

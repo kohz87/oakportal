@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Ctx } from "@/lib/ctx/types";
 import { readStoredFile } from "@/lib/storage/read-file";
 import type { CompletionBundle } from "./load-completion-bundle";
@@ -13,6 +14,10 @@ export async function stampEnvelopeDocument(
   const doc = bundle.documents.find((d) => d.id === documentId);
   if (!doc) throw new Error("Document not in envelope.");
   const originalBytes = await readSourceDocument(ctx, doc);
+  // The signers saw, and the certificate prints, the file as it was when added: stamp nothing that has changed since.
+  if (createHash("sha256").update(originalBytes).digest("hex") !== doc.originalHash) {
+    throw new Error("SOURCE_DIGEST_MISMATCH: " + doc.fileName + " has changed since it was added to the envelope.");
+  }
   const placements: StampPlacement[] = [];
   const signatureCache = new Map<string, Uint8Array>();
   for (const def of bundle.fieldDefinitions.filter((f) => f.documentId === documentId)) {

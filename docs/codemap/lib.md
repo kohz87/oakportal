@@ -124,7 +124,7 @@ src/lib/errors.test.ts — Tests for error classes
 src/lib/errors.ts — AppError family and httpStatusOf()
 
 ## src/lib/http
-src/lib/http/client-ip.ts — Client IP from x-forwarded-for or x-real-ip
+src/lib/http/client-ip.ts — client address from the socket header, or the rightmost forwarded entry when `TRUST_PROXY=true`; `undefined` otherwise.
 src/lib/http/read-capped-form.ts — capped multipart reader
 
 ## src/lib/ids
@@ -139,7 +139,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 ## src/lib/jobs/jobs
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
-src/lib/jobs/jobs/esigning-expiry.ts — expiry and completion-retry job (not registered)
+src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
 src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
 
 ## src/lib/jobs

@@ -14,17 +14,18 @@ export interface CertificateView {
 }
 
 // The public certificate: what the certificate states, with signer emails masked. Reads only through the envelope's ctx.
+// Only a completed envelope with issued copies has a certificate; anything else reads as not found.
 export async function loadCertificateView(ctx: Ctx): Promise<CertificateView> {
   const scoped = getScopedDb(ctx);
   const envelopeId = ctx.linkId ?? "";
   const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: envelopeId } });
-  if (!envelope || envelope.deletedAt) throw new NotFoundError("No certificate found.");
+  if (!envelope || envelope.deletedAt || envelope.status !== "COMPLETED" || envelope.currentArtifactVersion === null) throw new NotFoundError("No certificate found.");
   const [company, documents, recipients, artifacts] = await Promise.all([
     envelope.companyId ? scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true } }) : null,
     scoped.esigningEnvelopeDocument.findMany({ where: { envelopeId }, orderBy: { sortOrder: "asc" } }),
     scoped.esigningEnvelopeRecipient.findMany({ where: { envelopeId, removedAt: null }, orderBy: { signingOrder: "asc" } }),
     scoped.esigningIssuedArtifact.findMany({
-      where: { envelopeId, kind: "SIGNED_DOCUMENT", version: envelope.currentArtifactVersion ?? -1 },
+      where: { envelopeId, kind: "SIGNED_DOCUMENT", version: envelope.currentArtifactVersion },
       select: { documentId: true, sha256: true },
     }),
   ]);

@@ -1,0 +1,25 @@
+import { KeyValue } from "@/components/ui";
+import type { FormStatus } from "@/generated/prisma/enums";
+import { FORM_STATUS_LABEL } from "../../_lib/form-status-tone";
+
+export interface FormSettingsSummaryProps {
+  status: FormStatus;
+  link: string;
+  tags: string[];
+}
+
+// The fixed facts about the form, as the settings tab shows them. Changing them has its own screens.
+export function FormSettingsSummary({ status, link, tags }: FormSettingsSummaryProps) {
+  return (
+    <KeyValue
+      pairs={[
+        ["Status", FORM_STATUS_LABEL[status]],
+        ["Link", link],
+        ["Access", "Public link with email check"],
+        ["Save and continue later", "On · drafts kept 30 days"],
+        ["File uploads", "PDF, PNG, JPEG, DOCX and XLSX, up to 25 MB"],
+        ["Tags", tags.length > 0 ? tags.join(", ") : "None"],
+      ]}
+    />
+  );
+}

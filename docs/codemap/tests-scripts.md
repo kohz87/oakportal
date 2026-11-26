@@ -37,8 +37,9 @@ tests/integration/contacts-crud.test.ts — Tests for the contact services, merg
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
 tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
 tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fixes
-tests/integration/esigning-core.test.ts — Tests for esigning core
-tests/integration/esigning-flow.test.ts — Tests for esigning flow
+tests/integration/esigning-core.test.ts — covers the email-fix rotation and the refused link copy for read-only and agent callers.
+tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
+tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -102,3 +103,11 @@ tests/integration/templates.test.ts — integration tests for services and PDF r
 tests/integration/vault-client-link.test.ts — client-link uploads: binding, cancelled requests, agents
 tests/integration/vault-documents.test.ts — list, detail, update, tags, links, duplicates, bin, file
 tests/integration/vault-upload.test.ts — upload rules, types, duplicates, permissions, file bytes
+
+## Forms and intake (added with the forms and intake build)
+tests/integration/forms-builder.test.ts — Integration tests for the builder services
+tests/integration/forms-public-upload.test.ts — Integration: real multipart upload and submit routes link files to the response
+tests/integration/forms-public.test.ts — Integration: save, resume, submit, rate limit, 404, 403"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":2909,"cache_read_input_tokens":266124,"output_tokens":6678,"output_tokens_details":{"thinking_tokens":2979},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":2909},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":6678,"cache_read_input_tokens":266124,"cache_creation_input_tokens":2909,"cache_creation":{"ephemeral_5m_input_tokens":2909,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"serverClassifierRequest":"7d3c90d0-a7e5-4785-94f1-c57e979ab093","apiBlockIndex":1,"requestId":"req_011ChS7inGZBny4G5XBszLAa","requestRef":"4778b8c6-b8df-4cf9-955a-71cb20419264","requestedModel":"claude-haiku-5-5","promptCacheRequested":"5m","attributionAgent":"general-purpose","type":"assistant","uuid":"d7bf9ae8-db58-450d-9509-6d5b9aa41c25","timestamp":"2026-11-26T19:47:45.779Z","advisorModel":"claude-fable-5-2","effort":"medium","perTurnEffort":"medium","madeBy":"model","userType":"external","entrypoint":"cli","cwd":"/home/raven/oaktree/oakportal/app","sessionId":"c8a12f32-349e-485e-81f0-2fee725184c5","version":"2.1.332","gitBranch":"HEAD","slug":"glittery-wobbling-wave-of-c8a12f32-349e-485e-81f0-2fee725184c5","dataFlowOn":true}
+tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
+tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
+tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider

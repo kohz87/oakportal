@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { storeFile } from "@/lib/storage/store-file";
 import { decodeSignaturePng } from "./decode-signature-png";
+import { normaliseSignaturePng } from "./normalise-signature-png";
 import { finishEnvelopeCompletion } from "./finish-envelope-completion";
 import { loadSigningSession } from "./load-signing-session";
 import { notifyActivatedSigners } from "./notify-activated-signers";
@@ -45,7 +46,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   const needsSignature = fields.some((f) => f.type === "SIGNATURE" || f.type === "INITIALS");
   let signatureFileId: string | null = null;
   if (needsSignature && input.signatureDataUrl) {
-    const bytes = decodeSignaturePng(input.signatureDataUrl);
+    const bytes = normaliseSignaturePng(decodeSignaturePng(input.signatureDataUrl));
     const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes });
     signatureFileId = stored.id;
   }

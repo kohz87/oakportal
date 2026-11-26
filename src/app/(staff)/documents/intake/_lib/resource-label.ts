@@ -1,0 +1,9 @@
+// The name of the record an intake item would change, as the detail pill shows it.
+export function resourceLabel(resource: string): string {
+  const labels: Record<string, string> = {
+    companies: "Company profile",
+    contacts: "Contact",
+    communication: "Communication log",
+  };
+  return labels[resource] ?? resource.charAt(0).toUpperCase() + resource.slice(1);
+}

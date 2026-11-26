@@ -2,7 +2,7 @@
 // ID numbers are never stored in plain text: see idNumberEncrypted, idNumberLast4, idNumberHash.
 
 model CompanyOfficer {
-  id                 String              @id @default(cuid())
+  id                 String                      @id @default(cuid())
   workspaceId        String
   companyId          String
   contactId          String?
@@ -17,14 +17,14 @@ model CompanyOfficer {
   address            String?
   appointmentDate    DateTime?
   cessationDate      DateTime?
-  isCurrent          Boolean             @default(true)
+  isCurrent          Boolean                     @default(true)
   // links to documents come in Phase 3
   sourceDocumentId   String?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
-  contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  workspace          Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company                     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact            Contact?                    @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
   esigningRecipients EsigningEnvelopeRecipient[]
 
   @@unique([workspaceId, id])

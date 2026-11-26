@@ -1,0 +1,29 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { loadFieldOrThrow } from "./load-field-or-throw";
+import { loadFormOrThrow } from "./load-form-or-throw";
+import { removeFormFieldSchema } from "./schemas";
+import { writeFieldPositions } from "./write-field-positions";
+
+// Removes a question and closes the gap in the order. Answers already given to it are kept on the responses.
+export async function removeFormField(ctx: Ctx, input: unknown): Promise<void> {
+  const data = parseOrThrow(removeFormFieldSchema, input);
+  await requirePermission(ctx, "forms", "update");
+  const form = await loadFormOrThrow(ctx, data.formId);
+  const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  const scoped = getScopedDb(ctx);
+  await scoped.$transaction(async (tx) => {
+    await tx.formField.deleteMany({ where: { id: field.id, formId: form.id } });
+    const remaining = await tx.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" }, select: { id: true } });
+    await writeFieldPositions(tx, form.id, remaining.map((row) => row.id));
+    await writeAudit(tx, ctx, {
+      action: "FORM_FIELD_REMOVED",
+      resource: "forms",
+      resourceId: form.id,
+      summary: "Removed a question from " + form.title,
+    });
+  });
+}

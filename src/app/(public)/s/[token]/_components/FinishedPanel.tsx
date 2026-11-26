@@ -17,7 +17,9 @@ export function FinishedPanel({ state, certificateId }: { state: SigningPageStat
     <section className="card">
       <h2>{title}</h2>
       <p>{text}</p>
-      <ButtonLink href={"/verify/" + encodeURIComponent(certificateId)} variant="ghost">Check the certificate</ButtonLink>
+      {state === "completed" ? (
+        <ButtonLink href={"/verify/" + encodeURIComponent(certificateId)} variant="ghost">Check the certificate</ButtonLink>
+      ) : null}
     </section>
   );
 }

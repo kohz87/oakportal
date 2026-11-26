@@ -2,13 +2,15 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
+import { completionStaleCutoff } from "@/server/esigning/public/completion-stale-cutoff";
 import { finishEnvelopeCompletion } from "@/server/esigning/public/finish-envelope-completion";
 import { writeSigningEvent } from "@/server/esigning/public/write-signing-event";
 import type { JobContext } from "../types";
 
 const MAX_COMPLETION_ATTEMPTS = 5;
 
-// Expires open envelopes past their expiry, and retries completion runs that failed (up to five attempts).
+// Expires open envelopes past their expiry, and retries completion runs that failed, never started (PENDING) or hung
+// (PROCESSING for over 15 minutes), up to five attempts.
 // Idempotent: expiry only moves open envelopes; a retry is a conditional claim. Registered every 30 minutes in register-core-jobs.ts.
 export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
   const now = new Date();
@@ -33,7 +35,15 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
       expired += moved;
     }
     const failed = await db.esigningEnvelope.findMany({
-      where: { workspaceId, status: "COMPLETED", pdfGenerationStatus: "FAILED", pdfGenerationAttempts: { lt: MAX_COMPLETION_ATTEMPTS } },
+      where: {
+        workspaceId,
+        status: "COMPLETED",
+        pdfGenerationAttempts: { lt: MAX_COMPLETION_ATTEMPTS },
+        OR: [
+          { pdfGenerationStatus: { in: ["PENDING", "FAILED"] } },
+          { pdfGenerationStatus: "PROCESSING", pdfGenerationClaimedAt: { lt: completionStaleCutoff(now) } },
+        ],
+      },
       select: { id: true },
     });
     for (const envelope of failed) {

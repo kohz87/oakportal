@@ -1,8 +1,52 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { EmptyState, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { getIntakeItem } from "@/server/intake/get-intake-item";
+import { listIntakeItems } from "@/server/intake/list-intake-items";
+import { parseIntakeKindParam } from "@/server/intake/parse-intake-kind-param";
+import { IntakeDetail } from "./_components/IntakeDetail";
+import { IntakeList } from "./_components/IntakeList";
+import { IntakeSourceChips } from "./_components/IntakeSourceChips";
 
 export const metadata: Metadata = { title: "Intake inbox · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="intake" />;
+interface IntakePageProps {
+  searchParams: Promise<{ source?: string; item?: string }>;
+}
+
+// The intake inbox: pending items from every source, with each change accepted or rejected before anything is applied.
+export default async function Page({ searchParams }: IntakePageProps) {
+  const ctx = await requireCtx();
+  const params = await searchParams;
+  const source = parseIntakeKindParam(params.source);
+  const list = await listIntakeItems(ctx, { kind: source });
+  const selectedId = params.item ?? list.items[0]?.id ?? null;
+  const detail = selectedId ? await getIntakeItem(ctx, { proposalId: selectedId }) : null;
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href="/documents/vault">Documents</Link>}
+        title="Intake inbox"
+        subtitle="Everything coming in from clients and agents, checked before it changes a record"
+      />
+      {list.counts.ALL === 0 ? (
+        <section className="card">
+          <EmptyState
+            icon="check"
+            title="All caught up"
+            description="New form answers, BizFiles, emails and agent proposals land here."
+          />
+        </section>
+      ) : (
+        <>
+          <IntakeSourceChips counts={list.counts} active={source} />
+          <div className="row">
+            <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} />
+            <IntakeDetail item={detail} />
+          </div>
+        </>
+      )}
+    </>
+  );
 }

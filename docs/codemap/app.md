@@ -42,7 +42,6 @@ src/app/(auth)/reset-password/actions/reset-password-action.ts — Server action
 src/app/(auth)/reset-password/page.tsx — Reset page; reads ?token
 
 ## src/app/(public)/f/[slug]
-src/app/(public)/f/[slug]/page.tsx — Form link: NotActiveCard (not built; Phase 3)
 
 ## src/app/(public)
 src/app/(public)/layout.tsx — Public frame for client links and certificate checks
@@ -54,7 +53,7 @@ src/app/(public)/r/[token]/page.tsx — Document-request link: NotActiveCard (no
 src/app/(public)/s/[token]/page.tsx — Signing link: NotActiveCard (not built; Phase 3)
 
 ## src/app/(public)/verify/[id]
-src/app/(public)/verify/[id]/page.tsx — Certificate check page (sample data only)
+src/app/(public)/verify/[id]/page.tsx — rate-limited, shows not-found for non-completed envelopes.
 
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
@@ -616,25 +615,27 @@ src/app/(staff)/setup/templates/actions/create-template-action.ts — server act
 src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — Component: consent panel
 src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Component: decline panel
-src/app/(public)/s/[token]/_components/FinishedPanel.tsx — Component: finished panel
+src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card; certificate link only when completed.
 src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — Component: sign document fields
-src/app/(public)/s/[token]/_components/SignPanel.tsx — The signing form: the documents, the answers, and one signature drawn or typed
-src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — Draw a signature on a canvas, or type a name and render it in a script font
+src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature and Sign.
+src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type signature, with pointer scaling to bitmap pixels.
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
 src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
+src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes and an Open PDF link.
 
 ## src/app/(public)/s/[token]/_lib
 src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
 src/app/(public)/s/[token]/_lib/access-cookie-name.ts — name of the per-recipient access cookie
-src/app/(public)/s/[token]/_lib/allow-link-post.ts — Allow link post
-src/app/(public)/s/[token]/_lib/client-info.ts — The IP address and browser recorded as evidence
+src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
+src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
 src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
 src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
 src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code only
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
 src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
 src/app/(public)/s/[token]/_lib/too-large.ts — only the 413 response now
+src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate limit for signing-file GETs.
 
 ## src/app/(public)/s/[token]/code
 src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email
@@ -656,7 +657,6 @@ src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
 src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — inline style replaced by a class
 src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Component: check result notice
-src/app/(public)/verify/[id]/_components/UNUSED-placeholder.ts — Unused placeholder
 
 ## src/app/(public)/verify/[id]/check/_lib
 src/app/(public)/verify/[id]/check/_lib/allow-check-post.ts — Allow check post
@@ -734,7 +734,7 @@ src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx —
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — Component: document source panel
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
-src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — Component: field canvas
+src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — tap-only placement with a 6 px slop.
 src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.tsx — Component: field tools card
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.tsx — Component: manual signer form
 src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — Component: new envelope wizard
@@ -866,3 +866,117 @@ src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.ts — p
 
 ## src/app/(staff)/documents/vault/_components
 src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
+
+## Forms and intake (added with the forms and intake build)
+src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — Submit and Save and continue later buttons
+src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices
+src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type
+src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.tsx — Dropdown answer
+src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, help text and control for one question
+src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer with its own upload button
+src/app/(public)/f/[publicId]/_components/PublicFormNotice.tsx — Notice sentence for a code
+src/app/(public)/f/[publicId]/_components/PublicFormResumeLink.tsx — Resume link shown once after saving
+src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards
+src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML or page break text
+src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers
+src/app/(public)/f/[publicId]/_components/PublicFormThanks.tsx — Thank-you card
+src/app/(public)/f/[publicId]/_components/PublicFormView.tsx — The form: one plain POST form with its buttons
+src/app/(public)/f/[publicId]/_lib/form-page-state.ts — Types for the public form page state
+src/app/(public)/f/[publicId]/_lib/load-form-page-state.ts — Decides what the public form page shows
+src/app/(public)/f/[publicId]/_lib/load-page-draft.ts — Loads the draft named in the query
+src/app/(public)/f/[publicId]/_lib/load-page-link.ts — Validates the personal contact link in the query
+src/app/(public)/f/[publicId]/page.tsx — Public form page: state switch (404, closed, thank-you, link invalid, form)
+src/app/(public)/f/[publicId]/save-draft/route.ts — POST save and continue later
+src/app/(public)/f/[publicId]/submit/route.ts — POST submit
+src/app/(public)/f/[publicId]/upload/route.ts — POST upload one file answer
+src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — Choose a BizFile and its company
+src/app/(staff)/companies/bizfile/_lib/bizfile-upload-state.ts — What the BizFile upload form gets back from its server action
+src/app/(staff)/companies/bizfile/_lib/text-form-field.ts — A trimmed text value from a submitted form, or "" when the field is missing or not text
+src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores the BizFile in the vault as a BizFile sub-category of the company, reads it, and opens the intake item
+src/app/(staff)/documents/forms/[id]/_components/FormDraftsTable.tsx — Saved drafts table
+src/app/(staff)/documents/forms/[id]/_components/FormOverviewStats.tsx — Overview stat row
+src/app/(staff)/documents/forms/[id]/_components/FormPublicLinkCard.tsx — Public link card
+src/app/(staff)/documents/forms/[id]/_components/FormResponsesTable.tsx — Responses table
+src/app/(staff)/documents/forms/[id]/_components/FormSettingsForm.tsx — Edits name, description and tags
+src/app/(staff)/documents/forms/[id]/_components/FormSettingsSection.tsx — Settings tab
+src/app/(staff)/documents/forms/[id]/_components/FormSettingsSummary.tsx — Fixed facts about the form
+src/app/(staff)/documents/forms/[id]/_components/FormStatusButton.tsx — Publish, unpublish or restore actions
+src/app/(staff)/documents/forms/[id]/actions/set-form-status-action.ts — Publishes, unpublishes or archives a form
+src/app/(staff)/documents/forms/[id]/actions/update-form-settings-action.ts — Saves the name, description and tags of a form from the settings tab
+src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form
+src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldList.tsx — Ordered question list
+src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row
+src/app/(staff)/documents/forms/[id]/builder/_components/BuilderResponsesPanel.tsx — Builder responses tab
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditDrawer.tsx — Question editor drawer
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralForm.tsx — Label, required, choices and condition form
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingForm.tsx — Record mapping form
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetForm.tsx — Option list form
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldRowActions.tsx — Up, down and remove buttons
+src/app/(staff)/documents/forms/[id]/builder/_components/FormPreviewCard.tsx — Preview of the form
+src/app/(staff)/documents/forms/[id]/builder/_components/preset-option.ts — Option-list type for the builder
+src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns
+src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form from the builder's add panel
+src/app/(staff)/documents/forms/[id]/builder/actions/move-form-field-action.ts — Moves one question up or down by swapping it with its neighbour
+src/app/(staff)/documents/forms/[id]/builder/actions/remove-form-field-action.ts — Removes a question from the form
+src/app/(staff)/documents/forms/[id]/builder/actions/set-field-mapping-action.ts — Maps a question onto a record field, or clears the mapping when none is chosen
+src/app/(staff)/documents/forms/[id]/builder/actions/set-field-preset-action.ts — Sets the option list
+src/app/(staff)/documents/forms/[id]/builder/actions/update-form-field-action.ts — Saves a question
+src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DeleteDraftButton.tsx — Delete draft button
+src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftAnswersCard.tsx — Answers so far
+src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftProgressCard.tsx — Progress by question
+src/app/(staff)/documents/forms/[id]/drafts/[did]/actions/delete-form-draft-action.ts — Deletes a draft and redirects
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/MarkReviewedButton.tsx — Mark-reviewed button
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — Intake flags card
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAttachmentsCard.tsx — Files card
+src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/mark-submission-reviewed-action.ts — Marks a response reviewed
+src/app/(staff)/documents/forms/_components/CopyLinkButton.tsx — Copies a link to the clipboard and says so on the button for a moment
+src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts and when it last changed
+src/app/(staff)/documents/forms/_components/FormStatusTabs.tsx — The All / Draft / Published / Archived switch above the forms list
+src/app/(staff)/documents/forms/_components/FormTabNav.tsx — The tab row on a form page
+src/app/(staff)/documents/forms/_components/NewFormPanel.tsx — The "New form" panel: a name and tags
+src/app/(staff)/documents/forms/_lib/answer-display.ts — Answer text for screen (IDs masked)
+src/app/(staff)/documents/forms/_lib/answer-label.ts — Question label for an answer key
+src/app/(staff)/documents/forms/_lib/field-type-label.ts — Type labels and choice-type list
+src/app/(staff)/documents/forms/_lib/form-action-state.ts — Action result type for forms
+src/app/(staff)/documents/forms/_lib/form-status-tone.ts — Status labels and tones
+src/app/(staff)/documents/forms/_lib/format-bytes.ts — File size text
+src/app/(staff)/documents/forms/_lib/mapping-select-options.ts — Record-field select options
+src/app/(staff)/documents/forms/_lib/read-lines.ts — One choice per line
+src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
+src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
+src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
+src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
+src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
+src/app/(staff)/documents/intake/_components/IntakeAgentActions.tsx — Agent items have no field rows
+src/app/(staff)/documents/intake/_components/IntakeDecisionButtons.tsx — Accept and Reject for one field
+src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: where it came from, what it would change, and the decision for each change
+src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value
+src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
+src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Accept all, Reject all and Apply accepted changes for one intake item
+src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
+src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
+src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
+src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it
+src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
+src/app/(staff)/documents/intake/actions/accept-all-action.ts — Accepts every pending change of an intake item
+src/app/(staff)/documents/intake/actions/apply-proposal-action.ts — Applies the accepted changes
+src/app/(staff)/documents/intake/actions/approve-agent-action.ts — Approves an agent item that has an applier; the approving person is recorded and the change is applied
+src/app/(staff)/documents/intake/actions/decide-field-action.ts — Accepts or rejects one field
+src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject all, or Reject on an agent item
+
+## src/app/(public)/verify/[id]/download/_lib
+src/app/(public)/verify/[id]/download/_lib/download-headers.ts — Headers for the signed PDF download: attachment, nosniff, no cache, no referrer.
+src/app/(public)/verify/[id]/download/_lib/parse-download-query.ts — Parses the a, x and s parameters of a completion link, or null when malformed.
+src/app/(public)/verify/[id]/download/_lib/plain-text.ts — Short no-store plain-text response for the download route's refusals.
+src/app/(public)/verify/[id]/download/_lib/allow-download-get.ts — Per-IP and per-certificate rate limit for signed-copy downloads; no shared unknown bucket.
+
+## src/app/(public)/s/[token]/documents/[docId]/file
+src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that serves one signer document inline.
+
+## src/app/(public)/verify/[id]/_lib
+src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certificate rate limit for certificate page views.
+
+## src/app/(public)/verify/[id]/download
+src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and 404-on-throw.
+src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; 404 if reading it fails.

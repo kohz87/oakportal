@@ -3,22 +3,22 @@
 // one-time codes are used for lookup; the encrypted link is kept so staff can copy it.
 
 model EsigningEnvelope {
-  id                        String                    @id @default(cuid())
+  id                        String                            @id @default(cuid())
   workspaceId               String
-  workspace                 Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace                 Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   // Null for ad hoc envelopes with no company.
   companyId                 String?
-  company                   Company?                  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  company                   Company?                          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
   createdById               String
-  createdBy                 User                      @relation("EsigningEnvelopeCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy                 User                              @relation("EsigningEnvelopeCreator", fields: [createdById], references: [id], onDelete: Restrict)
   title                     String
   emailSubject              String?
   message                   String?
-  completionCopyEmails      String[]                  @default([])
-  status                    EsigningEnvelopeStatus    @default(DRAFT)
-  signingOrder              EsigningSigningOrder      @default(PARALLEL)
+  completionCopyEmails      String[]                          @default([])
+  status                    EsigningEnvelopeStatus            @default(DRAFT)
+  signingOrder              EsigningSigningOrder              @default(PARALLEL)
   // SHARE_LINK: staff copy each signer's link; EMAIL: the system emails it.
-  deliveryMethod            EsigningDeliveryMethod    @default(SHARE_LINK)
+  deliveryMethod            EsigningDeliveryMethod            @default(SHARE_LINK)
   // Links stop working after this moment. Null means no expiry.
   expiresAt                 DateTime?
   // Reminders are off when reminderFrequencyDays is null.
@@ -28,33 +28,33 @@ model EsigningEnvelope {
   // Stop reminding after this many reminders. Null means no limit.
   reminderMaxCount          Int?
   // Completion options (wizard defaults: all on).
-  notifySignersOnCompletion Boolean                   @default(true)
-  copyCcOnCompletion        Boolean                   @default(true)
-  attachCertificate         Boolean                   @default(true)
-  saveToSharePoint          Boolean                   @default(true)
+  notifySignersOnCompletion Boolean                           @default(true)
+  copyCcOnCompletion        Boolean                           @default(true)
+  attachCertificate         Boolean                           @default(true)
+  saveToSharePoint          Boolean                           @default(true)
   // Public id used by the certificate check page (/verify/[id]).
-  certificateId             String                    @unique
+  certificateId             String                            @unique
   completedAt               DateTime?
   voidedAt                  DateTime?
   voidReason                String?
   pdfGenerationStatus       EsigningPdfGenerationStatus?
-  pdfGenerationAttempts     Int                       @default(0)
+  pdfGenerationAttempts     Int                               @default(0)
   pdfGenerationClaimedAt    DateTime?
-  pdfGenerationClaimId      String?                   @db.VarChar(36)
+  pdfGenerationClaimId      String?                           @db.VarChar(36)
   pdfGenerationError        String?
   currentArtifactVersion    Int?
-  autoFilingStatus          EsigningPostCompletionStatus @default(NOT_REQUIRED)
-  autoFilingAttempts        Int                       @default(0)
+  autoFilingStatus          EsigningPostCompletionStatus      @default(NOT_REQUIRED)
+  autoFilingAttempts        Int                               @default(0)
   autoFilingAvailableAt     DateTime?
   autoFilingClaimedAt       DateTime?
   autoFilingLeaseExpiresAt  DateTime?
-  autoFilingClaimToken      String?                   @db.VarChar(36)
+  autoFilingClaimToken      String?                           @db.VarChar(36)
   autoFilingError           String?
-  consentVersion            String                    @default("1.0")
+  consentVersion            String                            @default("1.0")
   consentDisclosureSnapshot Json?
   metadata                  Json?
-  createdAt                 DateTime                  @default(now())
-  updatedAt                 DateTime                  @updatedAt
+  createdAt                 DateTime                          @default(now())
+  updatedAt                 DateTime                          @updatedAt
   deletedAt                 DateTime?
   documents                 EsigningEnvelopeDocument[]
   recipients                EsigningEnvelopeRecipient[]
@@ -79,19 +79,19 @@ model EsigningEnvelope {
 // One document in an envelope. Exactly one source is set, matching sourceKind:
 // vaultDocumentId, generatedDocumentId or storedFileId (SHAREPOINT and UPLOAD).
 model EsigningEnvelopeDocument {
-  id                  String                      @id @default(cuid())
+  id                  String                            @id @default(cuid())
   workspaceId         String
-  workspace           Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace           Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   envelopeId          String
-  envelope            EsigningEnvelope            @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  envelope            EsigningEnvelope                  @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
   sourceKind          EsigningDocumentSourceKind
-  visibility          EsigningDocumentVisibility  @default(EVERYONE)
+  visibility          EsigningDocumentVisibility        @default(EVERYONE)
   vaultDocumentId     String?
-  vaultDocument       Document?                   @relation("EsigningVaultDocument", fields: [workspaceId, vaultDocumentId], references: [workspaceId, id], onDelete: Restrict)
+  vaultDocument       Document?                         @relation("EsigningVaultDocument", fields: [workspaceId, vaultDocumentId], references: [workspaceId, id], onDelete: Restrict)
   generatedDocumentId String?
-  generatedDocument   GeneratedDocument?          @relation("EsigningGeneratedDocument", fields: [workspaceId, generatedDocumentId], references: [workspaceId, id], onDelete: Restrict)
+  generatedDocument   GeneratedDocument?                @relation("EsigningGeneratedDocument", fields: [workspaceId, generatedDocumentId], references: [workspaceId, id], onDelete: Restrict)
   storedFileId        String?
-  storedFile          StoredFile?                 @relation("EsigningUploadedFile", fields: [workspaceId, storedFileId], references: [workspaceId, id], onDelete: Restrict)
+  storedFile          StoredFile?                       @relation("EsigningUploadedFile", fields: [workspaceId, storedFileId], references: [workspaceId, id], onDelete: Restrict)
   // Provenance for documents picked in the SharePoint browser.
   sharePointDriveId   String?
   sharePointItemId    String?
@@ -101,8 +101,8 @@ model EsigningEnvelopeDocument {
   pageCount           Int
   sortOrder           Int
   fileSize            Int
-  createdAt           DateTime                    @default(now())
-  updatedAt           DateTime                    @updatedAt
+  createdAt           DateTime                          @default(now())
+  updatedAt           DateTime                          @updatedAt
   recipientDocuments  EsigningRecipientDocument[]
   fieldDefinitions    EsigningDocumentFieldDefinition[]
   issuedArtifacts     EsigningIssuedArtifact[]
@@ -120,59 +120,59 @@ model EsigningEnvelopeDocument {
 }
 
 model EsigningEnvelopeRecipient {
-  id                  String                        @id @default(cuid())
-  workspaceId         String
-  workspace           Workspace                     @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  envelopeId          String
-  envelope            EsigningEnvelope              @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  id                   String                            @id @default(cuid())
+  workspaceId          String
+  workspace            Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  envelopeId           String
+  envelope             EsigningEnvelope                  @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
   // Set when the signer is picked from Contacts (or from an officer's contact).
-  contactId           String?
-  contact             Contact?                      @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+  contactId            String?
+  contact              Contact?                          @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
   // Set when the signer is picked from a company officer.
-  officerId           String?
-  officer             CompanyOfficer?               @relation(fields: [workspaceId, officerId], references: [workspaceId, id], onDelete: Restrict)
-  type                EsigningRecipientType
-  name                String
-  email               String?
+  officerId            String?
+  officer              CompanyOfficer?                   @relation(fields: [workspaceId, officerId], references: [workspaceId, id], onDelete: Restrict)
+  type                 EsigningRecipientType
+  name                 String
+  email                String?
   // Shown in the wizard (for example "Director"); address comes from the contact or officer.
-  role                String?
-  address             String?
+  role                 String?
+  address              String?
   // Independent of how the link is delivered: asks for a one-time code before signing.
-  requiresAccessCode  Boolean                       @default(false)
+  requiresAccessCode   Boolean                           @default(false)
   // Set when a signer is removed from a draft; rows with events are never hard-deleted.
-  removedAt           DateTime?
+  removedAt            DateTime?
   // Sequential step (or group index for MIXED). Null for parallel signers and CC.
-  signingOrder        Int?
-  signingGroup        EsigningSigningGroup?
-  status              EsigningRecipientStatus       @default(QUEUED)
-  accessMode          EsigningRecipientAccessMode   @default(MANUAL_LINK)
+  signingOrder         Int?
+  signingGroup         EsigningSigningGroup?
+  status               EsigningRecipientStatus           @default(QUEUED)
+  accessMode           EsigningRecipientAccessMode       @default(MANUAL_LINK)
   // Lookup key for the signing link. The clear token is never stored.
-  accessTokenHash     String?                       @unique
+  accessTokenHash      String?                           @unique
   // The link token, encrypted with ENCRYPTION_KEY, so staff can copy the link again.
   accessTokenEncrypted String?
-  sessionVersion      Int                           @default(1)
+  sessionVersion       Int                               @default(1)
   // One-time code for EMAIL_WITH_CODE: only the hash is stored.
-  accessCodeHash      String?
-  accessCodeExpiresAt DateTime?
-  accessCodeAttempts  Int                           @default(0)
-  consentedAt         DateTime?
-  consentIp           String?
-  consentUserAgent    String?
-  viewedAt            DateTime?
-  signedAt            DateTime?
-  signedIp            String?
-  signedUserAgent     String?
-  declinedAt          DateTime?
-  declineReason       String?
-  lastReminderAt      DateTime?
-  colorTag            String
-  createdAt           DateTime                      @default(now())
-  updatedAt           DateTime                      @updatedAt
-  events              EsigningEnvelopeEvent[]
-  recipientDocuments  EsigningRecipientDocument[]
-  fieldDefinitions    EsigningDocumentFieldDefinition[]
-  fieldValues         EsigningDocumentFieldValue[]
-  emailDeliveries     EsigningEmailDelivery[]
+  accessCodeHash       String?
+  accessCodeExpiresAt  DateTime?
+  accessCodeAttempts   Int                               @default(0)
+  consentedAt          DateTime?
+  consentIp            String?
+  consentUserAgent     String?
+  viewedAt             DateTime?
+  signedAt             DateTime?
+  signedIp             String?
+  signedUserAgent      String?
+  declinedAt           DateTime?
+  declineReason        String?
+  lastReminderAt       DateTime?
+  colorTag             String
+  createdAt            DateTime                          @default(now())
+  updatedAt            DateTime                          @updatedAt
+  events               EsigningEnvelopeEvent[]
+  recipientDocuments   EsigningRecipientDocument[]
+  fieldDefinitions     EsigningDocumentFieldDefinition[]
+  fieldValues          EsigningDocumentFieldValue[]
+  emailDeliveries      EsigningEmailDelivery[]
 
   @@unique([workspaceId, id])
   @@unique([envelopeId, email, type])

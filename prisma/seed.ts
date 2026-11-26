@@ -25,6 +25,7 @@ import { seedServiceCatalog } from "./seed-data/work/seed-service-catalog";
 import { seedTasks } from "./seed-data/work/seed-tasks";
 import { countDocumentRows } from "./seed-data/docs/count-document-rows";
 import { seedDocuments } from "./seed-data/docs/seed-documents";
+import { seedForms } from "./seed-data/forms/seed-forms";
 
 // Fills the development database with made-up sample data. Safe to run repeatedly.
 // Usage: SEED_PASSWORD=... npx tsx prisma/seed.ts
@@ -73,6 +74,7 @@ async function main(): Promise<void> {
     if (!adminId || !adminRoleId) throw new Error("Seed bug: the oaktree Admin user or role is missing");
     const docsCtx: Ctx = { userId: adminId, workspaceId: oakId, roleId: adminRoleId, actor: "person", channel: "portal", actorName: "Mei Ling Tan" };
     await seedDocuments(db, oakId, docsCtx);
+    await seedForms(db, oakId, docsCtx);
 
     const counts = await countSeededRows(db);
     console.log("Row counts after seed:");
@@ -93,6 +95,15 @@ async function main(): Promise<void> {
     }
     for (const line of await countWorkRows(db, oakId)) console.log("  " + line + " (oaktree)");
     for (const line of await countDocumentRows(db, oakId)) console.log("  " + line + " (oaktree)");
+    for (const [label, count] of [
+      ["Form", await db.form.count({ where: { workspaceId: oakId } })],
+      ["FormField", await db.formField.count({ where: { workspaceId: oakId } })],
+      ["FormSubmission", await db.formSubmission.count({ where: { workspaceId: oakId } })],
+      ["FormDraft", await db.formDraft.count({ where: { workspaceId: oakId } })],
+      ["Proposal (FORM/BIZFILE)", await db.proposal.count({ where: { workspaceId: oakId, sourceKind: { in: ["FORM", "BIZFILE"] } } })],
+    ] as const) {
+      console.log("  " + label.padEnd(16) + " " + count + " (oaktree)");
+    }
     for (const [slug, n] of Object.entries(counts.permissionsByWorkspace)) {
       console.log(`  permissions in ${slug}: ${n}`);
     }

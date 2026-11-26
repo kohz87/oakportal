@@ -16,7 +16,7 @@ export async function loadSendSnapshot(
     }),
     scoped.esigningEnvelopeRecipient.findMany({
       where: { envelopeId: envelope.id, removedAt: null },
-      select: { id: true, name: true, type: true, email: true, signingOrder: true, signingGroup: true },
+      select: { id: true, name: true, type: true, email: true, requiresAccessCode: true, signingOrder: true, signingGroup: true },
       orderBy: { createdAt: "asc" },
     }),
     scoped.esigningRecipientDocument.findMany({

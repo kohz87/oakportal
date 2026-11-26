@@ -1,0 +1,21 @@
+/* Signing page: the signer's documents, each page with read-only boxes over that signer's fields. Positions arrive as custom properties in percent. */
+
+.sgn-docs { display: flex; flex-direction: column; gap: 16px; }
+.sgn-doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.sgn-open { text-decoration: none; }
+.sgn-page { position: relative; width: 100%; }
+.sgn-box {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 2px dashed var(--oak);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--oak) 8%, transparent);
+  pointer-events: none;
+}
+.sgn-box-label { padding: 0 6px; font: 600 12px Geist, sans-serif; color: var(--oak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

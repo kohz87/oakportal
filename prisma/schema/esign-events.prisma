@@ -41,23 +41,24 @@ model EsigningIssuedArtifact {
   sourceDigests   Json
   createdAt       DateTime                   @default(now())
 
+  @@unique([envelopeId, kind, version, documentId])
   @@index([workspaceId])
   @@index([workspaceId, envelopeId, version])
   @@index([sha256])
 }
 
 model EsigningSharePointFiling {
-  id                         String                             @id @default(cuid())
+  id                         String                            @id @default(cuid())
   workspaceId                String
-  workspace                  Workspace                          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace                  Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   envelopeId                 String
-  envelope                   EsigningEnvelope                   @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  envelope                   EsigningEnvelope                  @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
   envelopeDocumentId         String
-  envelopeDocument           EsigningEnvelopeDocument           @relation(fields: [workspaceId, envelopeDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  envelopeDocument           EsigningEnvelopeDocument          @relation(fields: [workspaceId, envelopeDocumentId], references: [workspaceId, id], onDelete: Cascade)
   companyId                  String?
-  company                    Company?                           @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  company                    Company?                          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
   connectorId                String
-  connector                  Connector                          @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Restrict)
+  connector                  Connector                         @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Restrict)
   destinationKind            EsigningSharePointDestinationKind
   routingReason              EsigningSharePointRoutingReason
   // Template the route came from. No relation: DocumentTemplate has no back-relation yet (see report).
@@ -81,21 +82,21 @@ model EsigningSharePointFiling {
   uploadedItemId             String?
   uploadedWebUrl             String?
   uploadedFileName           String?
-  status                     EsigningSharePointFilingStatus     @default(PENDING)
-  attempts                   Int                                @default(0)
-  availableAt                DateTime                           @default(now())
+  status                     EsigningSharePointFilingStatus    @default(PENDING)
+  attempts                   Int                               @default(0)
+  availableAt                DateTime                          @default(now())
   claimedAt                  DateTime?
   leaseExpiresAt             DateTime?
-  claimToken                 String?                            @db.VarChar(36)
-  lastErrorCode              String?                            @db.VarChar(100)
-  lastError                  String?                            @db.VarChar(2000)
+  claimToken                 String?                           @db.VarChar(36)
+  lastErrorCode              String?                           @db.VarChar(100)
+  lastError                  String?                           @db.VarChar(2000)
   filedAt                    DateTime?
   resolvedAt                 DateTime?
   resolvedById               String?
-  resolvedBy                 User?                              @relation("EsigningSharePointFilingResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
-  resolutionNote             String?                            @db.VarChar(2000)
-  createdAt                  DateTime                           @default(now())
-  updatedAt                  DateTime                           @updatedAt
+  resolvedBy                 User?                             @relation("EsigningSharePointFilingResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolutionNote             String?                           @db.VarChar(2000)
+  createdAt                  DateTime                          @default(now())
+  updatedAt                  DateTime                          @updatedAt
 
   @@unique([workspaceId, envelopeDocumentId])
   @@unique([connectorId, resolvedDestinationDriveId, resolvedDestinationId, targetFileName])

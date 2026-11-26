@@ -1,0 +1,44 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { toJsonOrDbNull } from "./to-json-or-db-null";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { readFieldOptions } from "./field-options";
+import { toFieldOptionsJson } from "./to-field-options-json";
+import { loadFieldOrThrow } from "./load-field-or-throw";
+import { loadFormOrThrow } from "./load-form-or-throw";
+import { updateFormFieldSchema } from "./schemas";
+
+// Edits a question's wording, help, rules and choices. Its mapping is changed separately (set-field-mapping).
+export async function updateFormField(ctx: Ctx, input: unknown) {
+  const data = parseOrThrow(updateFormFieldSchema, input);
+  await requirePermission(ctx, "forms", "update");
+  const form = await loadFormOrThrow(ctx, data.formId);
+  const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  const options = data.choices !== undefined
+    ? toFieldOptionsJson({ ...readFieldOptions(field.options), choices: data.choices })
+    : undefined;
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const updated = await tx.formField.update({
+      where: { id: field.id },
+      data: {
+        label: data.label,
+        helpText: data.helpText,
+        placeholder: data.placeholder,
+        isRequired: data.isRequired,
+        hideLabel: data.hideLabel,
+        layoutWidth: data.layoutWidth,
+        options,
+        condition: data.condition === undefined ? undefined : toJsonOrDbNull(data.condition),
+      },
+    });
+    await writeAudit(tx, ctx, {
+      action: "FORM_FIELD_UPDATED",
+      resource: "forms",
+      resourceId: form.id,
+      summary: "Updated a question on " + form.title,
+    });
+    return updated;
+  });
+}

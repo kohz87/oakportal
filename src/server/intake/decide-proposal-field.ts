@@ -1,0 +1,39 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertPersonDecision } from "./assert-person-decision";
+import { decideFieldSchema } from "./schemas";
+
+// Accepts or rejects one field of an intake item. Nothing is written to the record until the item is applied.
+export async function decideProposalField(ctx: Ctx, input: unknown) {
+  const { fieldId, decision } = parseOrThrow(decideFieldSchema, input);
+  await requirePermission(ctx, "intake", "approve");
+  assertPersonDecision(ctx);
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const field = await tx.proposalField.findFirst({ where: { id: fieldId } });
+    if (!field) throw new NotFoundError("This change was not found.");
+    const proposal = await tx.proposal.findFirst({
+      where: { id: field.proposalId },
+      select: { id: true, status: true, title: true },
+    });
+    if (!proposal) throw new NotFoundError("This item was not found.");
+    if (proposal.status !== "PENDING") throw new ConflictError("This item was already decided.");
+    const row = await tx.proposalField.update({
+      where: { id: fieldId },
+      data: { decision, decidedAt: new Date() },
+    });
+    const verb = decision === "ACCEPTED" ? "Accepted" : "Rejected";
+    await writeAudit(tx, ctx, {
+      action: "INTAKE_FIELD_DECIDED",
+      resource: "intake",
+      resourceId: proposal.id,
+      summary: verb + " " + field.label + " from " + (proposal.title ?? "an intake item"),
+      proposalId: proposal.id,
+      after: { fieldKey: field.fieldKey, decision },
+    });
+    return { fieldId: row.id, decision: row.decision };
+  });
+}

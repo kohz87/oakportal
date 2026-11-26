@@ -13,41 +13,41 @@ model Connector {
   updatedAt       DateTime        @updatedAt
   workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
-  sharePointFolders CompanySharePointFolder[]
+  sharePointFolders         CompanySharePointFolder[]
+  esigningSharePointFilings EsigningSharePointFiling[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId, type])
-  esigningSharePointFilings        EsigningSharePointFiling[]
 }
 
 model StoredFile {
-  id                     String                @id @default(cuid())
-  workspaceId            String
-  storageKey             String                @unique
-  name                   String
-  mimeType               String
-  sizeBytes              Int
-  sha256                 String
-  provider               String                @default("local")
-  createdById            String?
-  createdAt              DateTime              @default(now())
-  workspace              Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  deadlineProofs         DeadlineOccurrence[]
-  documents              Document[]
-  documentPages          DocumentPage[]
-  documentDerivedFiles   DocumentDerivedFile[]
-  headerLetterheads      WorkspaceLetterhead[] @relation("LetterheadHeaderImage")
-  footerLetterheads      WorkspaceLetterhead[] @relation("LetterheadFooterImage")
-  logoLetterheads        WorkspaceLetterhead[] @relation("LetterheadLogo")
-  docxGeneratedDocuments GeneratedDocument[]   @relation("GeneratedDocx")
-  pdfGeneratedDocuments  GeneratedDocument[]   @relation("GeneratedPdf")
+  id                        String                       @id @default(cuid())
+  workspaceId               String
+  storageKey                String                       @unique
+  name                      String
+  mimeType                  String
+  sizeBytes                 Int
+  sha256                    String
+  provider                  String                       @default("local")
+  createdById               String?
+  createdAt                 DateTime                     @default(now())
+  workspace                 Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  deadlineProofs            DeadlineOccurrence[]
+  documents                 Document[]
+  documentPages             DocumentPage[]
+  documentDerivedFiles      DocumentDerivedFile[]
+  headerLetterheads         WorkspaceLetterhead[]        @relation("LetterheadHeaderImage")
+  footerLetterheads         WorkspaceLetterhead[]        @relation("LetterheadFooterImage")
+  logoLetterheads           WorkspaceLetterhead[]        @relation("LetterheadLogo")
+  docxGeneratedDocuments    GeneratedDocument[]          @relation("GeneratedDocx")
+  pdfGeneratedDocuments     GeneratedDocument[]          @relation("GeneratedPdf")
+  esigningUploadedDocuments EsigningEnvelopeDocument[]   @relation("EsigningUploadedFile")
+  esigningSignatureValues   EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
+  esigningArtifacts         EsigningIssuedArtifact[]     @relation("EsigningArtifactFile")
+  formUploads               FormUpload[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
-  esigningUploadedDocuments        EsigningEnvelopeDocument[]  @relation("EsigningUploadedFile")
-  esigningSignatureValues          EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
-  esigningArtifacts                EsigningIssuedArtifact[]    @relation("EsigningArtifactFile")
-  formUploads                      FormUpload[]
 }
 
 model OutboxEmail {

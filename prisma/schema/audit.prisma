@@ -21,15 +21,15 @@ model AuditLog {
 }
 
 model Proposal {
-  id          String         @id @default(cuid())
+  id          String            @id @default(cuid())
   workspaceId String
-  createdAt   DateTime       @default(now())
+  createdAt   DateTime          @default(now())
   source      ProposalSource
   sourceName  String
   resource    String
   resourceId  String?
   changes     Json
-  status      ProposalStatus @default(PENDING)
+  status      ProposalStatus    @default(PENDING)
   decidedById String?
   decidedAt   DateTime?
   note        String?
@@ -40,9 +40,9 @@ model Proposal {
   sourceRef   String?
   companyId   String?
   contactId   String?
-  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company     Company?       @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
-  contact     Contact?       @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company     Company?          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  contact     Contact?          @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
   fields      ProposalField[]
 
   @@unique([workspaceId, id])

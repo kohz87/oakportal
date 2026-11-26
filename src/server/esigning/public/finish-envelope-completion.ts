@@ -7,14 +7,16 @@ import { claimCompletionRun } from "./claim-completion-run";
 import { fileVaultCopies, type VaultCopyInput } from "./file-vault-copies";
 import { loadCompletionBundle } from "./load-completion-bundle";
 import { markCompletionFailed } from "./mark-completion-failed";
+import { nextArtifactVersion } from "./next-artifact-version";
 import { notifyCompletion, type IssuedForMail } from "./notify-completion";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
 import { storeIssuedArtifact } from "./store-issued-artifact";
 
 export type CompletionOutcome = "done" | "skipped" | "failed";
 
-// The completion pipeline: stamp every document, fingerprint it, issue the certificate, file copies in the vault and
-// mail the notices. Runs once per claim. On failure the envelope stays COMPLETED with status FAILED for a retry.
+// The completion pipeline: stamp every document, fingerprint it, issue the certificate, file copies in the vault, mark
+// the run done and then mail the notices (a mail error is logged and does not fail the run). Runs once per claim.
+// On failure the envelope stays COMPLETED with status FAILED for a retry, which issues the next artifact version.
 export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: string): Promise<CompletionOutcome> {
   const ctx = makeSystemCtx(workspaceId, "E-signing", []);
   const db = getScopedDb(ctx);
@@ -22,7 +24,7 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
   if (!claimId) return "skipped";
   try {
     const bundle = await loadCompletionBundle(ctx, envelopeId);
-    const version = (bundle.envelope.currentArtifactVersion ?? 0) + 1;
+    const version = await nextArtifactVersion(ctx, envelopeId);
     const completedAt = bundle.envelope.completedAt ?? new Date();
     const fingerprints: { documentId: string; signedSha256: string }[] = [];
     const signed: VaultCopyInput[] = [];
@@ -55,18 +57,24 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
       sourceDigests: {},
     });
     await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId });
-    const base = publicBaseUrl();
-    await notifyCompletion(
-      ctx,
-      bundle,
-      { documents: mailDocs, certificate: { artifactId: certificate.artifact.id, name: certName } },
-      base ? base.replace(/\/+$/, "") : null,
-      new Date(),
-    );
-    await db.esigningEnvelope.updateMany({
+    // Done is recorded before any mail goes out: a retry would file the vault copies again and mail people twice.
+    const marked = await db.esigningEnvelope.updateMany({
       where: { id: envelopeId, workspaceId, pdfGenerationClaimId: claimId },
       data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },
     });
+    if (marked.count !== 1) return "skipped";
+    try {
+      const base = publicBaseUrl();
+      await notifyCompletion(
+        ctx,
+        bundle,
+        { documents: mailDocs, certificate: { artifactId: certificate.artifact.id, name: certName } },
+        base ? base.replace(/\/+$/, "") : null,
+        new Date(),
+      );
+    } catch (mailError) {
+      console.error("E-signing completion mail failed", mailError);
+    }
     return "done";
   } catch (error) {
     console.error("E-signing completion failed", error);

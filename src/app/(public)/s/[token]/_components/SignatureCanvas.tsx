@@ -15,7 +15,10 @@ export function SignatureCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const box = canvas.getBoundingClientRect();
-    return { x: event.clientX - box.left, y: event.clientY - box.top };
+    // The bitmap is 600 wide but shown at the width of the screen, so scale the finger position to bitmap pixels.
+    const scaleX = box.width > 0 ? canvas.width / box.width : 1;
+    const scaleY = box.height > 0 ? canvas.height / box.height : 1;
+    return { x: (event.clientX - box.left) * scaleX, y: (event.clientY - box.top) * scaleY };
   }
 
   function start(event: ReactPointerEvent<HTMLCanvasElement>) {

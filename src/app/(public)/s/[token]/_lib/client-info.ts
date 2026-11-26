@@ -1,3 +1,5 @@
+import { clientIp } from "@/lib/http/client-ip";
+
 // The IP address and browser recorded as evidence. Read from the request only for the audit trail, never to pick a surface.
 export interface ClientInfo {
   ip: string | null;
@@ -5,7 +7,5 @@ export interface ClientInfo {
 }
 
 export function clientInfo(request: Request): ClientInfo {
-  const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip = forwarded.split(",")[0]?.trim() || null;
-  return { ip, userAgent: request.headers.get("user-agent")?.slice(0, 500) ?? null };
+  return { ip: clientIp(request.headers) ?? null, userAgent: request.headers.get("user-agent")?.slice(0, 500) ?? null };
 }

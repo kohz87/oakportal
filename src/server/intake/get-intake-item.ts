@@ -1,0 +1,68 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadCompanyNames } from "./company-names";
+import { fallbackIntakeTitle } from "./fallback-intake-title";
+import { intakeKindOf, type IntakeKind } from "./intake-kind";
+import { readIntakeFlags } from "./read-intake-flags";
+import { resolveResourceApplier } from "./appliers/resolve-resource-applier";
+import { proposalIdSchema } from "./schemas";
+import { summarizeChanges, type ChangeLine } from "./summarize-changes";
+
+export interface IntakeFieldView {
+  id: string;
+  fieldKey: string;
+  label: string;
+  currentValue: unknown;
+  incomingValue: unknown;
+  decision: "PENDING" | "ACCEPTED" | "REJECTED";
+}
+
+export interface IntakeItemView {
+  id: string;
+  kind: IntakeKind;
+  title: string;
+  sourceName: string;
+  resource: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "APPLIED" | "PARTIAL";
+  createdAt: Date;
+  companyName: string | null;
+  note: string | null;
+  flags: string[];
+  fields: IntakeFieldView[];
+  summary: ChangeLine[];
+  canApprove: boolean;
+}
+
+// One intake item with its field rows. Agent proposals without fields are shown read-only with their summary.
+export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeItemView | null> {
+  const { proposalId } = parseOrThrow(proposalIdSchema, input);
+  await requirePermission(ctx, "intake", "read");
+  const scoped = getScopedDb(ctx);
+  const row = await scoped.proposal.findFirst({ where: { id: proposalId } });
+  if (!row) return null;
+  const [fields, names] = await Promise.all([
+    scoped.proposalField.findMany({
+      where: { proposalId },
+      orderBy: { id: "asc" },
+      select: { id: true, fieldKey: true, label: true, currentValue: true, incomingValue: true, decision: true },
+    }),
+    loadCompanyNames(ctx, row.companyId ? [row.companyId] : []),
+  ]);
+  return {
+    id: row.id,
+    kind: intakeKindOf(row),
+    title: row.title ?? fallbackIntakeTitle(row.resource),
+    sourceName: row.sourceName,
+    resource: row.resource,
+    status: row.status,
+    createdAt: row.createdAt,
+    companyName: row.companyId ? (names.get(row.companyId) ?? null) : null,
+    note: row.note,
+    flags: readIntakeFlags(row.changes),
+    fields,
+    summary: fields.length === 0 ? summarizeChanges(row.changes) : [],
+    canApprove: fields.length === 0 && resolveResourceApplier(row.resource) !== null,
+  };
+}

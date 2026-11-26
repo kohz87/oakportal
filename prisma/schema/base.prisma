@@ -53,6 +53,8 @@ enum ProposalStatus {
   PENDING
   APPROVED
   REJECTED
+  APPLIED
+  PARTIAL
 }
 
 enum ConnectorType {

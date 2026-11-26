@@ -9,8 +9,8 @@
     "dev": "TZ=Asia/Singapore next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PORT:-3100}",
     "dev:public": "TZ=Asia/Singapore APP_SURFACE=public next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PUBLIC_PORT:-3443}",
     "build": "TZ=Asia/Singapore next build",
-    "start": "TZ=Asia/Singapore next start -H ${BIND_HOST:-0.0.0.0} -p ${PORT:-3100}",
-    "start:public": "TZ=Asia/Singapore APP_SURFACE=public next start -H ${BIND_HOST:-0.0.0.0} -p ${PUBLIC_PORT:-3443}",
+    "start": "TZ=Asia/Singapore node server.mjs",
+    "start:public": "TZ=Asia/Singapore APP_SURFACE=public PORT=${PUBLIC_PORT:-3443} node server.mjs",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "TZ=Asia/Singapore vitest run",
@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "@pdf-lib/upng": "1.0.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tiptap/extension-link": "^3.35.0",

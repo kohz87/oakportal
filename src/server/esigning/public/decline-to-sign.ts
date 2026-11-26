@@ -21,6 +21,10 @@ export async function declineToSign(
   if (session.state !== "sign" && session.state !== "consent") {
     throw new ConflictError("This document can no longer be declined here.");
   }
+  // Holding only the link is not enough where a code is required: the code must have been passed first.
+  if (session.recipient.requiresAccessCode && !input.accessVerified) {
+    throw new ConflictError("Enter the code we sent you first.");
+  }
   const sctx = signerCtx(ctx, session.recipient.name);
   await db.$transaction(async (tx) => {
     const updated = await tx.esigningEnvelopeRecipient.updateMany({

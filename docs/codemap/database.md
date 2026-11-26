@@ -121,3 +121,13 @@ prisma/seed-data/docs/seed-docs-templates.ts — Creates the seeded partials, th
 prisma/seed-data/docs/seed-documents.ts — seeds the Phase 3 sample data (letterhead, templates, generated documents, vault, request)
 prisma/seed-data/docs/sign-off-partial-doc.ts — Reusable closing lines ({{> sign-off}})
 prisma/seed-data/docs/template-seed-data.ts — Made-up templates for the seeded firm. Typed keys (engagement.fee, meeting.*) are asked for in the Generate wizard
+
+## Forms and intake (added with the forms and intake build)
+prisma/schema/forms-enums.prisma — Enums for forms: field types, form and response status
+prisma/schema/forms.prisma — Forms: definitions, fields, public links, responses, drafts, uploads and personal contact links
+prisma/schema/intake.prisma — Intake: text read from a vault document, and one row per field change in a Proposal
+prisma/seed-data/forms/seed-client-onboarding.ts — "Client onboarding" form and two responses
+prisma/seed-data/forms/seed-director-update.ts — "Director details update" form, one response and one draft
+prisma/seed-data/forms/seed-forms-data.ts — Made-up answers for the demo forms
+prisma/seed-data/forms/seed-forms-preset.ts — Nationalities list, find or create
+prisma/seed-data/forms/seed-forms.ts — SeedForms entry point (two made-up forms, responses, one draft)

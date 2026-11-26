@@ -2,9 +2,9 @@
 // ID numbers are never stored in plain text: see idNumberEncrypted, idNumberLast4, idNumberHash.
 
 model Contact {
-  id                        String                     @id @default(cuid())
+  id                        String                      @id @default(cuid())
   workspaceId               String
-  contactType               ContactType                @default(INDIVIDUAL)
+  contactType               ContactType                 @default(INDIVIDUAL)
   firstName                 String?
   lastName                  String?
   fullName                  String
@@ -23,28 +23,28 @@ model Contact {
   corporateName             String?
   corporateUen              String?
   fullAddress               String?
-  isActive                  Boolean                    @default(true)
+  isActive                  Boolean                     @default(true)
   deletedAt                 DateTime?
-  createdAt                 DateTime                   @default(now())
-  updatedAt                 DateTime                   @updatedAt
-  workspace                 Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdAt                 DateTime                    @default(now())
+  updatedAt                 DateTime                    @updatedAt
+  workspace                 Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   chargeHoldings            CompanyCharge[]
   companyRelations          CompanyContact[]
   officerPositions          CompanyOfficer[]
   shareholdings             CompanyShareholder[]
   contactDetails            ContactDetail[]
   noteTabs                  NoteTab[]
-  duplicateDecisionsAsLeft  ContactDuplicateDecision[] @relation("DuplicateLeft")
-  duplicateDecisionsAsRight ContactDuplicateDecision[] @relation("DuplicateRight")
-  mergeOperations           ContactMergeOperation[]    @relation("MergeMaster")
+  duplicateDecisionsAsLeft  ContactDuplicateDecision[]  @relation("DuplicateLeft")
+  duplicateDecisionsAsRight ContactDuplicateDecision[]  @relation("DuplicateRight")
+  mergeOperations           ContactMergeOperation[]     @relation("MergeMaster")
   // links to forms (contact form links) come in Phase 3
   documentContactLinks      DocumentContactLink[]
   documentRequestRecipients DocumentRequestRecipient[]
+  contactFormLinks          ContactFormLink[]
+  proposals                 Proposal[]
+  esigningRecipients        EsigningEnvelopeRecipient[]
 
   @@unique([workspaceId, identificationType, idNumberHash])
-  contactFormLinks                 ContactFormLink[]
-  proposals                        Proposal[]
-
   @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, idNumberHash])
@@ -54,7 +54,6 @@ model Contact {
   @@index([workspaceId, contactType, isActive])
   @@index([workspaceId, contactType, deletedAt, canonicalName])
   @@index([workspaceId, contactType, deletedAt, canonicalAlias])
-  esigningRecipients               EsigningEnvelopeRecipient[]
 }
 
 model ContactDetail {

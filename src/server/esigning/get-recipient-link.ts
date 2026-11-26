@@ -8,12 +8,15 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildSigningLink } from "./build-signing-link";
 import { signingBaseUrl } from "./signing-base-url";
 import { loadEnvelope } from "./load-envelope";
+import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 
-// The signing link of one signer, decrypted so staff can copy it. Every copy is audited.
+// The signing link of one signer, decrypted so staff can copy it. The link lets its holder sign, so it needs a person
+// with update access, not read access. Every copy is audited.
 export async function getRecipientLink(ctx: Ctx, input: unknown): Promise<{ url: string }> {
   const data = parseOrThrow(recipientRefSchema, input);
-  await requirePermission(ctx, "esigning", "read");
+  personUserId(ctx, "copy signing links");
+  await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   const scoped = getScopedDb(ctx);
   const recipient = await scoped.esigningEnvelopeRecipient.findFirst({

@@ -15,7 +15,7 @@ import { recipientRefSchema } from "./schemas";
 import { sendSigningEmail } from "./send-signing-email";
 
 // Sends a signer a new link (the old one stops working). Only a signer who is waiting to sign can get one.
-// The new link is returned for staff to copy; with email delivery the signer is also emailed.
+// A resend also unlocks the signer's access code. The new link is returned for staff to copy; with email delivery the signer is also emailed.
 export async function resendToRecipient(
   ctx: Ctx,
   input: unknown,
@@ -37,7 +37,12 @@ export async function resendToRecipient(
     throw new ConflictError("This signer is not waiting to sign, so no new link is needed.");
   }
   const token = await scoped.$transaction(async (tx) => {
+    // Minting bumps the session version. A resend also lifts any access-code lock and drops a pending code.
     const minted = await activateRecipient(tx, ctx, envelope.id, recipient);
+    await tx.esigningEnvelopeRecipient.update({
+      where: { id: recipient.id },
+      data: { accessCodeAttempts: 0, accessCodeHash: null, accessCodeExpiresAt: null },
+    });
     await writeAudit(tx, ctx, {
       action: "ESIGNING_LINK_RESENT",
       resource: "esigning",

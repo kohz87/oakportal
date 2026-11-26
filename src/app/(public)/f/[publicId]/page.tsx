@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { firstParam } from "@/lib/url/first-param";
+import { parseFormNotice } from "@/server/forms/public/parse-form-notice";
+import { resolveFormByPublicId } from "@/server/forms/public/resolve-form-by-public-id";
+import { loadFormPageState } from "./_lib/load-form-page-state";
+import { PublicFormView } from "./_components/PublicFormView";
+import { PublicFormStateCard } from "./_components/PublicFormStateCard";
+import { PublicFormThanks } from "./_components/PublicFormThanks";
+
+export const metadata: Metadata = { title: "Form · Oakportal" };
+
+// A public form, opened from /f/<publicId>. Plain HTML: every post goes to a route handler under this page.
+export default async function Page(props: {
+  params: Promise<{ publicId: string }>;
+  searchParams: Promise<{ draft?: string | string[]; link?: string | string[]; msg?: string | string[]; done?: string | string[] }>;
+}) {
+  const { publicId } = await props.params;
+  const search = await props.searchParams;
+  const found = await resolveFormByPublicId(publicId);
+  if (!found) notFound();
+  const state = await loadFormPageState({
+    workspaceId: found.workspaceId,
+    formId: found.formId,
+    draft: firstParam(search.draft) ?? null,
+    link: firstParam(search.link) ?? null,
+    done: firstParam(search.done) === "1",
+    msg: parseFormNotice(firstParam(search.msg)),
+  });
+  if (state.kind === "hidden") notFound();
+  if (state.kind === "closed") return <PublicFormStateCard kind="closed" title={state.title} />;
+  if (state.kind === "link-invalid") return <PublicFormStateCard kind="link-invalid" title={state.title} />;
+  if (state.kind === "thanks") return <PublicFormThanks title={state.title} />;
+  return <PublicFormView form={state.form} />;
+}

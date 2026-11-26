@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button, Card, Field, Icon, PageHead, SelectInput, TextArea } from "@/components/ui";
+import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
+import { BizfileUploadForm } from "./_components/BizfileUploadForm";
 
 export const metadata: Metadata = { title: "Upload BizFile · Oakportal" };
 
-const NOTE = "Reading BizFile comes with the document intake (Phase 3).";
-const AI_MODELS = ["Auto (recommended)", "Mistral OCR", "GPT", "Claude", "Gemini"];
-
-// BizFile upload screen. Reading the file needs the document intake, so the upload is disabled for now.
+// BizFile upload. The file goes to the vault, AI reads the business profile, and every change waits in the intake inbox.
 export default async function Page() {
-  await requireCtx();
+  const ctx = await requireCtx();
+  const companies = await listVaultCompanyOptions(ctx);
   return (
     <>
       <PageHead
@@ -20,26 +20,15 @@ export default async function Page() {
       />
       <div className="row">
         <section className="card grow co-top">
-          <div className="drop" aria-disabled="true">
-            <Icon name="upload" size={26} />
-            <b>Drop a BizFile here, or choose a file</b>
-            <span className="foot-note">PDF or image, up to 10 MB</span>
-          </div>
-          <div className="acts co-center">
-            <Button icon="upload" disabled>
-              Choose file
-            </Button>
-          </div>
-          <p className="foot-note">{NOTE}</p>
+          <BizfileUploadForm companies={companies.map((company) => ({ id: company.id, name: company.name }))} />
         </section>
         <aside className="side-col">
-          <Card title="Extraction settings">
-            <Field label="AI model">
-              <SelectInput disabled options={AI_MODELS} defaultValue={AI_MODELS[0]} />
-            </Field>
-            <Field label="Additional context (optional)">
-              <TextArea disabled rows={3} placeholder="For example: focus on shareholder details" />
-            </Field>
+          <Card title="What happens next" subtitle="Nothing on the company changes until you accept and apply">
+            <ul className="mut stack">
+              <li>The file is stored in the vault as a BizFile of the company.</li>
+              <li>The text is read and the profile values that differ are listed in the intake inbox.</li>
+              <li>Each change is accepted or rejected on its own before it is saved.</li>
+            </ul>
           </Card>
         </aside>
       </div>

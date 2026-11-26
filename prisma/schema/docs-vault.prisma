@@ -3,43 +3,45 @@
 // Every file is a StoredFile row (composite FK). Extraction, revisions and split plans come in Phase 3 part 2.
 
 model Document {
-  id                 String                @id @default(cuid())
-  workspaceId        String
-  companyId          String?
-  fileId             String
-  documentType       String
-  category           DocumentCategory?
-  subCategory        DocumentSubCategory?
-  fileName           String
-  originalFileName   String
+  id                  String                     @id @default(cuid())
+  workspaceId         String
+  companyId           String?
+  fileId              String
+  documentType        String
+  category            DocumentCategory?
+  subCategory         DocumentSubCategory?
+  fileName            String
+  originalFileName    String
   // Null for files that arrive through a client request link (no staff account).
-  uploadedById       String?
-  uploadedByName     String?
-  extractedAt        DateTime?
-  extractionStatus   String?               @default("PENDING")
-  extractionError    String?
-  extractedData      Json?
-  version            Int                   @default(1)
-  sourceRevision     Int                   @default(0)
-  isLatest           Boolean               @default(true)
-  previousVersionId  String?
-  deletedAt          DateTime?
-  deletedReason      String?
-  deletedById        String?
-  createdAt          DateTime              @default(now())
-  updatedAt          DateTime              @updatedAt
-  workspace          Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company            Company?              @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
-  file               StoredFile            @relation(fields: [workspaceId, fileId], references: [workspaceId, id], onDelete: Restrict)
-  uploadedBy         User?                 @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
-  deletedBy          User?                 @relation("DocumentDeleter", fields: [deletedById], references: [id], onDelete: SetNull)
-  previousVersion    Document?             @relation("DocumentVersions", fields: [workspaceId, previousVersionId], references: [workspaceId, id], onDelete: NoAction)
-  nextVersions       Document[]            @relation("DocumentVersions")
-  processingDocument ProcessingDocument?
-  contactLinks       DocumentContactLink[]
-  requestItem        DocumentRequestItem?
+  uploadedById        String?
+  uploadedByName      String?
+  extractedAt         DateTime?
+  extractionStatus    String?                    @default("PENDING")
+  extractionError     String?
+  extractedData       Json?
+  version             Int                        @default(1)
+  sourceRevision      Int                        @default(0)
+  isLatest            Boolean                    @default(true)
+  previousVersionId   String?
+  deletedAt           DateTime?
+  deletedReason       String?
+  deletedById         String?
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+  workspace           Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company             Company?                   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  file                StoredFile                 @relation(fields: [workspaceId, fileId], references: [workspaceId, id], onDelete: Restrict)
+  uploadedBy          User?                      @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  deletedBy           User?                      @relation("DocumentDeleter", fields: [deletedById], references: [id], onDelete: SetNull)
+  previousVersion     Document?                  @relation("DocumentVersions", fields: [workspaceId, previousVersionId], references: [workspaceId, id], onDelete: NoAction)
+  nextVersions        Document[]                 @relation("DocumentVersions")
+  processingDocument  ProcessingDocument?
+  contactLinks        DocumentContactLink[]
+  requestItem         DocumentRequestItem?
   // Phase 3 part 2: extractions, revisions and split plans link here.
   // Phase 3 part 3: e-signing envelope documents link here.
+  esigningDocuments   EsigningEnvelopeDocument[] @relation("EsigningVaultDocument")
+  documentExtractions DocumentExtraction[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
@@ -48,8 +50,6 @@ model Document {
   @@index([workspaceId, documentType])
   @@index([workspaceId, fileId])
   @@index([workspaceId, uploadedById])
-  esigningDocuments                EsigningEnvelopeDocument[]  @relation("EsigningVaultDocument")
-  documentExtractions              DocumentExtraction[]
 }
 
 // One processing record per vault document (the queue reads it). Oakcloud's versioning,
@@ -116,7 +116,7 @@ model DocumentPage {
   widthPx                 Int
   heightPx                Int
   rotationDeg             Int                @default(0)
-  // Text of the page, used by search inside documents.
+  // Text of the page, used by search inside documents (GIN trigram index in the migration).
   text                    String?
   ocrProvider             String?
   ocrJson                 Json?
@@ -131,6 +131,7 @@ model DocumentPage {
   @@unique([processingDocumentId, pageNumber])
   @@index([workspaceId])
   @@index([workspaceId, processingDocumentId])
+  @@index([text(ops: raw("gin_trgm_ops"))], type: Gin, map: "DocumentPage_text_trgm_idx")
 }
 
 model DocumentTag {
@@ -151,7 +152,7 @@ model DocumentTag {
   createdBy    User                    @relation("DocumentTagCreator", fields: [createdById], references: [id], onDelete: Restrict)
   documentTags ProcessingDocumentTag[]
 
-  @@unique([workspaceId, companyId, name, deletedAt])
+  // Name uniqueness is two partial unique indexes in the migration (a plain unique treats NULL companyId as distinct).
   @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, companyId])

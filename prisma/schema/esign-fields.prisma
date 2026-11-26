@@ -2,27 +2,27 @@
 // page, 0 to 1, measured from the top-left corner), and what they filled in.
 
 model EsigningDocumentFieldDefinition {
-  id            String                    @id @default(cuid())
+  id            String                       @id @default(cuid())
   workspaceId   String
-  workspace     Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace     Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   envelopeId    String
-  envelope      EsigningEnvelope          @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  envelope      EsigningEnvelope             @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
   documentId    String
-  document      EsigningEnvelopeDocument  @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  document      EsigningEnvelopeDocument     @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
   recipientId   String
-  recipient     EsigningEnvelopeRecipient @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Cascade)
+  recipient     EsigningEnvelopeRecipient    @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Cascade)
   type          EsigningFieldType
   pageNumber    Int
   xPercent      Float
   yPercent      Float
   widthPercent  Float
   heightPercent Float
-  required      Boolean                   @default(true)
+  required      Boolean                      @default(true)
   label         String?
   placeholder   String?
   sortOrder     Int
-  createdAt     DateTime                  @default(now())
-  updatedAt     DateTime                  @updatedAt
+  createdAt     DateTime                     @default(now())
+  updatedAt     DateTime                     @updatedAt
   values        EsigningDocumentFieldValue[]
 
   @@unique([workspaceId, id])
@@ -33,23 +33,23 @@ model EsigningDocumentFieldDefinition {
 }
 
 model EsigningDocumentFieldValue {
-  id                   String                        @id @default(cuid())
-  workspaceId          String
-  workspace            Workspace                     @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  fieldDefinitionId    String
-  fieldDefinition      EsigningDocumentFieldDefinition @relation(fields: [workspaceId, fieldDefinitionId], references: [workspaceId, id], onDelete: Cascade)
-  recipientId          String
-  recipient            EsigningEnvelopeRecipient     @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Cascade)
-  value                String?
+  id                String                          @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace                       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  fieldDefinitionId String
+  fieldDefinition   EsigningDocumentFieldDefinition @relation(fields: [workspaceId, fieldDefinitionId], references: [workspaceId, id], onDelete: Cascade)
+  recipientId       String
+  recipient         EsigningEnvelopeRecipient       @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Cascade)
+  value             String?
   // Signature or initials image, stored as a StoredFile.
-  signatureFileId      String?
-  signatureFile        StoredFile?                   @relation("EsigningSignatureFile", fields: [workspaceId, signatureFileId], references: [workspaceId, id], onDelete: Restrict)
-  revision             Int                           @default(1)
-  filledAt             DateTime?
-  signedAt             DateTime?
-  finalizedAt          DateTime?
-  createdAt            DateTime                      @default(now())
-  updatedAt            DateTime                      @updatedAt
+  signatureFileId   String?
+  signatureFile     StoredFile?                     @relation("EsigningSignatureFile", fields: [workspaceId, signatureFileId], references: [workspaceId, id], onDelete: Restrict)
+  revision          Int                             @default(1)
+  filledAt          DateTime?
+  signedAt          DateTime?
+  finalizedAt       DateTime?
+  createdAt         DateTime                        @default(now())
+  updatedAt         DateTime                        @updatedAt
 
   @@unique([fieldDefinitionId, recipientId])
   @@index([workspaceId])

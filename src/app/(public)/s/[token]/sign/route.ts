@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
   if (!link || link.session.state !== "sign") return redirectToLink(token, "conflict");
-  if (!(await allowLinkPost(token))) return redirectToLink(token, "rate");
+  if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const body = await readCappedForm(request, SIGN_BODY_BYTES);
   if (!body.ok) return body.status === 413 ? tooLarge() : refused(body.status);
   const signatureRaw = body.form.get("signature");

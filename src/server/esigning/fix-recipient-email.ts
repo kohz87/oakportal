@@ -6,12 +6,14 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertEnvelopeState } from "./assert-envelope-state";
 import { LIVE_STATUSES } from "./live-statuses";
+import { mintRecipientToken } from "./mint-recipient-token";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { fixRecipientEmailSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Corrects a waiting signer's email after sending. Follow with resendToRecipient to send the link to the new address.
+// Corrects a waiting signer's email after sending. The signer's old link, pending code and sessions stop working in the
+// same transaction. Follow with resendToRecipient to send the link to the new address.
 export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
   const data = parseOrThrow(fixRecipientEmailSchema, input);
   personUserId(ctx, "change envelopes");
@@ -21,7 +23,7 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
   const scoped = getScopedDb(ctx);
   const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
     where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
-    select: { id: true, name: true, email: true, status: true },
+    select: { id: true, name: true, email: true, status: true, accessTokenHash: true },
   });
   if (!recipient) throw new NotFoundError("Signer not found.");
   if (recipient.status === "SIGNED" || recipient.status === "DECLINED") {
@@ -30,7 +32,18 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
   if (recipient.email === data.email) return { ok: true };
   try {
     await scoped.$transaction(async (tx) => {
-      await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { email: data.email } });
+      // The old address may have the link or a pending code: change the link, drop the code, end open sessions.
+      const minted = recipient.accessTokenHash ? mintRecipientToken() : null;
+      await tx.esigningEnvelopeRecipient.update({
+        where: { id: recipient.id },
+        data: {
+          email: data.email,
+          accessCodeHash: null,
+          accessCodeExpiresAt: null,
+          sessionVersion: { increment: 1 },
+          ...(minted ? { accessTokenHash: minted.hash, accessTokenEncrypted: minted.encrypted } : {}),
+        },
+      });
       await writeEnvelopeEvent(tx, ctx, {
         envelopeId: envelope.id,
         action: "CORRECTED",

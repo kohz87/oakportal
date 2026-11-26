@@ -25,7 +25,7 @@ model DocumentExtraction {
 
 // One field that an intake item would change. currentValue is null when nothing is on file.
 model ProposalField {
-  id            String               @id @default(cuid())
+  id            String                @id @default(cuid())
   workspaceId   String
   proposalId    String
   fieldKey      String
@@ -34,8 +34,8 @@ model ProposalField {
   incomingValue Json
   decision      ProposalFieldDecision @default(PENDING)
   decidedAt     DateTime?
-  workspace     Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  proposal      Proposal             @relation(fields: [workspaceId, proposalId], references: [workspaceId, id], onDelete: Cascade)
+  workspace     Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  proposal      Proposal              @relation(fields: [workspaceId, proposalId], references: [workspaceId, id], onDelete: Cascade)
 
   @@unique([workspaceId, id])
   @@unique([proposalId, fieldKey])

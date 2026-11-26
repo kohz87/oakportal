@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { FieldBox } from "./FieldBox";
 import { PdfPageCanvas } from "./PdfPageCanvas";
 import { fieldPresetFor } from "../_lib/field-preset-for";
@@ -9,6 +10,9 @@ import type { FieldPreset } from "../_lib/field-presets";
 import type { FieldRect } from "../_lib/field-rect";
 import { placeRect } from "../_lib/place-rect";
 import type { WizardField, WizardSigner } from "../_lib/wizard-types";
+
+// A press that moves further than this is a scroll or a drag, not a tap.
+const TAP_SLOP_PX = 6;
 
 export interface FieldCanvasProps {
   src: string;
@@ -24,17 +28,30 @@ export interface FieldCanvasProps {
   onCommit: () => void;
 }
 
-// One page with its field boxes. A click places the chosen field; boxes are dragged on top of the page.
+// One page with its field boxes. A tap (no more than 6 px of movement) places the chosen field, so a swipe scrolls the
+// page instead; boxes are dragged on top of the page.
 export function FieldCanvas(props: FieldCanvasProps) {
   const { src, pageNumber, fields, signers, selectedKey, tool, readOnly = false } = props;
   const signerIndex = (id: string) => Math.max(0, signers.findIndex((signer) => signer.id === id));
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
   const nameOf = (id: string) => signers.find((signer) => signer.id === id)?.name ?? "Signer";
   return (
     <div
       className={"pdf fpage" + (tool && !readOnly ? " esg-cross" : "")}
       onPointerDown={(event) => {
+        press.current = null;
         if (readOnly || !tool) return;
         if ((event.target as HTMLElement).closest(".fld")) return;
+        press.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      }}
+      onPointerCancel={() => {
+        press.current = null;
+      }}
+      onPointerUp={(event) => {
+        const start = press.current;
+        press.current = null;
+        if (readOnly || !tool || !start || start.id !== event.pointerId) return;
+        if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > TAP_SLOP_PX) return;
         const box = event.currentTarget.getBoundingClientRect();
         const x = toFraction(event.clientX - box.left, box.width);
         const y = toFraction(event.clientY - box.top, box.height);

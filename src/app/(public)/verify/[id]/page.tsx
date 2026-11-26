@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { NotFoundError } from "@/lib/errors";
+import { clientIp } from "@/lib/http/client-ip";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { firstParam } from "@/lib/url/first-param";
@@ -6,6 +9,7 @@ import { isCertificateId } from "@/server/esigning/public/certificate-id";
 import { resolveCertificateById } from "@/server/esigning/public/resolve-certificate-by-id";
 import { certificateCtx } from "@/server/esigning/public/public-ctx-for-certificate";
 import { loadCertificateView } from "@/server/esigning/public/load-certificate-view";
+import { allowVerifyView } from "./_lib/allow-verify-view";
 import { CertificateLookupForm } from "./_components/CertificateLookupForm";
 import { CertificateSummary } from "./_components/CertificateSummary";
 import { CertificateCheckUpload } from "./_components/CertificateCheckUpload";
@@ -22,8 +26,20 @@ export default async function VerifyPage(props: {
   const search = await props.searchParams;
   const id = decodeURIComponent(rawId).toUpperCase();
   const check = firstParam(search.check) ?? null;
+  if (isCertificateId(id) && !(await allowVerifyView(clientIp(await headers()), id))) {
+    return (
+      <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
+        <AuthNotice tone="bad" title="Too many requests" text="Try again later." />
+      </AuthCard>
+    );
+  }
   const link = isCertificateId(id) ? await resolveCertificateById(id) : null;
-  const view = link ? await loadCertificateView(certificateCtx(link.workspaceId, link.envelopeId)) : null;
+  const view = link
+    ? await loadCertificateView(certificateCtx(link.workspaceId, link.envelopeId)).catch((err: unknown) => {
+        if (err instanceof NotFoundError) return null;
+        throw err;
+      })
+    : null;
   return (
     <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
       <CertificateLookupForm defaultId={id} />

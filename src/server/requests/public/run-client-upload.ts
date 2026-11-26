@@ -15,11 +15,11 @@ import { UPLOAD_RATE_RULE } from "./upload-rate-rule";
 type FormSource = FormData | (() => Promise<FormData | null>);
 
 // Runs one upload posted from a public request page and returns the page to show next. The page gets a notice code only.
-// Order: per-address limit, link lookup, per-link limit, and only then the body is read (a form source is a function so
+// Order: per-address limit (skipped when no address is known; the per-link limit still applies), link lookup, per-link limit, and only then the body is read (a form source is a function so
 // an unknown or throttled caller never makes the server read the body).
 export async function runClientUpload(token: string, source: FormSource, ip?: string): Promise<string> {
   const base = "/r/" + encodeURIComponent(token);
-  if (!(await checkUploadIpLimit(ip))) return base + "?msg=rate";
+  if (ip && !(await checkUploadIpLimit(ip))) return base + "?msg=rate";
   const link = await resolveRequestByToken(token);
   if (!link) return base;
   const key = uploadRateKey(token);

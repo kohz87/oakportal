@@ -20,6 +20,9 @@ export async function addVaultTag(ctx: Ctx, input: unknown): Promise<{ tagId: st
   const name = valid.name.replace(/\s+/g, " ");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const { document, processing } = await loadVaultDocumentRow(tx, valid.documentId);
+    // Tag names are unique per company (or per workspace) through partial indexes. Serialise same-name adds so the
+    // find-or-create below never loses a race (a failed insert would abort the whole transaction).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ctx.workspaceId + ":" + (document.companyId ?? "") + ":" + name}))`;
     let tag = await tx.documentTag.findFirst({
       where: { name, companyId: document.companyId, deletedAt: null },
       select: { id: true },

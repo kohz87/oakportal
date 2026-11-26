@@ -208,7 +208,7 @@ src/server/requests/public/public-request-state.test.ts — tests for public req
 src/server/requests/public/public-request-state.ts — What the public page shows: cancelled wins, an unsent draft is not active, a request whose items are all in is
 src/server/requests/public/public-request-view.ts — Everything the public page may show: the company name, the message, the checklist and the due date
 src/server/requests/public/resolve-request-by-token.ts — The one raw read of a business table, and the only place a public link is looked up
-src/server/requests/public/run-client-upload.ts — runs one public upload, returns the redirect
+src/server/requests/public/run-client-upload.ts — skips the per-IP limit when there is no IP.
 src/server/requests/public/upload-rate-key.ts — rate-limit key for a link
 src/server/requests/public/upload-rate-rule.ts — uploads per link per hour
 src/server/requests/request-expiry.test.ts — tests for request expiry
@@ -339,24 +339,24 @@ src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
 src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
 src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose contact or officer link does not belong to the company the draft is moving to
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
-src/server/esigning/find-send-problems.test.ts — Tests for find send problems
-src/server/esigning/find-send-problems.ts — E-signing: find send problems
+src/server/esigning/find-send-problems.test.ts — test for the new problem.
+src/server/esigning/find-send-problems.ts — adds the ACCESS_CODE_EMAIL_REQUIRED problem.
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
-src/server/esigning/fix-recipient-email.ts — Corrects a waiting signer's email after sending
+src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and bumps the session version.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
 src/server/esigning/get-envelope.ts — Full view of one envelope for the envelope page and for the wizard to resume a draft
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
-src/server/esigning/get-recipient-link.ts — The signing link of one signer, decrypted so staff can copy it
+src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes
 src/server/esigning/live-statuses.ts — Statuses in which signers hold live links
 src/server/esigning/load-envelope.ts — The live envelope in the active workspace
-src/server/esigning/load-send-snapshot.ts — Everything the send rules look at, read in one place
+src/server/esigning/load-send-snapshot.ts — includes `requiresAccessCode` on recipients.
 src/server/esigning/mint-recipient-token.ts — E-signing: mint recipient token
 src/server/esigning/optional-text.ts — Trimmed text up to max characters; blank or missing becomes null
 src/server/esigning/person-user-id.ts — Writes that change envelopes need a signed-in person
@@ -364,7 +364,7 @@ src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
 src/server/esigning/resend-to-recipient.ts — Sends a signer a new link (the old one stops working)
-src/server/esigning/resolve-generated-source.ts — Reads the PDF of a live generated document, after the generation read permission
+src/server/esigning/resolve-generated-source.ts — requires a finalised generated document.
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
@@ -406,10 +406,10 @@ src/server/esigning/public/certificate-id.ts — Public certificate id printed o
 src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
 src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
 src/server/esigning/public/check-uploaded-pdf.ts — E-signing: check uploaded pdf
-src/server/esigning/public/claim-completion-run.ts — Only one worker stamps and files a completed envelope: the claim moves PENDING to PROCESSING in one conditional update
+src/server/esigning/public/claim-completion-run.ts — claims PENDING, FAILED or stale PROCESSING runs.
 src/server/esigning/public/code-request-rate.ts — E-signing: code request rate
 src/server/esigning/public/consent-text.ts — The consent the signer agrees to before signing
-src/server/esigning/public/decline-to-sign.ts — A signer declines with a reason
+src/server/esigning/public/decline-to-sign.ts — decline needs the access code to have been passed.
 src/server/esigning/public/decode-signature-png.test.ts — Tests for decode signature png
 src/server/esigning/public/decode-signature-png.ts — E-signing: decode signature png
 src/server/esigning/public/document-ids-for-copy.ts — Which documents one recipient of the completion mail may be given
@@ -418,16 +418,16 @@ src/server/esigning/public/download-mac.ts — The signature of a download link:
 src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
 src/server/esigning/public/file-vault-copies.ts — E-signing: file vault copies
-src/server/esigning/public/finish-envelope-completion.ts — E-signing: finish envelope completion
+src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
 src/server/esigning/public/is-certificate-id.ts — E-signing: is certificate id
 src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
 src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
-src/server/esigning/public/load-certificate-view.ts — E-signing: load certificate view
+src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, read through the system ctx of the envelope's workspace
-src/server/esigning/public/load-signing-session.ts — E-signing: load signing session
+src/server/esigning/public/load-signing-session.ts — documents filtered to the signer's assignments.
 src/server/esigning/public/make-access-session-value.ts — E-signing: make access session value
 src/server/esigning/public/mark-completion-failed.ts — Records a failed completion run so the expiry job can retry it
 src/server/esigning/public/mask-email.ts — Public pages show a signer's email only in masked form: first letter, then asterisks, then the domain
@@ -444,7 +444,7 @@ src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a
 src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
 src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
-src/server/esigning/public/request-access-code.ts — Sends a fresh six-digit code to the signer's email
+src/server/esigning/public/request-access-code.ts — refuses new codes while locked; no longer resets attempts.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
 src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: the one sanctioned raw read for a signing link
 src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
@@ -454,12 +454,25 @@ src/server/esigning/public/signer-ctx.ts — The same client-link ctx with the s
 src/server/esigning/public/signing-link-url.ts — The full signing link for a recipient, rebuilt from the encrypted token
 src/server/esigning/public/signing-page-state.test.ts — Tests for signing page state
 src/server/esigning/public/signing-page-state.ts — E-signing: signing page state
-src/server/esigning/public/stamp-envelope-document.ts — Builds the signed PDF of one envelope document: every filled field is drawn at its position
-src/server/esigning/public/stamp-signed-pdf.ts — E-signing: stamp signed pdf
+src/server/esigning/public/stamp-envelope-document.ts — verifies the source sha256 against `originalHash` before stamping.
+src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping.
 src/server/esigning/public/store-issued-artifact.ts — E-signing: store issued artifact
-src/server/esigning/public/submit-signature.ts — E-signing: submit signature
-src/server/esigning/public/verify-access-code.ts — E-signing: verify access code
+src/server/esigning/public/submit-signature.ts — normalises the signature PNG before storing.
+src/server/esigning/public/verify-access-code.ts — atomic attempt counting before comparing the code.
 src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
+src/server/esigning/public/build-clean-png.ts — rebuilds a PNG from IHDR, IDAT and IEND only.
+src/server/esigning/public/check-png-header.ts — enforces the 8-bit RGBA, non-interlaced, 2000×1000 header rule.
+src/server/esigning/public/concat-bytes.ts — joins byte arrays.
+src/server/esigning/public/encode-rgba-png.ts — writes an 8-bit RGBA PNG from raw pixels.
+src/server/esigning/public/load-signer-document-file.ts — returns a signer's original PDF when the access rules and hash check pass.
+src/server/esigning/public/normalise-signature-png.test.ts — unit tests for the signature PNG rules.
+src/server/esigning/public/normalise-signature-png.ts — validates and re-encodes a drawn signature PNG.
+src/server/esigning/public/png-chunk.ts — PNG chunk type, signature bytes and chunk serialiser.
+src/server/esigning/public/png-refusal.ts — the single signature-image ValidationError.
+src/server/esigning/public/read-png-chunks.ts — splits a PNG into chunks, checking lengths and CRCs.
+src/server/esigning/public/reencode-png.ts — decodes a PNG with UPNG and re-encodes it as RGBA.
+src/server/esigning/public/reject-animation-chunks.ts — refuses acTL, fcTL and fdAT chunks.
+src/server/esigning/public/upng.ts — loads the @pdf-lib/upng codec from its CJS default export.
 
 ## src/server/generation
 src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
@@ -473,3 +486,232 @@ src/server/requests/discard-draft-request.ts — deletes an unsent draft request
 src/server/requests/public/check-upload-ip-limit.ts — per-IP upload rate rule; records the post and returns whether it is within the limit
 src/server/requests/public/read-limited-form.test.ts — tests for the above
 src/server/requests/public/read-limited-form.ts — Reads a multipart body as FormData, but gives up (null) once more than maxBytes have arrived, whatever the Content-Length header claimed
+
+## Forms and intake (added with the forms and intake build)
+src/server/forms/add-form-field.ts — Adds a question at the end of the form
+src/server/forms/answer-length-limit.ts — Most characters a typed answer to this question may have
+src/server/forms/answer-required-message.ts — The line shown when a required question has no answer
+src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it
+src/server/forms/answerable-types.ts — Field types that only display content
+src/server/forms/archive-form.ts — Archives the form: it stops taking answers and leaves the active list
+src/server/forms/as-json-record.ts — A stored Json value as a plain record; anything else is an empty record
+src/server/forms/assert-can-submit-form.ts — Checks that the caller may submit this form: a client link for it, or staff with the right permission
+src/server/forms/build-form-public-url.ts — The public address of a form
+src/server/forms/build-id-number-value.test.ts — Tests for the stored ID number value
+src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
+src/server/forms/build-proposal-flags.ts — Intake flags for a response, stored in Proposal.changes as { flags: string[] } (the intake inbox reads plain strings)
+src/server/forms/build-submission-flags.ts — Intake flags for one response: an ID number another contact already holds, and a company mapping with no company yet
+src/server/forms/check-form-url-health.ts — Stub for the link checker on form URLs; answers "not checked"
+src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
+src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
+src/server/forms/create-contact-form-link.ts — A personal link for one contact to fill in a form
+src/server/forms/create-form.ts — Creates an unpublished form with a fresh public id
+src/server/forms/delete-draft.ts — Deletes a saved draft and its resume link
+src/server/forms/derive-response-status.test.ts — Tests for the response status word
+src/server/forms/derive-response-status.ts — The status word shown on a response
+src/server/forms/draft-expiry.ts — Saved drafts and their resume links keep answers for 30 days from the last save
+src/server/forms/draft-progress.test.ts — Tests for draft progress
+src/server/forms/draft-progress.ts — Share of the answerable questions that have an answer, as a whole percentage (0 to 100)
+src/server/forms/encode-answers.ts — The answers as stored on the submission
+src/server/forms/ensure-unique-field-key.ts — The first answer key not used in this form: base, then base_2, base_3 and so on
+src/server/forms/ensure-unique-form-slug.ts — The first free slug for a form in the workspace: base, then base-2, base-3 and so on
+src/server/forms/field-options.ts — Type of the Json options column of a FormField
+src/server/forms/find-duplicate-contact-id.ts — True when another live contact in the workspace already holds this ID number (compared by its keyed hash)
+src/server/forms/find-respondent-email.ts — The respondent's email: the first short text question whose label asks for an email
+src/server/forms/generate-form-token.ts — A personal or resume token for a form link: 32 random bytes, URL-safe
+src/server/forms/generate-public-id.ts — The public id in the link /f/<publicId>: 9 random bytes, URL-safe, 12 characters
+src/server/forms/get-contact-form-link-url.ts — The personal link of a contact, rebuilt from its encrypted token for the Copy button
+src/server/forms/get-draft-resume-url.ts — The resume link of a draft, rebuilt from its encrypted token so staff can copy it again
+src/server/forms/get-draft.ts — One saved draft with the form's questions and how far it got
+src/server/forms/get-form.ts — One form with its questions in position order
+src/server/forms/get-submission.ts — One response with the form's questions
+src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a non-empty list
+src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
+src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
+src/server/forms/is-field-visible.ts — A field with a condition shows only when the named earlier answer equals the given value
+src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
+src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
+src/server/forms/list-drafts.ts — Saved drafts that have not expired, most recently saved first, with how far each person has got
+src/server/forms/list-forms.ts — The workspace's forms, newest change first, each with its question count
+src/server/forms/list-option-presets.ts — The workspace's reusable option lists, by name
+src/server/forms/list-submission-uploads.ts — The files a response holds, with the name and size from storage
+src/server/forms/list-submissions.ts — Responses to one form, newest first, with the status word derived for each
+src/server/forms/load-company-current-values.ts — What the company holds now for the mapped company fields
+src/server/forms/load-company-names.ts — Company names for the ids given, keyed by id
+src/server/forms/load-contact-current-values.ts — What the contact holds now for the mapped contact fields
+src/server/forms/load-current-values.ts — The current record values for the mapped targets
+src/server/forms/load-draft-for-submit.ts — The saved draft a submission finishes
+src/server/forms/load-field-or-throw.ts — A field of this form, or NotFound
+src/server/forms/load-form-or-throw.ts — A live (not deleted) form in the workspace, or NotFound
+src/server/forms/load-intake-proposal-refs.ts — The submission ids that already have an intake proposal
+src/server/forms/load-open-contact-link.ts — A personal link that has not been used yet and is still in date
+src/server/forms/load-published-form.ts — A form that people can answer: published, not deleted, with its fields in position order
+src/server/forms/mapping-target-label.ts — Human label for a mapping target, shown in the builder and in intake rows
+src/server/forms/mapping-targets.ts — The record fields a form answer can be mapped onto, each one an intake applier can write
+src/server/forms/mark-submission-reviewed.ts — Stamps a response as reviewed by the signed-in person, or clears the stamp
+src/server/forms/matches-submission-filter.ts — Whether a response row belongs under the chosen filter tab
+src/server/forms/move-item.test.ts — Tests for moving a question up or down
+src/server/forms/move-item.ts — Returns a copy of the list with one item moved one place up or down
+src/server/forms/parse-field-condition.ts — Reads the condition column: { fieldKey, equals } or null
+src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
+src/server/forms/public/answer-input-name.ts — Input name for an answer
+src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions
+src/server/forms/public/as-answer-record.ts — Stored answers as a record
+src/server/forms/public/check-form-post-rate.ts — Per-address and per-form post limit
+src/server/forms/public/clip-answer.ts — Trims and caps a typed answer
+src/server/forms/public/contact-link-id-from-form.ts — Contact link id for a token, if it belongs to this form
+src/server/forms/public/draft-id-from-form.ts — Draft id for a token, if it belongs to this form
+src/server/forms/public/draft-token-from-form.ts — Draft token from a posted form
+src/server/forms/public/file-input-name.ts — Input name for a file answer
+src/server/forms/public/form-access-for.ts — Open, closed or hidden for a post
+src/server/forms/public/form-access-state.test.ts — Tests for the form access state
+src/server/forms/public/form-access-state.ts — Access rule: draft or deleted hidden, archived or paused closed
+src/server/forms/public/form-body-limit.ts — 60 MB cap on form post bodies
+src/server/forms/public/form-notice-code.ts — Notice codes for the public page
+src/server/forms/public/form-notice-text.ts — Sentence for each notice code
+src/server/forms/public/form-page-path.test.ts — Tests for public form page addresses
+src/server/forms/public/form-page-path.ts — Builds /f/<publicId> paths
+src/server/forms/public/form-post-target.ts — Resolved form target of a post
+src/server/forms/public/form-rate-rules.ts — Post limits per address and per form
+src/server/forms/public/form-settings.test.ts — Tests for reading form settings
+src/server/forms/public/form-settings.ts — Parses the settings JSON with defaults
+src/server/forms/public/form-string.ts — Non-empty text from a posted form
+src/server/forms/public/handle-save-draft-post.ts — Save-draft post: answers and attached files
+src/server/forms/public/handle-submit-post.ts — Submit post: calls submitPublicForm
+src/server/forms/public/handle-upload-post.ts — Upload post: one file answer
+src/server/forms/public/is-contact-link-open.test.ts — Tests for the personal link open check
+src/server/forms/public/is-contact-link-open.ts — Open check for a personal link
+src/server/forms/public/load-contact-link.ts — Personal link row for a form
+src/server/forms/public/load-draft-uploads.ts — Files kept on a draft
+src/server/forms/public/load-form-draft.ts — Live draft answers
+src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag and choices
+src/server/forms/public/load-form-row.ts — Form row in the ctx workspace
+src/server/forms/public/make-form-public-ctx.ts — Form-link ctx for public work
+src/server/forms/public/merge-stored-id-answers.test.ts — Tests for keeping a stored ID answer when the field is left blank
+src/server/forms/public/merge-stored-id-answers.ts — Blank ID keeps the stored value, decrypted for submit
+src/server/forms/public/notice-code-of-form-error.ts — Maps an error to a notice code
+src/server/forms/public/omit-id-number-answers.test.ts — Tests for dropping ID answers before a page is shown
+src/server/forms/public/omit-id-number-answers.ts — Drops ID answers before showing a page
+src/server/forms/public/parse-form-notice.test.ts — Tests for reading the notice code in the page address
+src/server/forms/public/parse-form-notice.ts — Notice code from the query
+src/server/forms/public/public-form-view.ts — Types for a public question
+src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
+src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
+src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only
+src/server/forms/public/resolve-form-by-public-id.ts — RAW read: form by public id, ids only
+src/server/forms/public/run-form-post.ts — Shared order for public form posts
+src/server/forms/public/sanitize-form-html.ts — Sanitizes HTML question content
+src/server/forms/public/schemas.ts — Zod for public id and token
+src/server/forms/public/see-other.ts — 303 response helper
+src/server/forms/public/static-field-types.ts — Question types that take no answer
+src/server/forms/public/submit-public-form.ts — Assembles answers and files, calls submitFormAnswers
+src/server/forms/publish-form.ts — Publishes the form: its public link serves the current questions
+src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
+src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
+src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
+src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
+src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
+src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
+src/server/forms/save-option-preset.ts — Creates a reusable option list, or renames and rewrites one
+src/server/forms/schemas.ts — Zod schemas for the forms services
+src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
+src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived
+src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
+src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
+src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
+src/server/forms/to-answer-fields.ts — The validator's view of each form field, in position order
+src/server/forms/to-field-key.test.ts — Tests for answer key creation from a label
+src/server/forms/to-field-key.ts — The answer key for a field, derived from its label: "Full name" becomes "full_name"
+src/server/forms/to-field-options-json.ts — The Json value written to the FormField.options column
+src/server/forms/to-input-json.ts — Turns a plain value into the Json input type
+src/server/forms/to-json-or-db-null.ts — Nullable Json columns need the Prisma sentinel for SQL NULL; a plain null is refused by Prisma
+src/server/forms/to-proposal-field-rows.test.ts — Tests for proposal rows made from mapped answers
+src/server/forms/to-proposal-field-rows.ts — One proposal field per mapped answer
+src/server/forms/unpublish-form.ts — Takes the form back to draft: the public link stops taking answers
+src/server/forms/update-form-field.ts — Edits a question's wording, help, rules and choices
+src/server/forms/update-form-settings.ts — Changes the name, description and tags of a form
+src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
+src/server/forms/validate-field-answer.ts — Checks one answer against its field
+src/server/forms/validate-form-answers.test.ts — Tests for answer validation
+src/server/forms/validate-form-answers.ts — Checks every visible answer against its field
+src/server/forms/validate-list-answer.ts — Checks an answer that is a list of strings (check boxes, file ids): blanks dropped, choices must be on the list
+src/server/forms/verify-upload-answers.ts — Checks that a file answer names only files this form stored for that question and not yet used
+src/server/forms/write-field-positions.ts — Type of the scoped transaction client that sets question positions
+src/server/intake/accept-all-fields.ts — Accept every field of an item
+src/server/intake/appliers/applier-registry.ts — List of appliers
+src/server/intake/appliers/build-company-profile-patch.ts — Builds company patch
+src/server/intake/appliers/build-contact-patch.test.ts — Tests for contact patch
+src/server/intake/appliers/build-contact-patch.ts — Builds contact patch, decrypts ID
+src/server/intake/appliers/communication-applier.ts — Logs approved agent communication
+src/server/intake/appliers/company-address-applier.ts — Registered address applier (setCompanyAddress)
+src/server/intake/appliers/company-profile-applier.ts — Company profile applier (updateCompany)
+src/server/intake/appliers/contact-applier.ts — Contact applier (updateContact)
+src/server/intake/appliers/field-keys.ts — Field key prefixes and allow-lists
+src/server/intake/appliers/group-fields-by-applier.test.ts — Tests for grouping and claims
+src/server/intake/appliers/group-fields-by-applier.ts — Groups fields by applier
+src/server/intake/appliers/intake-applier.ts — Applier interface
+src/server/intake/appliers/refuse-unsupported-resource.ts — Generic refusal
+src/server/intake/appliers/resolve-field-applier.ts — Applier for a field key
+src/server/intake/appliers/resolve-resource-applier.ts — Applier for a whole agent resource
+src/server/intake/appliers/to-log-communication-input.ts — Proposal changes to log input
+src/server/intake/appliers/unsupported-resource-message.ts — Refusal text
+src/server/intake/apply-error-message.ts — Person-facing message for a failed change
+src/server/intake/apply-outcome.test.ts — Tests for apply outcome
+src/server/intake/apply-outcome.ts — What an apply run achieved: all, some or none of the accepted fields
+src/server/intake/apply-proposal.ts — Applies accepted fields through appliers
+src/server/intake/approve-agent-proposal.ts — Approves agent item with an applier
+src/server/intake/assert-person-decision.ts — Only a signed-in person decides intake items
+src/server/intake/build-id-number-value.test.ts — Tests for ID value
+src/server/intake/build-id-number-value.ts — The stored form of an ID number in a proposal: the mask for display and the encrypted payload for the applier
+src/server/intake/claim-pending-proposal.ts — Claims a pending proposal (APPROVED while applying) so two clicks cannot apply it twice
+src/server/intake/company-names.ts — Company names for a list of proposals
+src/server/intake/decide-proposal-field.ts — Accept or reject one field
+src/server/intake/extraction/address-same.ts — Address comparison
+src/server/intake/extraction/address-value.ts — Address value shape
+src/server/intake/extraction/bizfile-extraction-schema.ts — Zod schema of the AI reply
+src/server/intake/extraction/bizfile-field-drafts.test.ts — Tests for drafts and flags
+src/server/intake/extraction/bizfile-field-drafts.ts — One draft per changed value
+src/server/intake/extraction/bizfile-flags.ts — UEN and duplicate flags
+src/server/intake/extraction/bizfile-prompt.ts — ACRA BizFile prompt (v1)
+src/server/intake/extraction/blank-to-null.ts — Empty strings to null
+src/server/intake/extraction/extract-document-result.ts — Extraction result type
+src/server/intake/extraction/extract-document.ts — Vault BizFile to AI to proposal
+src/server/intake/extraction/extract-json-object.ts — Finds the JSON object in a reply
+src/server/intake/extraction/extraction-constants.ts — Text limit and provider label
+src/server/intake/extraction/load-company-snapshot.ts — Company as on file
+src/server/intake/extraction/load-document-text.ts — Page text of a vault document
+src/server/intake/extraction/parse-bizfile-reply.test.ts — Tests for reply parser
+src/server/intake/extraction/parse-bizfile-reply.ts — Strict reply parser
+src/server/intake/extraction/record-bizfile-extraction.ts — Saves reading and proposal
+src/server/intake/extraction/record-failed-extraction.ts — Saves failed extraction
+src/server/intake/extraction/singapore-day-key.ts — Singapore calendar day key
+src/server/intake/extraction/to-nullable-json.ts — JsonNull for null Json values
+src/server/intake/fallback-intake-title.ts — Title for untitled legacy proposals
+src/server/intake/field-counts.ts — Field counts per proposal
+src/server/intake/format-address.ts — An address value on one line: "12, Kopi Lane, #03-01, Singapore 049483"
+src/server/intake/format-intake-value.test.ts — Tests for value display
+src/server/intake/format-intake-value.ts — The text shown for a proposal value
+src/server/intake/get-intake-item.ts — One item with its fields
+src/server/intake/intake-kind-label.ts — The pill text for one source, as the intake list shows it
+src/server/intake/intake-kind-plural.ts — The filter chip text for one source
+src/server/intake/intake-kind-tone.ts — The colour of the source pill (mockup: Form blue, BizFile violet, Document and Email grey, Agent amber)
+src/server/intake/intake-kind.test.ts — Tests for source kind helpers
+src/server/intake/intake-kind.ts — Proposals written before the intake inbox have no sourceKind
+src/server/intake/list-intake-items.ts — Pending items with source counts
+src/server/intake/load-pending-proposal.ts — The proposal with its fields, when it is still waiting for a decision
+src/server/intake/merge-apply-result.ts — Stores apply result beside changes
+src/server/intake/parse-intake-kind-param.ts — Reads the ?source= search parameter
+src/server/intake/read-id-number-value.ts — Returns the clear ID number for the applier only
+src/server/intake/read-intake-flags.ts — Reads flags from changes
+src/server/intake/reject-proposal.ts — Reject an item and its fields
+src/server/intake/release-proposal-claim.ts — Puts a claimed proposal back to PENDING when nothing could be applied, so a person can try again
+src/server/intake/schemas.ts — Zod schemas for the intake services
+src/server/intake/summarize-changes.ts — Read-only lines for agent proposals
+
+## E-signing fixes (batch B)
+src/server/esigning/public/map-view-to-page.ts — maps wizard-view coordinates (rotation plus CropBox) into PDF page space.
+src/server/esigning/public/map-view-to-page.test.ts — unit tests for the mapper and for stamping a rotated, cropped page.
+src/server/esigning/public/completion-stale-cutoff.ts — the 15-minute stale-claim cutoff for completion runs.
+src/server/esigning/public/next-artifact-version.ts — the next issued-artifact version, highest existing plus 1.

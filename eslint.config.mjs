@@ -32,6 +32,10 @@ const eslintConfig = [
       // The two raw lookups of the public e-signing surface: a recipient by token hash, an envelope by certificate id.
       "src/server/esigning/public/resolve-signing-token.ts",
       "src/server/esigning/public/resolve-certificate-by-id.ts",
+      // The three raw lookups of the public forms surface: a form by public id, a draft by token hash, a contact link by token hash.
+      "src/server/forms/public/resolve-form-by-public-id.ts",
+      "src/server/forms/public/resolve-draft-token.ts",
+      "src/server/forms/public/resolve-contact-link-token.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },

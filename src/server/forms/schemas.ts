@@ -1,0 +1,100 @@
+import { z } from "zod";
+import { FormFieldType } from "@/generated/prisma/enums";
+import { MAPPING_TARGET_KEYS } from "./mapping-targets";
+
+const FIELD_TYPES = Object.values(FormFieldType) as [FormFieldType, ...FormFieldType[]];
+const MAPPING_KEYS = MAPPING_TARGET_KEYS as unknown as [string, ...string[]];
+const text = (max: number) => z.string().trim().max(max);
+const idField = z.string().trim().min(1).max(64);
+const choiceList = z.array(z.string().trim().min(1).max(200)).max(200);
+
+export const formIdSchema = idField;
+
+export const createFormSchema = z.object({
+  title: z.string().trim().min(1, "Give the form a name.").max(200),
+  description: text(2000).optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+});
+
+export const updateFormSettingsSchema = z.object({
+  formId: idField,
+  title: z.string().trim().min(1, "Give the form a name.").max(200),
+  description: text(2000).nullable(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(10),
+});
+
+export const addFormFieldSchema = z.object({
+  formId: idField,
+  type: z.enum(FIELD_TYPES),
+  label: z.string().trim().min(1, "Give the question a label.").max(200),
+  isRequired: z.boolean().default(false),
+  choices: choiceList.default([]),
+});
+
+export const updateFormFieldSchema = z.object({
+  formId: idField,
+  fieldId: idField,
+  label: z.string().trim().min(1).max(200).optional(),
+  helpText: text(500).nullable().optional(),
+  placeholder: text(200).nullable().optional(),
+  isRequired: z.boolean().optional(),
+  hideLabel: z.boolean().optional(),
+  layoutWidth: z.union([z.literal(50), z.literal(100)]).optional(),
+  choices: choiceList.optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+});
+
+export const removeFormFieldSchema = z.object({ formId: idField, fieldId: idField });
+
+export const reorderFormFieldsSchema = z.object({
+  formId: idField,
+  fieldIds: z.array(idField).min(1).max(500),
+});
+
+export const setFieldMappingSchema = z.object({
+  formId: idField,
+  fieldId: idField,
+  mapTo: z.enum(MAPPING_KEYS).nullable(),
+});
+
+export const setFieldOptionPresetSchema = z.object({
+  formId: idField,
+  fieldId: idField,
+  presetId: idField.nullable(),
+});
+
+export const saveOptionPresetSchema = z.object({
+  presetId: idField.optional(),
+  name: z.string().trim().min(1, "Name the list.").max(120),
+  options: z.array(z.string().trim().min(1).max(200)).min(1, "Add at least one option.").max(500),
+});
+
+export const listSubmissionsSchema = z.object({
+  formId: idField,
+  filter: z.enum(["all", "new", "flagged", "reviewed", "intake"]).default("all"),
+  q: text(120).optional(),
+});
+
+export const submissionRefSchema = z.object({ formId: idField, submissionId: idField });
+
+export const markReviewedSchema = submissionRefSchema.extend({ reviewed: z.boolean() });
+
+export const draftRefSchema = z.object({ formId: idField, draftId: idField });
+
+export const submitFormAnswersSchema = z.object({
+  formId: idField,
+  answers: z.record(z.string(), z.unknown()),
+  draftId: idField.nullable().optional(),
+  contactLinkId: idField.nullable().optional(),
+});
+
+export const saveFormDraftSchema = z.object({
+  formId: idField,
+  draftId: idField.nullable().optional(),
+  draftToken: z.string().min(1).max(200).nullable().optional(),
+  answers: z.record(z.string(), z.unknown()),
+});
+
+export const createContactFormLinkSchema = z.object({ formId: idField, contactId: idField });
+
+export const contactLinkRefSchema = z.object({ formId: idField, linkId: idField });

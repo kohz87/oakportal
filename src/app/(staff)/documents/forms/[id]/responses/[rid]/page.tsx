@@ -1,9 +1,73 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Button, ButtonLink, Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { NotFoundError } from "@/lib/errors";
+import { formatDateTime } from "@/lib/time/format";
+import { deriveResponseStatus } from "@/server/forms/derive-response-status";
+import { readIntakeFlags } from "@/server/intake/read-intake-flags";
+import { getSubmission } from "@/server/forms/get-submission";
+import { responseStatusTone } from "../../../_lib/response-status-tone";
+import { MarkReviewedButton } from "./_components/MarkReviewedButton";
+import { ResponseAiCard } from "./_components/ResponseAiCard";
+import { ResponseAnswersCard } from "./_components/ResponseAnswersCard";
+import { ResponseAttachmentsCard } from "./_components/ResponseAttachmentsCard";
 
 export const metadata: Metadata = { title: "Form response · Oakportal" };
 
+// One response: its answers (ID numbers masked), the AI checks, the files sent, and the record it would change.
 export default async function Page(props: { params: Promise<{ id: string; rid: string }> }) {
   const { id, rid } = await props.params;
-  return <PlaceholderPage pageId="response" params={{ id, rid }} />;
+  const ctx = await requireCtx();
+  let view;
+  try {
+    view = await getSubmission(ctx, { formId: id, submissionId: rid });
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    throw err;
+  }
+  const { submission, form, fields, companyName, review, proposal, files } = view;
+  const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
+  const reviewed = review.reviewedAt !== null;
+  const status = deriveResponseStatus({ reviewed, flagged: submission.hasUnresolvedAiWarning, sentToIntake: proposal !== null });
+  const formTitle = form?.title ?? "Form";
+  return (
+    <>
+      <PageHead
+        breadcrumb={
+          <>
+            <Link href="/documents/forms">Forms</Link> / <Link href={"/documents/forms/" + id}>{formTitle}</Link> / Response
+          </>
+        }
+        title={submission.respondentName ?? "Unnamed respondent"}
+        subtitle={"Submitted " + formatDateTime(submission.submittedAt) + " · " + formTitle}
+        actions={
+          <>
+            <Button type="button" disabled title="PDF download is not built yet">Download PDF</Button>
+            <MarkReviewedButton formId={id} submissionId={rid} reviewed={reviewed} />
+            <ButtonLink href="/documents/intake" variant="primary" icon="inbox">Send to intake</ButtonLink>
+          </>
+        }
+      />
+      <div className="row">
+        <div className="grow" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <ResponseAnswersCard fields={fields} answers={answers} />
+        </div>
+        <div className="side-col">
+          <ResponseAiCard proposalStatus={proposal?.status ?? null} flags={readIntakeFlags(proposal?.changes)} />
+          <ResponseAttachmentsCard files={files} />
+          <Card title="Record">
+            <KeyValue
+              pairs={[
+                ["Company", companyName ?? "New company"],
+                ["Status", <Pill key="status" tone={responseStatusTone(status)}>{reviewed ? "Reviewed" : status}</Pill>],
+                ["Respondent email", submission.respondentEmail ?? "Not given"],
+              ]}
+            />
+          </Card>
+        </div>
+      </div>
+    </>
+  );
 }

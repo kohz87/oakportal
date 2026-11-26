@@ -1,9 +1,82 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Card, PageHead, ButtonLink } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { NotFoundError } from "@/lib/errors";
+import { getForm } from "@/server/forms/get-form";
+import { listOptionPresets } from "@/server/forms/list-option-presets";
+import { listSubmissions } from "@/server/forms/list-submissions";
+import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
+import { CopyLinkButton } from "../../_components/CopyLinkButton";
+import { FormStatusButton } from "../_components/FormStatusButton";
+import { FormTabNav } from "../../_components/FormTabNav";
+import { FORM_STATUS_LABEL } from "../../_lib/form-status-tone";
+import { readTab } from "../../_lib/read-tab";
+import { AddFieldForm } from "./_components/AddFieldForm";
+import { BuilderFieldList } from "./_components/BuilderFieldList";
+import { BuilderResponsesPanel } from "./_components/BuilderResponsesPanel";
+import { FormPreviewCard } from "./_components/FormPreviewCard";
+import { toEditableField } from "./_lib/to-editable-field";
 
 export const metadata: Metadata = { title: "Form builder · Oakportal" };
 
-export default async function Page(props: { params: Promise<{ id: string }> }) {
+const TABS = ["builder", "responses"] as const;
+
+// The builder: questions in order (open, move, remove), the add panel, a preview, the mapping and option lists.
+export default async function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await props.params;
-  return <PlaceholderPage pageId="formbuilder" params={{ id }} />;
+  const params = await props.searchParams;
+  const ctx = await requireCtx();
+  let form;
+  try {
+    form = await getForm(ctx, id);
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    throw err;
+  }
+  const tab = readTab(params.tab, TABS);
+  const fields = form.fields.map(toEditableField);
+  const presets = (await listOptionPresets(ctx)).map((preset) => ({ id: preset.id, name: preset.name, optionCount: preset.optionCount }));
+  const url = buildFormPublicUrl(form.publicId);
+  const tabs = [
+    { value: "builder", label: "Builder", href: "/documents/forms/" + id + "/builder?tab=builder" },
+    { value: "responses", label: "Responses", href: "/documents/forms/" + id + "/builder?tab=responses" },
+  ];
+  return (
+    <>
+      <PageHead
+        breadcrumb={
+          <>
+            <Link href="/documents/forms">Forms</Link> / <Link href={"/documents/forms/" + id}>{form.title}</Link>
+          </>
+        }
+        title={form.title}
+        subtitle={FORM_STATUS_LABEL[form.status] + " · " + form.fields.length + " fields · tags " + (form.tags.join(", ") || "none")}
+        actions={
+          <>
+            <CopyLinkButton url={url} />
+            <ButtonLink href={"/documents/forms/" + id} icon="eye">Form overview</ButtonLink>
+            <FormStatusButton formId={id} status={form.status} />
+          </>
+        }
+      />
+      <FormTabNav items={tabs} active={tab} />
+      {tab === "builder" ? (
+        <div className="row">
+          <Card title="Questions" subtitle="Open a question to edit it. Changes save when you save the question." className="grow">
+            <BuilderFieldList formId={id} fields={fields} presets={presets} />
+          </Card>
+          <div className="side-col">
+            <Card title="Add a question">
+              <AddFieldForm formId={id} />
+            </Card>
+            <FormPreviewCard title={form.title} fields={fields} />
+          </div>
+        </div>
+      ) : (
+        <BuilderResponsesPanel formId={id} rows={(await listSubmissions(ctx, { formId: id, filter: "all" })).slice(0, 20)} />
+      )}
+    </>
+  );
 }

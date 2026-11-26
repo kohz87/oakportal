@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
   if (!link || link.session.state !== "code") return redirectToLink(token, "conflict");
-  if (!(await allowLinkPost(token))) return redirectToLink(token, "rate");
+  if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   try {
     await requestAccessCode(link.ctx, { recipientId: link.recipientId, ip: clientInfo(request).ip });
     return redirectToLink(token, "code-sent");

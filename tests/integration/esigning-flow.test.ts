@@ -25,6 +25,9 @@ import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-to
 import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { verifyAccessCode } from "@/server/esigning/public/verify-access-code";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
+import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
+import { requestAccessCode } from "@/server/esigning/public/request-access-code";
+import { POST as signRoute } from "@/app/(public)/s/[token]/sign/route";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeDocumentVisibility } from "@/server/esigning/set-envelope-document-visibility";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
@@ -344,6 +347,79 @@ describe("e-signing flow, from send to certificate check", () => {
       registerCoreJobs();
       expect(getJob("esigning-reminders")?.cronExpr).toBe("0 10 * * *");
       expect(getJob("esigning-expiry")?.cronExpr).toBe("*/30 * * * *");
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+
+  it("posts typed answers through the sign route, and refuses decline and code resets before the code is passed", async () => {
+    const staff = await makeVaultUser("esign-route", GRANTS);
+    try {
+      const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Lease", companyId: staff.company.id });
+      const doc = await upload(staff, envelopeId, "Lease.pdf");
+      const other = await upload(staff, envelopeId, "Harbourline side letter.pdf", "SIGNERS_ONLY");
+      const { recipients } = await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "PARALLEL",
+        recipients: [
+          { name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: true, documentIds: [doc] },
+          { name: "Ravi Kumar", email: "ravi.kumar@kopi.example", type: "SIGNER", documentIds: [other] },
+        ],
+      });
+      const meiId = recipients[0]!.id;
+      const box = { page: 1, x: 0.1, y: 0.1, width: 0.3, height: 0.05, required: true };
+      await setEnvelopeFields(staff.ctx, {
+        envelopeId,
+        fields: [
+          { envelopeDocumentId: doc, recipientId: meiId, type: "SIGNATURE", ...box },
+          { envelopeDocumentId: doc, recipientId: meiId, type: "TEXT", label: "Job title", ...box, y: 0.3 },
+          { envelopeDocumentId: other, recipientId: recipients[1]!.id, type: "SIGNATURE", ...box },
+        ],
+      });
+      await delivery(staff, envelopeId);
+      const sent = await sendEnvelope(staff.ctx, { envelopeId });
+      const token = tokenFrom(sent.links.find((l) => l.recipientId === meiId)!.url);
+      const link = (await resolveSigningToken(token))!;
+      const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", meiId);
+      await recordConsent(ctx, { recipientId: meiId, envelopeId, ip, userAgent, now: new Date() });
+
+      const text = await db.esigningDocumentFieldDefinition.findFirstOrThrow({ where: { recipientId: meiId, type: "TEXT" } });
+      const post = (form: Record<string, string>, cookie = "") => {
+        const body = new URLSearchParams(form).toString();
+        const headers = { "content-type": "application/x-www-form-urlencoded", "content-length": String(body.length), cookie };
+        return signRoute(new Request("https://sign.kopi.example/s/" + token + "/sign", { method: "POST", headers, body }), {
+          params: Promise.resolve({ token }),
+        });
+      };
+
+      // The code has not been passed yet: no decline, no signing.
+      await expect(
+        declineToSign(ctx, { envelopeId, recipientId: meiId, reason: "Not mine", accessVerified: false, ip, userAgent, now: new Date() }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      const early = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
+      expect(early.status, await early.clone().text()).toBe(303);
+      expect(early.headers.get("location")).toContain("msg=conflict");
+
+      // Five wrong tries lock the code; asking for a new code cannot reset the count.
+      await db.esigningEnvelopeRecipient.update({
+        where: { id: meiId },
+        data: { accessCodeHash: hashAccessCode("123456", meiId), accessCodeExpiresAt: new Date(Date.now() + 600000), accessCodeAttempts: 0 },
+      });
+      const parallel = await Promise.all(
+        Array.from({ length: 8 }, () => verifyAccessCode(ctx, { recipientId: meiId, code: "000000", ip, userAgent, now: new Date() })),
+      );
+      expect(parallel.filter((r) => r.kind === "wrong").length).toBeLessThanOrEqual(4);
+      expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: meiId } })).accessCodeAttempts).toBe(5);
+      await expect(requestAccessCode(ctx, { recipientId: meiId, ip })).rejects.toBeInstanceOf(ConflictError);
+      expect((await verifyAccessCode(ctx, { recipientId: meiId, code: "123456", ip, userAgent, now: new Date() })).kind).toBe("locked");
+
+      // Without the code requirement the typed answer posts with the form and is saved.
+      await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { requiresAccessCode: false } });
+      const res = await post({ signature: PNG_DATA_URL, ["field-" + text.id]: "Director" });
+      expect(res.status, await res.clone().text()).toBe(303);
+      expect(res.headers.get("location")).toContain("msg=signed");
+      const saved = await db.esigningDocumentFieldValue.findFirstOrThrow({ where: { fieldDefinitionId: text.id } });
+      expect(saved.value).toBe("Director");
     } finally {
       await deleteTestWorkspace(db, staff.workspaceId);
     }
