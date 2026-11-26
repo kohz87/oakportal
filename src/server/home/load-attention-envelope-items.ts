@@ -7,23 +7,21 @@ import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
 
-// E-signing envelopes a signer declined or that expired before everyone signed.
+// E-signing envelopes a signer declined or that expired before everyone signed. Only Start here uses them, so the
+// count is the rows loaded (no separate count query).
 export async function loadAttentionEnvelopeItems(ctx: Ctx): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
   const where = { status: { in: ["DECLINED" as const, "EXPIRED" as const] }, deletedAt: null };
-  const [count, rows] = await Promise.all([
-    scoped.esigningEnvelope.count({ where }),
-    scoped.esigningEnvelope.findMany({
-      where,
-      orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
-      take: HOME_ROW_LIMIT,
-      select: { id: true, title: true, status: true, companyId: true, updatedAt: true },
-    }),
-  ]);
+  const rows = await scoped.esigningEnvelope.findMany({
+    where,
+    orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+    take: HOME_ROW_LIMIT,
+    select: { id: true, title: true, status: true, companyId: true, updatedAt: true },
+  });
   const names = await loadCompanyNames(ctx, rows.flatMap((row) => (row.companyId ? [row.companyId] : [])));
   return {
-    count,
+    count: rows.length,
     items: rows.map((row) => {
       const declined = row.status === "DECLINED";
       const companyName = row.companyId ? (names.get(row.companyId) ?? null) : null;

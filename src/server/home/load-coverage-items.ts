@@ -2,46 +2,37 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadCompanyNames } from "@/server/intake/company-names";
-import { coverageIssueMessage } from "@/server/billing/coverage/coverage-issue-message";
 import { emptySection } from "./empty-section";
 import { HOME_ROW_LIMIT } from "./home-limits";
-import type { HomeSource, SectionResult } from "./home-item";
-import { instantDayKey } from "./instant-day-key";
+import type { SectionResult, HomeItem } from "./home-item";
+import { toItem } from "./to-coverage-item";
 
-// Open billing coverage issues. errorsOnly keeps the blocking ones (Start here); otherwise all are listed (Need a fix).
-export async function loadCoverageItems(ctx: Ctx, errorsOnly: boolean): Promise<SectionResult> {
-  if (!(await hasPermission(ctx, "billing", "read"))) return emptySection();
+export interface CoverageSections {
+  // Every open issue: the count and the first rows (Need a fix).
+  all: SectionResult;
+  // The oldest blocking (ERROR) issues, as Start here candidates.
+  blocking: HomeItem[];
+}
+
+// Open billing coverage issues, read once for both Start here (blocking ones) and Need a fix (all of them).
+export async function loadCoverageItems(ctx: Ctx): Promise<CoverageSections> {
+  if (!(await hasPermission(ctx, "billing", "read"))) return { all: emptySection(), blocking: [] };
   const scoped = getScopedDb(ctx);
-  const where = { resolvedAt: null, ...(errorsOnly ? { severity: "ERROR" as const } : {}) };
-  const [count, rows] = await Promise.all([
-    scoped.billingCoverageIssue.count({ where }),
+  const select = { id: true, type: true, severity: true, companyId: true, firstDetectedAt: true } as const;
+  const orderBy = [{ firstDetectedAt: "asc" as const }, { id: "asc" as const }];
+  const [count, rows, blockingRows] = await Promise.all([
+    scoped.billingCoverageIssue.count({ where: { resolvedAt: null } }),
+    scoped.billingCoverageIssue.findMany({ where: { resolvedAt: null }, orderBy, take: HOME_ROW_LIMIT, select }),
     scoped.billingCoverageIssue.findMany({
-      where,
-      orderBy: [{ firstDetectedAt: "asc" }, { id: "asc" }],
+      where: { resolvedAt: null, severity: "ERROR" },
+      orderBy,
       take: HOME_ROW_LIMIT,
-      select: { id: true, type: true, severity: true, companyId: true, firstDetectedAt: true },
+      select,
     }),
   ]);
-  const names = await loadCompanyNames(ctx, rows.map((row) => row.companyId));
-  const source: HomeSource = errorsOnly ? "coverage-error" : "coverage";
+  const names = await loadCompanyNames(ctx, [...rows, ...blockingRows].map((row) => row.companyId));
   return {
-    count,
-    items: rows.map((row) => {
-      const companyName = names.get(row.companyId) ?? null;
-      const blocking = row.severity === "ERROR";
-      return {
-        id: "coverage-" + row.id,
-        source,
-        title: companyName ?? "Billing",
-        context: coverageIssueMessage(row.type),
-        href: "/money/billing",
-        tone: blocking ? ("red" as const) : ("amber" as const),
-        companyId: row.companyId,
-        companyName,
-        dayKey: instantDayKey(row.firstDetectedAt),
-        pill: blocking ? "Start here · Billing gap" : null,
-        scoreDrafted: false,
-      };
-    }),
+    all: { count, items: rows.map((row) => toItem(row, names.get(row.companyId) ?? null, false)) },
+    blocking: blockingRows.map((row) => toItem(row, names.get(row.companyId) ?? null, true)),
   };
 }

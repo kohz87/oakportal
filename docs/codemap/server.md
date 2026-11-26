@@ -18,7 +18,7 @@ src/server/audit-history/list-audit-for-resource.ts — Service: audit history f
 src/server/audit-history/schemas.ts — Zod schemas for audit history input
 
 ## src/server/auth
-src/server/auth/change-password.ts — Service: change own password (needs current)
+src/server/auth/change-password.ts — checks the current password with the format-aware verifyPassword
 src/server/auth/dummy-hash.ts — Dummy hash for constant-time unknown-email sign-in
 src/server/auth/normalize-email.ts — Lower-cases emails
 src/server/auth/password-rules.test.ts — Tests for password rules
@@ -28,8 +28,9 @@ src/server/auth/request-password-reset.ts — Service: issue reset token and ema
 src/server/auth/reset-password.ts — Service: set password from token (single use)
 src/server/auth/reset-ttl.ts — Reset link lifetime (30 min)
 src/server/auth/schemas.ts — Zod schemas for sign-in, reset, new password
-src/server/auth/sign-in.ts — Service: verify credentials, create session
+src/server/auth/sign-in.ts — verifies either hash format; on an Argon2 success, re-hashes with bcrypt and stores it
 src/server/auth/sign-out.ts — Service: revoke session by token
+src/server/auth/upgrade-password-hash.ts — inside the sign-in transaction, swaps an Argon2 hash for bcrypt and writes the PASSWORD_HASH_UPGRADED audit
 
 ## src/server/communication
 src/server/communication/list-communications.ts — Service: lists communications of live companies, newest first
@@ -285,7 +286,7 @@ src/server/vault/list-vault-documents.ts — The vault queue: documents of the a
 src/server/vault/load-company-names.ts — Company names for the given ids (live companies only), keyed by id
 src/server/vault/load-processing-rows.ts — Processing records of the given documents, keyed by document id
 src/server/vault/load-vault-contacts.ts — People and corporate contacts linked to a document
-src/server/vault/load-vault-document-row.ts — The document and its processing record in the active workspace. Deleted documents are found only when
+src/server/vault/load-vault-document-row.ts — loads a vault document row; fallback uses the shared processing fields and stored file hash
 src/server/vault/load-vault-duplicates.ts — Duplicate state of a document: the copy it was matched to, the copies that point at it, and the decisions taken
 src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first. Client uploads have no user and read "Client"
 src/server/vault/load-vault-links.ts — Links between this document and other vault documents, in either direction
@@ -317,6 +318,8 @@ src/server/vault/vault-list-where.test.ts — tests for vault list where
 src/server/vault/vault-list-where.ts — The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
 src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of pipeline states; "duplicates" is a duplicate flag instead
 src/server/vault/vault-types.ts — Vault types
+src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
+src/server/vault/filed-copy-processing-data.test.ts — tests for filedCopyProcessingData
 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
@@ -417,7 +420,7 @@ src/server/esigning/public/download-link.test.ts — Tests for download link
 src/server/esigning/public/download-mac.ts — The signature of a download link: HMAC-SHA256 over the artifact id and the expiry, with a domain prefix so it can never be confused with ...
 src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
-src/server/esigning/public/file-vault-copies.ts — E-signing: file vault copies
+src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
 src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
@@ -729,6 +732,7 @@ src/server/esigning/public/map-view-to-page.ts — maps wizard-view coordinates 
 src/server/esigning/public/map-view-to-page.test.ts — unit tests for the mapper and for stamping a rotated, cropped page.
 src/server/esigning/public/completion-stale-cutoff.ts — the 15-minute stale-claim cutoff for completion runs.
 src/server/esigning/public/next-artifact-version.ts — the next issued-artifact version, highest existing plus 1.
+src/server/esigning/public/file-vault-copies.test.ts — test for file-vault-copies
 src/server/admin-identity/all-grant-keys.ts — Every resource and action pair a role can hold
 src/server/admin-identity/assert-admin-remains.ts — Refuses a change that would leave the workspace with no active Admin who can sign in
 src/server/admin-identity/assert-holds-grants.ts — Nobody can give out, or manage, a permission they do not hold themselves
@@ -736,13 +740,13 @@ src/server/admin-identity/assert-holds-role-grants.ts — A person may only mana
 src/server/admin-identity/assert-person.ts — Users and roles are managed by signed-in people only
 src/server/admin-identity/assert-role-name-free.ts — Role names are unique per workspace
 src/server/admin-identity/build-added-mail.ts — The notice for someone who already has an account and is added to another workspace
-src/server/admin-identity/build-invite-mail.ts — The set-password email for a new account
+src/server/admin-identity/build-invite-mail.ts — invite mail text, says 7 days
 src/server/admin-identity/build-permission-matrix.test.ts — Build permission matrix tests
 src/server/admin-identity/build-permission-matrix.ts — One row per resource, one flag per action
 src/server/admin-identity/build-set-password-link.ts — builds the set-password link on the reset page
 src/server/admin-identity/count-active-admins.ts — counts active, passworded system Admins
 src/server/admin-identity/create-role.ts — creates an empty custom role, audited
-src/server/admin-identity/deactivate-member.ts — Suspends a person in this workspace only (Membership.status), ends their sessions here, audited
+src/server/admin-identity/deactivate-member.ts — locks Admin memberships first; revokes the person agent tokens on suspend
 src/server/admin-identity/delete-role.ts — deletes an unused custom role, audited
 src/server/admin-identity/deliver-mail.ts — sendMail wrapper that logs and reports failure
 src/server/admin-identity/derive-member-status.test.ts — unit test for status derivation
@@ -761,7 +765,7 @@ src/server/admin-identity/invite-user.ts — invite entry point, routes new or e
 src/server/admin-identity/is-admin-role.ts — system Admin role check
 src/server/admin-identity/is-counted-admin.ts — counted-Admin predicate
 src/server/admin-identity/is-unique-violation.ts — detects unique constraint failures
-src/server/admin-identity/issue-set-password-token.ts — creates a reset token, stores only its hash
+src/server/admin-identity/issue-set-password-token.ts — issues a set-password link using the invite TTL
 src/server/admin-identity/last-admin-message.ts — shared last-Admin error message
 src/server/admin-identity/list-roles.ts — roles with member and permission counts
 src/server/admin-identity/list-workspace-users.ts — people in the workspace with status and last sign-in
@@ -770,13 +774,16 @@ src/server/admin-identity/load-role-grant-keys.ts — stored grants of a role as
 src/server/admin-identity/load-role.ts — role of this workspace or NotFound
 src/server/admin-identity/parse-grant-keys.ts — validates posted grants against resources and actions
 src/server/admin-identity/reactivate-member.ts — Lifts a suspension in this workspace (Membership.status back to ACTIVE), audited
-src/server/admin-identity/remove-member.ts — removes membership and ends sessions here, audited
+src/server/admin-identity/remove-member.ts — locks Admin memberships first; revokes the person agent tokens on remove
 src/server/admin-identity/rename-role.ts — renames a custom role, audited
 src/server/admin-identity/role-summary.ts — role list select and mapper
 src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
 src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
 src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
-src/server/admin-identity/update-member-role.ts — changes a person's role, audited
+src/server/admin-identity/update-member-role.ts — locks Admin memberships before the last-Admin check
+src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 days)
+src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
+src/server/admin-identity/revoke-member-agent-tokens.ts — revokes a member agent tokens and disconnects Score if its token is among them
 src/server/audit-log/audit-select.ts — audit columns for list and export
 src/server/audit-log/build-audit-csv.test.ts — CSV tests
 src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or after values
@@ -796,12 +803,12 @@ src/server/backups/backup-row-filter.ts — rows left out of a model export
 src/server/backups/backup-select.ts — backup columns the screens read
 src/server/backups/backup-system-grants.ts — grants for the scheduled backup job
 src/server/backups/build-workspace-archive.ts — builds the workspace tar archive
-src/server/backups/collect-backup-payload.ts — reads rows and stored files to export
+src/server/backups/collect-backup-payload.ts — collects backup rows, redacted with redactBackupRows before encoding
 src/server/backups/count-model-rows.ts — counts a model's rows
 src/server/backups/create-workspace-backup.ts — creates a workspace backup
 src/server/backups/default-backup-name.ts — default backup name
 src/server/backups/delete-workspace-backup.ts — deletes a backup and its file
-src/server/backups/download-workspace-backup.ts — reads a completed backup's file
+src/server/backups/download-workspace-backup.ts — writes a BACKUP_DOWNLOADED audit entry before returning bytes
 src/server/backups/fail-workspace-backup.ts — marks a backup failed
 src/server/backups/find-workspace-backup.ts — finds one live backup in the workspace
 src/server/backups/finish-workspace-backup.ts — marks a backup completed
@@ -809,7 +816,7 @@ src/server/backups/get-backup-schedule.ts — reads the backup schedule
 src/server/backups/list-workspace-backups.ts — lists live backups
 src/server/backups/model-delegate.ts — looks up a model delegate on a scoped client
 src/server/backups/preview-workspace-restore.ts — compares a backup with current data
-src/server/backups/prune-workspace-backups.ts — deletes backups beyond the keep count
+src/server/backups/prune-workspace-backups.ts — prunes only completed SCHEDULED backups
 src/server/backups/read-model-rows.ts — reads a model's rows
 src/server/backups/read-schema-migration.ts — newest applied migration name
 src/server/backups/remove-backup-bytes.ts — removes a backup file's bytes
@@ -817,6 +824,8 @@ src/server/backups/restore-preview-types.ts — restore preview types
 src/server/backups/run-due-backup-schedule.ts — runs a due schedule
 src/server/backups/save-backup-schedule.ts — saves the backup schedule
 src/server/backups/schemas.ts — zod schemas for backup input
+src/server/backups/redact-backup-rows.ts — blanks outbox message bodies and encrypted link-token copies in backup rows
+src/server/backups/redact-backup-rows.test.ts — unit tests for redactBackupRows
 src/server/connectors/ai-model-ids-of.ts — distinct AI model ids of a connector
 src/server/connectors/assert-person-connector.ts — refuses changes by agents
 src/server/connectors/assert-required-secrets.ts — field errors for missing required secrets
@@ -835,7 +844,7 @@ src/server/connectors/load-default-connector.ts — default enabled connector of
 src/server/connectors/load-sharepoint-settings.ts — validated SharePoint settings of the default connector
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
-src/server/connectors/probe-get.ts — one GET probe with timeout
+src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
 src/server/connectors/provider-schemas.ts — zod settings schemas per connector type (stored shape)
@@ -850,15 +859,36 @@ src/server/connectors/set-connector-enabled.ts — switches a connector on or of
 src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
-src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test
-src/server/connectors/test-screening-connection.ts — screening reachability test
+src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
+src/server/connectors/test-screening-connection.ts — screening reachability test, no HTTP status in the message
 src/server/connectors/test-sharepoint-connection.ts — Graph token and library read test
-src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message
+src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message; resolves the host and connects to the IP with tls.servername
 src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no secrets
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging
+src/server/connectors/address-class.ts — types for address classes and allowed-host options
+src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
+src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
+src/server/connectors/assert-secret-reentered.ts — refuses a blank secret when the destination changed and a secret was saved
+src/server/connectors/assert-secret-reentered.test.ts — tests for assertSecretReentered
+src/server/connectors/classify-address.ts — sorts one IP address into its address class
+src/server/connectors/classify-ipv4.ts — address class of an IPv4 address
+src/server/connectors/classify-ipv6.ts — address class of an IPv6 address, including embedded IPv4
+src/server/connectors/comparable-setting.ts — normal form of one destination setting for comparison
+src/server/connectors/connector-field-error.ts — ValidationError tied to one form field
+src/server/connectors/connector-ssrf.test.ts — host refusal, no redirects, no status echo, SMTP pinned IP
+src/server/connectors/destination-keys.ts — settings that name a connector destination, and destinationChanged
+src/server/connectors/destination-keys.test.ts — unit tests for destinationChanged
+src/server/connectors/ipv6-groups.ts — the eight 16-bit groups of an IPv6 address, or null
+src/server/connectors/is-production-env.ts — true when NODE_ENV is production
+src/server/connectors/lookup-all-addresses.ts — DNS lookup of every address of a host name
+src/server/connectors/origin-of.ts — origin of a URL, or the text itself when it is not one
+src/server/connectors/parse-ipv4.ts — splits an IPv4 address into numeric octets
+src/server/connectors/refusal-for.ts — refusal message for an address under the connector kind and environment, or null
+src/server/connectors/refused-message.ts — address class labels and the refusal sentence
+src/server/connectors/setting-text.ts — a setting as trimmed text
 src/server/home/closed-task-statuses.ts — task statuses that are finished
 src/server/home/day-key-difference.test.ts — unit test for day differences
 src/server/home/day-key-difference.ts — whole days between two day keys
@@ -876,23 +906,21 @@ src/server/home/home-limits.ts — rows per source (3) and rows for the week (10
 src/server/home/home-subtitle.test.ts — unit tests for the subtitle
 src/server/home/home-subtitle.ts — the line under the greeting
 src/server/home/instant-day-key.ts — Singapore day key of an instant
-src/server/home/is-score-connected.ts — whether the workspace has a CONNECTED Score connection
+src/server/home/is-score-connected.ts — whether Score is connected, wrapped in React cache()
 src/server/home/late-text.ts — "N days late" wording
 src/server/home/list-due-this-week.ts — this week's deadlines and tasks, grouped by day
-src/server/home/list-for-approval.ts — For approval section, soft-wrapped
-src/server/home/list-need-a-fix.ts — Need a fix total and first rows across its sources
-src/server/home/load-attention-envelope-items.ts — declined or expired envelopes (Start here)
-src/server/home/load-coverage-items.ts — open billing coverage issues, blocking only or all
+src/server/home/list-need-a-fix.ts — Need a fix from shared sources plus failures, leaving out the Start here item
+src/server/home/load-attention-envelope-items.ts — envelopes needing attention as Home items
+src/server/home/load-coverage-items.ts — reads open billing coverage issues once: all items plus the blocking ones
 src/server/home/load-failed-batch-items.ts — failed document generation batches (Need a fix)
 src/server/home/load-failed-connector-items.ts — enabled connectors whose last test failed (Need a fix)
 src/server/home/load-failed-envelope-items.ts — envelopes whose signed copy failed (Need a fix)
 src/server/home/load-failed-extraction-items.ts — vault documents whose extraction failed (Need a fix)
-src/server/home/load-home-data.ts — loads every Home section in parallel
+src/server/home/load-home-data.ts — orchestrates the shared Home loading
 src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here)
-src/server/home/load-overdue-request-items.ts — sent, unexpired document requests past due (Start here)
+src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
 src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
-src/server/home/load-start-here.ts — gathers all Start here sources and picks the top item
 src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
 src/server/home/load-week-task-items.ts — my open tasks due this week
 src/server/home/my-company-ids.ts — companies assigned to the user, or null for no limit
@@ -902,13 +930,16 @@ src/server/home/rank-start-here.test.ts — unit tests for ranking and pick
 src/server/home/rank-start-here.ts — pure ranking for Start here (source order, then oldest day)
 src/server/home/soft-section.ts — runs one source; logs non-permission failures and returns empty
 src/server/home/start-here-priority.ts — Most urgent first: overdue deadlines, then overdue tasks, then envelopes, approvals, billing gaps and requests
+src/server/home/to-coverage-item.ts — coverage issue row to a Home item
+src/server/home/load-home-sources.ts — loads the shared Home sources once per page load
+src/server/home/build-start-here.ts — picks the Start here item from the shared sources
 src/server/mcp/assert-mcp-person.ts — refuses agents for MCP changes
-src/server/mcp/connect-score.ts — connects Score and returns its token once
+src/server/mcp/connect-score.ts — single locked transaction for token plus Score connection
 src/server/mcp/create-agent-token.ts — creates an agent token
 src/server/mcp/disconnect-score.ts — disconnects Score and revokes its token
 src/server/mcp/enabled-tool-names.ts — names of switched-on tools
 src/server/mcp/get-score-connection.ts — Score connection for the page
-src/server/mcp/insert-agent-token.ts — stores a token and its audit entry
+src/server/mcp/insert-agent-token.ts — wrapper that runs insertAgentTokenIn in its own transaction
 src/server/mcp/list-agent-tokens.ts — lists agent tokens without hashes
 src/server/mcp/list-tool-settings.ts — lists tools with their switches
 src/server/mcp/read-tool-overrides.ts — saved switches by tool name
@@ -916,6 +947,7 @@ src/server/mcp/revoke-agent-token.ts — revokes a token
 src/server/mcp/schemas.ts — zod schemas for MCP input
 src/server/mcp/score-token-name.ts — name of the Score token
 src/server/mcp/set-tool-enabled.ts — turns a tool on or off
+src/server/mcp/insert-agent-token-in.ts — inserts an agent token and its audit entry inside the caller transaction
 src/server/recycle-bin/deleted-item.ts — DeletedItem type
 src/server/recycle-bin/deleted-kinds.ts — bin kinds, labels and permission resource per kind
 src/server/recycle-bin/deleted-loaders.ts — loader for each kind

@@ -432,7 +432,7 @@ src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, con
 src/app/(staff)/_home/HomeScoreStrip.tsx — Score connected strip with link to Score settings
 src/app/(staff)/_home/HomeScoreTag.tsx — small "Drafted by Score" tag
 src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
-src/app/(staff)/_home/NeedAFixCard.tsx — "Need a fix" card
+src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
 src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item, or the plain no-late line
 src/app/(staff)/_home/given-name-of.test.ts — unit test for it
 src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word

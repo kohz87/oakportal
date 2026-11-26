@@ -6,8 +6,10 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertAdminRemains } from "./assert-admin-remains";
+import { lockAdminMemberships } from "./lock-admin-memberships";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
 import { assertPersonCtx } from "./assert-person";
+import { revokeMemberAgentTokens } from "./revoke-member-agent-tokens";
 import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
 
@@ -19,6 +21,7 @@ export async function deactivateMember(ctx: Ctx, input: unknown): Promise<void> 
   await requirePermission(ctx, "users", "update");
   if (values.userId === ctx.userId) throw new ConflictError("You cannot suspend your own access.");
   await db.$transaction(async (tx) => {
+    await lockAdminMemberships(tx, ctx.workspaceId);
     const member = await loadMember(tx, ctx.workspaceId, values.userId);
     if (member.membershipStatus === "SUSPENDED") return;
     await assertHoldsRoleGrants(ctx, ctx.workspaceId, member.roleId);
@@ -31,11 +34,12 @@ export async function deactivateMember(ctx: Ctx, input: unknown): Promise<void> 
       where: { userId: member.userId, workspaceId: ctx.workspaceId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+    await revokeMemberAgentTokens(tx, ctx.workspaceId, member.userId);
     await writeAudit(tx, ctx, {
       action: "USER_SUSPENDED",
       resource: "users",
       resourceId: member.userId,
-      summary: "Suspended " + member.name + " in this workspace and ended their sessions here",
+      summary: "Suspended " + member.name + " in this workspace and ended their sessions and agent tokens here",
       before: { membershipStatus: member.membershipStatus },
       after: { membershipStatus: "SUSPENDED" },
     });

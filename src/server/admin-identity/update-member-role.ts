@@ -5,6 +5,7 @@ import { db } from "@/lib/db/client";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertAdminRemains } from "./assert-admin-remains";
+import { lockAdminMemberships } from "./lock-admin-memberships";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
 import { assertPersonCtx } from "./assert-person";
 import { isCountedAdmin } from "./is-counted-admin";
@@ -18,6 +19,7 @@ export async function updateMemberRole(ctx: Ctx, input: unknown): Promise<{ chan
   const values = parseOrThrow(updateMemberRoleSchema, input);
   await requirePermission(ctx, "users", "update");
   return db.$transaction(async (tx) => {
+    await lockAdminMemberships(tx, ctx.workspaceId);
     const member = await loadMember(tx, ctx.workspaceId, values.userId);
     const next = await loadRole(tx, ctx.workspaceId, values.roleId);
     if (member.roleId === next.id) return { changed: false };

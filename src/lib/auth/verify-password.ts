@@ -1,5 +1,1 @@
-import { compare } from "bcryptjs";
-
-export function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
-  return compare(password, passwordHash);
-}
+export { verifyPassword } from "./password/verify-password";

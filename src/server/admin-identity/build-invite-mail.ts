@@ -13,7 +13,7 @@ export function buildInviteMail(input: InviteMailInput): { subject: string; text
     text:
       "Hello " + input.name + ",\n\n" +
       input.inviterName + " has invited you to " + input.workspaceName + " on Oakportal.\n" +
-      "Set your password with this link within 30 minutes:\n\n" + input.link + "\n\n" +
+      "Set your password with this link within 7 days:\n\n" + input.link + "\n\n" +
       "If you were not expecting this invitation, ignore this email.",
   };
 }

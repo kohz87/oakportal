@@ -24,6 +24,9 @@ export function NeedAFixCard({ section, connected }: NeedAFixCardProps) {
           <ButtonLink href="/tasks" variant="ghost" size="sm">
             Tasks
           </ButtonLink>
+          <ButtonLink href="/money/billing" variant="ghost" size="sm">
+            Billing
+          </ButtonLink>
         </>
       }
     >

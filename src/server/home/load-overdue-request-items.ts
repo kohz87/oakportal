@@ -13,7 +13,8 @@ import { lateText } from "./late-text";
 
 const OPEN_REQUEST_STATUSES = ["REQUEST_PENDING", "REQUEST_IN_PROGRESS", "REQUEST_WAITING_CLIENT"] as const;
 
-// Sent document requests that are past their due date and have not expired.
+// Sent document requests that are past their due date and have not expired. Only Start here uses them, so the count
+// is the rows loaded (no separate count query).
 export async function loadOverdueRequestItems(ctx: Ctx, clock: HomeClock): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "vault", "read"))) return emptySection();
   const where = {
@@ -24,18 +25,15 @@ export async function loadOverdueRequestItems(ctx: Ctx, clock: HomeClock): Promi
     OR: [{ expiresAt: null }, { expiresAt: { gt: clock.now } }],
   };
   const scoped = getScopedDb(ctx);
-  const [count, rows] = await Promise.all([
-    scoped.clientRequest.count({ where }),
-    scoped.clientRequest.findMany({
-      where,
-      orderBy: [{ dueDate: "asc" }, { id: "asc" }],
-      take: HOME_ROW_LIMIT,
-      select: { id: true, title: true, companyId: true, dueDate: true },
-    }),
-  ]);
+  const rows = await scoped.clientRequest.findMany({
+    where,
+    orderBy: [{ dueDate: "asc" }, { id: "asc" }],
+    take: HOME_ROW_LIMIT,
+    select: { id: true, title: true, companyId: true, dueDate: true },
+  });
   const names = await loadCompanyNames(ctx, rows.map((row) => row.companyId));
   return {
-    count,
+    count: rows.length,
     items: rows.flatMap((row) => {
       if (row.dueDate === null) return [];
       const dayKey = storedDayKey(row.dueDate);

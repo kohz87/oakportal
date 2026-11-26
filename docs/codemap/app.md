@@ -405,10 +405,10 @@ src/app/(staff)/services/page.tsx — Placeholder page for /services (Phase 2)
 
 ## src/app/(staff)/setup/audit
 src/app/(staff)/setup/audit/page.tsx — Placeholder page for /setup/audit (Phase 5)
-src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — client drawer with the redacted changes for one entry
+src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — GET filter form for the audit list
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table; the time cell opens the drawer
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with humanized wrapping action pill, raw name as title
 src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
 src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters

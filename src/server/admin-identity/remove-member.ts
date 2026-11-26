@@ -6,8 +6,10 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertAdminRemains } from "./assert-admin-remains";
+import { lockAdminMemberships } from "./lock-admin-memberships";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
 import { assertPersonCtx } from "./assert-person";
+import { revokeMemberAgentTokens } from "./revoke-member-agent-tokens";
 import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
 
@@ -18,6 +20,7 @@ export async function removeMember(ctx: Ctx, input: unknown): Promise<void> {
   await requirePermission(ctx, "users", "delete");
   if (values.userId === ctx.userId) throw new ConflictError("You cannot remove yourself from this workspace.");
   await db.$transaction(async (tx) => {
+    await lockAdminMemberships(tx, ctx.workspaceId);
     const member = await loadMember(tx, ctx.workspaceId, values.userId);
     await assertHoldsRoleGrants(ctx, ctx.workspaceId, member.roleId);
     await assertAdminRemains(tx, ctx.workspaceId, member, false);
@@ -28,6 +31,7 @@ export async function removeMember(ctx: Ctx, input: unknown): Promise<void> {
       where: { userId: member.userId, workspaceId: ctx.workspaceId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+    await revokeMemberAgentTokens(tx, ctx.workspaceId, member.userId);
     await writeAudit(tx, ctx, {
       action: "USER_REMOVED",
       resource: "users",

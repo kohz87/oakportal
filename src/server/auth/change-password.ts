@@ -2,7 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { createSession } from "@/lib/auth/create-session";
 import { hashPassword } from "@/lib/auth/hash-password";
-import { verifyPassword } from "@/lib/auth/verify-password";
+import { verifyPassword } from "@/lib/auth/password/verify-password";
 import { db } from "@/lib/db/client";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";

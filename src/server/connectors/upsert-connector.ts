@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { aiModelIdsOf } from "./ai-model-ids-of";
 import { assertPersonConnector } from "./assert-person-connector";
+import { assertSecretReentered } from "./assert-secret-reentered";
 import { assertRequiredSecrets } from "./assert-required-secrets";
 import type { ConnectorDto } from "./connector-dto";
 import { CONNECTOR_TYPE_LABELS, DEFAULT_PROVIDER, PROVIDER_NAMES } from "./provider-labels";
@@ -40,6 +41,7 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
     throw new ValidationError("This connector was saved as another type.");
   }
   const savedConfig = existingRow ? readConnectorConfig(existingRow.id, existingRow.configEncrypted) : {};
+  assertSecretReentered(req.type, incoming, savedConfig);
   const merged = mergeConnectorValues(req.type, incoming, savedConfig);
   assertRequiredSecrets(req.type, merged);
   const stored = parseOrThrow(schema, merged) as Record<string, unknown>;

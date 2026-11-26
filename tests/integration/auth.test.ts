@@ -8,6 +8,7 @@ vi.mock("@/lib/auth/hash-password", async (importOriginal) => {
   return { hashPassword: vi.fn(original.hashPassword) };
 });
 
+import { argon2id } from "hash-wasm";
 import { hashPassword } from "@/lib/auth/hash-password";
 import { sendMail } from "@/lib/mail/send-mail";
 import { ctxForMembership } from "@/lib/auth/ctx-for-membership";
@@ -81,6 +82,47 @@ describe("sign-in", () => {
     if (!result.ok) throw new Error("sign-in failed in test setup");
     await signOut(result.token);
     expect(await loadSessionByToken(result.token)).toBeNull();
+  }, TIMEOUT);
+});
+
+describe("argon2 accounts", () => {
+  async function argon2Hash(password: string): Promise<string> {
+    return argon2id({
+      password,
+      salt: new Uint8Array(16).fill(7),
+      parallelism: 1,
+      iterations: 2,
+      memorySize: 1024,
+      hashLength: 32,
+      outputType: "encoded",
+    });
+  }
+
+  it("signs in with an Argon2id hash, upgrades it to bcrypt and audits without secrets", async () => {
+    const { user } = await setupMember();
+    const oldHash = await argon2Hash(OLD_PASSWORD);
+    expect(oldHash.startsWith("$argon2id$")).toBe(true);
+    await db.user.update({ where: { id: user.id }, data: { passwordHash: oldHash } });
+    expect((await signIn({ email: user.email, password: "Wrong-Passphrase-1" })).ok).toBe(false);
+    expect((await signIn({ email: user.email, password: OLD_PASSWORD })).ok).toBe(true);
+    const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id }, omit: { passwordHash: false } });
+    expect(fresh.passwordHash).toMatch(/^\$2[aby]\$12\$/);
+    const audit = await db.auditLog.findMany({ where: { resourceId: user.id, action: "PASSWORD_HASH_UPGRADED" } });
+    expect(audit).toHaveLength(1);
+    expect(JSON.stringify(audit[0])).not.toContain(OLD_PASSWORD);
+    expect(JSON.stringify(audit[0])).not.toContain("argon2id");
+    expect((await signIn({ email: user.email, password: OLD_PASSWORD })).ok).toBe(true);
+  }, TIMEOUT);
+
+  it("lets change-password and reset-password work on an Argon2 account", async () => {
+    const { ws, user } = await setupMember();
+    await db.user.update({ where: { id: user.id }, data: { passwordHash: await argon2Hash(OLD_PASSWORD) } });
+    const ctx = await ctxForMembership(user.id, ws.id);
+    if (!ctx) throw new Error("no ctx in test setup");
+    await changePassword(ctx, { currentPassword: OLD_PASSWORD, newPassword: NEW_PASSWORD });
+    const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id }, omit: { passwordHash: false } });
+    expect(fresh.passwordHash).toMatch(/^\$2[aby]\$/);
+    expect((await signIn({ email: user.email, password: NEW_PASSWORD })).ok).toBe(true);
   }, TIMEOUT);
 });
 

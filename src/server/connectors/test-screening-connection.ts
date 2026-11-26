@@ -11,5 +11,5 @@ export async function testScreeningConnection(settings: ScreeningValues): Promis
   const res = await probeGet(settings.baseUrl + "/", bearerHeaders(settings.apiKey));
   return res.status > 0 && res.status < 500
     ? { ok: true, message: "The screening service answered." }
-    : { ok: false, message: "The screening service could not be reached" + (res.status ? " (HTTP " + res.status + ")" : "") + "." };
+    : { ok: false, message: "The screening service could not be reached." };
 }

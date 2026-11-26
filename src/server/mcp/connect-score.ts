@@ -7,7 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertMcpPerson } from "./assert-mcp-person";
 import { enabledToolNames } from "./enabled-tool-names";
-import { insertAgentToken } from "./insert-agent-token";
+import { insertAgentTokenIn } from "./insert-agent-token-in";
 import { SCORE_TOKEN_NAME } from "./score-token-name";
 import { connectScoreSchema } from "./schemas";
 
@@ -18,21 +18,24 @@ export async function connectScore(ctx: Ctx, input: unknown) {
   const userId = assertMcpPerson(ctx);
   await requirePermission(ctx, "mcp", "update");
   const scoped = getScopedDb(ctx);
-  const existing = await scoped.scoreConnection.findFirst({ where: {}, select: { id: true, status: true } });
-  if (existing?.status === "CONNECTED") throw new ConflictError("Score is already connected. Disconnect it first.");
   const scopes = await enabledToolNames(ctx);
   if (scopes.length === 0) throw new ValidationError("Switch on at least one tool before connecting Score.");
   const built = buildAgentToken();
-  const token = await insertAgentToken(ctx, {
-    name: SCORE_TOKEN_NAME,
-    scopes,
-    expiresAt: null,
-    createdById: userId,
-    built,
-    auditSummary: "Connected Score",
-  });
   const connectedAt = new Date();
-  await scoped.$transaction(async (tx) => {
+  // One transaction: a per-workspace lock serialises double submits, the existing connection is read under it, and
+  // the token and the connection are written together, so a failure never leaves a live token behind.
+  const token = await scoped.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"score-connect:" + ctx.workspaceId}))`;
+    const existing = await tx.scoreConnection.findFirst({ where: {}, select: { id: true, status: true } });
+    if (existing?.status === "CONNECTED") throw new ConflictError("Score is already connected. Disconnect it first.");
+    const token = await insertAgentTokenIn(tx, ctx, {
+      name: SCORE_TOKEN_NAME,
+      scopes,
+      expiresAt: null,
+      createdById: userId,
+      built,
+      auditSummary: "Connected Score",
+    });
     if (existing) {
       await tx.scoreConnection.update({
         where: { id: existing.id },
@@ -50,6 +53,7 @@ export async function connectScore(ctx: Ctx, input: unknown) {
       summary: "Connected Score",
       after: { baseUrl: data.baseUrl, scopes },
     });
+    return token;
   });
   return { baseUrl: data.baseUrl, token: built.token, tokenPrefix: token.tokenPrefix, scopes };
 }

@@ -16,6 +16,9 @@ vi.mock("nodemailer", () => ({
   createTransport: vi.fn(() => ({ verify, sendMail, close })),
 }));
 
+// The sample host does not resolve; the host check has its own tests.
+vi.mock("@/server/connectors/assert-allowed-host", () => ({ resolveAllowedHost: vi.fn(async (host: string) => host) }));
+
 let db: PrismaClient;
 let ws: TestWorkspace;
 let ctx: Ctx;

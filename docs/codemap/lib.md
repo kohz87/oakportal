@@ -48,7 +48,7 @@ src/lib/auth/rate-limit/sign-in-key.ts — Rate-limit key for sign-in attempts p
 
 ## src/lib/auth
 src/lib/auth/read-session.ts — Reads session from request cookie
-src/lib/auth/require-ctx.ts — Ctx for signed-in person or throws
+src/lib/auth/require-ctx.ts — request ctx from the session, wrapped in React cache()
 src/lib/auth/revoke-session.ts — Revokes one session
 src/lib/auth/revoke-user-sessions.ts — Revokes all sessions of a user
 src/lib/auth/session-client.ts — Client type usable for session writes
@@ -60,7 +60,10 @@ src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
 src/lib/auth/session-ttl.ts — Session lifetime (12 h)
 src/lib/auth/set-session-cookie.ts — Sets session cookie
 src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
-src/lib/auth/verify-password.ts — bcrypt compare
+src/lib/auth/verify-password.ts — re-export of the password/verify-password function
+src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ password hashes
+src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password hashes
+src/lib/auth/password/verify-password.ts — verifies a password against a bcrypt or Argon2 hash; false for an unknown or damaged hash
 src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the session id or null
 
 ## src/lib/crypto

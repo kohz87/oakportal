@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTokenCache } from "@/lib/sharepoint/clear-token-cache";
 import { runConnectorTest } from "./run-connector-test";
 
+vi.mock("./assert-allowed-host", () => ({ resolveAllowedHost: vi.fn(async (host: string) => host) }));
+
 const SECRET_KEY = "sk-made-up-SECRET-key-999";
 const sendMail = vi.fn();
 const verify = vi.fn();

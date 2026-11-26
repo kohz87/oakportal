@@ -43,6 +43,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# migration fixture scratch (generated SQL, schema copy, uploads)
+scripts/migration/fixture/.tmp/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# migration reports (may hold ids and counts from real data)
+/scripts/migration/reports

@@ -116,7 +116,7 @@ describe("workspace backups", () => {
 
   it("keeps only the newest backups when pruning", async () => {
     const { ctx } = await personFor("backup-prune", FULL);
-    for (let i = 0; i < 3; i++) await createWorkspaceBackup(ctx, { name: "Backup " + i });
+    for (let i = 0; i < 3; i++) await createWorkspaceBackup(ctx, { name: "Backup " + i, backupType: "SCHEDULED" });
     const removed = await pruneWorkspaceBackups(ctx, 2);
     expect(removed).toBe(1);
     expect((await listWorkspaceBackups(ctx)).length).toBe(2);

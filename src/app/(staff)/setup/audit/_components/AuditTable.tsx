@@ -1,4 +1,5 @@
 import { DataTable, Pill, type DataColumn } from "@/components/ui";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { AuditRowView } from "../_lib/to-audit-row-view";
 
 const COLUMNS: readonly DataColumn<AuditRowView>[] = [
@@ -6,8 +7,13 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
   {
     key: "action",
     label: "Action",
-    width: "nowrap",
-    render: (row) => <Pill tone={row.tone}>{row.action}</Pill>,
+    render: (row) => (
+      <span title={row.action}>
+        <Pill tone={row.tone} className="pill-wrap">
+          {humanizeEnum(row.action)}
+        </Pill>
+      </span>
+    ),
   },
   { key: "summary", label: "Description", width: "grow" },
   { key: "actor", label: "User" },

@@ -1,6 +1,8 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import { createSession } from "@/lib/auth/create-session";
-import { verifyPassword } from "@/lib/auth/verify-password";
+import { hashPassword } from "@/lib/auth/hash-password";
+import { isArgon2Hash } from "@/lib/auth/password/is-argon2-hash";
+import { verifyPassword } from "@/lib/auth/password/verify-password";
 import { GLOBAL_SIGN_IN_KEY, SIGN_IN_GLOBAL, SIGN_IN_PER_ACCOUNT, signInKey } from "@/lib/auth/rate-limit/limits";
 import { checkRateLimit } from "@/lib/auth/rate-limit/check-rate-limit";
 import { db } from "@/lib/db/client";
@@ -9,6 +11,7 @@ import { getDummyHash } from "./dummy-hash";
 import { normalizeEmail } from "./normalize-email";
 import { recordSignInFailure } from "./record-sign-in-failure";
 import { signInSchema } from "./schemas";
+import { upgradePasswordHash } from "./upgrade-password-hash";
 
 export const GENERIC_SIGN_IN_ERROR = "Email or password is incorrect.";
 
@@ -43,12 +46,16 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
     await recordSignInFailure(email, user?.id ?? null, input.ip);
     return FAILED;
   }
+  // Argon2 hashes (migrated from Oakcloud) are replaced by bcrypt once the password has been proven.
+  const storedHash = user.passwordHash;
+  const upgradedHash = storedHash && isArgon2Hash(storedHash) ? await hashPassword(parsed.data.password) : null;
   const token = await db.$transaction(async (tx) => {
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const created = await createSession(
       { userId: user.id, workspaceId: ctx.workspaceId, ip: input.ip, userAgent: input.userAgent },
       tx,
     );
+    if (storedHash && upgradedHash) await upgradePasswordHash(tx, { ...ctx, ip: input.ip }, user, storedHash, upgradedHash);
     await writeAudit(tx, { ...ctx, ip: input.ip }, {
       action: "SIGN_IN",
       resource: "users",

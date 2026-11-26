@@ -6,6 +6,7 @@ import { encodeNdjson } from "@/lib/backup/encode-ndjson";
 import { fileEntryName } from "@/lib/backup/file-entry-name";
 import { readStoredFile } from "@/lib/storage/read-file";
 import { readModelRows } from "./read-model-rows";
+import { redactBackupRows } from "./redact-backup-rows";
 
 export interface PackedFile {
   id: string;
@@ -29,7 +30,7 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
   const models: Record<string, number> = {};
   const dataEntries: BackupPayload["dataEntries"] = [];
   for (const model of backupModelNames()) {
-    const rows = await readModelRows(scoped, model);
+    const rows = redactBackupRows(model, (await readModelRows(scoped, model)) as Record<string, unknown>[]);
     models[model] = rows.length;
     dataEntries.push({ name: dataEntryName(model), bytes: encodeNdjson(rows) });
   }

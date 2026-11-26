@@ -117,7 +117,7 @@ src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Client page, company list (split layout, sticky side), company form and owner dialog styles
 src/styles/contacts.css — Contact page hint, error and layout helpers
-src/styles/controls.css — Buttons, pills, chips (centred inline-flex), fields, tabs, toggles
+src/styles/controls.css — buttons, inputs, pills (including .pill-wrap), toggles and other controls
 src/styles/data.css — Tables, lists, stats, bars, empty states, steppers
 src/styles/documents.css — Viewer, signing, wizard, PDF preview styles
 src/styles/index.css — Entry: fonts, then all sheets in cascade order

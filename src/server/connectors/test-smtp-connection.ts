@@ -1,5 +1,6 @@
 import { createTransport } from "nodemailer";
 import type { z } from "zod";
+import { resolveAllowedHost } from "./assert-allowed-host";
 import type { ConnectorTestOutcome } from "./connector-test-outcome";
 import type { smtpValuesSchema } from "./provider-schemas";
 
@@ -7,8 +8,17 @@ type SmtpValues = z.output<typeof smtpValuesSchema>;
 
 // Checks the SMTP server with verify(). When a recipient is given, also sends one short test message to it.
 export async function testSmtpConnection(settings: SmtpValues, recipient?: string): Promise<ConnectorTestOutcome> {
+  const CONNECT_FAILED = { ok: false, message: "Could not connect or sign in. Check the host, port, encryption and login." };
+  let address: string;
+  try {
+    address = await resolveAllowedHost(settings.host, { kind: "smtp", port: settings.port });
+  } catch {
+    return CONNECT_FAILED;
+  }
+  // Connect to the address that was checked, and verify the certificate against the host name that was typed.
   const transport = createTransport({
-    host: settings.host,
+    host: address,
+    tls: { servername: settings.host },
     port: settings.port,
     secure: settings.secure,
     auth: settings.user ? { user: settings.user, pass: settings.pass } : undefined,
@@ -17,7 +27,7 @@ export async function testSmtpConnection(settings: SmtpValues, recipient?: strin
     try {
       await transport.verify();
     } catch {
-      return { ok: false, message: "Could not connect or sign in. Check the host, port, encryption and login." };
+      return CONNECT_FAILED;
     }
     if (!recipient) return { ok: true, message: "Connected to the SMTP server." };
     try {
