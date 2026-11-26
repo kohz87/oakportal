@@ -10,6 +10,6 @@ export async function countOverdueDeadlines(ctx: Ctx, input: unknown = {}) {
   parseOrThrow(emptyInputSchema, input);
   await requirePermission(ctx, "deadlines", "read");
   return getScopedDb(ctx).deadlineOccurrence.count({
-    where: { status: "OPEN", operativeDueDate: { lt: sgToday() } },
+    where: { status: "OPEN", operativeDueDate: { lt: sgToday() }, company: { deletedAt: null } },
   });
 }

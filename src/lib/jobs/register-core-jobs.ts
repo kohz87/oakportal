@@ -1,8 +1,12 @@
 import { cleanupAuthJob } from "./jobs/cleanup-auth";
+import { deadlinesReconcileJob } from "./jobs/deadlines-reconcile";
+import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { getJob, registerJob } from "./registry";
 
 // Registers the built-in jobs. Safe to call more than once.
 export function registerCoreJobs(): void {
-  if (getJob("cleanup-auth")) return;
-  registerJob("cleanup-auth", "17 3 * * *", cleanupAuthJob);
+  if (!getJob("cleanup-auth")) registerJob("cleanup-auth", "17 3 * * *", cleanupAuthJob);
+  // 09:15 Singapore time (TZ is Asia/Singapore): reminders for open document requests.
+  if (!getJob("document-request-reminders")) registerJob("document-request-reminders", "15 9 * * *", documentRequestRemindersJob);
+  if (!getJob("deadlines-reconcile")) registerJob("deadlines-reconcile", "37 3 * * *", deadlinesReconcileJob);
 }

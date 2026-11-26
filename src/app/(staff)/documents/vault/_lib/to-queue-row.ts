@@ -1,0 +1,41 @@
+import { formatDate } from "@/lib/time/format";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import type { PillTone } from "@/components/ui";
+import { queueStatusTone } from "./queue-status-tone";
+import type { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { queueStatusLabel } from "@/server/vault/queue-status-label";
+import type { PipelineStatus } from "@/generated/prisma/enums";
+
+export type VaultListRow = Awaited<ReturnType<typeof listVaultDocuments>>["rows"][number];
+
+export interface VaultQueueRowView {
+  id: string;
+  fileName: string;
+  companyName: string;
+  statusLabel: string;
+  statusTone: PillTone;
+  duplicate: boolean;
+  category: string;
+  subCategory: string;
+  documentType: string;
+  pages: string;
+  uploaded: string;
+}
+
+// One queue row, with the words and formats the screen shows.
+export function toQueueRow(row: VaultListRow): VaultQueueRowView {
+  const statusLabel = queueStatusLabel(row.pipelineStatus as PipelineStatus);
+  return {
+    id: row.id,
+    fileName: row.fileName,
+    companyName: row.companyName ?? "No company",
+    statusLabel,
+    statusTone: queueStatusTone(statusLabel),
+    duplicate: row.duplicateStatus === "SUSPECTED",
+    category: row.category ? humanizeEnum(row.category) : "Not set",
+    subCategory: row.subCategory ? humanizeEnum(row.subCategory) : "Not set",
+    documentType: row.documentType,
+    pages: row.pageCount === null ? "—" : String(row.pageCount),
+    uploaded: formatDate(row.createdAt),
+  };
+}

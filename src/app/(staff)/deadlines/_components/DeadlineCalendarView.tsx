@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Card } from "@/components/ui";
 import type { CalendarDay } from "@/server/deadlines/group-deadline-calendar";
 import { deadlineHref } from "../_lib/deadline-href";
@@ -19,11 +18,11 @@ export interface DeadlineCalendarViewProps {
 export function DeadlineCalendarView({ data, months, search }: DeadlineCalendarViewProps) {
   const byDay = new Map(data.days.map((entry) => [entry.day, entry]));
   return (
-    <div className="grid" style={{ "--min": "420px" } as CSSProperties}>
+    <div className="grid min-420">
       {data.truncated ? <p className="mut">Only the first 5,000 deadlines in this range are counted.</p> : null}
       {months.map((month) => (
         <Card key={month} title={monthLabel(month)} subtitle="Due dates, Singapore business calendar">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, padding: "0 16px 16px" }}>
+          <div className="cal-grid">
             {WEEKDAYS.map((weekday) => (
               <span key={weekday} className="mut">{weekday}</span>
             ))}
@@ -37,28 +36,19 @@ export function DeadlineCalendarView({ data, months, search }: DeadlineCalendarV
                 : null;
               const body = (
                 <>
-                  <span style={{ fontSize: 12, fontWeight: 700 }}>{Number(cell.day.slice(8, 10))}</span>
+                  <span className="cal-n">{Number(cell.day.slice(8, 10))}</span>
                   {entry ? (
-                    <span style={{ fontSize: 11 }}>
+                    <span className="cal-s">
                       {entry.total} due, {entry.open} open
                     </span>
                   ) : null}
                 </>
               );
-              const style = {
-                minHeight: 56,
-                padding: 4,
-                borderRadius: 8,
-                display: "flex",
-                flexDirection: "column" as const,
-                gap: 2,
-                background: entry && entry.open > 0 ? "var(--amberBg)" : "var(--bg)",
-                color: entry && entry.open > 0 ? "var(--amber)" : "var(--ink)",
-              };
+              const dayClass = entry && entry.open > 0 ? "cal-day open" : "cal-day";
               return href ? (
-                <Link key={cell.day} href={href} scroll={false} style={style}>{body}</Link>
+                <Link key={cell.day} href={href} scroll={false} className={dayClass}>{body}</Link>
               ) : (
-                <div key={cell.day} style={style}>{body}</div>
+                <div key={cell.day} className={dayClass}>{body}</div>
               );
             })}
           </div>

@@ -34,7 +34,14 @@ export type ComputeOccurrenceInput = {
   financialYearEnd: { day: number; month: number } | null;
   incorporationDate: Date | null;
   holidays: Date[];
+  // Days off as JS weekday numbers (0 = Sunday). Defaults to Saturday and Sunday.
+  weekendDays?: readonly number[];
+  // When set, periodStart..periodEnd is one obligation period (a financial period, or the span of a year of
+  // assessment): exactly one cycle is evaluated, with this year of assessment. Singapore midnights.
+  obligationPeriod?: ObligationPeriodInput;
 };
+
+export type ObligationPeriodInput = { start: Date; end: Date; yearOfAssessment: number | null };
 
 export type ComputedOccurrence = {
   key: string;
@@ -59,6 +66,9 @@ export type NormalizedMilestone = {
 export type EngineContext = {
   cycle: CycleWindow;
   yearOfAssessment: number;
+  // The obligation period being evaluated, or null when the cycle itself is the period.
+  obligationPeriod: { start: DateOnly; end: DateOnly } | null;
+  weekendDays: readonly number[];
   parameters: Record<string, unknown>;
   financialYearEnd: { day: number; month: number } | null;
   incorporationDate: DateOnly | null;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { EmptyState, PageHead, type SelectOption } from "@/components/ui";
+import { Suspense } from "react";
+import { EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
 import { listCatalog } from "@/server/catalog/list-catalog";
@@ -12,7 +13,7 @@ import { AssignServiceDialog } from "./_components/AssignServiceDialog";
 import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
 import { ServicesRoster, type RosterTableRow } from "./_components/ServicesRoster";
-import { ServicesSearchForm } from "./_components/ServicesSearchForm";
+import { ServicesSearchActive } from "./_components/ServicesSearchActive";
 
 export const metadata: Metadata = { title: "Services · Oakportal" };
 
@@ -69,7 +70,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         actions={<AssignServiceDialog companies={companyOptions} variants={variantOptions} />}
       />
       <div className="tools">
-        <ServicesSearchForm q={search.q} />
+        <div className="tools-l">
+          <Suspense fallback={null}>
+            <InlineSearch placeholder="Search companies" />
+          </Suspense>
+          <ServicesSearchActive search={search} />
+        </div>
       </div>
       <ServicesRoster families={roster.families} rows={rows} search={search} />
       {search.service ? (

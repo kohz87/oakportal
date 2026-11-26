@@ -12,3 +12,46 @@
 .svc-hint{font-size:12.5px;color:var(--muted);margin:0}
 .svc-error{font-size:13px;color:var(--red);margin:0}
 .svc-error:empty{display:none}
+/* Filter row: one .tools row with chips, inline search, the Filters pill and active filter chips. */
+.tools-l{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.work-filter{display:flex;flex-direction:column;gap:10px}
+/* Grids and lists (replace inline styles) */
+.grid.min-230{--min:230px}
+.grid.min-280{--min:280px}
+.grid.min-420{--min:420px}
+.pad-x{padding:0 16px}
+.fieldset-plain{border:0;padding:0;margin:0}
+.rule-side{flex:1 1 280px}
+.rule-main{flex:2 1 420px;min-width:0}
+/* Task board */
+.board-col{background:var(--soft);padding:12px;gap:10px}
+.board-card{padding:12px;gap:6px;color:inherit;box-shadow:none}
+.board-co{font-weight:700;overflow-wrap:anywhere}
+.board-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.board-meta .pill,.board-card .pill{flex-shrink:0;white-space:nowrap}
+.board-foot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+/* Pipelines */
+.stage-line{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+/* Deadlines: workload, calendar, matrix */
+.wl-row{display:flex;flex-direction:column;gap:6px;padding:0 16px}
+.wl-head{display:flex;justify-content:space-between;gap:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 16px 16px}
+.cal-day{min-height:56px;padding:4px;border-radius:8px;display:flex;flex-direction:column;gap:2px;background:var(--bg);color:var(--ink)}
+.cal-day.open{background:var(--amberBg);color:var(--amber)}
+.cal-n{font-size:12px;font-weight:700}
+.cal-s{font-size:11px}
+.mx-cell.none{background:var(--bg);color:var(--faint)}
+.mx-cell.overdue{background:var(--redBg);color:var(--red)}
+.mx-cell.due_soon{background:var(--amberBg);color:var(--amber)}
+.mx-cell.upcoming{background:var(--blueBg);color:var(--blue)}
+.mx-cell.filed{background:var(--oakSoft);color:var(--oakDeep)}
+.matrix.mx-1{grid-template-columns:minmax(140px,1.3fr) repeat(1,minmax(0,1fr))}
+.matrix.mx-2{grid-template-columns:minmax(140px,1.3fr) repeat(2,minmax(0,1fr))}
+.matrix.mx-3{grid-template-columns:minmax(140px,1.3fr) repeat(3,minmax(0,1fr))}
+.matrix.mx-4{grid-template-columns:minmax(140px,1.3fr) repeat(4,minmax(0,1fr))}
+.matrix.mx-5{grid-template-columns:minmax(140px,1.3fr) repeat(5,minmax(0,1fr))}
+.matrix.mx-6{grid-template-columns:minmax(140px,1.3fr) repeat(6,minmax(0,1fr))}
+.matrix.mx-7{grid-template-columns:minmax(140px,1.3fr) repeat(7,minmax(0,1fr))}
+.matrix.mx-8{grid-template-columns:minmax(140px,1.3fr) repeat(8,minmax(0,1fr))}
+.matrix.mx-9{grid-template-columns:minmax(140px,1.3fr) repeat(9,minmax(0,1fr))}
+.matrix.mx-10{grid-template-columns:minmax(140px,1.3fr) repeat(10,minmax(0,1fr))}

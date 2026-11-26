@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+const id = z.string().trim().min(1).max(64);
+const statusFilter = z.enum(["all", "DRAFT", "FINALIZED", "ARCHIVED"]);
+
+export const MAX_BATCH_ITEMS = 100;
+
+export const startGenerationBatchSchema = z.object({
+  templateIds: z.array(id).min(1, "Choose at least one template.").max(20, "Choose at most 20 templates."),
+  companyIds: z.array(id).min(1, "Choose at least one company.").max(25, "Choose at most 25 companies."),
+  masterValues: z.record(z.string().trim().min(1).max(100), z.string().trim().max(500)).default({}),
+});
+
+export const batchItemRefSchema = z.object({ batchId: id, itemId: id });
+
+export const documentRefSchema = z.object({ documentId: id });
+
+export const listGeneratedDocumentsSchema = z.object({
+  status: statusFilter.default("all"),
+  q: z.string().trim().max(120).default(""),
+  companyId: id.optional(),
+});
+
+export const unlockDocumentSchema = z.object({
+  documentId: id,
+  reason: z.string().trim().min(3, "Give a reason for unlocking (at least 3 characters).").max(300),
+});
+
+export const addDocumentCommentSchema = z.object({
+  documentId: id,
+  content: z.string().trim().min(1, "Write a comment first.").max(1000, "Comments are at most 1,000 characters."),
+});
+
+export const setDocumentCommentStatusSchema = z.object({
+  documentId: id,
+  commentId: id,
+  status: z.enum(["OPEN", "RESOLVED"]),
+});
+

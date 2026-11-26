@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { renderPdfPages } from "./render-pdf-pages";
+
+// Draws each page of the document's PDF in the page flow. Nothing scrolls inside this box.
+export function GeneratedPdfPreview({ src }: { src: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let cancelled = false;
+    renderPdfPages(src, host).then(
+      (count) => {
+        if (!cancelled) setPages(count);
+      },
+      () => {
+        if (!cancelled) setError("The preview could not be drawn. Download the PDF instead.");
+      },
+    );
+    return () => {
+      cancelled = true;
+      host.replaceChildren();
+    };
+  }, [src]);
+  return (
+    <div className="stack">
+      <div ref={hostRef} className="stack" aria-label="Document pages" />
+      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {pages > 0 ? <p className="mut">{pages === 1 ? "1 page" : pages + " pages"}</p> : null}
+    </div>
+  );
+}
+

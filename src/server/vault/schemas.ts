@@ -1,0 +1,66 @@
+import { DocumentCategory, DocumentLinkType, DocumentSubCategory, DuplicateAction } from "@/generated/prisma/client";
+import { z } from "zod";
+import { MAX_VAULT_FILE_BYTES, VAULT_UPLOAD_SOURCES } from "./vault-constants";
+
+const id = z.string().trim().min(1).max(64);
+const optionalId = id.nullable().optional();
+const note = z.string().trim().max(500).nullable().optional();
+
+export const uploadVaultSchema = z.object({
+  file: z.object({
+    name: z.string().trim().min(1, "File name is required").max(255),
+    bytes: z
+      .instanceof(Uint8Array)
+      .refine((bytes) => bytes.byteLength > 0, "File is empty")
+      .refine((bytes) => bytes.byteLength <= MAX_VAULT_FILE_BYTES, "File is larger than 25 MB"),
+  }),
+  companyId: optionalId,
+  contactId: optionalId,
+  category: z.enum(DocumentCategory).nullable().optional(),
+  source: z.enum(VAULT_UPLOAD_SOURCES),
+  requestItemId: optionalId,
+});
+
+export const listVaultSchema = z.object({
+  status: z.enum(["all", "queued", "processing", "review", "failed", "duplicates"]).default("all"),
+  category: z.enum(DocumentCategory).nullable().optional(),
+  companyId: optionalId,
+  tagId: optionalId,
+  q: z.string().trim().max(200).optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+});
+
+export const documentIdSchema = z.object({ documentId: id });
+
+export const updateVaultSchema = z.object({
+  documentId: id,
+  name: z.string().trim().min(1, "Name is required").max(255),
+  category: z.enum(DocumentCategory).nullable(),
+  subCategory: z.enum(DocumentSubCategory).nullable(),
+  companyId: optionalId,
+  contactIds: z.array(id).max(50).optional(),
+});
+
+export const addTagSchema = z.object({
+  documentId: id,
+  name: z.string().trim().min(1, "Tag name is required").max(40),
+});
+
+export const removeTagSchema = z.object({ documentId: id, tagId: id });
+
+export const linkDocumentSchema = z.object({
+  documentId: id,
+  targetDocumentId: id,
+  linkType: z.enum(DocumentLinkType).default("RELATED"),
+  notes: note,
+});
+
+export const unlinkDocumentSchema = z.object({ documentId: id, linkId: id });
+
+export const duplicateDecisionSchema = z.object({
+  documentId: id,
+  decision: z.enum(DuplicateAction),
+  reason: note,
+});
+
+export const deleteVaultSchema = z.object({ documentId: id, reason: note });

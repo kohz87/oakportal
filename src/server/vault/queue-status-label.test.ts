@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest";
+import { queueStatusLabel } from "./queue-status-label";
+
+describe("queueStatusLabel", () => {
+  it("maps pipeline states onto the four queue labels", () => {
+    expect(queueStatusLabel("UPLOADED")).toBe("Queued");
+    expect(queueStatusLabel("PROCESSING")).toBe("Processing");
+    expect(queueStatusLabel("EXTRACTION_DONE")).toBe("Pending review");
+    expect(queueStatusLabel("DEAD_LETTER")).toBe("Failed");
+  });
+});

@@ -14,12 +14,12 @@ export function PublicHolidayCard({ calendar }: PublicHolidayCardProps) {
   return (
     <Card
       title="Singapore public holidays"
-      subtitle="Added from the Ministry of Manpower on data.gov.sg; manual holidays are never changed"
+      subtitle="Added from the MOM public holidays page; manual holidays are never changed"
       actions={<ImportHolidaysButton calendarId={calendar.id} />}
     >
       <KeyValue
         pairs={[
-          ["Source", "Ministry of Manpower · data.gov.sg"],
+          ["Source", "MOM public holidays page"],
           ["Official data updated", formatDayKey(SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF)],
           ["Imported into this calendar", imported === 1 ? "1 day" : imported + " days"],
         ]}

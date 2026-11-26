@@ -5,8 +5,8 @@ import { permissionKey } from "./permission-key";
 // One query per ctx object. The WeakMap drops the entry when the ctx is garbage collected.
 const cache = new WeakMap<Ctx, Promise<ReadonlySet<string>>>();
 
-// A ctx with roleId null (system jobs, client links) has no permissions. System jobs call services
-// that take explicit system paths and do not use requirePermission.
+// A ctx with roleId null (system jobs, client links) has no role permissions. System ctxs carry explicit
+// grants instead (see systemGrantsOf, read by hasPermission).
 export function loadRolePermissions(ctx: Ctx): Promise<ReadonlySet<string>> {
   if (ctx.roleId === null) return Promise.resolve(new Set<string>());
   const cached = cache.get(ctx);

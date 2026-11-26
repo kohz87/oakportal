@@ -13,14 +13,18 @@ import { seedOfficers } from "./seed-data/crm/officers";
 import { seedShareholders } from "./seed-data/crm/shareholders";
 import { seedCommunications } from "./seed-data/crm/communications";
 import { seedAcraEntities } from "./seed-data/crm/acra-entities";
+import type { Ctx } from "../src/lib/ctx/types";
 import { makeSystemCtx } from "../src/lib/ctx/system-ctx";
 import { countWorkRows } from "./seed-data/work/count-work-rows";
+import { SEED_WORK_GRANTS } from "./seed-data/work/seed-work-grants";
 import { seedBusinessCalendar } from "./seed-data/work/seed-business-calendar";
 import { seedClientServices } from "./seed-data/work/seed-client-services";
 import { seedDeadlineRules } from "./seed-data/work/seed-deadline-rules";
 import { seedPipelines } from "./seed-data/work/seed-pipelines";
 import { seedServiceCatalog } from "./seed-data/work/seed-service-catalog";
 import { seedTasks } from "./seed-data/work/seed-tasks";
+import { countDocumentRows } from "./seed-data/docs/count-document-rows";
+import { seedDocuments } from "./seed-data/docs/seed-documents";
 
 // Fills the development database with made-up sample data. Safe to run repeatedly.
 // Usage: SEED_PASSWORD=... npx tsx prisma/seed.ts
@@ -56,9 +60,19 @@ async function main(): Promise<void> {
     await seedBusinessCalendar(db, oakId);
     await seedDeadlineRules(db, oakId);
     await seedServiceCatalog(db, oakId);
-    await seedClientServices(db, oakId, makeSystemCtx);
-    await seedPipelines(db, oakId, makeSystemCtx(oakId, "Oaktree seed"));
-    await seedTasks(db, oakId, makeSystemCtx(oakId, "Oaktree seed"));
+    // One system ctx with explicit grants. Never spread it: a copy has no grants.
+    const seedCtx = makeSystemCtx(oakId, "Oaktree seed", SEED_WORK_GRANTS);
+    await seedClientServices(db, oakId, seedCtx);
+    await seedPipelines(db, oakId, seedCtx);
+    await seedTasks(db, oakId, seedCtx);
+
+    // Phase 3 sample data (oaktree only). Templates, batches and requests need a signed-in person, so this runs as the
+    // Admin user with the Admin role's real permissions.
+    const adminId = userIds.get("Mei Ling Tan");
+    const adminRoleId = roleIds.get("oaktree:Admin");
+    if (!adminId || !adminRoleId) throw new Error("Seed bug: the oaktree Admin user or role is missing");
+    const docsCtx: Ctx = { userId: adminId, workspaceId: oakId, roleId: adminRoleId, actor: "person", channel: "portal", actorName: "Mei Ling Tan" };
+    await seedDocuments(db, oakId, docsCtx);
 
     const counts = await countSeededRows(db);
     console.log("Row counts after seed:");
@@ -78,6 +92,7 @@ async function main(): Promise<void> {
       console.log("  " + label.padEnd(16) + " " + count + " (oaktree)");
     }
     for (const line of await countWorkRows(db, oakId)) console.log("  " + line + " (oaktree)");
+    for (const line of await countDocumentRows(db, oakId)) console.log("  " + line + " (oaktree)");
     for (const [slug, n] of Object.entries(counts.permissionsByWorkspace)) {
       console.log(`  permissions in ${slug}: ${n}`);
     }

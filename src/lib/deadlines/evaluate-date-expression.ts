@@ -15,9 +15,9 @@ export function evaluateDateExpression(expression: MilestoneExpression, ctx: Eng
     case "DAY_OF_MONTH":
       return dayOfMonth(ctx.cycle.start, expression.day);
     case "BUSINESS_DAY_FROM_START":
-      return businessDayFromStart(ctx.cycle.start, ctx.cycle.end, expression.ordinal, ctx.holidays);
+      return businessDayFromStart(ctx.cycle.start, ctx.cycle.end, expression.ordinal, ctx.holidays, ctx.weekendDays);
     case "BUSINESS_DAY_FROM_END":
-      return businessDayFromEnd(ctx.cycle.start, ctx.cycle.end, expression.ordinal, ctx.holidays);
+      return businessDayFromEnd(ctx.cycle.start, ctx.cycle.end, expression.ordinal, ctx.holidays, ctx.weekendDays);
     case "RELATIVE_TO_SOURCE":
     case "ADD":
     case "ADD_CALENDAR_DAYS":

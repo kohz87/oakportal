@@ -1,0 +1,90 @@
+// Document requests: a checklist sent to a company's contacts through one secure link.
+// Only a hash of the link token is stored. Client uploads are filed to the company's vault.
+
+model ClientRequest {
+  id                   String                     @id @default(cuid())
+  workspaceId          String
+  companyId            String
+  title                String
+  description          String?
+  // Message shown to the client on the request page.
+  message              String?
+  dueDate              DateTime?                  @db.Date
+  status               ClientRequestStatus        @default(REQUEST_PENDING)
+  priority             RequestPriority            @default(PRIORITY_NORMAL)
+  publicTokenHash      String                     @unique
+  // The link token, encrypted, so staff can copy the link again. The hash is for lookup.
+  publicTokenEncrypted String?
+  tokenCreatedAt       DateTime                   @default(now())
+  remindersEnabled     Boolean                    @default(true)
+  reminderIntervalDays Int                        @default(3)
+  nextReminderAt       DateTime?
+  lastReminderAt       DateTime?
+  sentAt               DateTime?
+  // The link stops accepting uploads after this moment. Null means it never expires (requests made before expiry existed).
+  expiresAt            DateTime?
+  openedAt             DateTime?
+  cancelledAt          DateTime?
+  createdById          String
+  resolvedById         String?
+  resolvedAt           DateTime?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  workspace            Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company              Company                    @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy            User                       @relation("ClientRequestCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  resolvedBy           User?                      @relation("ClientRequestResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  recipients           DocumentRequestRecipient[]
+  items                DocumentRequestItem[]
+  // Communication.clientRequestId stays a plain id: the communications model is outside this batch.
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, status])
+  @@index([workspaceId, status, nextReminderAt])
+}
+
+model DocumentRequestRecipient {
+  id          String        @id @default(cuid())
+  workspaceId String
+  requestId   String
+  contactId   String?
+  name        String
+  email       String
+  notifiedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  request     ClientRequest @relation(fields: [workspaceId, requestId], references: [workspaceId, id], onDelete: Cascade)
+  contact     Contact?      @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@unique([requestId, email])
+  @@index([workspaceId])
+  @@index([workspaceId, contactId])
+}
+
+// One checklist line. Fulfilled by the vault document the client uploaded for it.
+model DocumentRequestItem {
+  id                  String                    @id @default(cuid())
+  workspaceId         String
+  requestId           String
+  displayOrder        Int
+  title               String
+  description         String?
+  status              DocumentRequestItemStatus @default(WAITING)
+  fulfilledDocumentId String?
+  fulfilledByName     String?
+  fulfilledAt         DateTime?
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  workspace           Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  request             ClientRequest             @relation(fields: [workspaceId, requestId], references: [workspaceId, id], onDelete: Cascade)
+  fulfilledDocument   Document?                 @relation(fields: [workspaceId, fulfilledDocumentId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([requestId, displayOrder])
+  @@unique([workspaceId, fulfilledDocumentId])
+  @@index([workspaceId])
+  @@index([workspaceId, requestId])
+  @@index([workspaceId, status])
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, KeyValue } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import type { DeadlineDetailRow } from "./DeadlineDetail";
@@ -21,9 +22,18 @@ export function DeadlineProof({ detail }: { detail: DeadlineDetailRow }) {
     <Card title="Proof" subtitle="Kept with the deadline">
       <KeyValue
         pairs={[
-          ["Closed", detail.closedAt ? formatDateTime(detail.closedAt) : "—"],
+          ["Closed", detail.completedAt ? formatDateTime(detail.completedAt) : "—"],
           ["Note", detail.closedProofNote ?? "None"],
-          ["File", file ? file.name + " (" + String(Math.max(1, Math.round(Number(file.sizeBytes) / 1024))) + " KB)" : "None"],
+          [
+            "File",
+            file ? (
+              <Link key="proof" href={"/deadlines/proof/" + detail.id} prefetch={false}>
+                {file.name + " (" + String(Math.max(1, Math.round(Number(file.sizeBytes) / 1024))) + " KB)"}
+              </Link>
+            ) : (
+              "None"
+            ),
+          ],
         ]}
       />
     </Card>

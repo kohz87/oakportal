@@ -1,0 +1,34 @@
+"use client";
+
+import { EditorContent, useEditor, type JSONContent } from "@tiptap/react";
+import { buildEditorExtensions } from "./editor-extensions";
+import { EditorToolbar } from "./EditorToolbar";
+import type { PartialOption } from "./PartialMenu";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
+
+export interface RichEditorProps {
+  initialJson: unknown;
+  onChange: (json: JSONContent) => void;
+  partials: readonly PartialOption[];
+}
+
+// The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
+// nothing inside the editor scrolls on its own.
+export function RichEditor({ initialJson, onChange, partials }: RichEditorProps) {
+  const editor = useEditor({
+    extensions: buildEditorExtensions(),
+    content: isTiptapNode(initialJson) ? (initialJson as JSONContent) : undefined,
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
+    editorProps: { attributes: { class: "tpl-page-text", "aria-label": "Document text" } },
+    onUpdate: ({ editor: current }) => onChange(current.getJSON()),
+  });
+  return (
+    <div className="tpl-editor">
+      <EditorToolbar editor={editor} partials={partials} />
+      <div className="tpl-paper">
+        <EditorContent editor={editor} />
+      </div>
+    </div>
+  );
+}

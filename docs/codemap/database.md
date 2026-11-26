@@ -40,6 +40,7 @@ prisma/seed-data/crm/registered-address.ts — Upserts a company's registered ad
 prisma/seed-data/crm/seed-date.ts — Turns "12 Feb 2016" into a Singapore-midnight Date
 prisma/seed-data/crm/shareholders.ts — Seeds share capital and shareholders per company
 prisma/seed-data/crm/types.ts — Types for seed functions (raw client and user-id map)
+prisma/seed-data/crm/seed-day.ts — A calendar day such as "12 Feb 2016" as the UTC midnight stored in a date column
 
 ## prisma/seed-data
 prisma/seed-data/describe-database-target.ts — Formats host:port/database for log lines without credentials
@@ -81,7 +82,6 @@ prisma/seed-data/work/find-seed-task-deadline.ts — The deadline a seeded task 
 prisma/seed-data/work/pick-stages-to-complete.ts — The ids of the stages to complete, in position order, so that `target` stages are finished in total
 prisma/seed-data/work/pipeline-seed-data.ts — Client Onboarding comes from the mockup (version 2)
 prisma/seed-data/work/publish-preset-rule.ts — Writes one preset as a rule whose version 1 is already PUBLISHED, with the rows createRule and
-prisma/seed-data/work/resolve-work-seed-ctx.ts — Services check requirePermission, and a ctx with no role has no permissions
 prisma/seed-data/work/seed-business-calendar.ts — Seeds the Singapore business calendar with weekends and MOM public holidays (idempotent)
 prisma/seed-data/work/seed-client-services.ts — Assigns the mockup's services to the seeded companies through assignServiceVariant, generates cycles and deadlines
 prisma/seed-data/work/seed-deadline-rules.ts — Creates and publishes the four reviewed SG presets (ECI, Form C, AGM, Annual return)
@@ -91,3 +91,29 @@ prisma/seed-data/work/seed-tasks.ts — Tasks from the mockup plus a few made-up
 prisma/seed-data/work/service-catalog-seed-data.ts — Made-up service families and variants (with their rule codes) for the seed
 prisma/seed-data/work/task-seed-data.ts — Made-up task seeds: company, pipeline, owner, due date, stages done and linked deadline
 prisma/seed-data/work/upsert-catalog-variant.ts — Upserts one variant inside its family and links it to its deadline rules (display order follows the seed list)
+prisma/seed-data/work/seed-work-grants.ts — The permission grants the work seed's system ctx carries, so the seed runs the real services
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+prisma/schema/docs-enums.prisma — Enums for the documents module (vault, requests, templates, generation)
+prisma/schema/docs-generation.prisma — Document generation: generated documents, their sections, comments and drafts, and batches
+prisma/schema/docs-requests.prisma — Document requests: a checklist sent to a company's contacts through one secure link
+prisma/schema/docs-templates.prisma — Document templates: Word-style templates, reusable partials, the workspace letterhead and template presets
+prisma/schema/docs-vault.prisma — Document vault: files, the processing record the queue reads, pages with text, tags,
+prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general meeting, with a repeat block over the shareholders and typed meeting details
+prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
+prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
+prisma/seed-data/docs/count-document-rows.ts — Count lines for the Phase 3 rows in one workspace, for the seed summary
+prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with repeat blocks over the officers
+prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two partials
+prisma/seed-data/docs/extra-document-data.ts — Each entry becomes a page
+prisma/seed-data/docs/partial-names.ts — Reference names of the seeded partials ({{> name}})
+prisma/seed-data/docs/seed-docs-extras.ts — Files the made-up extra documents (rendered to PDF) under each seeded company through the vault upload service
+prisma/seed-data/docs/seed-docs-generated.ts — Generates the three templates for each seeded company through the real batch services
+prisma/seed-data/docs/seed-docs-letterhead.ts — A text-only letterhead (no images) for the firm
+prisma/seed-data/docs/seed-docs-preset.ts — One preset over the seeded templates. Skipped when a preset with that name exists
+prisma/seed-data/docs/seed-docs-request.ts — One open document request for Kopi Lane Holdings, created and sent through the real services
+prisma/seed-data/docs/seed-docs-templates.ts — Creates the seeded partials, then the templates (a template can refer to a partial)
+prisma/seed-data/docs/seed-documents.ts — seeds the Phase 3 sample data (letterhead, templates, generated documents, vault, request)
+prisma/seed-data/docs/sign-off-partial-doc.ts — Reusable closing lines ({{> sign-off}})
+prisma/seed-data/docs/template-seed-data.ts — Made-up templates for the seeded firm. Typed keys (engagement.fee, meeting.*) are asked for in the Generate wizard

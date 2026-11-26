@@ -7,6 +7,10 @@ const KINDS = [
   ["/tasks/", "task"],
   ["/pipelines/", "pipeline"],
   ["/setup/rules/", "rule"],
+  ["/documents/vault/", "vault"],
+  ["/documents/generated/", "generated"],
+  ["/setup/templates/", "template"],
+  ["/setup/partials/", "partial"],
 ];
 
 // Dynamic segments such as [id] are replaced with ids resolved at run time (see resolve-ids.mjs).

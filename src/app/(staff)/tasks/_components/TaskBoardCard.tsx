@@ -6,18 +6,19 @@ export interface TaskBoardCardProps {
   task: TaskRowView;
 }
 
-// One task on the board. The whole card is a link to the task page.
+// One task on the board. The whole card is a link to the task page. The company name has its own
+// line; the status pill sits on the meta row below so it never shrinks next to a long name.
 export function TaskBoardCard({ task }: TaskBoardCardProps) {
   return (
-    <Link href={"/tasks/" + task.id} className="card" style={{ padding: 12, gap: 6, color: "inherit", boxShadow: "none" }}>
-      <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-        <b>{task.companyName}</b>
-        <Pill tone={task.statusTone}>{task.statusLabel}</Pill>
-      </span>
+    <Link href={"/tasks/" + task.id} className="card board-card">
+      <b className="board-co">{task.companyName}</b>
       <span className="mut">{task.title}</span>
-      <span style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
+      <span className="board-meta">
+        <Pill tone={task.statusTone}>{task.statusLabel}</Pill>
+        <span className="mut">{task.dueLabel}</span>
+      </span>
+      <span className="board-foot">
         <span>{task.ownerName}</span>
-        <span>{task.dueLabel}</span>
       </span>
     </Link>
   );

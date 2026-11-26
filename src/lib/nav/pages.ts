@@ -27,6 +27,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "pipeline", label: "Pipeline", section: "work", path: "/pipelines/[id]", hidden: true, parent: "pipelines" },
 
   { id: "vault", label: "Document vault", section: "docs", path: "/documents/vault" },
+  { id: "vaultupload", label: "Upload documents", section: "docs", path: "/documents/vault/upload", hidden: true, parent: "vault" },
   { id: "vaultdoc", label: "Vault document", section: "docs", path: "/documents/vault/[id]", hidden: true, parent: "vault" },
   { id: "generated", label: "Document generation", section: "docs", path: "/documents/generated" },
   { id: "generate", label: "Generate documents", section: "docs", path: "/documents/generate", hidden: true, parent: "generated" },
@@ -52,6 +53,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "rule", label: "Deadline rule", section: "setup", setupGroup: "Services", path: "/setup/rules/[id]", hidden: true, parent: "rules" },
   { id: "calendar", label: "Business calendar", section: "setup", setupGroup: "Services", path: "/setup/calendar" },
   { id: "templates", label: "Documents", section: "setup", setupGroup: "Templates", path: "/setup/templates" },
+  { id: "template", label: "Template editor", section: "setup", setupGroup: "Templates", path: "/setup/templates/[id]", hidden: true, parent: "templates" },
   { id: "partials", label: "Partials", section: "setup", setupGroup: "Templates", path: "/setup/partials" },
   { id: "partial", label: "Partial editor", section: "setup", setupGroup: "Templates", path: "/setup/partials/[id]", hidden: true, parent: "partials" },
   { id: "connectors", label: "Connectors", section: "setup", setupGroup: "System", path: "/setup/connectors" },

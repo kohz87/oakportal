@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -40,6 +41,7 @@ export async function updateCalendar(ctx: Ctx, input: unknown) {
         after: { name: after.name, weekendDays: after.weekendDays, isActive: after.isActive },
       });
     });
+    await triggerDeadlineReconcile(ctx.workspaceId);
     return loadCalendarDto(ctx, calendarId);
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {

@@ -1,0 +1,97 @@
+"use client";
+
+import type { Editor } from "@tiptap/react";
+import type { PlaceholderEntry, RepeatBlock } from "@/lib/templates/placeholder-catalogue";
+import { ToolbarButton } from "./ToolbarButton";
+import { PlaceholderMenu } from "./PlaceholderMenu";
+import { PartialMenu, type PartialOption } from "./PartialMenu";
+import { headingValue, type HeadingValue } from "./heading-value";
+import { paragraphNode } from "./paragraph-node";
+import { setHeading } from "./set-heading";
+import { textNode } from "./text-node";
+
+export interface EditorToolbarProps {
+  editor: Editor | null;
+  partials: readonly PartialOption[];
+}
+
+const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
+  { value: "p", label: "Paragraph" },
+  { value: "h1", label: "Heading 1" },
+  { value: "h2", label: "Heading 2" },
+  { value: "h3", label: "Heading 3" },
+];
+
+// The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
+export function EditorToolbar({ editor, partials }: EditorToolbarProps) {
+  if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
+  const insertField = (entry: PlaceholderEntry) =>
+    editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
+  const insertRepeat = (block: RepeatBlock) =>
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        paragraphNode("{{#each " + block.list + " as " + block.alias + "}}"),
+        ...block.fields.map((field) => paragraphNode("{{" + field.key + "}}")),
+        paragraphNode("{{/each}}"),
+      ])
+      .run();
+  const insertPartial = (partial: PartialOption) => editor.chain().focus().insertContent(paragraphNode("{{> " + partial.name + "}}")).run();
+  return (
+    <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
+      <select
+        className="input"
+        aria-label="Paragraph style"
+        value={headingValue(editor)}
+        onChange={(event) => setHeading(editor, event.target.value as HeadingValue)}
+      >
+        {HEADING_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <span className="tpl-sep" aria-hidden="true" />
+      <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
+        <b>B</b>
+      </ToolbarButton>
+      <ToolbarButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
+        <i>I</i>
+      </ToolbarButton>
+      <ToolbarButton label="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
+        <u>U</u>
+      </ToolbarButton>
+      <span className="tpl-sep" aria-hidden="true" />
+      <ToolbarButton label="Bulleted list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+        • List
+      </ToolbarButton>
+      <ToolbarButton label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+        1. List
+      </ToolbarButton>
+      <span className="tpl-sep" aria-hidden="true" />
+      <ToolbarButton label="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}>
+        Left
+      </ToolbarButton>
+      <ToolbarButton label="Align centre" active={editor.isActive({ textAlign: "center" })} onClick={() => editor.chain().focus().setTextAlign("center").run()}>
+        Centre
+      </ToolbarButton>
+      <ToolbarButton label="Align right" active={editor.isActive({ textAlign: "right" })} onClick={() => editor.chain().focus().setTextAlign("right").run()}>
+        Right
+      </ToolbarButton>
+      <ToolbarButton label="Justify" active={editor.isActive({ textAlign: "justify" })} onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
+        Justify
+      </ToolbarButton>
+      <span className="tpl-sep" aria-hidden="true" />
+      <ToolbarButton label="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
+        Table
+      </ToolbarButton>
+      <ToolbarButton label="Horizontal line" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+        Line
+      </ToolbarButton>
+      <span className="tpl-sep" aria-hidden="true" />
+      <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
+      <PartialMenu partials={partials} onPick={insertPartial} />
+    </div>
+  );
+}

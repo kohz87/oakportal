@@ -12,10 +12,10 @@ import { proposeTaskChange } from "./propose-task-change";
 // Ticks or unticks one checklist item of a stage.
 export async function tickChecklistItem(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(tickChecklistSchema, input);
+  await requirePermission(ctx, "tasks", "update");
   if (ctx.actor === "agent") {
     return proposeTaskChange(ctx, { op: "tickChecklist", ...data }, "Proposed a checklist change");
   }
-  await requirePermission(ctx, "tasks", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const item = await tx.taskStageChecklistItem.findFirst({
       where: { id: data.checklistItemId },

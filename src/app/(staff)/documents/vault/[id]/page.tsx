@@ -1,9 +1,145 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Button, Card, PageHead, Pill, SearchBox } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { NotFoundError } from "@/lib/errors";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { firstParam } from "@/lib/url/first-param";
+import { getVaultDocument } from "@/server/vault/get-vault-document";
+import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
+import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
+import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { queueStatusLabel } from "@/server/vault/queue-status-label";
+import type { PipelineStatus } from "@/generated/prisma/enums";
+import { VaultBinButton } from "./_components/VaultBinButton";
+import { VaultDetailTabs } from "./_components/VaultDetailTabs";
+import { VaultDetailsForm } from "./_components/VaultDetailsForm";
+import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
+import { VaultFacts } from "./_components/VaultFacts";
+import { VaultHistoryList } from "./_components/VaultHistoryList";
+import { VaultLinksPanel } from "./_components/VaultLinksPanel";
+import { VaultTagsPanel } from "./_components/VaultTagsPanel";
+import { VaultViewer } from "./_components/VaultViewer";
+import { mergeOptionList } from "./_lib/merge-option-list";
+import { queueStatusTone } from "../_lib/queue-status-tone";
 
 export const metadata: Metadata = { title: "Vault document · Oakportal" };
 
-export default async function Page(props: { params: Promise<{ id: string }> }) {
-  const { id } = await props.params;
-  return <PlaceholderPage pageId="vaultdoc" params={{ id }} />;
+type PageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// One vault document: the viewer on the left, and details, tags, links and history in the side column.
+export default async function Page({ params, searchParams }: PageProps) {
+  const { id } = await params;
+  const term = (firstParam((await searchParams).q) ?? "").trim().slice(0, 200);
+  const ctx = await requireCtx();
+  let detail;
+  try {
+    detail = await getVaultDocument(ctx, id);
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    throw err;
+  }
+  const [companies, contacts, others] = await Promise.all([
+    listVaultCompanyOptions(ctx),
+    listVaultContactOptions(ctx),
+    listVaultDocuments(ctx, { limit: 200 }),
+  ]);
+  const { document: doc, processing } = detail;
+  const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
+  const linkCandidates = others.rows.filter((row) => row.id !== doc.id).map((row) => ({ id: row.id, fileName: row.fileName }));
+  const contactIds = detail.contacts.map((contact) => contact.contactId);
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href="/documents/vault">Document vault</Link>}
+        title={doc.fileName}
+        subtitle={(detail.companyName ?? "No company") + " · " + (doc.category ? humanizeEnum(doc.category) : "No category")}
+        actions={
+          <>
+            <Pill tone={queueStatusTone(statusLabel)}>{statusLabel}</Pill>
+            <Button icon="pen" disabled>
+              Send for signing
+            </Button>
+            <span className="mut">E-signing is not built yet.</span>
+            <VaultBinButton documentId={doc.id} deleted={Boolean(doc.deletedAt)} />
+          </>
+        }
+      />
+      {doc.deletedAt ? (
+        <Card title="In the bin" subtitle={doc.deletedReason ?? "Restore it to see it in the vault again."}>
+          <p className="mut">This document is hidden from the vault. Its file and history are kept.</p>
+        </Card>
+      ) : null}
+      {detail.duplicates.status === "SUSPECTED" ? (
+        <VaultDuplicateCard
+          documentId={doc.id}
+          originalId={detail.duplicates.original?.documentId ?? null}
+          originalName={detail.duplicates.original?.fileName ?? null}
+          reason={detail.duplicates.reason}
+        />
+      ) : null}
+      <div className="row">
+        <section className="card grow vault-stage">
+          <form method="get" className="acts vault-find">
+            <SearchBox type="search" name="q" placeholder="Find in this document" defaultValue={term} autoComplete="off" />
+            <Button type="submit">Find</Button>
+          </form>
+          <VaultViewer
+            kind={doc.documentType}
+            fileName={doc.fileName}
+            fileUrl={"/documents/vault/" + doc.id + "/file"}
+            pages={detail.pages.map((page) => ({ pageNumber: page.pageNumber, text: page.text }))}
+            highlight={term}
+          />
+        </section>
+        <aside className="side-col">
+          <section className="card">
+            <VaultDetailTabs
+              items={[
+                { value: "details", label: "Details" },
+                { value: "tags", label: "Tags" },
+                { value: "links", label: "Linked" },
+                { value: "history", label: "History" },
+              ]}
+              panels={{
+                details: (
+                  <div className="stack vault-panel">
+                    <VaultFacts
+                      documentType={doc.documentType}
+                      category={doc.category}
+                      subCategory={doc.subCategory}
+                      companyId={doc.companyId}
+                      companyName={detail.companyName}
+                      pageCount={processing.pageCount}
+                      uploadedByName={doc.uploadedByName}
+                      createdAt={doc.createdAt}
+                      sizeBytes={detail.file?.sizeBytes ?? null}
+                    />
+                    <p className="mut">Extraction comes with the intake inbox.</p>
+                    <VaultDetailsForm
+                      documentId={doc.id}
+                      fileName={doc.fileName}
+                      category={doc.category}
+                      subCategory={doc.subCategory}
+                      companyId={doc.companyId}
+                      companies={mergeOptionList(companies, detail.companyName && doc.companyId ? [{ id: doc.companyId, name: detail.companyName }] : [])}
+                      contacts={mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName })))}
+                      contactIds={contactIds}
+                    />
+                  </div>
+                ),
+                tags: <VaultTagsPanel documentId={doc.id} tags={detail.tags} />,
+                links: <VaultLinksPanel documentId={doc.id} links={detail.links} others={linkCandidates} />,
+                history: <VaultHistoryList history={detail.history} />,
+              }}
+            />
+          </section>
+        </aside>
+      </div>
+    </>
+  );
 }

@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
 import { buildRuleView } from "./build-rule-view";
 import { proposeRuleChange } from "./propose-rule-change";
 import { publishRuleSchema } from "./schemas";
@@ -17,7 +18,7 @@ export async function publishRuleVersion(ctx: Ctx, input: unknown) {
   if (ctx.actor === "agent") {
     return proposeRuleChange(ctx, "PUBLISH_RULE", data as Prisma.InputJsonObject, "Drafted by " + (ctx.actorName ?? "agent") + ": publish rule " + data.ruleId);
   }
-  return getScopedDb(ctx).$transaction(async (tx) => {
+  const view = await getScopedDb(ctx).$transaction(async (tx) => {
     const rule = await tx.deadlineRule.findFirst({ where: { id: data.ruleId } });
     if (!rule) throw new ConflictError("Deadline rule not found.");
     if (!rule.isActive || rule.archivedAt) throw new ConflictError("An archived rule cannot be published.");
@@ -48,4 +49,7 @@ export async function publishRuleVersion(ctx: Ctx, input: unknown) {
     });
     return buildRuleView(tx, rule.id);
   });
+  // The new version may date existing deadlines differently.
+  await triggerDeadlineReconcile(ctx.workspaceId, { ruleId: data.ruleId });
+  return view;
 }

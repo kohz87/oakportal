@@ -1,4 +1,5 @@
 import type { PipelineHealthStage } from "@/server/pipelines/pipeline-health-math";
+import { ProgressBar } from "@/components/ui";
 import { barPercent } from "../_lib/bar-percent";
 
 export interface PipelineStageChartProps {
@@ -19,15 +20,13 @@ export function PipelineStageChart({ stages, overdue }: PipelineStageChartProps)
         const average = stage.averageDays;
         return (
           <div key={String(stage.position) + stage.name} className="stack">
-            <span style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5 }}>
+            <span className="stage-line">
               <b>{stage.name}</b>
               <span className="mut">
                 {average === null ? "No completions" : average + " days avg"} · {stage.openTasks} open
               </span>
             </span>
-            <div className="bar">
-              <span style={{ width: barPercent(average ?? 0, max) + "%" }} />
-            </div>
+            <ProgressBar value={barPercent(average ?? 0, max)} label={stage.name + ": " + (average === null ? "no completions" : String(average) + " days average")} />
           </div>
         );
       })}

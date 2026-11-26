@@ -19,7 +19,7 @@ export function evaluateOperation(expression: OperationExpression, ctx: EngineCo
     case "ADD_CALENDAR_DAYS":
       return addCalendarDays(baseOfSource(expression.source, ctx), resolveIntegerOperand(expression.amount, ctx));
     case "ADD_BUSINESS_DAYS":
-      return addBusinessDays(baseOfSource(expression.source, ctx), resolveIntegerOperand(expression.amount, ctx), ctx.holidays);
+      return addBusinessDays(baseOfSource(expression.source, ctx), resolveIntegerOperand(expression.amount, ctx), ctx.holidays, ctx.weekendDays);
     case "ADD_MONTHS":
       return addMonthsClamped(baseOfSource(expression.source, ctx), resolveIntegerOperand(expression.amount, ctx));
     case "ADD_MONTHS_MONTH_END":

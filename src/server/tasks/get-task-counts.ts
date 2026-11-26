@@ -16,7 +16,7 @@ export async function getTaskCounts(ctx: Ctx, input?: unknown) {
   const scoped = getScopedDb(ctx);
   const openOnly = { status: { in: [...OPEN] } };
   const [open, ...quick] = await Promise.all([
-    scoped.task.count({ where: { deletedAt: null, ...openOnly } }),
+    scoped.task.count({ where: { AND: [buildTaskWhere({}, now, ctx.userId), openOnly] } }),
     ...QUICK.map((quickFilter) => scoped.task.count({
       where: { AND: [buildTaskWhere({ quick: quickFilter }, now, ctx.userId), openOnly] },
     })),

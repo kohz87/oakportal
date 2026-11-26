@@ -1,0 +1,30 @@
+/* Document templates and partials: the Word-style editor (sticky toolbar and the A4 page). */
+.tpl-editor{display:flex;flex-direction:column;gap:18px;min-width:0}
+.tpl-toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tpl-toolbar .tpl-sep{width:1px;align-self:stretch;background:var(--hair);margin:0 4px}
+.tpl-toolbar select.input{height:34px;width:auto;min-width:132px;padding:0 10px;font-size:13px}
+.tpl-toolbar .btn[aria-pressed="true"]{background:var(--ink);color:var(--onOak);box-shadow:none}
+.tpl-pop-anchor{position:relative}
+.tpl-pop-list{min-width:260px;max-width:min(360px,calc(100vw - 48px));max-height:none}
+.tpl-pop-group{font-size:12px;color:var(--muted);font-weight:600;padding:8px 12px 2px}
+.tpl-paper{width:100%;max-width:794px;min-height:1000px;margin:0 auto;box-sizing:border-box;padding:56px 64px;background:#fff;color:#1a1a1a;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4);font:11pt/1.5 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.tpl-paper .ProseMirror{outline:none;min-height:880px}
+.tpl-paper .ProseMirror h1{font-size:18pt;margin:0 0 10pt}
+.tpl-paper .ProseMirror h2{font-size:14pt;margin:14pt 0 6pt}
+.tpl-paper .ProseMirror h3{font-size:12pt;margin:12pt 0 4pt}
+.tpl-paper .ProseMirror p{margin:0 0 8pt}
+.tpl-paper .ProseMirror ul,.tpl-paper .ProseMirror ol{padding-left:24px;margin:0 0 8pt}
+.tpl-paper .ProseMirror blockquote{margin:0 0 8pt 16px;color:#444;border-left:3px solid #ddd;padding-left:12px}
+.tpl-paper .ProseMirror pre{background:#f4f4f5;padding:8px;border-radius:6px;white-space:pre-wrap}
+.tpl-paper .ProseMirror hr{border:0;border-top:1px solid #ccc;margin:12px 0}
+.tpl-paper .ProseMirror table{border-collapse:collapse;width:100%;margin:0 0 10px;table-layout:fixed}
+.tpl-paper .ProseMirror td,.tpl-paper .ProseMirror th{border:1px solid #bbb;padding:5px 7px;vertical-align:top;min-width:40px}
+.tpl-paper .ProseMirror th{background:#f4f4f5;font-weight:700;text-align:left}
+.tpl-paper .tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}
+.tpl-page-text{min-height:880px}
+.tpl-save-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.tpl-status{font-size:13px;color:var(--muted)}
+.tpl-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tpl-form-grid .field:last-child{grid-column:1/-1}
+.tpl-preview{padding:28px 32px;font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
+@media (max-width:600px){.tpl-paper{padding:28px 18px;min-height:0}.tpl-paper .ProseMirror{min-height:520px}.tpl-page-text{min-height:520px}}

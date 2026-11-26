@@ -6,13 +6,13 @@ import type { DateOnly } from "./types";
 import { MissingDeadlineInputError } from "./missing-deadline-input-error";
 
 // The ordinal-th business day on or after the period start, within the period (1 = first).
-export function businessDayFromStart(periodStart: DateOnly, periodEnd: DateOnly, ordinal: number, holidays: ReadonlySet<DateOnly>): DateOnly {
+export function businessDayFromStart(periodStart: DateOnly, periodEnd: DateOnly, ordinal: number, holidays: ReadonlySet<DateOnly>, weekendDays?: readonly number[]): DateOnly {
   assertBusinessDayOrdinal(ordinal);
   const span = daysBetween(periodStart, periodEnd);
   let candidate = periodStart;
   let found = 0;
   for (let offset = 0; offset <= span; offset += 1) {
-    if (isBusinessDay(candidate, holidays)) {
+    if (isBusinessDay(candidate, holidays, weekendDays)) {
       found += 1;
       if (found === ordinal) return candidate;
     }

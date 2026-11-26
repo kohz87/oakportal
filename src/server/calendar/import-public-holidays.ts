@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
@@ -68,5 +69,6 @@ export async function importPublicHolidays(ctx: Ctx, input: unknown) {
     });
     return tally;
   });
+  if (counts.added + counts.updated > 0) await triggerDeadlineReconcile(ctx.workspaceId);
   return { ...counts, calendar: await loadCalendarDto(ctx, calendarId) };
 }

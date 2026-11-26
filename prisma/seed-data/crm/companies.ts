@@ -1,6 +1,6 @@
 import { COMPANY_SEEDS } from "./companies-data";
 import { parseFye } from "./parse-fye";
-import { sgDate } from "./seed-date";
+import { seedDay } from "./seed-day";
 import { upsertRegisteredAddress } from "./registered-address";
 import type { SeedDb, SeedUserIds } from "./types";
 
@@ -17,7 +17,7 @@ export async function seedCompanies(db: SeedDb, workspaceId: string, users: Seed
       stage: seed.stage,
       riskRating: seed.risk,
       ownerUserId,
-      incorporationDate: sgDate(seed.incorporated),
+      incorporationDate: seedDay(seed.incorporated),
       financialYearEndDay: fye.day,
       financialYearEndMonth: fye.month,
       primarySsicCode: seed.ssic.code,

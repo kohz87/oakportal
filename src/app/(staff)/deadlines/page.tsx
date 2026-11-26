@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
@@ -9,6 +10,7 @@ import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { listCompanies } from "@/server/companies/list-companies";
 import { deadlineHref } from "./_lib/deadline-href";
 import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/parse-deadline-search";
+import { DeadlineActiveFilters } from "./_components/DeadlineActiveFilters";
 import { DeadlineDrawerBody } from "./_components/DeadlineDrawerBody";
 import { DeadlineDrawerFrame } from "./_components/DeadlineDrawerFrame";
 import { DeadlineFilterForm } from "./_components/DeadlineFilterForm";
@@ -38,6 +40,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
   const viewHrefs = Object.fromEntries(
     DEADLINE_VIEWS.map((view) => [view, deadlineHref(search, { view, page: 1, deadline: undefined })]),
   );
+  const companyOptions = companies.rows.map((company) => ({ value: company.id, label: company.name }));
+  const ownerOptions = members.map((member) => ({ value: member.id, label: member.name }));
   return (
     <>
       <PageHead
@@ -47,12 +51,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       />
       <DeadlineStatRow stats={stats} search={search} />
       <div className="tools">
-        <DeadlineFilterForm
-          search={search}
-          companies={companies.rows.map((company) => ({ value: company.id, label: company.name }))}
-          owners={members.map((member) => ({ value: member.id, label: member.name }))}
-        />
-        <DeadlineViewSwitch value={search.view} hrefs={viewHrefs} />
+        <div className="tools-l">
+          <Suspense fallback={null}>
+            <DeadlineFilterForm search={search} companies={companyOptions} owners={ownerOptions} />
+          </Suspense>
+          <DeadlineActiveFilters search={search} companies={companyOptions} owners={ownerOptions} />
+        </div>
+        <Suspense fallback={null}>
+          <DeadlineViewSwitch value={search.view} hrefs={viewHrefs} />
+        </Suspense>
       </div>
       <DeadlineViewBody search={search} />
       {search.deadline ? (

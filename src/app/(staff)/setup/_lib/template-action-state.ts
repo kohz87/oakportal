@@ -1,0 +1,10 @@
+// The result of a template or partial form action. Errors are shown as text; no stack traces.
+// values echoes the submitted text fields after an error, so React's form reset does not lose them.
+export type TemplateActionState = {
+  ok?: boolean;
+  error?: string;
+  fieldErrors?: Record<string, string[]>;
+  values?: Record<string, string>;
+  id?: string;
+  savedAt?: string;
+};

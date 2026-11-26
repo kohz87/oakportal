@@ -1,0 +1,47 @@
+"use client";
+
+import { Card, EmptyState, Field, Pill, TextInput } from "@/components/ui";
+import { fieldLabel } from "../_lib/field-label";
+
+export interface WizardMasterStepProps {
+  keys: string[];
+  values: Record<string, string>;
+  missing: string[];
+  onChange: (key: string, value: string) => void;
+}
+
+// Step 3: values the batch needs once, for every company. Company details are filled in from the client record.
+export function WizardMasterStep({ keys, values, missing, onChange }: WizardMasterStepProps) {
+  if (keys.length === 0) {
+    return (
+      <Card title="Shared values">
+        <EmptyState
+          title="Nothing to fill in"
+          description="The company record supplies every value these templates need."
+        />
+      </Card>
+    );
+  }
+  return (
+    <Card
+      title="Shared values"
+      subtitle="Used for every company in this batch"
+      actions={missing.length === 0 ? <Pill tone="green">Ready</Pill> : <Pill tone="amber">Missing data</Pill>}
+    >
+      <div className="stack">
+        {keys.map((key) => (
+          <Field key={key} label={fieldLabel(key)}>
+            <TextInput
+              name={"master-" + key}
+              value={values[key] ?? ""}
+              maxLength={500}
+              placeholder="Leave blank to show a highlighted placeholder"
+              onChange={(event) => onChange(key, event.target.value)}
+            />
+          </Field>
+        ))}
+      </div>
+    </Card>
+  );
+}
+

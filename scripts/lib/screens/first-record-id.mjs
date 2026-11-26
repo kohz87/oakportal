@@ -6,7 +6,7 @@ export async function firstRecordId(page, listUrl, linkPrefix) {
   try {
     await page.goto(BASE_URL + listUrl, { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
     return await page.evaluate((prefix) => {
-      const skip = new Set(["new", "bizfile", "duplicates"]);
+      const skip = new Set(["new", "bizfile", "duplicates", "upload"]);
       for (const link of document.querySelectorAll("main a[href]")) {
         const href = link.getAttribute("href") || "";
         if (!href.startsWith(prefix)) continue;

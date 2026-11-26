@@ -130,9 +130,7 @@ model DeadlineOccurrence {
   cancellationReason          String?
   notes                       String?
   origin                      ServiceCycleOrigin       @default(RULE)
-  // Closing needs proof: who closed it, when, and the proof (note and file).
-  closedAt                    DateTime?
-  closedByUserId              String?
+  // Closing needs proof (note and file); who and when are completedById and completedAt.
   closedProofNote             String?
   closedProofFileId           String?
   createdAt                   DateTime                 @default(now())
@@ -148,7 +146,6 @@ model DeadlineOccurrence {
   completedBy                 User?                    @relation("DeadlineOccurrenceCompletionActor", fields: [completedById], references: [id], onDelete: SetNull)
   waivedBy                    User?                    @relation("DeadlineOccurrenceWaiverActor", fields: [waivedById], references: [id], onDelete: SetNull)
   cancelledBy                 User?                    @relation("DeadlineOccurrenceCancellationActor", fields: [cancelledById], references: [id], onDelete: SetNull)
-  closedBy                    User?                    @relation("DeadlineOccurrenceClosureActor", fields: [closedByUserId], references: [id], onDelete: SetNull)
   closedProofFile             StoredFile?              @relation(fields: [workspaceId, closedProofFileId], references: [workspaceId, id], onDelete: Restrict)
   tasks                       Task[]
 

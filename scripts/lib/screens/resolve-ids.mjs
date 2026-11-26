@@ -13,6 +13,10 @@ export async function resolveIds(page) {
     task: ["/tasks", "/tasks/"],
     pipeline: ["/pipelines", "/pipelines/"],
     rule: ["/setup/rules", "/setup/rules/"],
+    vault: ["/documents/vault", "/documents/vault/"],
+    generated: ["/documents/generated", "/documents/generated/"],
+    template: ["/setup/templates", "/setup/templates/"],
+    partial: ["/setup/partials", "/setup/partials/"],
   };
   for (const [kind, [url, prefix]] of Object.entries(lists)) {
     resolvedIds[kind] = (await firstRecordId(page, url, prefix)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";

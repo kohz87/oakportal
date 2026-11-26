@@ -254,6 +254,10 @@ src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates 
 
 ## src/app/(staff)/deadlines
 src/app/(staff)/deadlines/page.tsx — Placeholder page for /deadlines (Phase 2)
+src/app/(staff)/deadlines/proof/[id]/route.ts — GET route that streams the proof file of a closed deadline as a download; needs deadlines read
+src/app/(staff)/deadlines/proof/[id]/_lib/text-response.ts — Plain-text error response for the proof route with a fixed, safe message
+src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.ts — Download headers for a proof file (attachment, nosniff, safe media type)
+src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.test.ts — Tests for the proof download headers
 
 ## src/app/(staff)/documents/esigning/[id]
 src/app/(staff)/documents/esigning/[id]/page.tsx — Placeholder page for /documents/esigning/[id] (Phase 3)
@@ -450,3 +454,161 @@ src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the c
 src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
 src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
 src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+src/app/(public)/r/[token]/_components/PublicNotice.tsx — notice line
+src/app/(public)/r/[token]/_components/PublicRequestItemCard.tsx — one item and its upload form
+src/app/(public)/r/[token]/_components/PublicRequestView.tsx — checklist layout
+src/app/(public)/r/[token]/_components/PublicStateCard.tsx — inactive and cancelled states
+src/app/(public)/r/[token]/_components/PublicThanksCard.tsx — all-received state
+src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
+src/app/(staff)/_shared/option-label.ts — label for a picked value in a select option list
+src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
+src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
+src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
+src/app/(staff)/companies/[id]/_components/documents/CopyLinkButton.tsx — copies a request link
+src/app/(staff)/companies/[id]/_components/documents/DocumentDropZone.tsx — drop zone for vault uploads
+src/app/(staff)/companies/[id]/_components/documents/GeneratedDocumentsCard.tsx — shows the generated documents as linked rows
+src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
+src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
+src/app/(staff)/companies/[id]/_components/documents/RequestBlock.tsx — one request and its actions
+src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx — opens the request drawer
+src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
+src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
+src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — requests card
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
+src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
+src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — takes companyName and loads the company's generated documents
+src/app/(staff)/companies/[id]/actions/cancel-document-request-action.ts — cancel a request
+src/app/(staff)/companies/[id]/actions/copy-request-link-action.ts — returns a request link
+src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — create and send a request
+src/app/(staff)/companies/[id]/actions/mark-item-received-action.ts — mark an item received
+src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
+src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
+src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
+src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — wizard state and step container
+src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
+src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
+src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
+src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
+src/app/(staff)/documents/generate/_lib/field-label.ts — key to label text
+src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
+src/app/(staff)/documents/generate/_lib/item-status-view.ts — pill label and tone per status
+src/app/(staff)/documents/generate/_lib/master-field-keys.ts — keys the batch must fill in
+src/app/(staff)/documents/generate/_lib/missing-master-values.ts — keys with no value
+src/app/(staff)/documents/generate/_lib/review-rows.ts — planned drafts before generation
+src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
+src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
+src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
+src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
+src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
+src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
+src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
+src/app/(staff)/documents/generated/_components/GeneratedSearchForm.tsx — A plain GET form, so search works without JavaScript and the URL holds the filter
+src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — generated status chips
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
+src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
+src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters
+src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
+src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status= and ?q= from the URL. Unknown values fall back to showing everything
+src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
+src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
+src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
+src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
+src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — draws PDF pages with pdf.js
+src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
+src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
+src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details card rows
+src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
+src/app/(staff)/documents/generated/[id]/actions/finalise-generated-action.ts — finalise server action
+src/app/(staff)/documents/generated/[id]/actions/set-document-comment-status-action.ts — resolve/reopen server action
+src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — unlock server action
+src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
+src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — A plain GET form, so the filters work without script. Status and view travel as hidden fields
+src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — The queue table. The document name opens the document; the Columns button chooses which columns show
+src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
+src/app/(staff)/documents/vault/_components/VaultStatusTiles.tsx — Status tiles. Each one is a link that sets the status filter and keeps the other filters
+src/app/(staff)/documents/vault/_components/VaultViewTabs.tsx — The two views of the vault: the processing queue, and search inside documents
+src/app/(staff)/documents/vault/_lib/enum-options.ts — Select options for an enum list, with a first "Not set" choice that clears the field
+src/app/(staff)/documents/vault/_lib/form-value.ts — The trimmed text of one form field, or null when it is missing or blank
+src/app/(staff)/documents/vault/_lib/form-values.ts — Every non-blank value of a multiple-select field
+src/app/(staff)/documents/vault/_lib/queue-status-tone.ts — Pill colour for a queue label. Unknown labels are grey
+src/app/(staff)/documents/vault/_lib/read-vault-list-params.ts — Reads the vault list filters from the URL. Unknown values fall back to the defaults
+src/app/(staff)/documents/vault/_lib/revalidate-vault.ts — Refreshes the vault list and one document after a change
+src/app/(staff)/documents/vault/_lib/tag-tone.test.ts — tests for tag tone
+src/app/(staff)/documents/vault/_lib/tag-tone.ts — Pill colour for a tag colour. Grey is the default
+src/app/(staff)/documents/vault/_lib/to-queue-row.test.ts — tests for to queue row
+src/app/(staff)/documents/vault/_lib/to-queue-row.ts — One queue row, with the words and formats the screen shows
+src/app/(staff)/documents/vault/_lib/to-vault-action-state.ts — Maps a thrown error to the form state. Only app errors (whose messages are written for people) are shown
+src/app/(staff)/documents/vault/_lib/vault-action-state.ts — What a vault form gets back from its server action
+src/app/(staff)/documents/vault/_lib/vault-event-label.test.ts — tests for vault event label
+src/app/(staff)/documents/vault/_lib/vault-event-label.ts — The history line for an event type. Unknown types read as plain words
+src/app/(staff)/documents/vault/_lib/vault-href.test.ts — tests for vault href
+src/app/(staff)/documents/vault/_lib/vault-href.ts — The vault list address for these filters, with the defaults left out. Overrides replace single fields
+src/app/(staff)/documents/vault/[id]/_components/PageImage.tsx — An image document page. The file is served by our own route, so it is not run through the image optimiser
+src/app/(staff)/documents/vault/[id]/_components/VaultBinButton.tsx — move to bin or restore
+src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx — Edits the name, category, sub-category, company and contact links of a document
+src/app/(staff)/documents/vault/[id]/_components/VaultDetailTabs.tsx — the four panels of the side column
+src/app/(staff)/documents/vault/[id]/_components/VaultDuplicateCard.tsx — possible duplicate and decisions
+src/app/(staff)/documents/vault/[id]/_components/VaultFacts.tsx — The facts about the file, read-only. The editable fields sit under them
+src/app/(staff)/documents/vault/[id]/_components/VaultFormMessage.tsx — result line under a form
+src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.tsx — history list
+src/app/(staff)/documents/vault/[id]/_components/VaultLinkForm.tsx — links this document to another
+src/app/(staff)/documents/vault/[id]/_components/VaultLinksPanel.tsx — linked documents and link form
+src/app/(staff)/documents/vault/[id]/_components/VaultPageText.tsx — The text the reader found on one page. With marks on, each match of the search term is highlighted
+src/app/(staff)/documents/vault/[id]/_components/VaultPdfPage.tsx — Draws one page of a loaded PDF on a canvas. A page change or unmount cancels the draw in progress
+src/app/(staff)/documents/vault/[id]/_components/VaultTagChip.tsx — one tag with remove
+src/app/(staff)/documents/vault/[id]/_components/VaultTagForm.tsx — adds a tag
+src/app/(staff)/documents/vault/[id]/_components/VaultTagsPanel.tsx — tags and add-tag form
+src/app/(staff)/documents/vault/[id]/_components/VaultThumbs.tsx — Page thumbnails. The column stays in place while the page column scrolls (see vault.css)
+src/app/(staff)/documents/vault/[id]/_components/VaultUnlinkButton.tsx — removes one link
+src/app/(staff)/documents/vault/[id]/_components/VaultViewer.tsx — The document viewer: one page at a time with thumbnails, or all pages in a column
+src/app/(staff)/documents/vault/[id]/_components/VaultViewerNav.tsx — Previous and Next, with the page position in between
+src/app/(staff)/documents/vault/[id]/_lib/clamp-page.ts — keeps a page number in range
+src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.test.ts — unit test for the picker merge
+src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.ts — adds current values missing from a picker
+src/app/(staff)/documents/vault/[id]/_lib/split-highlight.test.ts — unit tests for highlight split and page clamp
+src/app/(staff)/documents/vault/[id]/_lib/split-highlight.ts — splits page text around search matches
+src/app/(staff)/documents/vault/[id]/_lib/use-pdf-document.ts — loads a PDF once in the browser
+src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.ts — headers for file responses
+src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.test.ts — unit tests for headers
+src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.ts — safe Content-Disposition with UTF-8 name
+src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed plain-text error responses
+src/app/(staff)/documents/vault/[id]/file/route.ts — streams a vault file (GET)
+src/app/(staff)/documents/vault/actions/add-vault-tag-action.ts — server action: add vault tag
+src/app/(staff)/documents/vault/actions/decide-vault-duplicate-action.ts — server action: decide vault duplicate
+src/app/(staff)/documents/vault/actions/link-vault-document-action.ts — server action: link vault document
+src/app/(staff)/documents/vault/actions/remove-vault-tag-action.ts — server action: remove vault tag
+src/app/(staff)/documents/vault/actions/set-vault-deleted-action.ts — Moves a document to the bin (form field mode "delete") or back out of it (mode "restore")
+src/app/(staff)/documents/vault/actions/unlink-vault-document-action.ts — server action: unlink vault document
+src/app/(staff)/documents/vault/actions/update-vault-document-action.ts — Saves the details form of a vault document. Blank company and category mean "none"
+src/app/(staff)/documents/vault/actions/upload-vault-file-action.ts — Uploads one file from the upload screen. The screen sends the files one at a time, so each has its own result
+src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
+src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — company, category, files and start button
+src/app/(staff)/documents/vault/upload/_lib/add-picked-file.ts — picked file row; over 25 MB fails at once
+src/app/(staff)/documents/vault/upload/_lib/run-upload-queue.ts — sends files one at a time
+src/app/(staff)/documents/vault/upload/_lib/upload-helpers.test.ts — unit tests for picked files and progress
+src/app/(staff)/documents/vault/upload/_lib/upload-progress.ts — progress width per file state
+src/app/(staff)/documents/vault/upload/page.tsx — upload screen
+src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
+src/app/(staff)/setup/_lib/echo-form-values.ts — echoes submitted text fields after an error
+src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
+src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
+src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
+src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
+src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
+src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — partial form with the editor and Save
+src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial
+src/app/(staff)/setup/partials/actions/create-partial-action.ts — server action: create a partial
+src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
+src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor and Save
+src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
+src/app/(staff)/setup/templates/[id]/page.tsx — template editor page (replaces nothing; new route)
+src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
+src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template

@@ -126,7 +126,8 @@ describe("tasks", () => {
     });
     expect(done.skippedStageIds).toHaveLength(1);
     const after = await getTask(ctx, { taskId: task.id });
-    expect(after.stages.map((stage) => stage.status)).toEqual(["COMPLETED", "SKIPPED", "NOT_STARTED"]);
+    expect(after.stages.map((stage) => stage.status)).toEqual(["COMPLETED", "SKIPPED", "IN_PROGRESS"]);
+    expect(after.stages[2]?.startedAt).not.toBeNull();
     expect(after.stages[0]?.outcome?.companyId).toBe(company.id);
     expect(after.task.status).toBe("IN_PROGRESS");
   });
@@ -161,6 +162,7 @@ describe("tasks", () => {
   it("filters by quick filters and counts open tasks for the dock", async () => {
     const { ctx, user } = await tenant("task-filters");
     const other = await makeUser({ name: "Harbourline Logistics Contact" });
+    await makeMembership(other.id, ctx.workspaceId, ctx.roleId ?? "");
     await newTask(ctx, { title: "Overdue filing", ownerId: user.id, dueDate: "2020-01-01" });
     await newTask(ctx, { title: "Someone else", ownerId: other.id });
     const overdue = await listTasks(ctx, { quick: "overdue" });
@@ -186,5 +188,42 @@ describe("tasks", () => {
     const result = await createTask(agent, { title: "From Score" });
     expect((result as { status: string }).status).toBe("PENDING");
     expect(await db.task.count({ where: { workspaceId: ws.id } })).toBe(0);
+  });
+
+  it("starts the next stage when a stage completes, without a branch", async () => {
+    const { ctx } = await tenant("task-next");
+    const created = await newPipeline(ctx, { name: "Annual filing" });
+    await newStage(ctx, { versionId: created.draftVersionId, stage: { name: "Gather papers", actionType: "MANUAL" } });
+    await newStage(ctx, { versionId: created.draftVersionId, stage: { name: "File return", actionType: "MANUAL" } });
+    await publishVersion(ctx, { versionId: created.draftVersionId });
+    const task = await newTask(ctx, { title: "Harbourline Logistics filing", pipelineVersionId: created.draftVersionId });
+    const first = (await getTask(ctx, { taskId: task.id })).stages[0];
+    if (!first) throw new Error("expected a first stage");
+    await finishStage(ctx, { stageId: first.id });
+    const after = await getTask(ctx, { taskId: task.id });
+    expect(after.stages.map((stage) => stage.status)).toEqual(["COMPLETED", "IN_PROGRESS"]);
+    expect(after.stages[1]?.startedAt).not.toBeNull();
+    expect(after.task.status).toBe("IN_PROGRESS");
+  });
+
+  it("refuses a task owner from another workspace", async () => {
+    const { ctx } = await tenant("task-owner");
+    const outsider = await makeUser({ name: "Daniel Koh" });
+    await expect(createTask(ctx, { title: "Owned elsewhere", ownerId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
+    const task = await newTask(ctx, { title: "Plain" });
+    await expect(updateTask(ctx, { taskId: task.id, ownerId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("checks permission before an agent can draft a proposal, and hides tasks of deleted companies", async () => {
+    const { ws, ctx } = await tenant("task-perm");
+    const bare = await makeRole(ws.id, []);
+    const agent = { ...ctx, roleId: bare.id, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
+    await expect(createTask(agent, { title: "No access" })).rejects.toThrow();
+    expect(await db.proposal.count({ where: { workspaceId: ws.id } })).toBe(0);
+    const company = await createCompany(ctx, { uen: "202699102L", name: "Meranti Bio Labs" });
+    await newTask(ctx, { title: "Meranti task", companyId: company.id });
+    expect((await listTasks(ctx)).total).toBe(1);
+    await db.company.update({ where: { id: company.id }, data: { deletedAt: new Date() } });
+    expect((await listTasks(ctx)).total).toBe(0);
   });
 });

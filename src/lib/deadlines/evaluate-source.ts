@@ -6,17 +6,20 @@ import type { DateOnly, EngineContext } from "./types";
 import { ValidationError } from "@/lib/errors";
 
 // Resolves a date source to a calendar date for the cycle being evaluated.
-// Cycle and obligation-period sources are the same window: one cycle is one obligation period.
+// Cycle sources are the cycle window. Obligation-period sources are the obligation period when the engine was
+// given one (the cycle is then that period); otherwise they are the cycle window too.
 export function evaluateSource(source: DateSource, ctx: EngineContext): DateOnly {
   switch (source.kind) {
     case "COMPANY_FIELD":
       return companyDate(source.field, ctx);
     case "CYCLE_START":
-    case "OBLIGATION_PERIOD_START":
       return ctx.cycle.start;
+    case "OBLIGATION_PERIOD_START":
+      return ctx.obligationPeriod?.start ?? ctx.cycle.start;
     case "CYCLE_END":
-    case "OBLIGATION_PERIOD_END":
       return ctx.cycle.end;
+    case "OBLIGATION_PERIOD_END":
+      return ctx.obligationPeriod?.end ?? ctx.cycle.end;
     case "PARAMETER":
       return parameterDate(source.key, ctx);
     case "MILESTONE":

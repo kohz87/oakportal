@@ -5,5 +5,5 @@ import type { DateOnly, EngineContext } from "./types";
 
 // Moves a date by calendar or business days. Business days use the cycle's holiday set.
 export function applyOffset(base: DateOnly, amount: number, unit: OffsetUnit, ctx: EngineContext): DateOnly {
-  return unit === "CALENDAR_DAY" ? addCalendarDays(base, amount) : addBusinessDays(base, amount, ctx.holidays);
+  return unit === "CALENDAR_DAY" ? addCalendarDays(base, amount) : addBusinessDays(base, amount, ctx.holidays, ctx.weekendDays);
 }

@@ -6,13 +6,13 @@ import { daysBetween } from "./days-between";
 import type { DateOnly } from "./types";
 
 // The ordinal-th business day on or before the period end, within the period (1 = last).
-export function businessDayFromEnd(periodStart: DateOnly, periodEnd: DateOnly, ordinal: number, holidays: ReadonlySet<DateOnly>): DateOnly {
+export function businessDayFromEnd(periodStart: DateOnly, periodEnd: DateOnly, ordinal: number, holidays: ReadonlySet<DateOnly>, weekendDays?: readonly number[]): DateOnly {
   assertBusinessDayOrdinal(ordinal);
   const span = daysBetween(periodStart, periodEnd);
   let candidate = periodEnd;
   let found = 0;
   for (let offset = 0; offset <= span; offset += 1) {
-    if (isBusinessDay(candidate, holidays)) {
+    if (isBusinessDay(candidate, holidays, weekendDays)) {
       found += 1;
       if (found === ordinal) return candidate;
     }

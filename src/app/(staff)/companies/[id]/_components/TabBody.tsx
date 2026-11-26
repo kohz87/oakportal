@@ -4,6 +4,7 @@ import type { CompanyTab } from "./company-tabs";
 import type { CompanyView } from "./company-view";
 import { ComingLaterTab } from "./ComingLaterTab";
 import { ContactsTab } from "./ContactsTab";
+import { DocumentsTab } from "./DocumentsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ProfileTab } from "./ProfileTab";
 import { ScreeningTab } from "./ScreeningTab";
@@ -24,5 +25,6 @@ export function TabBody({ tab, companyId, view, ctx }: TabBodyProps) {
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} />;
   if (tab === "services") return <ServicesTab companyId={companyId} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
+  if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} />;
   return <ComingLaterTab tab={tab} />;
 }

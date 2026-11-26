@@ -1,0 +1,191 @@
+// Document generation: generated documents, their sections, comments and drafts, and batches.
+// Files (DOCX and PDF exports) are StoredFile rows (composite FK).
+
+model GeneratedDocument {
+  id                                   String                       @id @default(cuid())
+  workspaceId                          String
+  templateId                           String?
+  templateVersion                      Int?
+  revision                             Int                          @default(0)
+  sharePointRelativeFolderPathSnapshot String?
+  companyId                            String?
+  title                                String                       @db.VarChar(300)
+  content                              String
+  contentJson                          Json?
+  status                               GeneratedDocumentStatus      @default(DRAFT)
+  finalizedAt                          DateTime?
+  finalizedById                        String?
+  unfinalizedAt                        DateTime?
+  signedAt                             DateTime?
+  useLetterhead                        Boolean                      @default(true)
+  placeholderData                      Json?
+  metadata                             Json?
+  docxFileId                           String?
+  pdfFileId                            String?
+  createdById                          String
+  createdAt                            DateTime                     @default(now())
+  updatedAt                            DateTime                     @updatedAt
+  deletedAt                            DateTime?
+  workspace                            Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  template                             DocumentTemplate?            @relation(fields: [workspaceId, templateId], references: [workspaceId, id], onDelete: Restrict)
+  company                              Company?                     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  createdBy                            User                         @relation("GeneratedDocumentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  finalizedBy                          User?                        @relation("GeneratedDocumentFinalizer", fields: [finalizedById], references: [id], onDelete: SetNull)
+  docxFile                             StoredFile?                  @relation("GeneratedDocx", fields: [workspaceId, docxFileId], references: [workspaceId, id], onDelete: Restrict)
+  pdfFile                              StoredFile?                  @relation("GeneratedPdf", fields: [workspaceId, pdfFileId], references: [workspaceId, id], onDelete: Restrict)
+  comments                             DocumentComment[]
+  drafts                               DocumentDraft[]
+  sections                             DocumentSection[]
+  batchItem                            DocumentGenerationBatchItem?
+  // work-tasks.generatedDocumentId stays a plain id: the tasks file is outside this batch.
+  // Phase 3 part 3: e-signing envelope documents and service agreements link here.
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, templateId])
+  @@index([workspaceId, companyId, status])
+  @@index([workspaceId, status, updatedAt])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, companyId, signedAt])
+}
+
+// Headings of a generated document, used for navigation and page breaks.
+model DocumentSection {
+  id              String            @id @default(cuid())
+  workspaceId     String
+  documentId      String
+  title           String            @db.VarChar(200)
+  anchor          String            @db.VarChar(100)
+  order           Int
+  level           Int               @default(1)
+  pageBreakBefore Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  workspace       Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document        GeneratedDocument @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, documentId, order])
+}
+
+model DocumentGenerationBatch {
+  id                String                        @id @default(cuid())
+  workspaceId       String
+  primaryCompanyId  String?
+  createdById       String
+  // Plain id, not a foreign key: the active item is UI state. A foreign key would need SetNull
+  // (not possible on a composite key), and Restrict would block deleting a generated document.
+  activeItemId      String?
+  currentStage      Int                           @default(0)
+  revision          Int                           @default(0)
+  status            DocumentGenerationBatchStatus @default(DRAFT)
+  masterFieldValues Json                          @default("{}")
+  // Phase 2: task context (stage and pipeline) for batches started from a task.
+  taskContext       Json?
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+  deletedAt         DateTime?
+  workspace         Workspace                     @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  primaryCompany    Company?                      @relation(fields: [workspaceId, primaryCompanyId], references: [workspaceId, id], onDelete: Restrict)
+  createdBy         User                          @relation("DocumentGenerationBatchCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items             DocumentGenerationBatchItem[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, status, updatedAt])
+  @@index([workspaceId, primaryCompanyId])
+  @@index([workspaceId, deletedAt])
+}
+
+model DocumentGenerationBatchItem {
+  id                    String                            @id @default(cuid())
+  workspaceId           String
+  batchId               String
+  templateId            String
+  generatedDocumentId   String
+  templateVersion       Int
+  displayOrder          Int
+  status                DocumentGenerationBatchItemStatus @default(NOT_STARTED)
+  configuration         Json                              @default("{}")
+  previewContent        String?
+  editedContent         String?
+  editedContentJson     Json?
+  previewFingerprint    String?                           @db.VarChar(64)
+  reviewedFingerprint   String?                           @db.VarChar(64)
+  validationDiagnostics Json?
+  lastError             Json?
+  generationAttemptId   String?                           @db.VarChar(36)
+  generationClaimedAt   DateTime?
+  createdAt             DateTime                          @default(now())
+  updatedAt             DateTime                          @updatedAt
+  workspace             Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  batch                 DocumentGenerationBatch           @relation(fields: [workspaceId, batchId], references: [workspaceId, id], onDelete: Cascade)
+  template              DocumentTemplate                  @relation(fields: [workspaceId, templateId], references: [workspaceId, id], onDelete: Restrict)
+  generatedDocument     GeneratedDocument                 @relation(fields: [workspaceId, generatedDocumentId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, generatedDocumentId])
+  @@unique([batchId, displayOrder])
+  @@index([workspaceId])
+  @@index([workspaceId, batchId, displayOrder])
+  @@index([workspaceId, status, generationClaimedAt])
+  @@index([workspaceId, templateId])
+}
+
+model DocumentComment {
+  id             String                @id @default(cuid())
+  workspaceId    String
+  documentId     String
+  userId         String?
+  guestName      String?               @db.VarChar(100)
+  guestEmail     String?               @db.VarChar(255)
+  content        String                @db.VarChar(1000)
+  selectionStart Int?
+  selectionEnd   Int?
+  selectedText   String?
+  parentId       String?
+  status         DocumentCommentStatus @default(OPEN)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  hiddenAt       DateTime?
+  hiddenById     String?
+  hiddenReason   String?               @db.VarChar(255)
+  ipAddress      String?               @db.VarChar(45)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  deletedAt      DateTime?
+  workspace      Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document       GeneratedDocument     @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  parent         DocumentComment?      @relation("DocumentCommentReplies", fields: [workspaceId, parentId], references: [workspaceId, id], onDelete: NoAction)
+  replies        DocumentComment[]     @relation("DocumentCommentReplies")
+  user           User?                 @relation("DocumentCommentAuthor", fields: [userId], references: [id], onDelete: SetNull)
+  resolvedBy     User?                 @relation("DocumentCommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  hiddenBy       User?                 @relation("DocumentCommentHider", fields: [hiddenById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, documentId])
+  @@index([workspaceId, userId])
+  @@index([workspaceId, parentId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, ipAddress, createdAt])
+}
+
+model DocumentDraft {
+  id          String            @id @default(cuid())
+  workspaceId String
+  documentId  String
+  userId      String
+  content     String
+  contentJson Json?
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document    GeneratedDocument @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  user        User              @relation("DocumentDraftAuthor", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, documentId])
+  @@index([workspaceId, userId, createdAt])
+}

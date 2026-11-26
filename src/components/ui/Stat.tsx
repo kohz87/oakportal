@@ -6,21 +6,19 @@ export interface StatProps {
   label: ReactNode;
   value: ReactNode;
   sub?: ReactNode;
-  hero?: boolean;
   on?: boolean;
-  color?: string;
+  /** "red" colours the number, for counts that need attention. */
+  tone?: "red";
   href?: string;
   onClick?: MouseEventHandler<HTMLButtonElement>;
 }
 
-export function Stat({ label, value, sub, hero = false, on = false, color, href, onClick }: StatProps) {
-  const className = cx("stat", hero && "hero", on && "on");
+export function Stat({ label, value, sub, on = false, tone, href, onClick }: StatProps) {
+  const className = cx("stat", on && "on");
   const body = (
     <>
       <span className="l">{label}</span>
-      <span className="v" style={color ? { color } : undefined}>
-        {value}
-      </span>
+      <span className={cx("v", tone)}>{value}</span>
       <span className="s">{sub}</span>
     </>
   );

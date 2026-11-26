@@ -19,4 +19,8 @@ describe("deadlineHref", () => {
     expect(deadlineHref(current, { deadline: undefined })).toBe("/deadlines?view=table");
     expect(deadlineHref(current)).toBe("/deadlines?view=table&deadline=d1");
   });
+
+  it("writes the overdue filter as overdue=1", () => {
+    expect(deadlineHref(base, { overdue: true, status: "OPEN" })).toBe("/deadlines?view=table&status=OPEN&overdue=1");
+  });
 });

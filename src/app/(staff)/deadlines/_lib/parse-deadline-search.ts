@@ -13,6 +13,8 @@ export type DeadlineSearch = {
   ownerId?: string;
   from?: string;
   to?: string;
+  // Only open deadlines that are past due (the Overdue tile).
+  overdue?: boolean;
   page: number;
   deadline?: string;
 };
@@ -37,6 +39,7 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     ownerId: first(raw.ownerId),
     from,
     to,
+    overdue: first(raw.overdue) === "1" ? true : undefined,
     page: Number.isFinite(page) && page >= 1 ? Math.min(page, 10000) : 1,
     deadline: first(raw.deadline),
   };

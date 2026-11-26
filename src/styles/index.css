@@ -8,8 +8,11 @@
 @import "./overlays.css";
 @import "./score.css";
 @import "./documents.css";
+@import "./vault.css";
+@import "./templates.css";
 @import "./auth.css";
 @import "./companies.css";
 @import "./contacts.css";
 @import "./work.css";
+@import "./filters.css";
 @import "./utilities.css";

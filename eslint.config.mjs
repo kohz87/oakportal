@@ -27,6 +27,8 @@ const eslintConfig = [
     files: [
       "src/lib/auth/**", "src/lib/permissions/**", "src/lib/workspace/**", "src/server/auth/**",
       "src/lib/audit/**", "src/lib/db/**", "src/lib/jobs/**", "prisma/**", "tests/**",
+      // The one raw lookup of a request by token hash (public client links carry no workspace).
+      "src/server/requests/public/resolve-request-by-token.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },

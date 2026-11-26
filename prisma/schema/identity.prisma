@@ -1,35 +1,55 @@
 // Users are global. They join workspaces through Membership.
 model User {
-  id                        String                      @id @default(cuid())
-  email                     String                      @unique
-  name                      String
+  id                               String                      @id @default(cuid())
+  email                            String                      @unique
+  name                             String
   // Null for users who cannot sign in with a password (for example Microsoft 365 users).
-  passwordHash              String?
-  status                    UserStatus                  @default(ACTIVE)
-  mustChangePassword        Boolean                     @default(false)
-  lastLoginAt               DateTime?
-  createdAt                 DateTime                    @default(now())
-  updatedAt                 DateTime                    @updatedAt
-  memberships               Membership[]
-  sessions                  Session[]
-  passwordResetTokens       PasswordResetToken[]
-  ownedCompanies            Company[]                   @relation("CompanyOwner")
-  verifiedSharePointFolders CompanySharePointFolder[]   @relation("CompanySharePointFolderVerifier")
-  companyAssignments        UserCompanyAssignment[]
-  createdDeadlineRules      DeadlineRule[]              @relation("DeadlineRuleCreator")
-  updatedDeadlineRules      DeadlineRule[]              @relation("DeadlineRuleUpdater")
-  archivedDeadlineRules     DeadlineRule[]              @relation("DeadlineRuleArchiver")
-  publishedRuleVersions     DeadlineRuleVersion[]       @relation("DeadlineRuleVersionPublisher")
-  createdRuleVersions       DeadlineRuleVersion[]       @relation("DeadlineRuleVersionCreator")
-  clientDeadlineRuleUpdates ClientServiceDeadlineRule[] @relation("ClientServiceDeadlineRuleUpdater")
-  createdServiceCycles      ServiceCycle[]              @relation("ServiceCycleCreator")
-  overriddenOccurrences     DeadlineOccurrence[]        @relation("DeadlineOccurrenceOverrideActor")
-  completedOccurrences      DeadlineOccurrence[]        @relation("DeadlineOccurrenceCompletionActor")
-  waivedOccurrences         DeadlineOccurrence[]        @relation("DeadlineOccurrenceWaiverActor")
-  cancelledOccurrences      DeadlineOccurrence[]        @relation("DeadlineOccurrenceCancellationActor")
-  closedOccurrences         DeadlineOccurrence[]        @relation("DeadlineOccurrenceClosureActor")
-  ownedTasks                Task[]                      @relation("TaskOwner")
-  assignedTaskStages        TaskStage[]                 @relation("TaskStageAssignee")
+  passwordHash                     String?
+  status                           UserStatus                  @default(ACTIVE)
+  mustChangePassword               Boolean                     @default(false)
+  lastLoginAt                      DateTime?
+  createdAt                        DateTime                    @default(now())
+  updatedAt                        DateTime                    @updatedAt
+  memberships                      Membership[]
+  sessions                         Session[]
+  passwordResetTokens              PasswordResetToken[]
+  ownedCompanies                   Company[]                   @relation("CompanyOwner")
+  verifiedSharePointFolders        CompanySharePointFolder[]   @relation("CompanySharePointFolderVerifier")
+  companyAssignments               UserCompanyAssignment[]
+  createdDeadlineRules             DeadlineRule[]              @relation("DeadlineRuleCreator")
+  updatedDeadlineRules             DeadlineRule[]              @relation("DeadlineRuleUpdater")
+  archivedDeadlineRules            DeadlineRule[]              @relation("DeadlineRuleArchiver")
+  publishedRuleVersions            DeadlineRuleVersion[]       @relation("DeadlineRuleVersionPublisher")
+  createdRuleVersions              DeadlineRuleVersion[]       @relation("DeadlineRuleVersionCreator")
+  clientDeadlineRuleUpdates        ClientServiceDeadlineRule[] @relation("ClientServiceDeadlineRuleUpdater")
+  createdServiceCycles             ServiceCycle[]              @relation("ServiceCycleCreator")
+  overriddenOccurrences            DeadlineOccurrence[]        @relation("DeadlineOccurrenceOverrideActor")
+  completedOccurrences             DeadlineOccurrence[]        @relation("DeadlineOccurrenceCompletionActor")
+  waivedOccurrences                DeadlineOccurrence[]        @relation("DeadlineOccurrenceWaiverActor")
+  cancelledOccurrences             DeadlineOccurrence[]        @relation("DeadlineOccurrenceCancellationActor")
+  ownedTasks                       Task[]                      @relation("TaskOwner")
+  assignedTaskStages               TaskStage[]                 @relation("TaskStageAssignee")
+  documentsUploaded                Document[]                  @relation("DocumentUploader")
+  documentsDeleted                 Document[]                  @relation("DocumentDeleter")
+  documentTagsCreated              DocumentTag[]               @relation("DocumentTagCreator")
+  documentTagAssignments           ProcessingDocumentTag[]     @relation("DocumentTagAdder")
+  documentLinksCreated             DocumentLink[]              @relation("DocumentLinker")
+  documentContactLinksCreated      DocumentContactLink[]       @relation("DocumentContactLinker")
+  duplicateDecisionsMade           DuplicateDecision[]         @relation("DuplicateDecider")
+  documentStateEvents              DocumentStateEvent[]        @relation("DocumentStateActor")
+  clientRequestsCreated            ClientRequest[]             @relation("ClientRequestCreator")
+  clientRequestsResolved           ClientRequest[]             @relation("ClientRequestResolver")
+  documentTemplatesCreated         DocumentTemplate[]          @relation("DocumentTemplateCreator")
+  templatePartialsCreated          TemplatePartial[]           @relation("TemplatePartialCreator")
+  documentTemplatePresetsCreated   DocumentTemplatePreset[]    @relation("DocumentTemplatePresetCreator")
+  documentTemplatePresetsUpdated   DocumentTemplatePreset[]    @relation("DocumentTemplatePresetUpdater")
+  generatedDocumentsCreated        GeneratedDocument[]         @relation("GeneratedDocumentCreator")
+  generatedDocumentsFinalized      GeneratedDocument[]         @relation("GeneratedDocumentFinalizer")
+  documentGenerationBatchesCreated DocumentGenerationBatch[]   @relation("DocumentGenerationBatchCreator")
+  documentCommentsAuthored         DocumentComment[]           @relation("DocumentCommentAuthor")
+  documentCommentsResolved         DocumentComment[]           @relation("DocumentCommentResolver")
+  documentCommentsHidden           DocumentComment[]           @relation("DocumentCommentHider")
+  documentDraftsAuthored           DocumentDraft[]             @relation("DocumentDraftAuthor")
 }
 
 model Membership {

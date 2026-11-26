@@ -1,0 +1,162 @@
+"use client";
+
+import { useState } from "react";
+import { Card, EmptyState, Stepper, type StepperStep } from "@/components/ui";
+import { masterFieldKeys } from "../_lib/master-field-keys";
+import { missingMasterValues } from "../_lib/missing-master-values";
+import { reviewRows } from "../_lib/review-rows";
+import { runGenerationBatch } from "../_lib/run-generation-batch";
+import { toggleId } from "../_lib/toggle-id";
+import {
+  INITIAL_WIZARD_STATE,
+  type RunRow,
+  type WizardCompany,
+  type WizardPreset,
+  type WizardState,
+  type WizardTemplate,
+} from "../_lib/wizard-types";
+import { WizardCompanyStep } from "./WizardCompanyStep";
+import { WizardMasterStep } from "./WizardMasterStep";
+import { WizardNav } from "./WizardNav";
+import { WizardReviewStep } from "./WizardReviewStep";
+import { WizardTemplateStep } from "./WizardTemplateStep";
+
+export interface GenerateWizardProps {
+  templates: WizardTemplate[];
+  presets: WizardPreset[];
+  companies: WizardCompany[];
+}
+
+// The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
+export function GenerateWizard({ templates, presets, companies }: GenerateWizardProps) {
+  const [state, setState] = useState<WizardState>(INITIAL_WIZARD_STATE);
+  const [rows, setRows] = useState<RunRow[] | null>(null);
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
+  const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
+  const chosenCompanies = state.companyIds.flatMap((id) => companies.filter((company) => company.id === id));
+  const keys = masterFieldKeys(chosenTemplates);
+  const missing = missingMasterValues(keys, state.masterValues);
+  const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
+  const steps: StepperStep[] = [
+    { n: 1, label: "Documents" },
+    { n: 2, label: "Shared setup", disabled: state.templateIds.length === 0 },
+    { n: 3, label: "Configure", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 },
+    { n: 4, label: "Review and generate", disabled: state.templateIds.length === 0 || state.companyIds.length === 0 },
+  ];
+
+  async function generate() {
+    setRunning(true);
+    setError(null);
+    const outcome = await runGenerationBatch(
+      {
+        templateIds: state.templateIds,
+        companyIds: state.companyIds,
+        masterValues: Object.fromEntries(keys.map((key) => [key, state.masterValues[key] ?? ""])),
+      },
+      setRows,
+    );
+    setRunning(false);
+    if (outcome.ok) setFinished(true);
+    else setError(outcome.error);
+  }
+
+  const body = (() => {
+    if (state.step === 1) {
+      return (
+        <>
+          <WizardTemplateStep
+            templates={templates}
+            presets={presets}
+            selectedIds={state.templateIds}
+            category={state.category}
+            query={state.query}
+            onToggle={(id) => update({ templateIds: toggleId(state.templateIds, id) })}
+            onPreset={(ids) => update({ templateIds: ids.filter((id) => templates.some((t) => t.id === id)) })}
+            onCategory={(category) => update({ category })}
+            onQuery={(query) => update({ query })}
+          />
+          <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} />
+        </>
+      );
+    }
+    if (state.step === 2) {
+      return (
+        <>
+          <WizardCompanyStep
+            companies={companies}
+            selectedIds={state.companyIds}
+            query={state.query}
+            onToggle={(id) => update({ companyIds: toggleId(state.companyIds, id) })}
+            onQuery={(query) => update({ query })}
+          />
+          <WizardNav
+            onBack={() => update({ step: 1 })}
+            onNext={() => update({ step: 3 })}
+            nextLabel="Next: configure"
+            nextDisabled={state.companyIds.length === 0}
+          />
+        </>
+      );
+    }
+    if (state.step === 3) {
+      return (
+        <>
+          <WizardMasterStep
+            keys={keys}
+            values={state.masterValues}
+            missing={missing}
+            onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
+          />
+          <WizardNav onBack={() => update({ step: 2 })} onNext={() => update({ step: 4 })} nextLabel="Next: review" />
+        </>
+      );
+    }
+    return (
+      <>
+        <WizardReviewStep
+          rows={drafts}
+          missingCount={missing.length}
+          running={running}
+          finished={finished}
+          error={error}
+          onGenerate={generate}
+        />
+        <WizardNav onBack={running ? undefined : () => update({ step: 3 })} />
+      </>
+    );
+  })();
+
+  return (
+    <div className="row">
+      <section className="grow" aria-label="Batch steps">
+        <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
+        {body}
+      </section>
+      <aside className="side-col" aria-label="This batch">
+        <Card
+          title="This batch"
+          subtitle={chosenTemplates.length * chosenCompanies.length + " documents"}
+        >
+          {chosenTemplates.length === 0 ? (
+            <EmptyState title="Nothing picked yet" description="Pick templates to start a batch." />
+          ) : (
+            <div className="list">
+              {chosenTemplates.map((template) => (
+                <div key={template.id} className="li">
+                  <span className="a">
+                    <b>{template.name}</b>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </aside>
+    </div>
+  );
+}
+

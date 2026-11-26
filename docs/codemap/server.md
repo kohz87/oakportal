@@ -127,3 +127,193 @@ src/server/contacts/values-by-contact.ts — Email and phone values grouped by c
 src/server/relationships/list-shared-addresses.ts — Service: addresses used by two or more companies
 src/server/relationships/list-shared-people.ts — Service: contacts linked to two or more companies
 src/server/relationships/normalize-address.ts — Comparison key for addresses
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+src/server/generation/add-document-comment.ts — Adds an open comment to a generated document
+src/server/generation/assert-draft-document.ts — Only drafts can be rendered or edited. A finalised document must be unlocked first
+src/server/generation/batch-status-rollup.test.ts — tests for batch status rollup
+src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every item is generated, PARTIAL when some are, and DRAFT before any
+src/server/generation/build-document-title.test.ts — tests for build document title
+src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
+src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
+src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
+src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
+src/server/generation/finalise-generated-document.ts — Locks the document and files a copy of its PDF in the company's vault (source GENERATED)
+src/server/generation/find-missing-placeholders.test.ts — tests for find missing placeholders
+src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
+src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
+src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
+src/server/generation/list-generated-documents.ts — Generated documents, newest first. Search matches the title, the company name or the template name
+src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
+src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted or inactive stop the batch
+src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
+src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
+src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
+src/server/generation/load-letterhead.ts — The workspace letterhead when it is switched on, otherwise null
+src/server/generation/load-live-document.ts — A generated document that has not been deleted, in the caller's workspace
+src/server/generation/load-partials.ts — Reusable partials in the workspace, handed to the template renderer for {{partial}} references
+src/server/generation/load-template-data.ts — template data for one company, from the same snapshot and builder the preview uses
+src/server/generation/mark-item-failed.ts — Records a render failure on the item. Only the message is stored, never the stack
+src/server/generation/plan-batch-items.test.ts — tests for plan batch items
+src/server/generation/plan-batch-items.ts — One item per company and template, companies first, in the order picked
+src/server/generation/read-generated-pdf.ts — The PDF of a generated document, for the preview and the download route
+src/server/generation/read-page-margins.test.ts — tests for read page margins
+src/server/generation/read-page-margins.ts — Margins in millimetres from the letterhead JSON. Missing or invalid sides fall back to the defaults
+src/server/generation/read-placeholder-keys.test.ts — tests for read placeholder keys
+src/server/generation/read-placeholder-keys.ts — Placeholder keys from a template's stored JSON. Entries are plain strings or objects with a "key" string
+src/server/generation/refresh-batch-status.ts — Sets the batch status from its items' statuses
+src/server/generation/render-batch-item.ts — Renders one draft to PDF and keeps the file
+src/server/generation/schemas.ts — schemas
+src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
+src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
+src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet
+src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry
+src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics
+src/server/generation/with-master-values.test.ts — tests for with master values
+src/server/generation/with-master-values.ts — Batch-wide typed values fill the keys the company record does not supply. Keys the system derives
+src/server/generation/write-rendered-item.ts — Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction
+src/server/requests/build-request-link.test.ts — tests for build request link
+src/server/requests/build-request-link.ts — The public link for a request token: base URL (see publicBaseUrl), then /r/ and the token
+src/server/requests/build-request-mail.test.ts — tests for build request mail
+src/server/requests/build-request-mail.ts — The email to one recipient. Plain text only; it names the company and the items, never a staff member
+src/server/requests/cancel-request.ts — Cancels an open request. Its link stops working at once
+src/server/requests/client-upload-for-item.ts — A client uploads a file for one checklist item through the secure link (a client-link ctx, so no permission check)
+src/server/requests/create-document-request.ts — Creates a draft document request for a company, with its recipients and checklist, in one transaction
+src/server/requests/due-reminder-requests.ts — Open requests whose next reminder is due. The reminder job calls this with a system ctx for one workspace
+src/server/requests/generate-request-token.test.ts — tests for generate request token
+src/server/requests/generate-request-token.ts — A link token: 32 random bytes, URL-safe, 43 characters
+src/server/requests/get-request-link.ts — The public link of a request, decrypted for staff so they can copy it again
+src/server/requests/get-request.ts — One document request with its recipients and checklist
+src/server/requests/hash-request-token.test.ts — tests for hash request token
+src/server/requests/hash-request-token.ts — Only a hash of a request link token is stored as a lookup key. The token itself is kept encrypted
+src/server/requests/is-request-expired.ts — true once a request link has expired
+src/server/requests/list-request-contacts.ts — The people linked to a company who have an email address, sorted by name. Read-only
+src/server/requests/list-requests-for-company.ts — All document requests of one company, newest first
+src/server/requests/load-request-summaries.ts — Requests with their recipients and checklist, newest first. The caller checks the permission
+src/server/requests/mark-item-received.ts — Staff mark a checklist item received without a file (for example, a document that came by post or email)
+src/server/requests/next-reminder-at.test.ts — tests for next reminder at
+src/server/requests/next-reminder-at.ts — The time of the next reminder, a whole number of days after the given moment
+src/server/requests/next-request-status.test.ts — tests for next request status
+src/server/requests/next-request-status.ts — The request status after its checklist changed. Cancelled requests stay cancelled
+src/server/requests/public-base-url.test.ts — tests for the public base URL fallback
+src/server/requests/public-base-url.ts — base URL for client links: APP_PUBLIC_URL, else APP_URL
+src/server/requests/public/load-public-request.ts — The public view of the request a client-link ctx points at
+src/server/requests/public/notice-code-of.ts — Maps a thrown error from an upload to the notice the person sees. Only the code leaves the server
+src/server/requests/public/parse-notice-code.ts — The notice code from the query string, or null when it is missing or unknown
+src/server/requests/public/public-notice-code.ts — Short codes for the notice under a public request page. The page turns a code into a sentence and never shows
+src/server/requests/public/public-notice-text.ts — The sentence shown for a notice code
+src/server/requests/public/public-notice.test.ts — tests for public notice
+src/server/requests/public/public-request-state.test.ts — tests for public request state
+src/server/requests/public/public-request-state.ts — What the public page shows: cancelled wins, an unsent draft is not active, a request whose items are all in is
+src/server/requests/public/public-request-view.ts — Everything the public page may show: the company name, the message, the checklist and the due date
+src/server/requests/public/resolve-request-by-token.ts — The one raw read of a business table, and the only place a public link is looked up
+src/server/requests/public/run-client-upload.ts — runs one public upload, returns the redirect
+src/server/requests/public/upload-rate-key.ts — rate-limit key for a link
+src/server/requests/public/upload-rate-rule.ts — uploads per link per hour
+src/server/requests/request-expiry.test.ts — tests for request expiry
+src/server/requests/request-expiry.ts — when a request link expires (30 days after the later of due date and send)
+src/server/requests/request-resource.ts — Document requests are checked against the vault permission
+src/server/requests/request-status-types.ts — States as the database stores them (ClientRequestStatus and DocumentRequestItemStatus)
+src/server/requests/request-summary.ts — request summary
+src/server/requests/request-tx.ts — The client a scoped transaction callback receives, the same shape as companies/scoped-tx.ts
+src/server/requests/resolve-request-recipients.ts — The chosen people, each with the address the link goes to
+src/server/requests/schemas.ts — Input rules for document requests. Dates arrive as yyyy-mm-dd and are stored as UTC midnight of that day
+src/server/requests/send-document-request.ts — Marks a draft request as sent and emails each recipient the link
+src/server/requests/send-request-reminder.ts — Sends a reminder about the items still waiting
+src/server/requests/settle-request-after-receipt.ts — Moves the request to the status its checklist now implies, and records who resolved it. Returns the new status
+src/server/requests/summarize-request-items.test.ts — tests for summarize request items
+src/server/requests/summarize-request-items.ts — How many checklist items are received, and the percentage for the progress bar
+src/server/requests/unique-text.ts — Trims each value, drops empty ones and removes repeats, keeping the first order
+src/server/templates/archive-partial.ts — soft-deletes a partial with audit
+src/server/templates/archive-template.ts — soft-deletes a template with audit
+src/server/templates/create-partial.ts — creates a partial with a unique reference name
+src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
+src/server/templates/get-letterhead.ts — the workspace letterhead or null
+src/server/templates/get-partial.ts — one live partial or NotFound
+src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
+src/server/templates/insert-partial.ts — partial insert and audit in one transaction
+src/server/templates/insert-template.ts — Inserts a template and its audit entry in one transaction
+src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
+src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
+src/server/templates/list-partials.ts — lists live partials with search and category
+src/server/templates/list-presets.ts — presets with their template ids in order
+src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first. The HTML body is not loaded
+src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
+src/server/templates/load-partial-map.ts — loads partials and the partials they reference
+src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone
+src/server/templates/load-preview-snapshot.ts — sample company, officers, shareholders and contact
+src/server/templates/margins-of.ts — page margins from stored JSON or defaults
+src/server/templates/normalize-preset-name.ts — normalized preset name
+src/server/templates/partial-preview-html.ts — partial filled with the sample company
+src/server/templates/partial-usage.ts — counts templates using each partial
+src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
+src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
+src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
+src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
+src/server/templates/save-preset.ts — creates or updates a preset and its items
+src/server/templates/schemas.ts — A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes
+src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JPEG letterhead image
+src/server/templates/templates-using-partial.ts — templates that reference one partial
+src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
+src/server/templates/update-partial.ts — saves a partial; refuses a rename while in use
+src/server/templates/update-template.ts — saves a template, bumps the version, audits
+src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found by name within the document's company
+src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
+src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
+src/server/vault/assert-vault-contacts.ts — Every contact id must exist in the workspace
+src/server/vault/build-upload-pages.ts — Page rows for a new file. Images count as one page; Word and Excel files have no pages here
+src/server/vault/create-vault-rows.ts — Writes the Document, its ProcessingDocument, pages, contact link, history and audit in one transaction
+src/server/vault/decide-vault-duplicate.ts — Records what a person decided about a suspected duplicate
+src/server/vault/delete-vault-document.ts — Moves a document to the bin. Its file and history stay until the bin is emptied
+src/server/vault/detect-vault-file.ts — Detects the real type from the bytes. Only PDF, PNG, JPEG, DOCX and XLSX are accepted
+src/server/vault/discard-orphan-vault-document.ts — bins a vault upload whose request item could not be marked received
+src/server/vault/discard-stored-file.ts — Removes a StoredFile row and its bytes after the document rows could not be saved
+src/server/vault/duplicate-status-for.test.ts — tests for duplicate status for
+src/server/vault/duplicate-status-for.ts — The duplicate state a decision leaves the document in
+src/server/vault/find-duplicate-by-hash.ts — The oldest live document with the same file bytes (SHA-256), or null
+src/server/vault/get-vault-document-file.ts — The stored bytes of a live document, after the read permission and the workspace scope. Used by the file route
+src/server/vault/get-vault-document.ts — One vault document with everything its screen shows: pages, tags, links, contacts, duplicates and history
+src/server/vault/image-size.ts — Size in pixels of a PNG or JPEG. Zero when the header cannot be read; the file is still kept
+src/server/vault/is-inline-mime.ts — PDFs and images open in the browser; Word and Excel files are downloaded instead
+src/server/vault/jpeg-size.test.ts — tests: SOI, an APP0 segment (length 16), then a baseline SOF0 frame header for 320 wide and 200 high
+src/server/vault/jpeg-size.ts — Walks the JPEG segments to the first frame header (SOF0..SOF15, without DHT, JPG and DAC) and reads its size
+src/server/vault/link-vault-document.ts — Links two live vault documents (for example a purchase order to its invoice)
+src/server/vault/list-vault-company-options.ts — Live companies for the company pickers of the vault (upload and document details)
+src/server/vault/list-vault-contact-options.ts — Contacts for the contact picker of a document. Limited to 200 names, alphabetical
+src/server/vault/list-vault-documents.ts — The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text
+src/server/vault/load-company-names.ts — Company names for the given ids (live companies only), keyed by id
+src/server/vault/load-processing-rows.ts — Processing records of the given documents, keyed by document id
+src/server/vault/load-vault-contacts.ts — People and corporate contacts linked to a document
+src/server/vault/load-vault-document-row.ts — The document and its processing record in the active workspace. Deleted documents are found only when
+src/server/vault/load-vault-duplicates.ts — Duplicate state of a document: the copy it was matched to, the copies that point at it, and the decisions taken
+src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first. Client uploads have no user and read "Client"
+src/server/vault/load-vault-links.ts — Links between this document and other vault documents, in either direction
+src/server/vault/load-vault-pages.ts — load vault pages
+src/server/vault/load-vault-status-counts.ts — Count per queue tile. Each tile counts the whole vault, so the tiles do not change with the other filters
+src/server/vault/load-vault-tags.ts — Tags on one document, oldest first
+src/server/vault/png-size.test.ts — tests for png size
+src/server/vault/png-size.ts — Reads width and height from the IHDR chunk. Returns null when the bytes are not a PNG
+src/server/vault/queue-status-label.test.ts — tests for queue status label
+src/server/vault/queue-status-label.ts — The queue wording for a pipeline state, as the mockup shows it
+src/server/vault/read-pdf-page.ts — Size, rotation and text of one PDF page
+src/server/vault/read-pdf-pages.ts — Reads page count and per-page text with pdf.js (legacy build, runs without a worker on the server)
+src/server/vault/read-pdf-text.test.ts — tests for read pdf text
+src/server/vault/read-pdf-text.ts — Page text as it is stored: NUL bytes (which Postgres text cannot hold) and runs of white space are removed
+src/server/vault/record-vault-event.ts — One history line for a vault document. Call inside the transaction that made the change
+src/server/vault/remove-vault-tag.ts — Takes a tag off a document. The tag itself stays for other documents
+src/server/vault/resolve-upload-links.ts — Checks the company, contact and request item ids inside the workspace. A request item fixes the company to the
+src/server/vault/restore-vault-document.ts — Takes a document back out of the bin
+src/server/vault/schemas.ts — schemas
+src/server/vault/set-vault-deleted.ts — Soft-deletes (deleted = true) or restores (deleted = false) a document. Files and history are kept
+src/server/vault/sha256-hex.ts — sha256 hex
+src/server/vault/sync-vault-contact-links.ts — Makes the document's contact links match contactIds: adds the new ones and removes the rest
+src/server/vault/unlink-vault-document.ts — Removes a link that touches this document. A link from another document is not reachable from here
+src/server/vault/update-vault-document.ts — Changes the name, category, sub-category, company and contact links of a live document
+src/server/vault/upload-vault-document.ts — Files one document into the vault. Order: permission, detect the real type, check links, hash and read pages,
+src/server/vault/vault-constants.ts — Accepted vault file kinds and their MIME types. The kind is detected from the bytes, never from the file name
+src/server/vault/vault-db.ts — The scoped client, or the scoped transaction client inside a write. Helpers accept either
+src/server/vault/vault-list-where.test.ts — tests for vault list where
+src/server/vault/vault-list-where.ts — The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
+src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of pipeline states; "duplicates" is a duplicate flag instead
+src/server/vault/vault-types.ts — vault types

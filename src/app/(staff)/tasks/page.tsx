@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, EmptyState, PageHead, type SelectOption } from "@/components/ui";
+import { Suspense } from "react";
+import { ButtonLink, EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -8,6 +9,7 @@ import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
 import { NewTaskButton } from "./_components/NewTaskButton";
 import { TaskBoard } from "./_components/TaskBoard";
+import { TaskActiveFilters } from "./_components/TaskActiveFilters";
 import { TaskFilterBar } from "./_components/TaskFilterBar";
 import { TaskQuickChips } from "./_components/TaskQuickChips";
 import { TaskTable } from "./_components/TaskTable";
@@ -62,10 +64,20 @@ export default async function Page({ searchParams }: PageProps) {
         }
       />
       <div className="tools">
-        <TaskQuickChips filters={filters} />
-        <TaskViewToggle view={filters.view} />
+        <div className="tools-l">
+          <TaskQuickChips filters={filters} />
+          <Suspense fallback={null}>
+            <InlineSearch placeholder="Search tasks, companies or pipelines" />
+          </Suspense>
+          <Suspense fallback={null}>
+            <TaskFilterBar filters={filters} companies={companyOptions} owners={ownerOptions} />
+          </Suspense>
+          <TaskActiveFilters filters={filters} companies={companyOptions} owners={ownerOptions} />
+        </div>
+        <Suspense fallback={null}>
+          <TaskViewToggle view={filters.view} />
+        </Suspense>
       </div>
-      <TaskFilterBar filters={filters} companies={companyOptions} owners={ownerOptions} />
       {filters.view === "board" ? (
         rows.length === 0 ? (
           <EmptyState title="No tasks match" description="Try another filter, or create a task." />

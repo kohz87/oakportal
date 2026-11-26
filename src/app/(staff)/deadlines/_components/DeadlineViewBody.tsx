@@ -21,9 +21,10 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
   const defaults = defaultWindow(storedDayKey(sgToday()));
   const range = { from: search.from ?? defaults.from, to: search.to ?? defaults.to };
   const filters = { status: search.status ? [search.status] : undefined, companyId: search.companyId, ownerId: search.ownerId };
+  const overdueOnly = search.overdue ? { overdue: true, status: ["OPEN"] } : {};
   try {
     if (search.view === "table") {
-      const data = await listDeadlines(ctx, { ...filters, from: search.from, to: search.to, page: search.page, limit: 50 });
+      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, from: search.from, to: search.to, page: search.page, limit: 50 });
       return <DeadlineTableView data={data} search={search} />;
     }
     if (search.view === "calendar") {
@@ -31,7 +32,8 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
       return <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} />;
     }
     if (search.view === "workload") {
-      const data = await getDeadlineWorkload(ctx, { ...filters, ...range });
+      // Workload counts every open deadline by owner; it takes no date range.
+      const data = await getDeadlineWorkload(ctx, { ...filters, status: ["OPEN"] });
       return <DeadlineWorkloadView data={data} search={search} />;
     }
     const data = await getDeadlineMatrix(ctx, { ...filters, ...range });

@@ -1,0 +1,98 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { PermissionError, ValidationError } from "@/lib/errors";
+import { newId } from "@/lib/ids/new-id";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { loadActiveTemplates } from "./load-active-templates";
+import { loadGenerationCompanies } from "./load-generation-companies";
+import { planBatchItems } from "./plan-batch-items";
+import { MAX_BATCH_ITEMS, startGenerationBatchSchema } from "./schemas";
+
+export interface StartedBatchItem {
+  itemId: string;
+  documentId: string;
+  title: string;
+  companyName: string;
+  templateName: string;
+}
+
+// Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet.
+export async function startGenerationBatch(ctx: Ctx, input: unknown) {
+  const args = parseOrThrow(startGenerationBatchSchema, input);
+  await requirePermission(ctx, "generation", "create");
+  await requirePermission(ctx, "templates", "read");
+  await requirePermission(ctx, "companies", "read");
+  const userId = ctx.userId;
+  if (!userId) throw new PermissionError("Sign in to start a batch.");
+  const templateIds = [...new Set(args.templateIds)];
+  const companyIds = [...new Set(args.companyIds)];
+  if (templateIds.length * companyIds.length > MAX_BATCH_ITEMS) {
+    throw new ValidationError("A batch can make at most " + MAX_BATCH_ITEMS + " documents. Pick fewer templates or companies.");
+  }
+  const templates = await loadActiveTemplates(ctx, templateIds);
+  const companies = await loadGenerationCompanies(ctx, companyIds);
+  const primary = companies[0];
+  if (!primary) throw new ValidationError("Choose at least one company.");
+  const plan = planBatchItems(templates, companies, new Date());
+  const workspaceId = ctx.workspaceId;
+
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const batch = await tx.documentGenerationBatch.create({
+      data: {
+        id: newId(),
+        workspaceId,
+        createdById: userId,
+        primaryCompanyId: primary.id,
+        masterFieldValues: args.masterValues,
+        status: "DRAFT",
+      },
+    });
+    const items: StartedBatchItem[] = [];
+    for (const planned of plan) {
+      const document = await tx.generatedDocument.create({
+        data: {
+          id: newId(),
+          workspaceId,
+          templateId: planned.template.id,
+          templateVersion: planned.template.version,
+          companyId: planned.company.id,
+          title: planned.title,
+          content: "",
+          useLetterhead: true,
+          status: "DRAFT",
+          createdById: userId,
+        },
+      });
+      const item = await tx.documentGenerationBatchItem.create({
+        data: {
+          id: newId(),
+          workspaceId,
+          batchId: batch.id,
+          templateId: planned.template.id,
+          generatedDocumentId: document.id,
+          templateVersion: planned.template.version,
+          displayOrder: planned.displayOrder,
+          status: "NOT_STARTED",
+          configuration: { companyName: planned.company.name, templateName: planned.template.name },
+        },
+      });
+      items.push({
+        itemId: item.id,
+        documentId: document.id,
+        title: planned.title,
+        companyName: planned.company.name,
+        templateName: planned.template.name,
+      });
+    }
+    await writeAudit(tx, ctx, {
+      action: "GENERATION_BATCH_STARTED",
+      resource: "generation",
+      resourceId: batch.id,
+      summary: "Started a batch of " + items.length + " documents",
+    });
+    return { batchId: batch.id, items };
+  });
+}
+

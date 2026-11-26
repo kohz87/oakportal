@@ -107,6 +107,12 @@ src/components/ui/useToast.ts — Hook to show a toast
 
 ## src/styles
 src/components/ui/write-stored-columns.ts — Saves column keys for a table
+src/components/ui/with-search-param.ts — Returns a query string with one parameter set, or removed when blank
+src/components/ui/with-search-param.test.ts — Tests for withSearchParam
+src/components/ui/use-url-filter.ts — Hook returning setFilter(key, value): changes one URL search parameter with router.replace
+src/components/ui/InlineSearch.tsx — Compact search box for the .tools row; submits to the URL on Enter
+src/components/ui/FilterPopover.tsx — The "Filters" pill button with an active count that opens a small popover of filter fields
+src/components/ui/ActiveFilterChips.tsx — Row of removable chips for active filters; each chip links to the same page without that filter
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Client page, company list (split layout, sticky side), company form and owner dialog styles
@@ -124,3 +130,19 @@ src/styles/utilities.css — Small shared layout and card utility classes
 
 ## src/styles
 src/styles/work.css — Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar)
+src/styles/filters.css — Styles for the Filters popover, inline search and active filter chips
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+src/components/editor/editor-extensions.ts — The editor's nodes and marks. Everything it can produce is rendered by src/lib/templates/render-node.ts
+src/components/editor/EditorToolbar.tsx — The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later
+src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
+src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
+src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
+src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
+src/components/editor/RichEditor.tsx — The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
+src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
+src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
+src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
+src/styles/templates.css — templates
+src/styles/vault.css — vault

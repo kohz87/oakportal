@@ -1,0 +1,5 @@
+/* Filter popover and active filter chips (used by FilterPopover and ActiveFilterChips). */
+.filter-wrap{position:relative;display:inline-flex}
+.filter-pop{top:42px;left:0;right:auto;min-width:240px;max-width:calc(100vw - 32px);padding:12px;gap:10px}
+.filter-pop label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.filter-chip{gap:6px;text-decoration:none}

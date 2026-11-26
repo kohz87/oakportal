@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Card, KeyValue, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -71,7 +72,7 @@ export default async function Page({ params }: PageProps) {
                 ["Status", <Pill key="status" tone={status.tone}>{status.label}</Pill>],
                 ["Owner", task.owner?.name ?? "Unassigned"],
                 ["Due", task.dueDate ? formatDate(task.dueDate) : "No date"],
-                ["Priority", task.priority],
+                ["Priority", humanizeEnum(task.priority)],
                 ["Created", formatDate(task.createdAt)],
               ]}
             />

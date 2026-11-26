@@ -43,7 +43,7 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
         }
       />
       <div className="row">
-        <div className="side-col" style={{ flex: "1 1 280px" }}>
+        <div className="side-col rule-side">
           <RuleSummaryCard
             code={rule.code}
             authority={authority}
@@ -54,7 +54,7 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
           />
           <VersionHistoryCard versions={versions} />
         </div>
-        <div style={{ flex: "2 1 420px", minWidth: 0 }}>
+        <div className="rule-main">
           {draft ? (
             <Card title="Draft" subtitle={current ? "Based on version " + current.version : "First version"}>
               <DraftEditor

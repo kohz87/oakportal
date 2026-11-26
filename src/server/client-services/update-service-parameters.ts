@@ -9,6 +9,7 @@ import { asRecord } from "./as-record";
 import { hashJson } from "./hash-json";
 import { loadRuleCatalog } from "./load-rule-catalog";
 import { proposeServiceChange } from "./propose-service-change";
+import { triggerDeadlineReconcile } from "./trigger-deadline-reconcile";
 import { resolveParameterValues } from "./resolve-parameter-values";
 import { updateServiceParametersSchema } from "./schemas";
 
@@ -45,7 +46,7 @@ export async function updateServiceParameters(ctx: Ctx, input: unknown) {
     );
   }
 
-  return scoped.$transaction(async (tx) => {
+  const updated = await scoped.$transaction(async (tx) => {
     const updated = await tx.clientServiceDeadlineRule.update({
       where: { id: row.id },
       data: {
@@ -68,4 +69,7 @@ export async function updateServiceParameters(ctx: Ctx, input: unknown) {
     });
     return updated;
   });
+  // A rule that just became applicable adds its deadlines; changed parameters re-date the open ones.
+  await triggerDeadlineReconcile(ctx.workspaceId, { clientServiceId: service.id });
+  return updated;
 }

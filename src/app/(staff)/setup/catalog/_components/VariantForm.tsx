@@ -63,7 +63,7 @@ export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
         </Field>
       </div>
       <FieldMessages messages={[...(errors.serviceCadence ?? []), ...(errors.customCadenceLabel ?? []), ...(errors.displayOrder ?? [])]} />
-      <fieldset className="svc-form" style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset className="svc-form fieldset-plain">
         <legend className="svc-hint">Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (
           <label key={profile} className="svc-check">

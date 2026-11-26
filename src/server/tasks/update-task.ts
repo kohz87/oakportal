@@ -7,6 +7,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { auditSnapshot } from "./audit-snapshot";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
 import { ensureDeadlineForTask } from "./ensure-deadline-for-task";
+import { ensureTaskOwnerMember } from "./ensure-task-owner-member";
 import { requireTaskRow } from "./require-task-row";
 import { updateTaskSchema } from "./schemas";
 import { proposeTaskChange } from "./propose-task-change";
@@ -14,10 +15,11 @@ import { proposeTaskChange } from "./propose-task-change";
 // Changes task details: title, description, company, owner, due date, priority and the linked deadline.
 export async function updateTask(ctx: Ctx, input: unknown) {
   const { taskId, ...patch } = parseOrThrow(updateTaskSchema, input);
+  await requirePermission(ctx, "tasks", "update");
+  await ensureTaskOwnerMember(ctx, patch.ownerId);
   if (ctx.actor === "agent") {
     return proposeTaskChange(ctx, { op: "updateTask", taskId, patch }, "Proposed a change to a task");
   }
-  await requirePermission(ctx, "tasks", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const before = await requireTaskRow(tx, taskId);
     if (patch.companyId) await ensureCompanyInWorkspace(tx, patch.companyId);

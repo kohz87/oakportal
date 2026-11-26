@@ -1,8 +1,25 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { listGenerationSources } from "@/server/generation/list-generation-sources";
+import { GenerateWizard } from "./_components/GenerateWizard";
 
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="generate" />;
+// Four steps: choose templates, choose companies, fill in shared values, then review and generate.
+export default async function Page() {
+  const ctx = await requireCtx();
+  const sources = await listGenerationSources(ctx);
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href="/documents/generated">Document generation</Link>}
+        title="Generate documents"
+        subtitle="Batch: pick documents, set them up once, check the data, then generate"
+      />
+      <GenerateWizard templates={sources.templates} presets={sources.presets} companies={sources.companies} />
+    </>
+  );
 }
+

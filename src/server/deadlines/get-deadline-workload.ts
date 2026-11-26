@@ -1,14 +1,15 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { deadlineRangeSchema } from "./schemas";
-import { loadDeadlineRowsInRange } from "./load-deadline-rows-in-range";
+import { deadlineWorkloadSchema } from "./schemas";
+import { loadOpenDeadlineRows } from "./load-open-deadline-rows";
 import { groupDeadlineWorkload } from "./group-deadline-workload";
 
-// Workload view: open deadlines per owner per week (weeks start Monday, Singapore days).
+// Workload view: every open deadline per owner per week (weeks start Monday, Singapore days), overdue ones included.
+// Deadlines with no monitoring or company owner go to the "Unassigned" lane. Any from/to the caller sends is ignored.
 export async function getDeadlineWorkload(ctx: Ctx, input: unknown) {
-  const args = parseOrThrow(deadlineRangeSchema, input);
+  const args = parseOrThrow(deadlineWorkloadSchema, input);
   await requirePermission(ctx, "deadlines", "read");
-  const { rows, truncated } = await loadDeadlineRowsInRange(ctx, args);
+  const { rows, truncated } = await loadOpenDeadlineRows(ctx, args);
   return { owners: groupDeadlineWorkload(rows), truncated };
 }

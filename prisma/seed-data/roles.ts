@@ -87,6 +87,9 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
     grants: [
       ...STAFF_WORK_RESOURCES.map((r): Grant => [r, WORK_ACTIONS]),
       ["billing", READ_ONLY],
+      // The Generate wizard lists templates and partials, so Staff can read them (editing needs Document Manager).
+      ["templates", READ_ONLY],
+      ["partials", READ_ONLY],
     ],
   },
   {
@@ -108,7 +111,12 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
     name: "Document Manager",
     description: "Manage documents, templates and generation",
     isSystem: false,
-    grants: DOCUMENT_RESOURCES.map((r): Grant => [r, ALL_ACTIONS]),
+    grants: [
+      ...DOCUMENT_RESOURCES.map((r): Grant => [r, ALL_ACTIONS]),
+      // Pickers for the company and its contacts when filing, requesting and generating.
+      ["companies", READ_ONLY],
+      ["contacts", READ_ONLY],
+    ],
   },
   {
     name: "Report Viewer",

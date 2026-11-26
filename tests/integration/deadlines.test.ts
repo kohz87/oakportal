@@ -9,6 +9,9 @@ import { generateServiceCycles } from "@/server/client-services/generate-service
 import { createCompany } from "@/server/companies/create-company";
 import { assignDeadlineOwner } from "@/server/deadlines/assign-deadline-owner";
 import { closeDeadline } from "@/server/deadlines/close-deadline";
+import { closeDeadlineWithProof } from "@/server/deadlines/close-deadline-with-proof";
+import { getDeadlineWorkload } from "@/server/deadlines/get-deadline-workload";
+import { storeFile } from "@/lib/storage/store-file";
 import { countOverdueDeadlines } from "@/server/deadlines/count-overdue-deadlines";
 import { getDeadline } from "@/server/deadlines/get-deadline";
 import { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
@@ -95,7 +98,8 @@ describe("deadlines", () => {
     await expect(closeDeadline(ctx, { deadlineId: deadline.id })).rejects.toBeInstanceOf(ValidationError);
     const closed = await written(closeDeadline(ctx, { deadlineId: deadline.id, proofNote: "BizFile receipt 123" }));
     expect(closed.status).toBe("COMPLETED");
-    expect(closed.closedAt).not.toBeNull();
+    expect(closed.completedAt).not.toBeNull();
+    expect(closed.completedById).toBe(ctx.userId);
     expect(closed.closedProofNote).toBe("BizFile receipt 123");
     await expect(closeDeadline(ctx, { deadlineId: deadline.id, proofNote: "again" })).rejects.toBeInstanceOf(ConflictError);
   });
@@ -106,7 +110,8 @@ describe("deadlines", () => {
     const reopened = await written(reopenDeadline(ctx, { deadlineId: deadline.id }));
     expect(reopened.status).toBe("OPEN");
     expect(reopened.closedProofNote).toBeNull();
-    expect(reopened.closedAt).toBeNull();
+    expect(reopened.completedAt).toBeNull();
+    expect(reopened.completedById).toBeNull();
   });
 
   it("waives an open deadline with a reason", async () => {
@@ -161,5 +166,60 @@ describe("deadlines", () => {
     expect(cells.length).toBeGreaterThan(0);
     expect(cells.some((cell) => cell.deadlineId === deadline.id && cell.dueDay === deadline.operativeDueDate.toISOString().slice(0, 10))).toBe(true);
     expect(matrix.columns.length).toBeGreaterThan(0);
+  });
+
+  it("stores proof only after permission and status checks, and removes it when the close fails", async () => {
+    const { ws, ctx, user, deadline } = await fixture();
+    const file = { name: "receipt.pdf", mimeType: "application/pdf", bytes: new TextEncoder().encode("Receipt 123") };
+    const readOnly = personCtx(user.id, ws.id, (await makeRole(ws.id, [["deadlines", "READ"]])).id);
+    const before = await db.storedFile.count({ where: { workspaceId: ws.id } });
+    await expect(closeDeadlineWithProof(readOnly, { deadlineId: deadline.id, proofFile: file })).rejects.toThrow();
+    await expect(closeDeadlineWithProof(ctx, { deadlineId: deadline.id, proofFile: { ...file, name: "page.html" } })).rejects.toBeInstanceOf(ValidationError);
+    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(before);
+    const closed = await written(closeDeadlineWithProof(ctx, { deadlineId: deadline.id, proofFile: file }));
+    expect(closed.closedProofFileId).not.toBeNull();
+    await expect(closeDeadlineWithProof(ctx, { deadlineId: deadline.id, proofFile: file })).rejects.toBeInstanceOf(ConflictError);
+    expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(before + 1);
+  });
+
+  it("refuses a proof file that someone else uploaded or another deadline already uses", async () => {
+    const { ws, ctx, deadline, role } = await fixture();
+    const stranger = await makeUser({ name: "Daniel Koh" });
+    await makeMembership(stranger.id, ws.id, role.id);
+    const strangerCtx = personCtx(stranger.id, ws.id, role.id);
+    const foreign = await storeFile(strangerCtx, { name: "x.pdf", mimeType: "application/pdf", bytes: new Uint8Array([1, 2, 3]) });
+    await expect(closeDeadline(ctx, { deadlineId: deadline.id, proofFileId: foreign.id })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("filters by the owner shown: the monitoring owner, or the company owner when none is set", async () => {
+    const { ws, ctx, deadline, role, company } = await fixture();
+    const colleague = await makeUser({ name: "Arjun Nair" });
+    await makeMembership(colleague.id, ws.id, role.id);
+    await db.company.update({ where: { id: company.id }, data: { ownerUserId: colleague.id } });
+    const viaCompany = await listDeadlines(ctx, { ownerId: colleague.id });
+    expect(viaCompany.rows.some((r) => r.id === deadline.id)).toBe(true);
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { monitoringOwnerId: ctx.userId } });
+    const gone = await listDeadlines(ctx, { ownerId: colleague.id });
+    expect(gone.rows.some((r) => r.id === deadline.id)).toBe(false);
+  });
+
+  it("shows every open deadline in the workload view, with an Unassigned lane", async () => {
+    const { ctx, deadline } = await fixture();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2020-01-01T00:00:00.000Z") } });
+    const workload = await getDeadlineWorkload(ctx, {});
+    const total = workload.owners.reduce((sum, owner) => sum + owner.open, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(workload.owners.some((owner) => owner.ownerName === "Unassigned")).toBe(true);
+  });
+
+  it("lists only overdue open deadlines with overdue, and hides deadlines of deleted companies", async () => {
+    const { ctx, deadline } = await fixture();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2020-01-01T00:00:00.000Z") } });
+    const overdue = await listDeadlines(ctx, { overdue: true, companyId: deadline.companyId });
+    expect(overdue.rows.map((r) => r.id)).toEqual([deadline.id]);
+    const counted = await countOverdueDeadlines(ctx);
+    await db.company.update({ where: { id: deadline.companyId }, data: { deletedAt: new Date() } });
+    expect((await listDeadlines(ctx, { companyId: deadline.companyId })).total).toBe(0);
+    expect(await countOverdueDeadlines(ctx)).toBe(counted - 1);
   });
 });

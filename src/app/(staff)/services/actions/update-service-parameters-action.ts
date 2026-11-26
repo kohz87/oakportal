@@ -2,7 +2,6 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { ValidationError } from "@/lib/errors";
-import { generateServiceCycles } from "@/server/client-services/generate-service-cycles";
 import { updateServiceParameters } from "@/server/client-services/update-service-parameters";
 import { loadRuleParameters } from "@/server/catalog/load-rule-parameters";
 import type { ActionState } from "../../_shared/action-result";
@@ -12,7 +11,7 @@ import { mapActionError } from "../../_shared/map-action-error";
 import { readParameterValues } from "./read-parameter-values";
 import { revalidateWork } from "../../_shared/revalidate-work";
 
-// Saves the filled-in parameters of one rule, then regenerates cycles so a rule that became applicable adds its deadlines.
+// Saves the filled-in parameters of one rule. The service then reconciles the service's deadlines, so a rule that became applicable adds its deadlines.
 export async function updateServiceParametersAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   try {
     const ctx = await requireCtx();
@@ -26,13 +25,6 @@ export async function updateServiceParametersAction(_previous: ActionState, form
     const saved = await updateServiceParameters(ctx, { clientServiceId, ruleId, parameterValues });
     if (isProposalResult(saved)) {
       return { ok: false, error: "This change was sent for approval instead of being applied.", fieldErrors: {} };
-    }
-    try {
-      await generateServiceCycles(ctx, { clientServiceId });
-    } catch (err) {
-      const failure = mapActionError(err);
-      revalidateWork();
-      return { ok: false, error: "The parameters were saved, but deadlines were not regenerated. " + failure.error, fieldErrors: {} };
     }
   } catch (err) {
     return mapActionError(err);

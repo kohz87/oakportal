@@ -34,3 +34,8 @@ export { CompanyMark, type CompanyMarkProps } from "./CompanyMark";
 export { Avatar, type AvatarProps } from "./Avatar";
 export { ColumnsChooser, type ColumnsChooserProps } from "./ColumnsChooser";
 export { useColumnVisibility } from "./use-column-visibility";
+export { FilterPopover, type FilterPopoverProps } from "./FilterPopover";
+export { ActiveFilterChips, type ActiveFilterChipsProps, type ActiveFilterItem } from "./ActiveFilterChips";
+export { InlineSearch, type InlineSearchProps } from "./InlineSearch";
+export { useUrlFilter } from "./use-url-filter";
+export { withSearchParam } from "./with-search-param";

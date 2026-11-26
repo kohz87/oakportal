@@ -1,0 +1,286 @@
+// Document vault: files, the processing record the queue reads, pages with text, tags,
+// links to companies, contacts and other documents, duplicate decisions, history and derived files.
+// Every file is a StoredFile row (composite FK). Extraction, revisions and split plans come in Phase 3 part 2.
+
+model Document {
+  id                 String                @id @default(cuid())
+  workspaceId        String
+  companyId          String?
+  fileId             String
+  documentType       String
+  category           DocumentCategory?
+  subCategory        DocumentSubCategory?
+  fileName           String
+  originalFileName   String
+  // Null for files that arrive through a client request link (no staff account).
+  uploadedById       String?
+  uploadedByName     String?
+  extractedAt        DateTime?
+  extractionStatus   String?               @default("PENDING")
+  extractionError    String?
+  extractedData      Json?
+  version            Int                   @default(1)
+  sourceRevision     Int                   @default(0)
+  isLatest           Boolean               @default(true)
+  previousVersionId  String?
+  deletedAt          DateTime?
+  deletedReason      String?
+  deletedById        String?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  workspace          Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company?              @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  file               StoredFile            @relation(fields: [workspaceId, fileId], references: [workspaceId, id], onDelete: Restrict)
+  uploadedBy         User?                 @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  deletedBy          User?                 @relation("DocumentDeleter", fields: [deletedById], references: [id], onDelete: SetNull)
+  previousVersion    Document?             @relation("DocumentVersions", fields: [workspaceId, previousVersionId], references: [workspaceId, id], onDelete: NoAction)
+  nextVersions       Document[]            @relation("DocumentVersions")
+  processingDocument ProcessingDocument?
+  contactLinks       DocumentContactLink[]
+  requestItem        DocumentRequestItem?
+  // Phase 3 part 2: extractions, revisions and split plans link here.
+  // Phase 3 part 3: e-signing envelope documents link here.
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, deletedAt])
+  @@index([workspaceId, companyId, isLatest, createdAt])
+  @@index([workspaceId, documentType])
+  @@index([workspaceId, fileId])
+  @@index([workspaceId, uploadedById])
+}
+
+// One processing record per vault document (the queue reads it). Oakcloud's versioning,
+// split and lock fields come in Phase 3 part 2 with revisions.
+model ProcessingDocument {
+  id                   String                  @id @default(cuid())
+  workspaceId          String
+  documentId           String
+  pageCount            Int?
+  // SHA-256 of the file bytes: the first duplicate check.
+  fileHash             String?
+  perceptualHash       String?
+  isEncryptedPdf       Boolean                 @default(false)
+  isPasswordProtected  Boolean                 @default(false)
+  contentTypeDetected  String?
+  pipelineStatus       PipelineStatus          @default(UPLOADED)
+  processingPriority   ProcessingPriority      @default(NORMAL)
+  slaDeadline          DateTime?
+  lastError            Json?
+  errorCount           Int                     @default(0)
+  firstErrorAt         DateTime?
+  canRetry             Boolean                 @default(true)
+  nextRetryAt          DateTime?
+  deadLetterAt         DateTime?
+  duplicateStatus      DuplicateStatus         @default(NONE)
+  // Plain id: the original may be purged, and a cascade would then delete this record.
+  duplicateOfId        String?
+  duplicateScore       Float?
+  duplicateReason      String?
+  uploadSource         UploadSource            @default(WEB)
+  legalHold            Boolean                 @default(false)
+  retentionUntil       DateTime?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  workspace            Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document             Document                @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  pages                DocumentPage[]
+  derivedFiles         DocumentDerivedFile[]
+  linkedFrom           DocumentLink[]          @relation("DocumentLinkSource")
+  linkedTo             DocumentLink[]          @relation("DocumentLinkTarget")
+  documentTags         ProcessingDocumentTag[]
+  duplicateDecisions   DuplicateDecision[]     @relation("DuplicateDecisionSubject")
+  suspectedInDecisions DuplicateDecision[]     @relation("DuplicateDecisionSuspect")
+  stateEvents          DocumentStateEvent[]
+  // Phase 3 part 2: extractions, revisions, processing attempts, checkpoints and split plans link here.
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, documentId])
+  @@index([workspaceId])
+  @@index([workspaceId, pipelineStatus])
+  @@index([workspaceId, pipelineStatus, nextRetryAt])
+  @@index([workspaceId, fileHash])
+  @@index([workspaceId, duplicateOfId])
+}
+
+model DocumentPage {
+  id                      String             @id @default(cuid())
+  workspaceId             String
+  processingDocumentId    String
+  pageNumber              Int
+  renderDpi               Int                @default(200)
+  imageFileId             String?
+  imageFingerprint        String?
+  widthPx                 Int
+  heightPx                Int
+  rotationDeg             Int                @default(0)
+  // Text of the page, used by search inside documents.
+  text                    String?
+  ocrProvider             String?
+  ocrJson                 Json?
+  textAcquisitionDecision String?
+  textAcquisitionSignals  Json?
+  createdAt               DateTime           @default(now())
+  workspace               Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  processingDocument      ProcessingDocument @relation(fields: [workspaceId, processingDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  imageFile               StoredFile?        @relation(fields: [workspaceId, imageFileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([processingDocumentId, pageNumber])
+  @@index([workspaceId])
+  @@index([workspaceId, processingDocumentId])
+}
+
+model DocumentTag {
+  id           String                  @id @default(cuid())
+  workspaceId  String
+  companyId    String?
+  name         String
+  color        TagColor                @default(GRAY)
+  description  String?
+  usageCount   Int                     @default(0)
+  lastUsedAt   DateTime?
+  deletedAt    DateTime?
+  createdById  String
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  workspace    Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company      Company?                @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy    User                    @relation("DocumentTagCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  documentTags ProcessingDocumentTag[]
+
+  @@unique([workspaceId, companyId, name, deletedAt])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, companyId, lastUsedAt])
+}
+
+model ProcessingDocumentTag {
+  id                   String             @id @default(cuid())
+  workspaceId          String
+  processingDocumentId String
+  tagId                String
+  addedAt              DateTime           @default(now())
+  addedById            String
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  processingDocument   ProcessingDocument @relation(fields: [workspaceId, processingDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  tag                  DocumentTag        @relation(fields: [workspaceId, tagId], references: [workspaceId, id], onDelete: Cascade)
+  addedBy              User               @relation("DocumentTagAdder", fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([processingDocumentId, tagId])
+  @@index([workspaceId])
+  @@index([workspaceId, tagId])
+}
+
+model DocumentLink {
+  id               String             @id @default(cuid())
+  workspaceId      String
+  sourceDocumentId String
+  targetDocumentId String
+  linkType         DocumentLinkType
+  notes            String?
+  linkedById       String
+  linkedAt         DateTime           @default(now())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  workspace        Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  sourceDocument   ProcessingDocument @relation("DocumentLinkSource", fields: [workspaceId, sourceDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  targetDocument   ProcessingDocument @relation("DocumentLinkTarget", fields: [workspaceId, targetDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  linkedBy         User               @relation("DocumentLinker", fields: [linkedById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([sourceDocumentId, targetDocumentId, linkType])
+  @@index([workspaceId])
+  @@index([workspaceId, sourceDocumentId])
+  @@index([workspaceId, targetDocumentId])
+}
+
+// Vault document linked to a person or corporate contact.
+model DocumentContactLink {
+  id          String    @id @default(cuid())
+  workspaceId String
+  documentId  String
+  contactId   String
+  role        String?
+  createdById String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document    Document  @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  contact     Contact   @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy   User      @relation("DocumentContactLinker", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, documentId, contactId])
+  @@index([workspaceId])
+  @@index([workspaceId, contactId])
+}
+
+model DuplicateDecision {
+  id                   String             @id @default(cuid())
+  workspaceId          String
+  processingDocumentId String
+  suspectedOfId        String
+  decision             DuplicateAction
+  reason               String?
+  decidedById          String
+  decidedAt            DateTime           @default(now())
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  processingDocument   ProcessingDocument @relation("DuplicateDecisionSubject", fields: [workspaceId, processingDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  suspectedOf          ProcessingDocument @relation("DuplicateDecisionSuspect", fields: [workspaceId, suspectedOfId], references: [workspaceId, id], onDelete: Cascade)
+  decidedBy            User               @relation("DuplicateDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, processingDocumentId])
+  @@index([workspaceId, suspectedOfId])
+}
+
+// History of a vault document. The company is kept so a company's history can be read in one query.
+model DocumentStateEvent {
+  id                   String             @id @default(cuid())
+  workspaceId          String
+  processingDocumentId String
+  companyId            String?
+  eventType            String
+  fromState            String?
+  toState              String?
+  reason               String?
+  metadata             Json?
+  actorUserId          String?
+  // Agents and services are not users, so this is a plain id.
+  actorServiceId       String?
+  createdAt            DateTime           @default(now())
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  processingDocument   ProcessingDocument @relation(fields: [workspaceId, processingDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  company              Company?           @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  actorUser            User?              @relation("DocumentStateActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, createdAt])
+  @@index([workspaceId, processingDocumentId, createdAt])
+}
+
+// Thumbnails and other files derived from a document (child PDFs, redacted copies).
+model DocumentDerivedFile {
+  id                   String             @id @default(cuid())
+  workspaceId          String
+  processingDocumentId String
+  companyId            String?
+  kind                 DerivedFileKind
+  fileId               String
+  fingerprint          String?
+  createdAt            DateTime           @default(now())
+  workspace            Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  processingDocument   ProcessingDocument @relation(fields: [workspaceId, processingDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  company              Company?           @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  file                 StoredFile         @relation(fields: [workspaceId, fileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, processingDocumentId, kind])
+  @@index([workspaceId, companyId, createdAt])
+}

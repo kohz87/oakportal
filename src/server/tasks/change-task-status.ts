@@ -8,10 +8,10 @@ import { nextTaskStatus, type TaskStatusAction } from "./task-transitions";
 
 // Shared by pause, resume, cancel and complete. The rules are in nextTaskStatus.
 export async function changeTaskStatus(ctx: Ctx, taskId: string, action: TaskStatusAction) {
+  await requirePermission(ctx, "tasks", "update");
   if (ctx.actor === "agent") {
     return proposeTaskChange(ctx, { op: "taskStatus", taskId, action }, "Proposed to " + action + " a task");
   }
-  await requirePermission(ctx, "tasks", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const task = await requireTaskRow(tx, taskId);
     const stages = await tx.taskStage.findMany({ where: { taskId }, select: { status: true, isRequired: true } });

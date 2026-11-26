@@ -63,7 +63,18 @@ src/server/client-services/resolve-parameter-values.ts — Precedence per parame
 src/server/client-services/resume-client-service.ts — Resumes a paused service
 src/server/client-services/schemas.ts — Zod input schemas for the client-services services
 src/server/client-services/update-service-parameters.ts — Merges entered parameter values into one rule of a service and re-derives its applicability
-src/server/client-services/write-cycle-plan.ts — Writes a cycle plan: creates, updates and retires cycles and deadlines
+src/server/client-services/trigger-deadline-reconcile.ts — Best-effort reconcile after a change that moves deadlines; never throws
+src/server/client-services/sync-rule-calculation-state.ts — Marks rules the date engine could not calculate as MISSING_INPUT and heals them when they calculate again
+src/server/client-services/reconcile-workspace-deadlines.ts — Reconciles all (or a filtered set of) active services of one workspace as the system, one try/catch per service
+src/server/client-services/reconcile-service-deadlines.ts — Re-plans one service's cycles and deadlines from current company facts, calendar and rules and applies the diff
+src/server/client-services/plan-period.ts — Type of a period handed to the cycle plan builder
+src/server/client-services/obligation-period-from-cycle.ts — Maps a planned period to the obligation period input of the date engine
+src/server/client-services/load-company-period-facts.ts — Loads the company facts the period planner needs (year end, incorporation date, confirmed periods)
+src/server/client-services/holiday-coverage-warnings.ts — Warns for years with due dates but no holidays loaded in the business calendar
+src/server/client-services/deadline-reconcile-grants.ts — The permission grants a deadline reconcile run needs
+src/server/client-services/build-rule-periods.ts — Periods per rule: obligation periods from the company's financial periods, or service cadence periods for rolling rules
+src/server/client-services/build-rule-periods.test.ts — Tests for buildRulePeriods
+src/server/client-services/apply-cycle-plan-diff.ts — Applies a cycle plan to a service in one transaction: add missing, re-date open, cancel dropped; audits only on change
 
 ## src/server/deadlines
 src/server/deadlines/assemble-deadline-rows.ts — Adds company, service, cycle and owner names to occurrence rows
@@ -92,6 +103,13 @@ src/server/deadlines/schemas.ts — Zod input schemas and status lists for the d
 src/server/deadlines/set-deadline-responsibility.ts — Records who files this deadline
 src/server/deadlines/unique-values.ts — Distinct non-null strings, in first-seen order
 src/server/deadlines/waive-deadline.ts — Waives an open deadline with a reason
+src/server/deadlines/proof-file-rules.ts — Allowed proof file types and the size limit
+src/server/deadlines/load-open-deadline-rows.ts — All open deadlines without date bounds, for the workload view
+src/server/deadlines/load-deadline-matrix-rows.ts — Matrix rows: open deadlines plus the latest completed one per client and filing type
+src/server/deadlines/discard-proof-file.ts — Removes a proof file left behind by a failed close
+src/server/deadlines/close-deadline-with-proof.ts — Checks permission and status, stores the proof file, then closes the deadline; removes the file on failure
+src/server/deadlines/assert-proof-file-record-allowed.ts — Checks a stored file may serve as proof (uploader, type, not used elsewhere)
+src/server/deadlines/assert-proof-file-allowed.ts — Checks an uploaded proof file is non-empty, small enough and an allowed type
 
 ## src/server/pipelines
 src/server/pipelines/ad-hoc-pipeline-name.ts — Holds tasks started by hand, without a pipeline
@@ -192,3 +210,4 @@ src/server/tasks/task-transitions.ts — Returns the status a task moves to, or 
 src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item of a stage
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
+src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace

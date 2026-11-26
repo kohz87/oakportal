@@ -1,24 +1,23 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError, ValidationError } from "@/lib/errors";
+import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { proposeServiceChange } from "@/server/client-services/propose-service-change";
 import { findDeadlineOrThrow } from "./find-deadline-or-throw";
+import { assertProofFileRecordAllowed } from "./assert-proof-file-record-allowed";
 import { closeDeadlineSchema } from "./schemas";
 
-// Closes an open deadline. Proof is required: a note, a stored file, or both.
+// Closes an open deadline. Proof is required: a note, a stored file, or both. A stored file is accepted only
+// when the caller uploaded it, it is an allowed type, and no other deadline already uses it.
 export async function closeDeadline(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(closeDeadlineSchema, input);
   await requirePermission(ctx, "deadlines", "update");
   const scoped = getScopedDb(ctx);
   const before = await findDeadlineOrThrow(scoped, data.deadlineId);
   if (before.status !== "OPEN") throw new ConflictError("Only an open deadline can be closed.");
-  if (data.proofFileId) {
-    const file = await scoped.storedFile.findFirst({ where: { id: data.proofFileId }, select: { id: true } });
-    if (!file) throw new ValidationError("Proof file not found.", { proofFileId: ["No such file in this workspace."] });
-  }
+  if (data.proofFileId) await assertProofFileRecordAllowed(ctx, scoped, before.id, data.proofFileId);
   if (ctx.actor === "agent") {
     return proposeServiceChange(
       ctx,
@@ -40,8 +39,6 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
         status: "COMPLETED",
         completedAt: now,
         completedById: ctx.userId,
-        closedAt: now,
-        closedByUserId: ctx.userId,
         closedProofNote: data.proofNote ?? null,
         closedProofFileId: data.proofFileId ?? null,
       },

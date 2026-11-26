@@ -1,0 +1,99 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError } from "@/lib/errors";
+import { getWorkspaceName } from "@/lib/workspace/get-workspace-name";
+import type { CompanySnapshot, ContactSnapshot } from "@/lib/templates/build-template-data-types";
+import { loadPreviewContact } from "./load-preview-contact";
+
+export type PreviewSnapshot = {
+  company: CompanySnapshot;
+  contact: ContactSnapshot | null;
+  firmName: string;
+};
+
+// The snapshot of one live company: its current officers, shareholders and primary contact, with the firm name
+// from the workspace. ID numbers are read as stored prefix and last four only. The single source of template data.
+export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<PreviewSnapshot> {
+  const db = getScopedDb(ctx);
+  const company = await db.company.findFirst({
+    where: { id: companyId, deletedAt: null },
+    select: {
+      id: true,
+      name: true,
+      uen: true,
+      entityType: true,
+      status: true,
+      incorporationDate: true,
+      homeCurrency: true,
+      paidUpCapitalCents: true,
+      issuedCapitalCents: true,
+      financialYearEndDay: true,
+      financialYearEndMonth: true,
+      lastAgmDate: true,
+    },
+  });
+  if (!company) throw new NotFoundError("Company not found.");
+  const [address, officers, holders, primary, firm] = await Promise.all([
+    db.companyAddress.findFirst({
+      where: { companyId: company.id, addressType: "REGISTERED_OFFICE", isCurrent: true },
+      select: { fullAddress: true },
+    }),
+    db.companyOfficer.findMany({
+      where: { companyId: company.id, isCurrent: true },
+      orderBy: { name: "asc" },
+      select: {
+        name: true,
+        role: true,
+        idNumberPrefix: true,
+        idNumberLast4: true,
+        nationality: true,
+        address: true,
+        appointmentDate: true,
+      },
+    }),
+    db.companyShareholder.findMany({
+      where: { companyId: company.id, isCurrent: true },
+      orderBy: { name: "asc" },
+      select: { name: true, shareClass: true, numberOfShares: true, percentageHeld: true },
+    }),
+    db.companyContact.findFirst({
+      where: { companyId: company.id, isPrimary: true, deletedAt: null },
+      select: { contactId: true },
+    }),
+    getWorkspaceName(ctx.workspaceId),
+  ]);
+  const contactRow = primary ? await loadPreviewContact(ctx, primary.contactId) : null;
+  return {
+    company: {
+      name: company.name,
+      uen: company.uen,
+      entityType: company.entityType,
+      status: company.status,
+      incorporationDate: company.incorporationDate,
+      registeredAddress: address?.fullAddress ?? null,
+      homeCurrency: company.homeCurrency,
+      paidUpCapitalCents: company.paidUpCapitalCents === null ? null : Number(company.paidUpCapitalCents),
+      issuedCapitalCents: company.issuedCapitalCents === null ? null : Number(company.issuedCapitalCents),
+      financialYearEndDay: company.financialYearEndDay,
+      financialYearEndMonth: company.financialYearEndMonth,
+      lastAgmDate: company.lastAgmDate,
+      officers: officers.map((o) => ({
+        name: o.name,
+        role: o.role,
+        identificationPrefix: o.idNumberPrefix,
+        identificationLast4: o.idNumberLast4,
+        nationality: o.nationality,
+        address: o.address,
+        appointmentDate: o.appointmentDate,
+      })),
+      shareholders: holders.map((h) => ({
+        name: h.name,
+        shareClass: h.shareClass,
+        shares: Number(h.numberOfShares),
+        percentage: h.percentageHeld === null ? null : Number(h.percentageHeld),
+      })),
+    },
+    contact: contactRow,
+    firmName: firm,
+  };
+}

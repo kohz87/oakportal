@@ -39,6 +39,7 @@ const schema = z.object({
   MAIL_MODE: z.enum(["outbox", "smtp"], { error: "MAIL_MODE must be outbox or smtp" }).optional(),
   STORAGE_PATH: z.string().optional(),
   APP_URL: z.url({ error: "APP_URL must be a full URL such as http://localhost:3100" }).optional(),
+  APP_PUBLIC_URL: z.url({ error: "APP_PUBLIC_URL must be a full URL such as https://docs.example.com" }).optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
 });

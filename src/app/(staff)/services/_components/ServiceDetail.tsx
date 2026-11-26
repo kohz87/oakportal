@@ -51,7 +51,7 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
             {service.rules.map((rule) => {
               const view = applicabilityView(rule.applicabilityState);
               return (
-                <div key={rule.ruleId} className="stack" style={{ padding: "0 16px" }}>
+                <div key={rule.ruleId} className="stack pad-x">
                   <span>
                     <b>{rule.ruleName}</b> <Pill tone={view.tone}>{view.label}</Pill>
                   </span>

@@ -8,7 +8,7 @@ import { proposeServiceChange } from "@/server/client-services/propose-service-c
 import { findDeadlineOrThrow } from "./find-deadline-or-throw";
 import { deadlineIdSchema } from "./schemas";
 
-// Reopens a completed or waived deadline and clears its proof and waiver fields. Cancelled deadlines stay cancelled.
+// Reopens a completed or waived deadline and clears its proof and waiver fields (the audit entry keeps the old proof). Cancelled deadlines stay cancelled.
 export async function reopenDeadline(ctx: Ctx, input: unknown) {
   const { deadlineId } = parseOrThrow(deadlineIdSchema, input);
   await requirePermission(ctx, "deadlines", "update");
@@ -32,8 +32,6 @@ export async function reopenDeadline(ctx: Ctx, input: unknown) {
         status: "OPEN",
         completedAt: null,
         completedById: null,
-        closedAt: null,
-        closedByUserId: null,
         closedProofNote: null,
         closedProofFileId: null,
         waivedAt: null,
@@ -48,7 +46,14 @@ export async function reopenDeadline(ctx: Ctx, input: unknown) {
       resource: "deadlines",
       resourceId: row.id,
       summary: "Reopened " + row.milestoneKey + " deadline",
-      before: { status: before.status },
+      // The proof is cleared on reopen, so the audit keeps what it was.
+      before: {
+        status: before.status,
+        completedAt: before.completedAt,
+        closedProofNote: before.closedProofNote,
+        closedProofFileId: before.closedProofFileId,
+        waiverReason: before.waiverReason,
+      },
       after: { status: row.status },
     });
     return row;

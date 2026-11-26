@@ -19,7 +19,8 @@ const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED"
 
 // Builds the where clause for task lists and counts. Live tasks only. The scoped client adds workspaceId.
 export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: string | null): Prisma.TaskWhereInput {
-  const and: Prisma.TaskWhereInput[] = [];
+  // Tasks of a soft-deleted company are hidden; tasks with no company stay.
+  const and: Prisma.TaskWhereInput[] = [{ OR: [{ companyId: null }, { company: { deletedAt: null } }] }];
   if (filters.status) and.push({ status: filters.status });
   if (filters.companyId) and.push({ companyId: filters.companyId });
   if (filters.ownerId) and.push({ ownerId: filters.ownerId });

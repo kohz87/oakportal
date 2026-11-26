@@ -11,6 +11,11 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "ClientServiceDeadlineRule", "ClientService", "ServiceCycle", "DeadlineOccurrence", "CompanyFinancialPeriod",
   "TaskPipeline", "TaskPipelineVersion", "TaskPipelineStage", "Task", "TaskStage", "TaskStageChecklistItem",
   "TaskStageOutcome",
+  "Document", "ProcessingDocument", "DocumentPage", "DocumentTag", "ProcessingDocumentTag", "DocumentLink",
+  "DocumentContactLink", "DuplicateDecision", "DocumentStateEvent", "DocumentDerivedFile", "ClientRequest",
+  "DocumentRequestRecipient", "DocumentRequestItem", "DocumentTemplate", "TemplatePartial", "WorkspaceLetterhead",
+  "DocumentTemplatePreset", "DocumentTemplatePresetItem", "GeneratedDocument", "DocumentSection",
+  "DocumentGenerationBatch", "DocumentGenerationBatchItem", "DocumentComment", "DocumentDraft",
 ] as const;
 
 export type BusinessModel = (typeof BUSINESS_MODELS)[number];

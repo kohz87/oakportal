@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
 import { assertOwnerIsMember } from "./assert-owner-is-member";
 import { updateCompanySchema } from "./schemas";
 import { auditJson } from "./audit-json";
@@ -23,12 +24,17 @@ export async function updateCompany(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "companies", "update");
   await assertOwnerIsMember(ctx, ownerUserId);
   const keys = Object.keys(patch);
-  return getScopedDb(ctx).$transaction(async (tx) => {
+  let datesChanged = false;
+  const result = await getScopedDb(ctx).$transaction(async (tx) => {
     const before = await tx.company.findFirst({ where: { id: companyId, deletedAt: null } });
     if (!before) throw new NotFoundError("Company not found.");
     let row = before;
     if (keys.length > 0) {
       row = await tx.company.update({ where: { id: companyId }, data: patch });
+      datesChanged =
+        before.financialYearEndDay !== row.financialYearEndDay ||
+        before.financialYearEndMonth !== row.financialYearEndMonth ||
+        before.incorporationDate?.getTime() !== row.incorporationDate?.getTime();
       await writeAudit(tx, ctx, {
         action: "COMPANY_UPDATED",
         resource: "companies",
@@ -45,4 +51,7 @@ export async function updateCompany(ctx: Ctx, input: unknown) {
       paidUpCapital ? ((await tx.company.findFirst({ where: { id: companyId } })) ?? row) : row,
     );
   });
+  // A new year end or incorporation date moves the company's filing periods, so its deadlines are re-dated.
+  if (datesChanged) await triggerDeadlineReconcile(ctx.workspaceId, { companyId });
+  return result;
 }

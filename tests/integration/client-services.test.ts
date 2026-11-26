@@ -100,10 +100,9 @@ describe("client services", () => {
       parameterValues: { ya: 2026 },
     }));
     const first = await written(generateServiceCycles(ctx, { clientServiceId: service.id }));
-    expect(first.cyclesCreated).toBeGreaterThanOrEqual(1);
-    expect(first.occurrencesCreated).toBe(first.cyclesCreated);
+    expect(first.created).toBeGreaterThanOrEqual(1);
     const second = await written(generateServiceCycles(ctx, { clientServiceId: service.id }));
-    expect(second).toEqual({ cyclesCreated: 0, occurrencesCreated: 0 });
+    expect(second).toMatchObject({ created: 0, redated: 0, cancelled: 0 });
   });
 
   it("pauses and resumes a service, keeping its deadlines, and lists the saved parameter values", async () => {

@@ -10,16 +10,18 @@ import { buildTaskStageSeeds } from "./build-task-stage-seeds";
 import { ensureAdHocVersion } from "./ensure-ad-hoc-version";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
 import { ensureDeadlineForTask } from "./ensure-deadline-for-task";
+import { ensureTaskOwnerMember } from "./ensure-task-owner-member";
 import { createTaskSchema } from "./schemas";
 import { proposeTaskChange } from "./propose-task-change";
 
 // Creates a task. From a published pipeline version it also creates the stages and checklist rows.
 export async function createTask(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(createTaskSchema, input);
+  await requirePermission(ctx, "tasks", "create");
+  await ensureTaskOwnerMember(ctx, data.ownerId);
   if (ctx.actor === "agent") {
     return proposeTaskChange(ctx, { op: "createTask", ...data }, "Proposed task " + data.title);
   }
-  await requirePermission(ctx, "tasks", "create");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const versionId = data.pipelineVersionId ?? (await ensureAdHocVersion(ctx, tx));
     const version = await tx.taskPipelineVersion.findFirst({ where: { id: versionId }, select: { id: true, publishedAt: true } });

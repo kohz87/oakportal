@@ -1,0 +1,36 @@
+import type { DocumentCategory, Prisma } from "@/generated/prisma/client";
+import { QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
+
+export interface VaultListFilters {
+  status: StatusFilterKey;
+  category?: DocumentCategory | null;
+  companyId?: string | null;
+  tagId?: string | null;
+  q?: string;
+}
+
+// The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
+// left out. Search matches the file name or the text of any page (a relation filter, so no second query).
+export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhereInput {
+  const clauses: Prisma.DocumentWhereInput[] = [];
+  if (filters.status === "duplicates") {
+    clauses.push({ processingDocument: { is: { duplicateStatus: "SUSPECTED" } } });
+  } else if (filters.status !== "all") {
+    clauses.push({ processingDocument: { is: { pipelineStatus: { in: [...QUEUE_STATUS_GROUPS[filters.status]] } } } });
+  }
+  if (filters.category) clauses.push({ category: filters.category });
+  if (filters.companyId) clauses.push({ companyId: filters.companyId });
+  if (filters.tagId) {
+    clauses.push({ processingDocument: { is: { documentTags: { some: { tagId: filters.tagId } } } } });
+  }
+  const term = filters.q?.trim();
+  if (term) {
+    clauses.push({
+      OR: [
+        { fileName: { contains: term, mode: "insensitive" } },
+        { processingDocument: { is: { pages: { some: { text: { contains: term, mode: "insensitive" } } } } } },
+      ],
+    });
+  }
+  return { deletedAt: null, isLatest: true, AND: clauses };
+}

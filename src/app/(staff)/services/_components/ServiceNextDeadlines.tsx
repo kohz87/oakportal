@@ -16,7 +16,7 @@ export function ServiceNextDeadlines({ deadlines }: { deadlines: NextDeadline[] 
           {deadlines.map((deadline) => {
             const view = deadlineStatusView(deadline.status, deadline.timing);
             return (
-              <div key={deadline.id} className="stack" style={{ padding: "0 16px" }}>
+              <div key={deadline.id} className="stack pad-x">
                 <Link href={"/deadlines?deadline=" + deadline.id} scroll={false}>
                   <b>{deadline.milestoneKey}</b>
                 </Link>

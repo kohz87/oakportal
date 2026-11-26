@@ -15,7 +15,7 @@ export function CloseDeadlineForm({ deadlineId }: { deadlineId: string }) {
         <TextArea name="proofNote" rows={3} maxLength={2000} placeholder="For example the BizFile receipt number" />
       </Field>
       <Field label="Or upload the proof">
-        <input className="input" type="file" name="proof" accept=".pdf,image/*" />
+        <input className="input" type="file" name="proof" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.docx,.xlsx,.eml" />
       </Field>
       <FormError state={state} />
       <div className="acts">

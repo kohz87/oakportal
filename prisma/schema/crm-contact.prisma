@@ -38,6 +38,8 @@ model Contact {
   duplicateDecisionsAsRight ContactDuplicateDecision[] @relation("DuplicateRight")
   mergeOperations           ContactMergeOperation[]    @relation("MergeMaster")
   // links to forms (contact form links) come in Phase 3
+  documentContactLinks      DocumentContactLink[]
+  documentRequestRecipients DocumentRequestRecipient[]
 
   @@unique([workspaceId, identificationType, idNumberHash])
   @@unique([workspaceId, id])

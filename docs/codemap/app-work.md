@@ -19,6 +19,7 @@ src/app/(staff)/_shared/read-form-text.ts — The trimmed text of one form field
 src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalText
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
+src/app/(staff)/_shared/load-dock-badges.ts — Overdue counts for the dock Work badge and the Deadlines tab; a count that cannot be read shows no badge
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
@@ -44,6 +45,8 @@ src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadline
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
+src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The selects inside the deadlines Filters popover; each applies as soon as it changes
+src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
 
 ## src/app/(staff)/deadlines/_lib
 src/app/(staff)/deadlines/_lib/day-range.ts — Type for an inclusive from/to range of day keys
@@ -132,7 +135,7 @@ src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service draw
 src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
 src/app/(staff)/services/_components/ServicesRoster.tsx — Roster table: companies by service variant with status cells
-src/app/(staff)/services/_components/ServicesSearchForm.tsx — Plain GET form that filters the roster by client name
+src/app/(staff)/services/_components/ServicesSearchActive.tsx — The active client search on the services page as a removable chip
 
 ## src/app/(staff)/services/_lib
 src/app/(staff)/services/_lib/applicability-view.ts — The word and colour for a rule's applicability on one service
@@ -371,6 +374,8 @@ src/app/(staff)/tasks/_components/TaskFilterBar.tsx — Filter bar for the task 
 src/app/(staff)/tasks/_components/TaskQuickChips.tsx — Quick filter chips (mine, overdue and so on) for the task list
 src/app/(staff)/tasks/_components/TaskTable.tsx — Table of tasks
 src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the table and the board, keeping every other filter in the URL
+src/app/(staff)/tasks/_components/TaskFilterFields.tsx — The selects inside the tasks Filters popover; each applies as soon as it changes
+src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for the active task filters, shown after the Filters button
 
 ## src/app/(staff)/tasks/_lib
 src/app/(staff)/tasks/_lib/build-stage-outcome.test.ts — Tests for buildStageOutcome

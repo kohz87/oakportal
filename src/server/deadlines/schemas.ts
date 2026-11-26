@@ -14,6 +14,8 @@ const filterFields = {
   companyId: idInput.optional(),
   ownerId: idInput.optional(),
   serviceId: idInput.optional(),
+  // Open deadlines due before today (the Overdue tile). Wins over a status filter.
+  overdue: z.boolean().optional(),
 };
 
 export const listDeadlinesSchema = z
@@ -37,12 +39,13 @@ export const deadlineRangeSchema = z
     path: ["to"],
   });
 
-// The matrix shows the next open due date per client and filing type, so it takes filters but no date range.
+// The matrix and the workload view cover every open deadline, so they take filters but no date range.
 export const deadlineMatrixSchema = z.object({
   companyId: idInput.optional(),
   ownerId: idInput.optional(),
   serviceId: idInput.optional(),
 });
+export const deadlineWorkloadSchema = deadlineMatrixSchema;
 
 export const deadlineIdSchema = z.object({ deadlineId: idInput });
 export const emptyInputSchema = z.object({});
@@ -58,6 +61,26 @@ export const setResponsibilitySchema = z.object({
   filingProviderName: z.string().trim().min(1).max(200).nullable().optional(),
   deliveryClientServiceId: idInput.nullable().optional(),
 });
+
+export const PROOF_NOTE_MAX = 2000;
+
+// A proof file arriving with the close request: the bytes are stored only after the checks pass.
+export const proofFileInputSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  mimeType: z.string().trim().min(1).max(255),
+  bytes: z.instanceof(Uint8Array),
+});
+
+export const closeDeadlineWithProofSchema = z
+  .object({
+    deadlineId: idInput,
+    proofNote: z.string().trim().min(1).max(PROOF_NOTE_MAX).optional(),
+    proofFile: proofFileInputSchema.optional(),
+  })
+  .refine((v) => Boolean(v.proofNote) || Boolean(v.proofFile), {
+    message: "Closing needs proof: a note or a file.",
+    path: ["proofNote"],
+  });
 
 export const closeDeadlineSchema = z
   .object({

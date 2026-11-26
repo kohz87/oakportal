@@ -19,10 +19,10 @@ import { proposeTaskChange } from "./propose-task-change";
 // that have not started are skipped. The task status is worked out again.
 export async function completeTaskStage(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(completeStageSchema, input);
+  await requirePermission(ctx, "tasks", "update");
   if (ctx.actor === "agent") {
     return proposeTaskChange(ctx, { op: "completeStage", ...data }, "Proposed completing a task stage");
   }
-  await requirePermission(ctx, "tasks", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
     const stage = await tx.taskStage.findFirst({
       where: { id: data.stageId },
@@ -69,6 +69,11 @@ export async function completeTaskStage(ctx: Ctx, input: unknown) {
         where: { id: { in: plan.skipIds } },
         data: { status: "SKIPPED", skipReason: "Skipped by branch after " + stage.name },
       });
+    }
+    // The stage that follows starts now (never one a branch skipped or that is already closed).
+    const next = plan.nextPosition === null ? undefined : siblings.find((row) => row.position === plan.nextPosition);
+    if (next && next.status === "NOT_STARTED" && !plan.skipIds.includes(next.id)) {
+      await tx.taskStage.update({ where: { id: next.id }, data: { status: "IN_PROGRESS", startedAt: now } });
     }
     const allStages = await tx.taskStage.findMany({ where: { taskId: task.id }, select: { status: true } });
     const taskStatus = deriveTaskStatus(allStages, task.status);

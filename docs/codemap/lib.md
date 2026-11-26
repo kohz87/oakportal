@@ -85,6 +85,9 @@ src/lib/crypto/id-number/normalize-id-number.ts — Upper-cases and strips space
 src/lib/ctx/client-link-ctx.ts — Builds the Ctx for a public client link page
 src/lib/ctx/system-ctx.ts — Builds the Ctx for background jobs
 src/lib/ctx/types.ts — Ctx type (workspace, actor, role, channel)
+src/lib/ctx/system-grants-of.ts — The "resource:action" grants a system ctx was created with; empty for any other ctx
+src/lib/ctx/system-grants-of.test.ts — Tests for systemGrantsOf
+src/lib/ctx/system-grant-store.ts — Module-private store of the permission grants of each system ctx (set and read accessors)
 
 ## src/lib/db
 src/lib/db/allowed-ports.ts — Database ports allowed by OAKPORTAL_DB_PORTS
@@ -134,6 +137,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 
 ## src/lib/jobs/jobs
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
+src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 
 ## src/lib/jobs
 src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice)
@@ -246,6 +250,7 @@ src/lib/workspace/list-workspace-members.ts — Active members of the caller's w
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
 src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited
+src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
 
 ## src
 src/middleware.test.ts — Tests for middleware
@@ -331,9 +336,27 @@ src/lib/deadlines/next-business-day.ts — Longest run of non-business days the 
 src/lib/deadlines/normalize-milestone.ts — Parses one stored milestone
 src/lib/deadlines/normalize-milestones.ts — Parses every milestone of a version
 src/lib/deadlines/occurrence-for-cycle.ts — One occurrence per cycle
+src/lib/deadlines/obligation-period.test.ts — Tests for the obligation period input and weekend days of the date engine
 src/lib/deadlines/parameter-date.ts — A rule parameter read as a YYYY-MM-DD date
 src/lib/deadlines/parse-date-only.ts — Validates a YYYY-MM-DD string as a real Gregorian date and returns its parts
 src/lib/deadlines/period-step-months.ts — Months between the starts of consecutive cycles
+src/lib/deadlines/periods/spans-overlap.ts — True when two inclusive date spans share a day
+src/lib/deadlines/periods/plan-obligation-periods.ts — Groups financial periods into obligation periods by financial period or year of assessment
+src/lib/deadlines/periods/plan-obligation-periods.test.ts — Tests for planObligationPeriods
+src/lib/deadlines/periods/plan-financial-periods.ts — Plans financial periods from confirmed periods, the year end and the incorporation date (ported from Oakcloud)
+src/lib/deadlines/periods/plan-financial-periods.test.ts — Tests for planFinancialPeriods
+src/lib/deadlines/periods/period-types.ts — Types for financial periods and obligation periods
+src/lib/deadlines/periods/period-keys.test.ts — Tests for the FY and YA period keys
+src/lib/deadlines/periods/obligation-basis-for-expressions.ts — The obligation basis (financial period, year of assessment or none) a rule's date expressions need
+src/lib/deadlines/periods/obligation-basis-for-expressions.test.ts — Tests for obligationBasisForExpressions
+src/lib/deadlines/periods/normal-year-of-assessment.ts — Year of assessment for a period end: the following year
+src/lib/deadlines/periods/normal-year-of-assessment.test.ts — Tests for normalYearOfAssessment
+src/lib/deadlines/periods/is-valid-fye.ts — True when a month and day form a usable financial year end
+src/lib/deadlines/periods/financial-year-end-in-year.ts — The financial year end date in a given year, clamping 29 Feb to the month end
+src/lib/deadlines/periods/financial-year-end-in-year.test.ts — Tests for financialYearEndInYear
+src/lib/deadlines/periods/financial-period-key.ts — Period key for a financial period (FY2026-05-31)
+src/lib/deadlines/periods/expression-uses.ts — Bounded walk that tests whether any node of a date expression tree matches a predicate
+src/lib/deadlines/periods/assessment-year-key.ts — Period key for a year of assessment (YA2027)
 src/lib/deadlines/previous-business-day.test.ts — Tests for previousBusinessDay
 src/lib/deadlines/previous-business-day.ts — Longest run of non-business days the search walks
 src/lib/deadlines/recurrence-schema.ts — Stored rule recurrence (DeadlineRuleVersion.recurrence)
@@ -368,3 +391,81 @@ src/lib/deadlines/presets/starter-definitions.ts — Starter drafts seeded for a
 ## src/lib/proposals
 src/lib/proposals/is-proposed.ts — True when the write was sent for approval instead of being applied
 src/lib/proposals/write-result.ts — What a write service returns when it can either apply the change or only propose it (agents never change client data directly)
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+src/lib/jobs/jobs/document-request-reminders.ts — reminder job (not registered)
+src/lib/pdf/chrome-path.test.ts — tests for chrome path
+src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
+src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates
+src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
+src/lib/pdf/html-to-pdf.ts — Millimetres
+src/lib/templates/align-style.ts — Inline style for a block's text alignment. Other values are ignored
+src/lib/templates/apply-marks.ts — Wraps already-escaped inline HTML in the tags for its marks, first mark outermost
+src/lib/templates/block-line.ts — The trimmed text of a paragraph, used to recognise whole-line tokens. Other blocks give ""
+src/lib/templates/block-text.ts — The plain text under a node. A hard break counts as a newline
+src/lib/templates/build-snapshot-data.test.ts — tests for build snapshot data
+src/lib/templates/build-snapshot-data.ts — The data a template is filled with, from plain snapshots. Keys match PLACEHOLDER_CATALOGUE and
+src/lib/templates/build-template-data-types.ts — Plain snapshots of what a template can show. Filled from the database by the server layer
+src/lib/templates/collect-text-blocks.ts — The text of every block that holds inline content, so a token is never split across blocks
+src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when there is no date
+src/lib/templates/empty-template-doc.ts — The document a new template starts with: one empty paragraph
+src/lib/templates/escape-html.ts — Escapes text for HTML content and attribute values
+src/lib/templates/expand-blocks.ts — Expands partial references and repeat blocks into the blocks that will be rendered
+src/lib/templates/expand-partial.ts — The blocks of a partial, expanded in the current scope. A missing or self-referencing partial becomes a notice
+src/lib/templates/expand-repeat.test.ts — tests for expand repeat
+src/lib/templates/expand-repeat.ts — The body of a repeat block, once per item of the list, with the item bound to the alias. An empty
+src/lib/templates/extract-placeholders.test.ts — tests for extract placeholders
+src/lib/templates/extract-placeholders.ts — Tokens in one piece of text, without repeats. Partial references come first
+src/lib/templates/fill-tokens.ts — Escapes the text and fills in its field tokens. A missing value shows the token in a marker
+src/lib/templates/financial-year-end-text.ts — "31 Dec" from the stored day and month, or null when either is missing
+src/lib/templates/find-each-close.ts — Index of the {{/each}} that closes the repeat block opened at 'from', or -1. Nested repeats are skipped
+src/lib/templates/format-officer-role.ts — "Managing director" from "MANAGING_DIRECTOR"
+src/lib/templates/format-token-value.ts — Text for a resolved value. Null means the value is missing, so the renderer shows a marker
+src/lib/templates/has-own.ts — True when the object has the key as its own property (not inherited)
+src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTML that is printed by the PDF renderer
+src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
+src/lib/templates/is-tiptap-node.ts — True for a plain object with a string type, which is all the renderer needs to walk it
+src/lib/templates/letterhead-band.ts — One band of the letterhead: the image, then the sanitized text. Images must already be data URIs
+src/lib/templates/letterhead-chrome.ts — The header and footer HTML the PDF renderer repeats on every page. Empty bands are ""
+src/lib/templates/lookup-path.ts — Resolves a token path against the scope. A first segment that names a repeat alias
+src/lib/templates/masked-id.ts — The ID number as shown in documents: the stored prefix, masked dots and the last four characters
+src/lib/templates/money-text.ts — "S$1,200.00" from integer cents, or null when there is no amount
+src/lib/templates/notice-block.ts — A paragraph that shows a notice instead of content, such as a missing partial
+src/lib/templates/officer-row.ts — One officer as a repeat-block item
+src/lib/templates/partial-map.ts — Partials by reference name, keeping only those whose stored JSON is a tiptap document
+src/lib/templates/placeholder-catalogue.test.ts — tests that every catalogue key and repeat field resolves from the one builder
+src/lib/templates/placeholder-catalogue.ts — The placeholders a template author can insert. Keys match the data built by build-snapshot-data.ts
+src/lib/templates/placeholder-token.ts — Template syntax. Field tokens are {{company.name}}; partial references are {{> partial_key}};
+src/lib/templates/render-cell.ts — A table cell or header cell with its spans
+src/lib/templates/render-children.ts — The rendered children of a node, in order
+src/lib/templates/render-node.ts — Renders one node of the tiptap document. Covers the StarterKit nodes, lists, tables and
+src/lib/templates/render-table.ts — The body of a table, with its rows and cells; the wrapper is added by renderNode
+src/lib/templates/render-template-body.test.ts — tests for render template body
+src/lib/templates/render-template-body.ts — Renders the body of a template document as HTML. In preview mode the data fills the tokens and
+src/lib/templates/render-template-html.ts — The tiptap JSON stored on the template (DocumentTemplate.contentJson). Anything else renders empty
+src/lib/templates/render-text-node.ts — Renders a text node: escaped, with its field tokens filled in (preview) and its marks applied
+src/lib/templates/render-types.ts — Values for tokens. aliases hold the current item inside a repeat block
+src/lib/templates/repeat-aliases.ts — The item names introduced by repeat blocks (the "officer" in {{#each officers as officer}})
+src/lib/templates/safe-href.ts — Returns the escaped link target when it is http, https or mailto; otherwise null
+src/lib/templates/sanitize-template-html.test.ts — tests for sanitize template html
+src/lib/templates/sanitize-template-html.ts — Cleans letterhead and other HTML before it is stored or printed. Only a small set of tags,
+src/lib/templates/shareholder-row.ts — One shareholder as a repeat-block item. Shares are counted with thousands separators
+src/lib/templates/span-attr.ts — A colspan or rowspan attribute. Anything that is not a whole number from 2 to 99 is left out
+src/lib/templates/template-data-types.ts — Placeholder data for a template: nested objects ("company" with "name"), the repeat lists ("officers"), and
+src/lib/templates/template-field-refs.test.ts — tests for template field refs
+src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not partials
+src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
+src/lib/templates/template-partial-keys.ts — The partial reference names used in a template document, without repeats
+src/lib/templates/template-placeholders.ts — Every field and partial reference in a template, in first-seen order, without repeats
+src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
+src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
+src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
+src/lib/uploads/accepted-upload-types.ts — accepted real MIME types
+src/lib/uploads/detect-upload-type.ts — MIME type from file content
+src/lib/uploads/max-upload-bytes.ts — 25 MB upload limit
+src/lib/uploads/read-upload-file.ts — reads and checks a form file
+src/lib/uploads/upload-file.ts — checked upload type
+src/lib/uploads/validate-upload-size.test.ts — tests for validate upload size
+src/lib/uploads/validate-upload-size.ts — size check
+src/lib/workspace/get-workspace-name.ts — the display name of one workspace (the firm name on documents)

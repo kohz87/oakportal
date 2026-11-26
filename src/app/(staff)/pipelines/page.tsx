@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { getPipeline } from "@/server/pipelines/get-pipeline";
@@ -9,8 +8,6 @@ import { NewPipelineButton } from "./_components/NewPipelineButton";
 import { PipelineCard } from "./_components/PipelineCard";
 
 export const metadata: Metadata = { title: "Pipelines · Oakportal" };
-
-const GRID_STYLE = { "--min": "280px" } as CSSProperties;
 
 export default async function Page() {
   const ctx = await requireCtx();
@@ -42,7 +39,7 @@ export default async function Page() {
       {details.length === 0 ? (
         <EmptyState title="No pipelines yet" description="Create a pipeline, add its stages and publish it." />
       ) : (
-        <div className="grid" style={GRID_STYLE}>
+        <div className="grid min-280">
           {details.map((item) => (
             <PipelineCard
               key={item.id}

@@ -1,0 +1,22 @@
+import { Card } from "@/components/ui";
+import type { RequestSummary } from "@/server/requests/request-summary";
+import { RequestBlock } from "./RequestBlock";
+
+export interface RequestsCardProps {
+  companyId: string;
+  requests: RequestSummary[];
+}
+
+// The company's document requests, newest first.
+export function RequestsCard({ companyId, requests }: RequestsCardProps) {
+  const open = requests.filter((request) => request.status !== "REQUEST_CANCELLED" && request.status !== "REQUEST_RESOLVED").length;
+  return (
+    <Card title="Requests to the client" subtitle={requests.length ? open + " open" : "None yet"}>
+      {requests.length === 0 ? (
+        <p className="foot-note">Ask the client for documents. Uploads land in this vault automatically.</p>
+      ) : (
+        requests.map((request) => <RequestBlock key={request.id} companyId={companyId} request={request} />)
+      )}
+    </Card>
+  );
+}

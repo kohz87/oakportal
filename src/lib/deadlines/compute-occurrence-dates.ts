@@ -20,7 +20,9 @@ export function computeOccurrenceDates(input: ComputeOccurrenceInput): ComputedO
   const recurrence = parseOrThrow(recurrenceSchema, input.ruleVersion.recurrence);
   assertApplicabilitySupported(input.ruleVersion.applicability);
   const milestones = normalizeMilestones(input.ruleVersion.milestoneTemplates, input.ruleVersion.businessDayAdjustment);
-  return resolveCycles(recurrence, { start, end }).map((cycle) =>
+  // An obligation period is one cycle by definition; the rule's recurrence does not split it.
+  const cycles = input.obligationPeriod ? [{ start, end }] : resolveCycles(recurrence, { start, end });
+  return cycles.map((cycle) =>
     occurrenceForCycle(cycle, milestones, buildEngineContext(input, cycle, milestones)),
   );
 }

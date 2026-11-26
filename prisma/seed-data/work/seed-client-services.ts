@@ -6,17 +6,15 @@ import { closeHistoricalDeadlines } from "./close-historical-deadlines";
 import { ASSIGNMENT_SEEDS } from "./client-service-seed-data";
 import { assignSeedService } from "./assign-seed-service";
 import { findCompanyIdByUen } from "./find-company-id-by-uen";
-import { resolveWorkSeedCtx } from "./resolve-work-seed-ctx";
 
 // Assigns the mockup's services to the seeded companies through assignServiceVariant, generates cycles and deadlines
 // through generateServiceCycles, then closes and waives the fixed set of filed deadlines and closes the rest of the historical ones ("Filed (sample data)"). Needs the companies,
-// the catalog and the deadline rules seeded first. ctxFactory builds the base ctx (pass makeSystemCtx).
+// the catalog and the deadline rules seeded first. ctx is a system ctx with the work grants.
 export async function seedClientServices(
   db: PrismaClient,
   workspaceId: string,
-  ctxFactory: (workspaceId: string, actorName: string) => Ctx,
+  ctx: Ctx,
 ): Promise<DeadlineActionTally> {
-  const ctx = await resolveWorkSeedCtx(db, workspaceId, ctxFactory(workspaceId, "Oaktree seed"));
   for (const seed of ASSIGNMENT_SEEDS) {
     const companyId = await findCompanyIdByUen(db, workspaceId, seed.uen);
     if (!companyId) throw new Error("Seed bug: company " + seed.uen + " is missing; seed the companies first");

@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { proposeServiceChange } from "./propose-service-change";
 import { resumeServiceSchema } from "./schemas";
+import { triggerDeadlineReconcile } from "./trigger-deadline-reconcile";
 
 // Resumes a paused service.
 export async function resumeClientService(ctx: Ctx, input: unknown) {
@@ -23,7 +24,7 @@ export async function resumeClientService(ctx: Ctx, input: unknown) {
       "Drafted by " + (ctx.actorName ?? "agent") + ": resume " + service.serviceName,
     );
   }
-  return scoped.$transaction(async (tx) => {
+  const resumed = await scoped.$transaction(async (tx) => {
     const row = await tx.clientService.update({ where: { id: service.id }, data: { status: "ACTIVE" } });
     await writeAudit(tx, ctx, {
       action: "CLIENT_SERVICE_RESUMED",
@@ -35,4 +36,7 @@ export async function resumeClientService(ctx: Ctx, input: unknown) {
     });
     return row;
   });
+  // Deadlines may have gone stale while the service was paused.
+  await triggerDeadlineReconcile(ctx.workspaceId, { clientServiceId: service.id });
+  return resumed;
 }

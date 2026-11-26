@@ -71,6 +71,8 @@ tests/integration/deadlines.test.ts — Tests for deadlines
 tests/integration/pipelines.test.ts — Tests for pipelines
 tests/integration/rules.test.ts — Tests for deadline rules: versions and publishing
 tests/integration/tasks.test.ts — Tests for tasks
+tests/integration/reconcile-deadlines.test.ts — Reconcile of service deadlines: add, re-date, cancel, idempotence
+tests/integration/deadline-proof-route.test.ts — Access rules of the deadline proof download route
 
 ## tests/integration/helpers
 tests/integration/helpers/make-service-catalog.ts — A family, a variant (annual), a published rule with one required parameter and one FILE milestone, and the link
@@ -83,3 +85,17 @@ scripts/lib/screens/first-record-id.mjs — Opens a list page and returns the id
 scripts/lib/screens/read-seed-value.mjs — Reads the first capture of a pattern from a seed file
 scripts/lib/screens/resolve-ids.mjs — Finds one real id per record kind for the screenshot run
 scripts/lib/screens/resolved-ids.mjs — Holds the ids resolved at run time, keyed by record kind
+
+## Phase 3: documents (vault, requests, templates, generation)
+
+tests/integration/generation.test.ts — integration tests: batch, validation, comments, permissions
+tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
+tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests
+tests/integration/helpers/make-vault-user.ts — workspace, member and company fixture
+tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test files
+tests/integration/requests-flow.test.ts — DB test: create, send, public upload, item received, request resolved, expiry, race
+tests/integration/template-data.test.ts — DB test: every catalogue key resolves for a seeded company
+tests/integration/templates.test.ts — integration tests for services and PDF render against the test...
+tests/integration/vault-client-link.test.ts — client-link uploads: binding, cancelled requests, agents
+tests/integration/vault-documents.test.ts — list, detail, update, tags, links, duplicates, bin, file
+tests/integration/vault-upload.test.ts — upload rules, types, duplicates, permissions, file bytes

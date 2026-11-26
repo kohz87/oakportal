@@ -20,9 +20,15 @@ export async function loadLinkedTasks(scoped: ScopedDb, deadlineIds: string[]): 
     where: { taskId: { in: tasks.map((t) => t.id) } },
     select: { taskId: true, name: true, position: true, status: true },
   });
+  const stagesByTask = new Map<string, typeof stages>();
+  for (const stage of stages) {
+    const own = stagesByTask.get(stage.taskId);
+    if (own) own.push(stage);
+    else stagesByTask.set(stage.taskId, [stage]);
+  }
   for (const task of tasks) {
     if (!task.deadlineOccurrenceId) continue;
-    const current = pickCurrentStage(stages.filter((stage) => stage.taskId === task.id));
+    const current = pickCurrentStage(stagesByTask.get(task.id) ?? []);
     out.set(task.deadlineOccurrenceId, {
       id: task.id,
       title: task.title,

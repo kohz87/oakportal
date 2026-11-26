@@ -16,7 +16,7 @@ export async function setDeadlineResponsibility(ctx: Ctx, input: unknown) {
   const before = await findDeadlineOrThrow(scoped, data.deadlineId);
   if (data.deliveryClientServiceId) {
     const service = await scoped.clientService.findFirst({
-      where: { id: data.deliveryClientServiceId, deletedAt: null },
+      where: { id: data.deliveryClientServiceId, companyId: before.companyId, deletedAt: null },
       select: { id: true },
     });
     if (!service) {

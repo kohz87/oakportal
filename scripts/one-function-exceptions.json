@@ -2,5 +2,9 @@
   {
     "file": "src/lib/errors.ts",
     "reason": "A family of error classes that share one base class; splitting them adds no clarity."
+  },
+  {
+    "file": "src/lib/ctx/system-grant-store.ts",
+    "reason": "module-private WeakMap with paired set/read accessors"
   }
 ]
