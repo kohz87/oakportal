@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { setSessionCookie } from "@/lib/auth/set-session-cookie";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import { changePassword } from "@/server/auth/change-password";
@@ -17,14 +18,15 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
 
   let ctx: Ctx | null = null;
   try {
-    ctx = await requireCtx();
+    ctx = await requireCtx({ allowPasswordChange: true });
   } catch (err) {
     if (!(err instanceof PermissionError)) throw err;
   }
   if (!ctx) redirect("/login?next=" + encodeURIComponent("/change-password"));
 
   try {
-    await changePassword(ctx, { currentPassword, newPassword });
+    const { token } = await changePassword(ctx, { currentPassword, newPassword });
+    await setSessionCookie(token);
   } catch (err) {
     if (err instanceof ValidationError) {
       return { error: err.fieldErrors.newPassword?.[0] ?? err.message };

@@ -10,7 +10,8 @@ function createClient(): PrismaClient {
     );
   }
   const adapter = new PrismaPg(new Pool({ connectionString }));
-  return new PrismaClient({ adapter });
+  // passwordHash is never returned unless a query asks for it (select or omit: { passwordHash: false }).
+  return new PrismaClient({ adapter, omit: { user: { passwordHash: true } } });
 }
 
 const globalForDb = globalThis as unknown as { oakportalDb?: PrismaClient };

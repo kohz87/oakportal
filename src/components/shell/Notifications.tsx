@@ -17,7 +17,7 @@ export function Notifications({ items }: NotificationsProps) {
   useDismiss(ref, open, () => setOpen(false));
 
   return (
-    <span ref={ref} style={{ position: "relative" }}>
+    <span ref={ref} className="rel">
       <button type="button" className="iconbtn" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Icon name="bell" size={18} />
       </button>

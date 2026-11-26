@@ -1,13 +1,17 @@
 /* Oakportal base: reset, typography, ground, focus, reduced motion */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg) var(--ground) no-repeat;background-attachment:fixed;color:var(--ink);font:14px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg) var(--ground) no-repeat;background-attachment:fixed;color:var(--ink);font:14px/1.5 var(--font-geist),Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 a{color:light-dark(#4338CA,#A5B4FC);text-decoration:none;font-weight:500}a:hover{color:light-dark(#3730A3,#C7D2FE);text-decoration:underline;text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{margin:0;font-family:Geist,Inter,sans-serif;letter-spacing:-.02em}
+h1,h2,h3{margin:0;font-family:var(--font-geist),Geist,Inter,sans-serif;letter-spacing:-.02em}
 h1{font-size:30px;font-weight:600;line-height:1.12;letter-spacing:-.028em}
 h2{font-size:17px;font-weight:600}
 h3{font-size:15px;font-weight:600}
-.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.rel{position:relative}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.flex-fill{flex:1;min-width:0}
+a.li-link{color:inherit}
+.mono{font-family:var(--font-geist-mono),"Geist Mono",ui-monospace,monospace}
 .input:focus,.btn:focus-visible,.chip:focus-visible,.dk:focus-visible,.sn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -2,6 +2,7 @@ import "./load-test-env";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
+import { makeUser } from "./helpers/make-user";
 import { makeRole } from "./helpers/make-role";
 import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
@@ -10,7 +11,7 @@ import { uniqueSuffix } from "./helpers/unique-suffix";
 async function tenant(label: string) {
   const ws = await makeWorkspace(label);
   const role = await makeRole(ws.id);
-  return { ws, ctx: personCtx("user-" + uniqueSuffix(), ws.id, role.id) };
+  return { ws, role, ctx: personCtx("user-" + uniqueSuffix(), ws.id, role.id) };
 }
 
 function bareConnectorRow(name: string) {
@@ -110,19 +111,85 @@ describe("workspace scoping", () => {
     expect(await db.connector.count({ where: { workspaceId: a.ws.id } })).toBe(4);
   });
 
+  it("throws for a model that is not a business model", async () => {
+    const a = await tenant("scope-identity");
+    const scopedA = getScopedDb(a.ctx) as unknown as Record<string, { findMany: () => Promise<unknown> }>;
+    await expect(scopedA.user.findMany()).rejects.toThrow(/not a workspace business model/i);
+    await expect(scopedA.session.findMany()).rejects.toThrow(/not a workspace business model/i);
+    await expect(scopedA.workspace.findMany()).rejects.toThrow(/not a workspace business model/i);
+  });
+
+  it("rejects nested writes that point at another workspace", async () => {
+    const a = await tenant("scope-nested-a");
+    const b = await tenant("scope-nested-b");
+    const scopedA = getScopedDb(a.ctx);
+    await expect(
+      scopedA.role.update({
+        where: { id: a.role.id },
+        data: { workspace: { update: { name: "hijacked" } } },
+      }),
+    ).rejects.toThrow(/nested|workspace/i);
+    await expect(
+      scopedA.role.update({
+        where: { id: a.role.id },
+        data: { permissions: { create: { resource: "x", action: "READ" } } },
+      }),
+    ).rejects.toThrow(/nested/i);
+    expect((await db.workspace.findUniqueOrThrow({ where: { id: b.ws.id } })).name).not.toBe("hijacked");
+  });
+
+  it("rejects include of relations", async () => {
+    const a = await tenant("scope-include");
+    const scopedA = getScopedDb(a.ctx);
+    await expect(scopedA.role.findMany({ include: { workspace: true } })).rejects.toThrow(/relation/i);
+    await expect(scopedA.role.findMany({ select: { id: true, permissions: { select: { id: true } } } })).rejects.toThrow(/relation/i);
+  });
+
+  it("keeps AuditLog append-only", async () => {
+    const a = await tenant("scope-audit");
+    const scopedA = getScopedDb(a.ctx);
+    const auditData = {
+      workspaceId: a.ws.id,
+      actorType: "PERSON" as const,
+      actorName: "Mei Ling Tan",
+      channel: "PORTAL" as const,
+      action: "CREATE",
+      resource: "companies",
+      summary: "Created Kopi Lane Holdings",
+      after: { name: "Kopi Lane Holdings", nested: { create: true } },
+    };
+    const row = await scopedA.auditLog.create({ data: auditData });
+    await expect(scopedA.auditLog.update({ where: { id: row.id }, data: { summary: "x" } })).rejects.toThrow(/append-only/i);
+    await expect(scopedA.auditLog.updateMany({ data: { summary: "x" } })).rejects.toThrow(/append-only/i);
+    await expect(scopedA.auditLog.delete({ where: { id: row.id } })).rejects.toThrow(/append-only/i);
+    await expect(scopedA.auditLog.deleteMany({})).rejects.toThrow(/append-only/i);
+    await expect(
+      scopedA.auditLog.upsert({ where: { id: row.id }, create: auditData, update: { summary: "x" } }),
+    ).rejects.toThrow(/append-only/i);
+    expect((await db.auditLog.findUniqueOrThrow({ where: { id: row.id } })).summary).toBe("Created Kopi Lane Holdings");
+  });
+
+  it("leaves passwordHash out of a plain user query", async () => {
+    const user = await makeUser({});
+    const plain = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect("passwordHash" in plain).toBe(false);
+    const explicit = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
+    expect(typeof explicit.passwordHash).toBe("string");
+  });
+
   it("refuses to move a role to another workspace through its workspace relation", async () => {
     const a = await tenant("scope-role-a");
     const b = await tenant("scope-role-b");
     const scopedA = getScopedDb(a.ctx);
     await expect(
-      scopedA.role.update({ where: { id: a.ctx.roleId }, data: { workspace: { connect: { id: b.ws.id } } } }),
+      scopedA.role.update({ where: { id: a.role.id }, data: { workspace: { connect: { id: b.ws.id } } } }),
     ).rejects.toThrow(/workspace/i);
     await expect(
       scopedA.role.create({
         data: { name: "Sneaky " + uniqueSuffix(), description: "x", workspace: { connect: { id: b.ws.id } } },
       }),
     ).rejects.toThrow(/workspace/i);
-    const still = await db.role.findUniqueOrThrow({ where: { id: a.ctx.roleId } });
+    const still = await db.role.findUniqueOrThrow({ where: { id: a.role.id } });
     expect(still.workspaceId).toBe(a.ws.id);
   });
 });

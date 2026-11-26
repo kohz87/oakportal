@@ -22,7 +22,7 @@ export function ListRow({ title, subtitle, right, href, className }: ListRowProp
   );
   if (href) {
     return (
-      <Link href={href} className={cx("li", className)} style={{ color: "inherit" }}>
+      <Link href={href} className={cx("li", "li-link", className)}>
         {body}
       </Link>
     );

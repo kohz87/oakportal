@@ -12,7 +12,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 
 ## 2. Workspaces (tenancy)
 - Every business table has workspaceId (String, indexed) and every query is scoped by it. Never query a business table without a workspace scope.
-- Identity tables (User, Session, PasswordResetToken, Membership, RolePermission, Workspace) are global and may be read with the raw db only inside src/lib/auth, src/lib/permissions, src/lib/workspace and src/server/auth.
+- Identity tables (User, Session, PasswordResetToken, Membership, RolePermission, Workspace) are global and may be read with the raw db only inside src/lib/auth, src/lib/permissions, src/lib/workspace, src/server/auth and src/lib/audit (audit may only look up a user's name for the actor field).
 - Data access goes through scoped helpers: getScopedDb(ctx) returns a Prisma client extension that injects workspaceId into where/create for business models. Raw prisma is only used in src/lib/db and migrations/seed.
 - The active workspace comes from the signed-in session (user may belong to several workspaces; switching updates the session).
 

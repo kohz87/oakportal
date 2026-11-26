@@ -9,6 +9,8 @@ export async function hasPermission(
   resource: PermissionResource,
   action: PermissionActionInput,
 ): Promise<boolean> {
+  // A ctx with roleId null has no permissions (see load-role-permissions.ts).
+  if (ctx.roleId === null) return false;
   const granted = await loadRolePermissions(ctx);
   return granted.has(permissionKey(resource, toPermissionAction(action)));
 }

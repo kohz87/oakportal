@@ -6,11 +6,11 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "TZ=Asia/Singapore next dev --turbopack -p 3100",
-    "dev:public": "TZ=Asia/Singapore APP_SURFACE=public next dev --turbopack -p 3443",
-    "build": "next build",
-    "start": "TZ=Asia/Singapore next start -p 3100",
-    "start:public": "TZ=Asia/Singapore APP_SURFACE=public next start -p 3443",
+    "dev": "TZ=Asia/Singapore next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PORT:-3100}",
+    "dev:public": "TZ=Asia/Singapore APP_SURFACE=public next dev --turbopack -H ${BIND_HOST:-0.0.0.0} -p ${PUBLIC_PORT:-3443}",
+    "build": "TZ=Asia/Singapore next build",
+    "start": "TZ=Asia/Singapore next start -H ${BIND_HOST:-0.0.0.0} -p ${PORT:-3100}",
+    "start:public": "TZ=Asia/Singapore APP_SURFACE=public next start -H ${BIND_HOST:-0.0.0.0} -p ${PUBLIC_PORT:-3443}",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "TZ=Asia/Singapore vitest run",

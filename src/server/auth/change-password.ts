@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { writeAudit } from "@/lib/audit/write-audit";
+import { createSession } from "@/lib/auth/create-session";
 import { hashPassword } from "@/lib/auth/hash-password";
 import { verifyPassword } from "@/lib/auth/verify-password";
 import { db } from "@/lib/db/client";
@@ -8,9 +9,12 @@ import { changePasswordSchema } from "./schemas";
 import { parseInput } from "./parse-input";
 
 // For the signed-in person changing their own password. Requires the current password.
-export async function changePassword(ctx: Ctx, input: unknown): Promise<void> {
+// Revokes every session of the user and returns a fresh token; the caller sets the cookie.
+export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token: string }> {
+  const userId = ctx.userId;
+  if (userId === null) throw new PermissionError("Sign in to continue.");
   const { currentPassword, newPassword } = parseInput(changePasswordSchema, input);
-  const user = await db.user.findUnique({ where: { id: ctx.userId }, select: { passwordHash: true } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
   if (!user) throw new PermissionError("Sign in to continue.");
   const currentOk = await verifyPassword(currentPassword, user.passwordHash);
   if (!currentOk) {
@@ -24,16 +28,22 @@ export async function changePassword(ctx: Ctx, input: unknown): Promise<void> {
     });
   }
   const passwordHash = await hashPassword(newPassword);
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     await tx.user.update({
-      where: { id: ctx.userId },
+      where: { id: userId },
       data: { passwordHash, mustChangePassword: false },
     });
+    await tx.session.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    const token = await createSession({ userId, workspaceId: ctx.workspaceId, ip: ctx.ip }, tx);
     await writeAudit(tx, ctx, {
       action: "PASSWORD_CHANGED",
       resource: "users",
-      resourceId: ctx.userId,
+      resourceId: userId,
       summary: "Password changed",
     });
+    return { token };
   });
 }

@@ -14,7 +14,7 @@ export function Card({ title, subtitle, actions, flush = false, className, child
   return (
     <section className={cx("card", flush && "flush", className)}>
       <div className="card-h">
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <div className="stack">
           <h2>{title}</h2>
           {subtitle ? <span className="s">{subtitle}</span> : null}
         </div>

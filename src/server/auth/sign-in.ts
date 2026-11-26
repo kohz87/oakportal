@@ -23,7 +23,7 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
   const parsed = signInSchema.safeParse({ email: input.email, password: input.password });
   if (!parsed.success) return FAILED;
   const email = normalizeEmail(parsed.data.email);
-  const user = await db.user.findUnique({ where: { email } });
+  const user = await db.user.findUnique({ where: { email }, omit: { passwordHash: false } });
   const passwordHash = user ? user.passwordHash : await getDummyHash();
   const passwordOk = await verifyPassword(parsed.data.password, passwordHash);
   if (!user || !passwordOk || user.status !== "ACTIVE") return FAILED;

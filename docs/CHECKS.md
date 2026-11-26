@@ -37,3 +37,8 @@ To check only some paths, pass them as arguments:
 Dynamic segments such as [id] are visited as the id "sample", so those pages need a record with that id or they report not found.
 
 Screenshots are saved to tests/output/screens/<width>/<path>.png.
+
+## Ports and surfaces
+
+- npm run dev and npm run start use PORT (default 3100); the public scripts use PUBLIC_PORT (default 3443). Both bind to BIND_HOST (default 0.0.0.0).
+- The public process builds into .next-public, the staff process into .next, so they never share a build folder.

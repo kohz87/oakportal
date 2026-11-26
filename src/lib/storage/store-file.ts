@@ -27,7 +27,7 @@ export async function storeFile(ctx: Ctx, input: StoreFileInput): Promise<Stored
     return await getScopedDb(ctx).storedFile.create({
       data: {
         id,
-        workspaceId: ctx.workspaceId,
+        workspaceId: ctx.workspaceId, // Prisma's create type still requires it; the scoped client enforces the same value.
         storageKey,
         name: valid.name,
         mimeType: valid.mimeType,

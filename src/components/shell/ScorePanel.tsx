@@ -35,7 +35,7 @@ export function ScorePanel({ label, connected, messages, onSend, onMinimise, onC
     <aside className="spanel" aria-label="Ask Score">
       <div className="sp-head">
         <span className="smk">S</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="flex-fill">
           <b>Ask Score</b>
           <span>Looking at: {label}</span>
         </div>

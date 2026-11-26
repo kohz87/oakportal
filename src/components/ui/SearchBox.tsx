@@ -11,7 +11,7 @@ export function SearchBox({ placeholder, className, ...rest }: SearchBoxProps) {
   return (
     <label className={cx("filter", className)}>
       <Icon name="search" size={16} />
-      <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
+      <span className="sr-only">
         {placeholder}
       </span>
       <input placeholder={placeholder} {...rest} />

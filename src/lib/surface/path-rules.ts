@@ -1,6 +1,6 @@
 // Pure path rules for the middleware. No Next imports, so they can be unit tested and run anywhere.
 
-const PUBLIC_PREFIXES = ["/s/", "/f/", "/r/", "/verify/", "/_next/"];
+const PUBLIC_PREFIXES = ["/s/", "/f/", "/r/", "/verify/", "/_next/static/", "/_next/image"];
 const AUTH_PATHS = ["/login", "/forgot-password", "/reset-password"];
 
 // Trailing slashes do not change the page: "/login/" is "/login".

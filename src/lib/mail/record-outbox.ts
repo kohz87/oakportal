@@ -13,7 +13,7 @@ export async function recordOutbox(
 ): Promise<string> {
   const row = await getScopedDb(ctx).outboxEmail.create({
     data: {
-      workspaceId: ctx.workspaceId,
+      workspaceId: ctx.workspaceId, // Prisma's create type still requires it; the scoped client enforces the same value.
       to: msg.to,
       cc: msg.cc ?? [],
       subject: msg.subject,

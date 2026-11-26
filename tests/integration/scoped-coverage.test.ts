@@ -1,0 +1,43 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { BUSINESS_MODELS } from "@/lib/db/business-models";
+
+// Models that have workspaceId but are identity or system tables. They are never exposed through
+// the scoped client; they are read raw inside the auth, permissions and workspace modules.
+const GLOBAL_WITH_WORKSPACE = ["Membership", "Session", "JobRun"];
+
+const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
+
+// Each model block: "model Name {" ... "}" at the start of a line.
+function modelBlocks(source: string): { name: string; body: string }[] {
+  const blocks: { name: string; body: string }[] = [];
+  const pattern = /^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm;
+  for (const match of source.matchAll(pattern)) {
+    blocks.push({ name: match[1], body: match[2] });
+  }
+  return blocks;
+}
+
+const blocks = modelBlocks(schema);
+const modelsWithWorkspace = blocks.filter((b) => /^\s*workspaceId\s/m.test(b.body)).map((b) => b.name);
+
+describe("scoped client coverage", () => {
+  it("finds the models from the schema", () => {
+    expect(blocks.length).toBeGreaterThan(0);
+  });
+
+  it("every model with workspaceId is a business model or an explicit global", () => {
+    const business: readonly string[] = BUSINESS_MODELS;
+    const uncovered = modelsWithWorkspace.filter(
+      (name) => !business.includes(name) && !GLOBAL_WITH_WORKSPACE.includes(name),
+    );
+    expect(uncovered).toEqual([]);
+  });
+
+  it("every business model exists in the schema", () => {
+    const names = blocks.map((b) => b.name);
+    const missing = BUSINESS_MODELS.filter((name) => !names.includes(name));
+    expect(missing).toEqual([]);
+  });
+});

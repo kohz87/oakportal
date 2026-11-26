@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { EmptyState, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { PermissionError } from "@/lib/errors";
 import { PAGES, SECTIONS } from "@/lib/nav/routes";
 import { fillPath } from "./placeholder-href";
 import { placeholderPhase } from "./placeholder-phase";
@@ -13,7 +15,14 @@ export interface PlaceholderPageProps {
 }
 
 /** Shared body for screens that are not built yet: a header and an empty state. */
-export function PlaceholderPage({ pageId, params = {} }: PlaceholderPageProps) {
+export async function PlaceholderPage({ pageId, params = {} }: PlaceholderPageProps) {
+  // The session check is cached per request, so this is cheap after the layout has run it.
+  try {
+    await requireCtx();
+  } catch (err) {
+    if (err instanceof PermissionError) redirect("/login");
+    throw err;
+  }
   const page = PAGES.find((p) => p.id === pageId);
   if (!page) notFound();
 

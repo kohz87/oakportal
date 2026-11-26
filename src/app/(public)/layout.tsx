@@ -1,4 +1,3 @@
-import "@/styles/index.css";
 import type { ReactNode } from "react";
 
 // Frame for client pages (signing, forms, document requests) and certificate checks.

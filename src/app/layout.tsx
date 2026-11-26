@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import type { ReactNode } from "react";
+import { ThemeScript } from "@/components/shell/ThemeScript";
+import { fontVariables } from "./fonts";
+import "@/styles/index.css";
 
 export const metadata: Metadata = {
   title: "Oakportal",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>{children}</body>
     </html>
   );

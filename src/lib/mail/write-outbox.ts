@@ -1,5 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
-import { db } from "@/lib/db/client";
+import { getScopedDb } from "@/lib/db/scoped";
 import { LocalDiskProvider } from "@/lib/storage/local-disk-provider";
 import { buildEml } from "./build-eml";
 import { recordOutbox } from "./record-outbox";
@@ -11,6 +11,6 @@ export async function writeOutbox(ctx: Ctx, msg: MailMessage): Promise<string> {
   const id = await recordOutbox(ctx, msg, "QUEUED");
   const eml = buildEml(id, msg, new Date());
   await new LocalDiskProvider().put("outbox/" + id + ".txt", new TextEncoder().encode(eml));
-  await db.outboxEmail.update({ where: { id }, data: { status: "SENT", sentAt: new Date() } });
+  await getScopedDb(ctx).outboxEmail.update({ where: { id }, data: { status: "SENT", sentAt: new Date() } });
   return id;
 }

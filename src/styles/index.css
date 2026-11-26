@@ -1,5 +1,4 @@
-/* Oakportal styles: Geist fonts first, then the design system in cascade order */
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Mrs+Saint+Delafield&display=swap");
+/* Oakportal styles: design system in cascade order */
 @import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
@@ -10,3 +9,4 @@
 @import "./score.css";
 @import "./documents.css";
 @import "./auth.css";
+@import "./utilities.css";

@@ -16,7 +16,7 @@ export function Drawer({ open, onClose, label, children }: DrawerProps) {
   if (!open) return null;
   return (
     <>
-      <div className="overlay" style={{ background: "rgba(10,20,15,.3)" }} onClick={onClose} />
+      <div className="overlay overlay-soft" onClick={onClose} />
       <aside className="drawer" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
         {children}
       </aside>

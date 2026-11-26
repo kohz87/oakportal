@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
+import { db } from "@/lib/db/client";
 import type { AuditClient } from "./audit-client";
 import { auditActorType } from "./audit-actor-type";
 import { auditChannel } from "./audit-channel";
@@ -18,9 +19,11 @@ export type AuditInput = {
 
 // Call inside the same transaction as the change it records. An entry is never skipped silently.
 export async function writeAudit(tx: AuditClient, ctx: Ctx, input: AuditInput): Promise<void> {
-  let actorName = input.actorName;
+  let actorName = input.actorName ?? (ctx.userId === null ? ctx.actorName : undefined);
   if (actorName === undefined) {
-    const actor = await tx.user.findUnique({ where: { id: ctx.userId }, select: { name: true } });
+    if (ctx.userId === null) throw new Error("Cannot write audit entry: ctx has no user and no actorName.");
+    // Raw client on purpose: User is an identity table, not readable through the scoped client. Name only.
+    const actor = await db.user.findUnique({ where: { id: ctx.userId }, select: { name: true } });
     if (!actor) {
       throw new Error("Cannot write audit entry: actor " + ctx.userId + " does not exist.");
     }

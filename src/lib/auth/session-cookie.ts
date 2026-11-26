@@ -1,9 +1,11 @@
-// Cookie name and options for the staff session. Secure is on in production only.
-export const SESSION_COOKIE_NAME = "op_session";
+import { isCookieSecure } from "./cookie-secure";
 
-export const SESSION_COOKIE_OPTIONS = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
-  path: "/",
-};
+// Cookie options for the staff session. The name comes from sessionCookieName() in cookie-secure.ts.
+export function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: isCookieSecure(),
+    path: "/",
+  };
+}

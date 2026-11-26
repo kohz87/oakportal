@@ -14,7 +14,7 @@ export function NewMenu() {
   useDismiss(ref, open, () => setOpen(false));
 
   return (
-    <span ref={ref} style={{ position: "relative" }}>
+    <span ref={ref} className="rel">
       <Button variant="primary" size="sm" icon="plus" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         New
       </Button>

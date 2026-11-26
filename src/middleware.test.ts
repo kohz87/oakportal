@@ -19,13 +19,13 @@ function passesThrough(response: Response): boolean {
 
 describe("isPublicPath", () => {
   it("allows client, certificate and asset paths", () => {
-    for (const path of ["/s/abc", "/f/intake", "/r/tok", "/verify/OAK-7F3K-29QD", "/verify", "/_next/static/x.js", "/favicon.ico"]) {
+    for (const path of ["/s/abc", "/f/intake", "/r/tok", "/verify/OAK-7F3K-29QD", "/verify", "/_next/static/x.js", "/_next/image", "/favicon.ico"]) {
       expect(isPublicPath(path), path).toBe(true);
     }
   });
 
   it("rejects staff pages and look-alike prefixes", () => {
-    for (const path of ["/", "/companies", "/settings", "/sign", "/forms/f1", "/verifyx", "/login"]) {
+    for (const path of ["/", "/companies", "/settings", "/sign", "/forms/f1", "/verifyx", "/login", "/_next/data/x.json", "/_next/webpack-hmr"]) {
       expect(isPublicPath(path), path).toBe(false);
     }
   });
@@ -68,6 +68,26 @@ describe("middleware on the public surface", () => {
     for (const path of ["/", "/companies", "/login", "/change-password"]) {
       expect(middleware(request(path)).status, path).toBe(404);
     }
+  });
+});
+
+describe("middleware on the public surface and server actions", () => {
+  it("returns 403 for a server action call, even on a public path", () => {
+    vi.stubEnv("APP_SURFACE", "public");
+    const withAction = new NextRequest("http://localhost/s/abc", { method: "POST", headers: { "next-action": "abc123" } });
+    expect(middleware(withAction).status).toBe(403);
+  });
+
+  it("returns 403 for an RSC payload request", () => {
+    vi.stubEnv("APP_SURFACE", "public");
+    const rsc = new NextRequest("http://localhost/f/intake", { method: "POST", headers: { "content-type": "text/x-component" } });
+    expect(middleware(rsc).status).toBe(403);
+  });
+
+  it("does not block server actions on the staff surface", () => {
+    vi.stubEnv("APP_SURFACE", "staff");
+    const action = new NextRequest("http://localhost/companies", { method: "POST", headers: { "next-action": "abc", cookie: "op_session=t" } });
+    expect(passesThrough(middleware(action))).toBe(true);
   });
 });
 

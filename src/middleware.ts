@@ -1,18 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
+import { SESSION_COOKIE_NAME_PLAIN, SESSION_COOKIE_NAME_SECURE } from "@/lib/auth/cookie-secure";
 import { isAuthPath, isPublicPath } from "@/lib/surface/path-rules";
+import { isServerActionRequest } from "@/lib/surface/is-server-action-request";
 
-// Public surface: only the public paths exist, everything else is a 404.
+// Public surface: only the public paths exist, everything else is a 404. Server action and RSC calls get a 403.
 // Staff surface: a missing session cookie sends the person to /login. The staff layout checks the session itself.
 export function middleware(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
 
   if (process.env.APP_SURFACE === "public") {
+    if (isServerActionRequest(request.headers)) return new NextResponse("Forbidden", { status: 403 });
     return isPublicPath(pathname) ? NextResponse.next() : new NextResponse("Not found", { status: 404 });
   }
 
   if (isPublicPath(pathname) || isAuthPath(pathname)) return NextResponse.next();
-  if (request.cookies.has(SESSION_COOKIE_NAME)) return NextResponse.next();
+  if (request.cookies.has(SESSION_COOKIE_NAME_SECURE) || request.cookies.has(SESSION_COOKIE_NAME_PLAIN)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = "/login";

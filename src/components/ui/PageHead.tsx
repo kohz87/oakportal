@@ -10,7 +10,7 @@ export interface PageHeadProps {
 export function PageHead({ breadcrumb, title, subtitle, actions }: PageHeadProps) {
   return (
     <div className="head">
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div className="stack">
         {breadcrumb ? <span className="crumb">{breadcrumb}</span> : null}
         <h1>{title}</h1>
         {subtitle ? <span className="sub">{subtitle}</span> : null}

@@ -9,6 +9,7 @@ export async function requirePermission(
   resource: PermissionResource,
   action: PermissionActionInput,
 ): Promise<void> {
+  // A ctx with roleId null (system jobs) never passes; those jobs use explicit system paths in services.
   if (await hasPermission(ctx, resource, action)) return;
   throw new PermissionError("You do not have permission to " + String(action).toLowerCase() + " " + resource + ".");
 }
