@@ -12,7 +12,9 @@ import { textNode } from "./text-node";
 
 export interface EditorToolbarProps {
   editor: Editor | null;
-  partials: readonly PartialOption[];
+  partials?: readonly PartialOption[];
+  // Document mode: formatting only, no placeholder or partial menus (a generated document holds finished text).
+  documentMode?: boolean;
 }
 
 const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
@@ -23,7 +25,7 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 ];
 
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
-export function EditorToolbar({ editor, partials }: EditorToolbarProps) {
+export function EditorToolbar({ editor, partials = [], documentMode = false }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   const insertField = (entry: PlaceholderEntry) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
@@ -89,9 +91,13 @@ export function EditorToolbar({ editor, partials }: EditorToolbarProps) {
       <ToolbarButton label="Horizontal line" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
         Line
       </ToolbarButton>
-      <span className="tpl-sep" aria-hidden="true" />
-      <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
-      <PartialMenu partials={partials} onPick={insertPartial} />
+      {documentMode ? null : (
+        <>
+          <span className="tpl-sep" aria-hidden="true" />
+          <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
+          <PartialMenu partials={partials} onPick={insertPartial} />
+        </>
+      )}
     </div>
   );
 }

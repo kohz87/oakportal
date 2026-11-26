@@ -23,7 +23,10 @@ describe("readFinancialUploadForm", () => {
     expect(input.contactId).toBeNull();
   });
 
-  it("treats anything but AI as upload without AI", async () => {
+  it("reads the automatic choice, and treats anything else as upload without AI", async () => {
+    const auto = new FormData();
+    auto.append("aiMode", "AUTO");
+    expect((await readFinancialUploadForm(auto)).aiMode).toBe("AUTO");
     const input = await readFinancialUploadForm(new FormData());
     expect(input.aiMode).toBe("NONE");
     expect(input.files).toEqual([]);

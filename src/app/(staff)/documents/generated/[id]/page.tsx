@@ -47,6 +47,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         actions={
           <>
             <StatusPill status={doc.status} />
+            {isDraft ? (
+              <ButtonLink href={"/documents/generated/" + doc.id + "/edit"} icon="pen">
+                Edit content
+              </ButtonLink>
+            ) : null}
             {isDraft ? <FinaliseForm documentId={doc.id} /> : null}
             {isFinal ? (
               <ButtonLink href={"/documents/esigning/new?generated=" + doc.id} icon="pen">
@@ -91,7 +96,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <ArchiveToggleForm documentId={doc.id} archived={doc.status === "ARCHIVED"} />
           </Card>
           {isFinal ? (
-            <Card title="Unlock" subtitle="Puts the document back to draft. The reason is kept in the audit log.">
+            <Card title="Unlock to edit" subtitle="Puts the document back to draft. The reason is kept in the audit log.">
               <UnlockForm documentId={doc.id} />
             </Card>
           ) : null}

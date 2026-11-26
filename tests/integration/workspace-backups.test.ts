@@ -17,6 +17,7 @@ import { previewWorkspaceRestore } from "@/server/backups/preview-workspace-rest
 import { pruneWorkspaceBackups } from "@/server/backups/prune-workspace-backups";
 import { runDueBackupSchedule } from "@/server/backups/run-due-backup-schedule";
 import { saveBackupSchedule } from "@/server/backups/save-backup-schedule";
+import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { loadTestDb } from "./helpers/test-db";
@@ -49,7 +50,10 @@ async function addConnector(workspaceId: string, name: string): Promise<void> {
   });
 }
 
+let releaseMutex: () => Promise<void>;
+
 beforeAll(async () => {
+  releaseMutex = await holdBackupLockMutex();
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-backups-"));
   process.env.STORAGE_PATH = storageDir;
   db = await loadTestDb();
@@ -59,6 +63,7 @@ afterAll(async () => {
   for (const id of created) await deleteTestWorkspace(db, id);
   await db.$disconnect();
   await rm(storageDir, { recursive: true, force: true });
+  await releaseMutex();
 });
 
 describe("workspace backups", () => {

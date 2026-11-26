@@ -1166,8 +1166,6 @@ src/server/companies/write-shareholder-row.ts — Writes one shareholding inside
 
 ## src/server/vault/financial (financial reading of vault documents)
 src/server/vault/financial/ai-reply-schema.ts — What the model must return
-src/server/vault/financial/append-image-file.ts — Puts one PNG or JPEG on a new A4 page, scaled to fit
-src/server/vault/financial/append-pdf-file.ts — Copies every page of one PDF onto the end of the merged document
 src/server/vault/financial/apply-financial-patch.test.ts — Tests for applyFinancialPatch
 src/server/vault/financial/apply-financial-patch.ts — Merges a person's correction onto the current reading
 src/server/vault/financial/approve-financial-extraction.ts — Approves a reading
@@ -1224,3 +1222,71 @@ src/server/vault/financial/to-financial-view.ts — The reading as the screens s
 src/server/vault/financial/update-financial-extraction.ts — A person's correction of the reading: changed fields are merged, lines replaced when sent, totals checked again
 src/server/vault/financial/upload-financial-documents.ts — Files documents into the vault with the upload options: optional merge into one PDF
 src/server/vault/financial/upload-financial-schema.ts — Upload options from the upload panel
+
+## src/server/backups/lock
+src/server/backups/lock/assert-current-password.ts — requires the current password to change or remove
+src/server/backups/lock/assert-file-password.ts — checks a typed password for one locked file
+src/server/backups/lock/change-backup-lock.ts — changes the password (needs the current one)
+src/server/backups/lock/confirm-locked-download.ts — password check before a locked download, audited
+src/server/backups/lock/get-backup-lock-status.ts — lock status for the screen (backup:read)
+src/server/backups/lock/lock-schemas.ts — zod schemas for set, change, remove, locked download and restore
+src/server/backups/lock/open-backup-for-restore.ts — plain bytes for restore preview; a locked file only after the password
+src/server/backups/lock/read-stored-mime-type.ts — a stored file's mime type from its metadata row
+src/server/backups/lock/remove-backup-lock.ts — removes the lock (needs the current password)
+src/server/backups/lock/seal-backup-bytes.ts — seals a finished backup when locked; no person needed
+src/server/backups/lock/set-backup-lock.ts — sets the first password (backup:update, writer check)
+
+## src/server/generation
+src/server/generation/find-unfilled-placeholders.test.ts — unit tests for finding unfilled placeholders
+src/server/generation/find-unfilled-placeholders.ts — finds {{placeholder}} tokens still left as text in a document's HTML
+src/server/generation/get-editable-document.ts — service that returns a document with the HTML the editor opens
+src/server/generation/prepare-document-body.ts — sanitises edited HTML with the template rules and restores the print table class
+src/server/generation/read-editable-html.ts — extracts and cleans the editable body from stored content
+src/server/generation/refresh-missing-placeholders.ts — records the unfilled placeholders on the latest batch item after a content save, clearing the finalise block when none remain
+src/server/generation/render-document-pdf.ts — prints edited HTML to a stored PDF with page size and letterhead
+src/server/generation/update-document-content.ts — service that saves a draft's edited text, reprints the PDF, bumps the revision and audits
+src/server/generation/wrap-document-html.ts — wraps a body in the printable HTML shell
+
+## src/server/intake/appliers
+src/server/intake/appliers/agent-write-field-keys.ts — field keys for the five new proposal types
+src/server/intake/appliers/apply-company-officer.ts — applies accepted officer role and cessation as the approver; refuses if the officer changed
+src/server/intake/appliers/apply-contact-merge.ts — merges as the approver (idempotency key = proposal id); refuses on a changed contact
+src/server/intake/appliers/apply-deadline-filed.ts — closes the deadline as the approver; needs status and proof accepted; refuses if not open or the due day moved
+src/server/intake/appliers/apply-task-owner.ts — applies an accepted owner as the approver; refuses if the owner changed
+src/server/intake/appliers/apply-task-status.ts — applies an accepted status change as the approver; refuses on a stale status or stages
+src/server/intake/appliers/assert-contacts-unchanged.ts — refuses if a contact was removed or changed since the proposal
+src/server/intake/appliers/company-officer-applier.ts — applier object `companyOfficerApplier` (claims `officer.role`, `officer.cessationDate`)
+src/server/intake/appliers/contact-merge-applier.ts — applier object `contactMergeApplier` (claims `merge.contacts`)
+src/server/intake/appliers/deadline-filed-applier.ts — applier object `deadlineFiledApplier` (claims `deadline.status`, `deadline.proofNote`)
+src/server/intake/appliers/read-accepted-value.ts — returns an accepted field's value, or undefined
+src/server/intake/appliers/read-task-status-change.ts — parses a task-status proposal's changes
+src/server/intake/appliers/task-owner-applier.ts — applier object `taskOwnerApplier` (claims `task.owner`)
+src/server/intake/appliers/task-status-applier.ts — applier object `taskStatusApplier` (claims `task.status`)
+
+## src/server/mcp/tools
+src/server/mcp/tools/assign-task-proposal.ts — MCP `assign_task_proposal`: proposes a task owner (an active member, or none)
+src/server/mcp/tools/company-officer-proposal.ts — MCP `company_officer_proposal`: proposes a new role and/or ended appointment for an officer; no ID numbers
+src/server/mcp/tools/mark-deadline-filed-proposal.ts — MCP `mark_deadline_filed_proposal`: proposes closing an open deadline with a proof note
+src/server/mcp/tools/merge-contacts-proposal.ts — MCP `merge_contacts_proposal`: proposes merging duplicate contacts; approval needs contacts:delete
+src/server/mcp/tools/task-status-proposal.ts — MCP `task_status_proposal`: proposes pause, resume, cancel or complete for a task
+src/server/intake/as-record.ts — Treats an unknown value as a plain record when it is one
+src/server/intake/optional-text-value.ts — A proposal value as optional text
+src/server/intake/patch-money-to-cents.ts — An agent patch's money text as cents
+src/server/intake/patch-to-shown-reading.ts — An agent's financial patch as the reading shown to the approver
+src/server/intake/shown-financial-reading.ts — Types for the financial reading shown to the approver
+src/server/intake/shown-reading-lines.ts — One display line per field and per line item of a shown reading
+src/server/intake/snapshot-to-shown-reading.ts — An approval proposal's snapshot as the reading shown to the approver
+src/server/intake/summarize-financial-changes.ts — Field-by-field summary of a financial proposal
+src/server/intake/summarize-financial-changes.test.ts — Tests for the financial proposal summary
+src/server/vault/financial/flag-label.ts — Sentence for one totals finding
+src/server/vault/financial/flag-label.test.ts — Tests for the totals finding sentences
+src/server/vault/financial/mask-spaced-id-numbers.ts — Masks NRIC/FIN numbers written with spaces or glued to other text
+src/server/vault/financial/merge-files-to-pdf.test.ts — Tests for the merge, including oversized image headers
+src/server/vault/financial/merge-worker.mjs — Worker thread that merges files into one PDF with pdf-lib
+src/server/vault/financial/read-merge-image-size.ts — Reads one image's size from its header before any decode
+src/server/vault/financial/resolve-ai-reading.ts — Decides whether an upload is read with AI (by category in Automatic mode)
+src/server/vault/financial/resolve-ai-reading.test.ts — Tests for the AI reading decision
+src/server/vault/financial/run-merge-worker.ts — Starts the merge worker with memory and time limits
+src/server/vault/financial/stale-reading-error.ts — Conflict error when a reading changed since it was shown
+src/server/vault/financial/unit-price-from-amount.ts — Unit price from a line amount and quantity
+src/server/vault/financial/unit-price-from-amount.test.ts — Tests for the unit price helper

@@ -11,6 +11,7 @@ import { makePdfBytes } from "./helpers/make-pdf-bytes";
 import { makeRole } from "./helpers/make-role";
 import { makeVaultUser } from "./helpers/make-vault-user";
 import { personCtx } from "./helpers/person-ctx";
+import { versionOf } from "./helpers/version-of";
 
 vi.mock("@/lib/ai/complete", () => ({ complete: vi.fn() }));
 
@@ -59,6 +60,7 @@ describe("financial review", () => {
 
     const created = await updateFinancialExtraction(user.ctx, {
       documentId,
+      expectedUpdatedAt: null,
       vendorName: "Kopi Lane Supplies",
       subtotal: "17.00",
       tax: "",
@@ -73,7 +75,7 @@ describe("financial review", () => {
     expect(created.value.taxCents).toBeNull();
     expect(created.value.flags).toEqual([]);
 
-    const changed = await updateFinancialExtraction(user.ctx, { documentId, total: "18.00" });
+    const changed = await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), total: "18.00" });
     if (changed.kind !== "done") throw new Error("expected a direct write");
     expect(changed.value.flags).toEqual([{ code: "TOTAL_MISMATCH", position: null, differenceCents: "100" }]);
     expect(changed.value.lines).toHaveLength(1);
@@ -84,21 +86,21 @@ describe("financial review", () => {
 
   it("refuses approval without the total, without acknowledging totals findings, and without the approve permission", async () => {
     const documentId = await newDocument("Receipt-approval.pdf");
-    await updateFinancialExtraction(user.ctx, { documentId, lines: [PAPER_LINE], subtotal: "17.00", total: "18.00" });
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), lines: [PAPER_LINE], subtotal: "17.00", total: "18.00" });
 
-    await expect(approveFinancialExtraction(reviewerOnly, { documentId, acknowledgeFlags: true })).rejects.toThrow(PermissionError);
-    await expect(approveFinancialExtraction(user.ctx, { documentId })).rejects.toThrow(ValidationError);
+    await expect(approveFinancialExtraction(reviewerOnly, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined, acknowledgeFlags: true })).rejects.toThrow(PermissionError);
+    await expect(approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined })).rejects.toThrow(ValidationError);
 
     const noTotal = await newDocument("Receipt-no-total.pdf");
-    await updateFinancialExtraction(user.ctx, { documentId: noTotal, vendorName: "Kopi Lane Supplies" });
-    await expect(approveFinancialExtraction(user.ctx, { documentId: noTotal })).rejects.toThrow(ValidationError);
+    await updateFinancialExtraction(user.ctx, { documentId: noTotal, expectedUpdatedAt: await versionOf(noTotal), vendorName: "Kopi Lane Supplies" });
+    await expect(approveFinancialExtraction(user.ctx, { documentId: noTotal, expectedUpdatedAt: (await versionOf(noTotal)) ?? undefined })).rejects.toThrow(ValidationError);
   });
 
   it("approves a reading once with an audit row, then locks it", async () => {
     const documentId = await newDocument("Receipt-approve.pdf");
-    await updateFinancialExtraction(user.ctx, { documentId, lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
 
-    const result = await approveFinancialExtraction(user.ctx, { documentId, acknowledgeFlags: false });
+    const result = await approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined, acknowledgeFlags: false });
     expect(result.kind).toBe("done");
     if (result.kind !== "done") return;
     expect(result.value.reviewStatus).toBe("APPROVED");
@@ -109,14 +111,14 @@ describe("financial review", () => {
     });
     expect(audit).not.toBeNull();
 
-    await expect(updateFinancialExtraction(user.ctx, { documentId, vendorName: "Changed" })).rejects.toThrow(ConflictError);
-    await expect(approveFinancialExtraction(user.ctx, { documentId })).rejects.toThrow(ConflictError);
+    await expect(updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), vendorName: "Changed" })).rejects.toThrow(ConflictError);
+    await expect(approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined })).rejects.toThrow(ConflictError);
   });
 
   it("approves with the totals findings acknowledged when a person chooses to", async () => {
     const documentId = await newDocument("Receipt-acknowledged.pdf");
-    await updateFinancialExtraction(user.ctx, { documentId, lines: [PAPER_LINE], subtotal: "17.00", total: "18.00" });
-    const result = await approveFinancialExtraction(user.ctx, { documentId, acknowledgeFlags: true });
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), lines: [PAPER_LINE], subtotal: "17.00", total: "18.00" });
+    const result = await approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined, acknowledgeFlags: true });
     expect(result.kind === "done" && result.value.reviewStatus).toBe("APPROVED");
   });
 
@@ -126,7 +128,7 @@ describe("financial review", () => {
     expect(drafted.kind).toBe("proposed");
     expect(await getFinancialExtraction(user.ctx, { documentId })).toBeNull();
 
-    await updateFinancialExtraction(user.ctx, { documentId, lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: await versionOf(documentId), lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
     const approval = await approveFinancialExtraction(agent, { documentId, acknowledgeFlags: false });
     expect(approval.kind).toBe("proposed");
     const view = await getFinancialExtraction(user.ctx, { documentId });
@@ -137,4 +139,27 @@ describe("financial review", () => {
     expect(proposals.every((row) => row.sourceKind === "AGENT" && row.status === "PENDING")).toBe(true);
   });
 
+
+  it("refuses a save or an approval made on a reading that has changed since it was loaded", async () => {
+    const documentId = await newDocument("Receipt-stale.pdf");
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: null, lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
+    const seen = await versionOf(documentId);
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: seen, total: "17.00", vendorName: "Kopi Lane Supplies" });
+    await expect(updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: seen, vendorName: "Older view" })).rejects.toThrow(ConflictError);
+    await expect(approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: seen ?? undefined })).rejects.toThrow(ConflictError);
+    await expect(approveFinancialExtraction(user.ctx, { documentId })).rejects.toThrow(ValidationError);
+    expect((await db.vaultFinancialExtraction.findFirstOrThrow({ where: { documentId } })).vendorName).toBe("Kopi Lane Supplies");
+    const created = await newDocument("Receipt-two-creators.pdf");
+    await updateFinancialExtraction(user.ctx, { documentId: created, expectedUpdatedAt: null, total: "5.00" });
+    await expect(updateFinancialExtraction(user.ctx, { documentId: created, expectedUpdatedAt: null, total: "6.00" })).rejects.toThrow(ConflictError);
+  });
+
+  it("keeps the approved values in the audit row", async () => {
+    const documentId = await newDocument("Receipt-snapshot.pdf");
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: null, lines: [PAPER_LINE], subtotal: "17.00", total: "17.00" });
+    await approveFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: (await versionOf(documentId)) ?? undefined });
+    const row = await db.vaultFinancialExtraction.findFirstOrThrow({ where: { documentId } });
+    const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: user.workspaceId, action: "FINANCIAL_APPROVED", resourceId: row.id } });
+    expect(JSON.stringify(audit.after)).toContain("Printer paper");
+  });
 });

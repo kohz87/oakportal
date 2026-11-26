@@ -616,3 +616,27 @@ src/lib/score/is-score-local-target.test.ts — Tests for the local Score target
 src/lib/score/read-capped-text.ts — Reads a response body up to a byte cap
 src/lib/score/read-capped-text.test.ts — Tests for the capped body read
 src/lib/score/score-failure-code.test.ts — Tests that only known failure codes are kept
+
+## src/lib/backup/lock
+src/lib/backup/lock/backup-lock-record.ts — types for the stored lock
+src/lib/backup/lock/backup-password-schema.ts — password policy (12 to 256 characters)
+src/lib/backup/lock/build-lock-header.ts — writes the 57-byte header
+src/lib/backup/lock/commit-backup-lock.ts — writes lock values and the audit entry in one transaction
+src/lib/backup/lock/create-lock-material.ts — verifier, new lock salt and KEK for a password
+src/lib/backup/lock/derive-file-key.ts — HKDF from the KEK and the file salt
+src/lib/backup/lock/derive-key-encryption-key.ts — scrypt(password, lockSalt) to the KEK
+src/lib/backup/lock/hash-backup-password.ts — Argon2id verifier (hash-wasm)
+src/lib/backup/lock/is-locked-backup.ts — magic check on the first 8 bytes
+src/lib/backup/lock/is-locked-mime-type.ts — true when a stored file is a locked backup
+src/lib/backup/lock/lock-constants.ts — magic, versions, header layout, scrypt and Argon2 settings, mime type
+src/lib/backup/lock/lock-errors.ts — BackupLockError
+src/lib/backup/lock/lock-header-schema.ts — zod bounds for header fields; LockHeader type
+src/lib/backup/lock/lock-round-trip.test.ts — round trip, wrong password, tamper, header bounds, verifier, KEK wrap
+src/lib/backup/lock/open-locked-backup-with-password.ts — opens a file with the password alone (used offline)
+src/lib/backup/lock/open-locked-backup.ts — decrypts with the KEK; wrong key or tamper throws
+src/lib/backup/lock/parse-lock-header.ts — reads and checks the header before any key derivation
+src/lib/backup/lock/read-backup-lock.ts — reads the lock from BackupSettings (raw client, sanctioned here)
+src/lib/backup/lock/seal-locked-backup.ts — encrypts gzip bytes into a locked file
+src/lib/backup/lock/unwrap-key-encryption-key.ts — opens the sealed KEK for scheduled sealing
+src/lib/backup/lock/verify-backup-password.ts — checks a typed password against the verifier
+src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText

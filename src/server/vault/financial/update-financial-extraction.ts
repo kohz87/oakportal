@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { WriteResult } from "@/lib/proposals/write-result";
@@ -19,26 +19,33 @@ import { createAgentFinancialProposal } from "./create-agent-financial-proposal"
 import { loadFinancialExtraction } from "./load-financial-extraction";
 import { loadFinancialView } from "./load-financial-view";
 import { loadLiveDocument } from "./load-live-document";
+import { staleReadingError } from "./stale-reading-error";
 
 // A person's correction of the reading: changed fields are merged, lines replaced when sent, totals checked again, and the
-// status becomes IN_REVIEW. A reading with no row yet (a document typed by hand) is created here. Agents get a proposal.
+// status becomes IN_REVIEW. A reading with no row yet (a document typed by hand) is created here. A person sends the
+// updatedAt of the reading they loaded (null for none); the write is refused if it changed since. Agents get a proposal
+// that pins the reading as it was when they drafted.
 export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promise<WriteResult<FinancialView>> {
   const patch = parseOrThrow(updateFinancialSchema, input);
   await requirePermission(ctx, "vault", "update");
   const scoped = getScopedDb(ctx);
   const document = await loadLiveDocument(scoped, patch.documentId);
+  const existing = await loadFinancialExtraction(scoped, patch.documentId);
   if (ctx.actor !== "person") {
     return createAgentFinancialProposal(ctx, {
       title: "Correct financial details: " + document.fileName,
       summary: "Drafted financial details for " + document.fileName,
       companyId: document.companyId,
-      changes: { op: "financialUpdate", documentId: patch.documentId, patch: patch as unknown as Prisma.InputJsonObject },
+      changes: { op: "financialUpdate", documentId: patch.documentId, patch: { ...patch, expectedUpdatedAt: existing ? existing.updatedAt.toISOString() : null } as unknown as Prisma.InputJsonObject },
     });
   }
-  const existing = await loadFinancialExtraction(scoped, patch.documentId);
   if (existing?.reviewStatus === "APPROVED") {
     throw new ConflictError("This reading is approved and cannot be changed.");
   }
+  if (patch.expectedUpdatedAt === undefined) {
+    throw new ValidationError("Reload the page before saving, so your changes are checked against the current reading.");
+  }
+  if ((existing ? existing.updatedAt.toISOString() : null) !== patch.expectedUpdatedAt) throw staleReadingError();
   const before = existing ? financialValuesFromRow(existing) : blankFinancialValues();
   const next = applyFinancialPatch(before, patch);
   const flags = checkFinancialTotals({
@@ -53,15 +60,29 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
       flags: flagsToJson(flags),
       reviewStatus: "IN_REVIEW" as const,
     };
-    const row = existing
-      ? await tx.vaultFinancialExtraction.update({ where: { id: existing.id }, data })
-      : await tx.vaultFinancialExtraction.create({ data: { ...data, workspaceId: ctx.workspaceId, documentId: patch.documentId } });
-    await tx.vaultExtractionLine.deleteMany({ where: { extractionId: row.id } });
+    let rowId: string;
+    if (existing) {
+      const changed = await tx.vaultFinancialExtraction.updateMany({
+        where: { id: existing.id, updatedAt: existing.updatedAt, reviewStatus: { not: "APPROVED" } },
+        data,
+      });
+      if (changed.count === 0) throw staleReadingError();
+      rowId = existing.id;
+    } else {
+      try {
+        rowId = (await tx.vaultFinancialExtraction.create({ data: { ...data, workspaceId: ctx.workspaceId, documentId: patch.documentId } })).id;
+      } catch (err) {
+        // Someone created the reading between the check and the insert (one reading per document).
+        if ((err as { code?: string }).code === "P2002") throw staleReadingError();
+        throw err;
+      }
+    }
+    await tx.vaultExtractionLine.deleteMany({ where: { extractionId: rowId } });
     if (next.lines.length > 0) {
       await tx.vaultExtractionLine.createMany({
         data: next.lines.map((line) => ({
           workspaceId: ctx.workspaceId,
-          extractionId: row.id,
+          extractionId: rowId,
           position: line.position,
           description: line.description,
           quantity: line.quantity,
@@ -73,7 +94,7 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
     await writeAudit(tx, ctx, {
       action: "FINANCIAL_UPDATED",
       resource: "vault",
-      resourceId: row.id,
+      resourceId: rowId,
       summary: "Changed the financial details of " + document.fileName + " (" + flags.length + " totals finding(s))",
       before: existing ? financialSnapshot(before) : undefined,
       after: financialSnapshot(next),

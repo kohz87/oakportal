@@ -1286,10 +1286,41 @@ src/app/(staff)/documents/vault/_components/financial/draft-to-payload.ts — Th
 src/app/(staff)/documents/vault/_components/financial/financial-draft.ts — The review form's working copy
 src/app/(staff)/documents/vault/_components/financial/financial-panel-mode.test.ts — Tests for financialPanelMode
 src/app/(staff)/documents/vault/_components/financial/financial-panel-mode.ts — What the financial card of a vault document shows
-src/app/(staff)/documents/vault/_components/financial/flag-label.test.ts — Tests for flagLabel
-src/app/(staff)/documents/vault/_components/financial/flag-label.ts — A plain sentence for one totals finding, with the difference in money
 src/app/(staff)/documents/vault/_components/financial/format-optional-money.ts — Money for the summary: "Not entered" when there is no amount
 src/app/(staff)/documents/vault/_components/financial/mismatch-keys.ts — Keys of the lines whose entered amount differs from quantity times unit price (beyond a cent)
 src/app/(staff)/documents/vault/_components/financial/new-draft-line.ts — A blank line with a key that stays the same while the person types in it
 src/app/(staff)/documents/vault/_components/financial/remove-draft-line.ts — The draft without the line with this key
 src/app/(staff)/documents/vault/_components/financial/update-draft-line.ts — The draft with the named fields of one line changed
+
+## src/app/(staff)/documents/generated/[id]/_components
+src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
+src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
+
+## src/app/(staff)/documents/generated/[id]/actions
+src/app/(staff)/documents/generated/[id]/actions/save-document-content-action.ts — server action that saves edited content
+
+## src/app/(staff)/documents/generated/[id]/edit
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a generated document
+
+## src/app/(staff)/setup/backup/[id]/download-locked
+src/app/(staff)/setup/backup/[id]/download-locked/route.ts — POST download after the password is typed again
+
+## src/app/(staff)/setup/backup/_components/lock
+src/app/(staff)/setup/backup/_components/lock/BackupLockCard.tsx — the password card on Setup › Backup
+src/app/(staff)/setup/backup/_components/lock/ChangeBackupLockForm.tsx — change form (states old files keep the old password)
+src/app/(staff)/setup/backup/_components/lock/LockedDownloadForm.tsx — password form that posts to the download route
+src/app/(staff)/setup/backup/_components/lock/RemoveBackupLockForm.tsx — remove form
+src/app/(staff)/setup/backup/_components/lock/RestorePasswordField.tsx — password box for the restore preview
+src/app/(staff)/setup/backup/_components/lock/SetBackupLockForm.tsx — set form
+
+## src/app/(staff)/setup/backup/_lib
+src/app/(staff)/setup/backup/_lib/form-text.ts — reads one text field from FormData
+src/app/(staff)/setup/backup/_lib/format-lock-date.ts — Singapore date text for the card
+
+## src/app/(staff)/setup/backup/actions
+src/app/(staff)/setup/backup/actions/change-backup-lock-action.ts — server action, change
+src/app/(staff)/setup/backup/actions/remove-backup-lock-action.ts — server action, remove
+src/app/(staff)/setup/backup/actions/set-backup-lock-action.ts — server action, set
+src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
+src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
+src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal

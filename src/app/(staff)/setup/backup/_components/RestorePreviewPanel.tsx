@@ -4,16 +4,19 @@ import { useState, useTransition } from "react";
 import { Button, EmptyState, Field, SelectInput } from "@/components/ui";
 import type { RestorePreview } from "@/server/backups/restore-preview-types";
 import { previewRestoreAction } from "../actions/preview-restore-action";
+import { RestorePasswordField } from "./lock/RestorePasswordField";
 import { RestorePreviewTable } from "./RestorePreviewTable";
 
 export interface RestoreOption {
   value: string;
   label: string;
+  locked?: boolean;
 }
 
 // Picks a completed backup and shows what restoring it would change. Full restore is not built yet.
 export function RestorePreviewPanel({ options }: { options: readonly RestoreOption[] }) {
   const [backupId, setBackupId] = useState(options[0]?.value ?? "");
+  const [password, setPassword] = useState("");
   const [preview, setPreview] = useState<RestorePreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -22,7 +25,8 @@ export function RestorePreviewPanel({ options }: { options: readonly RestoreOpti
   }
   const run = () =>
     start(async () => {
-      const result = await previewRestoreAction(backupId);
+      const result = await previewRestoreAction(backupId, password);
+      setPassword("");
       setPreview(result.ok && result.preview ? result.preview : null);
       setError(result.ok ? null : result.error ?? "The backup could not be read.");
     });
@@ -31,6 +35,9 @@ export function RestorePreviewPanel({ options }: { options: readonly RestoreOpti
       <Field label="Backup">
         <SelectInput name="backup" value={backupId} onChange={(event) => setBackupId(event.target.value)} options={options} />
       </Field>
+      {options.find((option) => option.value === backupId)?.locked ? (
+        <RestorePasswordField value={password} onChange={setPassword} />
+      ) : null}
       <div className="acts">
         <Button variant="primary" icon="eye" disabled={pending || backupId === ""} onClick={run}>
           {pending ? "Reading the backup" : "Preview restore"}

@@ -479,3 +479,24 @@ scripts/migration/verify/compare/tag-of.ts — A short per-run keyed tag of a va
 ## scripts/dev
 scripts/dev/mcp-live-check.ts — One-off check of the running app's /mcp endpoint over real HTTP
 scripts/dev/mcp-live-post.ts — One JSON-RPC POST to the MCP endpoint in JSON mode
+
+## scripts/backup
+scripts/backup/decrypt-backup.ts — offline tool to open a locked backup with its password
+scripts/backup/parse-decrypt-args.ts — argument parsing (refuses options)
+scripts/backup/read-password-from-stdin.ts — first line of piped stdin
+scripts/backup/read-password-from-tty.ts — no-echo prompt
+scripts/backup/read-password.ts — TTY or stdin password reader
+
+## tests/integration
+tests/integration/backup-lock-offline.test.ts — runs the offline tool as a separate process
+tests/integration/backup-lock.test.ts — set, change, remove, download, restore and scheduled-seal flows
+tests/integration/generated-document-edit.test.ts — tests for editing: sanitise, PDF, revision, audit, stale, empty, finalised and agent refusals
+tests/integration/mcp-assign-task-proposal.test.ts — approved, rejected and stale cases for owner
+tests/integration/mcp-company-officer-proposal.test.ts — approved, rejected and stale cases for officers; checks no ID number is written
+tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing
+tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
+tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
+
+## tests/integration/helpers
+tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
+tests/integration/helpers/version-of.ts — Test helper that reads the current version of a financial reading

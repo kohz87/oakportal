@@ -5,6 +5,8 @@ import { ConflictError } from "@/lib/errors";
 import type { FinancialValues } from "./build-financial-values";
 import { checkFinancialTotals } from "./check-financial-totals";
 import { financialHeaderData } from "./financial-header-data";
+import { financialSnapshot } from "./financial-snapshot";
+import { financialValuesFromRow } from "./financial-values-from-row";
 import { flagsToJson } from "./flags-to-json";
 
 export interface RecordFinancialReadingInput {
@@ -25,13 +27,16 @@ export async function recordFinancialReading(ctx: Ctx, input: RecordFinancialRea
     totalCents: values.totalCents,
   });
   return getScopedDb(ctx).$transaction(async (tx) => {
-    const existing = await tx.vaultFinancialExtraction.findFirst({
-      where: { documentId },
-      select: { id: true, reviewStatus: true },
-    });
+    const existing = await tx.vaultFinancialExtraction.findFirst({ where: { documentId } });
     if (existing?.reviewStatus === "APPROVED") {
       throw new ConflictError("This reading is approved and cannot be replaced.");
     }
+    // A new read replaces what was there (a person's corrections included), so the audit row keeps it as "before".
+    const before = existing
+      ? financialSnapshot(
+          financialValuesFromRow({ ...existing, lines: await tx.vaultExtractionLine.findMany({ where: { extractionId: existing.id }, orderBy: { position: "asc" } }) }),
+        )
+      : undefined;
     const header = {
       ...financialHeaderData(values),
       flags: flagsToJson(flags),
@@ -65,6 +70,7 @@ export async function recordFinancialReading(ctx: Ctx, input: RecordFinancialRea
       resource: "vault",
       resourceId: row.id,
       summary: "Read " + values.kind.toLowerCase() + " details: " + values.lines.length + " line(s), " + flags.length + " totals finding(s)",
+      before: before ? { reviewStatus: existing?.reviewStatus, ...before } : undefined,
       after: { documentId, model, provider, flags: flags.length },
     });
     return row.id;

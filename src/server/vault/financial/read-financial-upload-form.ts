@@ -13,7 +13,8 @@ export async function readFinancialUploadForm(form: FormData): Promise<UploadFin
     contactId: formText(form, "contactId"),
     // The upload schema checks the category against the enum before any use.
     category: formText(form, "category") as UploadFinancialInput["category"],
-    aiMode: formText(form, "aiMode") === "AI" ? "AI" : "NONE",
+    // Anything but an explicit AI or automatic choice is "no AI".
+    aiMode: formText(form, "aiMode") === "AI" ? "AI" : formText(form, "aiMode") === "AUTO" ? "AUTO" : "NONE",
     model: formText(form, "model"),
     additionalContext: formText(form, "additionalContext"),
     mergeIntoOne: form.get("mergeIntoOne") === "on" || form.get("mergeIntoOne") === "true",

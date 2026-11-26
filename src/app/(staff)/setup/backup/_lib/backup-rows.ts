@@ -1,4 +1,5 @@
 import { formatBytes } from "@/lib/backup/format-bytes";
+import { isLockedMimeType } from "@/lib/backup/lock/is-locked-mime-type";
 import { formatDateTime } from "@/lib/time/format";
 import { recordCount } from "./record-count";
 
@@ -11,6 +12,7 @@ export interface BackupSourceRow {
   manifestJson: unknown;
   errorMessage: string | null;
   createdAt: Date;
+  storedFile?: { mimeType: string } | null;
 }
 
 export interface BackupDisplayRow {
@@ -25,6 +27,7 @@ export interface BackupDisplayRow {
   created: string;
   errorMessage: string | null;
   completed: boolean;
+  locked: boolean;
 }
 
 const STATUS_DISPLAY: Record<string, { label: string; tone: "green" | "blue" | "red" }> = {
@@ -50,6 +53,7 @@ export function backupRows(rows: readonly BackupSourceRow[]): BackupDisplayRow[]
       created: formatDateTime(row.createdAt),
       errorMessage: row.errorMessage,
       completed: row.status === "COMPLETED",
+      locked: isLockedMimeType(row.storedFile?.mimeType ?? null),
     };
   });
 }

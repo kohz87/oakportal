@@ -27,6 +27,7 @@ const VIEW: FinancialView = {
   model: null,
   approvedByName: null,
   approvedAt: null,
+  updatedAt: "2026-11-04T01:02:03.000Z",
 };
 
 describe("review draft", () => {

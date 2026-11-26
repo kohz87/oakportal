@@ -23,4 +23,10 @@ describe("parseMoneyToCents", () => {
     expect(parseMoneyToCents("")).toBeNull();
     expect(parseMoneyToCents("1e3")).toBeNull();
   });
+
+  it("refuses amounts with more than 12 whole digits", () => {
+    expect(parseMoneyToCents("999999999999.99")).toBe(BigInt("99999999999999"));
+    expect(parseMoneyToCents("1,000,000,000,000.00")).toBeNull();
+    expect(parseMoneyToCents("999999999999999999999")).toBeNull();
+  });
 });

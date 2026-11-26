@@ -17,6 +17,10 @@ describe("lineAmountCents", () => {
     expect(lineAmountCents("2", BigInt(-500))).toBe(BigInt(-1000));
   });
 
+  it("returns null when the amount is over 12 whole digits", () => {
+    expect(lineAmountCents("1000000", BigInt("99999999999999"))).toBeNull();
+  });
+
   it("returns null for an invalid quantity", () => {
     expect(lineAmountCents("x", BigInt(100))).toBeNull();
   });

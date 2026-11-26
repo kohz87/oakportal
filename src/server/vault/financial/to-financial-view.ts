@@ -17,6 +17,7 @@ export interface FinancialRowInput {
   model: string | null;
   approvedByName: string | null;
   approvedAt: Date | null;
+  updatedAt: Date;
   lines: {
     id: string;
     position: number;
@@ -55,5 +56,6 @@ export function toFinancialView(row: FinancialRowInput): FinancialView {
     model: row.model,
     approvedByName: row.approvedByName,
     approvedAt: row.approvedAt ? row.approvedAt.toISOString() : null,
+    updatedAt: row.updatedAt.toISOString(),
   };
 }

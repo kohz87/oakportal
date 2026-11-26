@@ -18,7 +18,7 @@ export interface TotalsCheckInput {
 }
 
 // Reports where the numbers do not agree: a line amount against quantity times unit price (within a cent), the lines
-// against the subtotal, and the total against subtotal plus tax (a missing tax counts as zero). Empty when all agree.
+// against the subtotal (or, with no subtotal, lines plus tax against the total), and the total against subtotal plus tax (a missing tax counts as zero). Empty when all agree.
 export function checkFinancialTotals(input: TotalsCheckInput): FinancialFlag[] {
   const flags: FinancialFlag[] = [];
   for (const line of input.lines) {
@@ -34,6 +34,13 @@ export function checkFinancialTotals(input: TotalsCheckInput): FinancialFlag[] {
     const difference = sumCents(input.lines.map((line) => line.amountCents)) - input.subtotalCents;
     if (difference !== BigInt(0)) {
       flags.push({ code: "LINES_NOT_SUBTOTAL", position: null, differenceCents: difference.toString() });
+    }
+  }
+  if (input.lines.length > 0 && input.subtotalCents === null && input.totalCents !== null) {
+    // No subtotal printed (common on receipts): the lines plus tax must make the total.
+    const difference = sumCents(input.lines.map((line) => line.amountCents)) + (input.taxCents ?? BigInt(0)) - input.totalCents;
+    if (difference !== BigInt(0)) {
+      flags.push({ code: "LINES_NOT_TOTAL", position: null, differenceCents: difference.toString() });
     }
   }
   if (input.subtotalCents !== null && input.totalCents !== null) {

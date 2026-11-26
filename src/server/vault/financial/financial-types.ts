@@ -3,7 +3,7 @@ export type FinancialKind = "INVOICE" | "RECEIPT" | "BILL";
 export type FinancialReviewStatus = "EXTRACTED" | "IN_REVIEW" | "APPROVED";
 
 export interface FinancialFlag {
-  code: "LINE_AMOUNT_MISMATCH" | "LINES_NOT_SUBTOTAL" | "TOTAL_MISMATCH";
+  code: "LINE_AMOUNT_MISMATCH" | "LINES_NOT_SUBTOTAL" | "LINES_NOT_TOTAL" | "TOTAL_MISMATCH";
   // Line position for LINE_AMOUNT_MISMATCH; null for the totals.
   position: number | null;
   differenceCents: string;
@@ -36,6 +36,8 @@ export interface FinancialView {
   model: string | null;
   approvedByName: string | null;
   approvedAt: string | null;
+  // When the reading last changed (ISO). A save or an approval sends it back, and is refused if the reading changed since.
+  updatedAt: string;
 }
 
 // One line as typed in the review form. Money fields are text such as "1,234.50".
@@ -59,11 +61,13 @@ export interface UpdateFinancialInput {
   tax?: string | null;
   total?: string | null;
   lines?: FinancialLineInput[];
+  // The updatedAt of the reading this form was loaded from; null when there was no reading yet.
+  expectedUpdatedAt?: string | null;
 }
 
 // Result of a server action on the financial reading. Messages are short and safe to show.
 export type FinancialActionResult =
-  | { ok: true; message: string }
+  | { ok: true; message: string; updatedAt?: string }
   | { ok: false; message: string };
 
 export interface FinancialModelOptions {

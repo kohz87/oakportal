@@ -20,29 +20,39 @@ export interface FinancialReviewFormProps {
   documentId: string;
   initial: FinancialView | null;
   saveAction: (input: UpdateFinancialInput) => Promise<FinancialActionResult>;
-  approveAction: (input: { documentId: string; acknowledgeFlags: boolean }) => Promise<FinancialActionResult>;
+  approveAction: (input: { documentId: string; acknowledgeFlags: boolean; expectedUpdatedAt: string }) => Promise<FinancialActionResult>;
 }
 
 // The review screen for one document's financial reading: header, line items, live totals, save and approve.
 export function FinancialReviewForm({ documentId, initial, saveAction, approveAction }: FinancialReviewFormProps) {
   const [draft, setDraft] = useState<FinancialDraft>(() => draftFromView(initial));
   const [status, setStatus] = useState<FinancialReviewStatus | null>(initial?.reviewStatus ?? null);
+  // The reading's version as loaded or last saved, and the values that version holds; Approve covers only those.
+  const [updatedAt, setUpdatedAt] = useState<string | null>(initial?.updatedAt ?? null);
+  const [savedKey, setSavedKey] = useState(() => JSON.stringify(draftToPayload(documentId, draftFromView(initial))));
   const [acknowledged, setAcknowledged] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const totals = computeLiveTotals(draft);
   const approved = status === "APPROVED";
+  const unsaved = JSON.stringify(draftToPayload(documentId, draft)) !== savedKey;
 
   const save = () =>
     startTransition(async () => {
-      const result = await saveAction(draftToPayload(documentId, draft));
+      const payload = draftToPayload(documentId, draft);
+      const result = await saveAction({ ...payload, expectedUpdatedAt: updatedAt });
       setMessage(result.message);
-      if (result.ok) setStatus("IN_REVIEW");
+      if (result.ok) {
+        setStatus("IN_REVIEW");
+        setSavedKey(JSON.stringify(payload));
+        if (result.updatedAt) setUpdatedAt(result.updatedAt);
+      }
     });
 
   const approve = () =>
     startTransition(async () => {
-      const result = await approveAction({ documentId, acknowledgeFlags: acknowledged });
+      if (updatedAt === null) return;
+      const result = await approveAction({ documentId, acknowledgeFlags: acknowledged, expectedUpdatedAt: updatedAt });
       setMessage(result.message);
       if (result.ok) setStatus("APPROVED");
     });
@@ -71,10 +81,11 @@ export function FinancialReviewForm({ documentId, initial, saveAction, approveAc
         <Button variant="primary" onClick={save} disabled={pending || approved}>
           Save changes
         </Button>
-        <Button onClick={approve} disabled={pending || approved || status === null}>
+        <Button onClick={approve} disabled={pending || approved || status === null || updatedAt === null || unsaved}>
           Approve
         </Button>
       </div>
+      {unsaved && !approved && status !== null ? <p className="mut">Save your changes before approving, so the approval covers what you see.</p> : null}
       {message ? <p role="status">{message}</p> : null}
     </section>
   );

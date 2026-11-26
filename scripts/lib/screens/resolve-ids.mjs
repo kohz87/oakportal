@@ -28,5 +28,9 @@ export async function resolveIds(page) {
   resolvedIds.agreement = resolvedIds.company
     ? (await firstRecordId(page, "/companies/" + resolvedIds.company + "?tab=services", "/money/agreements/")) || process.env.CHECK_AGREEMENT_ID || ""
     : "";
+  // The first document request link on the first company's Documents tab (/preview/request/<id>).
+  resolvedIds.request = resolvedIds.company
+    ? (await firstRecordId(page, "/companies/" + resolvedIds.company + "?tab=documents", "/preview/request/")) || process.env.CHECK_REQUEST_ID || ""
+    : "";
   await resolveFormChildren(page);
 }

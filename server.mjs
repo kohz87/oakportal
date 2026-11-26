@@ -9,7 +9,9 @@ import next from "next";
 import nextEnv from "@next/env";
 
 // Load .env here, before TRUST_PROXY and SESSION_SECRET are read (Next loads it only later, inside prepare()).
-nextEnv.loadEnvConfig(".", process.env.NODE_ENV !== "production");
+// This process always runs next({ dev: false }), so the production env files apply. @next/env keeps its first result, so
+// a development load here would also be what Next itself reads later.
+nextEnv.loadEnvConfig(".", false);
 
 const port = Number(process.env.PORT || 3100);
 const hostname = process.env.BIND_HOST || "0.0.0.0";

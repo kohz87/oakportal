@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Card, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
+import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
 import { getBackupSchedule } from "@/server/backups/get-backup-schedule";
 import { listWorkspaceBackups } from "@/server/backups/list-workspace-backups";
 import { NewBackupButton } from "./_components/NewBackupButton";
+import { BackupLockCard } from "./_components/lock/BackupLockCard";
 import { BackupsTable } from "./_components/BackupsTable";
 import { RestorePreviewPanel } from "./_components/RestorePreviewPanel";
 import { ScheduleForm } from "./_components/ScheduleForm";
@@ -16,13 +18,18 @@ import { scheduleFormValues } from "./_lib/schedule-form-values";
 
 export const metadata: Metadata = { title: "Backup and restore · Oakportal" };
 
-// Workspace backups: make and download them, a schedule, a restore preview, and the list.
+// Workspace backups: the backup password, make and download them, a schedule, a restore preview, and the list.
 export default async function Page() {
   const ctx = await requireCtx();
   let backups: Awaited<ReturnType<typeof listWorkspaceBackups>>;
   let schedule: Awaited<ReturnType<typeof getBackupSchedule>>;
+  let lock: Awaited<ReturnType<typeof getBackupLockStatus>>;
   try {
-    [backups, schedule] = await Promise.all([listWorkspaceBackups(ctx), getBackupSchedule(ctx)]);
+    [backups, schedule, lock] = await Promise.all([
+      listWorkspaceBackups(ctx),
+      getBackupSchedule(ctx),
+      getBackupLockStatus(ctx),
+    ]);
   } catch (err) {
     if (err instanceof PermissionError) return <EmptyState title="You cannot view backups." />;
     throw err;
@@ -37,6 +44,7 @@ export default async function Page() {
         actions={<NewBackupButton />}
       />
       <div className="grid" style={GRID_MIN_300}>
+        <BackupLockCard status={lock} />
         <Card
           title="Scheduled backups"
           subtitle={nextRunText(schedule?.isEnabled ?? false, schedule?.nextRunAt ?? null)}

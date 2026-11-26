@@ -15,6 +15,14 @@ export const batchItemRefSchema = z.object({ batchId: id, itemId: id });
 
 export const documentRefSchema = z.object({ documentId: id });
 
+export const MAX_DOCUMENT_HTML = 400_000;
+
+export const updateDocumentContentSchema = z.object({
+  documentId: id,
+  html: z.string().max(MAX_DOCUMENT_HTML, "This document is too long to save."),
+  revision: z.number().int().min(0),
+});
+
 export const listGeneratedDocumentsSchema = z.object({
   status: statusFilter.default("all"),
   q: z.string().trim().max(120).default(""),

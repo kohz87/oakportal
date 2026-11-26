@@ -23,7 +23,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const id of workspaces) await deleteTestWorkspace(db, id);
-  for (const ip of ips) await db.authAttempt.deleteMany({ where: { key: { startsWith: "form:ip:" + ip } } });
+  for (const ip of ips) await db.authAttempt.deleteMany({ where: { OR: [{ key: "form:ip:" + ip }, { key: { startsWith: "form:ip:" + ip + ":" } }] } });
   await rm(storageDir, { recursive: true, force: true });
 });
 
@@ -54,8 +54,14 @@ function formPost(path: string, pairs: [string, string][], ip: string): Request 
   });
 }
 
+// Rate-limit keys are global rows, so each call gets an address no other test file uses: a random block in the
+// 100.64.0.0/10 range chosen once per file plus a counter (never a random last octet, which can repeat).
+const ipBlock = "100." + (64 + Math.floor(Math.random() * 64)) + "." + Math.floor(Math.random() * 256) + ".";
+let ipCounter = 0;
+
 function ipFor(): string {
-  const ip = "198.51.100." + (1 + Math.floor(Math.random() * 250));
+  ipCounter += 1;
+  const ip = ipBlock + ipCounter;
   ips.push(ip);
   return ip;
 }
@@ -98,7 +104,7 @@ describe("public forms: fixes", () => {
     const ip = ipFor();
     const missing = await saveDraftPost(formPost("/f/kl-unknown/save-draft", [["answer:full_name", "X"]], ip), params("kl-unknown"));
     expect(missing.status).toBe(404);
-    expect(await db.authAttempt.count({ where: { key: { startsWith: "form:ip:" + ip } } })).toBe(0);
+    expect(await db.authAttempt.count({ where: { OR: [{ key: "form:ip:" + ip }, { key: { startsWith: "form:ip:" + ip + ":" } }] } })).toBe(0);
 
     const made = await publishedForm("forms-limit");
     await saveDraftPost(formPost("/f/" + made.form.publicId + "/save-draft", [["answer:full_name", "Mei Ling Tan"]], ip), params(made.form.publicId));

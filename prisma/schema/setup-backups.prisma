@@ -83,12 +83,17 @@ model SystemBackup {
   @@index([createdAt])
 }
 
-/// Single row (id "default"): backup password (AES-256-GCM via src/lib/crypto) and the full-backup schedule.
+/// Single row (id "default"): the backup password lock and the full-backup schedule. The password itself is never stored:
+/// passwordVerifier is an Argon2id hash, and wrappedKeyCiphertext is the scrypt key-encryption key sealed with ENCRYPTION_KEY.
+/// passwordCiphertext is unused (kept from an earlier draft, never written).
 /// sharePointConnectorId is a Connector id, kept without a foreign key because this row is not workspace-scoped.
 model BackupSettings {
   id                    String    @id @default("default")
   passwordCiphertext    String?
   passwordUpdatedAt     DateTime?
+  passwordVerifier      String?
+  lockSalt              String?
+  wrappedKeyCiphertext  String?
   scheduleEnabled       Boolean   @default(false)
   cronPattern           String    @default("0 2 * * *")
   timezone              String    @default("Asia/Singapore")

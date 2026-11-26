@@ -1,4 +1,5 @@
 import { formatIntakeValue } from "./format-intake-value";
+import { summarizeFinancialChanges } from "./summarize-financial-changes";
 
 export interface ChangeLine {
   label: string;
@@ -8,6 +9,8 @@ export interface ChangeLine {
 // Read-only lines for an agent proposal that has no field rows: "companyId" becomes "Company id".
 export function summarizeChanges(changes: unknown): ChangeLine[] {
   if (!changes || typeof changes !== "object" || Array.isArray(changes)) return [];
+  const financial = summarizeFinancialChanges(changes);
+  if (financial) return financial;
   return Object.entries(changes as Record<string, unknown>)
     .filter(([key]) => key !== "flags" && key !== "applyResult")
     .map(([key, value]) => {

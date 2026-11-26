@@ -17,6 +17,7 @@ const row: FinancialRowInput = {
   model: "openai/gpt-4o-mini",
   approvedByName: null,
   approvedAt: null,
+  updatedAt: new Date("2026-11-04T01:02:03.000Z"),
   lines: [
     { id: "l2", position: 2, description: "Paper", quantity: { toString: () => "2.0000" }, unitPriceCents: BigInt(500), amountCents: BigInt(1000) },
     { id: "l1", position: 1, description: "Pens", quantity: { toString: () => "10.0000" }, unitPriceCents: BigInt(0), amountCents: BigInt(9000) },

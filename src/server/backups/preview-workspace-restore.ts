@@ -4,24 +4,22 @@ import { readBackupManifest } from "@/lib/backup/read-backup-manifest";
 import type { BackupManifest } from "@/lib/backup/manifest-schema";
 import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { readStoredFile } from "@/lib/storage/read-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { backupIdSchema } from "./schemas";
 import { findWorkspaceBackup } from "./find-workspace-backup";
+import { restoreBackupSchema } from "./lock/lock-schemas";
+import { openBackupForRestore } from "./lock/open-backup-for-restore";
 import { countModelRows } from "./count-model-rows";
 import { readSchemaMigration } from "./read-schema-migration";
 import type { RestorePreview } from "./restore-preview-types";
 
 // Compares a backup with the live workspace: row counts per model, stored files and the schema migration.
-// Nothing is written. Full restore is not built yet; this is the preview that comes before it.
+// Nothing is written. Input: { backupId, password? }; the password is needed only for a locked backup. Full restore is not built yet; this is the preview that comes before it.
 export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise<RestorePreview> {
-  const data = parseOrThrow(backupIdSchema, input);
+  const data = parseOrThrow(restoreBackupSchema, input);
   await requirePermission(ctx, "backup", "read");
+  // A locked file is opened only with the typed password; a plain one needs none.
+  const { bytes } = await openBackupForRestore(ctx, data);
   const row = await findWorkspaceBackup(ctx, data.backupId);
-  if (row.status !== "COMPLETED" || !row.storedFileId) {
-    throw new ValidationError("Only a completed backup can be previewed.");
-  }
-  const { bytes } = await readStoredFile(ctx, row.storedFileId);
   let manifest: BackupManifest;
   try {
     manifest = readBackupManifest(bytes);

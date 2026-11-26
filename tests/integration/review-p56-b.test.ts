@@ -26,6 +26,7 @@ import { connectScore } from "@/server/mcp/connect-score";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
+import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { loadTestDb } from "./helpers/test-db";
@@ -61,7 +62,10 @@ async function adminWorkspace(label: string) {
   return { workspaceId: ws.workspaceId, adminRoleId: admin.id, member };
 }
 
+let releaseMutex: () => Promise<void>;
+
 beforeAll(async () => {
+  releaseMutex = await holdBackupLockMutex();
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-p56b-"));
   process.env.STORAGE_PATH = storageDir;
   db = await loadTestDb();
@@ -71,6 +75,7 @@ afterAll(async () => {
   for (const id of created) await deleteTestWorkspace(db, id);
   await db.$disconnect();
   await rm(storageDir, { recursive: true, force: true });
+  await releaseMutex();
 });
 
 describe("backups", () => {

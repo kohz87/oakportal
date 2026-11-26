@@ -1,0 +1,37 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { ConflictError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertBackupWriter } from "@/server/backups/assert-backup-writer";
+import { readBackupLock } from "@/lib/backup/lock/read-backup-lock";
+import { createLockMaterial } from "@/lib/backup/lock/create-lock-material";
+import { wrapKeyEncryptionKey } from "@/lib/backup/lock/wrap-key-encryption-key";
+import { commitBackupLock } from "@/lib/backup/lock/commit-backup-lock";
+import { setBackupLockSchema } from "./lock-schemas";
+import type { BackupLockStatus } from "./get-backup-lock-status";
+
+// Sets the backup password for the first time. Only the verifier and the sealed key are stored. Later backups are locked.
+export async function setBackupLock(ctx: Ctx, input: unknown): Promise<BackupLockStatus> {
+  const data = parseOrThrow(setBackupLockSchema, input);
+  assertBackupWriter(ctx);
+  await requirePermission(ctx, "backup", "update");
+  if (await readBackupLock()) throw new ConflictError("A backup password is already set. Change it instead.");
+  const material = await createLockMaterial(data.password);
+  const changedAt = new Date();
+  await commitBackupLock(
+    ctx,
+    {
+      passwordVerifier: material.verifier,
+      lockSalt: material.lockSalt.toString("base64"),
+      wrappedKeyCiphertext: wrapKeyEncryptionKey(material.kek),
+      passwordUpdatedAt: changedAt,
+    },
+    {
+      action: "BACKUP_LOCK_SET",
+      resource: "backup",
+      resourceId: "backup-lock",
+      summary: "Backup password set. New backups are locked with it.",
+    },
+  );
+  return { locked: true, changedAt };
+}

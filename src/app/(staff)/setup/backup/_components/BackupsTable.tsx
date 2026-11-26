@@ -27,7 +27,7 @@ export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
       columns={COLUMNS}
       rows={rows}
       rowKey={(row) => row.id}
-      rowActions={(row) => <BackupRowActions backupId={row.id} completed={row.completed} />}
+      rowActions={(row) => <BackupRowActions backupId={row.id} completed={row.completed} locked={row.locked} />}
       emptyText="No backups yet"
       emptyHint="Back up now makes the first copy of this workspace."
     />

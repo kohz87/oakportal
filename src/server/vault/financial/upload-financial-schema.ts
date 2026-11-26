@@ -21,7 +21,8 @@ export const uploadFinancialSchema = z.object({
   companyId: z.string().trim().min(1).max(64).nullable().optional(),
   contactId: z.string().trim().min(1).max(64).nullable().optional(),
   category: z.enum(DocumentCategory).nullable().optional(),
-  aiMode: z.enum(["AI", "NONE"]),
+  // AUTO reads with AI only for the categories that hold invoices, bills and claims (decided on the server).
+  aiMode: z.enum(["AUTO", "AI", "NONE"]),
   model: z.string().trim().min(1).max(200).nullable().optional(),
   additionalContext: z.string().trim().max(MAX_CONTEXT_CHARS).nullable().optional(),
   mergeIntoOne: z.boolean().default(false),

@@ -7,7 +7,7 @@ import type { FinancialModelOptions } from "@/server/vault/financial/financial-t
 import { FinancialModelSelect } from "./FinancialModelSelect";
 
 export interface UploadOptionsValue {
-  aiMode: "AI" | "NONE";
+  aiMode: "AUTO" | "AI" | "NONE";
   model: string;
   additionalContext: string;
   merge: boolean;
@@ -21,11 +21,12 @@ export interface FinancialUploadOptionsPanelProps {
 }
 
 const AI_OPTIONS = [
+  { value: "AUTO", label: "Automatic (AI for accounts payable and receivable only)" },
   { value: "AI", label: "Read with AI" },
   { value: "NONE", label: "Upload without AI" },
 ];
 
-// Upload options: read with AI (choose the model, add a note) or upload without AI, and merge several files into one
+// Upload options: read with AI (automatic for bills and invoices, or on request; choose the model, add a note) or upload without AI, and merge several files into one
 // document. It only collects the choices; the upload screen sends them with the files.
 export function FinancialUploadOptionsPanel({ models, value, disabled, onChange }: FinancialUploadOptionsPanelProps) {
   const noAi = value.aiMode === "NONE";
@@ -36,7 +37,7 @@ export function FinancialUploadOptionsPanel({ models, value, disabled, onChange 
           options={AI_OPTIONS}
           value={value.aiMode}
           disabled={disabled}
-          onChange={(event) => onChange({ aiMode: event.target.value === "AI" ? "AI" : "NONE" })}
+          onChange={(event) => onChange({ aiMode: event.target.value === "AI" ? "AI" : event.target.value === "AUTO" ? "AUTO" : "NONE" })}
         />
       </Field>
       <Field label="AI model">
@@ -60,7 +61,7 @@ export function FinancialUploadOptionsPanel({ models, value, disabled, onChange 
       </Field>
       <label className="field">
         <input type="checkbox" checked={value.merge} disabled={disabled} onChange={(event) => onChange({ merge: event.target.checked })} />
-        Merge the files into one document (PDF, PNG and JPEG only)
+        Merge the files into one document (PDF, PNG and JPEG only, at most 28 MB together)
       </label>
     </div>
   );

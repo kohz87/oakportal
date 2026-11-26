@@ -1,6 +1,6 @@
 import { formatOptionalMoney } from "./format-optional-money";
 import type { LiveTotals } from "./compute-live-totals";
-import { flagLabel } from "./flag-label";
+import { flagLabel } from "@/server/vault/financial/flag-label";
 
 // The totals as worked out from the lines and the three totals boxes, with any findings listed under them.
 export function FinancialTotalsSummary({ totals }: { totals: LiveTotals }) {

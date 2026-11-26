@@ -83,6 +83,10 @@
   "/pipelines?show=archived",
   "/documents/forms/[id]/builder?tab=responses",
   "/documents/generated?status=ARCHIVED",
+  "/preview/request/[id]",
+  "/preview/envelope/[id]",
+  "/preview/form/[id]",
+  "/documents/vault/[id]?financial=1",
   {
     "path": "/login",
     "signedOut": true

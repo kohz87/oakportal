@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { AppError, ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { loadDocumentText } from "@/server/intake/extraction/load-document-text";
 import { AI_PROVIDER_LABEL } from "@/server/intake/extraction/extraction-constants";
 import { buildFinancialMessages } from "./build-financial-messages";
@@ -26,6 +27,7 @@ export type ExtractFinancialResult =
 // for review. ID numbers are masked before anything is sent. A document with no page text (a scan) is not sent.
 export async function extractFinancialDocument(ctx: Ctx, input: unknown): Promise<ExtractFinancialResult> {
   const valid = parseOrThrow(extractFinancialSchema, input);
+  assertPersonWrite(ctx);
   await requirePermission(ctx, "vault", "update");
   const scoped = getScopedDb(ctx);
   await loadLiveDocument(scoped, valid.documentId);

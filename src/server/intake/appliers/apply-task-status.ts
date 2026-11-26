@@ -1,0 +1,48 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { nextTaskStatus } from "@/server/tasks/task-transitions";
+import type { FieldForApply, ProposalForApply } from "./intake-applier";
+import { TASK_STATUS_KEY } from "./agent-write-field-keys";
+import { readAcceptedValue } from "./read-accepted-value";
+import { readTaskStatusChange } from "./read-task-status-change";
+
+const STALE = "This task changed after the proposal was made. Propose the change again.";
+
+// Applies an accepted task-status change as the approving person. The stale check and the change share one
+// transaction: the status is re-read with the stages, and the update only matches while the status is still the
+// "from" status the proposal saw (a conditional update, so a concurrent change makes it match nothing and it refuses).
+export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fields: readonly FieldForApply[]): Promise<void> {
+  const change = readTaskStatusChange(proposal.changes);
+  const target = readAcceptedValue(fields, TASK_STATUS_KEY);
+  if (typeof target !== "string") throw new ValidationError("The status change was not accepted.");
+  await requirePermission(ctx, "tasks", "update");
+  await getScopedDb(ctx).$transaction(async (tx) => {
+    const task = await tx.task.findFirst({
+      where: { id: change.taskId, deletedAt: null },
+      select: { status: true, title: true },
+    });
+    if (!task) throw new NotFoundError("This task was not found.");
+    if (task.status !== change.fromStatus) throw new ConflictError(STALE);
+    const stages = await tx.taskStage.findMany({ where: { taskId: change.taskId }, select: { status: true, isRequired: true } });
+    const status = nextTaskStatus(task.status, change.action, stages);
+    if (status !== target) {
+      throw new ConflictError("The stages of this task changed after the proposal was made. Propose the change again.");
+    }
+    const result = await tx.task.updateMany({
+      where: { id: change.taskId, deletedAt: null, status: change.fromStatus },
+      data: { status },
+    });
+    if (result.count !== 1) throw new ConflictError(STALE);
+    await writeAudit(tx, ctx, {
+      action: "TASK_STATUS_CHANGED",
+      resource: "tasks",
+      resourceId: change.taskId,
+      summary: "Changed task " + task.title + " to " + status,
+      before: { status: task.status },
+      after: { status },
+    });
+  });
+}

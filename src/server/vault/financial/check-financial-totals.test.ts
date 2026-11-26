@@ -52,6 +52,19 @@ describe("checkFinancialTotals", () => {
     ]);
   });
 
+  it("checks lines plus tax against the total when there is no subtotal", () => {
+    const flags = checkFinancialTotals({
+      lines: [line(1, "1", 10000, 10000)],
+      subtotalCents: null,
+      taxCents: null,
+      totalCents: BigInt(100000),
+    });
+    expect(flags).toEqual([{ code: "LINES_NOT_TOTAL", position: null, differenceCents: "-90000" }]);
+    expect(
+      checkFinancialTotals({ lines: [line(1, "1", 1000, 1000)], subtotalCents: null, taxCents: BigInt(90), totalCents: BigInt(1090) }),
+    ).toEqual([]);
+  });
+
   it("treats a missing tax as zero", () => {
     const flags = checkFinancialTotals({
       lines: [],

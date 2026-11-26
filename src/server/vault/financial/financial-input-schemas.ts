@@ -40,8 +40,12 @@ export const financialLineSchema = z.object({
   amount: money,
 });
 
+const versionStamp = z.string().trim().datetime();
+
 export const updateFinancialSchema = z.object({
   documentId: id,
+  // The updatedAt of the reading the person was looking at; null when there was none. Agents leave it out (the proposal pins it).
+  expectedUpdatedAt: versionStamp.nullable().optional(),
   kind: z.enum(["INVOICE", "RECEIPT", "BILL"]).optional(),
   vendorName: optionalText(200).optional(),
   documentNumber: optionalText(100).optional(),
@@ -68,5 +72,6 @@ export type UpdateFinancialPatch = z.output<typeof updateFinancialSchema>;
 
 export const approveFinancialSchema = z.object({
   documentId: id,
+  expectedUpdatedAt: versionStamp.optional(),
   acknowledgeFlags: z.boolean().default(false),
 });

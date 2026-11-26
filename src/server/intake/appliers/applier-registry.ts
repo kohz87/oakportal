@@ -1,3 +1,8 @@
+import { companyOfficerApplier } from "./company-officer-applier";
+import { contactMergeApplier } from "./contact-merge-applier";
+import { deadlineFiledApplier } from "./deadline-filed-applier";
+import { taskOwnerApplier } from "./task-owner-applier";
+import { taskStatusApplier } from "./task-status-applier";
 import { communicationApplier } from "./communication-applier";
 import { companyAddressApplier } from "./company-address-applier";
 import { companyProfileApplier } from "./company-profile-applier";
@@ -18,4 +23,9 @@ export const INTAKE_APPLIERS: readonly IntakeApplier[] = [
   taskApplier,
   documentRequestApplier,
   vaultFinancialApplier,
+  taskStatusApplier,
+  taskOwnerApplier,
+  deadlineFiledApplier,
+  companyOfficerApplier,
+  contactMergeApplier,
 ];

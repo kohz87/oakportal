@@ -4,6 +4,7 @@ import type { FinancialKind } from "./financial-types";
 import { lineAmountCents } from "./line-amount-cents";
 import { optionalMoneyCents } from "./optional-money-cents";
 import { parseQuantity } from "./parse-quantity";
+import { unitPriceFromAmount } from "./unit-price-from-amount";
 
 export interface FinancialLineValues {
   position: number;
@@ -27,7 +28,7 @@ export interface FinancialValues {
 }
 
 // Turns a checked model reply into database values: cents, decimal quantities and UTC-midnight dates. A line with no
-// amount gets quantity times unit price; a line with no unit price gets its amount.
+// amount gets quantity times unit price; a line with no unit price gets its amount divided by the quantity.
 export function buildFinancialValues(reading: AiFinancialReading): FinancialValues {
   const lines = reading.lines.map((line, index): FinancialLineValues => {
     const quantity = parseQuantity(line.quantity ?? "1") ?? "1.0000";
@@ -37,7 +38,7 @@ export function buildFinancialValues(reading: AiFinancialReading): FinancialValu
       position: index + 1,
       description: line.description,
       quantity,
-      unitPriceCents: unit ?? amount,
+      unitPriceCents: unit ?? unitPriceFromAmount(amount, quantity),
       amountCents: amount,
     };
   });

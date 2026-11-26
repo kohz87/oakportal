@@ -14,6 +14,9 @@ const KINDS = [
   ["/documents/forms/", "form"],
   ["/setup/templates/", "template"],
   ["/setup/partials/", "partial"],
+  ["/preview/request/", "request"],
+  ["/preview/envelope/", "envelope"],
+  ["/preview/form/", "form"],
 ];
 
 // Dynamic segments such as [id] are replaced with ids resolved at run time (see resolve-ids.mjs).

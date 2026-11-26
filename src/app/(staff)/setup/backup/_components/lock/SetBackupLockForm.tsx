@@ -1,0 +1,32 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button, Field, TextInput } from "@/components/ui";
+import { setBackupLockAction } from "../../actions/set-backup-lock-action";
+import type { BackupActionState } from "../../_lib/backup-action-state";
+
+const INITIAL: BackupActionState = {};
+
+// Sets the backup password for the first time.
+export function SetBackupLockForm() {
+  const [state, formAction, pending] = useActionState(setBackupLockAction, INITIAL);
+  const messages = Object.values(state.fieldErrors ?? {}).flat();
+  return (
+    <form action={formAction} className="stack">
+      <Field label="Backup password">
+        <TextInput name="password" type="password" autoComplete="new-password" required />
+      </Field>
+      <Field label="Type it again">
+        <TextInput name="confirmPassword" type="password" autoComplete="new-password" required />
+      </Field>
+      <div className="acts">
+        <Button type="submit" variant="primary" disabled={pending}>Set backup password</Button>
+        {state.message ? <span className="s" role="status">{state.message}</span> : null}
+      </div>
+      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {messages.map((message, index) => (
+        <p key={index} role="alert" className="notice">{message}</p>
+      ))}
+    </form>
+  );
+}

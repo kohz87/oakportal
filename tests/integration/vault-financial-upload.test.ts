@@ -48,6 +48,28 @@ describe("financial upload options", () => {
     expect(await db.vaultFinancialExtraction.count({ where: { documentId: document.id } })).toBe(0);
   });
 
+  it("on automatic, reads only accounts payable and receivable uploads", async () => {
+    completeMock.mockReset();
+    completeMock.mockResolvedValue({ text: JSON.stringify({ kind: "RECEIPT", total: "9.80", lines: [] }), model: "openai/gpt-4o-mini" });
+    const [contract] = await uploadFinancialDocuments(user.ctx, {
+      files: [{ name: "Lease-auto.pdf", type: "application/pdf", bytes: await makePdfBytes(["Made-up lease for Kopi Lane Holdings"]) }],
+      companyId: user.company.id,
+      category: "CONTRACTS",
+      aiMode: "AUTO",
+      mergeIntoOne: false,
+    });
+    expect(contract?.extraction).toBeNull();
+    expect(completeMock).not.toHaveBeenCalled();
+    const [bill] = await uploadFinancialDocuments(user.ctx, {
+      files: [{ name: "Bill-auto.pdf", type: "application/pdf", bytes: await makePdfBytes(["Made-up bill from Harbourline Logistics"]) }],
+      companyId: user.company.id,
+      category: "ACCOUNTS_PAYABLE",
+      aiMode: "AUTO",
+      mergeIntoOne: false,
+    });
+    expect(bill?.extraction?.status).toBe("SUCCEEDED");
+  });
+
   it("merges several images into one PDF document", async () => {
     const [first, second] = [makeRealPng(120, 80), makeRealPng(200, 160)];
     const results = await uploadFinancialDocuments(user.ctx, {
