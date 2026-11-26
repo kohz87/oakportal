@@ -10,11 +10,12 @@ import { WEEK_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
 
 // My open tasks due from today to the Sunday of this week.
-export async function loadWeekTaskItems(ctx: Ctx, clock: HomeClock): Promise<SectionResult> {
+export async function loadWeekTaskItems(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<SectionResult> {
   const userId = ctx.userId;
   if (userId === null || !(await hasPermission(ctx, "tasks", "read"))) return emptySection();
   const where = {
     ownerId: userId,
+    ...(companyId ? { companyId } : {}),
     deletedAt: null,
     status: { notIn: [...CLOSED_TASK_STATUSES] },
     dueDate: { gte: clock.week.gte, lte: clock.week.lte },

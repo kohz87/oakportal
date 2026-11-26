@@ -1,4 +1,4 @@
-import type { MigrationContext } from "../../migrate/context/types";
+import type { VerifyContext } from "../context/verify-context";
 import { claimUnique, findDuplicate } from "../../migrate/engine/check-unique";
 import type { TargetColumn } from "../../migrate/engine/target-columns";
 import type { SourceRow, TableSpec } from "../../migrate/engine/types";
@@ -17,7 +17,7 @@ import { ignoredFields } from "./ignored-fields";
 // Verifies one source row: whether the mapping writes it, whether the workspace holds it, and its fields, ID number and
 // files. Nothing is written.
 export async function processRow(
-  ctx: MigrationContext,
+  ctx: VerifyContext,
   spec: TableSpec,
   row: SourceRow,
   cols: Map<string, TargetColumn>,
@@ -76,6 +76,7 @@ export async function processRow(
         ignore: ignoredFields(spec, expected.notCompared),
         source: row,
         target: found,
+        showMasked: ctx.showMasked,
       }),
     );
   }

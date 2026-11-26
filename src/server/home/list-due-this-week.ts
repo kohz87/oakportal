@@ -13,11 +13,13 @@ export interface DueThisWeek {
 }
 
 // Deadlines (for my companies, or all when I have none assigned) and my tasks, grouped by day.
-export async function listDueThisWeek(ctx: Ctx, clock: HomeClock): Promise<DueThisWeek> {
-  const companyIds = await myCompanyIds(ctx);
+export async function listDueThisWeek(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<DueThisWeek> {
+  const assigned = await myCompanyIds(ctx);
+  // A picked company narrows the assigned set; one the person is not assigned to shows nothing.
+  const companyIds = companyId ? (assigned === null || assigned.includes(companyId) ? [companyId] : []) : assigned;
   const [deadlines, tasks] = await Promise.all([
     softSection("week-deadlines", () => loadWeekDeadlineItems(ctx, clock, companyIds)),
-    softSection("week-tasks", () => loadWeekTaskItems(ctx, clock)),
+    softSection("week-tasks", () => loadWeekTaskItems(ctx, clock, companyId)),
   ]);
   return {
     count: deadlines.count + tasks.count,

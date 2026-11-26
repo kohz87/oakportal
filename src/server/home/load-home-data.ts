@@ -25,16 +25,16 @@ export interface HomeData {
 }
 
 // Everything the Home page shows. The shared sources are read once and feed Start here, Need a fix and For approval;
-// each part fails soft. Score's work is read once for every shown row, so the Score tag needs no query per row.
-export async function loadHomeData(ctx: Ctx, now: Date): Promise<HomeData> {
+// each part fails soft. A company id (the top-bar choice) limits every list and count to that company, as in V14. Score's work is read once for every shown row, so the Score tag needs no query per row.
+export async function loadHomeData(ctx: Ctx, now: Date, companyId?: string): Promise<HomeData> {
   const clock = makeHomeClock(now);
   const [scoreConnected, sources, dueThisWeek] = await Promise.all([
     isScoreConnected(ctx),
-    loadHomeSources(ctx, clock),
-    listDueThisWeek(ctx, clock),
+    loadHomeSources(ctx, clock, companyId),
+    listDueThisWeek(ctx, clock, companyId),
   ]);
   const picked = buildStartHere(sources);
-  const needAFix = await listNeedAFix(ctx, sources, picked);
+  const needAFix = await listNeedAFix(ctx, sources, picked, companyId);
   const shown = [
     ...(picked ? [picked] : []),
     ...needAFix.items,

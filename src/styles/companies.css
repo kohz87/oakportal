@@ -14,6 +14,7 @@
 .co-field-grid{--min:200px;gap:12px}
 .co-form-grid{--min:340px}
 .co-full{grid-column:1 / -1}
+.co-party-row{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--hair)}
 .co-end{justify-content:flex-end}
 .co-center{justify-content:center}
 .co-top{align-self:flex-start}

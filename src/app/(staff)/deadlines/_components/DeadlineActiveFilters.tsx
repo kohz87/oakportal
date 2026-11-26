@@ -1,5 +1,6 @@
 import { ActiveFilterChips, type ActiveFilterItem, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
 import { optionLabel as labelOf } from "../../_shared/option-label";
 import { dayLabel } from "../_lib/day-label";
 import { deadlineHref } from "../_lib/deadline-href";
@@ -17,7 +18,7 @@ export function DeadlineActiveFilters({ search, companies, owners }: DeadlineAct
   const items: ActiveFilterItem[] = [];
   if (search.overdue) items.push({ key: "overdue", label: "Overdue only", href: without({ overdue: undefined }) });
   if (search.status) items.push({ key: "status", label: "Status: " + humanizeEnum(search.status), href: without({ status: undefined }) });
-  if (search.companyId) items.push({ key: "company", label: labelOf(companies, search.companyId), href: without({ companyId: undefined }) });
+  if (search.companyId) items.push({ key: "company", label: labelOf(companies, search.companyId), href: clearCompanyScopeHref(without({ companyId: undefined })), plain: true });
   if (search.ownerId) items.push({ key: "owner", label: "Owner: " + labelOf(owners, search.ownerId), href: without({ ownerId: undefined }) });
   if (search.from) items.push({ key: "from", label: "From " + dayLabel(search.from), href: without({ from: undefined }) });
   if (search.to) items.push({ key: "to", label: "To " + dayLabel(search.to), href: without({ to: undefined }) });

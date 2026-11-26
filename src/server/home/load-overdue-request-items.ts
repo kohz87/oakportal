@@ -15,11 +15,12 @@ const OPEN_REQUEST_STATUSES = ["REQUEST_PENDING", "REQUEST_IN_PROGRESS", "REQUES
 
 // Sent document requests that are past their due date and have not expired. Only Start here uses them, so the count
 // is the rows loaded (no separate count query).
-export async function loadOverdueRequestItems(ctx: Ctx, clock: HomeClock): Promise<SectionResult> {
+export async function loadOverdueRequestItems(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "vault", "read"))) return emptySection();
   const where = {
     status: { in: [...OPEN_REQUEST_STATUSES] },
     cancelledAt: null,
+    ...(companyId ? { companyId } : {}),
     sentAt: { not: null },
     dueDate: { lt: clock.today },
     OR: [{ expiresAt: null }, { expiresAt: { gt: clock.now } }],

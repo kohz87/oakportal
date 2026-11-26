@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
+import { PermissionError } from "@/lib/errors";
+import { decideProposalField } from "@/server/intake/decide-proposal-field";
 import { acceptAllFields } from "@/server/intake/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { approveAgentProposal } from "@/server/intake/approve-agent-proposal";
@@ -29,6 +31,8 @@ const GRANTS: [string, "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
 let storageDir: string;
 let staff: Awaited<ReturnType<typeof makeVaultUser>>;
 let agent: Ctx;
+// Like staff, plus contacts:read, which accepting recipients needs. staff itself has no contacts:read.
+let approver: Ctx;
 
 beforeAll(async () => {
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-agent-appliers-"));
@@ -37,6 +41,10 @@ beforeAll(async () => {
   process.env.APP_PUBLIC_URL = "https://docs.example.test";
   staff = await makeVaultUser("agent-appliers", GRANTS);
   agent = { ...staff.ctx, actor: "agent", channel: "mcp", actorName: "Score" };
+  const approverRole = await makeRole(staff.workspaceId, [...GRANTS, ["contacts", "READ"]]);
+  const approverUser = await makeUser({ name: "Daniel Ong" });
+  await makeMembership(approverUser.id, staff.workspaceId, approverRole.id);
+  approver = personCtx(approverUser.id, staff.workspaceId, approverRole.id);
 });
 
 afterAll(async () => {
@@ -102,17 +110,16 @@ describe("approving an agent's document request proposal", () => {
     });
   });
 
-  it("stores contact ids only, and sends the accepted message to the primary contact only", async () => {
+  it("stores the contact id and the shown email, and sends the accepted message to the primary contact only", async () => {
     const recipients = await listPrimaryRequestContacts(staff.ctx, staff.company.id);
     expect(recipients.map((r) => r.email)).toEqual(["mei.ling@kopilane.example"]);
     const { proposalId, fieldOf } = await propose({ items: ["Bank statement", "Sales ledger"], message: "For the year-end review.", dueDate: "2026-12-15" });
-    expect(fieldOf(RECIPIENTS_KEY)?.incomingValue).toEqual([{ contactId: meiLingId }]);
-    expect(JSON.stringify(fieldOf(RECIPIENTS_KEY)?.incomingValue)).not.toContain("@");
+    expect(fieldOf(RECIPIENTS_KEY)?.incomingValue).toEqual([{ contactId: meiLingId, email: "mei.ling@kopilane.example" }]);
     const stored = (await db.proposal.findUnique({ where: { id: proposalId } }))?.changes as Record<string, unknown>;
     expect(stored.message).toBeUndefined();
     expect(stored.dueDate).toBeUndefined();
-    await acceptAllFields(staff.ctx, { proposalId });
-    const result = await applyProposal(staff.ctx, { proposalId });
+    await acceptAllFields(approver, { proposalId });
+    const result = await applyProposal(approver, { proposalId });
     expect(result.applied).toBe(4);
     const request = await db.clientRequest.findFirst({ where: { workspaceId: staff.workspaceId, message: "For the year-end review." } });
     expect(request?.sentAt).not.toBeNull();
@@ -127,7 +134,7 @@ describe("approving an agent's document request proposal", () => {
     await decide(fieldOf(ITEMS_KEY)?.id, "ACCEPTED");
     await decide(fieldOf(RECIPIENTS_KEY)?.id, "ACCEPTED");
     await decide(fieldOf(MESSAGE_KEY)?.id, "REJECTED");
-    await applyProposal(staff.ctx, { proposalId });
+    await applyProposal(approver, { proposalId });
     const [latest] = await db.clientRequest.findMany({ where: { workspaceId: staff.workspaceId }, orderBy: { createdAt: "desc" }, take: 1 });
     expect(latest?.sentAt).not.toBeNull();
     expect(latest?.message).toBeNull();
@@ -138,7 +145,7 @@ describe("approving an agent's document request proposal", () => {
     await decide(fieldOf(ITEMS_KEY)?.id, "REJECTED");
     await decide(fieldOf(RECIPIENTS_KEY)?.id, "ACCEPTED");
     const before = await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } });
-    await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/Accept the documents/);
+    await expect(applyProposal(approver, { proposalId })).rejects.toThrow(/Accept the documents/);
     expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } })).toBe(before);
   });
 
@@ -151,9 +158,9 @@ describe("approving an agent's document request proposal", () => {
       changes: { ...NEW_LAYOUT, companyId: staff.company.id },
       fields: [{ fieldKey: ITEMS_KEY, label: "Documents to request", incomingValue: ["Invoices"] }],
     });
-    await acceptAllFields(staff.ctx, { proposalId });
+    await acceptAllFields(approver, { proposalId });
     const before = await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } });
-    await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/Nobody is mailed/);
+    await expect(applyProposal(approver, { proposalId })).rejects.toThrow(/Nobody is mailed/);
     expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } })).toBe(before);
   });
 
@@ -169,8 +176,8 @@ describe("approving an agent's document request proposal", () => {
         { fieldKey: RECIPIENTS_KEY, label: "Send to", incomingValue: [{ contactId: meiLingId }] },
       ],
     });
-    await acceptAllFields(staff.ctx, { proposalId });
-    await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/made before its message and due date/);
+    await acceptAllFields(approver, { proposalId });
+    await expect(applyProposal(approver, { proposalId })).rejects.toThrow(/made before its message and due date/);
   });
 
   it("refuses a request proposal with another op, or one that did not come from an agent", async () => {
@@ -182,14 +189,42 @@ describe("approving an agent's document request proposal", () => {
       resource: "vault", title: "x", summary: "x", companyId: staff.company.id,
       changes: { op: "somethingElse", fieldsVersion: 2 }, fields,
     });
-    await acceptAllFields(staff.ctx, { proposalId: wrongOp.proposalId });
-    await expect(applyProposal(staff.ctx, { proposalId: wrongOp.proposalId })).rejects.toThrow(/Only an agent's document request/);
+    await acceptAllFields(approver, { proposalId: wrongOp.proposalId });
+    await expect(applyProposal(approver, { proposalId: wrongOp.proposalId })).rejects.toThrow(/Only an agent's document request/);
     const notAgent = await createAgentProposal(agent, {
       resource: "vault", title: "y", summary: "y", companyId: staff.company.id, changes: NEW_LAYOUT, fields,
     });
     await db.proposal.update({ where: { id: notAgent.proposalId }, data: { sourceKind: "FORM" } });
-    await acceptAllFields(staff.ctx, { proposalId: notAgent.proposalId });
-    await expect(applyProposal(staff.ctx, { proposalId: notAgent.proposalId })).rejects.toThrow(/Only an agent's document request/);
+    await acceptAllFields(approver, { proposalId: notAgent.proposalId });
+    await expect(applyProposal(approver, { proposalId: notAgent.proposalId })).rejects.toThrow(/Only an agent's document request/);
+  });
+
+  it("needs contacts:read to accept the recipients, one field at a time or all at once", async () => {
+    const { proposalId, fieldOf } = await propose({ items: ["Bank statement"] });
+    await expect(acceptAllFields(staff.ctx, { proposalId })).rejects.toBeInstanceOf(PermissionError);
+    await expect(decideProposalField(staff.ctx, { fieldId: fieldOf(RECIPIENTS_KEY)?.id, decision: "ACCEPTED" })).rejects.toBeInstanceOf(PermissionError);
+    await expect(decideProposalField(staff.ctx, { fieldId: fieldOf(ITEMS_KEY)?.id, decision: "ACCEPTED" })).resolves.toBeTruthy();
+    await expect(decideProposalField(approver, { fieldId: fieldOf(RECIPIENTS_KEY)?.id, decision: "ACCEPTED" })).resolves.toBeTruthy();
+  });
+
+  it("refuses to send when a recipient's email changed after it was shown, and when no email was kept", async () => {
+    const { proposalId } = await propose({ items: ["Tax notice"] });
+    await acceptAllFields(approver, { proposalId });
+    const detail = await db.contactDetail.findFirstOrThrow({ where: { contactId: meiLingId, detailType: "EMAIL" } });
+    await db.contactDetail.update({ where: { id: detail.id }, data: { value: "mei.ling@elsewhere.example" } });
+    const before = await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } });
+    await expect(applyProposal(approver, { proposalId })).rejects.toThrow(/not the one shown/);
+    expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } })).toBe(before);
+    await db.contactDetail.update({ where: { id: detail.id }, data: { value: "mei.ling@kopilane.example" } });
+    const legacy = await createAgentProposal(agent, {
+      resource: "vault", title: "z", summary: "z", companyId: staff.company.id, changes: { ...NEW_LAYOUT, companyId: staff.company.id },
+      fields: [
+        { fieldKey: ITEMS_KEY, label: "Documents to request", incomingValue: ["Ledger"] },
+        { fieldKey: RECIPIENTS_KEY, label: "Send to", incomingValue: [{ contactId: meiLingId }] },
+      ],
+    });
+    await acceptAllFields(approver, { proposalId: legacy.proposalId });
+    await expect(applyProposal(approver, { proposalId: legacy.proposalId })).rejects.toThrow(/not the one shown/);
   });
 
   it("shows names and emails only to a viewer with contacts:read, and a count to everyone else", async () => {

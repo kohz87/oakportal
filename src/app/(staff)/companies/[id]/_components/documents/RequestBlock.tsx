@@ -1,4 +1,4 @@
-import { Pill, ProgressBar } from "@/components/ui";
+import { ButtonLink, Pill, ProgressBar } from "@/components/ui";
 import { formatDate } from "@/lib/time/format-date";
 import type { RequestSummary } from "@/server/requests/request-summary";
 import { summarizeRequestItems } from "@/server/requests/summarize-request-items";
@@ -38,6 +38,11 @@ export function RequestBlock({ companyId, request }: RequestBlockProps) {
           <FormActionButton label="Send now" icon="send" action={sendDocumentRequestAction} fields={fields} />
         ) : null}
         {open && sent ? <CopyLinkButton requestId={request.id} /> : null}
+        {open && sent ? (
+          <ButtonLink size="sm" icon="eye" href={"/preview/request/" + request.id + "?back=" + encodeURIComponent("/companies/" + companyId)}>
+            Preview as client
+          </ButtonLink>
+        ) : null}
         {open ? <FormActionButton label="Cancel request" action={cancelDocumentRequestAction} fields={fields} /> : null}
         {cancelled ? <Pill tone="grey">Cancelled</Pill> : null}
         {resolved ? <Pill tone="green">All received</Pill> : null}

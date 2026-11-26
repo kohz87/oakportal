@@ -10,7 +10,9 @@ export async function buildIntakePayload(ctx: Ctx, proposalId: string): Promise<
   if (!item) throw new NotFoundError("Intake item not found.");
   return {
     ref: item.companyName ?? item.title,
-    title: item.title,
+    // Score maps ref to recordId for this kind (its report-back needs the id), so the title carries the name.
+    title: (item.companyName ? item.companyName + ": " : "") + item.title,
+    recordId: proposalId,
     link: appLink("/documents/intake"),
     details: [
       "From: " + item.sourceName,

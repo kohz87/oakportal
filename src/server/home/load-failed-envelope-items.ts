@@ -8,10 +8,10 @@ import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
 
 // Completed envelopes whose signed copy did not finish being made.
-export async function loadFailedEnvelopeItems(ctx: Ctx): Promise<SectionResult> {
+export async function loadFailedEnvelopeItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { pdfGenerationStatus: "FAILED" as const, deletedAt: null };
+  const where = { pdfGenerationStatus: "FAILED" as const, deletedAt: null, ...(companyId ? { companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.esigningEnvelope.count({ where }),
     scoped.esigningEnvelope.findMany({

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
+import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
+import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
 import { runUploadQueue } from "../_lib/run-upload-queue";
 import { toPickedFile, type PickedFile } from "../_lib/add-picked-file";
 import { VaultDropZone } from "./VaultDropZone";
@@ -10,13 +12,20 @@ import { VaultFileRow } from "./VaultFileRow";
 export interface VaultUploadPanelProps {
   companies: { id: string; name: string }[];
   categories: { value: string; label: string }[];
+  models: FinancialModelOptions;
 }
 
-// Choose files, pick the company and category, and send them one at a time.
-export function VaultUploadPanel({ companies, categories }: VaultUploadPanelProps) {
+// Choose files, pick the company and category and the reading options, and send them.
+export function VaultUploadPanel({ companies, categories, models }: VaultUploadPanelProps) {
   const [files, setFiles] = useState<PickedFile[]>([]);
   const [companyId, setCompanyId] = useState("");
   const [category, setCategory] = useState("");
+  const [options, setOptions] = useState<UploadOptionsValue>({
+    aiMode: models.models.length > 0 ? "AI" : "NONE",
+    model: "",
+    additionalContext: "",
+    merge: false,
+  });
   const [running, setRunning] = useState(false);
 
   function addFiles(list: File[]) {
@@ -30,7 +39,7 @@ export function VaultUploadPanel({ companies, categories }: VaultUploadPanelProp
 
   async function start() {
     setRunning(true);
-    await runUploadQueue(files, { companyId, category }, (key, change) => patch(key, change));
+    await runUploadQueue(files, { companyId, category, ...options, model: options.model || models.defaultModel || "" }, (key, change) => patch(key, change));
     setRunning(false);
   }
 
@@ -51,6 +60,12 @@ export function VaultUploadPanel({ companies, categories }: VaultUploadPanelProp
           options={[{ value: "", label: "Not set" }, ...categories]}
         />
       </Field>
+      <FinancialUploadOptionsPanel
+        models={models}
+        value={options}
+        disabled={running}
+        onChange={(change) => setOptions((current) => ({ ...current, ...change }))}
+      />
       <VaultDropZone onFiles={addFiles} disabled={running} />
       {files.length > 0 ? (
         <div className="list">

@@ -5,14 +5,16 @@ export interface TriggerPayload {
   /** Short, human reference, such as a company name. Never an internal id or an ID number. */
   ref: string;
   title: string;
+  /** The id of the record the call is about (company, envelope, intake item or task). Report-back tools take it as their record id. */
+  recordId?: string;
   /** Absolute link back into Oakportal, when the server knows its public address. */
   link?: string;
   details?: string[];
 }
 
-export const TRIGGER_LIMITS = { ref: 120, title: 200, link: 500, detail: 500, details: 40 } as const;
+export const TRIGGER_LIMITS = { ref: 120, title: 200, link: 500, recordId: 64, detail: 500, details: 40 } as const;
 
-// Builds the raw JSON body for a Score trigger. Only ref, title, link and details are sent; each text is checked for
+// Builds the raw JSON body for a Score trigger. Only ref, title, recordId, link and details are sent; each text is checked for
 // ID numbers and secrets and cut to its limit. The caller signs and sends exactly this string.
 export function buildTriggerBody(payload: TriggerPayload): string {
   const ref = clipText(payload.ref, TRIGGER_LIMITS.ref);
@@ -22,6 +24,7 @@ export function buildTriggerBody(payload: TriggerPayload): string {
     .slice(0, TRIGGER_LIMITS.details)
     .map((line) => clipText(line, TRIGGER_LIMITS.detail))
     .filter((line) => line !== "");
-  for (const text of [ref, title, link ?? "", ...details]) assertNoSensitiveText(text);
-  return JSON.stringify({ ref, title, ...(link ? { link } : {}), details });
+  const recordId = payload.recordId ? clipText(payload.recordId, TRIGGER_LIMITS.recordId) : undefined;
+  for (const text of [ref, title, link ?? "", recordId ?? "", ...details]) assertNoSensitiveText(text);
+  return JSON.stringify({ ref, title, ...(recordId ? { recordId } : {}), ...(link ? { link } : {}), details });
 }

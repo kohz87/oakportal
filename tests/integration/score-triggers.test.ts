@@ -127,6 +127,7 @@ describe("Score triggers", () => {
     expect(result.jobId).toBe("job_c");
     const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as { ref: string; title: string };
     expect(body.ref).toBe("Kopi Lane Holdings Pte. Ltd.");
+    expect((body as { recordId?: string }).recordId).toBe(companyId);
   });
 
   it("asks a question, queues it when Score is busy, and shows the author the job", async () => {

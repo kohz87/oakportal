@@ -9,10 +9,10 @@ import { instantDayKey } from "./instant-day-key";
 
 // E-signing envelopes a signer declined or that expired before everyone signed. Only Start here uses them, so the
 // count is the rows loaded (no separate count query).
-export async function loadAttentionEnvelopeItems(ctx: Ctx): Promise<SectionResult> {
+export async function loadAttentionEnvelopeItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: { in: ["DECLINED" as const, "EXPIRED" as const] }, deletedAt: null };
+  const where = { status: { in: ["DECLINED" as const, "EXPIRED" as const] }, deletedAt: null, ...(companyId ? { companyId } : {}) };
   const rows = await scoped.esigningEnvelope.findMany({
     where,
     orderBy: [{ updatedAt: "asc" }, { id: "asc" }],

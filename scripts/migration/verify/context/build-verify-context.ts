@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import type { MigrationContext } from "../../migrate/context/types";
+import type { VerifyContext } from "./verify-context";
 import { scopeModels } from "../../migrate/modules/scope-models";
 import type { SourceConnection } from "../../migrate/source/source-connection";
 
@@ -10,12 +10,14 @@ export interface VerifyContextInput {
   sourceTenantId: string;
   uploadsDir: string | null;
   sourceEncryptionKey: string | null;
+  showMasked?: boolean;
 }
 
 // The context the migrator's row logic reads. dryRun is always true and every map starts empty, so nothing is written.
-export function buildVerifyContext(input: VerifyContextInput): MigrationContext {
+export function buildVerifyContext(input: VerifyContextInput): VerifyContext {
   return {
     ...input,
+    showMasked: input.showMasked === true,
     dryRun: true,
     runAt: new Date(),
     copied: new Map(),

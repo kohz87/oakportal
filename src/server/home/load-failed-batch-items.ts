@@ -8,10 +8,10 @@ import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
 
 // Document generation batches that stopped with a failure. The error text is not shown.
-export async function loadFailedBatchItems(ctx: Ctx): Promise<SectionResult> {
+export async function loadFailedBatchItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "generation", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: "FAILED" as const, deletedAt: null };
+  const where = { status: "FAILED" as const, deletedAt: null, ...(companyId ? { primaryCompanyId: companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.documentGenerationBatch.count({ where }),
     scoped.documentGenerationBatch.findMany({

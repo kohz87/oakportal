@@ -11,10 +11,10 @@ import type { SectionResult } from "./home-item";
 import { lateText } from "./late-text";
 
 // Open deadlines due before today, most overdue first.
-export async function loadOverdueDeadlineItems(ctx: Ctx, clock: HomeClock): Promise<SectionResult> {
+export async function loadOverdueDeadlineItems(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "deadlines", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: "OPEN" as const, operativeDueDate: { lt: clock.today }, company: { deletedAt: null } };
+  const where = { status: "OPEN" as const, operativeDueDate: { lt: clock.today }, company: { deletedAt: null }, ...(companyId ? { companyId } : {}) };
   const [count, found] = await Promise.all([
     scoped.deadlineOccurrence.count({ where }),
     scoped.deadlineOccurrence.findMany({

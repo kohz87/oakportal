@@ -13,12 +13,14 @@ const SHARED_SOURCES: readonly HomeSource[] = ["overdue-deadline", "overdue-task
 
 // Everything that needs a fix: overdue deadlines, overdue or due-today tasks, billing gaps and failed work, without
 // the Start here item. The count adds every source; the rows are the first few across them.
-export async function listNeedAFix(ctx: Ctx, sources: HomeSources, startHere: HomeItem | null): Promise<SectionResult> {
+export async function listNeedAFix(ctx: Ctx, sources: HomeSources, startHere: HomeItem | null,
+  companyId?: string,
+): Promise<SectionResult> {
   const failed = await Promise.all([
-    softSection("failed-batches", () => loadFailedBatchItems(ctx)),
-    softSection("failed-extractions", () => loadFailedExtractionItems(ctx)),
-    softSection("failed-envelopes", () => loadFailedEnvelopeItems(ctx)),
-    softSection("failed-connectors", () => loadFailedConnectorItems(ctx)),
+    softSection("failed-batches", () => loadFailedBatchItems(ctx, companyId)),
+    softSection("failed-extractions", () => loadFailedExtractionItems(ctx, companyId)),
+    softSection("failed-envelopes", () => loadFailedEnvelopeItems(ctx, companyId)),
+    softSection("failed-connectors", () => loadFailedConnectorItems(ctx, companyId)),
   ]);
   const parts = [sources.deadlines, sources.tasks, sources.coverage, ...failed];
   const shownAtTop = startHere !== null && SHARED_SOURCES.includes(startHere.source);

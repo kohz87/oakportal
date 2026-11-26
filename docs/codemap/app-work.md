@@ -20,6 +20,10 @@ src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalTex
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
 src/app/(staff)/_shared/load-dock-badges.ts — Overdue counts for the dock Work badge and the Deadlines tab; a count that cannot be read shows no badge
+src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
+src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip uses: it clears the top-bar company choice (op_company) and then goes to the given page
+src/app/(staff)/_shared/safe-next-path.test.ts — Tests for safeNextPath
+src/app/(staff)/_shared/safe-next-path.ts — A same-site path to redirect to, or "/" for anything else (another site, a protocol-relative address, a backslash trick)
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
@@ -442,6 +446,7 @@ src/app/(staff)/_home/actions/do-it-myself-action.ts — Do it myself: remembers
 src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it: hands the Start here item to Score, refreshes Home
 src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
 src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
+src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
 src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
 src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
 src/app/(staff)/pipelines/_components/PipelinesViewSwitch.tsx — Live or Archived switch for the pipelines list (link in the URL)
@@ -450,3 +455,6 @@ src/app/(staff)/pipelines/actions/duplicate-pipeline-action.ts — Server action
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch
+
+## src/app/(staff)/company-scope
+src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from

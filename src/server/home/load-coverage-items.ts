@@ -15,16 +15,17 @@ export interface CoverageSections {
 }
 
 // Open billing coverage issues, read once for both Start here (blocking ones) and Need a fix (all of them).
-export async function loadCoverageItems(ctx: Ctx): Promise<CoverageSections> {
+export async function loadCoverageItems(ctx: Ctx, companyId?: string): Promise<CoverageSections> {
   if (!(await hasPermission(ctx, "billing", "read"))) return { all: emptySection(), blocking: [] };
   const scoped = getScopedDb(ctx);
+  const scope = companyId ? { companyId } : {};
   const select = { id: true, type: true, severity: true, companyId: true, firstDetectedAt: true } as const;
   const orderBy = [{ firstDetectedAt: "asc" as const }, { id: "asc" as const }];
   const [count, rows, blockingRows] = await Promise.all([
-    scoped.billingCoverageIssue.count({ where: { resolvedAt: null } }),
-    scoped.billingCoverageIssue.findMany({ where: { resolvedAt: null }, orderBy, take: HOME_ROW_LIMIT, select }),
+    scoped.billingCoverageIssue.count({ where: { resolvedAt: null, ...scope } }),
+    scoped.billingCoverageIssue.findMany({ where: { resolvedAt: null, ...scope }, orderBy, take: HOME_ROW_LIMIT, select }),
     scoped.billingCoverageIssue.findMany({
-      where: { resolvedAt: null, severity: "ERROR" },
+      where: { resolvedAt: null, severity: "ERROR", ...scope },
       orderBy,
       take: HOME_ROW_LIMIT,
       select,

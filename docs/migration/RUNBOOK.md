@@ -72,6 +72,11 @@ Set the variables for one run only where you can. Never print them, paste them i
 - Reads the source (read only) and the Oakportal database (read only). Writes scripts/migration/reports/verify-<timestamp>.md and .json.
 - Exit code 0: nothing unexpected differs. Exit code 1: read the findings.
 - Rows in the recycle bin: migrated rows that Oakcloud had soft-deleted are put in the bin with deletedAt set to the migration run time (R18). Verify does not compare deletedAt, and reports how many matched rows sit in the bin (summary "Rows in recycle bin", and the "In bin" column per table).
+- Reading mismatch values (--show-masked): by default a mismatch shows only a length and a tag, never the value. When you must see what differs, on the demo machine only, add the opt-in flag:
+
+      npx tsx scripts/migration/verify/run.ts --workspace-slug <slug> --show-masked
+
+  With it a mismatch shows its source and target values: ID-number shapes are masked (S1234567A shows as S****567A), emails keep the first letter and the domain (j***@domain), and all other text, dates and JSON are shown, cut to 120 characters. Secret, hash, ciphertext and token fields are never shown, with or without the flag. Names, addresses and notes are real client data, so keep that report file local on the demo machine: do not copy it, attach it to a ticket or paste it into a chat, and delete it once the fix is done. Run without the flag when you only need pass or fail.
 - Sensitive data: verify flags any NRIC/FIN-shaped string in a migrated JSON column (finding kind sensitive; the value is never shown), and its reports never print text, dates or JSON values, only a length and a tag (S6).
 - What it checks: rows per table against the latest migrator report for that table; every mapped field of companies, contacts, officers, shareholders, deadlines, client services, billing occurrences, envelopes and documents; ID numbers (decrypted and compared with the source, never printed); files (SHA-256 and size of the source file against the stored file and the bytes in STORAGE_PATH).
 - Findings kinds:

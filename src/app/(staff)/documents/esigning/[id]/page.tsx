@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PageHead, StatusPill } from "@/components/ui";
+import { ButtonLink, PageHead, StatusPill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -59,6 +59,11 @@ export default async function Page({ params, searchParams }: PageProps) {
         actions={
           <>
             <StatusPill status={envelope.status} />
+            {envelope.recipients.some((recipient) => recipient.type === "SIGNER") ? (
+              <ButtonLink href={"/preview/envelope/" + envelope.id} icon="eye">
+                Preview as client
+              </ButtonLink>
+            ) : null}
             {envelope.status === "DRAFT" ? <SendEnvelopeButton envelopeId={envelope.id} /> : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
             {envelope.status === "DECLINED" ? (

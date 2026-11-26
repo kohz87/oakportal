@@ -1,10 +1,15 @@
 // Runs Oakportal under a small Node HTTP server so the app sees the real socket address.
 // Next.js only fills x-forwarded-for from the socket when the client did not send one, so a client-sent value would
-// pass through. This server always overwrites x-oak-socket-ip with the socket address, and drops the forwarding
-// headers unless TRUST_PROXY=true (set only when a reverse proxy in front of this process writes them).
+// pass through. This server removes any client-sent x-oak-socket-ip and x-oak-socket-sig and, when TRUST_PROXY is not
+// true and SESSION_SECRET is set, adds the signed socket address. It drops the forwarding headers unless
+// TRUST_PROXY=true (set only when a reverse proxy in front of this process writes them).
 import { createServer } from "node:http";
 import { createHmac } from "node:crypto";
 import next from "next";
+import nextEnv from "@next/env";
+
+// Load .env here, before TRUST_PROXY and SESSION_SECRET are read (Next loads it only later, inside prepare()).
+nextEnv.loadEnvConfig(".", process.env.NODE_ENV !== "production");
 
 const port = Number(process.env.PORT || 3100);
 const hostname = process.env.BIND_HOST || "0.0.0.0";

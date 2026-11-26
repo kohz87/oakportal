@@ -125,6 +125,7 @@ src/lib/db/scope-operation.ts — Per-operation scoping, default deny
 src/lib/db/scope-where.ts — Adds workspaceId to where
 src/lib/db/scoped-types.ts — Input type helpers that omit the workspace id
 src/lib/db/scoped.ts — getScopedDb(ctx): workspace-scoped client extension
+src/lib/db/check-query-params.test.ts — Tests for checkQueryParams sslmode
 
 ## src/lib/env
 src/lib/env/validate-env.test.ts — Tests for environment validation
@@ -250,6 +251,8 @@ src/lib/time/format.ts — Singapore date, datetime and SGD formatting
 src/lib/time/group-thousands.ts — Adds thousands separators to a number
 src/lib/time/pad-2.ts — Pads a number to two digits
 src/lib/time/singapore-parts.ts — Calendar and clock fields of a moment in Singapore time
+src/lib/time/is-real-day-key.test.ts — Tests for isRealDayKey
+src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD that exists (2026-02-30 and 2026-13-01 do not)
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError

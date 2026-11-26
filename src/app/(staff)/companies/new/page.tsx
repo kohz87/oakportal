@@ -31,7 +31,7 @@ export default async function Page() {
       <PageHead
         breadcrumb={<Link href="/companies">Companies</Link>}
         title="Add company"
-        subtitle="Fill in the profile, or upload a BizFile and review what it extracts"
+        subtitle="Fill in the profile, add officers, shareholders and charges if you have them, or upload a BizFile and review what it extracts"
         actions={
           <ButtonLink href="/companies/bizfile" icon="upload">
             Upload BizFile instead
@@ -44,6 +44,7 @@ export default async function Page() {
         ownerOptions={ownerOptions}
         cancelHref="/companies"
         submitLabel="Create company"
+        withParties
       />
     </>
   );

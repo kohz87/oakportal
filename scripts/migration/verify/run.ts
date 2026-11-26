@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { join, resolve } from "node:path";
 import { parseArgs } from "../migrate/cli/parse-args";
+import { splitVerifyArgs } from "./cli/split-verify-args";
 import { openSourceConnection } from "../migrate/source/source-connection";
 import { pickSourceTenant } from "../migrate/source/pick-source-tenant";
 import { assertSafeSourceUrl } from "../migrate/source/source-url-guard";
@@ -17,11 +18,13 @@ import { buildVerifyReport } from "./output/build-verify-report";
 import { writeVerifyReport } from "./output/write-verify-report";
 import type { TableVerification } from "./types";
 
-// Usage: npx tsx scripts/migration/verify/run.ts --workspace-slug <slug>
+// Usage: npx tsx scripts/migration/verify/run.ts --workspace-slug <slug> [--show-masked]
+// --show-masked: mismatches show their values with ID numbers and emails masked (default: length and tag only).
 // Reads the source (SOURCE_DATABASE_URL, read only) and the Oakportal database (DATABASE_URL). Never writes to either.
 // Messages name the setting or the rule, never a URL, a key or a secret value.
 async function main(): Promise<void> {
-  const options = parseArgs(process.argv.slice(2));
+  const { showMasked, rest } = splitVerifyArgs(process.argv.slice(2));
+  const options = parseArgs(rest);
   if (options.dryRun || options.only !== null) throw new Error("verify takes --workspace-slug only");
   const env = process.env;
   const sourceConfig = assertSafeSourceUrl(env.SOURCE_DATABASE_URL, env);
@@ -34,7 +37,7 @@ async function main(): Promise<void> {
     const tenant = await pickSourceTenant(source, env.SOURCE_TENANT_SLUG);
     const workspace = await loadTargetWorkspace(target, options.workspaceSlug, tenant.id);
     const sourceEncryptionKey = env.SOURCE_ENCRYPTION_KEY ? env.SOURCE_ENCRYPTION_KEY : null;
-    const ctx = buildVerifyContext({ source, target, workspaceId: workspace.id, sourceTenantId: tenant.id, uploadsDir, sourceEncryptionKey });
+    const ctx = buildVerifyContext({ source, target, workspaceId: workspace.id, sourceTenantId: tenant.id, uploadsDir, sourceEncryptionKey, showMasked });
     for (const code of await loadLiveAccountCodes(source, tenant.id)) ctx.liveAccountCodes.add(code);
 
     const reportsDir = join(process.cwd(), "scripts/migration/reports");

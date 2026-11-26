@@ -6,6 +6,8 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { firstParam } from "@/lib/url/first-param";
+import { getFinancialExtraction } from "@/server/vault/financial/get-financial-extraction";
+import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
 import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
@@ -23,6 +25,8 @@ import { VaultTagsPanel } from "./_components/VaultTagsPanel";
 import { VaultViewer } from "./_components/VaultViewer";
 import { mergeOptionList } from "./_lib/merge-option-list";
 import { queueStatusTone } from "../_lib/queue-status-tone";
+import { financialPanelMode } from "../_components/financial/financial-panel-mode";
+import { FinancialSection } from "../_components/financial/FinancialSection";
 
 export const metadata: Metadata = { title: "Vault document · Oakportal" };
 
@@ -34,7 +38,8 @@ type PageProps = {
 // One vault document: the viewer on the left, and details, tags, links and history in the side column.
 export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const term = (firstParam((await searchParams).q) ?? "").trim().slice(0, 200);
+  const query = await searchParams;
+  const term = (firstParam(query.q) ?? "").trim().slice(0, 200);
   const ctx = await requireCtx();
   let detail;
   try {
@@ -49,6 +54,15 @@ export default async function Page({ params, searchParams }: PageProps) {
     listVaultDocuments(ctx, { limit: 200 }),
   ]);
   const { document: doc, processing } = detail;
+  const view = doc.deletedAt ? null : await getFinancialExtraction(ctx, { documentId: doc.id });
+  const financialMode = financialPanelMode({
+    category: doc.category,
+    subCategory: doc.subCategory,
+    hasReading: view !== null,
+    deleted: Boolean(doc.deletedAt),
+    byHand: firstParam(query.financial) === "1",
+  });
+  const models = financialMode === "none" ? null : await listFinancialModelOptions(ctx);
   const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
   const linkCandidates = others.rows.filter((row) => row.id !== doc.id).map((row) => ({ id: row.id, fileName: row.fileName }));
   const contactIds = detail.contacts.map((contact) => contact.contactId);
@@ -120,7 +134,6 @@ export default async function Page({ params, searchParams }: PageProps) {
                       createdAt={doc.createdAt}
                       sizeBytes={detail.file?.sizeBytes ?? null}
                     />
-                    <p className="mut">Extraction comes with the intake inbox.</p>
                     <VaultDetailsForm
                       documentId={doc.id}
                       fileName={doc.fileName}
@@ -141,6 +154,15 @@ export default async function Page({ params, searchParams }: PageProps) {
           </section>
         </aside>
       </div>
+      {financialMode === "none" ? null : (
+        <FinancialSection
+          documentId={doc.id}
+          mode={financialMode}
+          view={view}
+          aiAvailable={(models?.models.length ?? 0) > 0}
+          byHandHref={"/documents/vault/" + doc.id + "?financial=1"}
+        />
+      )}
     </>
   );
 }

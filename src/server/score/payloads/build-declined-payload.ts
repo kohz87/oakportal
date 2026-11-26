@@ -18,6 +18,7 @@ export async function buildDeclinedPayload(ctx: Ctx, envelopeId: string): Promis
   return {
     ref: envelope.companyName ?? envelope.title,
     title: "Declined envelope",
+    recordId: envelopeId,
     link: appLink("/documents/esigning/" + envelopeId),
     details,
   };

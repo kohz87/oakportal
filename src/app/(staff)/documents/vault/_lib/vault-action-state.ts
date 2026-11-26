@@ -4,7 +4,7 @@ export type VaultActionState =
   | { ok: false; error: string; fieldErrors: Record<string, string[]> };
 
 export type VaultUploadActionState =
-  | { ok: true; documentId: string; duplicateOfId: string | null }
+  | { ok: true; documentId: string; duplicateOfId: string | null; note?: string | null }
   | { ok: false; error: string; fieldErrors: Record<string, string[]> };
 
 export const IDLE_VAULT_STATE: VaultActionState = { ok: true };

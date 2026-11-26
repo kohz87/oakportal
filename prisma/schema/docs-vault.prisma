@@ -42,6 +42,7 @@ model Document {
   // Phase 3 part 3: e-signing envelope documents link here.
   esigningDocuments   EsigningEnvelopeDocument[] @relation("EsigningVaultDocument")
   documentExtractions DocumentExtraction[]
+  financialExtraction VaultFinancialExtraction?
 
   @@unique([workspaceId, id])
   @@index([workspaceId])

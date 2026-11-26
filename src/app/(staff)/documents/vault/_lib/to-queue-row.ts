@@ -5,6 +5,7 @@ import { queueStatusTone } from "./queue-status-tone";
 import type { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
+import type { FinancialReviewStatus } from "@/server/vault/financial/financial-types";
 
 export type VaultListRow = Awaited<ReturnType<typeof listVaultDocuments>>["rows"][number];
 
@@ -15,6 +16,8 @@ export interface VaultQueueRowView {
   statusLabel: string;
   statusTone: PillTone;
   duplicate: boolean;
+  // Review state of the financial reading (Extracted, In review, Approved); null when the document has none.
+  financialStatus: FinancialReviewStatus | null;
   category: string;
   subCategory: string;
   documentType: string;
@@ -32,6 +35,7 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
     statusLabel,
     statusTone: queueStatusTone(statusLabel),
     duplicate: row.duplicateStatus === "SUSPECTED",
+    financialStatus: row.financialStatus,
     category: row.category ? humanizeEnum(row.category) : "Not set",
     subCategory: row.subCategory ? humanizeEnum(row.subCategory) : "Not set",
     documentType: row.documentType,

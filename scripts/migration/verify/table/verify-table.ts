@@ -1,4 +1,4 @@
-import type { MigrationContext } from "../../migrate/context/types";
+import type { VerifyContext } from "../context/verify-context";
 import { loadTargetColumns, type TargetColumn } from "../../migrate/engine/target-columns";
 import { readSourceRows } from "../../migrate/engine/read-source-rows";
 import type { TableSpec } from "../../migrate/engine/types";
@@ -11,7 +11,7 @@ import { processRow } from "./process-row";
 // Verifies one table: every source row the migrator reads (before its row shaping, as the report counts it), the rows
 // the shaping leaves out, the rows that remain, the workspace row count and the count checks.
 export async function verifyTable(
-  ctx: MigrationContext,
+  ctx: VerifyContext,
   module: string,
   spec: TableSpec,
   expectation: ReportExpectation | null,

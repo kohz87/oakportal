@@ -56,10 +56,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         title="ACRA records"
         subtitle={describeAcraSync(syncState)}
         actions={
-          <>
-            <span className="crumb">ACRA sync isn&apos;t set up yet</span>
-            <Button disabled>Sync now</Button>
-          </>
+          <span className="foot-note">Needs the ACRA connector, set up in Setup › Connectors.</span>
         }
       />
       <Card

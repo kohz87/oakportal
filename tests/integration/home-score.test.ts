@@ -111,7 +111,7 @@ describe("Start here Score states", () => {
     await db.proposal.create({
       data: {
         workspaceId: reader.workspaceId, source: "SCORE", sourceKind: "AGENT", sourceName: "Score", resource: "tasks",
-        title: "Chase Pasir Ridge", companyId: reader.company.id, changes: {},
+        title: "Chase Pasir Ridge", companyId: reader.company.id, resourceId: envelope.id, changes: {},
       },
     });
     const home = await states(reader.ctx);

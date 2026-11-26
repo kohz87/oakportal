@@ -52,7 +52,7 @@ src/server/companies/audit-json.ts — Converts a value for an audit before/afte
 src/server/companies/company-filter-where.ts — Builds the company list where clause (name, UEN, former names, owner, stage)
 src/server/companies/company-stage-counts.ts — Service: counts companies per stage
 src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decimal to string)
-src/server/companies/create-company.ts — Service: creates a company with optional address and paid-up capital (rejects a duplicate UEN or a non-member owner)
+src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
@@ -320,6 +320,7 @@ src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of 
 src/server/vault/vault-types.ts — Vault types
 src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
 src/server/vault/filed-copy-processing-data.test.ts — tests for filedCopyProcessingData
+src/server/vault/load-financial-statuses.ts — The review status of the financial reading of each given document (Extracted, In review or Approved), keyed by document id
 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
@@ -950,6 +951,9 @@ src/server/home/start-here-state.test.ts — unit test for the Start here state 
 src/server/home/start-here-state.ts — pure choice of the Start here box: manual, draft, working or offer
 src/server/home/strip-id-prefix.ts — the record id inside a Home row id
 src/server/home/tag-score-items.ts — marks Home rows that have an open Score job or pending draft
+src/server/home/changes-carry-id.ts — Whether a proposal's changes name a record: one of its own ids (id
+src/server/home/read-score-proposals.test.ts — Tests for readProposals
+src/server/home/read-score-proposals.ts — Agent proposals for Home matching, newest first
 src/server/mcp/assert-mcp-person.ts — refuses agents for MCP changes
 src/server/mcp/connect-score.ts — single locked transaction for token plus Score connection
 src/server/mcp/create-agent-token.ts — creates an agent token
@@ -1040,6 +1044,7 @@ src/server/mcp/auth/touch-last-used.ts — sets lastUsedAt at most once a minute
 src/server/mcp/output/mask-tail.ts — masks a value to its last four characters
 src/server/mcp/output/sanitize-output.test.ts — tests for output sanitising
 src/server/mcp/output/sanitize-output.ts — strips secret columns, masks ID-like values, plain JSON
+src/server/mcp/output/to-agent-envelope.ts — What an agent may see of an envelope: status, signers and their progress, document names and the history
 
 ## src/server/mcp/report
 src/server/mcp/report/write-report-note.ts — "Via Score" report-back note written as an audit row on the record
@@ -1061,6 +1066,12 @@ src/server/mcp/tools/post-task-report.ts — tool: post a task outcome report
 src/server/mcp/tools/registry.ts — list of every MCP tool
 src/server/mcp/tools/request-documents-proposal.ts — tool: propose a document request, listing the primary contacts as recipients
 src/server/mcp/tools/search-companies.ts — tool: search companies
+src/server/mcp/tools/get-deadline.ts — MCP read tool: one deadline with its status and dates
+src/server/mcp/tools/get-envelope.ts — MCP read tool: one e-signing envelope through the agent-safe view
+src/server/mcp/tools/list-billing-occurrences.ts — MCP read tool: billing occurrences (at most 100 rows)
+src/server/mcp/tools/list-envelopes.ts — Envelope rows (title, status, company, counts); no links, emails or documents
+src/server/mcp/tools/list-form-responses.ts — Who answered, when and the review status
+src/server/mcp/tools/list-forms.ts — MCP read tool: forms with their status
 src/server/intake/appliers/list-primary-request-contacts.ts — The company's primary contacts with an email, named as recipients in a document-request proposal.
 src/server/intake/appliers/read-request-recipients.ts — Reads the contact ids and emails from a proposal's recipients field.
 src/server/intake/format-list-entry.ts — Text for one entry of a list value in the intake review.
@@ -1098,11 +1109,21 @@ src/server/forms/compute-dropoff.ts — Counts, per question, the saved drafts w
 src/server/forms/compute-dropoff.test.ts — tests for compute dropoff
 src/server/forms/is-answered.ts — True when a stored draft answer holds something (an ID number object counts)
 src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the drafts still kept, plus submitted count
+src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
 src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
 src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
 src/server/generation/unarchive-generated-document.ts — Restores an archived document to the status it had before
 src/server/generation/list-document-envelopes.ts — The e-signing envelopes made from one generated document (by generatedDocumentId)
+src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
+src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
+tests/integration/mcp-read-tools.test.ts — Tests for MCP read tools for e-signing, forms, billing and deadlines
+tests/integration/preview-as-client.test.ts — Tests for preview as client writes nothing
+tests/integration/service-owner.test.ts — Tests for getServiceOwner
+tests/integration/vault-financial-applier.test.ts — Tests for approving an agent's financial proposals
+tests/integration/vault-financial-extract.test.ts — Tests for financial extraction
+tests/integration/vault-financial-review.test.ts — Tests for financial review
+tests/integration/vault-financial-upload.test.ts — Tests for financial upload options
 
 ## src/server/profile
 src/server/profile/schemas.ts — zod schemas for saving and removing a signature specimen
@@ -1126,6 +1147,10 @@ src/server/companies/list-recent-companies.ts — the sidebar picker's eight mos
 src/server/intake/appliers/read-accepted-text.ts — Text of one accepted proposal field, or null
 src/server/intake/appliers/read-change-value.ts — Reads one key from a proposal's stored changes
 src/server/intake/appliers/read-request-recipients.test.ts — Tests for reading recipient contact ids
+src/server/intake/appliers/same-email.ts — Whether two email addresses are the same address
+src/server/intake/appliers/to-vault-financial-call.test.ts — Tests for toVaultFinancialCall
+src/server/intake/appliers/to-vault-financial-call.ts — An agent's financial proposal keeps its call in changes: { op: "financialUpdate", documentId
+src/server/intake/appliers/vault-financial-applier.ts — An agent's financial proposal on a vault document: approving it saves the corrected details
 src/server/intake/show-recipient-fields.ts — Resolves recipient names and emails for viewers with contacts:read, otherwise a count
 src/server/mcp/auth/sign-socket-ip.ts — HMAC signature of the socket address set by server.mjs
 src/server/mcp/auth/socket-headers.ts — Names of the socket address and signature headers
@@ -1133,3 +1158,69 @@ src/server/mcp/auth/trusted-socket-ip.ts — Socket address only when its signat
 src/server/mcp/auth/trusted-socket-ip.test.ts — Tests for the signed socket address
 src/server/mcp/inspect-mcp-body.ts — Classifies an MCP POST body as batch, tool call or other
 src/server/score/readable-job-resources.ts — The Score job resources a person may read
+
+## Walkthrough polish: company parties in one transaction
+src/server/companies/write-charge-row.ts — Writes one charge inside the caller's transaction
+src/server/companies/write-officer-row.ts — Writes one officer inside the caller's transaction
+src/server/companies/write-shareholder-row.ts — Writes one shareholding inside the caller's transaction
+
+## src/server/vault/financial (financial reading of vault documents)
+src/server/vault/financial/ai-reply-schema.ts — What the model must return
+src/server/vault/financial/append-image-file.ts — Puts one PNG or JPEG on a new A4 page, scaled to fit
+src/server/vault/financial/append-pdf-file.ts — Copies every page of one PDF onto the end of the merged document
+src/server/vault/financial/apply-financial-patch.test.ts — Tests for applyFinancialPatch
+src/server/vault/financial/apply-financial-patch.ts — Merges a person's correction onto the current reading
+src/server/vault/financial/approve-financial-extraction.ts — Approves a reading
+src/server/vault/financial/assert-financial-model.ts — A chosen model must be one the AI connector offers
+src/server/vault/financial/blank-financial-values.ts — A reading with nothing on it yet, for a document a person enters by hand
+src/server/vault/financial/build-financial-messages.test.ts — Tests for buildFinancialMessages
+src/server/vault/financial/build-financial-messages.ts — The two messages sent to the model
+src/server/vault/financial/build-financial-values.test.ts — Tests for buildFinancialValues
+src/server/vault/financial/build-financial-values.ts — Turns a checked model reply into database values: cents, decimal quantities and UTC-midnight dates
+src/server/vault/financial/build-merged-file-name.test.ts — Tests for buildMergedFileName
+src/server/vault/financial/build-merged-file-name.ts — Name of a merged document: the first file's name without its extension, plus " merged.pdf", at most 255 characters
+src/server/vault/financial/cents-to-input-text.ts — Integer cents (as text) to what a money box shows: "1234.50", no separators
+src/server/vault/financial/check-financial-totals.test.ts — Tests for checkFinancialTotals
+src/server/vault/financial/check-financial-totals.ts — Reports where the numbers do not agree: a line amount against quantity times unit price (within a cent)
+src/server/vault/financial/create-agent-financial-proposal.ts — Agents never change a reading: their change becomes a PENDING proposal on the vault resource for a person to decide
+src/server/vault/financial/extract-financial-document.ts — Reads an invoice, receipt or bill from the page text of a vault document with the AI connector
+src/server/vault/financial/financial-constants.ts — Shared limits and messages for the financial reading of vault documents
+src/server/vault/financial/financial-header-data.ts — The header columns of a reading (everything except the lines)
+src/server/vault/financial/financial-input-schemas.ts — Inputs of the financial services
+src/server/vault/financial/financial-snapshot.ts — A JSON-safe copy of a reading for the audit log's before and after: money as text, dates as day keys
+src/server/vault/financial/financial-system-prompt.ts — Instructions for reading one vendor invoice, receipt or bill
+src/server/vault/financial/financial-types.ts — Types shared by the financial services and the review screen
+src/server/vault/financial/financial-values-from-row.ts — The stored reading in the same shape the builders use, so a correction can be merged onto it
+src/server/vault/financial/fit-image-to-page.test.ts — Tests for fitImageToPage
+src/server/vault/financial/fit-image-to-page.ts — Places an image centred on an A4 page (in points), scaled down to fit inside the margin and never enlarged
+src/server/vault/financial/flags-to-json.ts — Totals findings as the Json column stores them (always a list, empty when everything agrees)
+src/server/vault/financial/form-text.ts — A text field from form data, trimmed; null when it is absent or blank
+src/server/vault/financial/get-financial-extraction.ts — The financial reading of a document for the review screen, or null when there is none yet
+src/server/vault/financial/line-amount-cents.test.ts — Tests for lineAmountCents
+src/server/vault/financial/line-amount-cents.ts — Amount of one line: quantity times unit price, in cents, rounded half away from zero
+src/server/vault/financial/list-financial-model-options.ts — The models the picker offers: the default AI connector's default model plus its enabled models
+src/server/vault/financial/load-financial-extraction.ts — The reading of one document with its lines in position order, or null when nobody has read or typed it yet
+src/server/vault/financial/load-financial-view.ts — The reading as the screens show it, or null when there is none
+src/server/vault/financial/load-live-document.ts — The vault document a financial service works on
+src/server/vault/financial/mask-financial-input.test.ts — Tests for maskFinancialInput
+src/server/vault/financial/mask-financial-input.ts — Masks ID numbers in the document text and in the staff note before either goes to the model
+src/server/vault/financial/merge-files-to-pdf.ts — Joins PDF, PNG and JPEG files into one PDF, in the order given
+src/server/vault/financial/optional-money-cents.ts — Optional money text to integer cents
+src/server/vault/financial/parse-financial-reply.test.ts — Tests for parseFinancialReply
+src/server/vault/financial/parse-financial-reply.ts — Reads the model's reply: the JSON object inside it, checked against the reply schema
+src/server/vault/financial/parse-money-to-cents.test.ts — Tests for parseMoneyToCents
+src/server/vault/financial/parse-money-to-cents.ts — Money typed or read from a document, as integer cents
+src/server/vault/financial/parse-quantity.test.ts — Tests for parseQuantity
+src/server/vault/financial/parse-quantity.ts — A quantity as a decimal with up to four places ("2", "1.5", "0.2500"), normalised to four places
+src/server/vault/financial/read-financial-upload-form.test.ts — Tests for readFinancialUploadForm
+src/server/vault/financial/read-financial-upload-form.ts — Reads the upload panel's form data: every "files" entry with bytes, and the options as text
+src/server/vault/financial/record-financial-reading.ts — Saves a machine reading in one transaction: the header, the totals findings, the lines (replaced) and an audit row
+src/server/vault/financial/run-financial-extraction-safely.ts — Runs one reading for a fresh upload
+src/server/vault/financial/sum-cents.ts — Sum of integer cents
+src/server/vault/financial/summarize-extraction.test.ts — Tests for summarizeExtraction
+src/server/vault/financial/summarize-extraction.ts — One short sentence about how the AI reading of an uploaded file went, or null when no reading was asked for
+src/server/vault/financial/to-financial-view.test.ts — Tests for toFinancialView
+src/server/vault/financial/to-financial-view.ts — The reading as the screens see it: money as text of integer cents, dates as day keys, flags as stored
+src/server/vault/financial/update-financial-extraction.ts — A person's correction of the reading: changed fields are merged, lines replaced when sent, totals checked again
+src/server/vault/financial/upload-financial-documents.ts — Files documents into the vault with the upload options: optional merge into one PDF
+src/server/vault/financial/upload-financial-schema.ts — Upload options from the upload panel

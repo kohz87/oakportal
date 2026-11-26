@@ -1,0 +1,97 @@
+# Setting up Score for Oakportal
+
+Oakportal talks to Score in two directions. Oakportal calls a Score trigger (a signed webhook) to start a job, and the Score agents call Oakportal's MCP server, both to read and to report back. Contract references: docs/CONTRACTS.md sections 8e and 8f, and Score's docs/API-CONTRACT.md section 17 (triggers and report-back) and section 13 (MCP).
+
+All names below are made-up examples (Kopi Lane Holdings, Harbourline Logistics, Mei Ling Tan).
+
+## 1. Let the agents use Oakportal's tools (MCP)
+
+Oakportal serves MCP at `/mcp` on the staff process. That process listens on port 3100 (`PORT`, default 3100 in package.json and server.mjs). Port 3000 is not used. The public process (PUBLIC_PORT, 3443) has no /mcp.
+
+1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. Write tools only ever create proposals; a person approves them in the intake inbox.
+2. Choose New agent token. Pick the tools the token may call (read tools, the proposal tools you want, and the three report-back tools add_task_comment, post_task_report, add_intake_note). The token takes the permissions of the person who creates it, so create it as a person whose role may read what the agents need and has tasks:update and intake:update for the report-back tools. Copy the token now; it is shown once.
+3. On the machine that runs Score, add the server to each agent profile:
+
+   ```
+   hermes --profile <agent> mcp add oakportal --url http://127.0.0.1:3100/mcp --auth header
+   ```
+
+   Hermes asks for the bearer token and keeps it in the profile's own environment file. For an existing entry Hermes reuses the stored token, so after you rotate the token, replace the value in that profile's .env by hand and reload MCP (Score: Team > agent > Tools > MCP access > reload).
+4. /mcp refuses any caller that is not on the same machine (loopback). If Score runs elsewhere, set MCP_ALLOW_LAN=true on purpose; behind TRUST_PROXY=true it is also needed. A limit of 120 tool calls a minute applies to each token.
+
+## 2. Connect each trigger
+
+In Oakportal, Setup > MCP and agents > Score triggers has one row per kind: the trigger address, a switch and the signing secret. For each kind:
+
+1. In Score open Triggers and choose New trigger. Give it a name, app "Oakportal", a team room, the mapping, the template and the report-back below.
+2. Score shows the address (`<public origin>/hooks/<id>`) and the signing secret (`whsec_...`) once. Copy both.
+3. In Oakportal paste the address and the secret into that kind's row and switch it on. A plain http address is allowed only for this machine (127.0.0.1, ::1 or localhost, on port 8740 or a port in SCORE_LOCAL_PORTS). If you change the address later you must type the secret again.
+4. The hand-to-Score buttons appear only for a kind that is switched on.
+
+Every body Oakportal sends has the same shape. The mapping paths below are dot paths into it:
+
+```json
+{ "ref": "...", "title": "...", "recordId": "...", "link": "https://...", "details": ["...", "..."] }
+```
+
+`link` is present only when APP_URL is set. `recordId` is a plain Oakportal id (a company, envelope, intake item or task id; absent for ASK_SCORE and OVERDUE_DEADLINES). No ID numbers or secrets are ever sent: such text is refused.
+
+About report-back: Score's report-back args can use only `{{source.ref}}`, `{{source.title}}`, `{{source.link}}`, `{{job.title}}` and `{{job.summary}}`. {{source.ref}} is whatever your mapping points `ref` at. The three report-back tools need a record id, not a name, so for INTAKE_ITEM and PIPELINE_STEP map `ref` to `recordId` (the payload title then carries the company name, so the job still reads well). The other four kinds have no report-back tool that takes their record: leave report-back Off. Anything the agents want to change comes back as a proposal.
+
+Tool names: use the name Hermes gives the tool in that profile (the server is called oakportal, so the tool is add_task_comment of that server; the exact prefix, if any, is shown by Score's tool picker or by `hermes --profile <agent> mcp list`). The text limits are 2000 characters for comment, summary and note; a longer {{job.summary}} is refused with a clear message.
+
+### ASK_SCORE (a question from the Ask Score window)
+
+- Mapping: ref = `ref`, title = `title`, link = `link`, details = `details`.
+- Body: ref is "Ask Score", title is the question, details are "Looking at: <page>", "Company: <name>" (only when a company is open) and "Question: <text>".
+- Template: `A colleague asked: {{title}}. Context: the page and company in the details below. Answer in this room. Anything that should change in Oakportal must be a proposal made with the Oakportal tools, never a direct change.`
+- Report-back: Off. The answer shows in Score's window; drafts return as proposals.
+
+### HAND_COMPANY (hand a company to Score)
+
+- Mapping: ref = `ref` (the company name), title = `title`, link = `link`, details = `details`.
+- Body details: officers, shareholders, charges and linked contacts counts.
+- Template: `Review {{ref}} and report what needs attention. Use get_company and list_deadlines to read more (company id {{recordId}}). Propose, never change.`
+- Report-back: Off (no tool takes a company id). Use create_task_proposal to turn findings into a task a person approves.
+
+### OVERDUE_DEADLINES (hand all overdue deadlines)
+
+- Mapping: ref = `ref` ("Overdue deadlines"), title = `title` (for example "3 overdue deadlines"), link = `link`, details = `details` (up to 25 lines: company, service, due date).
+- Template: `Look at these overdue deadlines and suggest who should act and what to chase first. Use list_deadlines and get_deadline for more.`
+- Report-back: Off.
+
+### DECLINED_ENVELOPE (a signer declined)
+
+- Mapping: ref = `ref` (company name, or the envelope title), title = `title`, link = `link`, details = `details`.
+- Body details: envelope title, who declined, the reason, and the company.
+- Template: `A signer declined an e-signing envelope for {{ref}}. Read it with get_envelope (id {{recordId}}), then suggest a next step to the client. Do not contact the client.`
+- Report-back: Off.
+
+### INTAKE_ITEM (an item in the intake inbox)
+
+- Mapping: ref = `recordId` (the intake item id), title = `title` (company: item title), link = `link`, details = `details`.
+- Body details: where it came from, its status, and one line per proposed change.
+- Template: `Check this intake item against what Oakportal already holds ({{ref}} is its id) and leave a note for the reviewer.`
+- Report-back: tool `add_intake_note`, mode fixed or lead decides, args:
+
+  ```json
+  { "proposalId": "{{source.ref}}", "note": "{{job.summary}}" }
+  ```
+
+  The note lands as an audit row "Via Score" on the item and shows in its history. It works only while the item is still pending, and needs intake:update for the token's creator.
+
+### PIPELINE_STEP (an agent step in a task's pipeline)
+
+- Mapping: ref = `recordId` (the task id), title = `title` (company, pipeline name and task title), link = `link`, details = `details` (each stage with its status).
+- Template: `Do the agent step of this task (task id {{ref}}). Read it with get_task. Report back when done.`
+- Report-back, either one:
+  - `add_task_comment` with args `{ "taskId": "{{source.ref}}", "comment": "{{job.summary}}" }`
+  - `post_task_report` with args `{ "taskId": "{{source.ref}}", "outcome": "READY_FOR_REVIEW", "summary": "{{job.summary}}" }` (outcome is one of PROGRESS, BLOCKED, READY_FOR_REVIEW, DONE)
+
+  Either lands as an audit row "Via Score" on the task and shows in its history. Both need tasks:update for the token's creator.
+
+## 3. Limits to know
+
+- Score: 60 calls a minute per trigger, 10 open jobs and 100 started a day per trigger; a busy team queues the call (202). Oakportal's webhook-id is derived from kind, record, person and the minute, so a double click is one call.
+- Oakportal: each hand-over is built through the existing service for that record, so the person needs read permission on it. Agents and Score itself cannot send triggers.
+- Check the setup with Setup > MCP and agents: the last call time and status show per kind (a status such as started, queued or a short error code; Score's own error text is never stored).

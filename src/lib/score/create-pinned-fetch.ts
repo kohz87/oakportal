@@ -19,6 +19,7 @@ export function createPinnedFetch(address: string, maxBytes: number = PINNED_RES
           path: url.pathname + url.search,
           method: init?.method ?? "GET",
           headers: init?.headers as Record<string, string>,
+          agent: false, // no shared keep-alive pool: every call opens its own socket to the vetted address
           signal: init?.signal ?? undefined,
           lookup: ((_host: string, options: { all?: boolean }, done: (...args: unknown[]) => void) =>
             options.all ? done(null, [{ address, family }]) : done(null, address, family)) as never,

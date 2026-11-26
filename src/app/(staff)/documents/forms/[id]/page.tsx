@@ -60,6 +60,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         actions={
           <>
             <CopyLinkButton url={url} />
+            <ButtonLink href={"/preview/form/" + id} icon="eye">Preview as client</ButtonLink>
             <ButtonLink href={"/documents/forms/" + id + "/builder"} icon="pen">Edit form</ButtonLink>
             <FormStatusButton formId={id} status={form.status} />
           </>

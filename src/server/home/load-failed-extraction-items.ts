@@ -8,10 +8,10 @@ import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
 
 // Vault documents whose text or details could not be read. The model's reply is never shown.
-export async function loadFailedExtractionItems(ctx: Ctx): Promise<SectionResult> {
+export async function loadFailedExtractionItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "vault", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { extractionStatus: "FAILED", isLatest: true, deletedAt: null };
+  const where = { extractionStatus: "FAILED", isLatest: true, deletedAt: null, ...(companyId ? { companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.document.count({ where }),
     scoped.document.findMany({

@@ -11,6 +11,7 @@ README.md — Project intro, run commands, links
 docs/CHECKS.md — What npm run check and check:screens do
 docs/CODEMAP.md — Index of the code map and the rules for keeping it up to date
 docs/CONTRACTS.md — Fixed rules every module follows
+docs/SCORE-SETUP.md — Setup guide for the six Score triggers, the report-back tools and the MCP connection
 
 ## docs/codemap
 docs/codemap/app.md — Code map for src/app (routes, layouts, server actions)

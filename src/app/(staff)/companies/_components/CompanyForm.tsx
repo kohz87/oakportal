@@ -13,6 +13,7 @@ import { CompanyFormAddressCard } from "./CompanyFormAddressCard";
 import { CompanyFormCapitalCard } from "./CompanyFormCapitalCard";
 import { CompanyFormComplianceCard } from "./CompanyFormComplianceCard";
 import { CompanyFormIdentityCard } from "./CompanyFormIdentityCard";
+import { CompanyFormParties } from "./CompanyFormParties";
 
 export interface CompanyFormProps {
   action: (state: CompanyActionState, formData: FormData) => Promise<CompanyActionState>;
@@ -22,11 +23,13 @@ export interface CompanyFormProps {
   companyId?: string;
   cancelHref: string;
   submitLabel: string;
+  /** Show the optional officer, shareholder and charge rows (the add-company page only). */
+  withParties?: boolean;
 }
 
 // The company form for create and edit. After an error the typed values come back in state.values,
 // so React's form reset does not lose them.
-export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelHref, submitLabel }: CompanyFormProps) {
+export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelHref, submitLabel, withParties = false }: CompanyFormProps) {
   const [state, formAction, pending] = useActionState(action, INITIAL_COMPANY_ACTION_STATE);
   const values: CompanyFormDefaults = state.values ? { ...defaults, ...state.values } : defaults;
   const editing = companyId !== undefined;
@@ -43,6 +46,7 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
       />
       <CompanyFormAddressCard values={values} errors={state.fieldErrors} editing={editing} />
       <CompanyFormCapitalCard values={values} errors={state.fieldErrors} editing={editing} />
+      {withParties ? <CompanyFormParties key={state.attempt ?? 0} state={state} /> : null}
       {state.error ? (
         <div className="co-full">
           <AuthNotice tone="bad" title={state.error} />

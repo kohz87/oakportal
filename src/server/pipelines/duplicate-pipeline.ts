@@ -1,9 +1,10 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError } from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { AD_HOC_PIPELINE_NAME } from "./ad-hoc-pipeline-name";
 import { copyVersionStages } from "./copy-version-stages";
 import { copyPipelineName } from "./copy-pipeline-name";
 import { pipelineIdSchema } from "./schemas";
@@ -23,6 +24,7 @@ export async function duplicatePipeline(ctx: Ctx, input: unknown) {
       select: { id: true, name: true, description: true },
     });
     if (!source) throw new NotFoundError("Pipeline not found.");
+    if (source.name === AD_HOC_PIPELINE_NAME) throw new ConflictError("The Ad hoc tasks pipeline is built in and cannot be duplicated.");
     const from =
       (await tx.taskPipelineVersion.findFirst({
         where: { pipelineId, publishedAt: { not: null } },

@@ -18,6 +18,7 @@ export function VaultFileRow({ file }: { file: PickedFile }) {
     <div className="li">
       <span className="a">
         <b>{file.name}</b>
+        {file.note ? <span className="mut">{file.note}</span> : null}
         {file.error ? <span className="vault-bin">{file.error}</span> : null}
         {file.documentId ? <Link href={"/documents/vault/" + file.documentId}>Open in the vault</Link> : null}
         <ProgressBar value={uploadProgress(file.status)} label={file.name + ": " + LABEL[file.status]} />

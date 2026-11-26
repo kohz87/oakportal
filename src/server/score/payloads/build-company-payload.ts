@@ -10,6 +10,7 @@ export async function buildCompanyPayload(ctx: Ctx, companyId: string): Promise<
   return {
     ref: name,
     title: "Company summary",
+    recordId: companyId,
     link: appLink("/companies/" + companyId),
     details: [
       "Officers on record: " + String(view.officers.length),

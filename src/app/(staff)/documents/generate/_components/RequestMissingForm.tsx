@@ -33,7 +33,8 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
     <form action={formAction} className="co-form">
       <h2>Request missing items from {companyName}</h2>
       <input type="hidden" name="companyId" value={companyId} />
-      <input type="hidden" name="reminderIntervalDays" value="3" />
+      {/* No automatic client reminders from here: there is no setting for them on this form. */}
+      <input type="hidden" name="reminderIntervalDays" value="0" />
       <fieldset className="fs">
         <legend>Send to</legend>
         {contacts === null ? <p className="foot-note">Loading contacts…</p> : null}

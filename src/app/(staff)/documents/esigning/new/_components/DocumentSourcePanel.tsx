@@ -36,12 +36,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
             { value: "upload", label: "Upload" },
           ]}
         />
-        <span className="acts">
-          <button type="button" className="btn sm" disabled>
-            SharePoint
-          </button>
-          <span className="foot-note">SharePoint connects in Setup › Connectors (Phase 5)</span>
-        </span>
+        <span className="foot-note">SharePoint files come after launch.</span>
       </div>
       {source === "upload" ? (
         <UploadDropZone busy={props.busy} onUpload={props.onUpload} />

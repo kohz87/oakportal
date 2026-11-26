@@ -1,9 +1,13 @@
 import { z } from "zod";
+import { isRealDayKey } from "@/lib/time/is-real-day-key";
 import { BILLING_BULK_LIMIT } from "./billing-limits";
 import { BILLING_STATUS_TABS, POSTPAID_TRIGGERS } from "./billing-constants";
 import { timingRules } from "./timing-rules";
 
-const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date as YYYY-MM-DD");
+const dayKey = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date as YYYY-MM-DD")
+  .refine(isRealDayKey, "Enter a date that exists, as YYYY-MM-DD");
 const amountText = z.string().trim().regex(/^\d{1,16}(\.\d{1,2})?$/, "Enter an amount such as 220.00");
 const quantityText = z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/, "Enter a quantity such as 12 or 12.50");
 const id = z.string().min(1).max(64);

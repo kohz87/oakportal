@@ -6,8 +6,9 @@ import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
 
 // Enabled connectors whose last connection test failed. Only the name is read, never the settings.
-export async function loadFailedConnectorItems(ctx: Ctx): Promise<SectionResult> {
-  if (!(await hasPermission(ctx, "connectors", "read"))) return emptySection();
+export async function loadFailedConnectorItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
+  // Connectors belong to no company, so a company view leaves them out.
+  if (companyId || !(await hasPermission(ctx, "connectors", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
   const where = { lastTestStatus: "FAILED" as const, status: "ENABLED" as const };
   const [count, rows] = await Promise.all([

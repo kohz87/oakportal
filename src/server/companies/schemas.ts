@@ -128,7 +128,7 @@ export const softDeleteCompanySchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 
-const officerFields = z.object({
+export const officerFields = z.object({
   role: z.enum(OFFICER_ROLES),
   name: textSchema,
   contactId: idSchema.nullable().optional(),
@@ -149,7 +149,7 @@ export const endOfficerSchema = z.object({
   cessationDate: dateInput,
 });
 
-const shareholderFields = z.object({
+export const shareholderFields = z.object({
   name: textSchema,
   shareholderType: z.enum(CONTACT_TYPES).optional(),
   isNominee: z.boolean().optional(),
@@ -201,7 +201,7 @@ export const addFormerNameSchema = z.object({
   effectiveTo: optionalDate,
 });
 
-const chargeFields = z.object({
+export const chargeFields = z.object({
   chargeHolderName: textSchema,
   chargeHolderId: idSchema.nullable().optional(),
   chargeNumber: shortText,
@@ -216,6 +216,15 @@ const chargeFields = z.object({
 });
 
 export const addChargeSchema = chargeFields.extend({ companyId: idSchema });
+
+export const MAX_PARTY_ROWS = 20;
+
+// A new company with its optional officers, shareholders and charges. Errors are keyed like "officers.0.name".
+export const createCompanyWithPartiesSchema = createCompanySchema.extend({
+  officers: z.array(officerFields).max(MAX_PARTY_ROWS).default([]),
+  shareholders: z.array(shareholderFields).max(MAX_PARTY_ROWS).default([]),
+  charges: z.array(chargeFields).max(MAX_PARTY_ROWS).default([]),
+});
 
 export const updateChargeSchema = chargeFields.partial().extend({ companyId: idSchema, chargeId: idSchema });
 

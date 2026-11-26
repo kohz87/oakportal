@@ -171,3 +171,7 @@ src/components/shell/ask-score/AskScoreAskedNote.tsx — "Asked Score" note with
 src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question form that calls the action.
 
 ## src/components/shell
+
+## Preview as client
+src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
+src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page

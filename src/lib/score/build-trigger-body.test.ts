@@ -19,6 +19,12 @@ describe("buildTriggerBody", () => {
     });
   });
 
+  it("adds recordId (a plain id) when given, before link", () => {
+    const body = buildTriggerBody({ ref: "Kopi Lane Holdings", title: "Task", recordId: "cm0task123", link: "https://oakportal.example.test/tasks/cm0task123" });
+    expect(Object.keys(JSON.parse(body))).toEqual(["ref", "title", "recordId", "link", "details"]);
+    expect(JSON.parse(body).recordId).toBe("cm0task123");
+  });
+
   it("omits link when none is given", () => {
     expect(JSON.parse(buildTriggerBody({ ref: "Harbourline Logistics", title: "Overdue" }))).toEqual({
       ref: "Harbourline Logistics",

@@ -8,6 +8,7 @@ import {
   useColumnVisibility,
 } from "@/components/ui";
 import type { VaultQueueRowView } from "../_lib/to-queue-row";
+import { FinancialStatusPill } from "./financial/FinancialStatusPill";
 
 const COLUMNS: DataColumn<VaultQueueRowView>[] = [
   {
@@ -22,6 +23,12 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
   },
   { key: "companyName", label: "Company" },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
+  {
+    key: "financialStatus",
+    label: "Financial",
+    width: "nowrap",
+    render: (row) => (row.financialStatus ? <FinancialStatusPill status={row.financialStatus} /> : <span className="mut">—</span>),
+  },
   { key: "category", label: "Category" },
   { key: "subCategory", label: "Sub-category" },
   { key: "documentType", label: "Type" },

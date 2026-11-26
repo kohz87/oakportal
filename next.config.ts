@@ -5,6 +5,15 @@ const isPublic = process.env.APP_SURFACE === "public";
 // The public process builds into its own folder so dev and dev:public never share one.
 const nextConfig: NextConfig = {
   distDir: isPublic ? ".next-public" : ".next",
+  // The build machine is short of disk; OAK_NO_BUILD_CACHE=1 turns off webpack's on-disk cache for a build.
+  ...(process.env.OAK_NO_BUILD_CACHE === "1"
+    ? {
+        webpack: (config: { cache?: unknown }) => {
+          config.cache = false;
+          return config;
+        },
+      }
+    : {}),
   experimental: {
     // Uploads (BizFile, proof files, vault files up to 25 MB) arrive through server actions; the default limit is 1 MB.
     // 30 MB leaves room for the form fields around a 25 MB file.

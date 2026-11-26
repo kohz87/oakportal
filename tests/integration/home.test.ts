@@ -103,6 +103,15 @@ describe("Home page data", () => {
     expect(home.scoreConnected).toBe(true);
   });
 
+  it("limits every list and count to the picked company", async () => {
+    const home = await loadHomeData(full, new Date(), "company-with-no-records");
+    expect(home.startHere).toBeNull();
+    expect(home.needAFix.count).toBe(0);
+    expect(home.needAFix.items).toEqual([]);
+    expect(home.forApproval.count).toBe(0);
+    expect(home.dueThisWeek.count).toBe(0);
+  });
+
   it("shows nothing from sources the user cannot read", async () => {
     const none = makeSystemCtx(workspaceId, "Home test no grants", []);
     const home = await loadHomeData(none, new Date());

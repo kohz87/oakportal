@@ -18,8 +18,10 @@ export function checkQueryParams(params: URLSearchParams, label: string): Checke
     if (name === "application_name") out.application_name = value;
     if (name === "sslmode") {
       if (value === "disable") out.ssl = false;
-      else if (value === "require") out.ssl = { rejectUnauthorized: false };
-      else if (value === "verify-full" || value === "verify-ca") out.ssl = true;
+      // "require" and "prefer" keep full certificate and host name checks (as pg-connection-string always did).
+      // Skipping the check is an explicit opt-in: sslmode=no-verify.
+      else if (value === "no-verify") out.ssl = { rejectUnauthorized: false };
+      else if (value === "require" || value === "prefer" || value === "verify-full" || value === "verify-ca") out.ssl = true;
       else throw new Error(`${label} has an sslmode that is not supported`);
     }
   }

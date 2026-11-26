@@ -3,11 +3,17 @@ import { addIntakeNoteTool } from "./add-intake-note";
 import { addTaskCommentTool } from "./add-task-comment";
 import { createTaskProposalTool } from "./create-task-proposal";
 import { getCompanyTool } from "./get-company";
+import { getDeadlineTool } from "./get-deadline";
+import { getEnvelopeTool } from "./get-envelope";
 import { getTaskTool } from "./get-task";
 import { listClientServicesTool } from "./list-client-services";
+import { listBillingOccurrencesTool } from "./list-billing-occurrences";
 import { listContactsTool } from "./list-contacts";
 import { listDeadlinesTool } from "./list-deadlines";
 import { listDocumentsTool } from "./list-documents";
+import { listEnvelopesTool } from "./list-envelopes";
+import { listFormResponsesTool } from "./list-form-responses";
+import { listFormsTool } from "./list-forms";
 import { listIntakeItemsTool } from "./list-intake-items";
 import { listTasksTool } from "./list-tasks";
 import { logCommunicationProposalTool } from "./log-communication-proposal";
@@ -32,4 +38,10 @@ export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
   listContactsTool,
   listClientServicesTool,
   listIntakeItemsTool,
+  listEnvelopesTool,
+  getEnvelopeTool,
+  listFormsTool,
+  listFormResponsesTool,
+  listBillingOccurrencesTool,
+  getDeadlineTool,
 ];

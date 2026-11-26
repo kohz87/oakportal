@@ -97,6 +97,8 @@ tests/integration/generation.test.ts — integration tests: batch, validation, c
 tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
 tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests
 tests/integration/helpers/make-vault-user.ts — workspace, member and company fixture
+tests/integration/helpers/add-ai-connector.ts — An enabled default AI connector with one enabled model, for the workspace
+tests/integration/helpers/make-real-png.ts — A small, fully valid RGB PNG (solid colour) built in memory, so the image can be embedded in a PDF
 tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test files
 tests/integration/requests-flow.test.ts — DB test: create, send, public upload, item received, request resolved, expiry, race
 tests/integration/template-data.test.ts — DB test: every catalogue key resolves for a seeded company
@@ -326,6 +328,9 @@ scripts/migration/migrate/transform/storage-id.ts — Deterministic id for a row
 scripts/migration/verify/compare/check-id-number.ts — Checks one stored ID number against its source without printing either value
 scripts/migration/verify/compare/compare-counts.ts — Count checks for one table against the migrator's last report: rows read, rows written, rows skipped
 scripts/migration/verify/compare/compare-fields.ts — compares expected and stored field values for one row
+scripts/migration/verify/compare/mask-shown-text.ts — For --show-masked: masks emails (j***@domain) and ID-number shapes (S****567A), cuts text to 120 characters
+scripts/migration/verify/cli/split-verify-args.ts — Takes the opt-in --show-masked flag out of the verify arguments
+scripts/migration/verify/context/verify-context.ts — The migrator context plus the verify-only showMasked setting
 scripts/migration/verify/compare/display-value.ts — The text a report shows for a value
 scripts/migration/verify/compare/normalize-value.ts — One comparable text per value: instants by time, decimals without trailing zeros (12.50 is 12.5), JSON with sorted
 scripts/migration/verify/compare/stable-json.ts — JSON text with object keys sorted, so equal JSON values always give the same text
@@ -400,6 +405,7 @@ tests/migration/source-url-guard.test.ts — tests for migration source url guar
 ## tests/migration/verify
 tests/migration/verify/compare-counts.test.ts — compare counts
 tests/migration/verify/compare-fields.test.ts — compare fields
+tests/migration/verify/show-masked.test.ts — Tests for --show-masked: text masking, displayValue, compareFields and the flag split
 tests/migration/verify/display-value.test.ts — display value
 tests/migration/verify/exit-code-for.test.ts — exit code for
 tests/migration/verify/merge-expectations.test.ts — merge expectations
@@ -469,3 +475,7 @@ tests/migration/assert-single-select.test.ts — Tests for the one-SELECT rule o
 tests/migration/bin-and-parent-rules.test.ts — Tests for the recycle-bin time, all-scope parent rule and debug error text
 tests/migration/scrub-sensitive-json.test.ts — Tests for the ID-number scrubber and NRIC shape detection
 scripts/migration/verify/compare/tag-of.ts — A short per-run keyed tag of a value, so a report can show that two values differ without printing them
+
+## scripts/dev
+scripts/dev/mcp-live-check.ts — One-off check of the running app's /mcp endpoint over real HTTP
+scripts/dev/mcp-live-post.ts — One JSON-RPC POST to the MCP endpoint in JSON mode

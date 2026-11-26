@@ -5,19 +5,28 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertContactExists } from "./assert-contact-exists";
 import { assertOwnerIsMember } from "./assert-owner-is-member";
-import { createCompanySchema } from "./schemas";
+import { createCompanyWithPartiesSchema } from "./schemas";
 import { auditJson } from "./audit-json";
 import { toPlain } from "./to-plain";
+import { writeChargeRow } from "./write-charge-row";
 import { writeCompanyAddress } from "./write-company-address";
+import { writeOfficerRow } from "./write-officer-row";
+import { writeShareholderRow } from "./write-shareholder-row";
 import { writePaidUpCapital } from "./write-paid-up-capital";
 
-// Creates a company in the caller's workspace, with its registered address and paid-up capital when given, all in
-// one transaction. A UEN already used in the workspace is a conflict. The owner must be a workspace member.
+// Creates a company in the caller's workspace, with its registered address, paid-up capital, officers, shareholders
+// and charges when given, all in one transaction (one failing row saves nothing). A UEN already used in the workspace is a conflict. The owner must be a workspace member.
 export async function createCompany(ctx: Ctx, input: unknown) {
-  const { registeredAddress, paidUpCapital, ...data } = parseOrThrow(createCompanySchema, input);
+  const { registeredAddress, paidUpCapital, officers, shareholders, charges, ...data } = parseOrThrow(
+    createCompanyWithPartiesSchema,
+    input,
+  );
   await requirePermission(ctx, "companies", "create");
   await assertOwnerIsMember(ctx, data.ownerUserId);
+  for (const party of [...officers, ...shareholders]) await assertContactExists(ctx, party.contactId);
+  for (const charge of charges) await assertContactExists(ctx, charge.chargeHolderId);
   try {
     return await getScopedDb(ctx).$transaction(async (tx) => {
       const existing = await tx.company.findFirst({ where: { uen: data.uen }, select: { id: true } });
@@ -33,6 +42,9 @@ export async function createCompany(ctx: Ctx, input: unknown) {
       });
       if (registeredAddress) await writeCompanyAddress(tx, ctx, row.id, "REGISTERED_OFFICE", registeredAddress);
       if (paidUpCapital) await writePaidUpCapital(tx, ctx, row.id, paidUpCapital);
+      for (const officer of officers) await writeOfficerRow(tx, ctx, { ...officer, companyId: row.id });
+      for (const holder of shareholders) await writeShareholderRow(tx, ctx, { ...holder, companyId: row.id });
+      for (const charge of charges) await writeChargeRow(tx, ctx, { ...charge, companyId: row.id });
       return toPlain(row);
     });
   } catch (err) {

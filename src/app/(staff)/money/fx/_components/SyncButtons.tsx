@@ -1,17 +1,4 @@
-import { Button } from "@/components/ui";
-
-export const MAS_SYNC_NOTE = "MAS sync is set up in Setup › Connectors";
-
-// The MAS sync buttons. They stay disabled until the connector exists; the note says where it is set up.
+// The MAS rate sync is not built yet, so there are no buttons: a quiet note says rates are added by hand for now.
 export function SyncButtons() {
-  return (
-    <>
-      <Button disabled title={MAS_SYNC_NOTE}>
-        Sync MAS daily
-      </Button>
-      <Button disabled title={MAS_SYNC_NOTE}>
-        Sync MAS monthly
-      </Button>
-    </>
-  );
+  return <span className="foot-note">Needs the MAS connector, set up in Setup › Connectors. Add rates by hand until then.</span>;
 }

@@ -11,7 +11,7 @@ export async function renderResponsePdf(ctx: Ctx, input: { formId: string; submi
   const { submission, form, fields, companyName, files } = await getSubmission(ctx, input);
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
   const rows = fields.flatMap((field) => {
-    const value = responseAnswerText(answers[field.key]);
+    const value = responseAnswerText(answers[field.key], field.type);
     return value ? [{ label: field.label ?? field.key, value }] : [];
   });
   const html = buildResponsePdfHtml({

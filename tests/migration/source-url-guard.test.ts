@@ -58,8 +58,12 @@ describe("assertSafeSourceUrl bypasses (B2)", () => {
 
   it("carries sslmode and application_name into the config", () => {
     const config = assertSafeSourceUrl(FIXTURE + "?sslmode=require&application_name=migrate", {});
-    expect(config.ssl).toEqual({ rejectUnauthorized: false });
+    expect(config.ssl).toBe(true);
     expect(config.application_name).toBe("migrate");
+  });
+
+  it("skips certificate checks only for an explicit sslmode=no-verify", () => {
+    expect(assertSafeSourceUrl(FIXTURE + "?sslmode=no-verify", {}).ssl).toEqual({ rejectUnauthorized: false });
   });
 
   it("refuses a URL with no port, alone and with PGPORT=5433", () => {

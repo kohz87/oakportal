@@ -14,6 +14,8 @@ import { BillingSearchForm } from "./_components/BillingSearchForm";
 import { BillingStatusTabs } from "./_components/BillingStatusTabs";
 import { BillingTable } from "./_components/BillingTable";
 import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
+import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
+import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
 import { billingParams } from "./_lib/billing-href";
 import { readBillingFilter } from "./_lib/read-billing-filter";
@@ -55,6 +57,12 @@ export default async function Page({ searchParams }: PageProps) {
         actions={<ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>}
       />
       <BillingCoverageBanner banner={banner} />
+      {filter.companyId ? (
+        <CompanyScopeChip
+          label={optionLabel(companyOptions, filter.companyId)}
+          next={"/money/billing?" + billingParams({ ...filter, companyId: undefined }).toString()}
+        />
+      ) : null}
       <div className="tools">
         <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} filter={filter} />
         <BillingSearchForm filter={filter} companies={companyOptions} families={families} />

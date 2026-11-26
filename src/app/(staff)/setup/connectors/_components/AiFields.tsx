@@ -19,11 +19,12 @@ export function AiFields({ values, secretsSet }: ConnectorFieldProps) {
           defaultValue={fieldText(values, "provider") || "openrouter"}
           options={[
             { value: "openrouter", label: "OpenRouter" },
-            { value: "anthropic", label: "Anthropic (not available yet)" },
-            { value: "openai", label: "OpenAI (not available yet)" },
+            { value: "anthropic", label: "Anthropic (not available yet)", disabled: true },
+            { value: "openai", label: "OpenAI (not available yet)", disabled: true },
           ]}
         />
       </Field>
+      <p className="mut">Only OpenRouter works today. It can reach Anthropic and OpenAI models, so choose one of their models below.</p>
       <SecretField name="apiKey" label="API key" isSet={secretsSet.apiKey === true} />
       <Field label="Default model">
         <TextInput name="defaultModel" defaultValue={fieldText(values, "defaultModel")} placeholder="provider/model-name" required />

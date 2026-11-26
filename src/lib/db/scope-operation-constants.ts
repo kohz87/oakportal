@@ -41,6 +41,7 @@ export const JSON_FIELDS: Record<string, readonly string[]> = {
   FormSubmission: ["answers", "metadata"],
   FormDraft: ["answers", "metadata"],
   DocumentExtraction: ["extractedFields"],
+  VaultFinancialExtraction: ["flags"],
   ProposalField: ["currentValue", "incomingValue"],
   ServiceAgreement: ["authorizedRepresentativeSnapshots", "signerContactIds"],
   ServiceAgreementItem: ["fieldValues", "partialPlaceholdersSnapshot", "partialDependencySnapshot"],

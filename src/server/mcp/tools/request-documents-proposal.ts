@@ -15,7 +15,7 @@ import { defineMcpTool } from "../define-mcp-tool";
 
 // createDocumentRequest refuses agents, so the request is proposed here, one ProposalField for each thing that will be sent: the
 // documents, the message and the due date (when given), and the recipients (the company's primary contacts with an email, kept as
-// contact ids only; their names and emails are looked up when a person with contacts:read opens the item). The approver sees and
+// contact id and the email address shown, so the request is mailed only if that address is still the contact's at approval time). The approver sees and
 // decides every one, and only what is accepted is used.
 export const requestDocumentsProposalTool = defineMcpTool({
   name: "request_documents_proposal",
@@ -32,7 +32,7 @@ export const requestDocumentsProposalTool = defineMcpTool({
     const names = args.items.join(", ");
     const fields: AgentProposalField[] = [
       { fieldKey: DOCUMENT_REQUEST_ITEMS_KEY, label: "Documents to request", incomingValue: args.items },
-      { fieldKey: DOCUMENT_REQUEST_RECIPIENTS_KEY, label: "Send to", incomingValue: recipients.map(({ contactId }) => ({ contactId })) },
+      { fieldKey: DOCUMENT_REQUEST_RECIPIENTS_KEY, label: "Send to", incomingValue: recipients.map(({ contactId, email }) => ({ contactId, email })) },
     ];
     if (args.message) fields.push({ fieldKey: DOCUMENT_REQUEST_MESSAGE_KEY, label: "Message to the client", incomingValue: args.message });
     if (args.dueDate) fields.push({ fieldKey: DOCUMENT_REQUEST_DUE_DATE_KEY, label: "Due date", incomingValue: args.dueDate });

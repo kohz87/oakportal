@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { listVaultSchema } from "./schemas";
 import { loadCompanyNames } from "./load-company-names";
+import { loadFinancialStatuses } from "./load-financial-statuses";
 import { loadProcessingRows } from "./load-processing-rows";
 import { loadVaultStatusCounts } from "./load-vault-status-counts";
 import { buildVaultWhere } from "./vault-list-where";
@@ -41,6 +42,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
   ]);
   const processing = await loadProcessingRows(ctx, found.map((row) => row.id));
   const companies = await loadCompanyNames(ctx, found.flatMap((row) => (row.companyId ? [row.companyId] : [])));
+  const financial = await loadFinancialStatuses(ctx, found.map((row) => row.id));
   const rows = found.map((row) => {
     const pd = processing.get(row.id);
     return {
@@ -56,6 +58,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
       pipelineStatus: pd?.pipelineStatus ?? "UPLOADED",
       duplicateStatus: pd?.duplicateStatus ?? "NONE",
       pageCount: pd?.pageCount ?? null,
+      financialStatus: financial.get(row.id) ?? null,
     };
   });
   return { rows, total, counts };

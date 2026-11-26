@@ -4,6 +4,7 @@ import { errorMessage } from "@/lib/log/error-message";
 import { logger } from "@/lib/log/logger";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import type { HomeItem } from "./home-item";
+import { readProposals } from "./read-score-proposals";
 import { matchScoreWork } from "./match-score-work";
 import { SCORE_JOB_OPEN_HOURS, type ScoreWork } from "./score-work-types";
 
@@ -25,17 +26,7 @@ export async function loadScoreWork(ctx: Ctx, items: readonly HomeItem[], now: D
         take: 200,
         select: { kind: true, resource: true, resourceId: true, createdAt: true },
       }),
-      canReadIntake
-        ? scoped.proposal.findMany({
-            where: { sourceKind: "AGENT", OR: [{ status: "PENDING" }, { createdAt: { gte: since } }] },
-            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-            take: 300,
-            select: {
-              id: true, status: true, createdAt: true, companyId: true, resourceId: true, resource: true,
-              title: true, sourceName: true, changes: true,
-            },
-          })
-        : Promise.resolve([]),
+      canReadIntake ? readProposals(scoped, since) : Promise.resolve([]),
     ]);
     for (const item of items) {
       const work = matchScoreWork(item, links, proposals);

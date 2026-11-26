@@ -14,6 +14,7 @@ const base: VaultListRow = {
   pipelineStatus: "EXTRACTION_DONE",
   duplicateStatus: "NONE",
   pageCount: 3,
+  financialStatus: null,
 } as VaultListRow;
 
 describe("toQueueRow", () => {
@@ -22,6 +23,11 @@ describe("toQueueRow", () => {
     expect(row).toMatchObject({ statusLabel: "Pending review", statusTone: "amber", category: "Contracts", pages: "3", duplicate: false });
     expect(row.subCategory).toBe("Not set");
     expect(row.uploaded).toBe("25 Nov 2026");
+  });
+
+  it("carries the financial review state for the list pill", () => {
+    expect(toQueueRow(base).financialStatus).toBeNull();
+    expect(toQueueRow({ ...base, financialStatus: "APPROVED" }).financialStatus).toBe("APPROVED");
   });
 
   it("flags a suspected duplicate and shows no company or page count when there are none", () => {

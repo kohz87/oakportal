@@ -20,19 +20,19 @@ export interface HomeSources {
   requests: SectionResult;
 }
 
-export async function loadHomeSources(ctx: Ctx, clock: HomeClock): Promise<HomeSources> {
+export async function loadHomeSources(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<HomeSources> {
   let blockingCoverage: HomeItem[] = [];
   const [deadlines, tasks, envelopes, proposals, coverage, requests] = await Promise.all([
-    softSection("overdue-deadlines", () => loadOverdueDeadlineItems(ctx, clock)),
-    softSection("overdue-tasks", () => loadOverdueTaskItems(ctx, clock)),
-    softSection("attention-envelopes", () => loadAttentionEnvelopeItems(ctx)),
-    softSection("pending-approvals", () => loadPendingProposals(ctx)),
+    softSection("overdue-deadlines", () => loadOverdueDeadlineItems(ctx, clock, companyId)),
+    softSection("overdue-tasks", () => loadOverdueTaskItems(ctx, clock, companyId)),
+    softSection("attention-envelopes", () => loadAttentionEnvelopeItems(ctx, companyId)),
+    softSection("pending-approvals", () => loadPendingProposals(ctx, companyId)),
     softSection("coverage", async () => {
-      const loaded = await loadCoverageItems(ctx);
+      const loaded = await loadCoverageItems(ctx, companyId);
       blockingCoverage = loaded.blocking;
       return loaded.all;
     }),
-    softSection("overdue-requests", () => loadOverdueRequestItems(ctx, clock)),
+    softSection("overdue-requests", () => loadOverdueRequestItems(ctx, clock, companyId)),
   ]);
   return { deadlines, tasks, envelopes, proposals, coverage, blockingCoverage, requests };
 }

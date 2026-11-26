@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
 import { listCatalog } from "@/server/catalog/list-catalog";
 import { listCompanies } from "@/server/companies/list-companies";
+import { getServiceOwner } from "@/server/client-services/get-service-owner";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
 import { servicesHref } from "./_lib/services-href";
 import { parseServicesSearch } from "./_lib/services-search";
@@ -58,9 +59,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         .map((variant) => ({ value: variant.id, label: family.name + " · " + variant.name })),
     );
   const rows: RosterTableRow[] = roster.rows.map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells }));
-  const owner = search.service
-    ? roster.byFamily.flatMap((group) => group.services).find((service) => service.id === search.service)
-    : undefined;
+  // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
+  const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
     <>
       <PageHead
@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner && search.service ? (
-            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={search.status === "archived"} />
+            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} />
           ) : (
             <EmptyState title="Service not found" description="It may have been removed." icon="alert" />
           )}

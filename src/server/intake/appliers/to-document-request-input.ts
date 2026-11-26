@@ -12,13 +12,14 @@ import {
 import { readAcceptedText } from "./read-accepted-text";
 import { readChangeValue } from "./read-change-value";
 import { readRequestRecipients } from "./read-request-recipients";
+import { sameEmail } from "./same-email";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // The createAndSendDocumentRequest input for an agent's document-request proposal (propose.ts shape). Everything comes from the
 // ACCEPTED fields and nothing else: the documents, the message and the due date (each its own field the approver saw; a rejected
 // or missing one is none, never a fallback to the proposal's stored changes). The request goes only to the accepted recipients,
-// and only while each is still a linked contact with an email address. Proposals made before the message and due date became
+// and only while each is still a linked contact whose email is the one shown (otherwise the apply is refused). Proposals made before the message and due date became
 // fields are refused, and so is one with no accepted documents or no accepted recipients: nobody is mailed who was not shown.
 export async function toDocumentRequestInput(ctx: Ctx, proposal: ProposalForApply, fields: readonly FieldForApply[]) {
   if (proposal.sourceKind !== "AGENT" || readChangeValue(proposal.changes, "op") !== "createDocumentRequest") {
@@ -46,7 +47,20 @@ export async function toDocumentRequestInput(ctx: Ctx, proposal: ProposalForAppl
     );
   }
   const current = await listRequestContacts(ctx, proposal.companyId);
-  const recipientContactIds = proposed.filter((p) => current.some((c) => c.contactId === p.contactId)).map((p) => p.contactId);
+  const stillLinked = proposed.flatMap((p) => {
+    const live = current.find((c) => c.contactId === p.contactId);
+    return live ? [{ proposed: p, live }] : [];
+  });
+  // Mail goes only to the address the approver was shown. A contact whose email changed since (or a proposal that kept no
+  // address) is refused outright rather than mailed at an address nobody saw.
+  if (stillLinked.some(({ proposed: p, live }) => p.email === null || !sameEmail(p.email, live.email))) {
+    throw new AppError(
+      "A recipient's email address is not the one shown when this was proposed. Nothing was sent. Reject this proposal and request again.",
+      "RECIPIENT_CHANGED",
+      422,
+    );
+  }
+  const recipientContactIds = stillLinked.map(({ proposed: p }) => p.contactId);
   if (recipientContactIds.length === 0) {
     throw new AppError("The listed recipients no longer match this client's contacts. Reject this proposal and request again.", "NO_RECIPIENTS", 422);
   }

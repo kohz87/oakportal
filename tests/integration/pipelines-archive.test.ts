@@ -98,6 +98,15 @@ describe("pipeline duplicate, archive and unarchive", () => {
     await expect(duplicatePipeline(ctx, { pipelineId: source.id })).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  it("refuses to archive or duplicate the built-in Ad hoc tasks pipeline", async () => {
+    const { ws, ctx } = await tenant("pipe-ad-hoc");
+    const adHoc = await db.taskPipeline.create({ data: { workspaceId: ws.id, name: "Ad hoc tasks" } });
+    await expect(archivePipeline(ctx, { pipelineId: adHoc.id })).rejects.toBeInstanceOf(ConflictError);
+    await expect(duplicatePipeline(ctx, { pipelineId: adHoc.id })).rejects.toBeInstanceOf(ConflictError);
+    expect((await db.taskPipeline.findFirstOrThrow({ where: { id: adHoc.id } })).deletedAt).toBeNull();
+    expect(await db.taskPipeline.count({ where: { workspaceId: ws.id } })).toBe(1);
+  });
+
   it("denies archiving without the update permission and keeps other workspaces apart", async () => {
     const { ws, ctx } = await tenant("pipe-archive-denied");
     const source = await publishedOnboarding(ctx);

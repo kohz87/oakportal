@@ -13,11 +13,12 @@ import { lateText } from "./late-text";
 import { CLOSED_TASK_STATUSES } from "./closed-task-statuses";
 
 // My open tasks that are due today or earlier. Today's are amber, earlier ones red.
-export async function loadOverdueTaskItems(ctx: Ctx, clock: HomeClock): Promise<SectionResult> {
+export async function loadOverdueTaskItems(ctx: Ctx, clock: HomeClock, companyId?: string): Promise<SectionResult> {
   const userId = ctx.userId;
   if (userId === null || !(await hasPermission(ctx, "tasks", "read"))) return emptySection();
   const where = {
     ownerId: userId,
+    ...(companyId ? { companyId } : {}),
     deletedAt: null,
     status: { notIn: [...CLOSED_TASK_STATUSES] },
     dueDate: { lte: clock.today },

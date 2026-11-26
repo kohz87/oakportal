@@ -7,13 +7,16 @@ import { DeclinePanel } from "./DeclinePanel";
 
 // The signing screen: the signer's own documents with their field boxes, then one form that holds every answer, the
 // signature drawn or typed, and the Sign button, so everything posts to the sign route together.
-export function SignPanel({ token, session }: { token: string; session: SigningSessionView }) {
+// In a staff preview (previewEnvelopeId set) the PDFs are read through the staff route, not the signing link.
+export function SignPanel({ token, session, previewEnvelopeId }: { token: string; session: SigningSessionView; previewEnvelopeId?: string }) {
   const signatureFields = session.documents.flatMap((d) => d.fields).filter((f) => f.type === "SIGNATURE" || f.type === "INITIALS");
   const pages: SignDocumentView[] = session.documents.map((doc) => ({
     id: doc.id,
     name: doc.fileName,
     pageCount: doc.pageCount,
-    fileUrl: "/s/" + encodeURIComponent(token) + "/documents/" + encodeURIComponent(doc.id) + "/file",
+    fileUrl: previewEnvelopeId
+      ? "/documents/esigning/" + encodeURIComponent(previewEnvelopeId) + "/documents/" + encodeURIComponent(doc.id) + "/file"
+      : "/s/" + encodeURIComponent(token) + "/documents/" + encodeURIComponent(doc.id) + "/file",
     fields: doc.fields.map((f) => ({
       id: f.id,
       page: f.pageNumber,

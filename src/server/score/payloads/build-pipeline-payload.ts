@@ -9,7 +9,9 @@ export async function buildPipelinePayload(ctx: Ctx, taskId: string): Promise<Tr
   const pipelineName = view.task.pipeline?.name ?? "Pipeline";
   return {
     ref: view.task.company?.name ?? view.task.title,
-    title: pipelineName + ": " + view.task.title,
+    // Score maps ref to recordId for this kind (its report-back needs the id), so the title carries the name.
+    title: (view.task.company?.name ? view.task.company.name + " · " : "") + pipelineName + ": " + view.task.title,
+    recordId: taskId,
     link: appLink("/tasks/" + taskId),
     details: view.stages.map((stage) => String(stage.position + 1) + ". " + stage.name + " · " + stage.status),
   };

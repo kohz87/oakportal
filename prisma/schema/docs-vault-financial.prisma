@@ -1,0 +1,69 @@
+// Financial reading of a vault document (invoice, receipt or bill): header fields, totals in integer cents,
+// line items, the totals check and the review status. One current reading per document.
+
+enum VaultFinancialKind {
+  INVOICE
+  RECEIPT
+  BILL
+}
+
+enum VaultReviewStatus {
+  EXTRACTED
+  IN_REVIEW
+  APPROVED
+}
+
+model VaultFinancialExtraction {
+  id             String                 @id @default(cuid())
+  workspaceId    String
+  documentId     String
+  kind           VaultFinancialKind     @default(INVOICE)
+  reviewStatus   VaultReviewStatus      @default(EXTRACTED)
+  vendorName     String?
+  documentNumber String?
+  documentDate   DateTime?              @db.Date
+  dueDate        DateTime?              @db.Date
+  currency       String?                @db.VarChar(3)
+  subtotalCents  BigInt?
+  taxCents       BigInt?
+  totalCents     BigInt?
+  // Findings of the totals check (line amounts and sums that do not agree). Null when everything agrees.
+  flags          Json?
+  // Connector and model that read the document; null for values typed by a person.
+  provider       String?
+  model          String?
+  extractedAt    DateTime?
+  // Plain ids: approval is a person's action and the approver may later leave the workspace.
+  approvedById   String?
+  approvedByName String?
+  approvedAt     DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  workspace      Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document       Document               @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  lines          VaultExtractionLine[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, documentId])
+  @@index([workspaceId])
+  @@index([workspaceId, reviewStatus])
+  @@index([workspaceId, documentDate])
+}
+
+// One line item of a financial reading. Amounts are integer cents; the quantity is a decimal with four places.
+model VaultExtractionLine {
+  id             String                   @id @default(cuid())
+  workspaceId    String
+  extractionId   String
+  position       Int
+  description    String
+  quantity       Decimal                  @db.Decimal(14, 4)
+  unitPriceCents BigInt
+  amountCents    BigInt
+  workspace      Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  extraction     VaultFinancialExtraction @relation(fields: [workspaceId, extractionId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@unique([extractionId, position])
+  @@index([workspaceId])
+}

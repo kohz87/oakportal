@@ -425,6 +425,7 @@ src/server/client-services/group-services-by-family.ts — Groups services by fa
 src/server/client-services/matches-service-search.test.ts — Tests the company, UEN and service name search
 src/server/client-services/matches-service-search.ts — True when search text is in the service name, company name or UEN
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
+src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
 src/server/pipelines/archive-marker.ts — Reason marker that makes a soft-deleted pipeline an archived one
 src/server/pipelines/archive-pipeline.ts — Archives a pipeline (pipelines:update, audited)
 src/server/pipelines/copy-pipeline-name.test.ts — Tests the '<name> (copy)' naming

@@ -1,5 +1,6 @@
 import { ActiveFilterChips, type ActiveFilterItem, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
 import { optionLabel as labelOf } from "../../_shared/option-label";
 import type { TaskListFilters } from "../_lib/read-task-list-filters";
 import { buildTaskListHref } from "../_lib/task-filter-href";
@@ -15,7 +16,7 @@ export function TaskActiveFilters({ filters, companies, owners }: TaskActiveFilt
   const items: ActiveFilterItem[] = [];
   if (filters.q) items.push({ key: "q", label: "Search: " + filters.q, href: buildTaskListHref({ ...filters, q: "" }) });
   if (filters.status) items.push({ key: "status", label: "Status: " + humanizeEnum(filters.status), href: buildTaskListHref({ ...filters, status: undefined }) });
-  if (filters.companyId) items.push({ key: "company", label: labelOf(companies, filters.companyId), href: buildTaskListHref({ ...filters, companyId: undefined }) });
+  if (filters.companyId) items.push({ key: "company", label: labelOf(companies, filters.companyId), href: clearCompanyScopeHref(buildTaskListHref({ ...filters, companyId: undefined })), plain: true });
   if (filters.ownerId) items.push({ key: "owner", label: "Owner: " + labelOf(owners, filters.ownerId), href: buildTaskListHref({ ...filters, ownerId: undefined }) });
   return <ActiveFilterChips items={items} />;
 }

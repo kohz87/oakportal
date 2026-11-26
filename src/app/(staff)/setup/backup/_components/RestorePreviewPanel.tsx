@@ -37,7 +37,7 @@ export function RestorePreviewPanel({ options }: { options: readonly RestoreOpti
         </Button>
       </div>
       <span className="foot-note">
-        Full restore is not available yet. This preview only compares counts and changes nothing in the workspace.
+        Full restore comes after launch. This preview only compares counts and changes nothing in the workspace.
       </span>
       {error ? <p role="alert" className="notice">{error}</p> : null}
       {preview ? <RestorePreviewTable preview={preview} /> : null}

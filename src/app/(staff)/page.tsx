@@ -1,3 +1,4 @@
+import { readCompanyScope } from "./_shared/read-company-scope";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
 import { greetingForHour } from "@/server/home/greeting-for-hour";
@@ -15,7 +16,7 @@ import { StartHereCard } from "./_home/StartHereCard";
 export default async function StaffHomePage() {
   const ctx = await requireCtx();
   const now = new Date();
-  const home = await loadHomeData(ctx, now);
+  const home = await loadHomeData(ctx, now, await readCompanyScope(ctx));
   const connected = home.scoreConnected;
   return (
     <>

@@ -58,6 +58,8 @@ model Workspace {
   taskStageOutcomes                TaskStageOutcome[]
   documents                        Document[]
   processingDocuments              ProcessingDocument[]
+  vaultFinancialExtractions VaultFinancialExtraction[]
+  vaultExtractionLines      VaultExtractionLine[]
   documentPages                    DocumentPage[]
   documentTags                     DocumentTag[]
   processingDocumentTags           ProcessingDocumentTag[]

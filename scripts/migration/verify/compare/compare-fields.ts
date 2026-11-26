@@ -15,6 +15,8 @@ export interface FieldCompareInput {
   ignore: ReadonlySet<string>;
   source: Record<string, unknown>;
   target: Record<string, unknown>;
+  // --show-masked: show text with ID numbers and emails masked instead of length and tag.
+  showMasked?: boolean;
 }
 
 // Compares each mapped field of one row with the stored value. Only mismatches are returned.
@@ -39,8 +41,8 @@ export function compareFields(input: FieldCompareInput): Finding[] {
       id: input.id,
       field,
       kind: "mismatch",
-      source: displayValue(sourceField, sourceValue),
-      target: displayValue(field, actual),
+      source: displayValue(sourceField, sourceValue, input.showMasked),
+      target: displayValue(field, actual, input.showMasked),
       note: null,
     });
   }

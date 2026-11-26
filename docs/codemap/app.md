@@ -107,7 +107,7 @@ src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page
 src/app/(staff)/companies/[id]/page.tsx — Placeholder page for /companies/[id] (Phase 1)
 
 ## src/app/(staff)/companies/_components
-src/app/(staff)/companies/_components/CompanyForm.tsx — Company form used for create and edit
+src/app/(staff)/companies/_components/CompanyForm.tsx — Company form used for create and edit; the add page also shows the officer, shareholder and charge rows
 src/app/(staff)/companies/_components/CompanyFormActivityCard.tsx — Form card for primary activity (SSIC code and description)
 src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address
 src/app/(staff)/companies/_components/CompanyFormCapitalCard.tsx — Form card for paid-up capital (issued shares and amount)
@@ -169,7 +169,7 @@ src/app/(staff)/companies/actions/update-company-action.ts — Server action: sa
 src/app/(staff)/companies/bizfile/page.tsx — Upload BizFile screen (upload disabled until Phase 3)
 
 ## src/app/(staff)/companies/new
-src/app/(staff)/companies/new/page.tsx — Add company page
+src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
 
 ## src/app/(staff)/companies
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
@@ -264,7 +264,7 @@ src/app/(staff)/documents/esigning/[id]/page.tsx — Envelope page: signers, doc
 src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft
 
 ## src/app/(staff)/documents/esigning
-src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, table or cards, search and paging
+src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging
 
 ## src/app/(staff)/documents/forms/[id]/builder
 src/app/(staff)/documents/forms/[id]/builder/page.tsx — Placeholder page for /documents/forms/[id]/builder (Phase 3)
@@ -383,7 +383,7 @@ src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — inline styles rep
 src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form component of the exchange rates screen.
 src/app/(staff)/money/fx/_components/RateFilters.tsx — Rate filters component of the exchange rates screen.
 src/app/(staff)/money/fx/_components/RateRowActions.tsx — Rate row actions component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/SyncButtons.tsx — Sync buttons component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/SyncButtons.tsx — Quiet note that the MAS rate sync needs the connector (no buttons).
 src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
 src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
 src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
@@ -754,6 +754,10 @@ src/app/(staff)/documents/vault/_lib/vault-event-label.test.ts — tests for vau
 src/app/(staff)/documents/vault/_lib/vault-event-label.ts — The history line for an event type. Unknown types read as plain words
 src/app/(staff)/documents/vault/_lib/vault-href.test.ts — tests for vault href
 src/app/(staff)/documents/vault/_lib/vault-href.ts — The vault list address for these filters, with the defaults left out. Overrides replace single fields
+src/app/(staff)/documents/vault/_lib/financial-error-result.test.ts — Tests for financialErrorResult
+src/app/(staff)/documents/vault/_lib/financial-error-result.ts — A thrown error as the short message the financial screens show
+src/app/(staff)/documents/vault/_lib/financial-write-message.test.ts — Tests for financialWriteMessage
+src/app/(staff)/documents/vault/_lib/financial-write-message.ts — What a person reads after saving or approving: done now, or sent to a person with approval (an agent's call)
 src/app/(staff)/documents/vault/[id]/_components/PageImage.tsx — An image document page. The file is served by our own route, so it is not run through the image optimiser
 src/app/(staff)/documents/vault/[id]/_components/VaultBinButton.tsx — move to bin or restore
 src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx — Edits the name, category, sub-category, company and contact links of a document
@@ -792,6 +796,9 @@ src/app/(staff)/documents/vault/actions/set-vault-deleted-action.ts — Moves a 
 src/app/(staff)/documents/vault/actions/unlink-vault-document-action.ts — server action: unlink vault document
 src/app/(staff)/documents/vault/actions/update-vault-document-action.ts — Saves the details form of a vault document. Blank company and category mean "none"
 src/app/(staff)/documents/vault/actions/upload-vault-file-action.ts — Uploads one file from the upload screen. The screen sends the files one at a time, so each has its own result
+src/app/(staff)/documents/vault/actions/approve-financial-action.ts — Approves the financial details of a document
+src/app/(staff)/documents/vault/actions/read-financial-action.ts — Reads one document as an invoice, receipt or bill with the AI connector
+src/app/(staff)/documents/vault/actions/save-financial-action.ts — Saves a person's corrections to the financial details of a document
 src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
 src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
 src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — company, category, files and start button
@@ -799,6 +806,9 @@ src/app/(staff)/documents/vault/upload/_lib/add-picked-file.ts — picked file r
 src/app/(staff)/documents/vault/upload/_lib/run-upload-queue.ts — sends files one at a time
 src/app/(staff)/documents/vault/upload/_lib/upload-helpers.test.ts — unit tests for picked files and progress
 src/app/(staff)/documents/vault/upload/_lib/upload-progress.ts — progress width per file state
+src/app/(staff)/documents/vault/upload/_lib/build-upload-form.test.ts — Tests for buildUploadForm
+src/app/(staff)/documents/vault/upload/_lib/build-upload-form.ts — The form data for one upload call: the files and every option, under the names the upload action reads
+src/app/(staff)/documents/vault/upload/_lib/upload-options.ts — The choices made on the upload screen, sent with each file
 src/app/(staff)/documents/vault/upload/page.tsx — upload screen
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
 src/app/(staff)/setup/_lib/echo-form-values.ts — echoes submitted text fields after an error
@@ -1201,6 +1211,7 @@ src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listi
 src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.
 src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF of one form response (signed-in, forms read), downloaded not prefetched
 src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.ts — GET: download of a file sent with a response, always as an attachment
+src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.test.ts — Tests for form response file download
 src/app/(staff)/documents/forms/[id]/builder/_components/FormDropoffCard.tsx — Where people stop: bars per question from saved drafts
 src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
 src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
@@ -1229,3 +1240,56 @@ src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab: the c
 src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
 src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
 src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
+
+## Walkthrough polish: add-company parties, e-signing saved views, preview as client
+src/app/(staff)/companies/_components/ChargeRow.tsx — One charge row of the add-company form
+src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional officer, shareholder and charge sections of the add-company form
+src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
+src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
+src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
+src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
+src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
+src/app/(staff)/companies/_lib/party-fields.ts — Field names and limits of the repeatable party rows
+src/app/(staff)/companies/_lib/party-options.ts — Select options for officer roles, ID types and shareholder types
+src/app/(staff)/companies/_lib/party-row-count.ts — Counts the rows to show again from echoed form values
+src/app/(staff)/companies/_lib/party-row-props.ts — Props shared by the party row components
+src/app/(staff)/companies/_lib/read-company-party-input.ts — Turns the party rows of the form into service input
+src/app/(staff)/companies/_lib/read-party-rows.ts — Reads the filled-in rows of one repeatable section from the form
+src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
+src/app/(staff)/documents/esigning/_lib/read-saved-views.ts — Reads the saved envelope-list views from browser storage
+src/app/(staff)/documents/esigning/_lib/saved-view-schema.ts — Zod shape and limits of a saved envelope-list view
+src/app/(staff)/documents/esigning/_lib/saved-views-key.ts — Browser storage key of one person's saved views
+src/app/(staff)/documents/esigning/_lib/write-saved-views.ts — Writes the saved envelope-list views to browser storage
+src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, writing nothing
+src/app/(staff)/preview/_lib/safe-back-href.ts — Accepts only an in-portal path as the preview's Back link
+src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
+src/app/(staff)/preview/form/[id]/page.tsx — Staff preview of the public form
+src/app/(staff)/preview/request/[id]/page.tsx — Staff preview of the client's document request page
+
+## src/app/(staff)/documents/vault/_components/financial
+src/app/(staff)/documents/vault/_components/financial/FinancialHeaderFields.tsx — The header of a reading: who, which number, the dates, the currency and the three totals
+src/app/(staff)/documents/vault/_components/financial/FinancialLineRow.tsx — One line item: description, quantity, unit price and amount
+src/app/(staff)/documents/vault/_components/financial/FinancialLinesEditor.tsx — The line items table with add and remove
+src/app/(staff)/documents/vault/_components/financial/FinancialModelSelect.tsx — The AI model picker
+src/app/(staff)/documents/vault/_components/financial/FinancialReadButton.tsx — "Read as invoice or receipt": the AI reads the page text of the document and the details go to review
+src/app/(staff)/documents/vault/_components/financial/FinancialReviewForm.tsx — The review screen for one document's financial reading: header, line items, live totals, save and approve
+src/app/(staff)/documents/vault/_components/financial/FinancialSection.tsx — The financial card of a vault document: the review form (read by AI or typed by hand) and the read button
+src/app/(staff)/documents/vault/_components/financial/FinancialStatusPill.tsx — The review status of a financial reading as a pill
+src/app/(staff)/documents/vault/_components/financial/FinancialTotalsSummary.tsx — The totals as worked out from the lines and the three totals boxes, with any findings listed under them
+src/app/(staff)/documents/vault/_components/financial/FinancialUploadOptionsPanel.tsx — Upload options: read with AI (choose the model, add a note) or upload without AI
+src/app/(staff)/documents/vault/_components/financial/add-draft-line.ts — The draft with one more blank line at the end
+src/app/(staff)/documents/vault/_components/financial/blank-to-null-text.ts — Trimmed text, or null when it is blank
+src/app/(staff)/documents/vault/_components/financial/compute-live-totals.ts — Totals as the person types them, using the same check the server runs
+src/app/(staff)/documents/vault/_components/financial/draft-from-view.ts — The form's starting copy: the stored reading, or an empty one with a single blank line for a document not yet read
+src/app/(staff)/documents/vault/_components/financial/draft-line-ops.test.ts — Tests for review draft
+src/app/(staff)/documents/vault/_components/financial/draft-to-payload.ts — The payload the save action takes
+src/app/(staff)/documents/vault/_components/financial/financial-draft.ts — The review form's working copy
+src/app/(staff)/documents/vault/_components/financial/financial-panel-mode.test.ts — Tests for financialPanelMode
+src/app/(staff)/documents/vault/_components/financial/financial-panel-mode.ts — What the financial card of a vault document shows
+src/app/(staff)/documents/vault/_components/financial/flag-label.test.ts — Tests for flagLabel
+src/app/(staff)/documents/vault/_components/financial/flag-label.ts — A plain sentence for one totals finding, with the difference in money
+src/app/(staff)/documents/vault/_components/financial/format-optional-money.ts — Money for the summary: "Not entered" when there is no amount
+src/app/(staff)/documents/vault/_components/financial/mismatch-keys.ts — Keys of the lines whose entered amount differs from quantity times unit price (beyond a cent)
+src/app/(staff)/documents/vault/_components/financial/new-draft-line.ts — A blank line with a key that stays the same while the person types in it
+src/app/(staff)/documents/vault/_components/financial/remove-draft-line.ts — The draft without the line with this key
+src/app/(staff)/documents/vault/_components/financial/update-draft-line.ts — The draft with the named fields of one line changed

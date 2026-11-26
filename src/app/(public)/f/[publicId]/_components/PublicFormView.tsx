@@ -1,4 +1,5 @@
 import { AuthCard } from "@/components/auth/AuthCard";
+import { PreviewFreeze } from "@/components/public/PreviewFreeze";
 import type { PublicFormPageForm } from "../_lib/form-page-state";
 import { PublicFormActions } from "./PublicFormActions";
 import { PublicFormFieldRow } from "./PublicFormFieldRow";
@@ -7,17 +8,19 @@ import { PublicFormResumeLink } from "./PublicFormResumeLink";
 
 export interface PublicFormViewProps {
   form: PublicFormPageForm;
+  /** Staff preview: the fields and buttons are switched off. */
+  preview?: boolean;
 }
 
 // The form a respondent fills in. One plain <form>: the buttons choose the route (save, upload one file, or submit).
-export function PublicFormView({ form }: PublicFormViewProps) {
+export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
   const base = "/f/" + encodeURIComponent(form.publicId);
   const submitUrl = base + "/submit";
   const saveUrl = base + "/save-draft";
   const uploadUrl = base + "/upload";
   const storedByKey = new Map(form.storedFiles.map((file) => [file.fieldKey, file.name]));
-  return (
-    <AuthCard title={form.title} subtitle={form.description ?? undefined}>
+  const body = (
+    <>
       {form.notice ? <PublicFormNotice code={form.notice} /> : null}
       {form.resumeUrl ? <PublicFormResumeLink url={form.resumeUrl} /> : null}
       <form method="post" encType="multipart/form-data" action={submitUrl} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -36,6 +39,11 @@ export function PublicFormView({ form }: PublicFormViewProps) {
         ))}
         <PublicFormActions submitUrl={submitUrl} saveUrl={saveUrl} canSave={form.canSave} />
       </form>
+    </>
+  );
+  return (
+    <AuthCard title={form.title} subtitle={form.description ?? undefined}>
+      {preview ? <PreviewFreeze>{body}</PreviewFreeze> : body}
     </AuthCard>
   );
 }

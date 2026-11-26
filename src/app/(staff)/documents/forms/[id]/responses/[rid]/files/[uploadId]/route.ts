@@ -1,3 +1,4 @@
+import { contentDisposition } from "@/app/(staff)/documents/vault/[id]/file/_lib/content-disposition";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { readSubmissionUpload } from "@/server/forms/read-submission-upload";
@@ -10,11 +11,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const ctx = await requireCtx();
     const { id, rid, uploadId } = await context.params;
     const { name, mimeType, bytes } = await readSubmissionUpload(ctx, { formId: id, submissionId: rid, uploadId });
-    const safe = name.replace(/[^\w.\- ]/g, "_");
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": mimeType || "application/octet-stream",
-        "Content-Disposition": 'attachment; filename="' + safe + '"',
+        "Content-Disposition": contentDisposition("attachment", name),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

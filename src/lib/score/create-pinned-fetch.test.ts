@@ -28,6 +28,14 @@ describe("createPinnedFetch", () => {
     expect(seenHost).toBe("score.invalid:" + port);
   });
 
+  it("opens a fresh connection for every call (no pooled socket)", async () => {
+    const pinned = createPinnedFetch("127.0.0.1");
+    const ports = new Set<number>();
+    server.on("connection", (socket) => ports.add(socket.remotePort ?? 0));
+    for (let i = 0; i < 3; i++) await (await pinned("http://score.invalid:" + port + "/x", { method: "POST", body: "{}" })).text();
+    expect(ports.size).toBe(3);
+  });
+
   it("keeps at most the byte limit of the answer", async () => {
     const pinned = createPinnedFetch("127.0.0.1", 1024);
     const res = await pinned("http://score.invalid:" + port + "/big", { method: "POST", body: "{}" });

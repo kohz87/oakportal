@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { DOCUMENT_REQUEST_RECIPIENTS_KEY } from "./appliers/field-keys";
 import { assertPersonDecision } from "./assert-person-decision";
 import { proposalIdSchema } from "./schemas";
 
@@ -20,6 +21,8 @@ export async function acceptAllFields(ctx: Ctx, input: unknown): Promise<{ accep
     if (!proposal) throw new NotFoundError("This item was not found.");
     const fieldCount = await tx.proposalField.count({ where: { proposalId } });
     if (fieldCount === 0) throw new ValidationError("This item has no field changes to accept.");
+    const undecidedRecipients = await tx.proposalField.count({ where: { proposalId, decision: "PENDING", fieldKey: DOCUMENT_REQUEST_RECIPIENTS_KEY } });
+    if (undecidedRecipients > 0) await requirePermission(ctx, "contacts", "read");
     const result = await tx.proposalField.updateMany({
       where: { proposalId, decision: "PENDING" },
       data: { decision: "ACCEPTED", decidedAt: new Date() },

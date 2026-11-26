@@ -5,6 +5,7 @@ import { contactIdNumberApplier } from "./contact-id-number-applier";
 import { contactApplier } from "./contact-applier";
 import { documentRequestApplier } from "./document-request-applier";
 import { taskApplier } from "./task-applier";
+import { vaultFinancialApplier } from "./vault-financial-applier";
 import type { IntakeApplier } from "./intake-applier";
 
 // Every applier that can write an accepted change. A resource or field without one is refused.
@@ -16,4 +17,5 @@ export const INTAKE_APPLIERS: readonly IntakeApplier[] = [
   communicationApplier,
   taskApplier,
   documentRequestApplier,
+  vaultFinancialApplier,
 ];

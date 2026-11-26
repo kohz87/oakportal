@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { DOCUMENT_REQUEST_RECIPIENTS_KEY } from "./appliers/field-keys";
 import { assertPersonDecision } from "./assert-person-decision";
 import { decideFieldSchema } from "./schemas";
 
@@ -15,6 +16,8 @@ export async function decideProposalField(ctx: Ctx, input: unknown) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const field = await tx.proposalField.findFirst({ where: { id: fieldId } });
     if (!field) throw new NotFoundError("This change was not found.");
+    // Accepting recipients means approving mail to the people shown, so the approver must be able to see them.
+    if (decision === "ACCEPTED" && field.fieldKey === DOCUMENT_REQUEST_RECIPIENTS_KEY) await requirePermission(ctx, "contacts", "read");
     // A no-op write that takes the row lock, so a decision cannot slip in while the item is being applied.
     const locked = await tx.proposal.updateMany({ where: { id: field.proposalId, status: "PENDING" }, data: { status: "PENDING" } });
     if (locked.count === 0) throw new ConflictError("This item was already decided.");

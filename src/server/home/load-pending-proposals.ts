@@ -11,10 +11,10 @@ import { instantDayKey } from "./instant-day-key";
 import { proposalSourceLabel } from "./proposal-source-label";
 
 // Proposals waiting for a person to approve, oldest first. Only for people who can approve intake.
-export async function loadPendingProposals(ctx: Ctx): Promise<SectionResult> {
+export async function loadPendingProposals(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "intake", "approve"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: "PENDING" as const };
+  const where = { status: "PENDING" as const, ...(companyId ? { companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.proposal.count({ where }),
     scoped.proposal.findMany({
