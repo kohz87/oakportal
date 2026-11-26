@@ -37,6 +37,13 @@ export const deadlineRangeSchema = z
     path: ["to"],
   });
 
+// The matrix shows the next open due date per client and filing type, so it takes filters but no date range.
+export const deadlineMatrixSchema = z.object({
+  companyId: idInput.optional(),
+  ownerId: idInput.optional(),
+  serviceId: idInput.optional(),
+});
+
 export const deadlineIdSchema = z.object({ deadlineId: idInput });
 export const emptyInputSchema = z.object({});
 

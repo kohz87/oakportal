@@ -6,11 +6,12 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { auditSnapshot } from "./audit-snapshot";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
+import { ensureDeadlineForTask } from "./ensure-deadline-for-task";
 import { requireTaskRow } from "./require-task-row";
 import { updateTaskSchema } from "./schemas";
 import { proposeTaskChange } from "./propose-task-change";
 
-// Changes task details: title, description, company, owner, due date and priority.
+// Changes task details: title, description, company, owner, due date, priority and the linked deadline.
 export async function updateTask(ctx: Ctx, input: unknown) {
   const { taskId, ...patch } = parseOrThrow(updateTaskSchema, input);
   if (ctx.actor === "agent") {
@@ -20,6 +21,11 @@ export async function updateTask(ctx: Ctx, input: unknown) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const before = await requireTaskRow(tx, taskId);
     if (patch.companyId) await ensureCompanyInWorkspace(tx, patch.companyId);
+    const linkedDeadlineId = patch.deadlineOccurrenceId === undefined ? before.deadlineOccurrenceId : patch.deadlineOccurrenceId;
+    const effectiveCompanyId = patch.companyId === undefined ? before.companyId : patch.companyId;
+    if (linkedDeadlineId && (patch.deadlineOccurrenceId !== undefined || patch.companyId !== undefined)) {
+      await ensureDeadlineForTask(tx, linkedDeadlineId, effectiveCompanyId);
+    }
     const data: Prisma.TaskUncheckedUpdateInput = {};
     if (patch.title !== undefined) data.title = patch.title;
     if (patch.description !== undefined) data.description = patch.description;
@@ -27,6 +33,7 @@ export async function updateTask(ctx: Ctx, input: unknown) {
     if (patch.ownerId !== undefined) data.ownerId = patch.ownerId;
     if (patch.dueDate !== undefined) data.dueDate = patch.dueDate;
     if (patch.priority !== undefined) data.priority = patch.priority;
+    if (patch.deadlineOccurrenceId !== undefined) data.deadlineOccurrenceId = patch.deadlineOccurrenceId;
     if (Object.keys(data).length === 0) return { id: taskId };
     const after = await tx.task.update({ where: { id: taskId }, data, select: { id: true, title: true } });
     const changed = Object.keys(data);

@@ -1,0 +1,45 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import type { ActionState } from "../../../_shared/action-result";
+import { addHolidayAction } from "../actions/add-holiday-action";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+
+export interface AddHolidayFormProps {
+  calendarId: string;
+  onDone: () => void;
+}
+
+// A manual holiday: a Singapore calendar day, a name and an optional note.
+export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(addHolidayAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      <input type="hidden" name="calendarId" value={calendarId} />
+      <Field label="Date">
+        <TextInput type="date" name="date" required />
+      </Field>
+      <FieldMessages messages={errors.date} />
+      <Field label="Name">
+        <TextInput name="name" required maxLength={100} autoComplete="off" />
+      </Field>
+      <FieldMessages messages={errors.name} />
+      <Field label="Note">
+        <TextArea name="description" rows={2} />
+      </Field>
+      <FieldMessages messages={errors.description} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          Add holiday
+        </Button>
+      </div>
+    </form>
+  );
+}

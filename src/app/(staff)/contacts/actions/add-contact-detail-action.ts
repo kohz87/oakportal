@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { addContactDetail } from "@/server/contacts/add-contact-detail";
-import { actionErrorOf } from "./action-error";
-import type { ActionResult, FormState } from "./action-result";
+import { mapActionError } from "../../_shared/map-action-error";
+import type { ActionResult, ActionState } from "../../_shared/action-result";
 
-export async function addContactDetailAction(_state: FormState, formData: FormData): Promise<ActionResult> {
+export async function addContactDetailAction(_state: ActionState, formData: FormData): Promise<ActionResult> {
   const contactId = String(formData.get("contactId") ?? "");
   const label = String(formData.get("label") ?? "").trim();
   try {
@@ -19,7 +19,7 @@ export async function addContactDetailAction(_state: FormState, formData: FormDa
       purposes: formData.getAll("purposes").map(String),
     });
   } catch (err) {
-    return actionErrorOf(err);
+    return mapActionError(err);
   }
   revalidatePath("/contacts/" + contactId);
   return { ok: true };

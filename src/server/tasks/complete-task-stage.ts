@@ -11,7 +11,7 @@ import { readTaskBranches } from "./read-task-branches";
 import { resolveBranchPlan } from "./resolve-branch-plan";
 import { requireTaskRow } from "./require-task-row";
 import { completeStageSchema } from "./schemas";
-import { assertTaskAcceptsStageChange } from "./task-transitions";
+import { assertTaskAcceptsStageChange } from "./assert-task-accepts-stage-change";
 import { upsertStageOutcome } from "./upsert-stage-outcome";
 import { proposeTaskChange } from "./propose-task-change";
 

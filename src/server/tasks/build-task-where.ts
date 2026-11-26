@@ -1,5 +1,6 @@
 import type { Prisma, TaskStatus } from "@/generated/prisma/client";
-import { dueThisWeekRange, overdueBefore } from "./due-windows";
+import { dueThisWeekRange } from "./due-this-week-range";
+import { overdueBefore } from "./overdue-before";
 
 export type QuickFilter = "mine" | "dueThisWeek" | "waitingOnClient" | "overdue";
 

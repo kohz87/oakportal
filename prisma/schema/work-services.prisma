@@ -150,8 +150,10 @@ model DeadlineOccurrence {
   cancelledBy                 User?                    @relation("DeadlineOccurrenceCancellationActor", fields: [cancelledById], references: [id], onDelete: SetNull)
   closedBy                    User?                    @relation("DeadlineOccurrenceClosureActor", fields: [closedByUserId], references: [id], onDelete: SetNull)
   closedProofFile             StoredFile?              @relation(fields: [workspaceId, closedProofFileId], references: [workspaceId, id], onDelete: Restrict)
+  tasks                       Task[]
 
   @@unique([workspaceId, cycleId, milestoneKey, scheduleEntryKey])
+  @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, operativeDueDate, status])
   @@index([workspaceId, companyId, operativeDueDate, status])

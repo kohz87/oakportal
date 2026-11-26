@@ -10,6 +10,7 @@ export type TaskRowSource = TaskRefInput & {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: Date | null;
+  deadlineOccurrenceId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -35,6 +36,7 @@ export async function assembleTaskRows(ctx: Ctx, tasks: readonly TaskRowSource[]
       status: task.status,
       priority: task.priority,
       dueDate: task.dueDate,
+      deadlineOccurrenceId: task.deadlineOccurrenceId ?? null,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
       company: task.companyId ? { id: task.companyId, name: refs.companyName.get(task.companyId) ?? "" } : null,

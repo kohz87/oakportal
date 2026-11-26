@@ -4,7 +4,7 @@ import { normalizeMilestones } from "./normalize-milestones";
 import { occurrenceForCycle } from "./occurrence-for-cycle";
 import { recurrenceSchema } from "./recurrence-schema";
 import { resolveCycles } from "./resolve-cycles";
-import { singaporeDateOnlyOf } from "./singapore-date-only-of";
+import { singaporeDayKey } from "./singapore-day-key";
 import { compareDateOnly } from "./compare-date-only";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ValidationError } from "@/lib/errors";
@@ -14,8 +14,8 @@ import type { ComputeOccurrenceInput, ComputedOccurrence } from "./types";
 // starting at periodStart) it evaluates every active milestone and returns the due dates.
 // Pure: no database, no clock, no process time zone. Dates are Singapore dates.
 export function computeOccurrenceDates(input: ComputeOccurrenceInput): ComputedOccurrence[] {
-  const start = singaporeDateOnlyOf(input.periodStart);
-  const end = singaporeDateOnlyOf(input.periodEnd);
+  const start = singaporeDayKey(input.periodStart);
+  const end = singaporeDayKey(input.periodEnd);
   if (compareDateOnly(start, end) > 0) throw new ValidationError("Period start must be on or before period end");
   const recurrence = parseOrThrow(recurrenceSchema, input.ruleVersion.recurrence);
   assertApplicabilitySupported(input.ruleVersion.applicability);

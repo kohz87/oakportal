@@ -6,8 +6,8 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assembleDeadlineRows } from "./assemble-deadline-rows";
 import { findDeadlineOrThrow } from "./find-deadline-or-throw";
 import { deadlineIdSchema } from "./schemas";
-import { sgToday } from "./sg-today";
-import { storedDayKey } from "./stored-day-key";
+import { sgToday } from "@/lib/deadlines/sg-today";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 // One occurrence with its names, timing and the proof file when it was closed with one.
 export async function getDeadline(ctx: Ctx, input: unknown) {

@@ -158,9 +158,6 @@ src/app/(staff)/companies/_lib/read-company-form-input.test.ts — Tests for rea
 src/app/(staff)/companies/_lib/read-company-form-input.ts — Turns the company form data into service input (blank optional fields become null)
 src/app/(staff)/companies/_lib/read-company-list-filters.test.ts — Tests for read-company-list-filters
 src/app/(staff)/companies/_lib/read-company-list-filters.ts — Reads the company list filters (q, stage, owner=me) from the URL
-src/app/(staff)/companies/_lib/read-form-text.ts — Reads a trimmed text field from form data
-src/app/(staff)/companies/_lib/read-optional-form-text.test.ts — Tests for read-optional-form-text
-src/app/(staff)/companies/_lib/read-optional-form-text.ts — Reads a trimmed text field, or null when blank
 src/app/(staff)/companies/_lib/to-company-action-state.test.ts — Tests for to-company-action-state
 src/app/(staff)/companies/_lib/to-company-action-state.ts — Maps a thrown error to a company form state
 src/app/(staff)/companies/_lib/to-date-input-value.test.ts — Tests for to-date-input-value
@@ -217,8 +214,6 @@ src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit history page
 src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
 
 ## src/app/(staff)/contacts/actions
-src/app/(staff)/contacts/actions/action-error.ts — Maps service errors to action results
-src/app/(staff)/contacts/actions/action-result.ts — Result and form-state types for contact actions
 src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
 src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
 src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
@@ -442,7 +437,6 @@ src/app/(staff)/companies/[id]/_components/to-options.ts — Turns enum values i
 src/app/(staff)/companies/[id]/_components/with-blank-option.ts — Adds a blank option to a select list
 
 ## src/app/(staff)/companies/[id]/actions
-src/app/(staff)/companies/[id]/actions/action-result.ts — Result types of the client page actions
 src/app/(staff)/companies/[id]/actions/add-officer-action.ts — Server action: adds an officer
 src/app/(staff)/companies/[id]/actions/add-shareholder-action.ts — Server action: adds a shareholder
 src/app/(staff)/companies/[id]/actions/assign-company-owner-action.ts — Server action: sets the owner to a workspace member or clears it
@@ -450,11 +444,7 @@ src/app/(staff)/companies/[id]/actions/contact-hit.ts — Type of a contact sear
 src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
 src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
 src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
-src/app/(staff)/companies/[id]/actions/form-text.test.ts — Tests for form-text
-src/app/(staff)/companies/[id]/actions/form-text.ts — Reads a form field as trimmed text, blank as undefined
 src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
-src/app/(staff)/companies/[id]/actions/map-action-error.test.ts — Tests for map-action-error
-src/app/(staff)/companies/[id]/actions/map-action-error.ts — Maps a thrown error to a form result
 src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
 src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
 src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating

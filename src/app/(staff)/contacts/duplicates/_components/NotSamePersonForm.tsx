@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TextInput } from "@/components/ui";
-import type { FormState } from "../../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import { recordDuplicateDecisionAction } from "../../actions/record-duplicate-decision-action";
 
 export interface NotSamePersonFormProps {
@@ -15,7 +15,7 @@ export interface NotSamePersonFormProps {
 // so the pair leaves the page unless one of the records changes later.
 export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormProps) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<FormState, FormData>(recordDuplicateDecisionAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(recordDuplicateDecisionAction, null);
 
   useEffect(() => {
     if (state?.ok) router.refresh();

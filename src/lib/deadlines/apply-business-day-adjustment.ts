@@ -1,5 +1,5 @@
 import { adjustToBusinessDay } from "./adjust-to-business-day";
-import { singaporeDateOnlyOf } from "./singapore-date-only-of";
+import { singaporeDayKey } from "./singapore-day-key";
 import { singaporeMidnight } from "./singapore-midnight";
 import type { BusinessDayAdjustmentMode, DateOnly, EngineContext } from "./types";
 
@@ -7,5 +7,5 @@ import type { BusinessDayAdjustmentMode, DateOnly, EngineContext } from "./types
 export function applyBusinessDayAdjustment(value: DateOnly, mode: BusinessDayAdjustmentMode, ctx: EngineContext): DateOnly {
   if (mode === "NONE") return value;
   const adjusted = adjustToBusinessDay(singaporeMidnight(value), mode, ctx.holidayDates);
-  return singaporeDateOnlyOf(adjusted);
+  return singaporeDayKey(adjusted);
 }

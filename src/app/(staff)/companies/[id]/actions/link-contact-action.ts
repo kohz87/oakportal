@@ -3,11 +3,11 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listContacts } from "@/server/contacts/list-contacts";
 import { linkContactToCompany } from "@/server/contacts/link-contact-to-company";
-import type { ActionResult } from "./action-result";
+import type { ActionResult } from "../../../_shared/action-result";
 import type { ContactHit } from "./contact-hit";
 import { formFlag } from "./form-flag";
-import { formText } from "./form-text";
-import { mapActionError } from "./map-action-error";
+import { formText } from "../../../_shared/form-text";
+import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 export type LinkContactResult = ActionResult<{ linked: boolean; hits: ContactHit[]; searchTerm: string }>;

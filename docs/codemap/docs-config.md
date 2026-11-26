@@ -28,3 +28,7 @@ package.json — Scripts (dev, build, check, db:*), dependencies, Node 24
 prisma.config.ts — See Database
 tsconfig.json — Strict TypeScript, "@" path alias
 vitest.config.mts — See Tests
+
+## docs/codemap
+docs/codemap/app-work.md — Code map for src/app/(staff) tasks, pipelines, deadlines, services, setup and shared files
+docs/codemap/server-work.md — Code map for the Phase 2 services in src/server

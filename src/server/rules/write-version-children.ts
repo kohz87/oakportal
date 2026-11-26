@@ -1,5 +1,6 @@
 import type { RuleDefinition } from "./schemas";
-import { milestoneRows, parameterRows } from "./definition-rows";
+import { milestoneRows } from "./milestone-rows";
+import { parameterRows } from "./parameter-rows";
 import type { ScopedTx } from "./scoped-tx";
 
 // Replaces the parameters and milestones of a draft version with the rows of a validated definition.

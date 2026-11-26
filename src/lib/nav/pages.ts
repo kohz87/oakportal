@@ -20,9 +20,11 @@ export const PAGES: readonly NavPage[] = [
   { id: "acra", label: "ACRA records", section: "clients", path: "/acra" },
 
   { id: "tasks", label: "Tasks", section: "work", path: "/tasks" },
+  { id: "task", label: "Task", section: "work", path: "/tasks/[id]", hidden: true, parent: "tasks" },
   { id: "deadlines", label: "Deadlines", section: "work", path: "/deadlines", badgeKey: "overdue" },
   { id: "services", label: "Services", section: "work", path: "/services" },
   { id: "pipelines", label: "Pipelines", section: "work", path: "/pipelines" },
+  { id: "pipeline", label: "Pipeline", section: "work", path: "/pipelines/[id]", hidden: true, parent: "pipelines" },
 
   { id: "vault", label: "Document vault", section: "docs", path: "/documents/vault" },
   { id: "vaultdoc", label: "Vault document", section: "docs", path: "/documents/vault/[id]", hidden: true, parent: "vault" },
@@ -47,6 +49,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "roles", label: "Roles", section: "setup", setupGroup: "People", path: "/setup/roles" },
   { id: "catalog", label: "Service catalog", section: "setup", setupGroup: "Services", path: "/setup/catalog" },
   { id: "rules", label: "Deadline rules", section: "setup", setupGroup: "Services", path: "/setup/rules" },
+  { id: "rule", label: "Deadline rule", section: "setup", setupGroup: "Services", path: "/setup/rules/[id]", hidden: true, parent: "rules" },
   { id: "calendar", label: "Business calendar", section: "setup", setupGroup: "Services", path: "/setup/calendar" },
   { id: "templates", label: "Documents", section: "setup", setupGroup: "Templates", path: "/setup/templates" },
   { id: "partials", label: "Partials", section: "setup", setupGroup: "Templates", path: "/setup/partials" },

@@ -1,5 +1,5 @@
 import type { StageActionType, StoredStageConfig } from "@/server/pipelines/stage-action-config";
-import { readStoredConfig } from "@/server/pipelines/stage-action-config";
+import { readStoredConfig } from "@/server/pipelines/read-stored-config";
 import type { TaskBranch } from "./read-task-branches";
 
 export type SeedSourceStage = {

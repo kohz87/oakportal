@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dueThisWeekRange, endOfWeek, overdueBefore } from "./due-windows";
-import { parseDateOnly, singaporeDay } from "./scoped-day";
+import { dayKeyToDbDate as parseDateOnly } from "@/lib/deadlines/day-key-to-db-date";
+import { toStoredDate as singaporeDay } from "@/lib/deadlines/to-stored-date";
+import { dueThisWeekRange } from "./due-this-week-range";
+import { endOfWeek } from "./end-of-week";
+import { overdueBefore } from "./overdue-before";
 
 // 27 Nov 2026 is a Friday. 12:00 in Singapore is 04:00 UTC.
 const FRIDAY_NOON_SG = new Date("2026-11-27T04:00:00Z");

@@ -1,4 +1,5 @@
 import type { getScopedDb } from "@/lib/db/scoped";
+import { asRecord } from "./as-record";
 
 type ScopedDb = ReturnType<typeof getScopedDb>;
 export type ServiceRuleSummary = {
@@ -8,6 +9,8 @@ export type ServiceRuleSummary = {
   enabled: boolean;
   applicabilityState: string;
   applicabilityReason: string | null;
+  // The values entered for this service so far, by parameter key.
+  parameterValues: Record<string, unknown>;
 };
 
 // Rule rows of several services, grouped by service id. Rule names come from a second scoped query.
@@ -15,7 +18,7 @@ export async function loadServiceRuleSummaries(scoped: ScopedDb, serviceIds: str
   const rows = await scoped.clientServiceDeadlineRule.findMany({
     where: { clientServiceId: { in: serviceIds } },
     orderBy: [{ id: "asc" }],
-    select: { clientServiceId: true, ruleId: true, enabled: true, applicabilityState: true, applicabilityReason: true },
+    select: { clientServiceId: true, ruleId: true, enabled: true, applicabilityState: true, applicabilityReason: true, parameterValues: true },
   });
   const rules = await scoped.deadlineRule.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.ruleId))] } },
@@ -33,6 +36,7 @@ export async function loadServiceRuleSummaries(scoped: ScopedDb, serviceIds: str
       enabled: row.enabled,
       applicabilityState: row.applicabilityState,
       applicabilityReason: row.applicabilityReason,
+      parameterValues: asRecord(row.parameterValues),
     });
     byService.set(row.clientServiceId, list);
   }

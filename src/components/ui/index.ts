@@ -32,3 +32,5 @@ export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { ProgressBar, type ProgressBarProps } from "./ProgressBar";
 export { CompanyMark, type CompanyMarkProps } from "./CompanyMark";
 export { Avatar, type AvatarProps } from "./Avatar";
+export { ColumnsChooser, type ColumnsChooserProps } from "./ColumnsChooser";
+export { useColumnVisibility } from "./use-column-visibility";

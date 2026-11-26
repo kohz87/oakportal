@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { Button, SelectInput, TextInput } from "@/components/ui";
-import type { FormState } from "../actions/action-result";
+import type { ActionState } from "../../_shared/action-result";
 import { linkContactAction } from "../actions/link-contact-action";
 
 export interface LinkCompanyFormProps {
@@ -12,7 +12,7 @@ export interface LinkCompanyFormProps {
 }
 
 export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFormProps) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(linkContactAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(linkContactAction, null);
 
   useEffect(() => {
     if (state?.ok) onDone();

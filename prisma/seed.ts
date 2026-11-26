@@ -13,6 +13,14 @@ import { seedOfficers } from "./seed-data/crm/officers";
 import { seedShareholders } from "./seed-data/crm/shareholders";
 import { seedCommunications } from "./seed-data/crm/communications";
 import { seedAcraEntities } from "./seed-data/crm/acra-entities";
+import { makeSystemCtx } from "../src/lib/ctx/system-ctx";
+import { countWorkRows } from "./seed-data/work/count-work-rows";
+import { seedBusinessCalendar } from "./seed-data/work/seed-business-calendar";
+import { seedClientServices } from "./seed-data/work/seed-client-services";
+import { seedDeadlineRules } from "./seed-data/work/seed-deadline-rules";
+import { seedPipelines } from "./seed-data/work/seed-pipelines";
+import { seedServiceCatalog } from "./seed-data/work/seed-service-catalog";
+import { seedTasks } from "./seed-data/work/seed-tasks";
 
 // Fills the development database with made-up sample data. Safe to run repeatedly.
 // Usage: SEED_PASSWORD=... npx tsx prisma/seed.ts
@@ -43,6 +51,15 @@ async function main(): Promise<void> {
     await seedShareholders(db, crmWorkspaceId);
     await seedCommunications(db, crmWorkspaceId);
 
+    // Work sample data (oaktree only): calendar and rules first, then the catalog, services, pipelines and tasks.
+    const oakId = crmWorkspaceId;
+    await seedBusinessCalendar(db, oakId);
+    await seedDeadlineRules(db, oakId);
+    await seedServiceCatalog(db, oakId);
+    await seedClientServices(db, oakId, makeSystemCtx);
+    await seedPipelines(db, oakId, makeSystemCtx(oakId, "Oaktree seed"));
+    await seedTasks(db, oakId, makeSystemCtx(oakId, "Oaktree seed"));
+
     const counts = await countSeededRows(db);
     console.log("Row counts after seed:");
     console.log(`  Workspace        ${counts.workspaces}`);
@@ -60,6 +77,7 @@ async function main(): Promise<void> {
     ] as const) {
       console.log("  " + label.padEnd(16) + " " + count + " (oaktree)");
     }
+    for (const line of await countWorkRows(db, oakId)) console.log("  " + line + " (oaktree)");
     for (const [slug, n] of Object.entries(counts.permissionsByWorkspace)) {
       console.log(`  permissions in ${slug}: ${n}`);
     }

@@ -5,7 +5,8 @@ import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { toPlain } from "@/server/companies/to-plain";
 import { deadlineTiming } from "./deadline-timing";
 import { uniqueValues as unique } from "./unique-values";
-import { storedDayKey } from "./stored-day-key";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
+import { loadLinkedTasks } from "./load-linked-tasks";
 
 type ScopedDb = ReturnType<typeof getScopedDb>;
 
@@ -16,20 +17,26 @@ export async function assembleDeadlineRows(
   occurrences: DeadlineOccurrence[],
   todayKey: string,
 ) {
-  const [companies, services, cycles] = await Promise.all([
+  const [companies, services, cycles, linkedTasks] = await Promise.all([
     scoped.company.findMany({
       where: { id: { in: unique(occurrences.map((o) => o.companyId)) } },
       select: { id: true, name: true, ownerUserId: true },
     }),
     scoped.clientService.findMany({
       where: { id: { in: unique(occurrences.map((o) => o.clientServiceId)) } },
-      select: { id: true, serviceName: true, familyName: true },
+      select: { id: true, serviceName: true, familyName: true, status: true },
     }),
     scoped.serviceCycle.findMany({
       where: { id: { in: unique(occurrences.map((o) => o.cycleId)) } },
-      select: { id: true, periodKey: true },
+      select: { id: true, periodKey: true, ruleId: true },
     }),
+    loadLinkedTasks(scoped, occurrences.map((o) => o.id)),
   ]);
+  const rules = await scoped.deadlineRule.findMany({
+    where: { id: { in: unique(cycles.map((c) => c.ruleId)) } },
+    select: { id: true, code: true, name: true },
+  });
+  const ruleById = new Map(rules.map((r) => [r.id, r]));
   const companyById = new Map(companies.map((c) => [c.id, c]));
   const serviceById = new Map(services.map((s) => [s.id, s]));
   const cycleById = new Map(cycles.map((c) => [c.id, c]));
@@ -41,6 +48,7 @@ export async function assembleDeadlineRows(
       const company = companyById.get(occ.companyId);
       const service = occ.clientServiceId ? serviceById.get(occ.clientServiceId) : undefined;
       const cycle = cycleById.get(occ.cycleId);
+      const rule = cycle ? ruleById.get(cycle.ruleId) : undefined;
       const dueDay = storedDayKey(occ.operativeDueDate);
       const ownerId = ownerIds[i] ?? null;
       return {
@@ -52,7 +60,12 @@ export async function assembleDeadlineRows(
         ownerName: ownerId ? (owners.get(ownerId) ?? null) : null,
         serviceName: service?.serviceName ?? null,
         familyName: service?.familyName ?? null,
+        // A paused service keeps its deadlines; this flags them.
+        servicePaused: service?.status === "PAUSED",
         periodKey: cycle?.periodKey ?? null,
+        ruleCode: rule?.code ?? null,
+        ruleName: rule?.name ?? null,
+        linkedTask: linkedTasks.get(occ.id) ?? null,
       };
     }),
   );

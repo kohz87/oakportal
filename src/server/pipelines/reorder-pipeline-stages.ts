@@ -4,7 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { assertBranchesValid } from "./validate-branches";
+import { assertBranchesValid } from "./assert-branches-valid";
 import { reindexStagePositions } from "./reindex-stage-positions";
 import { requireDraftVersion } from "./require-draft-version";
 import { reorderStagesSchema } from "./schemas";

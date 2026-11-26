@@ -14,6 +14,8 @@ import { getDeadline } from "@/server/deadlines/get-deadline";
 import { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { reopenDeadline } from "@/server/deadlines/reopen-deadline";
+import { createTask } from "@/server/tasks/create-task";
+import { updateTask } from "@/server/tasks/update-task";
 import { waiveDeadline } from "@/server/deadlines/waive-deadline";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -47,6 +49,9 @@ const GRANTS: [string, PermissionAction][] = [
   ["deadlines", "CREATE"],
   ["deadlines", "READ"],
   ["deadlines", "UPDATE"],
+  ["tasks", "CREATE"],
+  ["tasks", "READ"],
+  ["tasks", "UPDATE"],
 ];
 
 // Creates a company with one annual service and its generated deadlines. Returns the first deadline.
@@ -130,10 +135,31 @@ describe("deadlines", () => {
     await expect(assignDeadlineOwner(ctx, { deadlineId: deadline.id, ownerUserId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it("returns the matrix with the month of the deadline", async () => {
+  it("links a task to a deadline and shows the open task with its stage on the deadline row", async () => {
+    const { ctx, deadline } = await fixture();
+    const task = (await createTask(ctx, { title: "File the return", companyId: deadline.companyId, deadlineOccurrenceId: deadline.id })) as { id: string };
+    const row = await getDeadline(ctx, { deadlineId: deadline.id });
+    expect(row.linkedTask).toMatchObject({ id: task.id, title: "File the return", status: "NOT_STARTED" });
+    const listed = await listDeadlines(ctx, { companyId: deadline.companyId });
+    expect(listed.rows.find((r) => r.id === deadline.id)?.linkedTask?.id).toBe(task.id);
+  });
+
+  it("refuses a task link to a deadline of another company, or one that does not exist", async () => {
+    const { ctx, deadline } = await fixture();
+    const other = await createCompany(ctx, { uen: "202699003J", name: "Meranti Bio Labs" });
+    await expect(createTask(ctx, { title: "Wrong company", companyId: other.id, deadlineOccurrenceId: deadline.id })).rejects.toBeInstanceOf(ValidationError);
+    await expect(createTask(ctx, { title: "No such deadline", deadlineOccurrenceId: "missing-deadline" })).rejects.toThrow();
+    const task = (await createTask(ctx, { title: "Plain task", companyId: other.id })) as { id: string };
+    await expect(updateTask(ctx, { taskId: task.id, deadlineOccurrenceId: deadline.id })).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("returns the matrix with the next open due date per client and filing type", async () => {
     const { ctx, deadline } = await fixture();
     const matrix = await getDeadlineMatrix(ctx, { from: "2026-01-01", to: "2026-12-31" });
-    expect(matrix.months).toContain(deadline.operativeDueDate.toISOString().slice(0, 7));
     expect(matrix.companies.map((c) => c.name)).toContain("Harbourline Logistics");
+    const cells = Object.values(matrix.cells[deadline.companyId] ?? {});
+    expect(cells.length).toBeGreaterThan(0);
+    expect(cells.some((cell) => cell.deadlineId === deadline.id && cell.dueDay === deadline.operativeDueDate.toISOString().slice(0, 10))).toBe(true);
+    expect(matrix.columns.length).toBeGreaterThan(0);
   });
 });

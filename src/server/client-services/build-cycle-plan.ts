@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { computeOccurrenceDates } from "@/lib/deadlines/compute-occurrence-dates";
-import { toSgMidnight } from "@/server/deadlines/to-sg-midnight";
-import { toStoredDate } from "@/server/deadlines/to-stored-date";
+import { toSgMidnight } from "@/lib/deadlines/to-sg-midnight";
+import { toStoredDate } from "@/lib/deadlines/to-stored-date";
 import type { CyclePeriod } from "./build-cycle-periods";
 import { hashJson } from "./hash-json";
 import type { CatalogEntry } from "./load-rule-catalog";

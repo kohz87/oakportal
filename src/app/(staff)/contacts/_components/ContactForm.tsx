@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { ButtonLink, Card, ChipGroup } from "@/components/ui";
-import type { FormAction, FormState } from "../actions/action-result";
+import type { FormAction, ActionState } from "../../_shared/action-result";
 import { ContactContactFields } from "./ContactContactFields";
 import type { ContactFormInitial } from "./contact-form-initial";
 import { ContactIdentityFields } from "./ContactIdentityFields";
@@ -21,7 +21,7 @@ const TYPE_OPTIONS = [
 
 // Shared form for adding and editing a contact. The action redirects on success; errors show inline.
 export function ContactForm({ mode, action, initial, cancelHref }: ContactFormProps) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(action, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
   const [contactType, setContactType] = useState<string>(initial?.contactType ?? "INDIVIDUAL");
   const [purposes, setPurposes] = useState<string[]>([]);
   const errors = state && !state.ok ? state.fieldErrors : {};

@@ -1,0 +1,33 @@
+import { Card, Pill, type SelectOption } from "@/components/ui";
+import { stageTypeLabel } from "../../../pipelines/_lib/stage-type-labels";
+import { stageStatusView } from "../../_lib/stage-status-view";
+import type { TaskDetailStage } from "../_lib/task-detail-types";
+import { outcomeForActionType } from "../_lib/outcome-for-action-type";
+import { ChecklistTick } from "./ChecklistTick";
+import { CompleteStageForm } from "./CompleteStageForm";
+
+export interface CurrentStageCardProps {
+  stage: TaskDetailStage;
+  companies: SelectOption[] | null;
+}
+
+// The stage the task is on now: its checklist and the form that completes it.
+export function CurrentStageCard({ stage, companies }: CurrentStageCardProps) {
+  const view = stageStatusView(stage.status);
+  const outcome = outcomeForActionType(stage.actionType);
+  return (
+    <Card
+      title="Current stage"
+      subtitle={stage.name + " · " + stageTypeLabel(stage.actionType)}
+      actions={<Pill tone={view.tone}>{view.label}</Pill>}
+    >
+      {stage.description ? <p className="mut">{stage.description}</p> : null}
+      <div className="list">
+        {stage.checklistItems.map((item) => (
+          <ChecklistTick key={item.id} id={item.id} label={item.label} done={item.isCompleted} />
+        ))}
+      </div>
+      <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} />
+    </Card>
+  );
+}

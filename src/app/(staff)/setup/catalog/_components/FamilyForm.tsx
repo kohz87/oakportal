@@ -1,0 +1,63 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import type { ActionState } from "../../../_shared/action-result";
+import { saveFamilyAction } from "../actions/save-family-action";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+
+export interface FamilyEditValues {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  displayColor: string;
+  displayOrder: number;
+}
+
+export interface FamilyFormProps {
+  family?: FamilyEditValues;
+  onDone: () => void;
+}
+
+// Create or edit a service family. Errors stay on the form.
+export function FamilyForm({ family, onDone }: FamilyFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveFamilyAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      {family ? <input type="hidden" name="familyId" value={family.id} /> : null}
+      <Field label="Code">
+        <TextInput name="code" required maxLength={100} autoComplete="off" defaultValue={family?.code ?? ""} />
+      </Field>
+      <FieldMessages messages={errors.code} />
+      <Field label="Name">
+        <TextInput name="name" required maxLength={200} defaultValue={family?.name ?? ""} />
+      </Field>
+      <FieldMessages messages={errors.name} />
+      <Field label="Description">
+        <TextArea name="description" rows={2} defaultValue={family?.description ?? ""} />
+      </Field>
+      <FieldMessages messages={errors.description} />
+      <div className="svc-two">
+        <Field label="Colour">
+          <TextInput type="color" name="displayColor" defaultValue={(family?.displayColor ?? "#2F6F5E").toLowerCase()} />
+        </Field>
+        <Field label="Display order">
+          <TextInput type="number" name="displayOrder" min={0} defaultValue={family?.displayOrder ?? 0} />
+        </Field>
+      </div>
+      <FieldMessages messages={[...(errors.displayColor ?? []), ...(errors.displayOrder ?? [])]} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          {family ? "Save family" : "Add family"}
+        </Button>
+      </div>
+    </form>
+  );
+}

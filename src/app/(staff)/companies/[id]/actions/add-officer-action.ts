@@ -2,9 +2,9 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { addOfficer } from "@/server/companies/add-officer";
-import type { ActionResult } from "./action-result";
-import { formText } from "./form-text";
-import { mapActionError } from "./map-action-error";
+import type { ActionResult } from "../../../_shared/action-result";
+import { formText } from "../../../_shared/form-text";
+import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 // Adds an officer. A typed ID number is encrypted by the service; only its last four digits are shown afterwards.

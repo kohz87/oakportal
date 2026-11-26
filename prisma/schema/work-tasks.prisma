@@ -57,28 +57,31 @@ model TaskPipelineStage {
 }
 
 model Task {
-  id                String              @id @default(cuid())
-  workspaceId       String
-  pipelineVersionId String
+  id                   String              @id @default(cuid())
+  workspaceId          String
+  pipelineVersionId    String
   // Optional company; Restrict because a composite key cannot be set null.
-  companyId         String?
+  companyId            String?
+  // Optional link to the deadline this task works on; Restrict because a composite key cannot be set null.
+  deadlineOccurrenceId String?
   // Oakcloud owner, kept for one-to-one migration.
-  ownerId           String?
-  title             String              @db.VarChar(300)
-  description       String?
-  status            TaskStatus          @default(NOT_STARTED)
-  priority          TaskPriority        @default(MEDIUM)
-  dueDate           DateTime?           @db.Date
-  snapshotLockedAt  DateTime?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  deletedAt         DateTime?
-  deletedReason     String?
-  workspace         Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  pipelineVersion   TaskPipelineVersion @relation(fields: [workspaceId, pipelineVersionId], references: [workspaceId, id], onDelete: Restrict)
-  company           Company?            @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
-  owner             User?               @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  stages            TaskStage[]
+  ownerId              String?
+  title                String              @db.VarChar(300)
+  description          String?
+  status               TaskStatus          @default(NOT_STARTED)
+  priority             TaskPriority        @default(MEDIUM)
+  dueDate              DateTime?           @db.Date
+  snapshotLockedAt     DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  deletedAt            DateTime?
+  deletedReason        String?
+  workspace            Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  pipelineVersion      TaskPipelineVersion @relation(fields: [workspaceId, pipelineVersionId], references: [workspaceId, id], onDelete: Restrict)
+  company              Company?            @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  deadlineOccurrence   DeadlineOccurrence? @relation(fields: [workspaceId, deadlineOccurrenceId], references: [workspaceId, id], onDelete: Restrict)
+  owner                User?               @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  stages               TaskStage[]
   // links to company recovery contexts and e-signing preparations come in Phase 3
 
   @@unique([workspaceId, id])
@@ -87,6 +90,7 @@ model Task {
   @@index([workspaceId, pipelineVersionId])
   @@index([workspaceId, companyId])
   @@index([workspaceId, ownerId])
+  @@index([workspaceId, deadlineOccurrenceId])
   @@index([workspaceId, dueDate])
 }
 

@@ -1,0 +1,14 @@
+/* Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar). The shell hides .notice on narrow screens, so these have their own classes. */
+.work-error{flex-basis:100%;font-size:13px;color:var(--red);margin:0}
+.work-error:empty{display:none}
+.work-note{font-size:12.5px;color:var(--muted);margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.svc-form{display:flex;flex-direction:column;gap:12px}
+.svc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.svc-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.svc-inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.svc-check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}
+.svc-check input{width:18px;height:18px;accent-color:var(--ink)}
+.li.svc-row{flex-wrap:wrap;row-gap:8px}
+.svc-hint{font-size:12.5px;color:var(--muted);margin:0}
+.svc-error{font-size:13px;color:var(--red);margin:0}
+.svc-error:empty{display:none}

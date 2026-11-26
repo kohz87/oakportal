@@ -27,4 +27,11 @@ export const endServiceSchema = z.object({
   reason: z.string().trim().min(1).max(500).optional(),
 });
 
+export const pauseServiceSchema = z.object({
+  clientServiceId: idInput,
+  reason: z.string().trim().min(1).max(500).optional(),
+});
+
+export const resumeServiceSchema = z.object({ clientServiceId: idInput });
+
 export const generateCyclesSchema = z.object({ clientServiceId: idInput });

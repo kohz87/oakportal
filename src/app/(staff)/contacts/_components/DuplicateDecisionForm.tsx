@@ -2,12 +2,12 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { TextInput } from "@/components/ui";
-import type { FormState } from "../actions/action-result";
+import type { ActionState } from "../../_shared/action-result";
 import { recordDuplicateDecisionAction } from "../actions/record-duplicate-decision-action";
 
 // Records "Not the same person". The reason is required by the service.
 export function DuplicateDecisionForm({ contactId, candidateId }: { contactId: string; candidateId: string }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(recordDuplicateDecisionAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(recordDuplicateDecisionAction, null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

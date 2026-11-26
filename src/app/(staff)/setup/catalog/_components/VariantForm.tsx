@@ -1,0 +1,85 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import type { ActionState } from "../../../_shared/action-result";
+import { saveVariantAction } from "../actions/save-variant-action";
+import { cadenceLabel } from "../_lib/cadence-label";
+import { MONITORING_PROFILE_VALUES, SERVICE_CADENCE_VALUES } from "../_lib/option-lists";
+import { monitoringLabel } from "../_lib/monitoring-label";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+
+export interface VariantEditValues {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  serviceCadence: string;
+  customCadenceLabel: string | null;
+  displayOrder: number;
+  monitoringProfiles: string[];
+}
+
+export interface VariantFormProps {
+  familyId: string;
+  variant?: VariantEditValues;
+  onDone: () => void;
+}
+
+const CADENCE_OPTIONS = SERVICE_CADENCE_VALUES.map((value) => ({ value, label: cadenceLabel(value, null) }));
+
+// Create or edit a service variant. Errors stay on the form.
+export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveVariantAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      {variant ? <input type="hidden" name="variantId" value={variant.id} /> : <input type="hidden" name="familyId" value={familyId} />}
+      <div className="svc-two">
+        <Field label="Code">
+          <TextInput name="code" required maxLength={100} autoComplete="off" defaultValue={variant?.code ?? ""} />
+        </Field>
+        <Field label="Name">
+          <TextInput name="name" required maxLength={200} defaultValue={variant?.name ?? ""} />
+        </Field>
+      </div>
+      <FieldMessages messages={[...(errors.code ?? []), ...(errors.name ?? [])]} />
+      <Field label="Description">
+        <TextArea name="description" rows={2} defaultValue={variant?.description ?? ""} />
+      </Field>
+      <FieldMessages messages={errors.description} />
+      <div className="svc-two">
+        <Field label="Cadence">
+          <SelectInput name="serviceCadence" options={CADENCE_OPTIONS} defaultValue={variant?.serviceCadence ?? "ANNUALLY"} />
+        </Field>
+        <Field label="Custom cadence label">
+          <TextInput name="customCadenceLabel" maxLength={100} defaultValue={variant?.customCadenceLabel ?? ""} />
+        </Field>
+        <Field label="Display order">
+          <TextInput type="number" name="displayOrder" min={0} defaultValue={variant?.displayOrder ?? 0} />
+        </Field>
+      </div>
+      <FieldMessages messages={[...(errors.serviceCadence ?? []), ...(errors.customCadenceLabel ?? []), ...(errors.displayOrder ?? [])]} />
+      <fieldset className="svc-form" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="svc-hint">Monitoring</legend>
+        {MONITORING_PROFILE_VALUES.map((profile) => (
+          <label key={profile} className="svc-check">
+            <input type="checkbox" name="monitoringProfiles" value={profile} defaultChecked={variant?.monitoringProfiles.includes(profile)} />
+            {monitoringLabel(profile)}
+          </label>
+        ))}
+      </fieldset>
+      <FieldMessages messages={errors.monitoringProfiles} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          {variant ? "Save variant" : "Add variant"}
+        </Button>
+      </div>
+    </form>
+  );
+}

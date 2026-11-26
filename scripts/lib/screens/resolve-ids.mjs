@@ -1,0 +1,20 @@
+import { firstRecordId } from "./first-record-id.mjs";
+import { readSeedValue } from "./read-seed-value.mjs";
+import { resolvedIds } from "./resolved-ids.mjs";
+
+// After sign-in, finds one real id per record kind by opening the list pages. The first seeded company is found by
+// its UEN and a seeded contact by email. Anything not found falls back to CHECK_*_ID, then to "sample".
+export async function resolveIds(page) {
+  const uen = await readSeedValue("prisma/seed-data/crm/companies-data.ts", /uen:\s*"([^"]+)"/);
+  const email = await readSeedValue("prisma/seed-data/crm/contacts-data.ts", /email:\s*"([^"]+)"/);
+  const lists = {
+    company: [uen ? "/companies?q=" + encodeURIComponent(uen) : "/companies", "/companies/"],
+    contact: [email ? "/contacts?q=" + encodeURIComponent(email) : "/contacts", "/contacts/"],
+    task: ["/tasks", "/tasks/"],
+    pipeline: ["/pipelines", "/pipelines/"],
+    rule: ["/setup/rules", "/setup/rules/"],
+  };
+  for (const [kind, [url, prefix]] of Object.entries(lists)) {
+    resolvedIds[kind] = (await firstRecordId(page, url, prefix)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";
+  }
+}

@@ -1,0 +1,41 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
+import { Button, Field, TextInput } from "@/components/ui";
+import { calendarHref } from "../_lib/calendar-href";
+import type { CalendarState } from "../actions/calendar-result";
+import { createCalendarAction } from "../actions/create-calendar-action";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+
+export interface AddCalendarFormProps {
+  onDone: () => void;
+}
+
+// Creates a Singapore business calendar and opens it. New calendars start with Saturday and Sunday as weekend days.
+export function AddCalendarForm({ onDone }: AddCalendarFormProps) {
+  const router = useRouter();
+  const [state, formAction, pending] = useActionState<CalendarState, FormData>(createCalendarAction, null);
+  useEffect(() => {
+    if (state?.ok) {
+      onDone();
+      if (state.id) router.push(calendarHref(state.id));
+    }
+  }, [state, onDone, router]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      <Field label="Calendar name">
+        <TextInput name="name" required maxLength={100} autoComplete="off" placeholder="Singapore Business Calendar" />
+      </Field>
+      <FieldMessages messages={errors.name} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          Add calendar
+        </Button>
+      </div>
+    </form>
+  );
+}

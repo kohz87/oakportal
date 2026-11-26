@@ -2,9 +2,9 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { setCompanyStage } from "@/server/companies/set-company-stage";
-import type { ActionResult } from "./action-result";
-import { formText } from "./form-text";
-import { mapActionError } from "./map-action-error";
+import type { ActionResult } from "../../../_shared/action-result";
+import { formText } from "../../../_shared/form-text";
+import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 // Moves the company to the stage picked on a chip.

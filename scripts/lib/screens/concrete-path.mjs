@@ -1,8 +1,17 @@
-// Dynamic segments such as [id] are replaced with seeded dev ids. Override with CHECK_COMPANY_ID / CHECK_CONTACT_ID.
-const COMPANY_ID = process.env.CHECK_COMPANY_ID || "cmwxt66b200153spfjds04cus";
-const CONTACT_ID = process.env.CHECK_CONTACT_ID || "cmwxt66c5001i3spfp9pj27j0";
+import { resolvedIds } from "./resolved-ids.mjs";
 
+// Which record kind a dynamic segment belongs to, by the start of the path. Unknown prefixes use "sample".
+const KINDS = [
+  ["/companies/", "company"],
+  ["/contacts/", "contact"],
+  ["/tasks/", "task"],
+  ["/pipelines/", "pipeline"],
+  ["/setup/rules/", "rule"],
+];
+
+// Dynamic segments such as [id] are replaced with ids resolved at run time (see resolve-ids.mjs).
 export function concretePath(path) {
-  const id = path.startsWith("/contacts/") ? CONTACT_ID : path.startsWith("/companies/") ? COMPANY_ID : "sample";
+  const kind = KINDS.find(([prefix]) => path.startsWith(prefix));
+  const id = (kind && (resolvedIds[kind[1]] || process.env["CHECK_" + kind[1].toUpperCase() + "_ID"])) || "sample";
   return path.replace(/\[[^\]]+\]/g, id);
 }

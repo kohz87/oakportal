@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
-import type { ActionState } from "../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import type { LinkContactResult } from "../actions/link-contact-action";
 import { linkContactAction } from "../actions/link-contact-action";
 import { formErrors } from "./form-errors";

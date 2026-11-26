@@ -62,3 +62,32 @@ prisma/schema/work-enums.prisma — Enums for services, deadlines, responsibilit
 prisma/schema/work-rules.prisma — Deadline rule, version, parameter and milestone models
 prisma/schema/work-services.prisma — Client service, cycle, deadline occurrence and financial period models
 prisma/schema/work-tasks.prisma — Task pipeline, task, stage, checklist and outcome models
+
+## prisma/seed-data/work
+prisma/seed-data/work/advance-seed-task.ts — Works a seeded task to its mockup stage through completeTaskStage, then pauses it when the mockup shows it paused
+prisma/seed-data/work/apply-seed-deadline-actions.ts — Closes and waives a fixed set of seeded deadlines through closeDeadline and waiveDeadline
+prisma/seed-data/work/apply-seed-service-state.ts — Brings a seeded service to its mockup state: ended on its end date, paused through pauseClientService, and cycles and deadlines...
+prisma/seed-data/work/assign-seed-service.ts — Starts a client service through assignServiceVariant, or returns the one the company already has for this variant
+prisma/seed-data/work/client-service-seed-data.ts — Services the mockup shows per company (matched by UEN)
+prisma/seed-data/work/close-historical-deadlines.ts — Closes every OPEN sample deadline due before the cutoff with the proof note "Filed (sample data)", through closeDeadline,
+prisma/seed-data/work/count-work-rows.ts — Row counts of the work sample data in one workspace, as printable lines
+prisma/seed-data/work/create-seed-pipeline.ts — Creates a pipeline through the pipeline services: stages on the draft, publish, and a second published
+prisma/seed-data/work/create-seed-task.ts — Creates a task from a published pipeline version through createTask, or returns the one already seeded
+prisma/seed-data/work/find-company-id-by-uen.ts — The id of a live company in the workspace, found by its UEN, or null
+prisma/seed-data/work/find-latest-published-version-id.ts — The id of the newest published version of a pipeline, found by name, or null
+prisma/seed-data/work/find-member-id-by-name.ts — The user id of a workspace member with this name, or null
+prisma/seed-data/work/find-seed-deadline.ts — One deadline of a company, found by its identity: milestone key and operative due date
+prisma/seed-data/work/find-seed-task-deadline.ts — The deadline a seeded task links to: the company's earliest open deadline with this milestone, else its earliest of any status
+prisma/seed-data/work/pick-stages-to-complete.ts — The ids of the stages to complete, in position order, so that `target` stages are finished in total
+prisma/seed-data/work/pipeline-seed-data.ts — Client Onboarding comes from the mockup (version 2)
+prisma/seed-data/work/publish-preset-rule.ts — Writes one preset as a rule whose version 1 is already PUBLISHED, with the rows createRule and
+prisma/seed-data/work/resolve-work-seed-ctx.ts — Services check requirePermission, and a ctx with no role has no permissions
+prisma/seed-data/work/seed-business-calendar.ts — Seeds the Singapore business calendar with weekends and MOM public holidays (idempotent)
+prisma/seed-data/work/seed-client-services.ts — Assigns the mockup's services to the seeded companies through assignServiceVariant, generates cycles and deadlines
+prisma/seed-data/work/seed-deadline-rules.ts — Creates and publishes the four reviewed SG presets (ECI, Form C, AGM, Annual return)
+prisma/seed-data/work/seed-pipelines.ts — Pipelines and their published versions, through the pipeline services
+prisma/seed-data/work/seed-service-catalog.ts — Service families and their variants with the deadline rules each variant starts
+prisma/seed-data/work/seed-tasks.ts — Tasks from the mockup plus a few made-up ones, created from the newest published pipeline version and worked
+prisma/seed-data/work/service-catalog-seed-data.ts — Made-up service families and variants (with their rule codes) for the seed
+prisma/seed-data/work/task-seed-data.ts — Made-up task seeds: company, pipeline, owner, due date, stages done and linked deadline
+prisma/seed-data/work/upsert-catalog-variant.ts — Upserts one variant inside its family and links it to its deadline rules (display order follows the seed list)

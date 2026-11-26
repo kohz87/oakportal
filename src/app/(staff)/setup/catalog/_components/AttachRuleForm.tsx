@@ -1,0 +1,60 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Button, Field, SelectInput } from "@/components/ui";
+import type { ActionState } from "../../../_shared/action-result";
+import { attachRuleAction } from "../actions/attach-rule-action";
+import type { AttachableRule } from "../_lib/list-attachable-rules";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+import { ParameterField } from "./ParameterField";
+
+export interface AttachRuleFormProps {
+  variantId: string;
+  rules: readonly AttachableRule[];
+}
+
+// Attaches one deadline rule with its parameter defaults. The parameter fields follow the chosen rule.
+export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(attachRuleAction, null);
+  const [chosen, setChosen] = useState(rules[0]?.id ?? "");
+  if (rules.length === 0) {
+    return <p className="svc-hint">Every active deadline rule is already attached to this variant.</p>;
+  }
+  const current = rules.find((rule) => rule.id === chosen) ?? rules[0];
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      <h3>Attach a rule</h3>
+      <input type="hidden" name="variantId" value={variantId} />
+      <Field label="Deadline rule">
+        <SelectInput
+          name="ruleId"
+          value={current.id}
+          onChange={(event) => setChosen(event.target.value)}
+          options={rules.map((rule) => ({ value: rule.id, label: rule.code + " · " + rule.name }))}
+        />
+      </Field>
+      <FieldMessages messages={errors.ruleId} />
+      <label className="svc-check">
+        <input type="checkbox" name="enabledByDefault" defaultChecked />
+        Enabled by default
+      </label>
+      {current.parameters.length > 0 ? (
+        <div className="svc-two">
+          {current.parameters.map((parameter) => (
+            <ParameterField key={parameter.key} parameter={parameter} />
+          ))}
+        </div>
+      ) : (
+        <p className="svc-hint">This rule has no parameters.</p>
+      )}
+      <FieldMessages messages={errors.parameterDefaults} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button type="submit" variant="primary" disabled={pending}>
+          Attach rule
+        </Button>
+      </div>
+    </form>
+  );
+}

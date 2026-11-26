@@ -1,5 +1,5 @@
 import type { BusinessHoliday } from "@/generated/prisma/client";
-import { dbDateToDayKey } from "@/lib/deadlines/db-date-to-day-key";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 export type CalendarHolidayDto = {
   id: string;
@@ -15,7 +15,7 @@ export type CalendarHolidayDto = {
 export function toCalendarHolidayDto(row: BusinessHoliday): CalendarHolidayDto {
   return {
     id: row.id,
-    date: dbDateToDayKey(row.date),
+    date: storedDayKey(row.date),
     name: row.name,
     description: row.description,
     sourceType: row.sourceType,

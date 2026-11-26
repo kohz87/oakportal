@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui";
-import type { ActionState } from "../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import { removeShareholderAction } from "../actions/remove-shareholder-action";
 import { formErrorText } from "./form-error-text";
 import { FormMessage } from "./FormMessage";

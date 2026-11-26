@@ -2,8 +2,8 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { revealIdNumber } from "@/server/contacts/reveal-id-number";
-import { actionErrorOf } from "./action-error";
-import type { ActionResult } from "./action-result";
+import { mapActionError } from "../../_shared/map-action-error";
+import type { ActionResult } from "../../_shared/action-result";
 
 // Returns the plain ID number. The service writes a VIEW audit entry on every call, so this runs only on a click.
 export async function revealIdNumberAction(contactId: string): Promise<ActionResult<{ idNumber: string }>> {
@@ -12,6 +12,6 @@ export async function revealIdNumberAction(contactId: string): Promise<ActionRes
     const idNumber = await revealIdNumber(ctx, { contactId });
     return { ok: true, idNumber };
   } catch (err) {
-    return actionErrorOf(err);
+    return mapActionError(err);
   }
 }

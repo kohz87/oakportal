@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Chip } from "@/components/ui";
-import type { ActionState } from "../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import { setCompanyStageAction } from "../actions/set-company-stage-action";
 import { formErrorText } from "./form-error-text";
 import { FormMessage } from "./FormMessage";

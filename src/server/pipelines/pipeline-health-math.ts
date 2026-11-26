@@ -1,6 +1,6 @@
 import type { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { MS_PER_DAY } from "@/lib/time/format-constants";
-import { singaporeDay } from "@/server/tasks/scoped-day";
+import { toStoredDate } from "@/lib/deadlines/to-stored-date";
 
 export type HealthTask = { id: string; status: TaskStatus; dueDate: Date | null };
 export type HealthStage = {
@@ -32,7 +32,7 @@ export function computePipelineHealth(input: {
   windowDays?: number;
 }): PipelineHealth {
   const windowStart = input.now.getTime() - (input.windowDays ?? 90) * MS_PER_DAY;
-  const today = singaporeDay(input.now).getTime();
+  const today = toStoredDate(input.now).getTime();
   const open = new Map(input.tasks.filter((task) => !CLOSED_TASK.includes(task.status)).map((task) => [task.id, task]));
   const overdueTasks = [...open.values()].filter((task) => task.dueDate !== null && task.dueDate.getTime() < today).length;
   const groups = new Map<string, { name: string; position: number; taskIds: Set<string>; durations: number[] }>();

@@ -1,0 +1,20 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { Drawer } from "@/components/ui";
+
+export interface ServiceDrawerFrameProps {
+  closeHref: string;
+  children: ReactNode;
+}
+
+// The service drawer. Closing it removes the service param from the address bar.
+export function ServiceDrawerFrame({ closeHref, children }: ServiceDrawerFrameProps) {
+  const router = useRouter();
+  return (
+    <Drawer open label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
+      {children}
+    </Drawer>
+  );
+}

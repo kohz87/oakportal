@@ -6,6 +6,8 @@ import { ConflictError } from "@/lib/errors";
 import { assignServiceVariant } from "@/server/client-services/assign-service-variant";
 import { endService } from "@/server/client-services/end-service";
 import { generateServiceCycles } from "@/server/client-services/generate-service-cycles";
+import { pauseClientService } from "@/server/client-services/pause-client-service";
+import { resumeClientService } from "@/server/client-services/resume-client-service";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { updateServiceParameters } from "@/server/client-services/update-service-parameters";
 import { createCompany } from "@/server/companies/create-company";
@@ -102,6 +104,27 @@ describe("client services", () => {
     expect(first.occurrencesCreated).toBe(first.cyclesCreated);
     const second = await written(generateServiceCycles(ctx, { clientServiceId: service.id }));
     expect(second).toEqual({ cyclesCreated: 0, occurrencesCreated: 0 });
+  });
+
+  it("pauses and resumes a service, keeping its deadlines, and lists the saved parameter values", async () => {
+    const { ctx, company, catalog } = await tenant();
+    const { service } = await written(assignServiceVariant(ctx, {
+      companyId: company.id,
+      serviceVariantId: catalog.variant.id,
+      startDate: "2026-01-01",
+      parameterValues: { ya: 2026 },
+    }));
+    await written(generateServiceCycles(ctx, { clientServiceId: service.id }));
+    const open = await db.deadlineOccurrence.count({ where: { clientServiceId: service.id, status: "OPEN" } });
+    const paused = await written(pauseClientService(ctx, { clientServiceId: service.id, reason: "Waiting for contract" }));
+    expect(paused.status).toBe("PAUSED");
+    expect(await db.deadlineOccurrence.count({ where: { clientServiceId: service.id, status: "OPEN" } })).toBe(open);
+    await expect(pauseClientService(ctx, { clientServiceId: service.id })).rejects.toBeInstanceOf(ConflictError);
+    const listed = await listClientServices(ctx, { companyId: company.id });
+    expect(listed[0]?.rules[0]?.parameterValues).toMatchObject({ ya: 2026 });
+    const resumed = await written(resumeClientService(ctx, { clientServiceId: service.id }));
+    expect(resumed.status).toBe("ACTIVE");
+    await expect(resumeClientService(ctx, { clientServiceId: service.id })).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("ends a service and cancels open deadlines due after the end date", async () => {

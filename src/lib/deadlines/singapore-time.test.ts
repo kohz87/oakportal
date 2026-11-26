@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from "vitest";
-import { singaporeDateOnlyOf } from "./singapore-date-only-of";
+import { singaporeDayKey } from "./singapore-day-key";
 import { singaporeMidnight } from "./singapore-midnight";
 import { addBusinessDays } from "./add-business-days";
 
@@ -9,11 +9,11 @@ describe("Singapore date conversion", () => {
     expect(singaporeMidnight("2026-04-01").toISOString()).toBe("2026-03-31T16:00:00.000Z");
   });
   it("reads the Singapore calendar date of an instant", () => {
-    expect(singaporeDateOnlyOf(new Date("2026-03-31T15:59:59Z"))).toBe("2026-03-31");
-    expect(singaporeDateOnlyOf(new Date("2026-03-31T16:00:00Z"))).toBe("2026-04-01");
+    expect(singaporeDayKey(new Date("2026-03-31T15:59:59Z"))).toBe("2026-03-31");
+    expect(singaporeDayKey(new Date("2026-03-31T16:00:00Z"))).toBe("2026-04-01");
   });
   it("round-trips a calendar date", () => {
-    expect(singaporeDateOnlyOf(singaporeMidnight("2028-02-29"))).toBe("2028-02-29");
+    expect(singaporeDayKey(singaporeMidnight("2028-02-29"))).toBe("2028-02-29");
   });
 });
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseDateOnly } from "./scoped-day";
+import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 
 const TASK_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "COMPLETED", "CANCELLED"] as const;
 const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
@@ -7,7 +7,7 @@ const QUICK_FILTERS = ["mine", "dueThisWeek", "waitingOnClient", "overdue"] as c
 const OUTCOMES = ["COMPANY", "GENERATED_DOCUMENT", "ESIGNING_ENVELOPE"] as const;
 
 const idSchema = z.string().trim().min(1).max(64);
-const dateOnlySchema = z.iso.date().transform((day) => parseDateOnly(day));
+const dateOnlySchema = z.iso.date().transform((day) => dayKeyToDbDate(day));
 const descriptionSchema = z.string().trim().max(5000);
 
 export const taskIdSchema = z.object({ taskId: idSchema }).strict();
@@ -19,6 +19,8 @@ export const createTaskSchema = z.object({
   ownerId: idSchema.nullable().optional(),
   dueDate: dateOnlySchema.nullable().optional(),
   priority: z.enum(PRIORITIES).optional(),
+  // The deadline this task works on (same workspace; same company when the task has one).
+  deadlineOccurrenceId: idSchema.nullable().optional(),
   // Without a version the task goes into the hand-started (ad hoc) pipeline.
   pipelineVersionId: idSchema.optional(),
 }).strict();
@@ -31,6 +33,7 @@ export const updateTaskSchema = z.object({
   ownerId: idSchema.nullable().optional(),
   dueDate: dateOnlySchema.nullable().optional(),
   priority: z.enum(PRIORITIES).optional(),
+  deadlineOccurrenceId: idSchema.nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 1, "Nothing to change.");
 
 export const listTasksSchema = z.object({

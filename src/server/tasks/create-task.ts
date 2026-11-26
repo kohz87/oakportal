@@ -5,10 +5,11 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { jsonObject } from "@/server/pipelines/json-input";
+import { jsonObject } from "@/server/pipelines/json-object";
 import { buildTaskStageSeeds } from "./build-task-stage-seeds";
 import { ensureAdHocVersion } from "./ensure-ad-hoc-version";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
+import { ensureDeadlineForTask } from "./ensure-deadline-for-task";
 import { createTaskSchema } from "./schemas";
 import { proposeTaskChange } from "./propose-task-change";
 
@@ -25,6 +26,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
     if (!version) throw new NotFoundError("Pipeline version not found.");
     if (version.publishedAt === null) throw new ValidationError("Only published pipeline versions can start tasks.");
     if (data.companyId) await ensureCompanyInWorkspace(tx, data.companyId);
+    if (data.deadlineOccurrenceId) await ensureDeadlineForTask(tx, data.deadlineOccurrenceId, data.companyId ?? null);
     const stages = await tx.taskPipelineStage.findMany({
       where: { versionId },
       orderBy: { position: "asc" },
@@ -36,6 +38,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
         pipelineVersionId: versionId,
         companyId: data.companyId ?? null,
         ownerId: data.ownerId ?? null,
+        deadlineOccurrenceId: data.deadlineOccurrenceId ?? null,
         title: data.title,
         description: data.description ?? null,
         priority: data.priority ?? "MEDIUM",
@@ -70,7 +73,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
       resource: "tasks",
       resourceId: task.id,
       summary: "Created task " + task.title,
-      after: { pipelineVersionId: versionId, stageCount: stages.length, companyId: data.companyId ?? null },
+      after: { pipelineVersionId: versionId, stageCount: stages.length, companyId: data.companyId ?? null, deadlineOccurrenceId: data.deadlineOccurrenceId ?? null },
     });
     return { id: task.id, title: task.title, stageCount: stages.length };
   });

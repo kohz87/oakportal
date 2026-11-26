@@ -1,8 +1,6 @@
 "use client";
 
-import { Avatar, CompanyMark, DataTable, EditRowLink, type DataColumn, Pill } from "@/components/ui";
-import { ColumnsChooser } from "@/components/ui/ColumnsChooser";
-import { useColumnVisibility } from "@/components/ui/use-column-visibility";
+import { Avatar, CompanyMark, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, useColumnVisibility } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { listCompanies } from "@/server/companies/list-companies";
 import { fyeLabel } from "@/lib/labels/fye-label";

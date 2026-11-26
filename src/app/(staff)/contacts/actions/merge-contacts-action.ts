@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { mergeContacts } from "@/server/contacts/merge-contacts";
-import { actionErrorOf } from "./action-error";
-import type { ActionResult } from "./action-result";
+import { mapActionError } from "../../_shared/map-action-error";
+import type { ActionResult } from "../../_shared/action-result";
 
 export interface MergeContactsInput {
   masterContactId: string;
@@ -22,6 +22,6 @@ export async function mergeContactsAction(input: MergeContactsInput): Promise<Ac
     revalidatePath("/contacts/" + input.masterContactId);
     return { ok: true, masterContactId: result.masterContactId };
   } catch (err) {
-    return actionErrorOf(err);
+    return mapActionError(err);
   }
 }

@@ -2,8 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { buildDeadlineWhere, type DeadlineFilters } from "./build-deadline-where";
 import { assembleDeadlineRows } from "./assemble-deadline-rows";
-import { sgToday } from "./sg-today";
-import { storedDayKey } from "./stored-day-key";
+import { sgToday } from "@/lib/deadlines/sg-today";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 const ROW_CAP = 5000;
 

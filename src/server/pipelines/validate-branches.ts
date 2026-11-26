@@ -1,5 +1,5 @@
-import { ValidationError } from "@/lib/errors";
-import { STAGE_OUTCOME_TYPE, readStoredConfig, type StageActionType } from "./stage-action-config";
+import { readStoredConfig } from "./read-stored-config";
+import { STAGE_OUTCOME_TYPE, type StageActionType } from "./stage-action-config";
 
 export type BranchCheckStage = {
   id: string;
@@ -34,9 +34,4 @@ export function findBranchErrors(stages: BranchCheckStage[]): string[] {
     }
   }
   return errors;
-}
-
-export function assertBranchesValid(stages: BranchCheckStage[]): void {
-  const errors = findBranchErrors(stages);
-  if (errors.length > 0) throw new ValidationError("The branches in this pipeline are invalid.", { branches: errors });
 }

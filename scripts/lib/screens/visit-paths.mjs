@@ -6,6 +6,7 @@ import { firstLine } from "./first-line.mjs";
 import { inspectPage } from "./inspect-page.mjs";
 import { problemsFor } from "./problems-for.mjs";
 import { screenshotFile } from "./screenshot-file.mjs";
+import { resolveIds } from "./resolve-ids.mjs";
 import { signIn } from "./sign-in.mjs";
 
 // Visits the entries at one width in a fresh browser context, optionally signing in first. Returns the checks made.
@@ -22,6 +23,7 @@ export async function visit(browser, width, paths, failures, withSignIn) {
   if (withSignIn && process.env.CHECK_EMAIL && process.env.CHECK_PASSWORD) {
     try {
       await signIn(page);
+      await resolveIds(page);
     } catch (err) {
       failures.push({ width, path: "/login", problems: ["sign-in failed: " + firstLine(err)] });
       await context.close();

@@ -6,6 +6,8 @@ Update the right file in the same change as the code: add a line when you add a 
 
 Map files:
 - [codemap/app.md](codemap/app.md): src/app, the routes, layouts and server actions
+- [codemap/app-work.md](codemap/app-work.md): src/app/(staff) tasks, pipelines, deadlines, services, setup (calendar, catalog, rules) and _shared
+- [codemap/server-work.md](codemap/server-work.md): src/server tasks, pipelines, deadlines, client-services, calendar, catalog, rules
 - [codemap/components.md](codemap/components.md): src/components and src/styles
 - [codemap/server.md](codemap/server.md): src/server, the services
 - [codemap/lib.md](codemap/lib.md): src/lib and the src root files (middleware, instrumentation)

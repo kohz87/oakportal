@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { ValidationError } from "@/lib/errors";
-import { assertTaskAcceptsStageChange, nextTaskStatus } from "./task-transitions";
+import { assertTaskAcceptsStageChange } from "./assert-task-accepts-stage-change";
+import { nextTaskStatus } from "./task-transitions";
 
 const OPEN_REQUIRED = [{ status: TaskStageStatus.NOT_STARTED, isRequired: true }];
 const DONE = [{ status: TaskStageStatus.COMPLETED, isRequired: true }];

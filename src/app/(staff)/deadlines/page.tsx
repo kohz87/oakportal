@@ -1,8 +1,65 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { redirect } from "next/navigation";
+import { ButtonLink, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { PermissionError } from "@/lib/errors";
+import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { countOverdueDeadlines } from "@/server/deadlines/count-overdue-deadlines";
+import { listDeadlines } from "@/server/deadlines/list-deadlines";
+import { listCompanies } from "@/server/companies/list-companies";
+import { deadlineHref } from "./_lib/deadline-href";
+import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/parse-deadline-search";
+import { DeadlineDrawerBody } from "./_components/DeadlineDrawerBody";
+import { DeadlineDrawerFrame } from "./_components/DeadlineDrawerFrame";
+import { DeadlineFilterForm } from "./_components/DeadlineFilterForm";
+import { DeadlineStatRow, type DeadlineStats } from "./_components/DeadlineStatRow";
+import { DeadlineViewBody } from "./_components/DeadlineViewBody";
+import { DeadlineViewSwitch } from "./_components/DeadlineViewSwitch";
 
 export const metadata: Metadata = { title: "Deadlines · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="deadlines" />;
+export default async function Page({ searchParams }: { searchParams: Promise<RawSearch> }) {
+  const search = parseDeadlineSearch(await searchParams);
+  let ctx: Awaited<ReturnType<typeof requireCtx>>;
+  try {
+    ctx = await requireCtx();
+  } catch (err) {
+    if (err instanceof PermissionError) redirect("/login");
+    throw err;
+  }
+  const [overdue, open, completed, companies, members] = await Promise.all([
+    countOverdueDeadlines(ctx),
+    listDeadlines(ctx, { status: ["OPEN"], limit: 1 }),
+    listDeadlines(ctx, { status: ["COMPLETED"], limit: 1 }),
+    listCompanies(ctx, { limit: 500 }),
+    listWorkspaceMembers(ctx),
+  ]);
+  const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total };
+  const viewHrefs = Object.fromEntries(
+    DEADLINE_VIEWS.map((view) => [view, deadlineHref(search, { view, page: 1, deadline: undefined })]),
+  );
+  return (
+    <>
+      <PageHead
+        title="Deadlines"
+        subtitle="Filing deadlines for every client, from the deadline rules"
+        actions={<ButtonLink href="/setup/rules">Deadline rules</ButtonLink>}
+      />
+      <DeadlineStatRow stats={stats} search={search} />
+      <div className="tools">
+        <DeadlineFilterForm
+          search={search}
+          companies={companies.rows.map((company) => ({ value: company.id, label: company.name }))}
+          owners={members.map((member) => ({ value: member.id, label: member.name }))}
+        />
+        <DeadlineViewSwitch value={search.view} hrefs={viewHrefs} />
+      </div>
+      <DeadlineViewBody search={search} />
+      {search.deadline ? (
+        <DeadlineDrawerFrame closeHref={deadlineHref(search, { deadline: undefined })}>
+          <DeadlineDrawerBody deadlineId={search.deadline} />
+        </DeadlineDrawerFrame>
+      ) : null}
+    </>
+  );
 }

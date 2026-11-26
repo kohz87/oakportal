@@ -280,3 +280,91 @@ src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
 src/lib/url/first-param.ts — First value of a query parameter that may repeat
+
+## src/lib/deadlines
+src/lib/deadlines/add-business-days.ts — Moves by business days in either direction
+src/lib/deadlines/add-calendar-days.ts — Adds calendar days to a YYYY-MM-DD date key
+src/lib/deadlines/add-months-clamped.ts — Adds calendar months, clamping the day to the target month (31 Jan + 1 month = 28/29 Feb)
+src/lib/deadlines/add-months-month-end.ts — For statutory rules where a month-end source means the end of the target month (IRAS ECI:
+src/lib/deadlines/add-months-utc.ts — Adds whole months to a stored date-only value, keeping the day or the last day of a shorter month
+src/lib/deadlines/add-months.test.ts — Tests for addMonthsClamped
+src/lib/deadlines/add-stored-days.ts — Adds whole days to a stored date-only value (UTC midnight)
+src/lib/deadlines/adjust-to-business-day.test.ts — Tests for adjustToBusinessDay
+src/lib/deadlines/adjust-to-business-day.ts — Moves a day that falls on a weekend or holiday to a business day
+src/lib/deadlines/align-annual-landmark.ts — Places a recurring month/day landmark (for example a financial year end) on the first
+src/lib/deadlines/apply-business-day-adjustment.ts — Moves a date onto a business day when it falls on a weekend or holiday
+src/lib/deadlines/apply-offset.ts — Moves a date by calendar or business days
+src/lib/deadlines/assert-applicability-supported.ts — The engine receives no company facts, so only an unconditional applicability (no conditions) is
+src/lib/deadlines/assert-business-day-ordinal.ts — Throws when a business-day ordinal is not a valid non-zero integer
+src/lib/deadlines/assert-integer.ts — Throws when a value is not an integer
+src/lib/deadlines/base-of-source.ts — The date an operation starts from: its source, or the cycle start when it has none
+src/lib/deadlines/build-engine-context.ts — The evaluation context for one cycle
+src/lib/deadlines/business-day-from-end.ts — The ordinal-th business day on or before the period end, within the period (1 = last)
+src/lib/deadlines/business-day-from-start.ts — The ordinal-th business day on or after the period start, within the period (1 = first)
+src/lib/deadlines/company-date.ts — A date held on the company record, for the cycle being evaluated
+src/lib/deadlines/compare-date-only.ts — Returns a negative number, zero or a positive number
+src/lib/deadlines/compute-occurrence-dates.test.ts — Tests for computeOccurrenceDates: Singapore statutory presets
+src/lib/deadlines/compute-occurrence-dates.ts — The deadline date engine
+src/lib/deadlines/date-expression-schema.test.ts — Tests for milestoneExpressionSchema
+src/lib/deadlines/date-expression-schema.ts — The stored date-expression language (DeadlineMilestoneTemplate.dateExpression)
+src/lib/deadlines/date-only-from-utc.ts — Reads a UTC-backed Date as a calendar date
+src/lib/deadlines/day-key-to-db-date.ts — A "YYYY-MM-DD" day as the UTC midnight Prisma stores for a @db.Date column
+src/lib/deadlines/day-of-month.ts — The given day in the month of the date, clamped to the month length
+src/lib/deadlines/days-between.ts — Whole calendar days from one date to another (negative when "to" is earlier)
+src/lib/deadlines/days-in-month.ts — month is 1-based (1 = January)
+src/lib/deadlines/earliest-date.ts — The earliest of one or more dates
+src/lib/deadlines/evaluate-coalesce.ts — COALESCE returns the first candidate that has every input it needs, and reports the last missing input when none does
+src/lib/deadlines/evaluate-date-expression.ts — Evaluates one stored expression for the current cycle
+src/lib/deadlines/evaluate-fixed-date.ts — Fixed calendar dates
+src/lib/deadlines/evaluate-milestone.ts — Resolves one milestone for the current cycle, once
+src/lib/deadlines/evaluate-operation.ts — Date arithmetic
+src/lib/deadlines/evaluate-source.ts — Resolves a date source to a calendar date for the cycle being evaluated
+src/lib/deadlines/fixed-date-from-source-year.ts — A fixed calendar date in the source date's year plus an offset
+src/lib/deadlines/format-date-only.ts — Formats year, month and day as a YYYY-MM-DD key
+src/lib/deadlines/holiday-set.ts — Holidays as Singapore calendar dates, for fast lookup
+src/lib/deadlines/invalid-date-only-error.ts — Builds the validation error for a bad YYYY-MM-DD date
+src/lib/deadlines/is-business-day.test.ts — Tests for isBusinessDay
+src/lib/deadlines/is-business-day.ts — The one business-day test
+src/lib/deadlines/missing-deadline-input-error.ts — Raised when an expression needs a value the caller did not supply
+src/lib/deadlines/next-business-day.test.ts — Tests for nextBusinessDay
+src/lib/deadlines/next-business-day.ts — Longest run of non-business days the search walks
+src/lib/deadlines/normalize-milestone.ts — Parses one stored milestone
+src/lib/deadlines/normalize-milestones.ts — Parses every milestone of a version
+src/lib/deadlines/occurrence-for-cycle.ts — One occurrence per cycle
+src/lib/deadlines/parameter-date.ts — A rule parameter read as a YYYY-MM-DD date
+src/lib/deadlines/parse-date-only.ts — Validates a YYYY-MM-DD string as a real Gregorian date and returns its parts
+src/lib/deadlines/period-step-months.ts — Months between the starts of consecutive cycles
+src/lib/deadlines/previous-business-day.test.ts — Tests for previousBusinessDay
+src/lib/deadlines/previous-business-day.ts — Longest run of non-business days the search walks
+src/lib/deadlines/recurrence-schema.ts — Stored rule recurrence (DeadlineRuleVersion.recurrence)
+src/lib/deadlines/resolve-cycles.test.ts — Tests for resolveCycles
+src/lib/deadlines/resolve-cycles.ts — Splits the requested range into cycles that start on the range start and step by the recurrence
+src/lib/deadlines/resolve-integer-operand.ts — A literal integer, or an INTEGER parameter supplied by the caller
+src/lib/deadlines/sg-public-holidays.test.ts — Tests for SG_PUBLIC_HOLIDAYS
+src/lib/deadlines/sg-public-holidays.ts — Singapore public holidays for 2026 and 2027, as MOM publishes them (mom.gov.sg/employment-practices/public-holidays, read 26 Nov 2026)
+src/lib/deadlines/sg-today.ts — Today in Singapore, in the stored date-only convention
+src/lib/deadlines/shift-day-key.ts — Moves a "YYYY-MM-DD" day by whole calendar days
+src/lib/deadlines/singapore-day-key.ts — The Singapore calendar day of a moment, as "YYYY-MM-DD"
+src/lib/deadlines/singapore-midnight.ts — The instant of midnight in Singapore on a calendar date (16:00 UTC the previous day)
+src/lib/deadlines/singapore-offset-ms.ts — Singapore has no daylight saving time, so a fixed +08:00 offset is exact
+src/lib/deadlines/singapore-time.test.ts — Tests for Singapore date conversion
+src/lib/deadlines/stored-day-key.ts — "YYYY-MM-DD" for a stored date-only value (UTC midnight, the @db.Date convention)
+src/lib/deadlines/to-sg-midnight.ts — A stored day (UTC midnight) to Singapore midnight of the same calendar day, the form the date engine takes
+src/lib/deadlines/to-stored-date.ts — The stored value of an instant's Singapore calendar day: UTC midnight of that day (the @db.Date convention)
+src/lib/deadlines/types.ts — Shared contract for the deadline date engine (see docs/CONTRACTS.md and the P2 brief)
+src/lib/deadlines/utc-date.ts — Builds a UTC Date from calendar parts
+
+## src/lib/deadlines/presets
+src/lib/deadlines/presets/deadline-rule-presets.ts — The reviewed statutory presets, keyed by their stable rule code
+src/lib/deadlines/presets/find-rule-preset.ts — Finds a built-in rule preset by code
+src/lib/deadlines/presets/preset-sg-agm.ts — ACRA AGM for non-listed companies: within six months after the FYE
+src/lib/deadlines/presets/preset-sg-annual-return.ts — ACRA annual return for non-listed companies: within seven months after the FYE
+src/lib/deadlines/presets/preset-sg-eci.ts — IRAS ECI: within three months after the financial year ends; month-end FYE is last day of 3rd month
+src/lib/deadlines/presets/preset-sg-form-c.ts — IRAS Form C / C-S / C-S (Lite): 30 November of the Year of Assessment
+src/lib/deadlines/presets/preset-types.ts — A rule definition as stored: a version's recurrence, applicability, parameters and milestones
+src/lib/deadlines/presets/shared-definition-parts.ts — Shared pieces of the statutory presets
+src/lib/deadlines/presets/starter-definitions.ts — Starter drafts seeded for a new workspace
+
+## src/lib/proposals
+src/lib/proposals/is-proposed.ts — True when the write was sent for approval instead of being applied
+src/lib/proposals/write-result.ts — What a write service returns when it can either apply the change or only propose it (agents never change client data directly)

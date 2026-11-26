@@ -3,7 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { emptyInputSchema } from "./schemas";
-import { sgToday } from "./sg-today";
+import { sgToday } from "@/lib/deadlines/sg-today";
 
 // Open deadlines due before today (Singapore). Feeds the dock badge.
 export async function countOverdueDeadlines(ctx: Ctx, input: unknown = {}) {

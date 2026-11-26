@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui";
-import type { ActionState } from "../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
 import { formErrorText } from "./form-error-text";
 import { FormMessage } from "./FormMessage";

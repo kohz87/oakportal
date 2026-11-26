@@ -62,3 +62,24 @@ tests/integration/store-file.test.ts — File storage tests
 
 ## tests
 tests/setup.ts — Sets TZ to Asia/Singapore
+
+## tests/integration
+tests/integration/calendar.test.ts — Tests for business calendars
+tests/integration/catalog.test.ts — Tests for service catalog
+tests/integration/client-services.test.ts — Tests for client services
+tests/integration/deadlines.test.ts — Tests for deadlines
+tests/integration/pipelines.test.ts — Tests for pipelines
+tests/integration/rules.test.ts — Tests for deadline rules: versions and publishing
+tests/integration/tasks.test.ts — Tests for tasks
+
+## tests/integration/helpers
+tests/integration/helpers/make-service-catalog.ts — A family, a variant (annual), a published rule with one required parameter and one FILE milestone, and the link
+
+## tests/seed-work
+tests/seed-work/pick-stages-to-complete.test.ts — Tests for pickStagesToComplete
+
+## scripts/lib/screens
+scripts/lib/screens/first-record-id.mjs — Opens a list page and returns the id of the first record link
+scripts/lib/screens/read-seed-value.mjs — Reads the first capture of a pattern from a seed file
+scripts/lib/screens/resolve-ids.mjs — Finds one real id per record kind for the screenshot run
+scripts/lib/screens/resolved-ids.mjs — Holds the ids resolved at run time, keyed by record kind

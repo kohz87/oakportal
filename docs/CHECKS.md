@@ -51,7 +51,13 @@ To check only some paths, pass them as arguments:
 
     node scripts/check-screens.mjs /companies /setup/users
 
-Dynamic segments such as [id] under /companies and /contacts are visited with seeded dev-DB ids (oaktree workspace). Defaults: CHECK_COMPANY_ID=cmwxt66b200153spfjds04cus and CHECK_CONTACT_ID=cmwxt66c5001i3spfp9pj27j0; set either variable to use another record. Other dynamic segments are visited as the id "sample", so those pages need a record with that id or they report not found.
+Dynamic segments such as [id] are resolved at run time, after sign-in (scripts/lib/screens/resolve-ids.mjs). The script opens each list page and takes the id from the first record link:
+
+- companies: /companies?q=<UEN of the first company in prisma/seed-data/crm/companies-data.ts>
+- contacts: /contacts?q=<email of the first contact in prisma/seed-data/crm/contacts-data.ts>
+- tasks: /tasks (first row link); pipelines: /pipelines (first card link); rules: /setup/rules (first row link)
+
+If a list has no matching link (or the script is not signed in), it falls back to CHECK_COMPANY_ID, CHECK_CONTACT_ID, CHECK_TASK_ID, CHECK_PIPELINE_ID or CHECK_RULE_ID. A segment with no id at all is visited as "sample", so that page reports not found. Other dynamic segments always use "sample". No ids are hard-coded.
 
 Screenshots are saved to tests/output/screens/<width>/<path>.png.
 

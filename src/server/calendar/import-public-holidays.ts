@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
-import { dbDateToDayKey } from "@/lib/deadlines/db-date-to-day-key";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { SG_PUBLIC_HOLIDAYS, SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF } from "@/lib/deadlines/sg-public-holidays";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
@@ -12,7 +12,8 @@ import { importPublicHolidaysSchema } from "./schemas";
 import { loadCalendarDto } from "./load-calendar-dto";
 import { proposeCalendarWrite } from "./propose-calendar-write";
 
-const SOURCE_DATASET_ID = "d_8ef23381f9417e4d4254ee8b4dcdb176";
+// Neutral label: the id is not verified as the data.gov.sg MOM holidays dataset.
+const SOURCE_DATASET_ID = "MOM public holidays page";
 
 // Loads the Singapore public holidays from the built-in MOM list. EXTERNAL rows follow the list; MANUAL rows and days a person removed are never changed.
 export async function importPublicHolidays(ctx: Ctx, input: unknown) {
@@ -29,7 +30,7 @@ export async function importPublicHolidays(ctx: Ctx, input: unknown) {
     }
     const dates = SG_PUBLIC_HOLIDAYS.map((holiday) => dayKeyToDbDate(holiday.date));
     const existing = await tx.businessHoliday.findMany({ where: { calendarId, date: { in: dates } } });
-    const byDay = new Map(existing.map((row) => [dbDateToDayKey(row.date), row]));
+    const byDay = new Map(existing.map((row) => [storedDayKey(row.date), row]));
     const tally = { added: 0, updated: 0, unchanged: 0, kept: 0 };
     for (const holiday of SG_PUBLIC_HOLIDAYS) {
       const row = byDay.get(holiday.date);

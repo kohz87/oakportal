@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ValidationError } from "@/lib/errors";
-import { parseStageActionConfig, readStoredConfig } from "./stage-action-config";
+import { parseStageActionConfig } from "./stage-action-config";
+import { readStoredConfig } from "./read-stored-config";
 
 describe("parseStageActionConfig", () => {
   it("numbers checklist items by position", () => {

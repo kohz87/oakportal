@@ -1,5 +1,5 @@
 import { ValidationError } from "@/lib/errors";
-import { singaporeDateOnlyOf } from "./singapore-date-only-of";
+import { singaporeDayKey } from "./singapore-day-key";
 import type { ComputeOccurrenceInput, CycleWindow, EngineContext, NormalizedMilestone } from "./types";
 import { holidaySet } from "./holiday-set";
 
@@ -18,7 +18,7 @@ export function buildEngineContext(
     yearOfAssessment: Number(cycle.end.slice(0, 4)) + 1,
     parameters: input.parameterValues,
     financialYearEnd: fye,
-    incorporationDate: input.incorporationDate ? singaporeDateOnlyOf(input.incorporationDate) : null,
+    incorporationDate: input.incorporationDate ? singaporeDayKey(input.incorporationDate) : null,
     holidays: holidaySet(input.holidays),
     holidayDates: input.holidays,
     milestones: new Map(milestones.map((milestone) => [milestone.key, milestone])),

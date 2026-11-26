@@ -5,15 +5,15 @@ import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { createContact } from "@/server/contacts/create-contact";
 import { newContactDetailSchema } from "@/server/contacts/schemas";
-import { actionErrorOf } from "./action-error";
-import type { ActionResult, FormState } from "./action-result";
+import { mapActionError } from "../../_shared/map-action-error";
+import type { ActionResult, ActionState } from "../../_shared/action-result";
 import { readContactForm } from "./read-contact-form";
 import { toCreateInput } from "./to-create-input";
 import { toDetailInputs } from "./to-detail-inputs";
 
 // Creates the contact with its email and phone in one transaction. The details are checked first so the form can
 // show which field is wrong; a failure anywhere leaves nothing behind.
-export async function createContactAction(_state: FormState, formData: FormData): Promise<ActionResult> {
+export async function createContactAction(_state: ActionState, formData: FormData): Promise<ActionResult> {
   const values = readContactForm(formData);
   const details = toDetailInputs(values);
   const fieldErrors: Record<string, string[]> = {};
@@ -30,7 +30,7 @@ export async function createContactAction(_state: FormState, formData: FormData)
     const ctx = await requireCtx();
     contactId = (await createContact(ctx, { ...toCreateInput(values), details })).id;
   } catch (err) {
-    return actionErrorOf(err);
+    return mapActionError(err);
   }
   revalidatePath("/contacts");
   redirect("/contacts/" + contactId);

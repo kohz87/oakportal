@@ -5,7 +5,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 ## 1. Layout of the code
 - src/app/(staff)/... — staff portal pages (signed-in). src/app/(public)/... — client pages (signing /s/[token], forms /f/[slug], document requests /r/[token], certificate check /verify/[id]). src/app/(auth)/... — sign-in, forgot, reset, change password.
 - src/components/ui/<Name>.tsx — shared UI components, one per file. src/components/shell/* — dock, section tabs, top bar, search palette, Ask Score window.
-- Styles are split into src/styles/{tokens,base,layout,nav,controls,data,overlays,score,documents,auth,companies,contacts}.css, imported by src/styles/index.css. No other global CSS. Pages use components and these classes only; no one-off colours, radii or shadows.
+- Styles are split into src/styles/{tokens,base,layout,nav,controls,data,overlays,score,documents,auth,companies,contacts,work}.css, imported by src/styles/index.css. No other global CSS. Pages use components and these classes only; no one-off colours, radii or shadows.
 - src/server/<module>/<verb-noun>.ts — one service function per file (for example src/server/companies/create-company.ts). src/server/<module>/schemas.ts — zod schemas for that module.
 - src/lib/<area>/... — infrastructure: db, auth, permissions, audit, mail, storage, crypto, ai, jobs, time, log.
 - prisma/schema.prisma — single schema file (one owner at a time). prisma/seed.ts — made-up sample data.
@@ -29,6 +29,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 
 ## 5. Errors and results
 - Services throw typed errors from src/lib/errors.ts: NotFoundError, PermissionError, ValidationError, ConflictError. Route handlers/actions map them to HTTP 404/403/422/409 or to form errors.
+- Proposals: a write that an agent may only propose returns WriteResult<T> from src/lib/proposals/write-result.ts ({ kind: "done"; value: T } | { kind: "proposed"; proposalId: string }); isProposed() in src/lib/proposals/is-proposed.ts narrows it. New services use this shape. Existing services (tasks, pipelines, client services, deadlines, calendar, catalog, rules) keep their current return shapes (the row, or a proposal row) until a later phase moves them over.
 
 ## 6. Staff and public processes
 - One codebase, two processes. APP_SURFACE env var: "staff" (default) or "public". The public process serves only (public) routes and /verify; any other path returns 404. It binds to PUBLIC_PORT (forwarded by the user's firewall, HTTPS via the user's certificate). The staff process binds to the local network on PORT (default 3100).

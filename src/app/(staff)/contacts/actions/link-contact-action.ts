@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { linkContactToCompany } from "@/server/contacts/link-contact-to-company";
-import { actionErrorOf } from "./action-error";
-import type { ActionResult, FormState } from "./action-result";
+import { mapActionError } from "../../_shared/map-action-error";
+import type { ActionResult, ActionState } from "../../_shared/action-result";
 
-export async function linkContactAction(_state: FormState, formData: FormData): Promise<ActionResult> {
+export async function linkContactAction(_state: ActionState, formData: FormData): Promise<ActionResult> {
   const contactId = String(formData.get("contactId") ?? "");
   const companyId = String(formData.get("companyId") ?? "");
   try {
@@ -19,7 +19,7 @@ export async function linkContactAction(_state: FormState, formData: FormData): 
       isPoc: formData.get("isPoc") === "on",
     });
   } catch (err) {
-    return actionErrorOf(err);
+    return mapActionError(err);
   }
   revalidatePath("/contacts/" + contactId);
   revalidatePath("/companies/" + companyId);

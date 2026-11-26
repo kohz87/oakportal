@@ -121,3 +121,6 @@ src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared layout and card utility classes
+
+## src/styles
+src/styles/work.css — Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar)

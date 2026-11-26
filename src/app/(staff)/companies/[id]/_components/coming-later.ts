@@ -1,11 +1,7 @@
 // Tabs whose modules are built in a later phase of the workplan. They show no fake data.
-export type LaterTab = "services" | "documents" | "signing" | "billing";
+export type LaterTab = "documents" | "signing" | "billing";
 
 export const LATER_TABS: Record<LaterTab, { title: string; description: string }> = {
-  services: {
-    title: "Services come with Phase 2",
-    description: "The services roster, deadlines and billing links for this company are built in the Work phase.",
-  },
   documents: {
     title: "Documents come with Phase 3",
     description: "The company vault, document requests and the SharePoint folder are built in the Documents phase.",

@@ -2,10 +2,10 @@
 
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { addShareholder } from "@/server/companies/add-shareholder";
-import type { ActionResult } from "./action-result";
+import type { ActionResult } from "../../../_shared/action-result";
 import { formFlag } from "./form-flag";
-import { formText } from "./form-text";
-import { mapActionError } from "./map-action-error";
+import { formText } from "../../../_shared/form-text";
+import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 // Adds a shareholding. Share counts are whole numbers; the service stores them as BigInt.

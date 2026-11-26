@@ -1,8 +1,6 @@
 "use client";
 
-import { DataTable, EditRowLink, Pill, type DataColumn } from "@/components/ui";
-import { ColumnsChooser } from "@/components/ui/ColumnsChooser";
-import { useColumnVisibility } from "@/components/ui/use-column-visibility";
+import { DataTable, EditRowLink, Pill, type DataColumn, ColumnsChooser, useColumnVisibility } from "@/components/ui";
 
 export interface ContactListRow {
   id: string;

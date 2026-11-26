@@ -1,3 +1,4 @@
+import { earliestDate } from "./earliest-date";
 import { evaluateMilestone } from "./evaluate-milestone";
 import { singaporeMidnight } from "./singapore-midnight";
 import type { ComputedOccurrence, CycleWindow, EngineContext, NormalizedMilestone } from "./types";
@@ -14,17 +15,13 @@ export function occurrenceForCycle(cycle: CycleWindow, milestones: NormalizedMil
     date: singaporeMidnight(evaluateMilestone(milestone.key, ctx)),
     type: milestone.type,
   }));
-  const dueDate = earliest(values.map((value) => value.date));
+  const dueDate = earliestDate(values.map((value) => value.date));
   const statutory = values.filter((value) => value.type === "STATUTORY").map((value) => value.date);
   return {
     key: cycle.start + "/" + cycle.end,
     label: "Period " + cycle.start + " to " + cycle.end,
     dueDate,
-    statutoryDueDate: statutory.length > 0 ? earliest(statutory) : dueDate,
+    statutoryDueDate: statutory.length > 0 ? earliestDate(statutory) : dueDate,
     milestones: values.map(({ key, label, date }) => ({ key, label, date })),
   };
-}
-
-function earliest(dates: Date[]): Date {
-  return dates.reduce((min, date) => (date.getTime() < min.getTime() ? date : min));
 }

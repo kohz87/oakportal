@@ -10,6 +10,7 @@ export const TASK_ROW_SELECT = {
   dueDate: true,
   companyId: true,
   ownerId: true,
+  deadlineOccurrenceId: true,
   pipelineVersionId: true,
   snapshotLockedAt: true,
   createdAt: true,

@@ -1,6 +1,6 @@
 import { getScopedDb } from "@/lib/db/scoped";
 import type { Ctx } from "@/lib/ctx/types";
-import { toSgMidnight } from "@/server/deadlines/to-sg-midnight";
+import { toSgMidnight } from "@/lib/deadlines/to-sg-midnight";
 
 export type HolidayCalendar = { calendarId: string | null; revision: number | null; holidays: Date[] };
 

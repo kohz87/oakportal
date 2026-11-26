@@ -1,5 +1,5 @@
-import { addMonthsUtc } from "./add-months-utc";
-import { storedDayKey as dayKey } from "@/server/deadlines/stored-day-key";
+import { addMonthsUtc } from "@/lib/deadlines/add-months-utc";
+import { storedDayKey as dayKey } from "@/lib/deadlines/stored-day-key";
 
 export type CyclePeriod = { periodKey: string; periodStart: Date; periodEnd: Date };
 

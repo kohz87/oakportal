@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
-import type { ActionState } from "../actions/action-result";
+import type { ActionState } from "../../../_shared/action-result";
 import { setCompanyRiskAction } from "../actions/set-company-risk-action";
 import { formErrorText } from "./form-error-text";
 import { formErrors } from "./form-errors";

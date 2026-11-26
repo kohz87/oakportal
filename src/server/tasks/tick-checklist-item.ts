@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requireTaskRow } from "./require-task-row";
 import { tickChecklistSchema } from "./schemas";
-import { assertTaskAcceptsStageChange } from "./task-transitions";
+import { assertTaskAcceptsStageChange } from "./assert-task-accepts-stage-change";
 import { proposeTaskChange } from "./propose-task-change";
 
 // Ticks or unticks one checklist item of a stage.

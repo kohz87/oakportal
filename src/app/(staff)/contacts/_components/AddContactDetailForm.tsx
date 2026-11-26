@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, SelectInput, TextInput } from "@/components/ui";
 import { addContactDetailAction } from "../actions/add-contact-detail-action";
-import type { FormState } from "../actions/action-result";
+import type { ActionState } from "../../_shared/action-result";
 
 const DETAIL_TYPES = [
   { value: "EMAIL", label: "Email" },
@@ -13,7 +13,7 @@ const DETAIL_TYPES = [
 ];
 
 export function AddContactDetailForm({ contactId, onDone }: { contactId: string; onDone: () => void }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(addContactDetailAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(addContactDetailAction, null);
 
   useEffect(() => {
     if (state?.ok) onDone();

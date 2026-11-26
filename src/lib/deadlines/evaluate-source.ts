@@ -1,7 +1,6 @@
-import { MissingDeadlineInputError } from "./missing-deadline-input-error";
-import { alignAnnualLandmark } from "./align-annual-landmark";
+import { companyDate } from "./company-date";
 import { evaluateMilestone } from "./evaluate-milestone";
-import { parseDateOnly } from "./parse-date-only";
+import { parameterDate } from "./parameter-date";
 import type { DateSource } from "./date-expression-schema";
 import type { DateOnly, EngineContext } from "./types";
 import { ValidationError } from "@/lib/errors";
@@ -26,24 +25,4 @@ export function evaluateSource(source: DateSource, ctx: EngineContext): DateOnly
     case "CURRENT_SCHEDULE_ENTRY":
       throw new ValidationError("Schedule-entry sources need schedule entries, which the date engine does not receive yet");
   }
-}
-
-function companyDate(field: "financialYearEnd" | "accountsDueDate" | "incorporationDate", ctx: EngineContext): DateOnly {
-  if (field === "financialYearEnd") {
-    if (!ctx.financialYearEnd) throw new MissingDeadlineInputError("Financial year end is required");
-    return alignAnnualLandmark(ctx.financialYearEnd, ctx.cycle.start);
-  }
-  if (field === "incorporationDate") {
-    if (!ctx.incorporationDate) throw new MissingDeadlineInputError("Incorporation date is required");
-    return ctx.incorporationDate;
-  }
-  throw new MissingDeadlineInputError("Accounts due date is not supplied to the date engine");
-}
-
-function parameterDate(key: string, ctx: EngineContext): DateOnly {
-  const value = ctx.parameters[key];
-  if (value === undefined || value === null) throw new MissingDeadlineInputError("Parameter " + key + " is required");
-  if (typeof value !== "string") throw new ValidationError("Parameter " + key + " must be a date in YYYY-MM-DD form");
-  parseDateOnly(value);
-  return value;
 }

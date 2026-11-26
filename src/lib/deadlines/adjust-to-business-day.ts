@@ -1,4 +1,5 @@
-import { isSgBusinessDay } from "./is-sg-business-day";
+import { holidaySet } from "./holiday-set";
+import { isBusinessDay } from "./is-business-day";
 import { nextBusinessDay } from "./next-business-day";
 import { previousBusinessDay } from "./previous-business-day";
 import { singaporeDayKey } from "./singapore-day-key";
@@ -16,7 +17,7 @@ export function adjustToBusinessDay(
   if (adjustment !== "NEXT" && adjustment !== "PREVIOUS") {
     throw new RangeError(`Unknown business-day adjustment: ${adjustment}`);
   }
-  if (isSgBusinessDay(day, holidays, weekendDays)) return day;
+  if (isBusinessDay(singaporeDayKey(day), holidaySet(holidays), weekendDays)) return day;
   return adjustment === "NEXT"
     ? nextBusinessDay(day, holidays, weekendDays)
     : previousBusinessDay(day, holidays, weekendDays);

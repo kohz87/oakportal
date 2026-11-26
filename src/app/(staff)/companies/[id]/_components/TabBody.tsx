@@ -7,6 +7,7 @@ import { ContactsTab } from "./ContactsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ProfileTab } from "./ProfileTab";
 import { ScreeningTab } from "./ScreeningTab";
+import { ServicesTab } from "./ServicesTab";
 
 export interface TabBodyProps {
   tab: CompanyTab;
@@ -21,6 +22,7 @@ export function TabBody({ tab, companyId, view, ctx }: TabBodyProps) {
   if (tab === "profile") return <ProfileTab companyId={companyId} view={view} />;
   if (tab === "contacts") return <ContactsTab companyId={companyId} view={view} />;
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} />;
+  if (tab === "services") return <ServicesTab companyId={companyId} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
   return <ComingLaterTab tab={tab} />;
 }
