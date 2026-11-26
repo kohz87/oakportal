@@ -16,6 +16,11 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "DocumentRequestRecipient", "DocumentRequestItem", "DocumentTemplate", "TemplatePartial", "WorkspaceLetterhead",
   "DocumentTemplatePreset", "DocumentTemplatePresetItem", "GeneratedDocument", "DocumentSection",
   "DocumentGenerationBatch", "DocumentGenerationBatchItem", "DocumentComment", "DocumentDraft",
+  "EsigningEnvelope", "EsigningEnvelopeDocument", "EsigningEnvelopeRecipient", "EsigningRecipientDocument",
+  "EsigningDocumentFieldDefinition", "EsigningDocumentFieldValue", "EsigningEnvelopeEvent", "EsigningIssuedArtifact",
+  "EsigningSharePointFiling", "EsigningEmailDelivery", "EsigningEmailDeliveryAttempt",
+  "Form", "FormField", "FormOptionPreset", "FormSubmission", "FormDraft", "FormUpload", "FormUrlHealth",
+  "ContactFormLink", "DocumentExtraction", "ProposalField",
 ] as const;
 
 export type BusinessModel = (typeof BUSINESS_MODELS)[number];

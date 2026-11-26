@@ -1,5 +1,16 @@
-import { Button, SearchBox, SelectInput, type SelectOption } from "@/components/ui";
+import { Suspense } from "react";
+import {
+  ActiveFilterChips,
+  Button,
+  FilterPopover,
+  InlineSearch,
+  type ActiveFilterItem,
+  type SelectOption,
+} from "@/components/ui";
+import { optionLabel } from "../../../_shared/option-label";
+import { buildVaultHref } from "../_lib/vault-href";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
+import { VaultFilterFields } from "./VaultFilterFields";
 
 export interface VaultFilterFormProps {
   params: VaultListParams;
@@ -7,32 +18,41 @@ export interface VaultFilterFormProps {
   categories: SelectOption[];
 }
 
-// A plain GET form, so the filters work without script. Status and view travel as hidden fields.
+// The vault filter row: inline search, the Filters pill with its popover, and one removable chip per active filter.
+// Without JavaScript the noscript form does the same with a plain GET.
 export function VaultFilterForm({ params, companies, categories }: VaultFilterFormProps) {
+  const placeholder = params.view === "search" ? "Search inside documents" : "Search file name or text";
+  const items: ActiveFilterItem[] = [];
+  if (params.q) items.push({ key: "q", label: "Search: " + params.q, href: buildVaultHref(params, { q: "" }) });
+  if (params.category) {
+    items.push({ key: "category", label: "Category: " + optionLabel(categories, params.category), href: buildVaultHref(params, { category: "" }) });
+  }
+  if (params.companyId) {
+    items.push({ key: "company", label: optionLabel(companies, params.companyId), href: buildVaultHref(params, { companyId: "" }) });
+  }
+  const activeCount = [params.category, params.companyId].filter(Boolean).length;
   return (
-    <form method="get" action="/documents/vault" role="search" className="acts">
-      {params.view !== "queue" ? <input type="hidden" name="view" value={params.view} /> : null}
-      {params.status !== "all" ? <input type="hidden" name="status" value={params.status} /> : null}
-      <SearchBox
-        type="search"
-        name="q"
-        placeholder={params.view === "search" ? "Search inside documents" : "Search file name or text"}
-        defaultValue={params.q}
-        autoComplete="off"
-      />
-      <SelectInput
-        name="category"
-        aria-label="Category"
-        defaultValue={params.category}
-        options={[{ value: "", label: "All categories" }, ...categories]}
-      />
-      <SelectInput
-        name="companyId"
-        aria-label="Company"
-        defaultValue={params.companyId}
-        options={[{ value: "", label: "All companies" }, ...companies]}
-      />
-      <Button type="submit">Apply</Button>
-    </form>
+    <div className="tools">
+      <div className="tools-l">
+        <Suspense fallback={null}>
+          <InlineSearch placeholder={placeholder} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <FilterPopover activeCount={activeCount}>
+            <VaultFilterFields params={params} companies={companies} categories={categories} />
+          </FilterPopover>
+        </Suspense>
+        <ActiveFilterChips items={items} />
+        <noscript>
+          <form method="get" action="/documents/vault" role="search" className="work-filter" aria-label="Filter documents">
+            {params.view !== "queue" ? <input type="hidden" name="view" value={params.view} /> : null}
+            {params.status !== "all" ? <input type="hidden" name="status" value={params.status} /> : null}
+            <input type="search" name="q" className="input" defaultValue={params.q} aria-label={placeholder} />
+            <VaultFilterFields params={params} companies={companies} categories={categories} />
+            <Button type="submit">Apply filters</Button>
+          </form>
+        </noscript>
+      </div>
+    </div>
   );
 }

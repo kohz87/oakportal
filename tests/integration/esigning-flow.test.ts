@@ -1,0 +1,351 @@
+import "./load-test-env";
+import { createHash } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { PDFDocument } from "pdf-lib";
+import { db } from "@/lib/db/client";
+import { ConflictError } from "@/lib/errors";
+import { getJob } from "@/lib/jobs/get-job";
+import { registerCoreJobs } from "@/lib/jobs/register-core-jobs";
+import { readStoredFile } from "@/lib/storage/read-file";
+import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
+import { autoPlaceSignatureFields } from "@/server/esigning/auto-place-signature-fields";
+import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
+import { getEnvelope } from "@/server/esigning/get-envelope";
+import { getRecipientLink } from "@/server/esigning/get-recipient-link";
+import { checkUploadedPdf } from "@/server/esigning/public/check-uploaded-pdf";
+import { declineToSign } from "@/server/esigning/public/decline-to-sign";
+import { hashAccessCode } from "@/server/esigning/public/hash-access-code";
+import { loadCertificateView } from "@/server/esigning/public/load-certificate-view";
+import { certificateCtx } from "@/server/esigning/public/public-ctx-for-certificate";
+import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
+import { readSignedDownload } from "@/server/esigning/public/read-signed-download";
+import { recordConsent } from "@/server/esigning/public/record-consent";
+import { resolveCertificateById } from "@/server/esigning/public/resolve-certificate-by-id";
+import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-token";
+import { submitSignature } from "@/server/esigning/public/submit-signature";
+import { verifyAccessCode } from "@/server/esigning/public/verify-access-code";
+import { sendEnvelope } from "@/server/esigning/send-envelope";
+import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
+import { setEnvelopeDocumentVisibility } from "@/server/esigning/set-envelope-document-visibility";
+import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
+import { updateEnvelopeDraft } from "@/server/esigning/update-envelope-draft";
+import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { makeVaultUser } from "./helpers/make-vault-user";
+
+const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
+  ["esigning", "CREATE"],
+  ["esigning", "READ"],
+  ["esigning", "UPDATE"],
+  ["esigning", "APPROVE"],
+];
+// A real 1x1 PNG, so the signature can be stamped into the PDF.
+const PNG_DATA_URL =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const ip = "203.0.113.7";
+const userAgent = "vitest";
+
+beforeAll(() => {
+  process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
+  process.env.APP_PUBLIC_URL = "https://sign.kopi.example";
+});
+afterAll(() => {
+  delete process.env.APP_PUBLIC_URL;
+});
+
+type Staff = Awaited<ReturnType<typeof makeVaultUser>>;
+
+async function pdf(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.addPage([595, 842]);
+  return doc.save();
+}
+
+const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const tokenFrom = (url: string) => decodeURIComponent(url.slice(url.lastIndexOf("/s/") + 3));
+
+async function upload(staff: Staff, envelopeId: string, name: string, visibility: "EVERYONE" | "SIGNERS_ONLY" = "EVERYONE") {
+  const added = await addEnvelopeDocument(staff.ctx, {
+    envelopeId,
+    source: { kind: "UPLOAD", file: { name, bytes: await pdf() } },
+    visibility,
+  });
+  return added.envelopeDocumentId;
+}
+
+async function delivery(staff: Staff, envelopeId: string) {
+  await setEnvelopeDelivery(staff.ctx, {
+    envelopeId,
+    deliveryMethod: "SHARE_LINK",
+    expiresAt: null,
+    remindersEnabled: false,
+    notifySignersOnCompletion: true,
+    copyCcOnCompletion: true,
+    attachCertificate: true,
+    saveToSharePoint: false,
+  });
+}
+
+// Signs as one recipient the way the public routes do: resolve the token, consent, submit.
+async function signWithLink(url: string, name: string, now: Date) {
+  const link = await resolveSigningToken(tokenFrom(url));
+  if (!link) throw new Error("The link did not resolve");
+  const ctx = publicSigningCtx(link.workspaceId, name, link.recipientId);
+  await recordConsent(ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ip, userAgent, now });
+  return submitSignature(ctx, {
+    envelopeId: link.envelopeId,
+    recipientId: link.recipientId,
+    signatureDataUrl: PNG_DATA_URL,
+    inputs: {},
+    accessVerified: false,
+    ip,
+    userAgent,
+    now,
+  });
+}
+
+async function mailTo(workspaceId: string, address: string) {
+  const rows = await db.outboxEmail.findMany({ where: { workspaceId, to: { has: address } }, orderBy: { createdAt: "desc" } });
+  return rows[0]?.textBody ?? "";
+}
+
+describe("e-signing flow, from send to certificate check", () => {
+  it("signs two signers in order, completes, issues and files the copies, and verifies the PDF hash", async () => {
+    const staff = await makeVaultUser("esign-flow", GRANTS);
+    const ctx = staff.ctx;
+    try {
+      const { envelopeId } = await createEnvelopeDraft(ctx, { title: "Engagement letter 2026", companyId: staff.company.id });
+      const docA = await upload(staff, envelopeId, "Engagement letter.pdf");
+      const docB = await upload(staff, envelopeId, "Side letter.pdf", "SIGNERS_ONLY");
+      const set = await setEnvelopeRecipients(ctx, {
+        envelopeId,
+        signingOrder: "SEQUENTIAL",
+        recipients: [
+          { name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", documentIds: [docA, docB] },
+          { name: "Ravi Kumar", email: "ravi.kumar@kopi.example", type: "SIGNER", documentIds: [docA] },
+          { name: "Accounts desk", email: "accounts@kopi.example", type: "CC", documentIds: [] },
+        ],
+      });
+      const [mei, ravi] = set.recipients;
+      await autoPlaceSignatureFields(ctx, { envelopeId });
+      await delivery(staff, envelopeId);
+      expect((await validateEnvelopeForSend(ctx, { envelopeId })).ok).toBe(true);
+      const sent = await sendEnvelope(ctx, { envelopeId });
+      expect(sent.links.map((l) => l.recipientId)).toEqual([mei!.id]);
+
+      const first = await signWithLink(sent.links[0]!.url, "Mei Ling Tan", new Date());
+      expect(first.completed).toBe(false);
+      const second = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: ravi!.id } });
+      expect(second.status).toBe("NOTIFIED");
+      expect(second.accessTokenHash).not.toBeNull();
+      const ravisLink = await getRecipientLink(ctx, { envelopeId, recipientId: ravi!.id });
+      const last = await signWithLink(ravisLink.url, "Ravi Kumar", new Date());
+      expect(last.completed).toBe(true);
+
+      const envelope = await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId } });
+      expect(envelope.status).toBe("COMPLETED");
+      expect(envelope.pdfGenerationStatus).toBe("COMPLETED");
+      expect(envelope.currentArtifactVersion).toBe(1);
+
+      const artifacts = await db.esigningIssuedArtifact.findMany({ where: { envelopeId } });
+      const signedA = artifacts.find((a) => a.documentId === docA)!;
+      const signedB = artifacts.find((a) => a.documentId === docB)!;
+      const certificate = artifacts.find((a) => a.kind === "CERTIFICATE")!;
+      expect(artifacts).toHaveLength(3);
+      for (const artifact of artifacts) expect(artifact.sha256).toMatch(/^[0-9a-f]{64}$/);
+      const stored = await readStoredFile(ctx, signedA.storedFileId);
+      expect(sha(stored.bytes)).toBe(signedA.sha256);
+      expect(sha((await readStoredFile(ctx, certificate.storedFileId)).bytes)).toBe(certificate.sha256);
+
+      const vault = await db.document.findMany({ where: { workspaceId: staff.workspaceId, companyId: staff.company.id } });
+      expect(vault.map((d) => d.documentType).sort()).toEqual(["E-signed document", "E-signed document", "Signing certificate"]);
+
+      const resolved = await resolveCertificateById(envelope.certificateId);
+      expect(resolved).toEqual({ workspaceId: staff.workspaceId, envelopeId });
+      const view = await loadCertificateView(certificateCtx(resolved!.workspaceId, resolved!.envelopeId));
+      expect(view.status).toBe("COMPLETED");
+      expect(view.signers.map((s) => s.name)).toEqual(["Mei Ling Tan", "Ravi Kumar"]);
+      expect(view.documents.find((d) => d.fileName === "Engagement letter.pdf")?.signedSha256).toBe(signedA.sha256);
+      const check = certificateCtx(staff.workspaceId, envelopeId);
+      expect((await checkUploadedPdf(check, stored.bytes)).matched).toBe(true);
+      expect((await checkUploadedPdf(check, new Uint8Array([...stored.bytes, 0]))).matched).toBe(false);
+
+      // Mail: links, not attachments; the signers-only side letter goes to Mei alone.
+      const meiMail = await mailTo(staff.workspaceId, "mei.ling@kopi.example");
+      const raviMail = await mailTo(staff.workspaceId, "ravi.kumar@kopi.example");
+      const ccMail = await mailTo(staff.workspaceId, "accounts@kopi.example");
+      expect(meiMail).toContain("Side letter (signed).pdf");
+      expect(meiMail).toContain("Engagement letter (signed).pdf");
+      expect(raviMail).toContain("Engagement letter (signed).pdf");
+      expect(raviMail).not.toContain("Side letter");
+      expect(ccMail).toContain("Engagement letter (signed).pdf");
+      expect(ccMail).not.toContain("Side letter");
+      expect(meiMail).toContain("Certificate " + envelope.certificateId + ".pdf");
+
+      const urlFor = (text: string, label: string) => {
+        const row = text.split("\n").find((l) => l.includes(label + ": https://"))!;
+        return new URL(row.slice(row.indexOf("https://")).trim());
+      };
+      const q = urlFor(meiMail, "Engagement letter (signed).pdf");
+      expect(q.pathname).toBe("/verify/" + envelope.certificateId + "/download");
+      const download = {
+        certificateId: envelope.certificateId,
+        artifactId: q.searchParams.get("a") ?? "",
+        expiresAt: q.searchParams.get("x") ?? "",
+        signature: q.searchParams.get("s") ?? "",
+      };
+      const got = await readSignedDownload({ ...download, now: new Date() });
+      expect(got && sha(got.bytes)).toBe(signedA.sha256);
+      expect(await readSignedDownload({ ...download, signature: "x".repeat(43), now: new Date() })).toBeNull();
+      expect(await readSignedDownload({ ...download, now: new Date(Date.now() + 8 * 24 * 3600 * 1000) })).toBeNull();
+      expect(await readSignedDownload({ ...download, artifactId: signedB.id, now: new Date() })).toBeNull();
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+
+  it("locks the one-time code after five wrong tries", async () => {
+    const staff = await makeVaultUser("esign-otp", GRANTS);
+    try {
+      const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "NDA", companyId: staff.company.id });
+      const doc = await upload(staff, envelopeId, "NDA.pdf");
+      const { recipients } = await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "PARALLEL",
+        recipients: [{ name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", requiresAccessCode: true, documentIds: [doc] }],
+      });
+      const id = recipients[0]!.id;
+      await autoPlaceSignatureFields(staff.ctx, { envelopeId });
+      await delivery(staff, envelopeId);
+      await sendEnvelope(staff.ctx, { envelopeId });
+      await db.esigningEnvelopeRecipient.update({
+        where: { id },
+        data: { accessCodeHash: hashAccessCode("123456", id), accessCodeExpiresAt: new Date(Date.now() + 600000), accessCodeAttempts: 0 },
+      });
+      const ctx = publicSigningCtx(staff.workspaceId, "Mei Ling Tan", id);
+      const tries: string[] = [];
+      for (let i = 0; i < 5; i++) {
+        const result = await verifyAccessCode(ctx, { recipientId: id, code: "000000", ip, userAgent, now: new Date() });
+        tries.push(result.kind === "wrong" ? "wrong:" + result.attemptsLeft : result.kind);
+      }
+      expect(tries).toEqual(["wrong:4", "wrong:3", "wrong:2", "wrong:1", "locked"]);
+      const right = await verifyAccessCode(ctx, { recipientId: id, code: "123456", ip, userAgent, now: new Date() });
+      expect(right.kind).toBe("locked");
+      const events = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId, action: "ACCESS_CODE_LOCKED" } });
+      expect(events).toHaveLength(1);
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+
+  it("stops the envelope when a signer declines and tells the sender", async () => {
+    const staff = await makeVaultUser("esign-decline", GRANTS);
+    try {
+      const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer", companyId: staff.company.id });
+      const doc = await upload(staff, envelopeId, "Share transfer.pdf");
+      const { recipients } = await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "SEQUENTIAL",
+        recipients: [
+          { name: "Mei Ling Tan", email: "mei.ling@kopi.example", type: "SIGNER", documentIds: [doc] },
+          { name: "Ravi Kumar", email: "ravi.kumar@kopi.example", type: "SIGNER", documentIds: [doc] },
+        ],
+      });
+      await autoPlaceSignatureFields(staff.ctx, { envelopeId });
+      await delivery(staff, envelopeId);
+      const sent = await sendEnvelope(staff.ctx, { envelopeId });
+      const link = (await resolveSigningToken(tokenFrom(sent.links[0]!.url)))!;
+      const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", link.recipientId);
+      await declineToSign(ctx, {
+        envelopeId,
+        recipientId: link.recipientId,
+        reason: "The price is wrong",
+        accessVerified: false,
+        ip,
+        userAgent,
+        now: new Date(),
+      });
+      expect((await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId } })).status).toBe("DECLINED");
+      expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipients[0]!.id } })).status).toBe("DECLINED");
+      const ravi = publicSigningCtx(staff.workspaceId, "Ravi Kumar", recipients[1]!.id);
+      await expect(
+        submitSignature(ravi, {
+          envelopeId,
+          recipientId: recipients[1]!.id,
+          signatureDataUrl: PNG_DATA_URL,
+          inputs: {},
+          accessVerified: false,
+          ip,
+          userAgent,
+          now: new Date(),
+        }),
+      ).rejects.toBeInstanceOf(ConflictError);
+      const sender = await db.user.findFirstOrThrow({ where: { id: staff.userId } });
+      const mail = await mailTo(staff.workspaceId, sender.email);
+      expect(mail).toContain("Mei Ling Tan declined to sign Share transfer");
+      expect(mail).toContain("The price is wrong");
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+
+  it("keeps the events of a removed recipient and frees their email", async () => {
+    const staff = await makeVaultUser("esign-removed", GRANTS);
+    try {
+      const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Board resolution", companyId: staff.company.id });
+      const doc = await upload(staff, envelopeId, "Resolution.pdf");
+      const person = (name: string, email: string) => ({ name, email, type: "SIGNER" as const, documentIds: [doc] });
+      const first = await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "PARALLEL",
+        recipients: [person("Mei Ling Tan", "mei.ling@kopi.example"), person("Ravi Kumar", "ravi.kumar@kopi.example"), person("Priya Nair", "priya@kopi.example")],
+      });
+      const [mei, ravi, priya] = first.recipients;
+      await db.esigningEnvelopeEvent.create({ data: { workspaceId: staff.workspaceId, envelopeId, recipientId: ravi!.id, action: "ACCESS_CODE_SENT" } });
+      await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "PARALLEL",
+        recipients: [{ id: mei!.id, ...person("Mei Ling Tan", "mei.ling@kopi.example") }],
+      });
+      const kept = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: ravi!.id } });
+      expect(kept.removedAt).not.toBeNull();
+      expect(kept.email).toBeNull();
+      expect(await db.esigningEnvelopeEvent.count({ where: { recipientId: ravi!.id } })).toBeGreaterThanOrEqual(2);
+      expect(await db.esigningEnvelopeRecipient.count({ where: { id: priya!.id } })).toBe(0);
+      const view = await getEnvelope(staff.ctx, { envelopeId });
+      expect(view.recipients.map((r) => r.id)).toEqual([mei!.id]);
+      expect(view.recipients[0]).toMatchObject({ address: null, contactId: null, officerId: null });
+      expect(view.documents[0]).toMatchObject({ sourceKind: "UPLOAD", visibility: "EVERYONE" });
+      expect(view.documents[0]?.sourceId).toBeTruthy();
+      // The same address can be added again.
+      await setEnvelopeRecipients(staff.ctx, {
+        envelopeId,
+        signingOrder: "PARALLEL",
+        recipients: [{ id: mei!.id, ...person("Mei Ling Tan", "mei.ling@kopi.example") }, person("Ravi Kumar", "ravi.kumar@kopi.example")],
+      });
+      expect((await getEnvelope(staff.ctx, { envelopeId })).recipients).toHaveLength(2);
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+
+  it("changes a draft's visibility, title and company, and registers the e-signing jobs", async () => {
+    const staff = await makeVaultUser("esign-draft", GRANTS);
+    try {
+      const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Old title", companyId: staff.company.id });
+      const doc = await upload(staff, envelopeId, "Letter.pdf");
+      await setEnvelopeDocumentVisibility(staff.ctx, { envelopeId, envelopeDocumentId: doc, visibility: "SIGNERS_ONLY" });
+      await updateEnvelopeDraft(staff.ctx, { envelopeId, title: "New title", companyId: null, message: "Please sign." });
+      const view = await getEnvelope(staff.ctx, { envelopeId });
+      expect(view).toMatchObject({ title: "New title", companyId: null, message: "Please sign." });
+      expect(view.documents[0]?.visibility).toBe("SIGNERS_ONLY");
+      await updateEnvelopeDraft(staff.ctx, { envelopeId, companyId: staff.company.id });
+      expect((await getEnvelope(staff.ctx, { envelopeId })).companyName).toBe("Kopi Lane Holdings Pte. Ltd.");
+      registerCoreJobs();
+      expect(getJob("esigning-reminders")?.cronExpr).toBe("0 10 * * *");
+      expect(getJob("esigning-expiry")?.cronExpr).toBe("*/30 * * * *");
+    } finally {
+      await deleteTestWorkspace(db, staff.workspaceId);
+    }
+  });
+});

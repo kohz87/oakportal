@@ -1,0 +1,30 @@
+import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
+import type { PickedDocument } from "../_lib/picked-document";
+import type { CopyVisibility, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import type { SendProblem } from "../actions/send-problem";
+
+// Everything the step components may do. The hook in use-wizard-controls.ts implements it.
+export interface WizardControls {
+  state: WizardState;
+  pickers: DocumentPickers;
+  busy: string | null;
+  error: string | null;
+  problems: SendProblem[];
+  checked: boolean;
+  prefill: PrefillSource | null;
+  update: (patch: Partial<WizardState>) => void;
+  setError: (message: string | null) => void;
+  addPicked: (pick: PickedDocument, adoptCompany?: boolean) => Promise<boolean>;
+  uploadFile: (file: File) => Promise<boolean>;
+  removeDocument: (envelopeDocumentId: string) => Promise<void>;
+  changeCompany: (company: PickerCompany | null) => Promise<void>;
+  setVisibility: (envelopeDocumentId: string, visibility: CopyVisibility) => Promise<void>;
+  goTo: (step: WizardStepNumber) => void;
+  stepTo: (step: WizardStepNumber) => Promise<void>;
+  nextFromSigners: () => Promise<void>;
+  setFields: (fields: WizardField[], save: boolean) => void;
+  autoPlace: () => Promise<void>;
+  nextFromFields: () => Promise<void>;
+  nextFromDelivery: () => Promise<void>;
+  send: (mode: "draft" | "send") => Promise<void>;
+}

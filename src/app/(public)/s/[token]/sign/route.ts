@@ -1,0 +1,42 @@
+import { readCappedForm } from "@/lib/http/read-capped-form";
+import { submitSignature } from "@/server/esigning/public/submit-signature";
+import { allowLinkPost } from "../_lib/allow-link-post";
+import { clientInfo } from "../_lib/client-info";
+import { loadLinkContext } from "../_lib/load-link-context";
+import { noticeForError } from "../_lib/signing-notice";
+import { redirectToLink } from "../_lib/redirect-to-link";
+import { refused } from "../_lib/refused";
+import { tooLarge } from "../_lib/too-large";
+
+const FIELD_PREFIX = "field-";
+// The signature PNG is at most 512 KB as bytes, about 700 KB as a data URL; answers add little. 2 MB is the cap.
+const SIGN_BODY_BYTES = 2 * 1024 * 1024;
+
+// The signing post. The signature is a PNG data URL from the canvas, sent as a plain form field with the field answers.
+export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }): Promise<Response> {
+  const { token } = await params;
+  const link = await loadLinkContext(token, request.headers.get("cookie"));
+  if (!link || link.session.state !== "sign") return redirectToLink(token, "conflict");
+  if (!(await allowLinkPost(token))) return redirectToLink(token, "rate");
+  const body = await readCappedForm(request, SIGN_BODY_BYTES);
+  if (!body.ok) return body.status === 413 ? tooLarge() : refused(body.status);
+  const signatureRaw = body.form.get("signature");
+  const inputs: Record<string, string> = {};
+  for (const [key, value] of body.form.entries()) {
+    if (key.startsWith(FIELD_PREFIX) && typeof value === "string") inputs[key.slice(FIELD_PREFIX.length)] = value;
+  }
+  try {
+    await submitSignature(link.ctx, {
+      envelopeId: link.envelopeId,
+      recipientId: link.recipientId,
+      signatureDataUrl: typeof signatureRaw === "string" && signatureRaw !== "" ? signatureRaw : null,
+      inputs,
+      accessVerified: link.accessVerified,
+      now: link.now,
+      ...clientInfo(request),
+    });
+    return redirectToLink(token, "signed");
+  } catch (err) {
+    return redirectToLink(token, noticeForError(err));
+  }
+}

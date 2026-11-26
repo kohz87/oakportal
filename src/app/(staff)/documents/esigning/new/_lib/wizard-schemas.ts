@@ -1,0 +1,100 @@
+import { z } from "zod";
+
+export const idSchema = z.string().min(1).max(64);
+const nameSchema = z.string().trim().min(1, "Give a name.").max(200);
+const groupSchema = z.enum(["A", "B", "C", "D"]);
+const kindSchema = z.enum(["SIGNATURE", "INITIALS", "DATE_SIGNED", "NAME", "TEXT", "CHECKBOX"]);
+const orderSchema = z.enum(["Parallel", "Sequential", "Groups"]);
+
+export const addDocumentSchema = z.object({
+  envelopeId: idSchema.nullable(),
+  companyId: idSchema.nullable(),
+  source: z.enum(["VAULT", "GENERATED"]),
+  documentId: idSchema,
+  name: z.string().trim().min(1).max(300),
+});
+
+export const removeDocumentSchema = z.object({
+  envelopeId: idSchema,
+  envelopeDocumentId: idSchema,
+});
+
+export const signerSourcesSchema = z.object({
+  companyId: idSchema.nullable(),
+  query: z.string().trim().max(120),
+});
+
+export const recipientSchema = z.object({
+  id: z.string().min(1).max(64),
+  type: z.enum(["SIGNER", "CC"]),
+  name: nameSchema,
+  email: z.string().trim().max(254),
+  role: z.string().trim().max(120),
+  address: z.string().trim().max(400),
+  contactId: idSchema.nullable(),
+  officerId: idSchema.nullable(),
+  group: groupSchema,
+  documentIds: z.array(idSchema).max(100),
+  order: z.number().int().min(1).max(200),
+  requiresAccessCode: z.boolean(),
+});
+
+export const recipientsPayloadSchema = z.object({
+  envelopeId: idSchema,
+  signingOrder: orderSchema,
+  recipients: z.array(recipientSchema).max(100),
+});
+
+export const fieldSchema = z.object({
+  key: z.string().min(1).max(64),
+  documentId: idSchema,
+  page: z.number().int().min(1).max(1000),
+  signerId: idSchema,
+  kind: kindSchema,
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  width: z.number().min(0).max(1),
+  height: z.number().min(0).max(1),
+});
+
+export const fieldsPayloadSchema = z.object({
+  envelopeId: idSchema,
+  fields: z.array(fieldSchema).max(2000),
+});
+
+export const deliverySchema = z.object({
+  method: z.enum(["link", "email"]),
+  subject: z.string().max(200),
+  message: z.string().max(4000),
+  access: z.enum(["link", "code"]),
+  expiryDays: z.number().int().min(0).max(365),
+  remindersOn: z.boolean(),
+  everyDays: z.number().int().min(1).max(30),
+  maxReminders: z.number().int().min(1).max(20),
+  remindBeforeExpiry: z.boolean(),
+  notifySignersOnCompletion: z.boolean(),
+  copyCcOnCompletion: z.boolean(),
+  attachCertificate: z.boolean(),
+  saveToSharePoint: z.boolean(),
+});
+
+export const deliveryPayloadSchema = recipientsPayloadSchema.extend({
+  delivery: deliverySchema,
+});
+
+export const sendPayloadSchema = deliveryPayloadSchema.extend({
+  mode: z.enum(["draft", "send"]),
+});
+
+export const documentVisibilitySchema = z.object({
+  envelopeId: idSchema,
+  envelopeDocumentId: idSchema,
+  visibility: z.enum(["EVERYONE", "SIGNERS_ONLY"]),
+});
+
+export const draftCompanySchema = z.object({
+  envelopeId: idSchema,
+  companyId: idSchema.nullable(),
+});
+
+export const envelopeIdSchema = z.object({ envelopeId: idSchema });

@@ -50,6 +50,14 @@ model User {
   documentCommentsResolved         DocumentComment[]           @relation("DocumentCommentResolver")
   documentCommentsHidden           DocumentComment[]           @relation("DocumentCommentHider")
   documentDraftsAuthored           DocumentDraft[]             @relation("DocumentDraftAuthor")
+  esigningEnvelopesCreated         EsigningEnvelope[]          @relation("EsigningEnvelopeCreator")
+  esigningFilingsResolved          EsigningSharePointFiling[]  @relation("EsigningSharePointFilingResolver")
+  formsCreated                     Form[]                      @relation("FormCreator")
+  formsUpdated                     Form[]                      @relation("FormUpdater")
+  formOptionPresetsCreated         FormOptionPreset[]          @relation("FormOptionPresetCreator")
+  formOptionPresetsUpdated         FormOptionPreset[]          @relation("FormOptionPresetUpdater")
+  contactFormLinksCreated          ContactFormLink[]           @relation("ContactFormLinker")
+  contactFormLinksUnlinked         ContactFormLink[]           @relation("ContactFormUnlinker")
 }
 
 model Membership {

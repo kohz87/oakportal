@@ -1,0 +1,21 @@
+import { recordConsent } from "@/server/esigning/public/record-consent";
+import { allowLinkPost } from "../_lib/allow-link-post";
+import { clientInfo } from "../_lib/client-info";
+import { loadLinkContext } from "../_lib/load-link-context";
+import { noticeForError } from "../_lib/signing-notice";
+import { redirectToLink } from "../_lib/redirect-to-link";
+
+// Records the consent. Plain form post from the signing page; answers 303 back to it.
+export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }): Promise<Response> {
+  const { token } = await params;
+  const link = await loadLinkContext(token, request.headers.get("cookie"));
+  if (!link || link.session.state !== "consent") return redirectToLink(token, "conflict");
+  if (!(await allowLinkPost(token))) return redirectToLink(token, "rate");
+  const info = clientInfo(request);
+  try {
+    await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ...info, now: link.now });
+    return redirectToLink(token, "consented");
+  } catch (err) {
+    return redirectToLink(token, noticeForError(err));
+  }
+}

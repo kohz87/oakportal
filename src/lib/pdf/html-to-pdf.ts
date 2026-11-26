@@ -12,6 +12,7 @@ export type HtmlToPdfInput = {
   footer?: string;
 };
 
+const RENDER_TIMEOUT_MS = 30_000;
 const LAUNCH_ARGS = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"];
 
 // Renders an HTML document to PDF with headless Chromium. The browser is always closed, even when
@@ -20,11 +21,22 @@ export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
   const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: LAUNCH_ARGS });
   try {
     const page = await browser.newPage();
-    await page.setContent(input.html, { waitUntil: "load" });
+    page.setDefaultTimeout(RENDER_TIMEOUT_MS);
+    page.setDefaultNavigationTimeout(RENDER_TIMEOUT_MS);
+    // Templates are plain documents: no scripts, and nothing may be fetched except inline data: URLs.
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      const url = request.url();
+      if (url.startsWith("data:") || url === "about:blank") void request.continue();
+      else void request.abort();
+    });
+    await page.setContent(input.html, { waitUntil: "load", timeout: RENDER_TIMEOUT_MS });
     const hasBands = Boolean(input.header || input.footer);
     const pdf = await page.pdf({
       format: input.pageSize === "LETTER" ? "Letter" : "A4",
       printBackground: true,
+      timeout: RENDER_TIMEOUT_MS,
       displayHeaderFooter: hasBands,
       headerTemplate: input.header ? htmlBand(input.header) : "<span></span>",
       footerTemplate: input.footer ? htmlBand(input.footer) : "<span></span>",

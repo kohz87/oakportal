@@ -15,6 +15,7 @@ export async function resolveIds(page) {
     rule: ["/setup/rules", "/setup/rules/"],
     vault: ["/documents/vault", "/documents/vault/"],
     generated: ["/documents/generated", "/documents/generated/"],
+    envelope: ["/documents/esigning", "/documents/esigning/"],
     template: ["/setup/templates", "/setup/templates/"],
     partial: ["/setup/partials", "/setup/partials/"],
   };

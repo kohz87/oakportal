@@ -1,0 +1,60 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { generateCertificateId } from "./generate-certificate-id";
+import { personUserId } from "./person-user-id";
+import { createEnvelopeDraftSchema } from "./schemas";
+import { writeEnvelopeEvent } from "./write-envelope-event";
+
+const MAX_ATTEMPTS = 3;
+
+// Starts a draft envelope, optionally for a company (null means ad hoc). The certificate id is retried on a clash.
+export async function createEnvelopeDraft(
+  ctx: Ctx,
+  input: unknown,
+): Promise<{ envelopeId: string }> {
+  const data = parseOrThrow(createEnvelopeDraftSchema, input);
+  const userId = personUserId(ctx, "create envelopes");
+  await requirePermission(ctx, "esigning", "create");
+  const scoped = getScopedDb(ctx);
+  if (data.companyId) {
+    const company = await scoped.company.findFirst({
+      where: { id: data.companyId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!company) throw new ValidationError("Choose a company in this workspace.", { companyId: ["Company not found."] });
+  }
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await scoped.$transaction(async (tx) => {
+        const row = await tx.esigningEnvelope.create({
+          data: {
+            workspaceId: ctx.workspaceId,
+            companyId: data.companyId,
+            createdById: userId,
+            title: data.title,
+            message: data.message,
+            status: "DRAFT",
+            certificateId: generateCertificateId(),
+          },
+          select: { id: true },
+        });
+        await writeAudit(tx, ctx, {
+          action: "ESIGNING_ENVELOPE_CREATED",
+          resource: "esigning",
+          resourceId: row.id,
+          summary: "Started envelope " + data.title,
+        });
+        await writeEnvelopeEvent(tx, ctx, { envelopeId: row.id, action: "CREATED" });
+        return { envelopeId: row.id };
+      });
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "P2002" && attempt < MAX_ATTEMPTS) continue;
+      throw err;
+    }
+  }
+}

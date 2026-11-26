@@ -1,8 +1,50 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { ButtonLink, InlineSearch, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { EsigningCards } from "./_components/EsigningCards";
+import { EsigningPager } from "./_components/EsigningPager";
+import { EsigningQueueTable } from "./_components/EsigningQueueTable";
+import { EsigningTabs } from "./_components/EsigningTabs";
+import { EsigningViewToggle } from "./_components/EsigningViewToggle";
+import { readEnvelopeListParams } from "./_lib/read-envelope-list-params";
 
 export const metadata: Metadata = { title: "E-signing · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="esigning" />;
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// The e-signing list: tabs with counts, search, a table or cards view, and paging.
+export default async function Page({ searchParams }: PageProps) {
+  const params = readEnvelopeListParams(await searchParams);
+  const ctx = await requireCtx();
+  const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page });
+  return (
+    <>
+      <PageHead
+        breadcrumb="Documents"
+        title="E-signing"
+        subtitle="Prepare, send and track documents for signature; signers use a link, no account needed"
+        actions={
+          <ButtonLink href="/documents/esigning/new" variant="primary" icon="plus">
+            New envelope
+          </ButtonLink>
+        }
+      />
+      <div className="tools">
+        <EsigningTabs params={params} counts={list.counts} />
+        <InlineSearch placeholder="Search envelopes, documents, recipients" />
+        <EsigningViewToggle params={params} />
+      </div>
+      {params.view === "table" ? (
+        <section className="card">
+          <EsigningQueueTable rows={list.rows} />
+        </section>
+      ) : (
+        <EsigningCards rows={list.rows} />
+      )}
+      <EsigningPager params={params} total={list.total} pageSize={list.pageSize} shown={list.rows.length} />
+    </>
+  );
 }

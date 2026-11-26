@@ -1,0 +1,169 @@
+// E-signing enums. Ported from Oakcloud's Esigning* enums as-is, plus the new
+// values listed in the report: EsigningEnvelopeEventAction.ACCESS_CODE_SENT and
+// ACCESS_CODE_LOCKED, and the new enums EsigningDocumentSourceKind,
+// EsigningDocumentVisibility and EsigningSigningGroup.
+
+enum EsigningEnvelopeStatus {
+  DRAFT
+  SENT
+  IN_PROGRESS
+  COMPLETED
+  VOIDED
+  DECLINED
+  EXPIRED
+}
+
+enum EsigningSigningOrder {
+  PARALLEL
+  SEQUENTIAL
+  MIXED
+}
+
+// Groups used when the envelope is MIXED: A signs first, then B, C and D.
+enum EsigningSigningGroup {
+  A
+  B
+  C
+  D
+}
+
+// Where an envelope document came from. VAULT and GENERATED point at existing
+// rows; SHAREPOINT and UPLOAD are copied into a StoredFile.
+enum EsigningDocumentSourceKind {
+  VAULT
+  GENERATED
+  SHAREPOINT
+  UPLOAD
+}
+
+// EVERYONE: the signed copy goes to every recipient. SIGNERS_ONLY: only to the signers of that document.
+enum EsigningDocumentVisibility {
+  EVERYONE
+  SIGNERS_ONLY
+}
+
+enum EsigningIssuedArtifactKind {
+  SIGNED_DOCUMENT
+  CERTIFICATE
+  DOCUMENT_WITH_CERTIFICATE
+  /// Multi-document envelopes only: every signed document in one PDF, as offered by "Download all".
+  PACKAGE_DOCUMENTS
+  /// Multi-document envelopes only: every signed document followed by the certificate, in one PDF.
+  PACKAGE_DOCUMENTS_WITH_CERTIFICATE
+}
+
+enum EsigningPdfGenerationStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum EsigningRecipientType {
+  SIGNER
+  CC
+}
+
+enum EsigningRecipientStatus {
+  QUEUED
+  NOTIFIED
+  VIEWED
+  SIGNED
+  DECLINED
+}
+
+enum EsigningDeliveryMethod {
+  SHARE_LINK
+  EMAIL
+}
+
+enum EsigningRecipientAccessMode {
+  EMAIL_LINK
+  EMAIL_WITH_CODE
+  MANUAL_LINK
+}
+
+enum EsigningFieldType {
+  SIGNATURE
+  INITIALS
+  DATE_SIGNED
+  NAME
+  TEXT
+  CHECKBOX
+  COMPANY
+  TITLE
+}
+
+enum EsigningEnvelopeEventAction {
+  CREATED
+  SENT
+  VIEWED
+  CONSENTED
+  SIGNED
+  DECLINED
+  VOIDED
+  CORRECTED
+  COMPLETED
+  REMINDER_SENT
+  EXPIRED
+  PDF_GENERATION_FAILED
+  ACCESS_CODE_SENT
+  ACCESS_CODE_LOCKED
+}
+
+enum EsigningPostCompletionStatus {
+  NOT_REQUIRED
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED_RETRYABLE
+  FAILED_PERMANENT
+}
+
+enum EsigningEmailDeliveryKind {
+  REQUEST
+  REMINDER
+  COMPLETION
+  DECLINED
+  PDF_FAILURE
+  EXPIRY_WARNING
+  EXPIRED
+  VOIDED
+}
+
+enum EsigningEmailDeliveryAudience {
+  RECIPIENT
+  SENDER
+  COPY
+}
+
+enum EsigningEmailDeliveryStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED_RETRYABLE
+  FAILED_PERMANENT
+}
+
+enum EsigningSharePointFilingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED_RETRYABLE
+  FAILED_PERMANENT
+  REVIEW_REQUIRED
+}
+
+enum EsigningSharePointDestinationKind {
+  INTENDED
+  ORPHAN
+}
+
+enum EsigningSharePointRoutingReason {
+  TEMPLATE_ROUTE
+  NO_COMPANY_MAPPING
+  NO_TEMPLATE_PATH
+  MANUAL_DOCUMENT
+  COMPANY_FOLDER_UNAVAILABLE
+  DESTINATION_PATH_INVALID
+}

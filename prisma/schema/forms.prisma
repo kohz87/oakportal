@@ -1,0 +1,241 @@
+// Forms: builder definitions, public links, responses, saved drafts, uploads and personal
+// contact links. Public lookups (/f/<publicId>, draft and contact tokens) carry no workspace,
+// so those columns are globally unique. Only SHA-256 hashes of tokens are used for lookup;
+// the encrypted token lets staff copy a link again.
+
+model Form {
+  id               String            @id @default(cuid())
+  workspaceId      String
+  title            String
+  description      String?
+  slug             String
+  // Globally unique: the public link is /f/<publicId>.
+  publicId         String            @unique
+  status           FormStatus        @default(DRAFT)
+  tags             String[]          @default([])
+  settings         Json?
+  viewsCount       Int               @default(0)
+  submissionsCount Int               @default(0)
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy        User?             @relation("FormCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy        User?             @relation("FormUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  fields           FormField[]
+  submissions      FormSubmission[]
+  drafts           FormDraft[]
+  uploads          FormUpload[]
+  urlHealths       FormUrlHealth[]
+  contactLinks     ContactFormLink[]
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, status, deletedAt])
+  @@index([workspaceId, createdAt])
+}
+
+model FormField {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  formId         String
+  optionPresetId String?
+  type           FormFieldType
+  label          String?
+  key            String
+  placeholder    String?
+  subtext        String?
+  helpText       String?
+  inputType      String?
+  options        Json?
+  validation     Json?
+  condition      Json?
+  isRequired     Boolean           @default(false)
+  hideLabel      Boolean           @default(false)
+  isReadOnly     Boolean           @default(false)
+  layoutWidth    Int               @default(100)
+  position       Int
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form           Form              @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+  optionPreset   FormOptionPreset? @relation(fields: [workspaceId, optionPresetId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([formId, key])
+  @@index([workspaceId])
+  @@index([formId, position])
+  @@index([workspaceId, optionPresetId])
+}
+
+// Reusable option lists (nationalities, countries, officer roles) for dropdowns and choices.
+model FormOptionPreset {
+  id              String      @id @default(cuid())
+  workspaceId     String
+  name            String
+  normalizedKey   String
+  builtInKey      String?
+  isProtected     Boolean     @default(false)
+  allowCsvReplace Boolean     @default(true)
+  options         Json
+  optionCount     Int
+  createdById     String?
+  updatedById     String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  workspace       Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy       User?       @relation("FormOptionPresetCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy       User?       @relation("FormOptionPresetUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  fields          FormField[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, normalizedKey])
+  @@unique([workspaceId, builtInKey])
+  @@index([workspaceId])
+  @@index([workspaceId, updatedAt])
+}
+
+model FormSubmission {
+  id                     String               @id @default(cuid())
+  workspaceId            String
+  formId                 String
+  // Null until the response is linked to a company.
+  companyId              String?
+  status                 FormSubmissionStatus @default(COMPLETED)
+  respondentName         String?
+  respondentEmail        String?
+  answers                Json
+  metadata               Json?
+  aiReviewStatus         String?
+  hasUnresolvedAiWarning Boolean              @default(false)
+  submittedAt            DateTime             @default(now())
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  deletedAt              DateTime?
+  workspace              Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form                   Form                 @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Restrict)
+  company                Company?             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  uploads                FormUpload[]
+  contactLinks           ContactFormLink[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, formId, submittedAt])
+  @@index([workspaceId, submittedAt])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, hasUnresolvedAiWarning])
+  @@index([workspaceId, aiReviewStatus])
+}
+
+// A saved, unfinished response. Resumed through a link that carries the token; it expires.
+model FormDraft {
+  id                  String       @id @default(cuid())
+  workspaceId         String
+  formId              String
+  companyId           String?
+  respondentName      String?
+  respondentEmail     String?
+  // SHA-256 of the resume token, globally unique for the public link.
+  draftTokenHash      String       @unique
+  // The resume token, encrypted with ENCRYPTION_KEY, so staff can copy the link again.
+  draftTokenEncrypted String
+  answers             Json
+  metadata            Json?
+  expiresAt           DateTime
+  lastSavedAt         DateTime     @default(now())
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  workspace           Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form                Form         @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+  company             Company?     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  uploads             FormUpload[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, formId, expiresAt])
+  @@index([workspaceId, expiresAt])
+}
+
+// A file answer. The bytes and metadata live in StoredFile.
+model FormUpload {
+  id           String          @id @default(cuid())
+  workspaceId  String
+  formId       String
+  draftId      String?
+  submissionId String?
+  fieldKey     String?
+  fileId       String
+  createdAt    DateTime        @default(now())
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form         Form            @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Restrict)
+  draft        FormDraft?      @relation(fields: [workspaceId, draftId], references: [workspaceId, id], onDelete: Cascade)
+  submission   FormSubmission? @relation(fields: [workspaceId, submissionId], references: [workspaceId, id], onDelete: Restrict)
+  file         StoredFile      @relation(fields: [workspaceId, fileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, fileId])
+  @@index([workspaceId])
+  @@index([workspaceId, formId, createdAt])
+  @@index([workspaceId, draftId])
+  @@index([workspaceId, submissionId])
+}
+
+// Health of a URL that a form field points to.
+model FormUrlHealth {
+  id                  String    @id @default(cuid())
+  workspaceId         String
+  formId              String
+  fieldKey            String
+  checkedUrl          String
+  urlFingerprint      String
+  classification      String
+  lastHttpStatus      Int?
+  lastErrorCode       String?
+  lastErrorMessage    String?
+  consecutiveFailures Int       @default(0)
+  lastCheckedAt       DateTime
+  lastSucceededAt     DateTime?
+  warningActivatedAt  DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  form                Form      @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, formId, fieldKey])
+  @@index([workspaceId])
+  @@index([workspaceId, warningActivatedAt])
+  @@index([workspaceId, lastCheckedAt])
+}
+
+// A personal link for a contact to fill in a form. submissionId is set once they answer.
+model ContactFormLink {
+  id                String          @id @default(cuid())
+  workspaceId       String
+  contactId         String
+  formId            String
+  submissionId      String?
+  // SHA-256 of the personal link token, globally unique for the public link.
+  tokenHash         String          @unique
+  // The token, encrypted with ENCRYPTION_KEY, so staff can copy the link again.
+  tokenEncrypted    String
+  expiresAt         DateTime?
+  personRowIndex    Int?
+  personFingerprint String?         @db.VarChar(64)
+  linkedById        String
+  linkedAt          DateTime        @default(now())
+  unlinkedAt        DateTime?
+  unlinkedById      String?
+  workspace         Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  contact           Contact         @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+  form              Form            @relation(fields: [workspaceId, formId], references: [workspaceId, id], onDelete: Cascade)
+  submission        FormSubmission? @relation(fields: [workspaceId, submissionId], references: [workspaceId, id], onDelete: Cascade)
+  linkedBy          User            @relation("ContactFormLinker", fields: [linkedById], references: [id], onDelete: Restrict)
+  unlinkedBy        User?           @relation("ContactFormUnlinker", fields: [unlinkedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, contactId, unlinkedAt])
+  @@index([workspaceId, formId])
+  @@index([workspaceId, submissionId])
+}

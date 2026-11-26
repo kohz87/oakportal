@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Card, PageHead, Pill, SearchBox } from "@/components/ui";
+import { Button, ButtonLink, Card, PageHead, Pill, SearchBox } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -61,10 +61,11 @@ export default async function Page({ params, searchParams }: PageProps) {
         actions={
           <>
             <Pill tone={queueStatusTone(statusLabel)}>{statusLabel}</Pill>
-            <Button icon="pen" disabled>
-              Send for signing
-            </Button>
-            <span className="mut">E-signing is not built yet.</span>
+            {doc.deletedAt ? null : (
+              <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
+                Send for signing
+              </ButtonLink>
+            )}
             <VaultBinButton documentId={doc.id} deleted={Boolean(doc.deletedAt)} />
           </>
         }

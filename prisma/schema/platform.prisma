@@ -17,6 +17,7 @@ model Connector {
 
   @@unique([workspaceId, id])
   @@index([workspaceId, type])
+  esigningSharePointFilings        EsigningSharePointFiling[]
 }
 
 model StoredFile {
@@ -43,6 +44,10 @@ model StoredFile {
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
+  esigningUploadedDocuments        EsigningEnvelopeDocument[]  @relation("EsigningUploadedFile")
+  esigningSignatureValues          EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
+  esigningArtifacts                EsigningIssuedArtifact[]    @relation("EsigningArtifactFile")
+  formUploads                      FormUpload[]
 }
 
 model OutboxEmail {

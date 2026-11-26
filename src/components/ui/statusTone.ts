@@ -1,4 +1,5 @@
 import type { PillTone } from "./Pill";
+import { statusLabel } from "./statusLabel";
 
 // Status word -> pill tone, mirrored from the mockup's `tone` map.
 const TONE_ENTRIES: [string, PillTone][] = [
@@ -7,6 +8,7 @@ const TONE_ENTRIES: [string, PillTone][] = [
   ["Approved", "green"],
   ["Active", "green"],
   ["Finalized", "green"],
+  ["Finalised", "green"],
   ["Signed", "green"],
   ["billed", "green"],
   ["Published", "green"],
@@ -45,5 +47,5 @@ const TONE_ENTRIES: [string, PillTone][] = [
 const TONES = new Map<string, PillTone>(TONE_ENTRIES);
 
 export function statusTone(status: string): PillTone {
-  return TONES.get(status) ?? "grey";
+  return TONES.get(status) ?? TONES.get(statusLabel(status)) ?? "grey";
 }

@@ -23,6 +23,9 @@ export function middleware(request: NextRequest): NextResponse {
   return NextResponse.redirect(url);
 }
 
+// The public upload routes (request upload, certificate PDF check) are excluded: while middleware matches, Next buffers a copy of the request body (up to
+// middlewareClientMaxBodySize), which would let anyone make the public process hold a large body in memory before the
+// route has checked the link. The routes reject server action and RSC headers itself.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image).*)"],
+  matcher: ["/((?!_next/static|_next/image|r/[^/]+/upload|verify/[^/]+/check).*)"],
 };

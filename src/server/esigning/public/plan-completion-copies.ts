@@ -1,0 +1,39 @@
+import { documentIdsForCopy } from "./document-ids-for-copy";
+
+export interface CopyPlanInput {
+  notifySignersOnCompletion: boolean;
+  copyCcOnCompletion: boolean;
+  completionCopyEmails: readonly string[];
+  recipients: readonly { id: string; name: string; email: string | null; type: string; removedAt: Date | null }[];
+  documents: readonly { id: string; visibility: string }[];
+  assignments: readonly { recipientId: string; documentId: string }[];
+}
+
+export interface CompletionCopy {
+  email: string;
+  name: string | null;
+  documentIds: string[];
+}
+
+// Who gets a completion mail and which signed documents go with it. Removed recipients get nothing. An address that
+// appears twice (a signer who is also in the extra copy list) gets one mail with the union of its documents.
+export function planCompletionCopies(input: CopyPlanInput): CompletionCopy[] {
+  const byEmail = new Map<string, CompletionCopy>();
+  const add = (email: string, name: string | null, documentIds: string[]) => {
+    const key = email.trim().toLowerCase();
+    const existing = byEmail.get(key);
+    if (!existing) {
+      byEmail.set(key, { email: email.trim(), name, documentIds });
+      return;
+    }
+    existing.name ??= name;
+    existing.documentIds = input.documents.map((d) => d.id).filter((id) => existing.documentIds.includes(id) || documentIds.includes(id));
+  };
+  for (const r of input.recipients) {
+    if (!r.email || r.removedAt) continue;
+    const wanted = r.type === "SIGNER" ? input.notifySignersOnCompletion : input.copyCcOnCompletion;
+    if (wanted) add(r.email, r.name, documentIdsForCopy(r, input.documents, input.assignments));
+  }
+  for (const email of input.completionCopyEmails) add(email, null, documentIdsForCopy(null, input.documents, input.assignments));
+  return [...byEmail.values()];
+}

@@ -1,12 +1,42 @@
-import { CertificateResult } from "@/components/public/CertificateResult";
-import { findSampleCertificate } from "@/lib/verify/sample-certificate";
-import { VerifyForm } from "./VerifyForm";
+import type { Metadata } from "next";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { AuthNotice } from "@/components/auth/AuthNotice";
+import { firstParam } from "@/lib/url/first-param";
+import { isCertificateId } from "@/server/esigning/public/certificate-id";
+import { resolveCertificateById } from "@/server/esigning/public/resolve-certificate-by-id";
+import { certificateCtx } from "@/server/esigning/public/public-ctx-for-certificate";
+import { loadCertificateView } from "@/server/esigning/public/load-certificate-view";
+import { CertificateLookupForm } from "./_components/CertificateLookupForm";
+import { CertificateSummary } from "./_components/CertificateSummary";
+import { CertificateCheckUpload } from "./_components/CertificateCheckUpload";
+import { CheckResultNotice } from "./_components/CheckResultNotice";
 
-export default async function VerifyPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export const metadata: Metadata = { title: "Check a signing certificate · Oakportal" };
+
+// Public certificate check. Shows the certificate for an ID, and can check an uploaded PDF against its signed copies.
+export default async function VerifyPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ check?: string | string[] }>;
+}) {
+  const { id: rawId } = await props.params;
+  const search = await props.searchParams;
+  const id = decodeURIComponent(rawId).toUpperCase();
+  const check = firstParam(search.check) ?? null;
+  const link = isCertificateId(id) ? await resolveCertificateById(id) : null;
+  const view = link ? await loadCertificateView(certificateCtx(link.workspaceId, link.envelopeId)) : null;
   return (
-    <VerifyForm defaultId={id}>
-      <CertificateResult certificate={findSampleCertificate(id)} />
-    </VerifyForm>
+    <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
+      <CertificateLookupForm defaultId={id} />
+      {view ? (
+        <>
+          <AuthNotice tone="ok" title="This certificate is genuine" text="Issued by Oaktree Solutions through Oakportal" />
+          <CertificateSummary view={view} />
+          <CertificateCheckUpload certificateId={id} />
+          <CheckResultNotice check={check} />
+        </>
+      ) : (
+        <AuthNotice tone="bad" title="No certificate found" text="Check the ID on the certificate and try again." />
+      )}
+    </AuthCard>
   );
 }

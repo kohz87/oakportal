@@ -47,6 +47,7 @@ model GeneratedDocument {
   @@index([workspaceId, status, updatedAt])
   @@index([workspaceId, deletedAt])
   @@index([workspaceId, companyId, signedAt])
+  esigningDocuments                EsigningEnvelopeDocument[]  @relation("EsigningGeneratedDocument")
 }
 
 // Headings of a generated document, used for navigation and page breaks.

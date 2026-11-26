@@ -1,0 +1,159 @@
+// E-signing events: the audit trail, issued PDFs and certificates, SharePoint filing,
+// and email deliveries with their attempts.
+
+model EsigningEnvelopeEvent {
+  id          String                      @id @default(cuid())
+  workspaceId String
+  workspace   Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  envelopeId  String
+  envelope    EsigningEnvelope            @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  recipientId String?
+  // Recipients are never hard-deleted once events exist: the audit trail must survive.
+  recipient   EsigningEnvelopeRecipient?  @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Restrict)
+  action      EsigningEnvelopeEventAction
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime                    @default(now())
+
+  @@index([workspaceId])
+  @@index([workspaceId, envelopeId, createdAt])
+  @@index([workspaceId, recipientId])
+}
+
+// A generated output: the signed PDF of a document, the certificate, or a package.
+// The sha256 is the fingerprint printed on the certificate.
+model EsigningIssuedArtifact {
+  id              String                     @id @default(cuid())
+  workspaceId     String
+  workspace       Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  envelopeId      String
+  envelope        EsigningEnvelope           @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  documentId      String?
+  document        EsigningEnvelopeDocument?  @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  storedFileId    String
+  storedFile      StoredFile                 @relation("EsigningArtifactFile", fields: [workspaceId, storedFileId], references: [workspaceId, id], onDelete: Restrict)
+  version         Int
+  kind            EsigningIssuedArtifactKind
+  sha256          String
+  byteSize        Int
+  rendererVersion Int
+  sourceDigests   Json
+  createdAt       DateTime                   @default(now())
+
+  @@index([workspaceId])
+  @@index([workspaceId, envelopeId, version])
+  @@index([sha256])
+}
+
+model EsigningSharePointFiling {
+  id                         String                             @id @default(cuid())
+  workspaceId                String
+  workspace                  Workspace                          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  envelopeId                 String
+  envelope                   EsigningEnvelope                   @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  envelopeDocumentId         String
+  envelopeDocument           EsigningEnvelopeDocument           @relation(fields: [workspaceId, envelopeDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  companyId                  String?
+  company                    Company?                           @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  connectorId                String
+  connector                  Connector                          @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Restrict)
+  destinationKind            EsigningSharePointDestinationKind
+  routingReason              EsigningSharePointRoutingReason
+  // Template the route came from. No relation: DocumentTemplate has no back-relation yet (see report).
+  // Plain id for now: a relation to DocumentTemplate is added when templates link in.
+  templateId                 String?
+  templateVersion            Int?
+  configVersion              Int
+  companyNameSnapshot        String?
+  documentTitleSnapshot      String
+  intendedCompanyDriveId     String?
+  intendedCompanyFolderId    String?
+  intendedRelativePath       String?
+  orphanDriveId              String
+  orphanFolderItemId         String
+  resolvedDestinationDriveId String?
+  resolvedDestinationId      String?
+  sourceSignedHash           String?
+  sourceSize                 Int?
+  targetFileName             String?
+  uploadedDriveId            String?
+  uploadedItemId             String?
+  uploadedWebUrl             String?
+  uploadedFileName           String?
+  status                     EsigningSharePointFilingStatus     @default(PENDING)
+  attempts                   Int                                @default(0)
+  availableAt                DateTime                           @default(now())
+  claimedAt                  DateTime?
+  leaseExpiresAt             DateTime?
+  claimToken                 String?                            @db.VarChar(36)
+  lastErrorCode              String?                            @db.VarChar(100)
+  lastError                  String?                            @db.VarChar(2000)
+  filedAt                    DateTime?
+  resolvedAt                 DateTime?
+  resolvedById               String?
+  resolvedBy                 User?                              @relation("EsigningSharePointFilingResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolutionNote             String?                            @db.VarChar(2000)
+  createdAt                  DateTime                           @default(now())
+  updatedAt                  DateTime                           @updatedAt
+
+  @@unique([workspaceId, envelopeDocumentId])
+  @@unique([connectorId, resolvedDestinationDriveId, resolvedDestinationId, targetFileName])
+  @@unique([connectorId, uploadedDriveId, uploadedItemId])
+  @@index([workspaceId])
+  @@index([workspaceId, status, availableAt])
+  @@index([workspaceId, destinationKind, status])
+  @@index([workspaceId, envelopeId])
+  @@index([status, availableAt])
+}
+
+model EsigningEmailDelivery {
+  id              String                         @id @default(cuid())
+  workspaceId     String
+  workspace       Workspace                      @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  envelopeId      String
+  envelope        EsigningEnvelope               @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  recipientId     String?
+  recipient       EsigningEnvelopeRecipient?     @relation(fields: [workspaceId, recipientId], references: [workspaceId, id], onDelete: Restrict)
+  audience        EsigningEmailDeliveryAudience
+  kind            EsigningEmailDeliveryKind
+  targetKey       String
+  toEmail         String
+  subject         String
+  status          EsigningEmailDeliveryStatus    @default(PENDING)
+  attemptCount    Int                            @default(0)
+  availableAt     DateTime                       @default(now())
+  claimedAt       DateTime?
+  leaseExpiresAt  DateTime?
+  claimToken      String?                        @db.VarChar(36)
+  lastAttemptedAt DateTime?
+  sentAt          DateTime?
+  lastError       String?
+  createdAt       DateTime                       @default(now())
+  updatedAt       DateTime                       @updatedAt
+  attempts        EsigningEmailDeliveryAttempt[]
+
+  @@unique([workspaceId, id])
+  @@unique([envelopeId, kind, targetKey])
+  @@index([workspaceId])
+  @@index([status, availableAt])
+  @@index([status, leaseExpiresAt])
+  @@index([workspaceId, envelopeId])
+}
+
+model EsigningEmailDeliveryAttempt {
+  id                String                @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  deliveryId        String
+  delivery          EsigningEmailDelivery @relation(fields: [workspaceId, deliveryId], references: [workspaceId, id], onDelete: Cascade)
+  toEmail           String
+  subject           String
+  succeeded         Boolean
+  providerMessageId String?
+  error             String?
+  attemptedAt       DateTime              @default(now())
+
+  @@index([workspaceId])
+  @@index([deliveryId, attemptedAt])
+}

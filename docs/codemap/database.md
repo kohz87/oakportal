@@ -100,6 +100,10 @@ prisma/schema/docs-generation.prisma — Document generation: generated document
 prisma/schema/docs-requests.prisma — Document requests: a checklist sent to a company's contacts through one secure link
 prisma/schema/docs-templates.prisma — Document templates: Word-style templates, reusable partials, the workspace letterhead and template presets
 prisma/schema/docs-vault.prisma — Document vault: files, the processing record the queue reads, pages with text, tags,
+prisma/schema/esign-enums.prisma — E-signing enums: envelope, recipient, field, event, delivery, source and visibility
+prisma/schema/esign-envelopes.prisma — E-signing envelopes, their documents, recipients (with officer link) and who signs which document
+prisma/schema/esign-events.prisma — E-signing audit events, issued PDFs and certificates, SharePoint filing, email deliveries and attempts
+prisma/schema/esign-fields.prisma — E-signing signature field placement and signer field values
 prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general meeting, with a repeat block over the shareholders and typed meeting details
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})

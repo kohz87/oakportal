@@ -4,6 +4,7 @@ import { encryptText } from "@/lib/crypto/encrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateRequestToken } from "./generate-request-token";
@@ -17,6 +18,7 @@ import { uniqueText } from "./unique-text";
 // Creates a draft document request for a company, with its recipients and checklist, in one transaction.
 // The draft is not sent yet (sentAt stays null). The link token is stored hashed for lookup and encrypted for staff.
 export async function createDocumentRequest(ctx: Ctx, input: unknown): Promise<{ id: string }> {
+  assertPersonWrite(ctx);
   const data = parseOrThrow(createDocumentRequestSchema, input);
   const userId = ctx.userId;
   if (!userId) throw new PermissionError("Sign in to request documents.");

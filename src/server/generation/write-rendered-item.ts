@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
+import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { TemplateData } from "@/lib/templates/template-data-types";
 
@@ -19,8 +20,8 @@ export interface RenderedItemWrite {
 // Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction.
 export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Promise<void> {
   await getScopedDb(ctx).$transaction(async (tx) => {
-    await tx.generatedDocument.update({
-      where: { id: input.documentId },
+    const updated = await tx.generatedDocument.updateMany({
+      where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
         content: input.html,
         placeholderData: input.data as Prisma.InputJsonValue,
@@ -31,6 +32,7 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
           : { contentJson: input.contentJson as Prisma.InputJsonValue }),
       },
     });
+    if (updated.count !== 1) throw new ConflictError("This document was finalised or changed while it was being generated.");
     await tx.documentGenerationBatchItem.updateMany({
       where: { id: input.itemId, batchId: input.batchId },
       data: {

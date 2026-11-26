@@ -127,6 +127,7 @@ src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared layout and card utility classes
+src/styles/esigning.css — e-signing layout helpers that replace inline styles; signer colour and field position come in as custom properties
 
 ## src/styles
 src/styles/work.css — Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar)
@@ -144,5 +145,5 @@ src/components/editor/RichEditor.tsx — The Word-style editor: a sticky toolbar
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
-src/styles/templates.css — templates
-src/styles/vault.css — vault
+src/styles/templates.css — Templates
+src/styles/vault.css — Vault

@@ -33,7 +33,7 @@ export async function uploadVaultDocument(
   const detected = await detectVaultFile(valid.file.bytes);
   const links = await resolveUploadLinks(ctx, valid);
   const fileHash = sha256Hex(valid.file.bytes);
-  const duplicateOf = await findDuplicateByHash(ctx, fileHash);
+  const duplicateOf = await findDuplicateByHash(ctx, fileHash, links.companyId);
   const set = await buildUploadPages(detected.kind, valid.file.bytes);
   const stored = await storeFile(ctx, {
     name: valid.file.name,

@@ -1,0 +1,65 @@
+// Intake: text extracted from a vault document, and one row per field change in a Proposal.
+// The intake inbox lists Proposal rows; Proposal.sourceKind says where each one came from.
+
+model DocumentExtraction {
+  id              String                   @id @default(cuid())
+  workspaceId     String
+  documentId      String
+  provider        String
+  model           String
+  status          DocumentExtractionStatus @default(PENDING)
+  extractedFields Json?
+  confidence      Float?
+  error           String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  completedAt     DateTime?
+  workspace       Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document        Document                 @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, documentId, createdAt])
+  @@index([workspaceId, status])
+}
+
+// One field that an intake item would change. currentValue is null when nothing is on file.
+model ProposalField {
+  id            String               @id @default(cuid())
+  workspaceId   String
+  proposalId    String
+  fieldKey      String
+  label         String
+  currentValue  Json?
+  incomingValue Json
+  decision      ProposalFieldDecision @default(PENDING)
+  decidedAt     DateTime?
+  workspace     Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  proposal      Proposal             @relation(fields: [workspaceId, proposalId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@unique([proposalId, fieldKey])
+  @@index([workspaceId])
+  @@index([workspaceId, proposalId, decision])
+}
+
+enum DocumentExtractionStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ProposalFieldDecision {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum IntakeSourceKind {
+  FORM
+  BIZFILE
+  DOCUMENT
+  EMAIL
+  AGENT
+}

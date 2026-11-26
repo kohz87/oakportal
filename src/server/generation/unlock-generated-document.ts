@@ -6,12 +6,14 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
 import { unlockDocumentSchema } from "./schemas";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
 // Puts a finalised document back to draft. The reason is required and goes into the audit entry.
 // The copy already filed in the vault stays where it is.
 export async function unlockGeneratedDocument(ctx: Ctx, input: unknown) {
   const { documentId, reason } = parseOrThrow(unlockDocumentSchema, input);
   await requirePermission(ctx, "generation", "update");
+  assertPersonWrite(ctx);
   const doc = await loadLiveDocument(ctx, documentId);
   if (doc.status !== "FINALIZED") throw new ConflictError("Only a finalised document can be unlocked.");
   await getScopedDb(ctx).$transaction(async (tx) => {

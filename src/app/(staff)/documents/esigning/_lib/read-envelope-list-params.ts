@@ -1,0 +1,24 @@
+import { isEnvelopeTab } from "@/server/esigning/is-envelope-tab";
+import type { EnvelopeTabKey } from "@/server/esigning/envelope-tabs";
+import { firstSearchValue } from "./first-search-value";
+
+export type EnvelopeListView = "table" | "cards";
+
+export interface EnvelopeListParams {
+  tab: EnvelopeTabKey;
+  q: string;
+  view: EnvelopeListView;
+  page: number;
+}
+
+type RawSearchParams = Record<string, string | string[] | undefined>;
+
+// Reads the list state from the URL. Unknown values fall back to the defaults (all, table, page 1).
+export function readEnvelopeListParams(raw: RawSearchParams): EnvelopeListParams {
+  const tabText = firstSearchValue(raw, "tab");
+  const tab: EnvelopeTabKey = isEnvelopeTab(tabText) ? tabText : "all";
+  const view: EnvelopeListView = firstSearchValue(raw, "view") === "cards" ? "cards" : "table";
+  const q = firstSearchValue(raw, "q").trim().slice(0, 200);
+  const page = Math.max(1, Number.parseInt(firstSearchValue(raw, "page"), 10) || 1);
+  return { tab, q, view, page };
+}

@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { middleware } from "@/middleware";
+import { config, middleware } from "@/middleware";
 import { isAuthPath, isPublicPath, safeNextPath } from "@/lib/surface/path-rules";
 
 afterEach(() => {
@@ -88,6 +88,26 @@ describe("middleware on the public surface and server actions", () => {
     vi.stubEnv("APP_SURFACE", "staff");
     const action = new NextRequest("http://localhost/companies", { method: "POST", headers: { "next-action": "abc", cookie: "op_session=t" } });
     expect(passesThrough(middleware(action))).toBe(true);
+  });
+});
+
+describe("middleware matcher", () => {
+  // Next compiles the matcher to a regular expression; this follows the same shape for these simple patterns.
+  const matcher = new RegExp("^" + (config.matcher[0] ?? "") + "$");
+
+  it("skips the public upload route, so its body is not buffered by middleware", () => {
+    expect(matcher.test("/r/some-token-value/upload")).toBe(false);
+    expect(matcher.test("/verify/OAK-7F3K-29QD/check")).toBe(false);
+  });
+
+  it("still matches request pages, staff pages and other routes", () => {
+    for (const path of ["/r/some-token-value", "/companies", "/s/abc/upload", "/r/tok/other", "/verify/OAK-7F3K-29QD"]) {
+      expect(matcher.test(path), path).toBe(true);
+    }
+  });
+
+  it("skips static assets", () => {
+    expect(matcher.test("/_next/static/a.js")).toBe(false);
   });
 });
 

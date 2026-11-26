@@ -1,0 +1,23 @@
+import type { SigningPageState } from "@/server/esigning/public/signing-page-state";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+
+const TEXT: Partial<Record<SigningPageState, [string, string]>> = {
+  signed: ["You have signed", "We will email a copy when everyone has signed."],
+  waiting: ["It is not your turn yet", "We will email your link when it is your turn."],
+  completed: ["All signatures are in", "This document is complete."],
+  "declined-by-you": ["You declined to sign", "The sender has been told."],
+  declined: ["This document was declined", "The sender has been told."],
+  voided: ["This document was cancelled", "Ask the sender if you still need to sign."],
+  expired: ["This link has expired", "Ask the sender for a new link."],
+};
+
+export function FinishedPanel({ state, certificateId }: { state: SigningPageState; certificateId: string }) {
+  const [title, text] = TEXT[state] ?? ["This link is not active", "Ask the sender to check it."];
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <ButtonLink href={"/verify/" + encodeURIComponent(certificateId)} variant="ghost">Check the certificate</ButtonLink>
+    </section>
+  );
+}

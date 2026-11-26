@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, PageHead } from "@/components/ui";
+import { Icon, PageHead } from "@/components/ui";
+import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getTemplate } from "@/server/templates/get-template";
@@ -25,9 +26,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         title={template.name}
         subtitle="Word template. Fields such as {{company.name}} fill in from the company record."
         actions={
-          <ButtonLink href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" icon="eye">
+          // A plain link on purpose: the preview builds a PDF in Chromium, so it must never be prefetched.
+          <a href={"/setup/templates/" + template.id + "/preview"} target="_blank" rel="noopener" className={buttonClasses({})}>
+            <Icon name="eye" size={16} />
             Preview PDF
-          </ButtonLink>
+          </a>
         }
       />
       <TemplateEditor

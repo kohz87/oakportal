@@ -1,0 +1,55 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, ValidationError } from "@/lib/errors";
+import { notifySenderOfDecline } from "./notify-sender-of-decline";
+import { loadSigningSession } from "./load-signing-session";
+import { signerCtx } from "./signer-ctx";
+import { writeSigningEvent } from "./write-signing-event";
+
+// A signer declines with a reason. The whole envelope stops: its status becomes DECLINED, and the sender is told by email.
+export async function declineToSign(
+  ctx: Ctx,
+  input: { envelopeId: string; recipientId: string; reason: string; accessVerified: boolean; ip: string | null; userAgent: string | null; now: Date },
+): Promise<void> {
+  const db = getScopedDb(ctx);
+  const reason = input.reason.trim();
+  if (reason.length < 3 || reason.length > 500) {
+    throw new ValidationError("Check the reason.", { reason: ["Give a reason of 3 to 500 characters."] });
+  }
+  const session = await loadSigningSession(ctx, { recipientId: input.recipientId, accessVerified: input.accessVerified, now: input.now });
+  if (session.state !== "sign" && session.state !== "consent") {
+    throw new ConflictError("This document can no longer be declined here.");
+  }
+  const sctx = signerCtx(ctx, session.recipient.name);
+  await db.$transaction(async (tx) => {
+    const updated = await tx.esigningEnvelopeRecipient.updateMany({
+      where: { id: input.recipientId, workspaceId: ctx.workspaceId, status: { notIn: ["SIGNED", "DECLINED"] } },
+      data: { status: "DECLINED", declinedAt: input.now, declineReason: reason },
+    });
+    if (updated.count !== 1) throw new ConflictError("This document is already closed for this signer.");
+    await tx.esigningEnvelope.updateMany({
+      where: { id: input.envelopeId, workspaceId: ctx.workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
+      data: { status: "DECLINED" },
+    });
+    await writeSigningEvent(tx, sctx, {
+      envelopeId: input.envelopeId,
+      recipientId: input.recipientId,
+      action: "DECLINED",
+      ip: input.ip,
+      userAgent: input.userAgent,
+      metadata: { reason },
+    });
+    await writeAudit(tx, sctx, {
+      action: "DECLINED",
+      resource: "esigning",
+      resourceId: input.envelopeId,
+      summary: "Declined by a signer on envelope " + session.envelope.title,
+    });
+  });
+  try {
+    await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
+  } catch (error) {
+    console.error("E-signing decline notice failed", error);
+  }
+}

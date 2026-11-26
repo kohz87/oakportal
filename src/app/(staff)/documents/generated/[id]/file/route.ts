@@ -13,6 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         "Content-Type": "application/pdf",
         "Content-Disposition": 'inline; filename="' + name.replace(/"/g, "") + '"',
         "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (err) {

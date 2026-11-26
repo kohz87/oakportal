@@ -93,6 +93,10 @@ model Company {
   documentGenerationBatches DocumentGenerationBatch[]
 
   @@unique([workspaceId, uen])
+  formSubmissions                  FormSubmission[]
+  formDrafts                       FormDraft[]
+  proposals                        Proposal[]
+
   @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, deletedAt])
@@ -103,6 +107,8 @@ model Company {
   @@index([workspaceId, entityType])
   @@index([workspaceId, accountsDueDate])
   @@index([workspaceId, createdAt])
+  esigningEnvelopes                EsigningEnvelope[]
+  esigningSharePointFilings        EsigningSharePointFiling[]
 }
 
 model CompanyFormerName {

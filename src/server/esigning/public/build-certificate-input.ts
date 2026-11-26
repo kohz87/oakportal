@@ -1,0 +1,51 @@
+import type { CompletionBundle } from "./load-completion-bundle";
+import { certificateEventLabel } from "./certificate-event-label";
+import { accessModeLabel } from "./access-mode-label";
+import type { CertificateInput } from "./build-certificate-pdf";
+
+export interface DocumentFingerprint {
+  documentId: string;
+  signedSha256: string;
+}
+
+// Turns the completed bundle into the certificate's content. Full emails appear here (the certificate is for the signers).
+export function buildCertificateInput(
+  bundle: CompletionBundle,
+  fingerprints: DocumentFingerprint[],
+  completedAt: Date,
+): CertificateInput {
+  const env = bundle.envelope;
+  const recipientName = (id: string | null) => bundle.recipients.find((r) => r.id === id)?.name ?? null;
+  return {
+    title: env.title,
+    certificateId: env.certificateId,
+    completedAt,
+    companyName: bundle.companyName,
+    documents: bundle.documents.map((d) => ({
+      fileName: d.fileName,
+      pageCount: d.pageCount,
+      originalSha256: d.originalHash,
+      signedSha256: fingerprints.find((f) => f.documentId === d.id)?.signedSha256 ?? "",
+    })),
+    signers: bundle.recipients
+      .filter((r) => r.removedAt === null)
+      .map((r) => ({
+        name: r.name,
+        role: r.role,
+        email: r.email,
+        type: r.type,
+        accessLabel: accessModeLabel(r.requiresAccessCode),
+        viewedAt: r.viewedAt,
+        consentedAt: r.consentedAt,
+        signedAt: r.signedAt,
+        ip: r.signedIp ?? r.consentIp,
+        userAgent: r.signedUserAgent ?? r.consentUserAgent,
+      })),
+    events: bundle.events.map((e) => ({
+      at: e.createdAt,
+      label: certificateEventLabel(e.action),
+      who: recipientName(e.recipientId),
+      ip: e.ipAddress,
+    })),
+  };
+}

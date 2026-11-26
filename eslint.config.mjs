@@ -29,6 +29,9 @@ const eslintConfig = [
       "src/lib/audit/**", "src/lib/db/**", "src/lib/jobs/**", "prisma/**", "tests/**",
       // The one raw lookup of a request by token hash (public client links carry no workspace).
       "src/server/requests/public/resolve-request-by-token.ts",
+      // The two raw lookups of the public e-signing surface: a recipient by token hash, an envelope by certificate id.
+      "src/server/esigning/public/resolve-signing-token.ts",
+      "src/server/esigning/public/resolve-certificate-by-id.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },

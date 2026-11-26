@@ -25,7 +25,9 @@ model CompanyOfficer {
   workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+  esigningRecipients EsigningEnvelopeRecipient[]
 
+  @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, companyId, isCurrent])
   @@index([workspaceId, contactId])

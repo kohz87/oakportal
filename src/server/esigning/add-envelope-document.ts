@@ -1,0 +1,97 @@
+import { createHash } from "node:crypto";
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { storeFile } from "@/lib/storage/store-file";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { discardStoredFile } from "@/server/vault/discard-stored-file";
+import { ensurePdfUpload } from "./ensure-pdf-upload";
+import { loadEnvelope } from "./load-envelope";
+import { personUserId } from "./person-user-id";
+import { readPageCount } from "./read-page-count";
+import { addEnvelopeDocumentSchema } from "./schemas";
+import { resolveGeneratedSource } from "./resolve-generated-source";
+import type { ResolvedSource } from "./resolved-source";
+import { resolveVaultSource } from "./resolve-vault-source";
+import { writeEnvelopeEvent } from "./write-envelope-event";
+
+// Adds one PDF to a draft envelope. Vault and generated documents are referenced; an upload is stored first.
+export async function addEnvelopeDocument(
+  ctx: Ctx,
+  input: unknown,
+): Promise<{ envelopeDocumentId: string; pageCount: number }> {
+  const data = parseOrThrow(addEnvelopeDocumentSchema, input);
+  personUserId(ctx, "change envelopes");
+  await requirePermission(ctx, "esigning", "update");
+  const envelope = await loadEnvelope(ctx, data.envelopeId);
+  assertDraftEnvelope(envelope);
+
+  const source = data.source;
+  let resolved: ResolvedSource;
+  let storedFileId: string | null = null;
+  let uploaded: { id: string; storageKey: string } | null = null;
+  if (source.kind === "VAULT") {
+    resolved = await resolveVaultSource(ctx, source.vaultDocumentId);
+  } else if (source.kind === "GENERATED") {
+    resolved = await resolveGeneratedSource(ctx, source.generatedDocumentId);
+  } else {
+    await ensurePdfUpload(source.file.bytes);
+    resolved = { fileName: source.file.name, bytes: source.file.bytes, vaultDocumentId: null, generatedDocumentId: null };
+  }
+  const pageCount = await readPageCount(resolved.bytes);
+  const originalHash = createHash("sha256").update(resolved.bytes).digest("hex");
+
+  if (source.kind === "UPLOAD") {
+    const stored = await storeFile(ctx, { name: resolved.fileName, mimeType: "application/pdf", bytes: resolved.bytes });
+    uploaded = { id: stored.id, storageKey: stored.storageKey };
+    storedFileId = stored.id;
+  }
+
+  try {
+    return await getScopedDb(ctx).$transaction(async (tx) => {
+      const last = await tx.esigningEnvelopeDocument.aggregate({
+        where: { envelopeId: envelope.id },
+        _max: { sortOrder: true },
+      });
+      const row = await tx.esigningEnvelopeDocument.create({
+        data: {
+          workspaceId: ctx.workspaceId,
+          envelopeId: envelope.id,
+          sourceKind: source.kind,
+          visibility: data.visibility,
+          vaultDocumentId: resolved.vaultDocumentId,
+          generatedDocumentId: resolved.generatedDocumentId,
+          storedFileId,
+          fileName: resolved.fileName,
+          originalFileName: resolved.fileName,
+          originalHash,
+          pageCount,
+          sortOrder: (last._max.sortOrder ?? -1) + 1,
+          fileSize: resolved.bytes.byteLength,
+        },
+        select: { id: true },
+      });
+      await writeAudit(tx, ctx, {
+        action: "ESIGNING_DOCUMENT_ADDED",
+        resource: "esigning",
+        resourceId: envelope.id,
+        summary: "Added " + resolved.fileName + " to " + envelope.title,
+      });
+      await writeEnvelopeEvent(tx, ctx, {
+        envelopeId: envelope.id,
+        action: "CORRECTED",
+        metadata: { change: "document_added", envelopeDocumentId: row.id },
+      });
+      return { envelopeDocumentId: row.id, pageCount };
+    });
+  } catch (err) {
+    if (uploaded) await discardStoredFile(ctx, uploaded);
+    if ((err as { code?: string }).code === "P2002") {
+      throw new ConflictError("This document is already in the envelope.");
+    }
+    throw err;
+  }
+}

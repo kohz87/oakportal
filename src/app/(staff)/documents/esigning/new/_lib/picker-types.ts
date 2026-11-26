@@ -1,0 +1,27 @@
+// Rows for the document pickers on step 1. Loaded once by the page, then filtered in the browser.
+export interface PickerDocument {
+  id: string;
+  name: string;
+  companyId: string | null;
+  companyName: string | null;
+  detail: string;
+}
+
+export interface PickerCompany {
+  id: string;
+  name: string;
+}
+
+export interface PrefillSource {
+  source: "VAULT" | "GENERATED";
+  documentId: string;
+  name: string;
+  companyId: string | null;
+  companyName: string | null;
+}
+
+export interface DocumentPickers {
+  vault: PickerDocument[];
+  generated: PickerDocument[];
+  companies: PickerCompany[];
+}

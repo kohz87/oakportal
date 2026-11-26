@@ -1,0 +1,44 @@
+/* E-signing screens: layout helpers that replace inline styles. Signer colours arrive as the custom property --c. */
+
+.esg-col { display: flex; flex-direction: column; gap: 20px; }
+.esg-col-top { align-self: flex-start; }
+.esg-block { display: block; }
+.esg-contents { display: contents; }
+.esg-split { display: flex; justify-content: space-between; gap: 8px; }
+.esg-between { justify-content: space-between; }
+.esg-inline { display: flex; gap: 8px; }
+.esg-inline-center { display: flex; gap: 8px; align-items: center; }
+.esg-wrap { flex-wrap: wrap; }
+.esg-gap-12 { gap: 12px; }
+.esg-form-end { gap: 10px; align-items: end; }
+.esg-muted-small { font-size: 13px; color: var(--muted); }
+.esg-card-link { color: inherit; }
+.esg-amber { color: var(--amber); }
+.esg-green { color: var(--green); }
+.esg-plain { font-weight: 400; }
+.esg-doc-name { font-size: 14px; }
+.esg-soft { background: var(--soft); }
+.esg-filter-wide { max-width: none; flex: 1; }
+.esg-bare-list { padding-left: 0; list-style: none; margin: 0; }
+.esg-page-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.esg-signer-line { display: flex; justify-content: space-between; gap: 8px; padding-top: 5px; font-size: 13.5px; }
+.esg-role { font-weight: 500; color: var(--muted); }
+.esg-declined { color: var(--red); }
+.esg-signer-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.esg-send-big { justify-content: center; height: 46px; }
+.esg-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.esg-fill { width: 100%; }
+.esg-canvas { display: block; width: 100%; height: auto; }
+.esg-sig-canvas { width: 100%; height: 180px; touch-action: none; border-radius: 12px; background: var(--card); }
+.esg-check { display: flex; gap: 8px; align-items: center; }
+.esg-lock { display: flex; gap: 4px; align-items: center; }
+.esg-fingerprint { font-size: 12.5px; overflow-wrap: anywhere; display: block; }
+.pdf.fpage { padding: 0; min-height: 0; cursor: default; }
+.pdf.fpage.esg-cross { cursor: crosshair; }
+.sgn i, .sgn-n { background: var(--c); }
+.chip.on.esg-signer-on { box-shadow: inset 0 0 0 2px var(--c); }
+.fld { left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
+.esg-notice { margin: 0; }
+.esg-cards { --min: 280px; }
+.esg-muted { color: var(--muted); }
+.esg-bar > span { width: var(--w); }

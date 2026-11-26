@@ -7,11 +7,13 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
 import { addDocumentCommentSchema } from "./schemas";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
 // Adds an open comment to a generated document.
 export async function addDocumentComment(ctx: Ctx, input: unknown) {
   const { documentId, content } = parseOrThrow(addDocumentCommentSchema, input);
   await requirePermission(ctx, "generation", "create");
+  assertPersonWrite(ctx);
   const userId = ctx.userId;
   if (!userId) throw new PermissionError("Sign in to comment.");
   await loadLiveDocument(ctx, documentId);

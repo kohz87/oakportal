@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { ButtonLink, PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { canOpenStep } from "../_lib/can-open-step";
+import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
+import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import { StepDelivery } from "./StepDelivery";
+import { StepDocuments } from "./StepDocuments";
+import { StepFields } from "./StepFields";
+import { StepReview } from "./StepReview";
+import { StepSigners } from "./StepSigners";
+import { useWizardControls } from "./use-wizard-controls";
+
+const LABELS = ["Documents", "Signers and CC", "Place fields", "Delivery and rules", "Review and send"];
+
+export interface NewEnvelopeWizardProps {
+  initial: WizardState;
+  pickers: DocumentPickers;
+  prefill: PrefillSource | null;
+}
+
+// The five-step New envelope wizard. Each step saves as it goes, so a refresh resumes through ?envelope=.
+export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWizardProps) {
+  const ctl = useWizardControls({ initial, pickers, prefill });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!prefill || started.current || initial.envelopeId) return;
+    started.current = true;
+    void ctl.addPicked(
+      { source: prefill.source, id: prefill.documentId, name: prefill.name, companyId: prefill.companyId, companyName: prefill.companyName },
+      true,
+    );
+    // Runs once, when the wizard opens from a document; the controls are re-created on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const { state } = ctl;
+  const steps: StepperStep[] = LABELS.map((label, index) => ({
+    n: index + 1,
+    label,
+    disabled: !canOpenStep(state, (index + 1) as WizardStepNumber),
+  }));
+  const body =
+    state.step === 1 ? <StepDocuments ctl={ctl} /> :
+    state.step === 2 ? <StepSigners ctl={ctl} /> :
+    state.step === 3 ? <StepFields ctl={ctl} /> :
+    state.step === 4 ? <StepDelivery ctl={ctl} /> :
+    <StepReview ctl={ctl} />;
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
+        title="New envelope"
+        subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
+        actions={<ButtonLink href="/documents/esigning" variant="ghost">Cancel</ButtonLink>}
+      />
+      {ctl.error ? (
+        <p role="alert" className="work-error">
+          {ctl.error}
+        </p>
+      ) : null}
+      <Stepper steps={steps} current={state.step} onStep={(n) => void ctl.stepTo(n as WizardStepNumber)} />
+      {body}
+    </>
+  );
+}

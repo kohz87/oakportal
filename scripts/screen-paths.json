@@ -33,7 +33,7 @@
   "/documents/generate",
   "/documents/esigning",
   "/documents/esigning/new",
-  "/documents/esigning/sample",
+  "/documents/esigning/[id]",
   "/documents/forms",
   "/documents/forms/sample",
   "/documents/forms/sample/builder",
@@ -84,6 +84,11 @@
   },
   {
     "path": "/verify/abc",
+    "signedOut": true,
+    "public": true
+  },
+  {
+    "path": "/verify/OAK-TEST-0000",
     "signedOut": true,
     "public": true
   },

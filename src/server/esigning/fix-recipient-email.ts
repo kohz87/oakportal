@@ -1,0 +1,56 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertEnvelopeState } from "./assert-envelope-state";
+import { LIVE_STATUSES } from "./live-statuses";
+import { loadEnvelope } from "./load-envelope";
+import { personUserId } from "./person-user-id";
+import { fixRecipientEmailSchema } from "./schemas";
+import { writeEnvelopeEvent } from "./write-envelope-event";
+
+// Corrects a waiting signer's email after sending. Follow with resendToRecipient to send the link to the new address.
+export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
+  const data = parseOrThrow(fixRecipientEmailSchema, input);
+  personUserId(ctx, "change envelopes");
+  await requirePermission(ctx, "esigning", "update");
+  const envelope = await loadEnvelope(ctx, data.envelopeId);
+  assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can have a signer email corrected.");
+  const scoped = getScopedDb(ctx);
+  const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
+    where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
+    select: { id: true, name: true, email: true, status: true },
+  });
+  if (!recipient) throw new NotFoundError("Signer not found.");
+  if (recipient.status === "SIGNED" || recipient.status === "DECLINED") {
+    throw new ConflictError("This signer has already responded, so the email cannot change.");
+  }
+  if (recipient.email === data.email) return { ok: true };
+  try {
+    await scoped.$transaction(async (tx) => {
+      await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { email: data.email } });
+      await writeEnvelopeEvent(tx, ctx, {
+        envelopeId: envelope.id,
+        action: "CORRECTED",
+        recipientId: recipient.id,
+        metadata: { change: "email" },
+      });
+      await writeAudit(tx, ctx, {
+        action: "ESIGNING_RECIPIENT_EMAIL_CORRECTED",
+        resource: "esigning",
+        resourceId: envelope.id,
+        summary: "Corrected the email for " + recipient.name,
+        before: { email: recipient.email },
+        after: { email: data.email },
+      });
+    });
+  } catch (err) {
+    if ((err as { code?: string }).code === "P2002") {
+      throw new ConflictError("Another signer already uses this email address.");
+    }
+    throw err;
+  }
+  return { ok: true };
+}

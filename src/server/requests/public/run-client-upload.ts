@@ -6,14 +6,20 @@ import { readUploadFile } from "@/lib/uploads/read-upload-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { clientUploadForItem } from "../client-upload-for-item";
 import { itemIdSchema, uploaderNameSchema } from "../schemas";
+import { checkUploadIpLimit } from "./check-upload-ip-limit";
 import { noticeCodeOf } from "./notice-code-of";
 import { resolveRequestByToken } from "./resolve-request-by-token";
 import { uploadRateKey } from "./upload-rate-key";
 import { UPLOAD_RATE_RULE } from "./upload-rate-rule";
 
+type FormSource = FormData | (() => Promise<FormData | null>);
+
 // Runs one upload posted from a public request page and returns the page to show next. The page gets a notice code only.
-export async function runClientUpload(token: string, form: FormData): Promise<string> {
+// Order: per-address limit, link lookup, per-link limit, and only then the body is read (a form source is a function so
+// an unknown or throttled caller never makes the server read the body).
+export async function runClientUpload(token: string, source: FormSource, ip?: string): Promise<string> {
   const base = "/r/" + encodeURIComponent(token);
+  if (!(await checkUploadIpLimit(ip))) return base + "?msg=rate";
   const link = await resolveRequestByToken(token);
   if (!link) return base;
   const key = uploadRateKey(token);
@@ -21,6 +27,8 @@ export async function runClientUpload(token: string, form: FormData): Promise<st
   await recordAttempt(key);
   if (!limit.ok) return base + "?msg=rate";
   try {
+    const form = typeof source === "function" ? await source() : source;
+    if (!form) return base + "?msg=invalid";
     const rawName = form.get("uploaderName");
     const rawItem = form.get("itemId");
     const name = parseOrThrow(uploaderNameSchema, typeof rawName === "string" ? rawName : "");

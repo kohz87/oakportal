@@ -1,8 +1,39 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { notFound, redirect } from "next/navigation";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { NotFoundError } from "@/lib/errors";
+import { firstParam } from "@/lib/url/first-param";
+import { NewEnvelopeWizard } from "./_components/NewEnvelopeWizard";
+import { loadDocumentPickers } from "./_data/load-document-pickers";
+import { loadEnvelopeView } from "./_data/load-envelope-view";
+import type { EnvelopeViewData } from "./_lib/envelope-view-data";
+import { findPrefill } from "./_lib/find-prefill";
+import { initialWizardState } from "./_lib/initial-wizard-state";
+import { toWizardState } from "./_lib/to-wizard-state";
 
 export const metadata: Metadata = { title: "New envelope · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="envnew" />;
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// The New envelope wizard. ?envelope= resumes a draft; ?doc= and ?generated= start one from a document.
+export default async function Page({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const ctx = await requireCtx();
+  const envelopeId = firstParam(params.envelope) ?? null;
+  const pickers = await loadDocumentPickers(ctx);
+  if (!envelopeId) {
+    const prefill = findPrefill(pickers, firstParam(params.doc), firstParam(params.generated));
+    return <NewEnvelopeWizard initial={initialWizardState(null, null)} pickers={pickers} prefill={prefill} />;
+  }
+  let view: EnvelopeViewData;
+  try {
+    view = await loadEnvelopeView(ctx, envelopeId);
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    throw err;
+  }
+  if (view.status !== "DRAFT") redirect("/documents/esigning/" + envelopeId);
+  return <NewEnvelopeWizard initial={toWizardState(view, new Date())} pickers={pickers} prefill={null} />;
 }

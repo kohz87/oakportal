@@ -13,9 +13,9 @@ export interface GeneratedRow {
 
 const COLUMNS: DataColumn<GeneratedRow>[] = [
   { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b> },
-  { key: "companyName", label: "Company" },
+  { key: "companyName", label: "Company", width: "nowrap" },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
-  { key: "createdByName", label: "Created by" },
+  { key: "createdByName", label: "Created by", width: "nowrap" },
   { key: "updatedAt", label: "Updated", width: "nowrap", render: (row) => formatDate(row.updatedAt) },
 ];
 

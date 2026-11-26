@@ -48,6 +48,8 @@ model Document {
   @@index([workspaceId, documentType])
   @@index([workspaceId, fileId])
   @@index([workspaceId, uploadedById])
+  esigningDocuments                EsigningEnvelopeDocument[]  @relation("EsigningVaultDocument")
+  documentExtractions              DocumentExtraction[]
 }
 
 // One processing record per vault document (the queue reads it). Oakcloud's versioning,

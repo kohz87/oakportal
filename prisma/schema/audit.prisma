@@ -33,7 +33,18 @@ model Proposal {
   decidedById String?
   decidedAt   DateTime?
   note        String?
+  // Intake inbox: where the item came from, its title, the record it would change, and the source reference
+  // (submission id, vault document id or communication id).
+  sourceKind  IntakeSourceKind?
+  title       String?
+  sourceRef   String?
+  companyId   String?
+  contactId   String?
   workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company     Company?       @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  contact     Contact?       @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+  fields      ProposalField[]
 
+  @@unique([workspaceId, id])
   @@index([workspaceId, status])
 }

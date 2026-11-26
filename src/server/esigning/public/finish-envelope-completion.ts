@@ -1,0 +1,76 @@
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import { getScopedDb } from "@/lib/db/scoped";
+import { publicBaseUrl } from "@/server/requests/public-base-url";
+import { buildCertificateInput } from "./build-certificate-input";
+import { buildCertificatePdf } from "./build-certificate-pdf";
+import { claimCompletionRun } from "./claim-completion-run";
+import { fileVaultCopies, type VaultCopyInput } from "./file-vault-copies";
+import { loadCompletionBundle } from "./load-completion-bundle";
+import { markCompletionFailed } from "./mark-completion-failed";
+import { notifyCompletion, type IssuedForMail } from "./notify-completion";
+import { stampEnvelopeDocument } from "./stamp-envelope-document";
+import { storeIssuedArtifact } from "./store-issued-artifact";
+
+export type CompletionOutcome = "done" | "skipped" | "failed";
+
+// The completion pipeline: stamp every document, fingerprint it, issue the certificate, file copies in the vault and
+// mail the notices. Runs once per claim. On failure the envelope stays COMPLETED with status FAILED for a retry.
+export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: string): Promise<CompletionOutcome> {
+  const ctx = makeSystemCtx(workspaceId, "E-signing", []);
+  const db = getScopedDb(ctx);
+  const claimId = await claimCompletionRun(workspaceId, envelopeId);
+  if (!claimId) return "skipped";
+  try {
+    const bundle = await loadCompletionBundle(ctx, envelopeId);
+    const version = (bundle.envelope.currentArtifactVersion ?? 0) + 1;
+    const completedAt = bundle.envelope.completedAt ?? new Date();
+    const fingerprints: { documentId: string; signedSha256: string }[] = [];
+    const signed: VaultCopyInput[] = [];
+    const mailDocs: IssuedForMail["documents"] = [];
+    for (const doc of bundle.documents) {
+      const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id);
+      const name = doc.fileName.replace(/\.pdf$/i, "") + " (signed).pdf";
+      const issued = await storeIssuedArtifact(ctx, {
+        envelopeId,
+        documentId: doc.id,
+        kind: "SIGNED_DOCUMENT",
+        version,
+        name,
+        bytes,
+        sourceDigests: { original: doc.originalHash },
+      });
+      fingerprints.push({ documentId: doc.id, signedSha256: issued.sha256 });
+      signed.push({ documentId: doc.id, name, storedFileId: issued.storedFileId, originalFileName: doc.fileName });
+      mailDocs.push({ documentId: doc.id, artifactId: issued.artifact.id, name });
+    }
+    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt));
+    const certName = "Certificate " + bundle.envelope.certificateId + ".pdf";
+    const certificate = await storeIssuedArtifact(ctx, {
+      envelopeId,
+      documentId: null,
+      kind: "CERTIFICATE",
+      version,
+      name: certName,
+      bytes: certBytes,
+      sourceDigests: {},
+    });
+    await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId });
+    const base = publicBaseUrl();
+    await notifyCompletion(
+      ctx,
+      bundle,
+      { documents: mailDocs, certificate: { artifactId: certificate.artifact.id, name: certName } },
+      base ? base.replace(/\/+$/, "") : null,
+      new Date(),
+    );
+    await db.esigningEnvelope.updateMany({
+      where: { id: envelopeId, workspaceId, pdfGenerationClaimId: claimId },
+      data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },
+    });
+    return "done";
+  } catch (error) {
+    console.error("E-signing completion failed", error);
+    await markCompletionFailed(ctx, envelopeId, claimId, error);
+    return "failed";
+  }
+}

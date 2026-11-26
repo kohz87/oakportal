@@ -6,11 +6,13 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
 import { setDocumentCommentStatusSchema } from "./schemas";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
 // Resolves a comment or reopens it. Resolving records who did it and when.
 export async function setDocumentCommentStatus(ctx: Ctx, input: unknown) {
   const { documentId, commentId, status } = parseOrThrow(setDocumentCommentStatusSchema, input);
   await requirePermission(ctx, "generation", "update");
+  assertPersonWrite(ctx);
   await loadLiveDocument(ctx, documentId);
   const db = getScopedDb(ctx);
   const comment = await db.documentComment.findFirst({ where: { id: commentId, documentId, deletedAt: null } });

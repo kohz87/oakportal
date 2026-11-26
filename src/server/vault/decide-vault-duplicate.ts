@@ -10,7 +10,7 @@ import { recordVaultEvent } from "./record-vault-event";
 import { duplicateDecisionSchema } from "./schemas";
 import { duplicateStatusFor } from "./duplicate-status-for";
 
-// Records what a person decided about a suspected duplicate. Nothing is deleted. Marking a new version points the
+// Records what a person decided about a suspected duplicate; a document that is no longer suspected is a conflict. Nothing is deleted. Marking a new version points the
 // document at the copy it replaces and raises its version number.
 export async function decideVaultDuplicate(ctx: Ctx, input: unknown): Promise<{ status: string }> {
   assertPersonWrite(ctx);
@@ -20,6 +20,7 @@ export async function decideVaultDuplicate(ctx: Ctx, input: unknown): Promise<{ 
   const userId = ctx.userId;
   return getScopedDb(ctx).$transaction(async (tx) => {
     const { document, processing } = await loadVaultDocumentRow(tx, valid.documentId);
+    if (processing.duplicateStatus !== "SUSPECTED") throw new ConflictError("This document is no longer a suspected duplicate.");
     if (!processing.duplicateOfId) throw new ConflictError("This document has no suspected duplicate.");
     const suspect = await tx.processingDocument.findFirst({
       where: { id: processing.duplicateOfId },
@@ -47,7 +48,11 @@ export async function decideVaultDuplicate(ctx: Ctx, input: unknown): Promise<{ 
         });
       }
     }
-    await tx.processingDocument.update({ where: { id: processing.id }, data: { duplicateStatus: status } });
+    const decided = await tx.processingDocument.updateMany({
+      where: { id: processing.id, duplicateStatus: "SUSPECTED" },
+      data: { duplicateStatus: status },
+    });
+    if (decided.count === 0) throw new ConflictError("This document is no longer a suspected duplicate.");
     await recordVaultEvent(tx, ctx, {
       processingDocumentId: processing.id,
       companyId: document.companyId,

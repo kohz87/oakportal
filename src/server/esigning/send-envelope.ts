@@ -1,0 +1,93 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { activateRecipient } from "./activate-recipient";
+import { buildSigningLink } from "./build-signing-link";
+import { signingBaseUrl } from "./signing-base-url";
+import { findSendProblems } from "./find-send-problems";
+import { firstActiveSignerIds } from "./first-active-signers";
+import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { loadEnvelope } from "./load-envelope";
+import { loadSendSnapshot } from "./load-send-snapshot";
+import { personUserId } from "./person-user-id";
+import { envelopeOnlySchema } from "./schemas";
+import { sendSigningEmail } from "./send-signing-email";
+import { writeEnvelopeEvent } from "./write-envelope-event";
+
+interface Activated {
+  recipientId: string;
+  name: string;
+  email: string | null;
+  token: string;
+}
+
+// Sends a draft: checks it, gives the first group (or everyone, in parallel) a link, and moves it to Sent.
+// Each link is a fresh token, stored as a hash plus an encrypted copy. Email goes out after the commit.
+// Returns the links for staff to copy. emailFailed lists signers whose email could not be sent (their link still works).
+export async function sendEnvelope(
+  ctx: Ctx,
+  input: unknown,
+): Promise<{ links: { recipientId: string; name: string; url: string }[]; emailFailed: string[] }> {
+  const data = parseOrThrow(envelopeOnlySchema, input);
+  personUserId(ctx, "send envelopes");
+  await requirePermission(ctx, "esigning", "update");
+  const base = signingBaseUrl();
+  const envelope = await loadEnvelope(ctx, data.envelopeId);
+  assertDraftEnvelope(envelope);
+
+  const snapshot = await loadSendSnapshot(ctx, envelope);
+  const problems = findSendProblems(snapshot);
+  if (problems.length > 0) {
+    const fieldErrors: Record<string, string[]> = {};
+    for (const problem of problems) (fieldErrors[problem.code] ??= []).push(problem.message);
+    throw new ValidationError("This envelope is not ready to send.", fieldErrors);
+  }
+  const activeIds = new Set(firstActiveSignerIds(envelope.signingOrder, snapshot.recipients));
+  const scoped = getScopedDb(ctx);
+
+  const activated: Activated[] = await scoped.$transaction(async (tx) => {
+    const claimed = await tx.esigningEnvelope.updateMany({
+      where: { id: envelope.id, status: "DRAFT" },
+      data: { status: "SENT" },
+    });
+    if (claimed.count !== 1) throw new ConflictError("This envelope was already sent.");
+    const out: Activated[] = [];
+    for (const recipient of snapshot.recipients) {
+      if (!activeIds.has(recipient.id)) continue;
+      const token = await activateRecipient(tx, ctx, envelope.id, recipient);
+      out.push({ recipientId: recipient.id, name: recipient.name, email: recipient.email, token });
+    }
+    await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "SENT", metadata: { activated: out.length } });
+    await writeAudit(tx, ctx, {
+      action: "ESIGNING_ENVELOPE_SENT",
+      resource: "esigning",
+      resourceId: envelope.id,
+      summary: "Sent " + envelope.title + " to " + out.length + " signer(s)",
+    });
+    return out;
+  });
+
+  const emailFailed: string[] = [];
+  if (envelope.deliveryMethod === "EMAIL") {
+    for (const signer of activated) {
+      if (!signer.email) continue;
+      const link = buildSigningLink(base, signer.token);
+      try {
+        await sendSigningEmail(ctx, envelope, { name: signer.name, email: signer.email }, link);
+      } catch {
+        emailFailed.push(signer.recipientId);
+      }
+    }
+  }
+  return {
+    links: activated.map((signer) => ({
+      recipientId: signer.recipientId,
+      name: signer.name,
+      url: buildSigningLink(base, signer.token),
+    })),
+    emailFailed,
+  };
+}

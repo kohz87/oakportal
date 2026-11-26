@@ -1,0 +1,324 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { addDocumentAction } from "../actions/add-document-action";
+import { autoPlaceAction } from "../actions/auto-place-action";
+import { removeDocumentAction } from "../actions/remove-document-action";
+import { saveDeliveryAction } from "../actions/save-delivery-action";
+import { setDocumentVisibilityAction } from "../actions/set-document-visibility-action";
+import { updateDraftCompanyAction } from "../actions/update-draft-company-action";
+import { saveFieldsAction } from "../actions/save-fields-action";
+import { sendEnvelopeAction } from "../actions/send-envelope-action";
+import type { SendProblem } from "../actions/send-problem";
+import { uploadDocumentAction } from "../actions/upload-document-action";
+import { validateEnvelopeAction } from "../actions/validate-envelope-action";
+import { applySavedRecipientIds } from "../_lib/apply-saved-recipient-ids";
+import { defaultEnvelopeTitle } from "../_lib/default-title";
+import { defaultWording } from "../_lib/default-wording";
+import { fieldInputs } from "../_lib/field-inputs";
+import { recipientInputs } from "../_lib/payload-inputs";
+import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
+import type { PickedDocument } from "../_lib/picked-document";
+import { stripExtension } from "../_lib/strip-extension";
+import type { CopyVisibility, WizardDocument, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import { saveSignersStep } from "./save-signers-step";
+import type { WizardControls } from "./wizard-controls";
+
+export interface WizardControlsInput {
+  initial: WizardState;
+  pickers: DocumentPickers;
+  prefill: PrefillSource | null;
+}
+
+// Holds the wizard state and runs each step's saves. Every forward step saves through a server action first.
+export function useWizardControls({ initial, pickers, prefill }: WizardControlsInput): WizardControls {
+  const router = useRouter();
+  const [state, setState] = useState<WizardState>(initial);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [problems, setProblems] = useState<SendProblem[]>([]);
+  const [checked, setChecked] = useState(false);
+
+  const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
+
+  // Resume through the URL once a draft exists, so a refresh reopens it.
+  function resumeWith(envelopeId: string) {
+    if (!state.envelopeId) router.replace("/documents/esigning/new?envelope=" + envelopeId, { scroll: false });
+  }
+
+  function adopt(envelopeId: string, document: WizardDocument, companyId: string | null, companyName: string | null, name: string) {
+    setState((previous) => ({
+      ...previous,
+      envelopeId,
+      companyId,
+      companyName,
+      title: previous.title || defaultEnvelopeTitle([name]),
+      documents: [...previous.documents, document],
+      signers: previous.signers.map((signer) => ({
+        ...signer,
+        documentIds: [...signer.documentIds, document.envelopeDocumentId],
+      })),
+    }));
+    resumeWith(envelopeId);
+  }
+
+  async function addPicked(pick: PickedDocument, adoptCompany = false): Promise<boolean> {
+    setBusy("add");
+    setError(null);
+    const companyId = adoptCompany && pick.companyId ? pick.companyId : state.companyId;
+    const companyName = adoptCompany && pick.companyId ? pick.companyName : state.companyName;
+    const result = await addDocumentAction({
+      envelopeId: state.envelopeId,
+      companyId,
+      source: pick.source,
+      documentId: pick.id,
+      name: pick.name,
+    });
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      if (result.envelopeId) resumeWith(result.envelopeId);
+      return false;
+    }
+    adopt(
+      result.envelopeId,
+      {
+        envelopeDocumentId: result.envelopeDocumentId,
+        name: stripExtension(pick.name),
+        pageCount: result.pageCount,
+        sourceLabel: pick.source === "VAULT" ? "Document vault" : "Generated",
+        sourceId: pick.id,
+        visibility: "EVERYONE",
+      },
+      companyId,
+      companyName,
+      pick.name,
+    );
+    return true;
+  }
+
+  async function uploadFile(file: File): Promise<boolean> {
+    setBusy("upload");
+    setError(null);
+    const form = new FormData();
+    form.set("file", file);
+    form.set("envelopeId", state.envelopeId ?? "");
+    form.set("companyId", state.companyId ?? "");
+    const result = await uploadDocumentAction(form);
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      if (result.envelopeId) resumeWith(result.envelopeId);
+      return false;
+    }
+    adopt(
+      result.envelopeId,
+      {
+        envelopeDocumentId: result.envelopeDocumentId,
+        name: stripExtension(result.name),
+        pageCount: result.pageCount,
+        sourceLabel: "Upload",
+        sourceId: null,
+        visibility: "EVERYONE",
+      },
+      state.companyId,
+      state.companyName,
+      result.name,
+    );
+    return true;
+  }
+
+  async function removeDocument(envelopeDocumentId: string): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("remove");
+    const result = await removeDocumentAction({ envelopeId: state.envelopeId, envelopeDocumentId });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    setState((previous) => ({
+      ...previous,
+      documents: previous.documents.filter((document) => document.envelopeDocumentId !== envelopeDocumentId),
+      fields: previous.fields.filter((field) => field.documentId !== envelopeDocumentId),
+      signers: previous.signers.map((signer) => ({
+        ...signer,
+        documentIds: signer.documentIds.filter((id) => id !== envelopeDocumentId),
+      })),
+      documentIndex: 0,
+    }));
+  }
+
+  // Picks the company. On a saved draft the change is stored first, so a refresh keeps it.
+  async function changeCompany(company: PickerCompany | null): Promise<void> {
+    const next = { companyId: company?.id ?? null, companyName: company?.name ?? null };
+    if (!state.envelopeId) return update(next);
+    if (next.companyId === state.companyId) return;
+    setBusy("company");
+    setError(null);
+    const result = await updateDraftCompanyAction({ envelopeId: state.envelopeId, companyId: next.companyId });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    update(next);
+  }
+
+  // Saves who gets the signed copy of one document.
+  async function setVisibility(envelopeDocumentId: string, visibility: CopyVisibility): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("visibility");
+    setError(null);
+    const result = await setDocumentVisibilityAction({ envelopeId: state.envelopeId, envelopeDocumentId, visibility });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    setState((previous) => ({
+      ...previous,
+      documents: previous.documents.map((document) =>
+        document.envelopeDocumentId === envelopeDocumentId ? { ...document, visibility } : document,
+      ),
+    }));
+  }
+
+  async function validateNow(envelopeId: string) {
+    const result = await validateEnvelopeAction({ envelopeId });
+    if (result.ok) {
+      setProblems(result.problems);
+      setChecked(true);
+    }
+  }
+
+  function goTo(step: WizardStepNumber) {
+    setError(null);
+    update({ step });
+    window.scrollTo(0, 0);
+    if (step === 3 && state.envelopeId) void validateNow(state.envelopeId);
+  }
+
+  // The stepper. Moving back is free; moving forward runs the save of the step being left.
+  async function stepTo(target: WizardStepNumber): Promise<void> {
+    if (target === state.step) return;
+    if (target < state.step) return goTo(target);
+    if (target !== state.step + 1) return;
+    if (state.step === 1) return goTo(2);
+    if (state.step === 2) return nextFromSigners();
+    if (state.step === 3) return nextFromFields();
+    if (state.step === 4) return nextFromDelivery();
+  }
+
+  async function nextFromSigners(): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("save");
+    setError(null);
+    const saved = await saveSignersStep(state.envelopeId, state);
+    setBusy(null);
+    if (!saved.ok) return setError(saved.error);
+    setState((previous) => ({ ...previous, ...applySavedRecipientIds(previous, saved.ids) }));
+    goTo(3);
+  }
+
+  function setFields(fields: WizardField[], save: boolean) {
+    setState((previous) => ({ ...previous, fields }));
+    if (save && state.envelopeId) void persistFields(state.envelopeId, fields);
+  }
+
+  async function persistFields(envelopeId: string, fields: WizardField[]): Promise<boolean> {
+    const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) });
+    if (!result.ok) {
+      setError(result.error);
+      return false;
+    }
+    setProblems(result.problems);
+    setChecked(true);
+    return true;
+  }
+
+  async function autoPlace(): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("auto");
+    const result = await autoPlaceAction({ envelopeId: state.envelopeId });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    setState((previous) => ({ ...previous, fields: result.fields }));
+    void validateNow(state.envelopeId);
+  }
+
+  async function nextFromFields(): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("save");
+    const ok = await persistFields(state.envelopeId, state.fields);
+    setBusy(null);
+    if (!ok) return;
+    setState((previous) => {
+      const wording = defaultWording(previous);
+      return {
+        ...previous,
+        delivery: {
+          ...previous.delivery,
+          subject: previous.delivery.subject || wording.subject,
+          message: previous.delivery.message || wording.message,
+        },
+      };
+    });
+    goTo(4);
+  }
+
+  async function nextFromDelivery(): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy("save");
+    setError(null);
+    const result = await saveDeliveryAction({
+      envelopeId: state.envelopeId,
+      signingOrder: state.order,
+      recipients: recipientInputs(state.signers, state.copyTo, state.delivery.access),
+      delivery: state.delivery,
+    });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    goTo(5);
+    void validateNow(state.envelopeId);
+  }
+
+  async function send(mode: "draft" | "send"): Promise<void> {
+    if (!state.envelopeId) return;
+    setBusy(mode);
+    setError(null);
+    const result = await sendEnvelopeAction({
+      envelopeId: state.envelopeId,
+      mode,
+      signingOrder: state.order,
+      recipients: recipientInputs(state.signers, state.copyTo, state.delivery.access),
+      delivery: state.delivery,
+    });
+    setBusy(null);
+    if (!result.ok) return setError(result.error);
+    if (!result.sent && mode === "send") {
+      setProblems(result.problems);
+      setChecked(true);
+      return;
+    }
+    const failed = result.emailFailed.length > 0 ? "?emailFailed=" + result.emailFailed.join(",") : "";
+    router.push("/documents/esigning/" + state.envelopeId + failed);
+  }
+
+  return {
+    state,
+    pickers,
+    busy,
+    error,
+    problems,
+    checked,
+    prefill,
+    update,
+    setError,
+    addPicked,
+    uploadFile,
+    removeDocument,
+    changeCompany,
+    setVisibility,
+    goTo,
+    stepTo,
+    nextFromSigners,
+    setFields,
+    autoPlace,
+    nextFromFields,
+    nextFromDelivery,
+    send,
+  };
+}

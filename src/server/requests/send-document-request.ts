@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { sendMail } from "@/lib/mail/send-mail";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -14,8 +15,11 @@ import { REQUEST_RESOURCE } from "./request-resource";
 import { requestExpiresAt } from "./request-expiry";
 import { requestIdSchema } from "./schemas";
 
-// Marks a draft request as sent and emails each recipient the link. A request that is already sent or cancelled is a conflict.
+// Marks a draft request as sent and emails each recipient the link. A request that is already sent, cancelled or
+// resolved is a conflict. sentAt is claimed first with a conditional update, so two clicks cannot both send; if no
+// mail goes out the claim is released, and if only some do, the request stays sent and the error says so.
 export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<{ id: string; sent: number }> {
+  assertPersonWrite(ctx);
   const id = parseOrThrow(requestIdSchema, requestId);
   await requirePermission(ctx, REQUEST_RESOURCE, "update");
   const scoped = getScopedDb(ctx);
@@ -25,6 +29,7 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       companyId: true,
       message: true,
       dueDate: true,
+      expiresAt: true,
       status: true,
       sentAt: true,
       remindersEnabled: true,
@@ -34,6 +39,7 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
   });
   if (!request) throw new NotFoundError("Document request not found.");
   if (request.status === "REQUEST_CANCELLED") throw new ConflictError("This request was cancelled, so it cannot be sent.");
+  if (request.status === "REQUEST_RESOLVED") throw new ConflictError("This request is already resolved, so it cannot be sent.");
   if (request.sentAt) throw new ConflictError("This request has already been sent.");
   if (!request.publicTokenEncrypted) throw new ConflictError("This request has no link to send.");
   const [company, recipients, items] = await Promise.all([
@@ -52,6 +58,19 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
   if (!company) throw new NotFoundError("Company not found.");
   if (recipients.length === 0) throw new ValidationError("Add at least one recipient before sending.");
   const link = buildRequestLink(publicBaseUrl(), decryptText(request.publicTokenEncrypted));
+  const sentAt = new Date();
+  const claimed = await scoped.clientRequest.updateMany({
+    where: { id, sentAt: null, status: { notIn: ["REQUEST_CANCELLED", "REQUEST_RESOLVED"] } },
+    data: {
+      status: "REQUEST_WAITING_CLIENT",
+      sentAt,
+      expiresAt: requestExpiresAt(request.dueDate, sentAt),
+      nextReminderAt: request.remindersEnabled ? nextReminderAt(sentAt, request.reminderIntervalDays) : null,
+    },
+  });
+  if (claimed.count === 0) throw new ConflictError("This request has already been sent.");
+  const delivered: string[] = [];
+  let failure: unknown = null;
   for (const recipient of recipients) {
     const mail = buildRequestMail({
       companyName: company.name,
@@ -62,26 +81,33 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       dueDate: request.dueDate,
       reminder: false,
     });
-    await sendMail(ctx, { to: [recipient.email], subject: mail.subject, text: mail.text });
+    try {
+      await sendMail(ctx, { to: [recipient.email], subject: mail.subject, text: mail.text });
+      delivered.push(recipient.email);
+    } catch (err) {
+      failure = err;
+      break;
+    }
   }
-  const sentAt = new Date();
-  await scoped.$transaction(async (tx) => {
-    await tx.clientRequest.update({
-      where: { id },
-      data: {
-        status: "REQUEST_WAITING_CLIENT",
-        sentAt,
-        expiresAt: requestExpiresAt(request.dueDate, sentAt),
-        nextReminderAt: request.remindersEnabled ? nextReminderAt(sentAt, request.reminderIntervalDays) : null,
-      },
+  if (delivered.length === 0) {
+    await scoped.clientRequest.updateMany({
+      where: { id, sentAt },
+      data: { status: "REQUEST_PENDING", sentAt: null, expiresAt: request.expiresAt, nextReminderAt: null },
     });
-    await tx.documentRequestRecipient.updateMany({ where: { requestId: id }, data: { notifiedAt: sentAt } });
+    throw failure;
+  }
+  await scoped.$transaction(async (tx) => {
+    await tx.documentRequestRecipient.updateMany({
+      where: { requestId: id, email: { in: delivered } },
+      data: { notifiedAt: sentAt },
+    });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_REQUEST_SENT",
       resource: REQUEST_RESOURCE,
       resourceId: id,
-      summary: "Sent a document request for " + company.name + " to " + recipients.length + " recipient(s)",
+      summary: "Sent a document request for " + company.name + " to " + delivered.length + " recipient(s)",
     });
   });
-  return { id, sent: recipients.length };
+  if (failure) throw new ConflictError("The request was sent, but not every recipient could be emailed. Check the outbox.");
+  return { id, sent: delivered.length };
 }

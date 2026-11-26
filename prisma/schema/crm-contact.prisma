@@ -42,6 +42,9 @@ model Contact {
   documentRequestRecipients DocumentRequestRecipient[]
 
   @@unique([workspaceId, identificationType, idNumberHash])
+  contactFormLinks                 ContactFormLink[]
+  proposals                        Proposal[]
+
   @@unique([workspaceId, id])
   @@index([workspaceId])
   @@index([workspaceId, idNumberHash])
@@ -51,6 +54,7 @@ model Contact {
   @@index([workspaceId, contactType, isActive])
   @@index([workspaceId, contactType, deletedAt, canonicalName])
   @@index([workspaceId, contactType, deletedAt, canonicalAlias])
+  esigningRecipients               EsigningEnvelopeRecipient[]
 }
 
 model ContactDetail {

@@ -1,0 +1,85 @@
+// Shapes the New envelope wizard keeps in client state. Each step saves to the server through an action.
+import type { FieldRect } from "./field-rect";
+
+export type SigningOrderChoice = "Parallel" | "Sequential" | "Groups";
+export type GroupLetter = "A" | "B" | "C" | "D";
+export type FieldKind = "SIGNATURE" | "INITIALS" | "DATE_SIGNED" | "NAME" | "TEXT" | "CHECKBOX";
+export type DeliveryChoice = "link" | "email";
+export type AccessChoice = "link" | "code";
+export type CopyVisibility = "EVERYONE" | "SIGNERS_ONLY";
+export type WizardStepNumber = 1 | 2 | 3 | 4 | 5;
+
+export interface WizardDocument {
+  envelopeDocumentId: string;
+  name: string;
+  pageCount: number;
+  sourceLabel: string;
+  // The vault or generated document it came from, when known.
+  sourceId: string | null;
+  visibility: CopyVisibility;
+}
+
+export interface WizardSigner {
+  // The recipient id once saved. Before the first save it starts with "new-".
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  address: string;
+  contactId: string | null;
+  officerId: string | null;
+  group: GroupLetter;
+  documentIds: string[];
+}
+
+export interface WizardCopyRecipient {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface WizardField {
+  key: string;
+  documentId: string;
+  page: number;
+  signerId: string;
+  kind: FieldKind;
+  rect: FieldRect;
+}
+
+export interface WizardDelivery {
+  method: DeliveryChoice;
+  subject: string;
+  message: string;
+  access: AccessChoice;
+  // 0 means the links never expire.
+  expiryDays: number;
+  remindersOn: boolean;
+  everyDays: number;
+  maxReminders: number;
+  // Kept in the wizard only: the contract has no field for it yet.
+  remindBeforeExpiry: boolean;
+  notifySignersOnCompletion: boolean;
+  copyCcOnCompletion: boolean;
+  attachCertificate: boolean;
+  saveToSharePoint: boolean;
+}
+
+export interface WizardState {
+  envelopeId: string | null;
+  title: string;
+  companyId: string | null;
+  companyName: string | null;
+  step: WizardStepNumber;
+  documents: WizardDocument[];
+  signers: WizardSigner[];
+  copyTo: WizardCopyRecipient[];
+  order: SigningOrderChoice;
+  fields: WizardField[];
+  delivery: WizardDelivery;
+  documentIndex: number;
+  page: number;
+  tool: FieldKind;
+  activeSignerId: string | null;
+  selectedFieldKey: string | null;
+}

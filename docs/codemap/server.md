@@ -164,7 +164,7 @@ src/server/generation/read-placeholder-keys.test.ts — tests for read placehold
 src/server/generation/read-placeholder-keys.ts — Placeholder keys from a template's stored JSON. Entries are plain strings or objects with a "key" string
 src/server/generation/refresh-batch-status.ts — Sets the batch status from its items' statuses
 src/server/generation/render-batch-item.ts — Renders one draft to PDF and keeps the file
-src/server/generation/schemas.ts — schemas
+src/server/generation/schemas.ts — Schemas
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
 src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet
@@ -215,7 +215,7 @@ src/server/requests/request-expiry.test.ts — tests for request expiry
 src/server/requests/request-expiry.ts — when a request link expires (30 days after the later of due date and send)
 src/server/requests/request-resource.ts — Document requests are checked against the vault permission
 src/server/requests/request-status-types.ts — States as the database stores them (ClientRequestStatus and DocumentRequestItemStatus)
-src/server/requests/request-summary.ts — request summary
+src/server/requests/request-summary.ts — Request summary
 src/server/requests/request-tx.ts — The client a scoped transaction callback receives, the same shape as companies/scoped-tx.ts
 src/server/requests/resolve-request-recipients.ts — The chosen people, each with the address the link goes to
 src/server/requests/schemas.ts — Input rules for document requests. Dates arrive as yyyy-mm-dd and are stored as UTC midnight of that day
@@ -289,7 +289,7 @@ src/server/vault/load-vault-document-row.ts — The document and its processing 
 src/server/vault/load-vault-duplicates.ts — Duplicate state of a document: the copy it was matched to, the copies that point at it, and the decisions taken
 src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first. Client uploads have no user and read "Client"
 src/server/vault/load-vault-links.ts — Links between this document and other vault documents, in either direction
-src/server/vault/load-vault-pages.ts — load vault pages
+src/server/vault/load-vault-pages.ts — Load vault pages
 src/server/vault/load-vault-status-counts.ts — Count per queue tile. Each tile counts the whole vault, so the tiles do not change with the other filters
 src/server/vault/load-vault-tags.ts — Tags on one document, oldest first
 src/server/vault/png-size.test.ts — tests for png size
@@ -304,9 +304,9 @@ src/server/vault/record-vault-event.ts — One history line for a vault document
 src/server/vault/remove-vault-tag.ts — Takes a tag off a document. The tag itself stays for other documents
 src/server/vault/resolve-upload-links.ts — Checks the company, contact and request item ids inside the workspace. A request item fixes the company to the
 src/server/vault/restore-vault-document.ts — Takes a document back out of the bin
-src/server/vault/schemas.ts — schemas
+src/server/vault/schemas.ts — Schemas
 src/server/vault/set-vault-deleted.ts — Soft-deletes (deleted = true) or restores (deleted = false) a document. Files and history are kept
-src/server/vault/sha256-hex.ts — sha256 hex
+src/server/vault/sha256-hex.ts — Sha256 hex
 src/server/vault/sync-vault-contact-links.ts — Makes the document's contact links match contactIds: adds the new ones and removes the rest
 src/server/vault/unlink-vault-document.ts — Removes a link that touches this document. A link from another document is not reachable from here
 src/server/vault/update-vault-document.ts — Changes the name, category, sub-category, company and contact links of a live document
@@ -316,4 +316,160 @@ src/server/vault/vault-db.ts — The scoped client, or the scoped transaction cl
 src/server/vault/vault-list-where.test.ts — tests for vault list where
 src/server/vault/vault-list-where.ts — The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
 src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of pipeline states; "duplicates" is a duplicate flag instead
-src/server/vault/vault-types.ts — vault types
+src/server/vault/vault-types.ts — Vault types
+
+## src/server/esigning
+src/server/esigning/access-mode-for.ts — The access mode a signer gets
+src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working) and marks them notified
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope
+src/server/esigning/assert-draft-envelope.ts — Only a draft can be edited; a sent envelope is changed by voiding it or correcting a signer
+src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the envelope is in one of the allowed statuses
+src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
+src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
+src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
+src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a date for each signer on the last page of each document they sign, stacked
+src/server/esigning/build-signing-link.test.ts — Tests for build signing link
+src/server/esigning/build-signing-link.ts — E-signing: build signing link
+src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
+src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
+src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft
+src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
+src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
+src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
+src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
+src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose contact or officer link does not belong to the company the draft is moving to
+src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
+src/server/esigning/find-send-problems.test.ts — Tests for find send problems
+src/server/esigning/find-send-problems.ts — E-signing: find send problems
+src/server/esigning/first-active-signers.test.ts — Tests for first active signers
+src/server/esigning/first-active-signers.ts — E-signing: first active signers
+src/server/esigning/fix-recipient-email.ts — Corrects a waiting signer's email after sending
+src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
+src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
+src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
+src/server/esigning/get-envelope.ts — Full view of one envelope for the envelope page and for the wizard to resume a draft
+src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
+src/server/esigning/get-recipient-link.ts — The signing link of one signer, decrypted so staff can copy it
+src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
+src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
+src/server/esigning/kept-text.ts — Trimmed text up to max characters
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes
+src/server/esigning/live-statuses.ts — Statuses in which signers hold live links
+src/server/esigning/load-envelope.ts — The live envelope in the active workspace
+src/server/esigning/load-send-snapshot.ts — Everything the send rules look at, read in one place
+src/server/esigning/mint-recipient-token.ts — E-signing: mint recipient token
+src/server/esigning/optional-text.ts — Trimmed text up to max characters; blank or missing becomes null
+src/server/esigning/person-user-id.ts — Writes that change envelopes need a signed-in person
+src/server/esigning/read-page-count.ts — Page count of a PDF
+src/server/esigning/recipient-placement.ts — E-signing: recipient placement
+src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
+src/server/esigning/resend-to-recipient.ts — Sends a signer a new link (the old one stops working)
+src/server/esigning/resolve-generated-source.ts — Reads the PDF of a live generated document, after the generation read permission
+src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
+src/server/esigning/resolved-source.ts — E-signing: resolved source
+src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
+src/server/esigning/schemas.ts — E-signing: schemas
+src/server/esigning/scoped-tx.ts — The client a scoped interactive transaction receives
+src/server/esigning/send-envelope.ts — E-signing: send envelope
+src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
+src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery
+src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
+src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft
+src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft
+src/server/esigning/signer-colors.ts — E-signing: signer colors
+src/server/esigning/signing-base-url.ts — The base for signing links
+src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
+src/server/esigning/source-id-for.test.ts — Tests for source id for
+src/server/esigning/source-id-for.ts — The id of the thing an envelope document was made from: the vault document, the generated document, the uploaded file or the SharePoint item
+src/server/esigning/update-envelope-draft.ts — Changes the title, company or message of a draft
+src/server/esigning/validate-envelope-for-send.ts — Checks a draft against the send rules without changing it
+src/server/esigning/void-envelope.ts — Voids a sent or in-progress envelope
+src/server/esigning/write-envelope-event.ts — E-signing: write envelope event
+
+## src/server/esigning/public
+src/server/esigning/public/access-code-matches.ts — E-signing: access code matches
+src/server/esigning/public/access-code.test.ts — Tests for access code
+src/server/esigning/public/access-code.ts — The one-time code's limits, plus its functions under one name (each lives in its own file)
+src/server/esigning/public/access-mode-label.ts — How a signer reached the document, as the certificate states it
+src/server/esigning/public/access-session-cookie.test.ts — Tests for access session cookie
+src/server/esigning/public/access-session-cookie.ts — Proof that this browser entered the right one-time code
+src/server/esigning/public/access-session-mac.ts — E-signing: access session mac
+src/server/esigning/public/activate-next-signers.ts — Moves every queued signer whose turn has come to NOTIFIED and gives each a fresh link (staff can copy it, and the email goes out when the...
+src/server/esigning/public/build-certificate-input.ts — E-signing: build certificate input
+src/server/esigning/public/build-certificate-pdf.ts — E-signing: build certificate pdf
+src/server/esigning/public/build-completion-mail.ts — E-signing: build completion mail
+src/server/esigning/public/build-download-url.ts — Completion mail links to the signed PDF stay valid for a week
+src/server/esigning/public/certificate-cursor.ts — E-signing: certificate cursor
+src/server/esigning/public/certificate-event-label.ts — Plain-English label for each audit event on the certificate
+src/server/esigning/public/certificate-id.test.ts — Tests for certificate id
+src/server/esigning/public/certificate-id.ts — Public certificate id printed on the certificate, for example OAK-7F3K-29QD
+src/server/esigning/public/check-access-session-value.ts — E-signing: check access session value
+src/server/esigning/public/check-download-signature.ts — True when the signature matches the artifact and expiry and the expiry has not passed
+src/server/esigning/public/check-uploaded-pdf.ts — E-signing: check uploaded pdf
+src/server/esigning/public/claim-completion-run.ts — Only one worker stamps and files a completed envelope: the claim moves PENDING to PROCESSING in one conditional update
+src/server/esigning/public/code-request-rate.ts — E-signing: code request rate
+src/server/esigning/public/consent-text.ts — The consent the signer agrees to before signing
+src/server/esigning/public/decline-to-sign.ts — A signer declines with a reason
+src/server/esigning/public/decode-signature-png.test.ts — Tests for decode signature png
+src/server/esigning/public/decode-signature-png.ts — E-signing: decode signature png
+src/server/esigning/public/document-ids-for-copy.ts — Which documents one recipient of the completion mail may be given
+src/server/esigning/public/download-link.test.ts — Tests for download link
+src/server/esigning/public/download-mac.ts — The signature of a download link: HMAC-SHA256 over the artifact id and the expiry, with a domain prefix so it can never be confused with ...
+src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
+src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
+src/server/esigning/public/file-vault-copies.ts — E-signing: file vault copies
+src/server/esigning/public/finish-envelope-completion.ts — E-signing: finish envelope completion
+src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
+src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
+src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
+src/server/esigning/public/is-certificate-id.ts — E-signing: is certificate id
+src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
+src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
+src/server/esigning/public/load-certificate-view.ts — E-signing: load certificate view
+src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, read through the system ctx of the envelope's workspace
+src/server/esigning/public/load-signing-session.ts — E-signing: load signing session
+src/server/esigning/public/make-access-session-value.ts — E-signing: make access session value
+src/server/esigning/public/mark-completion-failed.ts — Records a failed completion run so the expiry job can retry it
+src/server/esigning/public/mask-email.ts — Public pages show a signer's email only in masked form: first letter, then asterisks, then the domain
+src/server/esigning/public/new-certificate-id.ts — E-signing: new certificate id
+src/server/esigning/public/notify-activated-signers.ts — Emails the link to signers whose turn just came
+src/server/esigning/public/notify-completion.ts — E-signing: notify completion
+src/server/esigning/public/notify-sender-of-decline.ts — Tells the person who sent the envelope that a signer declined, with the signer's reason
+src/server/esigning/public/plan-completion-copies.test.ts — Tests for plan completion copies
+src/server/esigning/public/plan-completion-copies.ts — E-signing: plan completion copies
+src/server/esigning/public/plan-field-values.test.ts — Tests for plan field values
+src/server/esigning/public/plan-field-values.ts — E-signing: plan field values
+src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
+src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
+src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
+src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document
+src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
+src/server/esigning/public/request-access-code.ts — Sends a fresh six-digit code to the signer's email
+src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
+src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: the one sanctioned raw read for a signing link
+src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
+src/server/esigning/public/send-due-signing-reminders.ts — E-signing: send due signing reminders
+src/server/esigning/public/sign-under-lock.ts — E-signing: sign under lock
+src/server/esigning/public/signer-ctx.ts — The same client-link ctx with the signer's name as actorName, for audit rows
+src/server/esigning/public/signing-link-url.ts — The full signing link for a recipient, rebuilt from the encrypted token
+src/server/esigning/public/signing-page-state.test.ts — Tests for signing page state
+src/server/esigning/public/signing-page-state.ts — E-signing: signing page state
+src/server/esigning/public/stamp-envelope-document.ts — Builds the signed PDF of one envelope document: every filled field is drawn at its position
+src/server/esigning/public/stamp-signed-pdf.ts — E-signing: stamp signed pdf
+src/server/esigning/public/store-issued-artifact.ts — E-signing: store issued artifact
+src/server/esigning/public/submit-signature.ts — E-signing: submit signature
+src/server/esigning/public/verify-access-code.ts — E-signing: verify access code
+src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
+
+## src/server/generation
+src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
+src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction
+
+## src/server/requests
+src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
+src/server/requests/discard-draft-request.ts — deletes an unsent draft request
+
+## src/server/requests/public
+src/server/requests/public/check-upload-ip-limit.ts — per-IP upload rate rule; records the post and returns whether it is within the limit
+src/server/requests/public/read-limited-form.test.ts — tests for the above
+src/server/requests/public/read-limited-form.ts — Reads a multipart body as FormData, but gives up (null) once more than maxBytes have arrived, whatever the Content-Length header claimed

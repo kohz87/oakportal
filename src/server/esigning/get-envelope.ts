@@ -1,0 +1,102 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { envelopeOnlySchema } from "./schemas";
+import { sourceIdFor } from "./source-id-for";
+
+// Full view of one envelope for the envelope page and for the wizard to resume a draft. Removed signers are left out. Link tokens, hashes and ciphertexts never leave this function:
+// a recipient only says whether a link is available.
+export async function getEnvelope(ctx: Ctx, input: unknown) {
+  const data = parseOrThrow(envelopeOnlySchema, input);
+  await requirePermission(ctx, "esigning", "read");
+  const scoped = getScopedDb(ctx);
+  const envelope = await scoped.esigningEnvelope.findFirst({
+    where: { id: data.envelopeId, deletedAt: null },
+  });
+  if (!envelope) throw new NotFoundError("Envelope not found.");
+  const company = envelope.companyId
+    ? await scoped.company.findFirst({ where: { id: envelope.companyId }, select: { name: true } })
+    : null;
+  const [documents, recipients, recipientDocuments, fields, events, artifacts] = await Promise.all([
+    scoped.esigningEnvelopeDocument.findMany({
+      where: { envelopeId: envelope.id },
+      select: {
+        id: true, fileName: true, pageCount: true, sortOrder: true, visibility: true, sourceKind: true, fileSize: true,
+        vaultDocumentId: true, generatedDocumentId: true, storedFileId: true, sharePointItemId: true,
+      },
+      orderBy: { sortOrder: "asc" },
+    }),
+    scoped.esigningEnvelopeRecipient.findMany({
+      where: { envelopeId: envelope.id, removedAt: null },
+      select: {
+        id: true, name: true, email: true, address: true, contactId: true, officerId: true, role: true, type: true, signingOrder: true, signingGroup: true,
+        status: true, requiresAccessCode: true, accessMode: true, colorTag: true, accessTokenEncrypted: true,
+        viewedAt: true, signedAt: true, declinedAt: true, declineReason: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    scoped.esigningRecipientDocument.findMany({
+      where: { envelopeId: envelope.id, recipient: { removedAt: null } },
+      select: { recipientId: true, documentId: true },
+    }),
+    scoped.esigningDocumentFieldDefinition.findMany({
+      where: { envelopeId: envelope.id, recipient: { removedAt: null } },
+      select: {
+        id: true, documentId: true, recipientId: true, type: true, pageNumber: true, xPercent: true, yPercent: true,
+        widthPercent: true, heightPercent: true, required: true, label: true,
+      },
+      orderBy: { sortOrder: "asc" },
+    }),
+    scoped.esigningEnvelopeEvent.findMany({
+      where: { envelopeId: envelope.id },
+      select: { action: true, createdAt: true, recipientId: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    scoped.esigningIssuedArtifact.findMany({
+      where: { envelopeId: envelope.id },
+      select: { id: true, kind: true, version: true, byteSize: true, sha256: true, createdAt: true, documentId: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+  const sent = events.find((event) => event.action === "SENT");
+  return {
+    id: envelope.id,
+    title: envelope.title,
+    status: envelope.status,
+    message: envelope.message,
+    emailSubject: envelope.emailSubject,
+    companyId: envelope.companyId,
+    companyName: company?.name ?? null,
+    certificateId: envelope.certificateId,
+    signingOrder: envelope.signingOrder,
+    deliveryMethod: envelope.deliveryMethod,
+    expiresAt: envelope.expiresAt,
+    reminderFrequencyDays: envelope.reminderFrequencyDays,
+    reminderMaxCount: envelope.reminderMaxCount,
+    notifySignersOnCompletion: envelope.notifySignersOnCompletion,
+    copyCcOnCompletion: envelope.copyCcOnCompletion,
+    attachCertificate: envelope.attachCertificate,
+    saveToSharePoint: envelope.saveToSharePoint,
+    voidedAt: envelope.voidedAt,
+    voidReason: envelope.voidReason,
+    completedAt: envelope.completedAt,
+    createdAt: envelope.createdAt,
+    sentAt: sent?.createdAt ?? null,
+    documents: documents.map(({ vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId, ...doc }) => ({
+      ...doc,
+      sourceId: sourceIdFor({ sourceKind: doc.sourceKind, vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId }),
+    })),
+    recipients: recipients.map(({ accessTokenEncrypted, ...recipient }) => ({
+      ...recipient,
+      linkAvailable: accessTokenEncrypted !== null,
+      documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
+    })),
+    fields,
+    events,
+    artifacts,
+  };
+}
+
+export type EnvelopeView = Awaited<ReturnType<typeof getEnvelope>>;

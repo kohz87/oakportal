@@ -1,0 +1,41 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertEnvelopeState } from "./assert-envelope-state";
+import { LIVE_STATUSES } from "./live-statuses";
+import { loadEnvelope } from "./load-envelope";
+import { personUserId } from "./person-user-id";
+import { voidEnvelopeSchema } from "./schemas";
+import { writeEnvelopeEvent } from "./write-envelope-event";
+
+// Voids a sent or in-progress envelope. Every link stops working at once; signatures already given stay in the trail.
+export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
+  const data = parseOrThrow(voidEnvelopeSchema, input);
+  personUserId(ctx, "void envelopes");
+  await requirePermission(ctx, "esigning", "update");
+  const envelope = await loadEnvelope(ctx, data.envelopeId);
+  assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can be voided.");
+  const scoped = getScopedDb(ctx);
+  await scoped.$transaction(async (tx) => {
+    const claimed = await tx.esigningEnvelope.updateMany({
+      where: { id: envelope.id, status: { in: LIVE_STATUSES } },
+      data: { status: "VOIDED", voidedAt: new Date(), voidReason: data.reason },
+    });
+    if (claimed.count !== 1) throw new ConflictError("This envelope changed while it was being voided. Reload and try again.");
+    await tx.esigningEnvelopeRecipient.updateMany({
+      where: { envelopeId: envelope.id },
+      data: { accessTokenHash: null, accessTokenEncrypted: null, sessionVersion: { increment: 1 } },
+    });
+    await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "VOIDED", metadata: { reason: data.reason } });
+    await writeAudit(tx, ctx, {
+      action: "ESIGNING_ENVELOPE_VOIDED",
+      resource: "esigning",
+      resourceId: envelope.id,
+      summary: "Voided " + envelope.title,
+    });
+  });
+  return { ok: true };
+}

@@ -36,6 +36,9 @@ tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
 tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
+tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fixes
+tests/integration/esigning-core.test.ts — Tests for esigning core
+tests/integration/esigning-flow.test.ts — Tests for esigning flow
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace

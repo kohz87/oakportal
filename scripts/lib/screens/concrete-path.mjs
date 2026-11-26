@@ -9,6 +9,7 @@ const KINDS = [
   ["/setup/rules/", "rule"],
   ["/documents/vault/", "vault"],
   ["/documents/generated/", "generated"],
+  ["/documents/esigning/", "envelope"],
   ["/setup/templates/", "template"],
   ["/setup/partials/", "partial"],
 ];

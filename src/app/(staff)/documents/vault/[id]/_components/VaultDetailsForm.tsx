@@ -45,15 +45,16 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
           options={[{ value: "", label: "No company" }, ...props.companies.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </Field>
-      <Field label="Linked contacts (hold Ctrl or Cmd to pick more than one)">
-        <select name="contactIds" multiple defaultValue={props.contactIds} className="input" size={Math.min(6, Math.max(3, props.contacts.length))}>
-          {props.contacts.map((contact) => (
-            <option key={contact.id} value={contact.id}>
-              {contact.fullName}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <fieldset className="vault-contacts">
+        <legend>Linked contacts</legend>
+        {props.contacts.length === 0 ? <p className="foot-note">No contacts to link yet.</p> : null}
+        {props.contacts.map((contact) => (
+          <label key={contact.id} className="vault-contact-option">
+            <input type="checkbox" name="contactIds" value={contact.id} defaultChecked={props.contactIds.includes(contact.id)} />
+            <span>{contact.fullName}</span>
+          </label>
+        ))}
+      </fieldset>
       <Button type="submit" variant="primary" disabled={pending}>
         Save details
       </Button>

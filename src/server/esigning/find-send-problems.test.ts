@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { findSendProblems, type SendSnapshot } from "./find-send-problems";
+
+function snapshot(overrides: Partial<SendSnapshot> = {}): SendSnapshot {
+  return {
+    status: "DRAFT",
+    signingOrder: "PARALLEL",
+    deliveryMethod: "SHARE_LINK",
+    documents: [{ id: "d1", fileName: "Consent letter.pdf" }],
+    recipients: [{ id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: "mei.ling@kopi.example", signingOrder: null, signingGroup: null }],
+    assignments: [{ recipientId: "r1", documentId: "d1" }],
+    fields: [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }],
+    ...overrides,
+  };
+}
+
+describe("findSendProblems", () => {
+  it("passes a complete parallel draft", () => {
+    expect(findSendProblems(snapshot())).toEqual([]);
+  });
+
+  it("needs at least one document and one signer", () => {
+    const codes = findSendProblems(snapshot({ documents: [], recipients: [], assignments: [], fields: [] })).map((p) => p.code);
+    expect(codes).toContain("NO_DOCUMENTS");
+    expect(codes).toContain("NO_SIGNERS");
+  });
+
+  it("flags a document no signer is assigned to", () => {
+    const problems = findSendProblems(snapshot({ assignments: [], fields: [] }));
+    expect(problems.map((p) => p.code)).toContain("DOCUMENT_WITHOUT_SIGNER");
+    expect(problems.find((p) => p.code === "DOCUMENT_WITHOUT_SIGNER")?.envelopeDocumentId).toBe("d1");
+  });
+
+  it("needs a signature field for each signer on each document they sign", () => {
+    const problems = findSendProblems(snapshot({ fields: [{ recipientId: "r1", documentId: "d1", type: "DATE_SIGNED" }] }));
+    expect(problems).toEqual([
+      expect.objectContaining({ code: "SIGNATURE_MISSING", recipientId: "r1", envelopeDocumentId: "d1" }),
+    ]);
+  });
+
+  it("needs an email for email delivery only", () => {
+    const noEmail = snapshot({ recipients: [{ id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: null, signingOrder: null, signingGroup: null }] });
+    expect(findSendProblems(noEmail)).toEqual([]);
+    expect(findSendProblems({ ...noEmail, deliveryMethod: "EMAIL" }).map((p) => p.code)).toContain("EMAIL_REQUIRED");
+  });
+
+  it("needs a step for sequential and a group for mixed signing", () => {
+    expect(findSendProblems(snapshot({ signingOrder: "SEQUENTIAL" })).map((p) => p.code)).toContain("SIGNING_ORDER_MISSING");
+    expect(findSendProblems(snapshot({ signingOrder: "MIXED" })).map((p) => p.code)).toContain("GROUP_MISSING");
+  });
+
+  it("refuses a envelope that is no longer a draft", () => {
+    expect(findSendProblems(snapshot({ status: "SENT" })).map((p) => p.code)).toEqual(["NOT_DRAFT"]);
+  });
+
+  it("flags a signer who signs nothing, and ignores CC recipients", () => {
+    const withCc = snapshot({
+      recipients: [
+        { id: "r1", name: "Mei Ling Tan", type: "SIGNER", email: "a@kopi.example", signingOrder: null, signingGroup: null },
+        { id: "r2", name: "Copy Only", type: "CC", email: "b@kopi.example", signingOrder: null, signingGroup: null },
+      ],
+    });
+    expect(findSendProblems(withCc)).toEqual([]);
+    const idle = snapshot({
+      recipients: [{ id: "r1", name: "Idle Signer", type: "SIGNER", email: "c@kopi.example", signingOrder: null, signingGroup: null }],
+      assignments: [],
+      fields: [],
+    });
+    expect(findSendProblems(idle).map((p) => p.code)).toContain("NO_DOCUMENTS_FOR_SIGNER");
+  });
+});
