@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { useFocusTrap } from "./useFocusTrap";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// Shared by Drawer and Dialog: Escape closes, and focus moves into the panel on open.
+// Shared by Drawer and Dialog: Escape closes, Tab stays inside the panel (the rest of the app is inert),
+// focus moves into the panel on open and returns to the opener on close.
 export function useOverlay(open: boolean, panelRef: RefObject<HTMLElement | null>, onClose: () => void): void {
   const closeRef = useRef(onClose);
+  // Declared first so its cleanup (removing inert) runs before the focus restore below.
+  useFocusTrap(panelRef, open);
 
   useEffect(() => {
     closeRef.current = onClose;

@@ -1,10 +1,8 @@
-import { compare, hash } from "bcryptjs";
 import type { PrismaClient } from "../../src/generated/prisma/client";
 import { UserStatus } from "../../src/generated/prisma/client";
+import { passwordHashFor } from "./password-hash-for";
+import { requireId } from "./require-id";
 import type { RoleName } from "./roles";
-
-// bcrypt cost 12, the same as the app's password hashing.
-const BCRYPT_COST = 12;
 
 export interface MembershipSeed {
   workspaceSlug: string;
@@ -76,19 +74,4 @@ export async function upsertUsers(
       });
     }
   }
-}
-
-// Returns the existing hash when it already matches the password, otherwise a new hash.
-async function passwordHashFor(db: PrismaClient, email: string, password: string): Promise<string> {
-  const existing = await db.user.findUnique({ where: { email }, select: { passwordHash: true } });
-  if (existing && (await compare(password, existing.passwordHash))) {
-    return existing.passwordHash;
-  }
-  return hash(password, BCRYPT_COST);
-}
-
-function requireId(map: ReadonlyMap<string, string>, key: string, kind: string): string {
-  const id = map.get(key);
-  if (!id) throw new Error(`Seed bug: no ${kind} id for "${key}"`);
-  return id;
 }

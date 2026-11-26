@@ -1,0 +1,25 @@
+import { z } from "zod";
+
+export const COMMUNICATION_CHANNELS = ["EMAIL_CHANNEL", "PORTAL_MESSAGE_CHANNEL", "SMS_CHANNEL", "CALL", "MEETING", "NOTE"] as const;
+export const COMMUNICATION_DIRECTIONS = ["INBOUND", "OUTBOUND"] as const;
+
+export const listCommunicationsSchema = z
+  .object({
+    companyId: z.string().min(1).max(64).optional(),
+    channel: z.enum(COMMUNICATION_CHANNELS).optional(),
+    direction: z.enum(COMMUNICATION_DIRECTIONS).optional(),
+    from: z.coerce.date().optional(),
+    to: z.coerce.date().optional(),
+    limit: z.number().int().min(1).max(200).default(100),
+  })
+  .refine((v) => !v.from || !v.to || v.from <= v.to, { message: "From must be on or before to", path: ["to"] });
+
+export const logCommunicationSchema = z.object({
+  companyId: z.string().min(1).max(64),
+  channel: z.enum(COMMUNICATION_CHANNELS),
+  direction: z.enum(COMMUNICATION_DIRECTIONS),
+  subject: z.string().trim().min(1).max(200).optional(),
+  body: z.string().trim().min(1).max(20000),
+  toEmails: z.array(z.email().max(254)).max(50).default([]),
+  sentAt: z.coerce.date().optional(),
+});

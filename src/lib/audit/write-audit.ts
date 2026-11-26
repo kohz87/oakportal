@@ -43,6 +43,7 @@ export async function writeAudit(tx: AuditClient, ctx: Ctx, input: AuditInput): 
       before: input.before,
       after: input.after,
       proposalId: input.proposalId ?? null,
+      ip: ctx.ip ?? null,
     },
   });
 }

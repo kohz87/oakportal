@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { clientIp } from "@/lib/http/client-ip";
 import { setSessionCookie } from "@/lib/auth/set-session-cookie";
 import { safeNextPath } from "@/lib/surface/path-rules";
 import { signIn } from "@/server/auth/sign-in";
@@ -17,9 +18,10 @@ export async function signInAction(_previous: SignInState, formData: FormData): 
   const result = await signIn({
     email,
     password,
+    ip: clientIp(requestHeaders),
     userAgent: requestHeaders.get("user-agent") ?? undefined,
   });
-  if (!result.ok) return { error: result.error };
+  if (!result.ok) return { error: result.message ?? result.error };
   await setSessionCookie(result.token);
   redirect(result.mustChangePassword ? "/change-password" : next);
 }

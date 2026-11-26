@@ -1,0 +1,212 @@
+import { z } from "zod";
+
+export const COMPANY_STAGES = ["PROSPECT", "ONBOARDING", "ACTIVE", "DORMANT", "CEASED"] as const;
+const ENTITY_TYPES = [
+  "PRIVATE_LIMITED", "EXEMPTED_PRIVATE_LIMITED", "PUBLIC_LIMITED", "PUBLIC_COMPANY_LIMITED_BY_GUARANTEE",
+  "SOLE_PROPRIETORSHIP", "PARTNERSHIP", "LIMITED_PARTNERSHIP", "LIMITED_LIABILITY_PARTNERSHIP",
+  "FOREIGN_COMPANY", "VARIABLE_CAPITAL_COMPANY", "OTHER",
+] as const;
+const COMPANY_STATUSES = [
+  "LIVE", "STRUCK_OFF", "WINDING_UP", "DISSOLVED", "IN_LIQUIDATION", "IN_RECEIVERSHIP", "AMALGAMATED", "CONVERTED", "OTHER",
+] as const;
+const RISK_RATINGS = ["LOW", "MEDIUM", "HIGH", "NOT_RATED"] as const;
+const OFFICER_ROLES = [
+  "DIRECTOR", "MANAGING_DIRECTOR", "ALTERNATE_DIRECTOR", "NOMINEE_DIRECTOR", "SECRETARY", "CEO", "CFO",
+  "AUDITOR", "LIQUIDATOR", "RECEIVER", "JUDICIAL_MANAGER",
+] as const;
+const IDENTIFICATION_TYPES = ["NRIC", "FIN", "PASSPORT", "UEN", "OTHER"] as const;
+const CONTACT_TYPES = ["INDIVIDUAL", "CORPORATE"] as const;
+const ADDRESS_TYPES = ["REGISTERED_OFFICE", "MAILING", "RESIDENTIAL", "BUSINESS"] as const;
+
+export const idSchema = z.string().trim().min(1).max(64);
+const textSchema = z.string().trim().min(1).max(200);
+const shortText = z.string().trim().max(200).nullable().optional();
+const longText = z.string().trim().max(2000).nullable().optional();
+const noteText = z.string().max(20000).nullable().optional();
+const currencyCode = z.string().trim().length(3).toUpperCase();
+const dateInput = z.iso.date().transform((day) => new Date(day + "T00:00:00+08:00"));
+const optionalDate = dateInput.nullable().optional();
+// Money is integer cents and share counts are whole numbers; both arrive as numbers or digit strings.
+const wholeNumber = z
+  .union([z.number().int().nonnegative(), z.string().regex(/^\d{1,20}$/)])
+  .transform((value) => BigInt(value));
+const optionalWholeNumber = wholeNumber.nullable().optional();
+const parValueText = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, "Enter a par value with up to 4 decimal places.").nullable().optional();
+const percentText = z.string().regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter a percentage with up to 2 decimal places.").nullable().optional();
+const uenInput = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN.");
+const postalCode = z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit postal code.");
+const idNumberText = z.string().trim().min(1).max(40).nullable().optional();
+
+export const companyIdOnlySchema = z.object({ companyId: idSchema });
+
+export const companyFilterSchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  ownerUserId: idSchema.optional(),
+  includeDeleted: z.boolean().optional(),
+});
+
+export const listCompaniesSchema = companyFilterSchema.extend({
+  stage: z.enum(COMPANY_STAGES).optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+});
+
+export const getCompanySchema = companyIdOnlySchema;
+
+const companyProfileFields = z.object({
+  name: textSchema.optional(),
+  displayAlias: z.string().trim().max(10).nullable().optional(),
+  entityType: z.enum(ENTITY_TYPES).optional(),
+  status: z.enum(COMPANY_STATUSES).optional(),
+  riskRating: z.enum(RISK_RATINGS).optional(),
+  primarySsicCode: shortText,
+  primarySsicDescription: shortText,
+  secondarySsicCode: shortText,
+  secondarySsicDescription: shortText,
+  financialYearEndDay: z.number().int().min(1).max(31).nullable().optional(),
+  financialYearEndMonth: z.number().int().min(1).max(12).nullable().optional(),
+  incorporationDate: optionalDate,
+  registrationDate: optionalDate,
+  lastAgmDate: optionalDate,
+  lastArFiledDate: optionalDate,
+  accountsDueDate: optionalDate,
+  isGstRegistered: z.boolean().optional(),
+  gstRegistrationNumber: shortText,
+  gstRegistrationDate: optionalDate,
+  isRegisteredCharity: z.boolean().optional(),
+  charityUEN: shortText,
+});
+
+export const createCompanySchema = companyProfileFields
+  .pick({
+    name: true, displayAlias: true, entityType: true, status: true, riskRating: true,
+    primarySsicCode: true, primarySsicDescription: true, incorporationDate: true, registrationDate: true,
+    financialYearEndDay: true, financialYearEndMonth: true,
+  })
+  .extend({
+    name: textSchema,
+    uen: uenInput,
+    ownerUserId: idSchema.nullable().optional(),
+  });
+
+export const updateCompanySchema = companyProfileFields.extend({ companyId: idSchema });
+
+export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.enum(COMPANY_STAGES) });
+
+export const assignCompanyOwnerSchema = z.object({ companyId: idSchema, ownerUserId: idSchema.nullable() });
+
+export const softDeleteCompanySchema = z.object({
+  companyId: idSchema,
+  reason: z.string().trim().max(300).optional(),
+});
+
+const officerFields = z.object({
+  role: z.enum(OFFICER_ROLES),
+  name: textSchema,
+  contactId: idSchema.nullable().optional(),
+  identificationType: z.enum(IDENTIFICATION_TYPES).nullable().optional(),
+  idNumber: idNumberText,
+  nationality: shortText,
+  address: longText,
+  appointmentDate: optionalDate,
+});
+
+export const addOfficerSchema = officerFields.extend({ companyId: idSchema });
+
+export const updateOfficerSchema = officerFields.partial().extend({ companyId: idSchema, officerId: idSchema });
+
+export const endOfficerSchema = z.object({
+  companyId: idSchema,
+  officerId: idSchema,
+  cessationDate: dateInput,
+});
+
+const shareholderFields = z.object({
+  name: textSchema,
+  shareholderType: z.enum(CONTACT_TYPES).optional(),
+  isNominee: z.boolean().optional(),
+  contactId: idSchema.nullable().optional(),
+  identificationType: z.enum(IDENTIFICATION_TYPES).nullable().optional(),
+  idNumber: idNumberText,
+  nationality: shortText,
+  placeOfOrigin: shortText,
+  address: longText,
+  shareClass: z.string().trim().min(1).max(40).optional(),
+  numberOfShares: wholeNumber,
+  percentageHeld: percentText,
+  currency: currencyCode.optional(),
+  allotmentDate: optionalDate,
+  transferDate: optionalDate,
+  isCurrent: z.boolean().optional(),
+});
+
+export const addShareholderSchema = shareholderFields.extend({ companyId: idSchema });
+
+export const updateShareholderSchema = shareholderFields
+  .partial()
+  .extend({ companyId: idSchema, shareholderId: idSchema });
+
+export const removeShareholderSchema = z.object({ companyId: idSchema, shareholderId: idSchema });
+
+export const upsertShareCapitalSchema = z.object({
+  companyId: idSchema,
+  shareCapitalId: idSchema.nullable().optional(),
+  shareClass: z.string().trim().min(1).max(40).default("ORDINARY"),
+  currency: currencyCode.default("SGD"),
+  numberOfShares: wholeNumber,
+  parValue: parValueText,
+  totalValueCents: wholeNumber,
+  isPaidUp: z.boolean().optional(),
+  isTreasury: z.boolean().optional(),
+  effectiveDate: optionalDate,
+});
+
+export const setCompanyAddressSchema = z.object({
+  companyId: idSchema,
+  addressType: z.enum(ADDRESS_TYPES),
+  block: shortText,
+  streetName: textSchema,
+  level: shortText,
+  unit: shortText,
+  buildingName: shortText,
+  postalCode,
+  effectiveFrom: optionalDate,
+});
+
+export const addFormerNameSchema = z.object({
+  companyId: idSchema,
+  formerName: textSchema,
+  effectiveFrom: dateInput,
+  effectiveTo: optionalDate,
+});
+
+const chargeFields = z.object({
+  chargeHolderName: textSchema,
+  chargeHolderId: idSchema.nullable().optional(),
+  chargeNumber: shortText,
+  chargeType: shortText,
+  description: longText,
+  amountSecuredCents: optionalWholeNumber,
+  amountSecuredText: shortText,
+  currency: currencyCode.nullable().optional(),
+  registrationDate: optionalDate,
+  dischargeDate: optionalDate,
+  isFullyDischarged: z.boolean().optional(),
+});
+
+export const addChargeSchema = chargeFields.extend({ companyId: idSchema });
+
+export const updateChargeSchema = chargeFields.partial().extend({ companyId: idSchema, chargeId: idSchema });
+
+export const addCompanyNoteSchema = z.object({
+  companyId: idSchema,
+  title: z.string().trim().min(1).max(120).optional(),
+  content: noteText,
+});
+
+export const updateCompanyNoteSchema = z.object({
+  companyId: idSchema,
+  noteId: idSchema,
+  title: z.string().trim().min(1).max(120).optional(),
+  content: noteText,
+  order: z.number().int().min(0).max(999).optional(),
+});

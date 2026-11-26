@@ -1,0 +1,103 @@
+// CRM enums, ported from Oakcloud. CompanyStage and RiskRating are new in Oakportal.
+
+enum EntityType {
+  PRIVATE_LIMITED
+  EXEMPTED_PRIVATE_LIMITED
+  PUBLIC_LIMITED
+  PUBLIC_COMPANY_LIMITED_BY_GUARANTEE
+  SOLE_PROPRIETORSHIP
+  PARTNERSHIP
+  LIMITED_PARTNERSHIP
+  LIMITED_LIABILITY_PARTNERSHIP
+  FOREIGN_COMPANY
+  VARIABLE_CAPITAL_COMPANY
+  OTHER
+}
+
+enum CompanyStatus {
+  LIVE
+  STRUCK_OFF
+  WINDING_UP
+  DISSOLVED
+  IN_LIQUIDATION
+  IN_RECEIVERSHIP
+  AMALGAMATED
+  CONVERTED
+  OTHER
+}
+
+enum CompanyStage {
+  PROSPECT
+  ONBOARDING
+  ACTIVE
+  DORMANT
+  CEASED
+}
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+  NOT_RATED
+}
+
+enum AddressType {
+  REGISTERED_OFFICE
+  MAILING
+  RESIDENTIAL
+  BUSINESS
+}
+
+enum ContactType {
+  INDIVIDUAL
+  CORPORATE
+}
+
+enum IdentificationType {
+  NRIC
+  FIN
+  PASSPORT
+  UEN
+  OTHER
+}
+
+enum ContactGender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ContactDetailType {
+  EMAIL
+  PHONE
+  WEBSITE
+  OTHER
+}
+
+enum OfficerRole {
+  DIRECTOR
+  MANAGING_DIRECTOR
+  ALTERNATE_DIRECTOR
+  NOMINEE_DIRECTOR
+  SECRETARY
+  CEO
+  CFO
+  AUDITOR
+  LIQUIDATOR
+  RECEIVER
+  JUDICIAL_MANAGER
+}
+
+enum CommunicationDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CommunicationChannel {
+  EMAIL_CHANNEL
+  PORTAL_MESSAGE_CHANNEL
+  SMS_CHANNEL
+  CALL
+  MEETING
+  NOTE
+}

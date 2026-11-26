@@ -1,0 +1,25 @@
+import { z } from "zod";
+import { PERMISSION_RESOURCES } from "@/lib/permissions/resources";
+import { AUDIT_KINDS } from "./audit-kind-rules";
+
+const auditKind = z.enum(AUDIT_KINDS);
+const limit = z.number().int().min(1).max(200).default(50);
+
+export const listAuditForResourceSchema = z.object({
+  resource: z.enum(PERMISSION_RESOURCES),
+  resourceId: z.string().min(1).max(64),
+  kind: auditKind.optional(),
+  limit,
+});
+
+export const listAuditForCompanySchema = z.object({
+  companyId: z.string().min(1).max(64),
+  kind: auditKind.optional(),
+  limit,
+});
+
+export const listAuditForContactSchema = z.object({
+  contactId: z.string().min(1).max(64),
+  kind: auditKind.optional(),
+  limit,
+});

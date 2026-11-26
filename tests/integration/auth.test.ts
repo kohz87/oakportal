@@ -3,6 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: vi.fn(async () => undefined) }));
 
+vi.mock("@/lib/auth/hash-password", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/auth/hash-password")>();
+  return { hashPassword: vi.fn(original.hashPassword) };
+});
+
+import { hashPassword } from "@/lib/auth/hash-password";
 import { sendMail } from "@/lib/mail/send-mail";
 import { ctxForMembership } from "@/lib/auth/ctx-for-membership";
 import { loadSessionByToken } from "@/lib/auth/load-session-by-token";
@@ -148,5 +154,50 @@ describe("change password", () => {
     await expect(
       changePassword(ctx, { currentPassword: OLD_PASSWORD, newPassword: "alllowercase1" }),
     ).rejects.toMatchObject({ fieldErrors: { newPassword: expect.any(Array) } });
+  }, TIMEOUT);
+});
+
+describe("auth hardening", () => {
+  it("limits sign-in after 5 failures and shows a wait message", async () => {
+    const { user } = await setupMember();
+    for (let i = 0; i < 5; i++) {
+      expect(await signIn({ email: user.email, password: "Nope-Nope-Nope-1" })).toEqual({ ok: false, error: GENERIC_SIGN_IN_ERROR });
+    }
+    const limited = await signIn({ email: user.email, password: OLD_PASSWORD });
+    expect(limited).toMatchObject({ ok: false, error: GENERIC_SIGN_IN_ERROR });
+    expect(limited.ok === false && limited.message).toMatch(/^Too many attempts\. Try again in \d+ minutes\.$/);
+  }, TIMEOUT);
+
+  it("does not hash the new password for a bad token", async () => {
+    vi.mocked(hashPassword).mockClear();
+    await expect(resetPassword({ token: "x".repeat(40), password: NEW_PASSWORD })).rejects.toBeInstanceOf(ValidationError);
+    expect(hashPassword).not.toHaveBeenCalled();
+  }, TIMEOUT);
+
+  it("refuses a reset for a disabled user", async () => {
+    const { user } = await setupMember();
+    vi.mocked(sendMail).mockClear();
+    await requestPasswordReset({ email: user.email });
+    const token = /token=([A-Za-z0-9_-]+)/.exec(vi.mocked(sendMail).mock.calls[0]![1].text)?.[1];
+    const before = await db.user.findUniqueOrThrow({ where: { id: user.id }, omit: { passwordHash: false } });
+    await db.user.update({ where: { id: user.id }, data: { status: "DISABLED" } });
+    await expect(resetPassword({ token, password: NEW_PASSWORD })).rejects.toBeInstanceOf(ValidationError);
+    const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id }, omit: { passwordHash: false } });
+    expect(fresh.passwordHash).toBe(before.passwordHash);
+  }, TIMEOUT);
+
+  it("audits a failed sign-in, a reset request and a sign-out without the password", async () => {
+    const { ws, user } = await setupMember();
+    await signIn({ email: user.email, password: "Wrong-Secret-Value-1", ip: "203.0.113.7" });
+    const failed = await db.auditLog.findFirst({ where: { workspaceId: ws.id, action: "SIGN_IN_FAILED" } });
+    expect(failed?.resourceId).toBe(user.id);
+    expect(failed?.ip).toBe("203.0.113.7");
+    expect(failed?.summary).not.toContain("Wrong-Secret-Value-1");
+    await requestPasswordReset({ email: user.email });
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "PASSWORD_RESET_REQUESTED" } })).toBe(1);
+    const ok = await signIn({ email: user.email, password: OLD_PASSWORD });
+    if (!ok.ok) throw new Error("sign-in failed in test setup");
+    await signOut(ok.token);
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "SIGN_OUT" } })).toBe(1);
   }, TIMEOUT);
 });

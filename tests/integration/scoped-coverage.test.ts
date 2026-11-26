@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BUSINESS_MODELS } from "@/lib/db/business-models";
@@ -7,7 +7,11 @@ import { BUSINESS_MODELS } from "@/lib/db/business-models";
 // the scoped client; they are read raw inside the auth, permissions and workspace modules.
 const GLOBAL_WITH_WORKSPACE = ["Membership", "Session", "JobRun"];
 
-const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
+const schemaDir = join(process.cwd(), "prisma", "schema");
+const schema = readdirSync(schemaDir)
+  .filter((f) => f.endsWith(".prisma"))
+  .map((f) => readFileSync(join(schemaDir, f), "utf8"))
+  .join("\n");
 
 // Each model block: "model Name {" ... "}" at the start of a line.
 function modelBlocks(source: string): { name: string; body: string }[] {

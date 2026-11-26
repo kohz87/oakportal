@@ -5,17 +5,18 @@ import { hashPassword } from "@/lib/auth/hash-password";
 import { verifyPassword } from "@/lib/auth/verify-password";
 import { db } from "@/lib/db/client";
 import { PermissionError, ValidationError } from "@/lib/errors";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { changePasswordSchema } from "./schemas";
-import { parseInput } from "./parse-input";
 
 // For the signed-in person changing their own password. Requires the current password.
 // Revokes every session of the user and returns a fresh token; the caller sets the cookie.
 export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token: string }> {
   const userId = ctx.userId;
   if (userId === null) throw new PermissionError("Sign in to continue.");
-  const { currentPassword, newPassword } = parseInput(changePasswordSchema, input);
+  const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, input);
   const user = await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
   if (!user) throw new PermissionError("Sign in to continue.");
+  if (!user.passwordHash) throw new PermissionError("This account does not use a password.");
   const currentOk = await verifyPassword(currentPassword, user.passwordHash);
   if (!currentOk) {
     throw new ValidationError("Your current password is incorrect.", {

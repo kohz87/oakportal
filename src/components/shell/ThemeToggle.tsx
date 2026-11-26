@@ -3,25 +3,11 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui";
 import { THEME_STORAGE_KEY } from "./shell-keys";
+import { applyTheme } from "./apply-theme";
+import { storedTheme } from "./stored-theme";
+import { systemTheme } from "./system-theme";
+import type { Theme } from "./theme-type";
 
-type Theme = "light" | "dark";
-
-function systemTheme(): Theme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function storedTheme(): Theme | null {
-  try {
-    const value = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
-}
 
 /** Sun/moon button. Remembers the choice; with no choice saved, the page follows the system. */
 export function ThemeToggle() {

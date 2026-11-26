@@ -1,0 +1,54 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError, NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { linkContactSchema } from "./schemas";
+
+// Links a contact to a company under a role. A link ended earlier with the same role is reactivated.
+export async function linkContactToCompany(ctx: Ctx, input: unknown) {
+  await requirePermission(ctx, "contacts", "update");
+  const data = parseOrThrow(linkContactSchema, input);
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const company = await tx.company.findFirst({ where: { id: data.companyId, deletedAt: null }, select: { id: true, name: true } });
+    if (!company) throw new NotFoundError("Company not found.");
+    const contact = await tx.contact.findFirst({ where: { id: data.contactId, deletedAt: null }, select: { id: true, fullName: true } });
+    if (!contact) throw new NotFoundError("Contact not found.");
+    const existing = await tx.companyContact.findFirst({
+      where: { companyId: data.companyId, contactId: data.contactId, relationship: data.relationship },
+    });
+    if (existing && existing.deletedAt === null) {
+      throw new ConflictError("This contact already holds that role at the company.");
+    }
+    const link = existing
+      ? await tx.companyContact.update({
+          where: { id: existing.id },
+          data: { deletedAt: null, isPrimary: data.isPrimary, isPoc: data.isPoc },
+        })
+      : await tx.companyContact.create({
+          data: {
+            workspaceId: ctx.workspaceId,
+            companyId: data.companyId,
+            contactId: data.contactId,
+            relationship: data.relationship,
+            isPrimary: data.isPrimary,
+            isPoc: data.isPoc,
+          },
+        });
+    await writeAudit(tx, ctx, {
+      action: "CONTACT_LINKED",
+      resource: "contacts",
+      resourceId: contact.id,
+      summary: "Linked " + contact.fullName + " to " + company.name + " as " + data.relationship,
+    });
+    return {
+      linkId: link.id,
+      companyId: company.id,
+      contactId: contact.id,
+      relationship: link.relationship,
+      isPrimary: link.isPrimary,
+      isPoc: link.isPoc,
+    };
+  });
+}

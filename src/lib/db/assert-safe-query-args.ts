@@ -1,11 +1,6 @@
 import { ValidationError } from "@/lib/errors";
 import { isRecord } from "./is-record";
-
-function rejectRelation(model: string, key: string): never {
-  throw new ValidationError(`Relation "${key}" is not allowed on ${model} queries`, {
-    [key]: ["This relation cannot be requested here."],
-  });
-}
+import { rejectRelation } from "./reject-relation";
 
 // Rejects include/select arguments that load relations not named in allowRelations.
 // include: every key that is requested (truthy value) must be allowed.

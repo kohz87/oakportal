@@ -4,16 +4,15 @@ import { hashResetToken } from "@/lib/auth/hash-reset-token";
 import { revokeUserSessions } from "@/lib/auth/revoke-user-sessions";
 import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { firstActiveCtx } from "@/lib/workspace/first-active-ctx";
-import { parseInput } from "./parse-input";
 import { resetPasswordSchema } from "./schemas";
 
 const INVALID_LINK = "This reset link is invalid or has expired.";
 
 // Throws ValidationError for a bad password or a token that is unknown, used, or expired.
 export async function resetPassword(input: unknown): Promise<void> {
-  const { token, password } = parseInput(resetPasswordSchema, input);
-  const passwordHash = await hashPassword(password);
+  const { token, password } = parseOrThrow(resetPasswordSchema, input);
   const now = new Date();
   const invalid = () => new ValidationError(INVALID_LINK, { token: ["Request a new reset link."] });
 
@@ -22,7 +21,11 @@ export async function resetPassword(input: unknown): Promise<void> {
     select: { id: true, userId: true, usedAt: true, expiresAt: true },
   });
   if (!row || row.usedAt !== null || row.expiresAt <= now) throw invalid();
+  const owner = await db.user.findUnique({ where: { id: row.userId }, select: { status: true } });
+  if (owner?.status !== "ACTIVE") throw invalid();
   const ctx = await firstActiveCtx(row.userId);
+  // Hashing is slow, so it happens only once the token is known to be good.
+  const passwordHash = await hashPassword(password);
 
   await db.$transaction(async (tx) => {
     // Claim the token atomically: only one request can move usedAt from null.

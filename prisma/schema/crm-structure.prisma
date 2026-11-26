@@ -1,0 +1,145 @@
+// CRM: company officers, share capital, shareholders, auditor and charges.
+// ID numbers are never stored in plain text: see idNumberEncrypted, idNumberLast4, idNumberHash.
+
+model CompanyOfficer {
+  id                 String              @id @default(cuid())
+  workspaceId        String
+  companyId          String
+  contactId          String?
+  role               OfficerRole
+  name               String
+  identificationType IdentificationType?
+  idNumberEncrypted  String?
+  idNumberPrefix     String?
+  idNumberLast4      String?
+  idNumberHash       String?
+  nationality        String?
+  address            String?
+  appointmentDate    DateTime?
+  cessationDate      DateTime?
+  isCurrent          Boolean             @default(true)
+  // links to documents come in Phase 3
+  sourceDocumentId   String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, isCurrent])
+  @@index([workspaceId, contactId])
+  @@index([workspaceId, role])
+  @@index([workspaceId, name, isCurrent])
+  @@index([workspaceId, idNumberHash])
+}
+
+model ShareCapital {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  companyId        String
+  shareClass       String    @default("ORDINARY")
+  currency         String    @default("SGD")
+  numberOfShares   BigInt
+  // Per-share value with 4 decimal places (for example 0.0001): not a whole-cent amount.
+  parValue         Decimal?  @db.Decimal(18, 4)
+  totalValueCents  BigInt
+  isPaidUp         Boolean   @default(true)
+  isTreasury       Boolean   @default(false)
+  effectiveDate    DateTime?
+  // links to documents come in Phase 3
+  sourceDocumentId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, companyId, effectiveDate(sort: Desc)])
+}
+
+model CompanyShareholder {
+  id                 String              @id @default(cuid())
+  workspaceId        String
+  companyId          String
+  contactId          String?
+  name               String
+  shareholderType    ContactType         @default(INDIVIDUAL)
+  isNominee          Boolean             @default(false)
+  identificationType IdentificationType?
+  idNumberEncrypted  String?
+  idNumberPrefix     String?
+  idNumberLast4      String?
+  idNumberHash       String?
+  nationality        String?
+  placeOfOrigin      String?
+  address            String?
+  shareClass         String              @default("ORDINARY")
+  numberOfShares     BigInt
+  percentageHeld     Decimal?            @db.Decimal(5, 2)
+  currency           String              @default("SGD")
+  allotmentDate      DateTime?
+  transferDate       DateTime?
+  isCurrent          Boolean             @default(true)
+  // links to documents come in Phase 3
+  sourceDocumentId   String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, isCurrent])
+  @@index([workspaceId, contactId])
+  @@index([workspaceId, name, isCurrent])
+  @@index([workspaceId, companyId, isCurrent, numberOfShares])
+  @@index([workspaceId, idNumberHash])
+}
+
+model CompanyAuditor {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  companyId        String
+  name             String
+  address          String?
+  appointmentDate  DateTime?
+  // links to documents come in Phase 3
+  sourceDocumentId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, companyId])
+  @@index([workspaceId])
+}
+
+model CompanyCharge {
+  id                String    @id @default(cuid())
+  workspaceId       String
+  companyId         String
+  chargeHolderId    String?
+  chargeNumber      String?
+  chargeType        String?
+  description       String?
+  chargeHolderName  String
+  amountSecuredCents BigInt?
+  amountSecuredText String?
+  currency          String?   @default("SGD")
+  registrationDate  DateTime?
+  dischargeDate     DateTime?
+  isFullyDischarged Boolean   @default(false)
+  // links to documents come in Phase 3
+  sourceDocumentId  String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company           Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  chargeHolder      Contact?  @relation(fields: [workspaceId, chargeHolderId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, isFullyDischarged, registrationDate])
+  @@index([workspaceId, chargeHolderId])
+}

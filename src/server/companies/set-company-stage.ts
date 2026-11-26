@@ -1,0 +1,30 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { setCompanyStageSchema } from "./schemas";
+import { auditJson } from "./audit-json";
+import { toPlain } from "./to-plain";
+
+// Moves a live company to another stage (PROSPECT, ONBOARDING, ACTIVE, DORMANT, CEASED). Same stage is a no-op.
+export async function setCompanyStage(ctx: Ctx, input: unknown) {
+  const { companyId, stage } = parseOrThrow(setCompanyStageSchema, input);
+  await requirePermission(ctx, "companies", "update");
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const before = await tx.company.findFirst({ where: { id: companyId, deletedAt: null } });
+    if (!before) throw new NotFoundError("Company not found.");
+    if (before.stage === stage) return toPlain(before);
+    const after = await tx.company.update({ where: { id: companyId }, data: { stage } });
+    await writeAudit(tx, ctx, {
+      action: "COMPANY_STAGE_CHANGED",
+      resource: "companies",
+      resourceId: companyId,
+      summary: "Stage of " + after.name + " changed from " + before.stage + " to " + after.stage,
+      before: auditJson({ stage: before.stage }),
+      after: auditJson({ stage: after.stage }),
+    });
+    return toPlain(after);
+  });
+}

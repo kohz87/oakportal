@@ -1,0 +1,65 @@
+model Connector {
+  id              String          @id @default(cuid())
+  workspaceId     String
+  type            ConnectorType
+  name            String
+  provider        String
+  isDefault       Boolean         @default(false)
+  configEncrypted String
+  status          ConnectorStatus @default(ENABLED)
+  calls           Int             @default(0)
+  lastUsedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  sharePointFolders CompanySharePointFolder[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId, type])
+}
+
+model StoredFile {
+  id          String   @id @default(cuid())
+  workspaceId String
+  storageKey  String   @unique
+  name        String
+  mimeType    String
+  sizeBytes   Int
+  sha256      String
+  provider    String   @default("local")
+  createdById String?
+  createdAt   DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId])
+}
+
+model OutboxEmail {
+  id          String       @id @default(cuid())
+  workspaceId String
+  to          String[]
+  cc          String[]
+  subject     String
+  textBody    String
+  htmlBody    String?
+  status      OutboxStatus @default(QUEUED)
+  error       String?
+  createdAt   DateTime     @default(now())
+  sentAt      DateTime?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, status])
+}
+
+model JobRun {
+  id          String    @id @default(cuid())
+  name        String
+  workspaceId String?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  status      JobStatus @default(RUNNING)
+  detail      String?
+
+  @@index([name, startedAt])
+}

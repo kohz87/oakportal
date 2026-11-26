@@ -1,14 +1,10 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { cellContent } from "./cell-content";
 import { cx } from "./cx";
+import type { DataColumn } from "./data-table-types";
 import { Icon } from "./Icon";
 
-export interface DataColumn<T> {
-  key: keyof T & string;
-  label: string;
-  numeric?: boolean;
-  render?: (row: T) => ReactNode;
-}
+export type { DataColumn };
 
 export interface DataTableProps<T> {
   columns: readonly DataColumn<T>[];
@@ -17,15 +13,6 @@ export interface DataTableProps<T> {
   rowHref?: (row: T) => string;
   emptyText?: string;
   emptyHint?: string;
-}
-
-const EMPTY_CELL = "—";
-
-function cellContent<T>(row: T, column: DataColumn<T>): ReactNode {
-  if (column.render) return column.render(row);
-  const value: unknown = row[column.key];
-  if (value === null || value === undefined || value === "") return EMPTY_CELL;
-  return value as ReactNode;
 }
 
 export function DataTable<T>({

@@ -1,0 +1,6 @@
+[
+  {
+    "file": "src/lib/errors.ts",
+    "reason": "A family of error classes that share one base class; splitting them adds no clarity."
+  }
+]

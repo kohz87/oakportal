@@ -1,0 +1,39 @@
+model AuditLog {
+  id          String       @id @default(cuid())
+  workspaceId String
+  at          DateTime     @default(now())
+  actorType   ActorType
+  actorId     String?
+  actorName   String
+  channel     AuditChannel
+  action      String
+  resource    String
+  resourceId  String?
+  summary     String
+  before      Json?
+  after       Json?
+  proposalId  String?
+  ip          String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, at])
+  @@index([workspaceId, resource, resourceId])
+}
+
+model Proposal {
+  id          String         @id @default(cuid())
+  workspaceId String
+  createdAt   DateTime       @default(now())
+  source      ProposalSource
+  sourceName  String
+  resource    String
+  resourceId  String?
+  changes     Json
+  status      ProposalStatus @default(PENDING)
+  decidedById String?
+  decidedAt   DateTime?
+  note        String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, status])
+}

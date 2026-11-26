@@ -1,28 +1,10 @@
-import { assertNoNestedWrites } from "./assert-no-nested-writes";
 import { assertSafeQueryArgs } from "./assert-safe-query-args";
+import { checkNested } from "./check-nested";
 import { checkWriteData } from "./check-write-data";
 import { isRecord } from "./is-record";
+import { AUDIT_LOG_BLOCKED, CREATE_OPERATIONS, KNOWN_OPERATIONS, READ_OPERATIONS, WRITE_OPERATIONS } from "./scope-operation-constants";
 import { scopeCreateData } from "./scope-create-data";
 import { scopeWhere } from "./scope-where";
-
-const READ_OPERATIONS = ["findUnique", "findUniqueOrThrow", "findFirst", "findFirstOrThrow", "findMany", "count", "aggregate", "groupBy"];
-const WRITE_OPERATIONS = ["update", "updateMany", "delete", "deleteMany"];
-const CREATE_OPERATIONS = ["create", "createMany", "createManyAndReturn"];
-const KNOWN_OPERATIONS = [...READ_OPERATIONS, ...WRITE_OPERATIONS, ...CREATE_OPERATIONS, "upsert"];
-
-// AuditLog is append-only through the scoped client.
-const AUDIT_LOG_BLOCKED = ["update", "updateMany", "upsert", "delete", "deleteMany"];
-
-// Json columns hold plain data, so object values in them are not nested writes.
-const JSON_FIELDS: Record<string, readonly string[]> = {
-  AuditLog: ["before", "after"],
-  Proposal: ["changes"],
-};
-
-function checkNested(model: string, data: unknown): void {
-  const rows = Array.isArray(data) ? data : [data];
-  for (const row of rows) assertNoNestedWrites(model, row, JSON_FIELDS[model] ?? []);
-}
 
 // Default-deny: any operation not listed here throws rather than running unscoped.
 export function scopeOperationArgs(

@@ -1,26 +1,6 @@
-const OAKCLOUD_PORT = 5433;
-const DEFAULT_POSTGRES_PORT = 5432;
-const DEFAULT_ALLOWED_PORTS = "5434";
-
-// Ports from OAKPORTAL_DB_PORTS (comma-separated). Empty or unset falls back to the default.
-function allowedPorts(): number[] {
-  const raw = (process.env.OAKPORTAL_DB_PORTS ?? "").trim() || DEFAULT_ALLOWED_PORTS;
-  return raw
-    .split(",")
-    .map((part) => part.trim())
-    .filter((part) => part !== "")
-    .map(Number);
-}
-
-// The database name from the URL path, percent-decoded when possible.
-function databaseName(pathname: string): string {
-  const raw = pathname.replace(/^\//, "");
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
+import { allowedPorts } from "./allowed-ports";
+import { databaseName } from "./database-name";
+import { DEFAULT_POSTGRES_PORT, OAKCLOUD_PORT } from "./db-port-constants";
 
 // Refuses any connection string that could reach Oakcloud's database.
 // Messages name the setting and the reason, never the URL (it holds the password).

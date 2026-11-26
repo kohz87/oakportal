@@ -1,27 +1,6 @@
 import { ValidationError } from "@/lib/errors";
+import { hasNestedWriteKey } from "./has-nested-write-key";
 import { isRecord } from "./is-record";
-
-// Prisma nested write operators. A relation value containing any of these is a nested write.
-const NESTED_WRITE_KEYS = [
-  "create",
-  "createMany",
-  "connect",
-  "connectOrCreate",
-  "upsert",
-  "set",
-  "update",
-  "updateMany",
-  "delete",
-  "deleteMany",
-  "disconnect",
-] as const;
-
-function hasNestedWriteKey(value: unknown): boolean {
-  const items = Array.isArray(value) ? value : [value];
-  return items.some(
-    (item) => isRecord(item) && NESTED_WRITE_KEYS.some((key) => Object.prototype.hasOwnProperty.call(item, key)),
-  );
-}
 
 // Rejects nested writes (relation create/connect/update/delete, ...) in create or update data.
 // Keys listed in allowJsonKeys are Json columns, so their object values are plain data and are not checked.

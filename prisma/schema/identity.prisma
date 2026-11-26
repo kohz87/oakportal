@@ -1,0 +1,97 @@
+// Users are global. They join workspaces through Membership.
+model User {
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  name                String
+  // Null for users who cannot sign in with a password (for example Microsoft 365 users).
+  passwordHash        String?
+  status              UserStatus @default(ACTIVE)
+  mustChangePassword  Boolean    @default(false)
+  lastLoginAt         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  memberships         Membership[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  ownedCompanies              Company[]                 @relation("CompanyOwner")
+  verifiedSharePointFolders   CompanySharePointFolder[] @relation("CompanySharePointFolderVerifier")
+  companyAssignments          UserCompanyAssignment[]
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  roleId      String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  // Composite key: the role must belong to the same workspace as the membership.
+  role        Role      @relation(fields: [workspaceId, roleId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([roleId])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  workspaceId String
+  name        String
+  description String
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  permissions RolePermission[]
+  memberships Membership[]
+
+  @@unique([workspaceId, name])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+}
+
+model RolePermission {
+  id       String           @id @default(cuid())
+  roleId   String
+  resource String
+  action   PermissionAction
+  role     Role             @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, resource, action])
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  ip          String?
+  userAgent   String?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([workspaceId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuthAttempt {
+  id  String   @id @default(cuid())
+  key String
+  at  DateTime @default(now())
+
+  @@index([key, at])
+}

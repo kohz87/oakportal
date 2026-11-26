@@ -1,0 +1,80 @@
+// CRM: communications, ACRA register mirror and its sync state.
+
+model Communication {
+  id                String                 @id @default(cuid())
+  workspaceId       String
+  companyId         String
+  // links to document requests come in Phase 3
+  clientRequestId   String?
+  direction         CommunicationDirection
+  channel           CommunicationChannel
+  subject           String?
+  body              String
+  // User id of the sender (no relation: users are global)
+  fromUserId        String?
+  // links to client portal users come in Phase 3
+  fromClientUserId  String?
+  toEmails          String[]
+  externalMessageId String?
+  threadId          String?
+  sentAt            DateTime?
+  readAt            DateTime?
+  createdAt         DateTime               @default(now())
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company           Company                @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, clientRequestId])
+  @@index([workspaceId, threadId])
+}
+
+// Public ACRA register mirror. Kept per workspace for simplicity.
+model AcraEntity {
+  id                          String   @id @default(cuid())
+  workspaceId                 String
+  uen                         String
+  entityName                  String
+  entityStatus                String
+  entityType                  String
+  companyTypeDescription      String?
+  registrationIncorporateDate String?
+  block                       String?
+  streetName                  String?
+  levelNo                     String?
+  unitNo                      String?
+  buildingName                String?
+  postalCode                  String?
+  address                     String?
+  accountDueDate              String?
+  annualReturnDate            String?
+  primarySsicCode             String?
+  primarySsicDescription      String?
+  secondarySsicCode           String?
+  secondarySsicDescription    String?
+  noOfOfficers                String?
+  formerEntityName1           String?
+  uenOfAuditFirm1             String?
+  dataAsOf                    String
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, uen])
+  @@index([workspaceId])
+}
+
+model AcraSyncState {
+  id                      String    @default("main")
+  workspaceId             String
+  collectionLastUpdatedAt String?
+  entityCount             Int       @default(0)
+  lastStartedAt           DateTime?
+  lastCompletedAt         DateTime?
+  lastError               String?
+  updatedAt               DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, id])
+  @@index([workspaceId])
+}

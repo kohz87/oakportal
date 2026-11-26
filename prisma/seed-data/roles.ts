@@ -1,9 +1,10 @@
 import { PermissionAction } from "../../src/generated/prisma/client";
 import type { PrismaClient } from "../../src/generated/prisma/client";
-import { PERMISSION_RESOURCES, type PermissionResource } from "./permission-resources";
+import { PERMISSION_RESOURCES, type PermissionResource } from "../../src/lib/permissions/resources";
+import { expandGrants } from "./expand-grants";
+import type { Action, Grant } from "./grant-type";
+import { syncPermissions } from "./sync-permissions";
 
-type Action = PermissionAction;
-type Grant = readonly [PermissionResource, readonly Action[]];
 
 const ALL_ACTIONS: readonly Action[] = [
   PermissionAction.READ,
@@ -122,15 +123,6 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
   },
 ];
 
-// Expands grants into unique "resource|action" keys.
-export function expandGrants(grants: readonly Grant[]): string[] {
-  const keys = new Set<string>();
-  for (const [resource, actions] of grants) {
-    for (const action of actions) keys.add(`${resource}|${action}`);
-  }
-  return [...keys].sort();
-}
-
 // Upserts the seven roles in each workspace and makes their permission rows match the table.
 // Returns role ids keyed by "workspaceSlug:RoleName".
 export async function upsertRoles(
@@ -150,28 +142,4 @@ export async function upsertRoles(
     }
   }
   return roleIds;
-}
-
-// Adds missing permission rows and removes stale ones, so the row set equals the table.
-async function syncPermissions(db: PrismaClient, roleId: string, desired: string[]): Promise<void> {
-  const existing = await db.rolePermission.findMany({ where: { roleId } });
-  const desiredSet = new Set(desired);
-  const existingKeys = new Set(existing.map((p) => `${p.resource}|${p.action}`));
-
-  const staleIds = existing
-    .filter((p) => !desiredSet.has(`${p.resource}|${p.action}`))
-    .map((p) => p.id);
-  if (staleIds.length > 0) {
-    await db.rolePermission.deleteMany({ where: { id: { in: staleIds } } });
-  }
-
-  const missing = desired
-    .filter((key) => !existingKeys.has(key))
-    .map((key) => {
-      const [resource, action] = key.split("|");
-      return { roleId, resource, action: action as PermissionAction };
-    });
-  if (missing.length > 0) {
-    await db.rolePermission.createMany({ data: missing, skipDuplicates: true });
-  }
 }

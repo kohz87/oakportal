@@ -8,6 +8,10 @@ import { loadTestDb } from "./support/test-db";
 let db: PrismaClient;
 let registerJob: typeof import("@/lib/jobs/registry").registerJob;
 let runJob: typeof import("@/lib/jobs/run-job").runJob;
+let withAdvisoryLock: typeof import("@/lib/jobs/with-advisory-lock").withAdvisoryLock;
+let sweepStaleRuns: typeof import("@/lib/jobs/sweep-stale-runs").sweepStaleRuns;
+let STALE_RUN_DETAIL: string;
+let cleanupAuthJob: typeof import("@/lib/jobs/jobs/cleanup-auth").cleanupAuthJob;
 let ws: TestWorkspace;
 const suffix = randomBytes(4).toString("hex");
 
@@ -15,6 +19,9 @@ beforeAll(async () => {
   db = await loadTestDb();
   ({ registerJob } = await import("@/lib/jobs/registry"));
   ({ runJob } = await import("@/lib/jobs/run-job"));
+  ({ withAdvisoryLock } = await import("@/lib/jobs/with-advisory-lock"));
+  ({ sweepStaleRuns, STALE_RUN_DETAIL } = await import("@/lib/jobs/sweep-stale-runs"));
+  ({ cleanupAuthJob } = await import("@/lib/jobs/jobs/cleanup-auth"));
   ws = await createTestWorkspace(db, "run-job");
 });
 
@@ -66,12 +73,90 @@ describe("runJob", () => {
     const first = runJob(name, { workspaceId: ws.workspaceId });
     const second = await runJob(name, { workspaceId: ws.workspaceId });
     expect(second.status).toBe("SKIPPED");
+    expect(second).toMatchObject({ skipped: true });
 
     release();
     const firstOutcome = await first;
     expect(firstOutcome.status).toBe("SUCCEEDED");
     const count = await db.jobRun.count({ where: { name, workspaceId: ws.workspaceId } });
     expect(count).toBe(1);
+  });
+
+  it("skips when another process holds the advisory lock", async () => {
+    const name = "test-lock-" + suffix;
+    registerJob(name, "0 * * * *", async () => "should not run");
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let markHeld: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      markHeld = resolve;
+    });
+    const holder = withAdvisoryLock("job:" + name, async () => {
+      markHeld();
+      await gate;
+    });
+    await held;
+
+    const outcome = await runJob(name, { workspaceId: ws.workspaceId });
+    release();
+    await holder;
+
+    expect(outcome.status).toBe("SKIPPED");
+    expect(await db.jobRun.count({ where: { name } })).toBe(0);
+  });
+
+  it("gives the handler a run id and logger", async () => {
+    const name = "test-ctx-" + suffix;
+    let seen = "";
+    registerJob(name, "0 * * * *", async (ctx) => {
+      ctx.log.info("working for Harbourline Logistics");
+      seen = ctx.runId;
+    });
+    const outcome = await runJob(name, { workspaceId: ws.workspaceId });
+    expect(outcome).toMatchObject({ status: "SUCCEEDED", runId: seen });
+  });
+
+  it("allows re-registering the same name and cron but not a different cron", () => {
+    const name = "test-rereg-" + suffix;
+    registerJob(name, "5 4 * * *", async () => "one");
+    expect(() => registerJob(name, "5 4 * * *", async () => "two")).not.toThrow();
+    expect(() => registerJob(name, "6 4 * * *", async () => "three")).toThrow(/different schedule/);
+  });
+
+  it("sweeps stale RUNNING rows to FAILED and leaves recent ones", async () => {
+    const name = "test-sweep-" + suffix;
+    const old = await db.jobRun.create({
+      data: { name, status: "RUNNING", startedAt: new Date(Date.now() - 5 * 3600 * 1000) },
+    });
+    const recent = await db.jobRun.create({ data: { name, status: "RUNNING" } });
+
+    const count = await sweepStaleRuns();
+
+    expect(count).toBeGreaterThanOrEqual(1);
+    const oldRow = await db.jobRun.findUniqueOrThrow({ where: { id: old.id } });
+    expect(oldRow.status).toBe("FAILED");
+    expect(oldRow.detail).toBe(STALE_RUN_DETAIL);
+    const recentRow = await db.jobRun.findUniqueOrThrow({ where: { id: recent.id } });
+    expect(recentRow.status).toBe("RUNNING");
+  });
+
+  it("cleanup-auth deletes old rows only", async () => {
+    const key = "cleanup-" + suffix;
+    const day = 24 * 3600 * 1000;
+    await db.authAttempt.createMany({
+      data: [
+        { key, at: new Date(Date.now() - 10 * day) },
+        { key, at: new Date(Date.now() - 1 * day) },
+      ],
+    });
+
+    await cleanupAuthJob();
+
+    const left = await db.authAttempt.findMany({ where: { key } });
+    expect(left).toHaveLength(1);
+    expect(Date.now() - left[0].at.getTime()).toBeLessThan(2 * day);
   });
 
   it("throws for a job that is not registered", async () => {

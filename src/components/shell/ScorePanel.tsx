@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button, ButtonLink, TextArea } from "@/components/ui";
 import type { ScoreMessage } from "./types";
 
@@ -16,6 +16,25 @@ export interface ScorePanelProps {
 /** The floating Ask Score window. Minimise keeps the conversation; close clears it (see AskScore). */
 export function ScorePanel({ label, connected, messages, onSend, onMinimise, onClose }: ScorePanelProps) {
   const [draft, setDraft] = useState("");
+  const panelRef = useRef<HTMLElement>(null);
+
+  // The input is disabled while Score is not connected, so put focus on the window itself (Escape needs it inside).
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (panel && !panel.contains(document.activeElement)) panel.focus();
+  }, []);
+
+  // Not modal, so no focus trap. When the window goes away while focus was inside it, hand focus to the pill.
+  useEffect(
+    () => () => {
+      window.setTimeout(() => {
+        if (document.activeElement === document.body || document.activeElement === null) {
+          document.querySelector<HTMLElement>(".sfab")?.focus();
+        }
+      }, 0);
+    },
+    [],
+  );
 
   function send() {
     const text = draft.trim();
@@ -32,7 +51,7 @@ export function ScorePanel({ label, connected, messages, onSend, onMinimise, onC
   }
 
   return (
-    <aside className="spanel" aria-label="Ask Score">
+    <aside className="spanel" aria-label="Ask Score" ref={panelRef} tabIndex={-1}>
       <div className="sp-head">
         <span className="smk">S</span>
         <div className="flex-fill">

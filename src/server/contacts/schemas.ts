@@ -1,0 +1,113 @@
+import { z } from "zod";
+
+export const contactTypeSchema = z.enum(["INDIVIDUAL", "CORPORATE"]);
+export const identificationTypeSchema = z.enum(["NRIC", "FIN", "PASSPORT", "UEN", "OTHER"]);
+export const contactGenderSchema = z.enum(["MALE", "FEMALE", "OTHER"]);
+export const contactDetailTypeSchema = z.enum(["EMAIL", "PHONE", "WEBSITE", "OTHER"]);
+export const duplicateDecisionSchema = z.enum(["DUPLICATE", "NOT_DUPLICATE"]);
+
+const id = z.string().min(1).max(100);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^[+0-9 ()-]{6,20}$/;
+
+export const listContactsSchema = z.object({
+  search: z.string().trim().max(100).optional(),
+  contactType: contactTypeSchema.optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
+export const getContactSchema = z.object({ contactId: id });
+
+const contactFieldsSchema = z.object({
+  contactType: contactTypeSchema.optional(),
+  firstName: z.string().trim().max(100).optional(),
+  lastName: z.string().trim().max(100).optional(),
+  fullName: z.string().trim().min(1).max(200),
+  alias: z.string().trim().max(200).optional(),
+  identificationType: identificationTypeSchema.optional(),
+  idNumber: z.string().trim().max(40).optional(),
+  nationality: z.string().trim().max(100).optional(),
+  dateOfBirth: z.coerce.date().optional(),
+  gender: contactGenderSchema.optional(),
+  corporateName: z.string().trim().max(200).optional(),
+  corporateUen: z.string().trim().max(20).optional(),
+  fullAddress: z.string().trim().max(500).optional(),
+});
+
+// An ID number needs its type, because uniqueness is per type.
+export const createContactSchema = contactFieldsSchema.superRefine((value, ctx) => {
+  if (value.idNumber && !value.identificationType) {
+    ctx.addIssue({ code: "custom", path: ["identificationType"], message: "Choose the ID type for this number." });
+  }
+});
+
+export const updateContactSchema = contactFieldsSchema.partial().extend({ contactId: id });
+
+export const revealIdNumberSchema = z.object({ contactId: id });
+
+export const linkContactSchema = z.object({
+  companyId: id,
+  contactId: id,
+  relationship: z.string().trim().min(1).max(60),
+  isPrimary: z.boolean().default(false),
+  isPoc: z.boolean().default(false),
+});
+
+export const unlinkContactSchema = z.object({
+  companyId: id,
+  contactId: id,
+  relationship: z.string().trim().min(1).max(60).optional(),
+});
+
+export const addContactDetailSchema = z
+  .object({
+    contactId: id,
+    detailType: contactDetailTypeSchema,
+    value: z.string().trim().min(1).max(200),
+    label: z.string().trim().max(60).optional(),
+    description: z.string().trim().max(300).optional(),
+    purposes: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+    isPrimary: z.boolean().default(false),
+    isPoc: z.boolean().default(false),
+  })
+  .superRefine((value, ctx) => {
+    if (value.detailType === "EMAIL" && !EMAIL_PATTERN.test(value.value)) {
+      ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid email address." });
+    }
+    if (value.detailType === "PHONE" && !PHONE_PATTERN.test(value.value)) {
+      ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid phone number." });
+    }
+  });
+
+export const removeContactDetailSchema = z.object({ detailId: id });
+
+export const findDuplicateContactsSchema = z.object({ contactId: id });
+
+export const recordDuplicateDecisionSchema = z
+  .object({
+    leftContactId: id,
+    rightContactId: id,
+    decision: duplicateDecisionSchema,
+    reason: z.string().trim().min(1).max(500),
+  })
+  .superRefine((value, ctx) => {
+    if (value.leftContactId === value.rightContactId) {
+      ctx.addIssue({ code: "custom", path: ["rightContactId"], message: "Choose two different contacts." });
+    }
+  });
+
+export const mergeContactsSchema = z
+  .object({
+    masterContactId: id,
+    sourceContactIds: z.array(id).min(1).max(20),
+    idempotencyKey: z.string().trim().min(8).max(120),
+    matchingReasons: z.array(z.string().trim().min(1).max(200)).max(10).default([]),
+  })
+  .superRefine((value, ctx) => {
+    if (value.sourceContactIds.includes(value.masterContactId)) {
+      ctx.addIssue({ code: "custom", path: ["sourceContactIds"], message: "The master contact cannot also be merged away." });
+    }
+    if (new Set(value.sourceContactIds).size !== value.sourceContactIds.length) {
+      ctx.addIssue({ code: "custom", path: ["sourceContactIds"], message: "Each source contact can be listed once." });
+    }
+  });

@@ -1,0 +1,181 @@
+// CRM: companies, former names, addresses, SharePoint folder mapping and note tabs.
+
+model Company {
+  id                                 String        @id @default(cuid())
+  workspaceId                        String
+  uen                                String
+  name                               String
+  displayAlias                       String?       @db.VarChar(10)
+  formerName                         String?
+  dateOfNameChange                   DateTime?
+  entityType                         EntityType    @default(PRIVATE_LIMITED)
+  status                             CompanyStatus @default(LIVE)
+  stage                              CompanyStage  @default(PROSPECT)
+  riskRating                         RiskRating    @default(NOT_RATED)
+  ownerUserId                        String?
+  statusDate                         DateTime?
+  incorporationDate                  DateTime?
+  registrationDate                   DateTime?
+  dateOfAddress                      DateTime?
+  primarySsicCode                    String?
+  primarySsicDescription             String?
+  secondarySsicCode                  String?
+  secondarySsicDescription           String?
+  financialYearEndDay                Int?
+  financialYearEndMonth              Int?
+  fyeAsAtLastAr                      DateTime?
+  homeCurrency                       String?       @default("SGD")
+  lastAgmDate                        DateTime?
+  lastArFiledDate                    DateTime?
+  accountsDueDate                    DateTime?
+  paidUpCapitalCurrency              String?       @default("SGD")
+  paidUpCapitalCents                 BigInt?
+  issuedCapitalCurrency              String?       @default("SGD")
+  issuedCapitalCents                 BigInt?
+  hasCharges                         Boolean       @default(false)
+  currentOfficerCount                Int           @default(0)
+  currentShareholderCount            Int           @default(0)
+  activeChargeCount                  Int           @default(0)
+  documentCount                      Int           @default(0)
+  hasPoc                             Boolean       @default(false)
+  isGstRegistered                    Boolean       @default(false)
+  gstRegistrationNumber              String?
+  gstRegistrationDate                DateTime?
+  isRegisteredCharity                Boolean       @default(false)
+  charityRegistrationDate            DateTime?
+  charityUEN                         String?
+  isIPC                              Boolean       @default(false)
+  ipcEffectiveDate                   DateTime?
+  ipcExpiryDate                      DateTime?
+  annualReceiptsOrExpenditureCents   BigInt?
+  screeningStatus                    String?
+  screenedAt                         DateTime?
+  aggregateRevision                  Int           @default(0)
+  taskIntegrationContext             Json?
+  deletedAt                          DateTime?
+  deletedReason                      String?
+  createdAt                          DateTime      @default(now())
+  updatedAt                          DateTime      @updatedAt
+
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  owner                              User?                     @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  formerNames                        CompanyFormerName[]
+  addresses                          CompanyAddress[]
+  sharePointFolder                   CompanySharePointFolder?
+  noteTabs                           NoteTab[]
+  contactLinks                       CompanyContact[]
+  contactDetails                     ContactDetail[]
+  officers                           CompanyOfficer[]
+  auditor                            CompanyAuditor?
+  shareCapital                       ShareCapital[]
+  shareholders                       CompanyShareholder[]
+  charges                            CompanyCharge[]
+  userAssignments                    UserCompanyAssignment[]
+  communications                     Communication[]
+  // links to tasks come in Phase 2
+  // links to services and deadlines come in Phase 2
+  // links to documents and e-signing come in Phase 3
+  // links to billing and chart of accounts come in Phase 4
+  // links to screening runs come in Phase 1
+  // audit history is looked up by resource and resourceId (no relation)
+
+  @@unique([workspaceId, uen])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, status])
+  @@index([workspaceId, stage])
+  @@index([workspaceId, ownerUserId])
+  @@index([workspaceId, name])
+  @@index([workspaceId, entityType])
+  @@index([workspaceId, accountsDueDate])
+  @@index([workspaceId, createdAt])
+}
+
+model CompanyFormerName {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  companyId        String
+  formerName       String
+  effectiveFrom    DateTime
+  effectiveTo      DateTime?
+  // links to documents come in Phase 3
+  sourceDocumentId String?
+  createdAt        DateTime  @default(now())
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+}
+
+model CompanyAddress {
+  id               String      @id @default(cuid())
+  workspaceId      String
+  companyId        String
+  addressType      AddressType
+  block            String?
+  streetName       String
+  level            String?
+  unit             String?
+  buildingName     String?
+  postalCode       String
+  country          String      @default("SINGAPORE")
+  fullAddress      String
+  effectiveFrom    DateTime?
+  effectiveTo      DateTime?
+  isCurrent        Boolean     @default(true)
+  // links to documents come in Phase 3
+  sourceDocumentId String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, isCurrent])
+  @@index([workspaceId, companyId, isCurrent, addressType])
+}
+
+model CompanySharePointFolder {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  companyId      String
+  connectorId    String
+  driveId        String
+  folderItemId   String
+  folderName     String
+  folderWebUrl   String
+  lastVerifiedAt DateTime?
+  verifiedById   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company        Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  connector      Connector @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Restrict)
+  verifiedBy     User?     @relation("CompanySharePointFolderVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, companyId])
+  @@unique([workspaceId, connectorId, driveId, folderItemId])
+  @@index([workspaceId])
+}
+
+model NoteTab {
+  id          String    @id @default(cuid())
+  workspaceId String
+  title       String    @default("General")
+  content     String?
+  order       Int       @default(0)
+  companyId   String?
+  contactId   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company     Company?  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact     Contact?  @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, contactId])
+  @@index([workspaceId, order])
+}

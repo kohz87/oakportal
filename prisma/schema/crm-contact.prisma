@@ -1,0 +1,163 @@
+// CRM: contacts (people and corporates), their details, company links, duplicate decisions and merges.
+// ID numbers are never stored in plain text: see idNumberEncrypted, idNumberLast4, idNumberHash.
+
+model Contact {
+  id                 String              @id @default(cuid())
+  workspaceId        String
+  contactType        ContactType         @default(INDIVIDUAL)
+  firstName          String?
+  lastName           String?
+  fullName           String
+  canonicalName      String?
+  alias              String?
+  canonicalAlias     String?
+  identificationType IdentificationType?
+  idNumberEncrypted  String?
+  idNumberPrefix     String?
+  idNumberLast4      String?
+  idNumberHash       String?
+  nationality        String?
+  dateOfBirth        DateTime?
+  // Individuals only; null when not recorded. Sent to Sentroweb searches (MALE / FEMALE only).
+  gender             ContactGender?
+  corporateName      String?
+  corporateUen       String?
+  fullAddress        String?
+  isActive           Boolean             @default(true)
+  deletedAt          DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  chargeHoldings     CompanyCharge[]
+  companyRelations   CompanyContact[]
+  officerPositions   CompanyOfficer[]
+  shareholdings      CompanyShareholder[]
+  contactDetails     ContactDetail[]
+  noteTabs           NoteTab[]
+  duplicateDecisionsAsLeft  ContactDuplicateDecision[] @relation("DuplicateLeft")
+  duplicateDecisionsAsRight ContactDuplicateDecision[] @relation("DuplicateRight")
+  mergeOperations    ContactMergeOperation[]          @relation("MergeMaster")
+  // links to forms (contact form links) come in Phase 3
+
+  @@unique([workspaceId, identificationType, idNumberHash])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, idNumberHash])
+  @@index([workspaceId, fullName])
+  @@index([workspaceId, corporateUen])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, contactType, isActive])
+  @@index([workspaceId, contactType, deletedAt, canonicalName])
+  @@index([workspaceId, contactType, deletedAt, canonicalAlias])
+}
+
+model ContactDetail {
+  id           String            @id @default(cuid())
+  workspaceId  String
+  contactId    String?
+  companyId    String?
+  detailType   ContactDetailType
+  value        String
+  label        String?
+  purposes     String[]          @default([])
+  description  String?
+  displayOrder Int               @default(0)
+  isPrimary    Boolean           @default(false)
+  isPoc        Boolean           @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company      Company?          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact      Contact?          @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([workspaceId, contactId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, detailType, deletedAt])
+  @@index([workspaceId, deletedAt])
+}
+
+model CompanyContact {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  companyId    String
+  contactId    String
+  relationship String
+  isPrimary    Boolean   @default(false)
+  isPoc        Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company      Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  contact      Contact   @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, companyId, contactId, relationship])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, contactId])
+  @@index([workspaceId, deletedAt])
+}
+
+model ContactDuplicateDecision {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  leftContactId    String
+  rightContactId   String
+  leftFingerprint  String
+  rightFingerprint String
+  decision         String
+  reason           String
+  decidedById      String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  leftContact      Contact   @relation("DuplicateLeft", fields: [workspaceId, leftContactId], references: [workspaceId, id], onDelete: Cascade)
+  rightContact     Contact   @relation("DuplicateRight", fields: [workspaceId, rightContactId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, leftContactId, rightContactId])
+  @@index([workspaceId])
+  @@index([workspaceId, updatedAt])
+}
+
+model ContactMergeOperation {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  idempotencyKey    String
+  masterContactId   String
+  masterSnapshot    Json
+  // Plain ids: merged-away contacts may be removed, so these are not foreign keys.
+  sourceContactIds  String[]
+  sourceSnapshots   Json
+  fingerprints      Json
+  fieldDecisions    Json
+  movedRecordCounts Json
+  matchingReasons   Json
+  approvedById      String
+  approvedAt        DateTime @default(now())
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  masterContact     Contact  @relation("MergeMaster", fields: [workspaceId, masterContactId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, idempotencyKey])
+  @@index([workspaceId])
+  @@index([workspaceId, approvedAt])
+  @@index([workspaceId, masterContactId])
+}
+
+model UserCompanyAssignment {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  companyId   String
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company     Company  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([userId])
+}

@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkspaceStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+  INVITED
+}
+
+enum PermissionAction {
+  READ
+  CREATE
+  UPDATE
+  DELETE
+  APPROVE
+}
+
+enum ActorType {
+  PERSON
+  AGENT
+  SYSTEM
+}
+
+enum AuditChannel {
+  PORTAL
+  CLIENT_LINK
+  MCP
+  SCORE
+  SYSTEM
+}
+
+enum ProposalSource {
+  AGENT
+  SCORE
+  FORM
+  BIZFILE
+  EMAIL
+  DOCUMENT
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ConnectorType {
+  AI
+  SMTP
+  STORAGE
+  SHAREPOINT
+}
+
+enum ConnectorStatus {
+  ENABLED
+  DISABLED
+  PLANNED
+}
+
+enum OutboxStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum JobStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}

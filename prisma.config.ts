@@ -6,7 +6,7 @@ import { assertOakportalDatabaseUrl } from './src/lib/db/assert-oakportal-db';
 assertOakportalDatabaseUrl(process.env.DATABASE_URL);
 
 export default defineConfig({
-  schema: 'prisma/schema.prisma',
+  schema: 'prisma/schema',
   migrations: {
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
