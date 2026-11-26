@@ -7,6 +7,7 @@ import { inspectPage } from "./inspect-page.mjs";
 import { problemsFor } from "./problems-for.mjs";
 import { screenshotFile } from "./screenshot-file.mjs";
 import { resolveIds } from "./resolve-ids.mjs";
+import { skipUnresolvedPath } from "./skip-unresolved-path.mjs";
 import { signIn } from "./sign-in.mjs";
 
 // Visits the entries at one width in a fresh browser context, optionally signing in first. Returns the checks made.
@@ -33,6 +34,7 @@ export async function visit(browser, width, paths, failures, withSignIn) {
 
   let checks = 0;
   for (const { path, public: onPublic } of paths) {
+    if (skipUnresolvedPath(path, withSignIn)) continue;
     consoleErrors = [];
     pageErrors = [];
     const problems = [];

@@ -86,7 +86,10 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
     isSystem: true,
     grants: [
       ...STAFF_WORK_RESOURCES.map((r): Grant => [r, WORK_ACTIONS]),
+      // Money: Staff read billing, exchange rates and the chart of accounts (Manager creates and updates).
       ["billing", READ_ONLY],
+      ["fx", READ_ONLY],
+      ["coa", READ_ONLY],
       // The Generate wizard lists templates and partials, so Staff can read them (editing needs Document Manager).
       ["templates", READ_ONLY],
       ["partials", READ_ONLY],
@@ -126,6 +129,8 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
       ["companies", READ_ONLY],
       ["deadlines", READ_ONLY],
       ["billing", READ_ONLY],
+      ["fx", READ_ONLY],
+      ["coa", READ_ONLY],
       ["audit", READ_ONLY],
     ],
   },

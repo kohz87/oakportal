@@ -58,6 +58,15 @@ model User {
   formOptionPresetsUpdated         FormOptionPreset[]          @relation("FormOptionPresetUpdater")
   contactFormLinksCreated          ContactFormLink[]           @relation("ContactFormLinker")
   contactFormLinksUnlinked         ContactFormLink[]           @relation("ContactFormUnlinker")
+  serviceAgreementActivations      ServiceAgreement[]          @relation("ServiceAgreementActivationRequester")
+  billingDateOverrides             BillingOccurrence[]         @relation("BillingOccurrenceDateOverrideActor")
+  billingValueOverrides            BillingOccurrence[]         @relation("BillingOccurrenceValueOverrideActor")
+  billingMarkedBilled              BillingOccurrence[]         @relation("BillingOccurrenceBilledActor")
+  billingWaivers                   BillingOccurrence[]         @relation("BillingOccurrenceWaiverActor")
+  billingCancellations             BillingOccurrence[]         @relation("BillingOccurrenceCancellationActor")
+  exchangeRatesCreated             ExchangeRate[]              @relation("ExchangeRateCreator")
+  chartOfAccountsCreated           ChartOfAccount[]            @relation("ChartOfAccountCreator")
+  chartOfAccountsMappingsCreated   ChartOfAccountsMapping[]    @relation("ChartOfAccountsMappingCreator")
 }
 
 model Membership {

@@ -26,6 +26,11 @@ import { seedTasks } from "./seed-data/work/seed-tasks";
 import { countDocumentRows } from "./seed-data/docs/count-document-rows";
 import { seedDocuments } from "./seed-data/docs/seed-documents";
 import { seedForms } from "./seed-data/forms/seed-forms";
+import { seedEsigning } from "./seed-data/esigning/seed-esigning";
+import { seedSystemAccounts } from "./seed-data/money/seed-system-accounts";
+import { seedManualRates } from "./seed-data/money/seed-manual-rates";
+import { seedBilling } from "./seed-data/billing/seed-billing";
+import { SEED_BILLING_GRANTS } from "./seed-data/billing/seed-billing-grants";
 
 // Fills the development database with made-up sample data. Safe to run repeatedly.
 // Usage: SEED_PASSWORD=... npx tsx prisma/seed.ts
@@ -64,6 +69,11 @@ async function main(): Promise<void> {
     // One system ctx with explicit grants. Never spread it: a copy has no grants.
     const seedCtx = makeSystemCtx(oakId, "Oaktree seed", SEED_WORK_GRANTS);
     await seedClientServices(db, oakId, seedCtx);
+    // Money: the standard chart in both workspaces (no sample data in demo), sample manual rates and billing for oaktree.
+    await seedSystemAccounts(db, oakId);
+    await seedSystemAccounts(db, workspaceIds.get("demo") ?? (() => { throw new Error("Seed bug: demo workspace missing"); })());
+    await seedManualRates(db, oakId);
+    await seedBilling(db, oakId, makeSystemCtx(oakId, "Oaktree seed", SEED_BILLING_GRANTS));
     await seedPipelines(db, oakId, seedCtx);
     await seedTasks(db, oakId, seedCtx);
 
@@ -75,6 +85,7 @@ async function main(): Promise<void> {
     const docsCtx: Ctx = { userId: adminId, workspaceId: oakId, roleId: adminRoleId, actor: "person", channel: "portal", actorName: "Mei Ling Tan" };
     await seedDocuments(db, oakId, docsCtx);
     await seedForms(db, oakId, docsCtx);
+    await seedEsigning(db, oakId, docsCtx);
 
     const counts = await countSeededRows(db);
     console.log("Row counts after seed:");
@@ -100,6 +111,11 @@ async function main(): Promise<void> {
       ["FormField", await db.formField.count({ where: { workspaceId: oakId } })],
       ["FormSubmission", await db.formSubmission.count({ where: { workspaceId: oakId } })],
       ["FormDraft", await db.formDraft.count({ where: { workspaceId: oakId } })],
+      ["ChartOfAccount", await db.chartOfAccount.count({ where: { workspaceId: oakId } })],
+      ["ExchangeRate", await db.exchangeRate.count({ where: { workspaceId: oakId } })],
+      ["ClientServiceFeeLine", await db.clientServiceFeeLine.count({ where: { workspaceId: oakId } })],
+      ["BillingOccurrence", await db.billingOccurrence.count({ where: { workspaceId: oakId } })],
+      ["EsigningEnvelope", await db.esigningEnvelope.count({ where: { workspaceId: oakId } })],
       ["Proposal (FORM/BIZFILE)", await db.proposal.count({ where: { workspaceId: oakId, sourceKind: { in: ["FORM", "BIZFILE"] } } })],
     ] as const) {
       console.log("  " + label.padEnd(16) + " " + count + " (oaktree)");

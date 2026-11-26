@@ -23,6 +23,11 @@ src/app/(staff)/_shared/load-dock-badges.ts — Overdue counts for the dock Work
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
+src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/BillingTab.tsx — company Billing tab (`{ companyId }`)
+src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
 
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
@@ -210,6 +215,8 @@ src/app/(staff)/setup/catalog/_components/VariantForm.tsx — Form to create or 
 src/app/(staff)/setup/catalog/_components/VariantFormDialog.tsx — Opens the variant form as a dialog: a new variant under the family, or the variant passed in
 src/app/(staff)/setup/catalog/_components/VariantRow.tsx — One variant of a family: cadence, version and rule count, with its actions
 src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog listing and managing the rules attached to a variant
+src/app/(staff)/setup/catalog/_components/FeeTemplateDialog.tsx — variant default fees dialog
+src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change a default fee, with tiers
 
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
@@ -230,6 +237,7 @@ src/app/(staff)/setup/catalog/_lib/read-parameter-fields.test.ts — Tests for r
 src/app/(staff)/setup/catalog/_lib/read-parameter-fields.ts — The raw values of the parameter fields in an attach form, keyed by parameter key
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.test.ts — Tests for typedParameterValue
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.ts — One parameter default as a typed value
+src/app/(staff)/setup/catalog/_lib/read-tiered-from-form.ts — tier rows from the form
 
 ## src/app/(staff)/setup/catalog/actions
 src/app/(staff)/setup/catalog/actions/archive-family-action.ts — Archives a family
@@ -238,6 +246,7 @@ src/app/(staff)/setup/catalog/actions/attach-rule-action.ts — Attaches a deadl
 src/app/(staff)/setup/catalog/actions/detach-rule-action.ts — Detaches a rule from a variant
 src/app/(staff)/setup/catalog/actions/save-family-action.ts — Creates a service family, or updates it when the form carries a familyId
 src/app/(staff)/setup/catalog/actions/save-variant-action.ts — Creates a variant under a family, or updates it when the form carries a variantId
+src/app/(staff)/setup/catalog/actions/save-fee-template-action.ts — save default fee action
 
 ## src/app/(staff)/setup/rules/[id]
 src/app/(staff)/setup/rules/[id]/page.tsx — One deadline rule: its summary, version history, the open draft or the published milestones, and Preview dates

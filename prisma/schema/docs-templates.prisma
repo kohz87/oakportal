@@ -55,7 +55,8 @@ model TemplatePartial {
   deletedAt    DateTime?
   workspace    Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   createdBy    User                    @relation("TemplatePartialCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  // links to service variants and agreement items come in Phase 2 (ServiceVariant.sowPartialId stays a plain id)
+  serviceAgreementItems ServiceAgreementItem[]
+  // ServiceVariant.sowPartialId stays a plain id until Phase 3.
 
   @@unique([workspaceId, id])
   @@unique([workspaceId, name])

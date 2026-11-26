@@ -606,6 +606,9 @@ src/server/forms/public/schemas.ts — Zod for public id and token
 src/server/forms/public/see-other.ts — 303 response helper
 src/server/forms/public/static-field-types.ts — Question types that take no answer
 src/server/forms/public/submit-public-form.ts — Assembles answers and files, calls submitFormAnswers
+src/server/forms/public/save-draft-after-invalid.ts — Save draft after invalid (forms).
+src/server/forms/public/visible-page-fields.test.ts — Tests for visible page fields (forms).
+src/server/forms/public/visible-page-fields.ts — Visible page fields (forms).
 src/server/forms/publish-form.ts — Publishes the form: its public link serves the current questions
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
@@ -639,6 +642,9 @@ src/server/forms/validate-form-answers.ts — Checks every visible answer agains
 src/server/forms/validate-list-answer.ts — Checks an answer that is a list of strings (check boxes, file ids): blanks dropped, choices must be on the list
 src/server/forms/verify-upload-answers.ts — Checks that a file answer names only files this form stored for that question and not yet used
 src/server/forms/write-field-positions.ts — Type of the scoped transaction client that sets question positions
+src/server/forms/assert-condition-order.test.ts — tests for the condition-order check.
+src/server/forms/assert-condition-order.ts — refuses form conditions that point at a missing or later question.
+src/server/forms/discard-form-upload.ts — Removes a form upload row and its stored bytes.
 src/server/intake/accept-all-fields.ts — Accept every field of an item
 src/server/intake/appliers/applier-registry.ts — List of appliers
 src/server/intake/appliers/build-company-profile-patch.ts — Builds company patch
@@ -657,6 +663,7 @@ src/server/intake/appliers/resolve-field-applier.ts — Applier for a field key
 src/server/intake/appliers/resolve-resource-applier.ts — Applier for a whole agent resource
 src/server/intake/appliers/to-log-communication-input.ts — Proposal changes to log input
 src/server/intake/appliers/unsupported-resource-message.ts — Refusal text
+src/server/intake/appliers/contact-id-number-applier.ts — writes an accepted contact ID number, inferring the ID type or failing alone.
 src/server/intake/apply-error-message.ts — Person-facing message for a failed change
 src/server/intake/apply-outcome.test.ts — Tests for apply outcome
 src/server/intake/apply-outcome.ts — What an apply run achieved: all, some or none of the accepted fields
@@ -688,6 +695,8 @@ src/server/intake/extraction/record-bizfile-extraction.ts — Saves reading and 
 src/server/intake/extraction/record-failed-extraction.ts — Saves failed extraction
 src/server/intake/extraction/singapore-day-key.ts — Singapore calendar day key
 src/server/intake/extraction/to-nullable-json.ts — JsonNull for null Json values
+src/server/intake/extraction/mask-id-numbers.test.ts — tests for the masking rules and the strings that must survive.
+src/server/intake/extraction/mask-id-numbers.ts — masks NRIC/FIN and labelled passport numbers before text goes to the AI model.
 src/server/intake/fallback-intake-title.ts — Title for untitled legacy proposals
 src/server/intake/field-counts.ts — Field counts per proposal
 src/server/intake/format-address.ts — An address value on one line: "12, Kopi Lane, #03-01, Singapore 049483"
@@ -709,6 +718,11 @@ src/server/intake/reject-proposal.ts — Reject an item and its fields
 src/server/intake/release-proposal-claim.ts — Puts a claimed proposal back to PENDING when nothing could be applied, so a person can try again
 src/server/intake/schemas.ts — Zod schemas for the intake services
 src/server/intake/summarize-changes.ts — Read-only lines for agent proposals
+src/server/intake/assert-item-linked.ts — refuses to apply fields to a company or contact the item is not linked to.
+src/server/intake/intake-link-needs.ts — which records (company, contact) the non-rejected fields of an item would write to.
+src/server/intake/link-proposal-record.ts — links a pending intake item to a company or contact and recomputes its current values.
+src/server/intake/list-link-options.ts — lists companies and contacts an intake item can be linked to.
+src/server/intake/refuse-apply.ts — says why a claimed item cannot be applied: an error, `"REJECT_ALL"`, or null.
 
 ## E-signing fixes (batch B)
 src/server/esigning/public/map-view-to-page.ts — maps wizard-view coordinates (rotation plus CropBox) into PDF page space.

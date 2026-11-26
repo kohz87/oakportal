@@ -104,6 +104,12 @@ prisma/schema/esign-enums.prisma — E-signing enums: envelope, recipient, field
 prisma/schema/esign-envelopes.prisma — E-signing envelopes, their documents, recipients (with officer link) and who signs which document
 prisma/schema/esign-events.prisma — E-signing audit events, issued PDFs and certificates, SharePoint filing, email deliveries and attempts
 prisma/schema/esign-fields.prisma — E-signing signature field placement and signer field values
+prisma/schema/money-enums.prisma — Money enums: billing, agreement activation, FX, chart of accounts, accounting provider
+prisma/schema/money-agreements.prisma — Service agreements, entities, items, item-entity links, agreement fee lines, service variant fee templates
+prisma/schema/money-billing.prisma — Client service fee lines, billing occurrences (cents), billing coverage issues
+prisma/schema/money-ledger.prisma — Exchange rates, chart of accounts (partial unique codes in SQL), accounting-software mappings
+prisma/migrations/20261127110000_money/migration.sql — Creates the money tables and enums; adds ClientService billing columns
+prisma/migrations/20261127120000_money_fixes/migration.sql — Billing rows must match their service's company; partial unique ChartOfAccount codes
 prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general meeting, with a repeat block over the shareholders and typed meeting details
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
@@ -131,3 +137,20 @@ prisma/seed-data/forms/seed-director-update.ts — "Director details update" for
 prisma/seed-data/forms/seed-forms-data.ts — Made-up answers for the demo forms
 prisma/seed-data/forms/seed-forms-preset.ts — Nationalities list, find or create
 prisma/seed-data/forms/seed-forms.ts — SeedForms entry point (two made-up forms, responses, one draft)
+
+## E-signing sample data
+prisma/seed-data/esigning/seed-esigning.ts — Four made-up envelopes (draft, sent, completed, voided) built through the real e-signing services
+prisma/seed-data/esigning/make-envelope.ts — Builds one envelope: draft, generated document, sequential signers, signature fields, optional send
+prisma/seed-data/esigning/sign-as-recipient.ts — Signs as one signer through the public signing services (token, consent, signature)
+prisma/seed-data/esigning/find-finalised-document.ts — Finds a finalised generated document for a company and template
+prisma/seed-data/esigning/signature-data-url.ts — A small made-up signature image as a PNG data URL
+prisma/seed-data/billing/billing-seed-data.ts — sample fees, skipped service, dates, waiver reason
+prisma/seed-data/billing/seed-billing-grants.ts — system grants for the seed
+prisma/seed-data/billing/seed-billing-occurrences.ts — 2025–2026 occurrences, some billed, one waived
+prisma/seed-data/billing/seed-billing.ts — the billing seed entry point
+prisma/seed-data/billing/seed-fee-lines.ts — fee lines on the seeded services
+prisma/seed-data/billing/seed-fee-templates.ts — default fees on the seeded variants
+prisma/seed-data/money/manual-rate-seeds.ts — Made-up sample manual exchange rates.
+prisma/seed-data/money/seed-manual-rates.ts — Seeds the sample manual exchange rates into a workspace.
+prisma/seed-data/money/seed-system-accounts.ts — Seeds the standard chart of accounts into a workspace (chart only, no sample data).
+prisma/seed-data/money/system-account-seeds.ts — The standard Singapore SME chart of accounts rows.

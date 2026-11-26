@@ -9,6 +9,8 @@ export async function deleteTestWorkspace(db: PrismaClient, workspaceId: string)
   const columns = await db.$queryRaw<{ table_name: string }[]>`
     SELECT table_name FROM information_schema.columns
     WHERE table_schema = 'public' AND column_name = 'workspaceId' AND table_name <> 'Workspace'`;
+  // A rule's current version and the version's rule point at each other; clear the pointer so the rows can go.
+  await db.$executeRawUnsafe(`UPDATE "DeadlineRule" SET "currentVersionId" = NULL WHERE "workspaceId" = $1`, workspaceId);
   let pending = columns.map((row) => row.table_name);
   for (let pass = 0; pass < MAX_PASSES && pending.length > 0; pass++) {
     const failed: string[] = [];

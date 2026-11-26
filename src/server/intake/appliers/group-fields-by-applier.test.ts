@@ -7,7 +7,7 @@ import { groupFieldsByApplier } from "./group-fields-by-applier";
 const field = (id: string, fieldKey: string) => ({ id, fieldKey, incomingValue: "x" });
 
 describe("groupFieldsByApplier", () => {
-  it("groups company, address and contact fields under their own appliers", () => {
+  it("groups company, address, contact and ID number fields under their own appliers", () => {
     const { groups, unclaimed } = groupFieldsByApplier([
       field("1", "company.name"),
       field("2", "company.registeredAddress"),
@@ -19,7 +19,7 @@ describe("groupFieldsByApplier", () => {
     expect(byId).toEqual({
       "company-profile": ["1", "4"],
       "company-address": ["2"],
-      "contact-fields": ["3"],
+      "contact-id-number": ["3"],
     });
   });
 

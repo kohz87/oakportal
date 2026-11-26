@@ -1,0 +1,5 @@
+/* Billing screens: the coverage banner's tints. The row layout comes from .li. */
+.billing-banner { background: var(--amberBg); }
+.billing-banner-ok { background: var(--oakSoft); }
+.billing-bulk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.billing-bulk > * { min-width: 0; }

@@ -75,6 +75,7 @@ src/server/client-services/deadline-reconcile-grants.ts — The permission grant
 src/server/client-services/build-rule-periods.ts — Periods per rule: obligation periods from the company's financial periods, or service cadence periods for rolling rules
 src/server/client-services/build-rule-periods.test.ts — Tests for buildRulePeriods
 src/server/client-services/apply-cycle-plan-diff.ts — Applies a cycle plan to a service in one transaction: add missing, re-date open, cancel dropped; audits only on change
+src/server/client-services/end-service-in-tx.ts — Ends a service and cancels its later open deadlines inside the caller's transaction (used by endService and terminateAgreement).
 
 ## src/server/deadlines
 src/server/deadlines/assemble-deadline-rows.ts — Adds company, service, cycle and owner names to occurrence rows
@@ -211,3 +212,196 @@ src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item 
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
+src/server/agreements/activate-agreement.ts — Activate agreement (service agreements).
+src/server/agreements/activation-grants.ts — Activation grants (service agreements).
+src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
+src/server/agreements/agreement-problems.ts — Agreement problems (service agreements).
+src/server/agreements/agreement-values.ts — Agreement values (service agreements).
+src/server/agreements/assert-agreement-draft.ts — Assert agreement draft (service agreements).
+src/server/agreements/assert-no-live-envelope.ts — Assert no live envelope (service agreements).
+src/server/agreements/create-agreement-draft.ts — Create agreement draft (service agreements).
+src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
+src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
+src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
+src/server/agreements/find-agreement-problems.test.ts — Tests for find agreement problems (service agreements).
+src/server/agreements/find-agreement-problems.ts — Find agreement problems (service agreements).
+src/server/agreements/find-letter-batch-item.ts — Find letter batch item (service agreements).
+src/server/agreements/generate-engagement-letter.ts — Generate engagement letter (service agreements).
+src/server/agreements/item-data.ts — Item data (service agreements).
+src/server/agreements/item-scalar-data.ts — Item scalar data (service agreements).
+src/server/agreements/list-agreement-form-options.ts — List agreement form options (service agreements).
+src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
+src/server/agreements/load-agreement-envelope.ts — Load agreement envelope (service agreements).
+src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
+src/server/agreements/load-agreement.ts — Load agreement (service agreements).
+src/server/agreements/load-variant-choices.ts — Load variant choices (service agreements).
+src/server/agreements/load-variant-snapshot.ts — Load variant snapshot (service agreements).
+src/server/agreements/on-envelope-completed.ts — On envelope completed (service agreements).
+src/server/agreements/prepare-draft-items.ts — Prepare draft items (service agreements).
+src/server/agreements/read-placeholders.ts — Read placeholders (service agreements).
+src/server/agreements/representative-types.ts — Representative types (service agreements).
+src/server/agreements/require-entity.ts — Require entity (service agreements).
+src/server/agreements/resolve-agreement-entities.ts — Resolve agreement entities (service agreements).
+src/server/agreements/resolve-representatives.ts — Resolve representatives (service agreements).
+src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
+src/server/agreements/schemas.ts — Zod input schemas for service agreements.
+src/server/agreements/scoped-tx.ts — Type of the scoped transaction client used by service agreements helpers.
+src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements).
+src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
+src/server/agreements/terminate-agreement.ts — Terminate agreement (service agreements).
+src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
+src/server/agreements/update-agreement-draft.ts — Update agreement draft (service agreements).
+src/server/agreements/variant-snapshot-types.ts — Variant snapshot types (service agreements).
+src/server/agreements/write-agreement-entities.ts — Write agreement entities (service agreements).
+src/server/agreements/write-agreement-items.ts — Write agreement items (service agreements).
+src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
+src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
+src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
+src/server/billing/billing-constants.ts — Billing constants (billing).
+src/server/billing/billing-types.ts — Billing types (billing).
+src/server/billing/cents-to-amount-text.ts — Cents to amount text (billing).
+src/server/billing/coverage/apply-coverage.ts — Apply coverage (billing coverage).
+src/server/billing/coverage/compute-coverage-issues.test.ts — coverage rule tests
+src/server/billing/coverage/compute-coverage-issues.ts — Compute coverage issues (billing coverage).
+src/server/billing/coverage/coverage-counts.ts — Coverage counts (billing coverage).
+src/server/billing/coverage/coverage-issue-key.ts — Coverage issue key (billing coverage).
+src/server/billing/coverage/coverage-issue-message.ts — Coverage issue message (billing coverage).
+src/server/billing/coverage/coverage-issue.ts — Coverage issue (billing coverage).
+src/server/billing/coverage/coverage-types.ts — Coverage types (billing coverage).
+src/server/billing/coverage/line-coverage-issues.ts — Line coverage issues (billing coverage).
+src/server/billing/coverage/list-billing-coverage.ts — List billing coverage (billing coverage).
+src/server/billing/coverage/load-coverage-services.ts — Load coverage services (billing coverage).
+src/server/billing/coverage/reconcile-billing-coverage.ts — Reconcile billing coverage (billing coverage).
+src/server/billing/csv/build-billing-csv.test.ts — CSV tests
+src/server/billing/csv/build-billing-csv.ts — Build billing csv (billing CSV).
+src/server/billing/csv/csv-cell.ts — Csv cell (billing CSV).
+src/server/billing/export/export-billing-csv.ts — Export billing csv (billing CSV).
+src/server/billing/fee-lines/create-fee-line.ts — adds a fee line
+src/server/billing/fee-lines/list-fee-lines.ts — live fee lines of a service
+src/server/billing/fee-lines/remove-fee-line.ts — removes a line, cancels its open rows
+src/server/billing/fee-lines/to-fee-line-data.ts — stored columns for a fee line
+src/server/billing/fee-lines/update-fee-line.ts — changes a fee line
+src/server/billing/fee-templates/create-fee-template.ts — adds a variant default fee
+src/server/billing/fee-templates/delete-fee-template.ts — removes a default fee
+src/server/billing/fee-templates/list-fee-templates.ts — defaults of one variant
+src/server/billing/fee-templates/to-fee-template-data.ts — stored columns for a template
+src/server/billing/fee-templates/update-fee-template.ts — changes a default fee
+src/server/billing/field-errors.ts — Field errors (billing).
+src/server/billing/generate/cancel-orphan-occurrences.ts — cancels open rows of removed lines or ended services
+src/server/billing/generate/earliest-filing-per-year.ts — Earliest completed filing per year of assessment for a postpaid fee line.
+src/server/billing/generate/generate-billing-occurrences.ts — idempotent generation, repricing and cancellation (audited)
+src/server/billing/generate/generate-postpaid-occurrences.ts — postpaid rows from completed filings
+src/server/billing/generate/generate-prepaid-occurrences.ts — prepaid rows for the window
+src/server/billing/generate/load-filings-by-rule.ts — completed filings by rule code, with year of assessment
+src/server/billing/generate/load-prepaid-fee-lines.ts — active prepaid lines for generation
+src/server/billing/generate/sync-open-occurrences.ts — reprices open rows dated today or later
+src/server/billing/json-input.ts — Json input (billing).
+src/server/billing/list/build-occurrence-where.ts — where clause for the list
+src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter
+src/server/billing/list/list-company-billing.ts — one company's occurrences for its tab
+src/server/billing/list/load-occurrence-lookups.ts — names and fee terms for a page
+src/server/billing/list/occurrence-include.ts — occurrence row type
+src/server/billing/list/search-ids.ts — ids matching a search text
+src/server/billing/list/to-occurrence-dto.ts — row to plain DTO
+src/server/billing/mutate/defer-occurrence.ts — moves an open occurrence's date (audited)
+src/server/billing/mutate/enter-occurrence-quantity.ts — prices a tiered quantity (audited)
+src/server/billing/mutate/load-occurrence.ts — loads an occurrence or not-found
+src/server/billing/mutate/mark-occurrences-billed.ts — bulk billed with date and reference (audited)
+src/server/billing/mutate/reopen-occurrence.ts — billed or waived back to open (audited)
+src/server/billing/mutate/waive-occurrence.ts — waives an open occurrence with reason (audited)
+src/server/billing/outside/classify-outside-work.test.ts — classify tests
+src/server/billing/outside/classify-outside-work.ts — suggested action (+ test)
+src/server/billing/outside/list-outside-engagement.ts — companies with uncovered work
+src/server/billing/parse-amount-cents.test.ts — amount parsing and formatting tests
+src/server/billing/parse-amount-cents.ts — Parse amount cents (billing).
+src/server/billing/postpaid/is-postpaid-trigger.ts — Is postpaid trigger (billing).
+src/server/billing/postpaid/postpaid-generation-key.ts — Postpaid generation key (billing).
+src/server/billing/postpaid/postpaid-period-key.ts — Postpaid period key (billing).
+src/server/billing/reconcile/reconcile-billing.ts — generation window plus coverage, for the job
+src/server/billing/schedule/add-months.ts — Add months (billing).
+src/server/billing/schedule/enumerate-prepaid-periods.test.ts — period enumeration tests
+src/server/billing/schedule/enumerate-prepaid-periods.ts — Enumerate prepaid periods (billing).
+src/server/billing/schedule/prepaid-period-key.ts — Prepaid period key (billing).
+src/server/billing/schemas.ts — Zod input schemas for billing.
+src/server/billing/scoped-tx.ts — Type of the scoped transaction client used by billing helpers.
+src/server/billing/tiered/default-tiered-pricing.ts — Default tiered pricing (tiered pricing).
+src/server/billing/tiered/describe-tiered-pricing.ts — Describe tiered pricing (tiered pricing).
+src/server/billing/tiered/hundredths-to-text.ts — Hundredths to text (tiered pricing).
+src/server/billing/tiered/hundredths.ts — Hundredths (tiered pricing).
+src/server/billing/tiered/money-text.ts — Money text (tiered pricing).
+src/server/billing/tiered/parse-tiered-pricing.ts — Parse tiered pricing (tiered pricing).
+src/server/billing/tiered/price-tiered-quantity.test.ts — Tests for price tiered quantity (tiered pricing).
+src/server/billing/tiered/price-tiered-quantity.ts — Price tiered quantity (tiered pricing).
+src/server/billing/tiered/quantity-text.ts — Quantity text (tiered pricing).
+src/server/billing/tiered/tiered-pricing-errors.ts — Tiered pricing errors (tiered pricing).
+src/server/billing/tiered/tiered-pricing-types.ts — Tiered pricing types (tiered pricing).
+src/server/billing/tiered/units-cost.ts — Units cost (tiered pricing).
+src/server/billing/timing-rules.ts — Timing rules (billing).
+src/server/billing/timing/derive-billing-timing.test.ts — timing state tests
+src/server/billing/timing/derive-billing-timing.ts — Derive billing timing (billing).
+src/server/coa/account-type-label.test.ts — Tests for account type label (chart of accounts).
+src/server/coa/account-type-label.ts — Account type label (chart of accounts).
+src/server/coa/account-type-order.ts — Account type order (chart of accounts).
+src/server/coa/assert-company-exists.ts — Assert company exists (chart of accounts).
+src/server/coa/assert-person-write.ts — Assert person write (chart of accounts).
+src/server/coa/build-account-tree.test.ts — Tests for build account tree (chart of accounts).
+src/server/coa/build-account-tree.ts — Build account tree (chart of accounts).
+src/server/coa/create-account.ts — Create account (chart of accounts).
+src/server/coa/create-mapping.ts — Create mapping (chart of accounts).
+src/server/coa/delete-account.ts — Delete account (chart of accounts).
+src/server/coa/delete-mapping.ts — Delete mapping (chart of accounts).
+src/server/coa/list-accounts.ts — List accounts (chart of accounts).
+src/server/coa/list-company-options.ts — List company options (chart of accounts).
+src/server/coa/list-mappings.ts — List mappings (chart of accounts).
+src/server/coa/load-parent-map.ts — Load parent map (chart of accounts).
+src/server/coa/provider-label.ts — Provider label (chart of accounts).
+src/server/coa/resolve-parent.ts — Resolve parent (chart of accounts).
+src/server/coa/schemas.ts — Zod input schemas for chart of accounts.
+src/server/coa/to-account-dto.ts — To account dto (chart of accounts).
+src/server/coa/to-mapping-dto.ts — To mapping dto (chart of accounts).
+src/server/coa/update-account.ts — Update account (chart of accounts).
+src/server/coa/update-mapping.ts — Update mapping (chart of accounts).
+src/server/coa/would-create-cycle.test.ts — Tests for would create cycle (chart of accounts).
+src/server/coa/would-create-cycle.ts — Would create cycle (chart of accounts).
+src/server/fx/assert-person-write.ts — Assert person write (exchange rates).
+src/server/fx/convert-amount.ts — Convert amount (exchange rates).
+src/server/fx/convert-cents-by-inverse.test.ts — Tests for convert cents by inverse (exchange rates).
+src/server/fx/convert-cents-by-inverse.ts — Convert cents by inverse (exchange rates).
+src/server/fx/convert-cents-by-rate.test.ts — Tests for convert cents by rate (exchange rates).
+src/server/fx/convert-cents-by-rate.ts — Convert cents by rate (exchange rates).
+src/server/fx/create-manual-rate.ts — Create manual rate (exchange rates).
+src/server/fx/delete-manual-rate.ts — Delete manual rate (exchange rates).
+src/server/fx/divide-round-half-up.test.ts — Tests for divide round half up (exchange rates).
+src/server/fx/divide-round-half-up.ts — Divide round half up (exchange rates).
+src/server/fx/inverse-rate-scaled.test.ts — Tests for inverse rate scaled (exchange rates).
+src/server/fx/inverse-rate-scaled.ts — Inverse rate scaled (exchange rates).
+src/server/fx/list-rates.ts — List rates (exchange rates).
+src/server/fx/load-rate-candidates.ts — Load rate candidates (exchange rates).
+src/server/fx/lookup-rate-to-sgd.ts — Lookup rate to sgd (exchange rates).
+src/server/fx/mas/mas-currency-map.ts — Mas currency map (MAS rate feed).
+src/server/fx/mas/mas-envelope-schema.ts — Mas envelope schema (MAS rate feed).
+src/server/fx/mas/mas-period-end.test.ts — Tests for mas period end (MAS rate feed).
+src/server/fx/mas/mas-period-end.ts — Mas period end (MAS rate feed).
+src/server/fx/mas/mas-rate-types.ts — Mas rate types (MAS rate feed).
+src/server/fx/mas/mas-record-rates.ts — Mas record rates (MAS rate feed).
+src/server/fx/mas/parse-mas-daily.test.ts — Tests for parse mas daily (MAS rate feed).
+src/server/fx/mas/parse-mas-daily.ts — Parse mas daily (MAS rate feed).
+src/server/fx/mas/parse-mas-monthly.test.ts — Tests for parse mas monthly (MAS rate feed).
+src/server/fx/mas/parse-mas-monthly.ts — Parse mas monthly (MAS rate feed).
+src/server/fx/pick-rate.test.ts — Tests for pick rate (exchange rates).
+src/server/fx/pick-rate.ts — Pick rate (exchange rates).
+src/server/fx/preferred-rate-type.test.ts — Tests for preferred rate type (exchange rates).
+src/server/fx/preferred-rate-type.ts — Preferred rate type (exchange rates).
+src/server/fx/rate-candidate.ts — Rate candidate (exchange rates).
+src/server/fx/rate-preference.ts — Rate preference (exchange rates).
+src/server/fx/rate-scale.ts — Rate scale (exchange rates).
+src/server/fx/rate-source-label.test.ts — Tests for rate source label (exchange rates).
+src/server/fx/rate-source-label.ts — Rate source label (exchange rates).
+src/server/fx/rate-text-to-scaled.test.ts — Tests for rate text to scaled (exchange rates).
+src/server/fx/rate-text-to-scaled.ts — Rate text to scaled (exchange rates).
+src/server/fx/scaled-to-rate-text.test.ts — Tests for scaled to rate text (exchange rates).
+src/server/fx/scaled-to-rate-text.ts — Scaled to rate text (exchange rates).
+src/server/fx/schemas.ts — Zod input schemas for exchange rates.
+src/server/fx/sync-mas-rates.ts — Sync mas rates (exchange rates).
+src/server/fx/to-rate-dto.ts — To rate dto (exchange rates).
+src/server/fx/update-manual-rate.ts — Update manual rate (exchange rates).

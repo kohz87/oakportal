@@ -151,3 +151,5 @@ src/styles/vault.css — Vault
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
+src/styles/billing.css — banner tints (import it in `src/styles/index.css`)
+src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.

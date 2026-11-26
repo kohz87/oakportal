@@ -43,8 +43,8 @@ model ServiceVariant {
   deletedAt                DateTime?
   workspace                Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   family                   ServiceFamily                @relation(fields: [workspaceId, familyId], references: [workspaceId, id], onDelete: Restrict)
-  // links to default fee templates come in Phase 4
-  // links to service agreement items come in Phase 3
+  defaultFeeTemplates      ServiceVariantFeeTemplate[]
+  serviceAgreementItems    ServiceAgreementItem[]
   clientServices           ClientService[]
   deadlineRuleAssociations ServiceVariantDeadlineRule[]
 

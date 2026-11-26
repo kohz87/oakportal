@@ -4,6 +4,7 @@ import { encryptText } from "@/lib/crypto/encrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { asJsonRecord } from "./as-json-record";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
 import { buildFormPublicUrl } from "./build-form-public-url";
 import { collectMappedAnswers } from "./collect-mapped-answers";
@@ -36,12 +37,19 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
   const draftId = existing?.id ?? newId();
   await verifyUploadAnswers(ctx, { formId: form.id, draftId, fields, values });
   const stored = encodeAnswers(fields, values);
+  // The page never shows an ID number back, so a blank ID input means "keep what is saved": carry the stored value over.
+  if (existing) {
+    const before = asJsonRecord(existing.answers);
+    for (const field of fields) {
+      if (field.isIdNumber && stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key];
+    }
+  }
   const { clearByTarget } = collectMappedAnswers(form.fields, values);
   const respondent = pickRespondent(clearByTarget, findRespondentEmail(fields, values));
   if (existing) {
     await scoped.formDraft.updateMany({
       where: { id: existing.id },
-      data: { answers: toInputJson(stored), respondentName: respondent.name, respondentEmail: respondent.email, lastSavedAt: now, expiresAt: draftExpiresAt(now) },
+      data: { answers: toInputJson(stored), respondentName: respondent.name, respondentEmail: respondent.email, lastSavedAt: now, expiresAt: draftExpiresAt(now), ...(data.contactLinkId ? { contactLinkId: data.contactLinkId } : {}) },
     });
     return { draftId: existing.id, token: data.draftToken ?? null, url: buildFormPublicUrl(form.publicId, { kind: "draft", value: data.draftToken ?? "" }) };
   }
@@ -54,6 +62,7 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
         formId: form.id,
         respondentName: respondent.name,
         respondentEmail: respondent.email,
+        contactLinkId: data.contactLinkId ?? null,
         draftTokenHash: hashFormToken(token),
         draftTokenEncrypted: encryptText(token),
         answers: toInputJson(stored),

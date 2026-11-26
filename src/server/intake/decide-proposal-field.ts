@@ -15,12 +15,11 @@ export async function decideProposalField(ctx: Ctx, input: unknown) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const field = await tx.proposalField.findFirst({ where: { id: fieldId } });
     if (!field) throw new NotFoundError("This change was not found.");
-    const proposal = await tx.proposal.findFirst({
-      where: { id: field.proposalId },
-      select: { id: true, status: true, title: true },
-    });
+    // A no-op write that takes the row lock, so a decision cannot slip in while the item is being applied.
+    const locked = await tx.proposal.updateMany({ where: { id: field.proposalId, status: "PENDING" }, data: { status: "PENDING" } });
+    if (locked.count === 0) throw new ConflictError("This item was already decided.");
+    const proposal = await tx.proposal.findFirst({ where: { id: field.proposalId }, select: { id: true, title: true } });
     if (!proposal) throw new NotFoundError("This item was not found.");
-    if (proposal.status !== "PENDING") throw new ConflictError("This item was already decided.");
     const row = await tx.proposalField.update({
       where: { id: fieldId },
       data: { decision, decidedAt: new Date() },

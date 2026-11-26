@@ -1,8 +1,75 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import { ButtonLink, EmptyState, PageHead, type SelectOption } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { listCompanies } from "@/server/companies/list-companies";
+import { listBillingOccurrences } from "@/server/billing/list/list-billing-occurrences";
+import { listBillingCoverage } from "@/server/billing/coverage/list-billing-coverage";
+import { listOutsideEngagement } from "@/server/billing/outside/list-outside-engagement";
+import { AccountingSystemCard } from "./_components/AccountingSystemCard";
+import { BillingCoverageBanner } from "./_components/BillingCoverageBanner";
+import { BillingSearchForm } from "./_components/BillingSearchForm";
+import { BillingStatusTabs } from "./_components/BillingStatusTabs";
+import { BillingTable } from "./_components/BillingTable";
+import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
+import { readBillingFilter } from "./_lib/read-billing-filter";
 
 export const metadata: Metadata = { title: "Billing · Oakportal" };
 
-export default function Page() {
-  return <PlaceholderPage pageId="billing" />;
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// Billing occurrences from active services and their fee lines: the coverage banner, status tabs, the table, and the
+// side cards for work outside the engagement and the accounting export.
+export default async function Page({ searchParams }: PageProps) {
+  const filter = readBillingFilter(await searchParams);
+  const ctx = await requireCtx();
+  if (!(await hasPermission(ctx, "billing", "read"))) {
+    return <EmptyState title="You cannot see billing" description="Ask an administrator for billing access." />;
+  }
+  const today = singaporeDayKey(new Date());
+  const canCompanies = await hasPermission(ctx, "companies", "read");
+  const [list, banner, outside, companies] = await Promise.all([
+    listBillingOccurrences(ctx, filter),
+    listBillingCoverage(ctx),
+    listOutsideEngagement(ctx, today),
+    canCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
+  ]);
+  const companyOptions: SelectOption[] | null = companies
+    ? companies.rows.map((row) => ({ value: row.id, label: row.name }))
+    : null;
+  const exportParams = new URLSearchParams({ tab: filter.tab ?? "open" });
+  if (filter.q) exportParams.set("q", filter.q);
+  if (filter.companyId) exportParams.set("companyId", filter.companyId);
+  const exportHref = "/money/billing/export?" + exportParams.toString();
+  return (
+    <>
+      <PageHead
+        breadcrumb="Money"
+        title="Billing"
+        subtitle="Billing occurrences from active services and their fee lines"
+        actions={<ButtonLink href={exportHref}>Export CSV</ButtonLink>}
+      />
+      <BillingCoverageBanner banner={banner} />
+      <div className="tools">
+        <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} q={filter.q} companyId={filter.companyId} />
+        <BillingSearchForm tab={filter.tab ?? "open"} q={filter.q} companyId={filter.companyId} companies={companyOptions} />
+      </div>
+      <div className="row">
+        <section className="card grow">
+          <BillingTable
+            rows={list.items}
+            defaultBilledDate={today}
+            emptyText="No occurrences in this view"
+          />
+        </section>
+        <aside className="side-col">
+          <OutsideEngagementCard rows={outside} />
+          <AccountingSystemCard exportHref={exportHref} />
+        </aside>
+      </div>
+    </>
+  );
 }

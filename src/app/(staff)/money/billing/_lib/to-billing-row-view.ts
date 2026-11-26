@@ -1,0 +1,50 @@
+import type { PillTone } from "@/components/ui";
+import { formatMoneyCents } from "@/lib/time/format-money-cents";
+import { OCCURRENCE_STATUS_LABELS, TIMING_LABELS } from "@/server/billing/billing-constants";
+import type { OccurrenceDto } from "@/server/billing/billing-types";
+import { formatDayKey } from "./format-day-key";
+
+export type BillingRowView = OccurrenceDto & {
+  // A placeholder column key for the selection checkbox.
+  select: string;
+  expectedLabel: string;
+  amountLabel: string;
+  statusLabel: string;
+  statusTone: PillTone;
+  timingLabel: string;
+  stateLabel: string;
+  stateTone: PillTone;
+  billedLabel: string;
+  periodLabel: string;
+};
+
+const STATUS_TONE: Record<OccurrenceDto["status"], PillTone> = {
+  OPEN: "amber",
+  BILLED: "green",
+  WAIVED: "grey",
+  CANCELLED: "grey",
+};
+
+const STATE: Record<NonNullable<OccurrenceDto["timingState"]>, { label: string; tone: PillTone }> = {
+  UPCOMING: { label: "Upcoming", tone: "blue" },
+  DUE: { label: "Due", tone: "amber" },
+  OVERDUE: { label: "Overdue", tone: "red" },
+};
+
+// One billing row as the table shows it: formatted money and dates, and tones for the pills.
+export function toBillingRowView(row: OccurrenceDto): BillingRowView {
+  const state = row.timingState ? STATE[row.timingState] : null;
+  return {
+    ...row,
+    select: "",
+    expectedLabel: formatDayKey(row.expectedDate),
+    amountLabel: formatMoneyCents(row.amountCents, row.currency),
+    statusLabel: OCCURRENCE_STATUS_LABELS[row.status],
+    statusTone: STATUS_TONE[row.status],
+    timingLabel: TIMING_LABELS[row.timing],
+    stateLabel: state?.label ?? "",
+    stateTone: state?.tone ?? "grey",
+    billedLabel: formatDayKey(row.billedDate),
+    periodLabel: row.billingPeriodKey,
+  };
+}

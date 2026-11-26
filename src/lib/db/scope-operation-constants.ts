@@ -41,5 +41,10 @@ export const JSON_FIELDS: Record<string, readonly string[]> = {
   FormDraft: ["answers", "metadata"],
   DocumentExtraction: ["extractedFields"],
   ProposalField: ["currentValue", "incomingValue"],
+  ServiceAgreement: ["authorizedRepresentativeSnapshots", "signerContactIds"],
+  ServiceAgreementItem: ["fieldValues", "partialPlaceholdersSnapshot", "partialDependencySnapshot"],
+  ServiceVariantFeeTemplate: ["tieredPricing"],
+  ClientServiceFeeLine: ["scheduleConfig", "tieredPricing"],
+  BillingCoverageIssue: ["details"],
   ContactMergeOperation: ["masterSnapshot", "sourceSnapshots", "fingerprints", "fieldDecisions", "movedRecordCounts", "matchingReasons"],
 };

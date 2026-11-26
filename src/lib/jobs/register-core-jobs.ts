@@ -1,8 +1,10 @@
+import { billingReconcileJob } from "./jobs/billing-reconcile";
 import { cleanupAuthJob } from "./jobs/cleanup-auth";
 import { deadlinesReconcileJob } from "./jobs/deadlines-reconcile";
 import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { esigningExpiryJob } from "./jobs/esigning-expiry";
 import { esigningRemindersJob } from "./jobs/esigning-reminders";
+import { formsCleanupJob } from "./jobs/forms-cleanup";
 import { getJob, registerJob } from "./registry";
 
 // Registers the built-in jobs. Safe to call more than once.
@@ -15,4 +17,8 @@ export function registerCoreJobs(): void {
   // Every 30 minutes: expire overdue envelopes and retry failed completions.
   if (!getJob("esigning-expiry")) registerJob("esigning-expiry", "*/30 * * * *", esigningExpiryJob);
   if (!getJob("deadlines-reconcile")) registerJob("deadlines-reconcile", "37 3 * * *", deadlinesReconcileJob);
+  // 03:23 Singapore time: generates billing occurrences and refreshes the coverage issues.
+  if (!getJob("billing-reconcile")) registerJob("billing-reconcile", "23 3 * * *", billingReconcileJob);
+  // 03:47 Singapore time: purges expired form drafts and orphan form uploads.
+  if (!getJob("forms-cleanup")) registerJob("forms-cleanup", "47 3 * * *", formsCleanupJob);
 }

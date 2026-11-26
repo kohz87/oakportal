@@ -4,7 +4,7 @@ import { buildContactPatch } from "./build-contact-patch";
 import { CONTACT_FIELD_KEYS, CONTACT_KEY_PREFIX, keyWithin } from "./field-keys";
 import type { IntakeApplier } from "./intake-applier";
 
-// Contact fields, including the ID number (stored encrypted in the proposal, encrypted again by the service).
+// Contact fields except the ID number, which contact-id-number-applier writes.
 export const contactApplier: IntakeApplier = {
   id: "contact-fields",
   claimsField: (fieldKey) =>

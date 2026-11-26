@@ -1,0 +1,113 @@
+// Money enums, ported from Oakcloud (service agreements, billing, exchange rates, chart of accounts).
+
+enum BillingDisposition {
+  CONFIGURED
+  NOT_REQUIRED
+  UNREVIEWED
+}
+
+enum BillingTiming {
+  PREPAID
+  POSTPAID
+}
+
+enum BillingFrequency {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+  ONE_TIME
+  CUSTOM
+}
+
+enum BillingOccurrenceStatus {
+  OPEN
+  BILLED
+  WAIVED
+  CANCELLED
+}
+
+enum BillingCoverageIssueSeverity {
+  ERROR
+  WARNING
+}
+
+enum BillingCoverageIssueType {
+  MISSING_DISPOSITION
+  MISSING_FEE_LINES
+  MISSING_START_DATE
+  INVALID_CUSTOM_SCHEDULE
+  MISSING_SCHEDULE_PARAMETER
+  OCCURRENCE_GAP
+  INVALID_AMOUNT_OR_CURRENCY
+}
+
+enum ServiceAgreementStatus {
+  DRAFT
+  EFFECTIVE
+  CANCELLED
+}
+
+enum ServiceAgreementActivationStatus {
+  NOT_READY
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED_RETRYABLE
+  FAILED_PERMANENT
+}
+
+enum ServiceAgreementActivationSource {
+  ESIGNING
+  MANUAL
+}
+
+enum GstTreatment {
+  STANDARD_RATED
+  ZERO_RATED
+  EXEMPT
+  OUT_OF_SCOPE
+  REVERSE_CHARGE
+}
+
+enum ExchangeRateSource {
+  MAS_DAILY
+  IRAS_MONTHLY_AVG
+  MANUAL
+  PROVIDER_DEFAULT
+  DOCUMENT
+}
+
+enum RoundingMode {
+  HALF_UP
+  HALF_EVEN
+  DOWN
+  UP
+}
+
+enum ExchangeRateType {
+  MAS_DAILY_RATE
+  MAS_MONTHLY_RATE
+  MANUAL_RATE
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum AccountingProvider {
+  XERO
+  QUICKBOOKS
+  MYOB
+  SAGE
+}

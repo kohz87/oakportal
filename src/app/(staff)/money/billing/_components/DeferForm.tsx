@@ -1,0 +1,40 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import { FieldMessages } from "../../../_shared/FieldMessages";
+import type { ActionState } from "../../../_shared/action-result";
+import { deferOccurrenceAction } from "../actions/defer-occurrence-action";
+
+export interface DeferFormProps {
+  occurrenceId: string;
+  currentDate: string;
+  onDone: () => void;
+}
+
+// Moves the expected date of one open occurrence. The calculated date is kept in the record.
+export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(deferOccurrenceAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  return (
+    <form action={formAction} className="svc-form">
+      <input type="hidden" name="id" value={occurrenceId} />
+      <Field label="New expected date">
+        <TextInput type="date" name="date" required defaultValue={currentDate} />
+      </Field>
+      <FieldMessages messages={errors.date} />
+      <Field label="Reason">
+        <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />
+      </Field>
+      <FieldMessages messages={errors.reason} />
+      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <div className="svc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>Defer</Button>
+      </div>
+    </form>
+  );
+}

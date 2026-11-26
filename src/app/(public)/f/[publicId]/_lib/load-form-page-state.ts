@@ -5,6 +5,7 @@ import { loadFormFields } from "@/server/forms/public/load-form-fields";
 import { loadFormRow } from "@/server/forms/public/load-form-row";
 import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
 import { omitIdNumberAnswers } from "@/server/forms/public/omit-id-number-answers";
+import { visiblePageFields } from "@/server/forms/public/visible-page-fields";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { loadPageDraft } from "./load-page-draft";
 import { loadPageLink } from "./load-page-link";
@@ -32,8 +33,9 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   if (access === "closed") return { kind: "closed", title: row.title };
   const link = await loadPageLink(ctx, input.formId, input.link);
   if (!link.valid) return { kind: "link-invalid", title: row.title };
-  const fields = await loadFormFields(ctx, input.formId);
+  const allFields = await loadFormFields(ctx, input.formId);
   const draft = await loadPageDraft(ctx, input.formId, input.draft);
+  const fields = visiblePageFields(allFields, draft.loaded?.answers ?? {});
   const draftToken = draft.loaded ? draft.token : null;
   const notice: FormNoticeCode | null =
     input.msg ?? (draft.expired ? "draft-expired" : draft.loaded ? "resumed" : null);

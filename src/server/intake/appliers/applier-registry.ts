@@ -1,6 +1,7 @@
 import { communicationApplier } from "./communication-applier";
 import { companyAddressApplier } from "./company-address-applier";
 import { companyProfileApplier } from "./company-profile-applier";
+import { contactIdNumberApplier } from "./contact-id-number-applier";
 import { contactApplier } from "./contact-applier";
 import type { IntakeApplier } from "./intake-applier";
 
@@ -8,6 +9,7 @@ import type { IntakeApplier } from "./intake-applier";
 export const INTAKE_APPLIERS: readonly IntakeApplier[] = [
   companyProfileApplier,
   companyAddressApplier,
+  contactIdNumberApplier,
   contactApplier,
   communicationApplier,
 ];

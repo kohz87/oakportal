@@ -1,0 +1,68 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import type { ActionState } from "@/app/(staff)/_shared/action-result";
+import { FormError } from "@/app/(staff)/_shared/FormError";
+import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
+import { createAgreementAction } from "../actions/create-agreement-action";
+import { CheckGroup } from "./CheckGroup";
+
+export interface NewAgreementFormProps {
+  companyId: string;
+  options: AgreementFormOptions;
+}
+
+// Starts a draft agreement. On success the server opens the agreement page, where fees and field values are completed.
+export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(createAgreementAction, null);
+  const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
+  return (
+    <form action={formAction} className="co-form">
+      <input type="hidden" name="companyId" value={companyId} />
+      <Field label="Engagement letter template">
+        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet" }]} />
+      </Field>
+      <Field label="Agreement date">
+        <TextInput name="agreementDate" type="date" required />
+      </Field>
+      <Field label="Effective date (blank: on signing)">
+        <TextInput name="effectiveDate" type="date" />
+      </Field>
+      <Field label="Term in months">
+        <TextInput name="termMonths" type="number" min={1} max={120} defaultValue={12} />
+      </Field>
+      <CheckGroup
+        name="serviceVariantIds"
+        legend="Services"
+        options={options.variants.map((v) => ({ value: v.id, label: v.label }))}
+        emptyText="No services with a scope of work yet. Add one in the catalog."
+      />
+      <CheckGroup
+        name="relatedCompanyIds"
+        legend="Related companies covered too (optional)"
+        options={options.relatedCompanies.map((c) => ({ value: c.id, label: c.name }))}
+        emptyText="No other companies."
+      />
+      <CheckGroup
+        name="representativeOfficerIds"
+        legend="Authorised representatives"
+        options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
+        emptyText="This company has no current officers."
+      />
+      <CheckGroup
+        name="signerOfficerIds"
+        legend="Signers"
+        options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
+        emptyText="This company has no current officers."
+      />
+      <p className="co-hint">Fees and field values are completed on the agreement page before it is sent.</p>
+      <div className="co-actions">
+        <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
+          {pending ? "Creating…" : "Create draft"}
+        </Button>
+      </div>
+      <FormError state={state} />
+    </form>
+  );
+}

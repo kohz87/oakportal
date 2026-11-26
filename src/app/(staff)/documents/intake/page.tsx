@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { getIntakeItem } from "@/server/intake/get-intake-item";
+import { listLinkOptions } from "@/server/intake/list-link-options";
 import { listIntakeItems } from "@/server/intake/list-intake-items";
 import { parseIntakeKindParam } from "@/server/intake/parse-intake-kind-param";
 import { IntakeDetail } from "./_components/IntakeDetail";
@@ -23,6 +24,8 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const list = await listIntakeItems(ctx, { kind: source });
   const selectedId = params.item ?? list.items[0]?.id ?? null;
   const detail = selectedId ? await getIntakeItem(ctx, { proposalId: selectedId }) : null;
+  const needsLink = detail?.status === "PENDING" && (detail.needsCompany || detail.needsContact);
+  const linkOptions = needsLink ? await listLinkOptions(ctx, {}) : undefined;
   return (
     <>
       <PageHead
@@ -43,7 +46,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
           <IntakeSourceChips counts={list.counts} active={source} />
           <div className="row">
             <IntakeList items={list.items} selectedId={detail?.id ?? null} source={source} />
-            <IntakeDetail item={detail} />
+            <IntakeDetail item={detail} linkOptions={linkOptions} />
           </div>
         </>
       )}

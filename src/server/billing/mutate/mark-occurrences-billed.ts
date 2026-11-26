@@ -1,0 +1,41 @@
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertPersonCtx } from "../assert-person-ctx";
+import { markBilledSchema } from "../schemas";
+
+export type MarkBilledResult = { billed: number; skipped: number };
+
+// Marks open occurrences billed on a date with an optional invoice reference. Rows that are not open are skipped.
+export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<MarkBilledResult> {
+  assertPersonCtx(ctx);
+  await requirePermission(ctx, "billing", "update");
+  const data = parseOrThrow(markBilledSchema, input);
+  const ids = [...new Set(data.ids)];
+  const reference = data.externalReference ? data.externalReference : null;
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const now = new Date();
+    const result = await tx.billingOccurrence.updateMany({
+      where: { id: { in: ids }, status: "OPEN" },
+      data: {
+        status: "BILLED",
+        billedDate: dayKeyToDbDate(data.billedDate),
+        markedBilledAt: now,
+        markedBilledById: ctx.userId,
+        externalReference: reference,
+      },
+    });
+    if (result.count > 0) {
+      await writeAudit(tx, ctx, {
+        action: "BILLING_OCCURRENCES_BILLED",
+        resource: "billing",
+        summary: "Marked " + result.count + " billing occurrence" + (result.count === 1 ? "" : "s") + " billed on " + data.billedDate,
+        after: { ids, billedDate: data.billedDate, externalReference: reference },
+      });
+    }
+    return { billed: result.count, skipped: ids.length - result.count };
+  });
+}

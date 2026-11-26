@@ -81,7 +81,12 @@ model Company {
   // links to tasks come in Phase 2
   // links to services and deadlines come in Phase 2
   // links to documents and e-signing come in Phase 3
-  // links to billing and chart of accounts come in Phase 4
+  serviceAgreementsAsPrimary      ServiceAgreement[]        @relation("ServiceAgreementPrimaryCompany")
+  serviceAgreementEntities        ServiceAgreementEntity[]
+  billingOccurrences              BillingOccurrence[]
+  billingCoverageIssues           BillingCoverageIssue[]
+  chartOfAccounts                 ChartOfAccount[]
+  chartOfAccountsMappings         ChartOfAccountsMapping[]
   // links to screening runs come in Phase 1
   // audit history is looked up by resource and resourceId (no relation)
   documents                 Document[]

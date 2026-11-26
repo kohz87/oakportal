@@ -43,6 +43,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "intake", label: "Intake inbox", section: "docs", path: "/documents/intake", badgeKey: "intake" },
 
   { id: "billing", label: "Billing", section: "money", path: "/money/billing" },
+  { id: "agreement", label: "Service agreement", section: "money", path: "/money/agreements/[id]", hidden: true, parent: "billing" },
   { id: "fx", label: "Exchange rates", section: "money", path: "/money/fx" },
   { id: "coa", label: "Chart of accounts", section: "money", path: "/money/coa" },
 

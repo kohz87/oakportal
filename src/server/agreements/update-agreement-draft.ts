@@ -1,0 +1,67 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { agreementMasterValues } from "./agreement-master-values";
+import { asJson } from "./agreement-values";
+import { assertAgreementDraft } from "./assert-agreement-draft";
+import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
+import { findLetterBatchItem } from "./find-letter-batch-item";
+import { prepareDraftItems } from "./prepare-draft-items";
+import { resolveAgreementEntities } from "./resolve-agreement-entities";
+import { resolveRepresentatives } from "./resolve-representatives";
+import { updateAgreementDraftSchema } from "./schemas";
+import { writeAgreementEntities } from "./write-agreement-entities";
+import { writeAgreementItems } from "./write-agreement-items";
+
+// Saves the draft's dates, people, companies, services, field values and fee lines. The letter's batch values are
+// updated too, so the next render of the letter uses them. Refused once the letter is out for signing.
+export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ agreementId: string }> {
+  const data = parseOrThrow(updateAgreementDraftSchema, input);
+  await requirePermission(ctx, "billing", "update");
+  assertPersonWrite(ctx);
+  const scoped = getScopedDb(ctx);
+  const agreement = await scoped.serviceAgreement.findFirst({
+    where: { id: data.agreementId },
+    select: { id: true, status: true, primaryCompanyId: true, generatedDocumentId: true },
+  });
+  if (!agreement) throw new NotFoundError("Agreement not found.");
+  assertAgreementDraft(agreement);
+  await assertNoLiveEnvelope(ctx, agreement.generatedDocumentId);
+
+  const entities = await resolveAgreementEntities(ctx, agreement.primaryCompanyId, data.relatedCompanyIds);
+  const people = await resolveRepresentatives(ctx, agreement.primaryCompanyId, data.representativeOfficerIds, data.signerOfficerIds);
+  const prepared = await prepareDraftItems(ctx, data.items, entities.map((entity) => entity.companyId));
+  const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
+
+  await scoped.$transaction(async (tx) => {
+    await tx.serviceAgreement.update({
+      where: { id: agreement.id },
+      data: {
+        authorizedRepresentativeSnapshots: asJson(people.representatives),
+        signerContactIds: asJson(people.signers.map((signer) => signer.officerId)),
+        agreementDate: new Date(data.agreementDate + "T00:00:00.000Z"),
+        effectiveDate: data.effectiveDate ? new Date(data.effectiveDate + "T00:00:00.000Z") : null,
+        termMonths: data.termMonths,
+      },
+    });
+    const entityMap = await writeAgreementEntities(tx, ctx, agreement.id, entities);
+    await writeAgreementItems(tx, ctx, agreement.id, prepared.items, entityMap, prepared.snapshots);
+    await tx.documentGenerationBatch.update({
+      where: { id: letter.batchId },
+      data: { masterFieldValues: asJson(agreementMasterValues(data)) as Prisma.InputJsonValue },
+    });
+    await writeAudit(tx, ctx, {
+      action: "SERVICE_AGREEMENT_UPDATED",
+      resource: "billing",
+      resourceId: agreement.id,
+      summary: "Updated the service agreement draft",
+      after: { items: prepared.items.length, companies: entities.length } as Prisma.InputJsonValue,
+    });
+  });
+  return { agreementId: agreement.id };
+}

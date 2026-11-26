@@ -1,0 +1,24 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button } from "@/components/ui";
+import type { ActionState } from "@/app/(staff)/_shared/action-result";
+import { FormError } from "@/app/(staff)/_shared/FormError";
+import { generateLetterAction } from "../actions/generate-letter-action";
+
+export function GenerateLetterButton({ agreementId, label }: { agreementId: string; label: string }) {
+  const [state, formAction, pending] = useActionState<ActionState<{ missing: string[] }>, FormData>(generateLetterAction, null);
+  return (
+    <form action={formAction}>
+      <input type="hidden" name="agreementId" value={agreementId} />
+      <Button type="submit" disabled={pending} icon="receipt">
+        {pending ? "Rendering…" : label}
+      </Button>
+      {state?.ok && state.missing.length > 0 ? (
+        <p className="co-hint">Rendered. These letter details are still empty: {state.missing.join(", ")}.</p>
+      ) : null}
+      {state?.ok && state.missing.length === 0 ? <p className="co-hint">Rendered from the current draft.</p> : null}
+      <FormError state={state} />
+    </form>
+  );
+}

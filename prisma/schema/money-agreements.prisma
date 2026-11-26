@@ -1,0 +1,173 @@
+// Money: service agreements (signed scope of work per company group), their entities, items and fee templates.
+
+model ServiceAgreement {
+  id                                String                            @id @default(cuid())
+  workspaceId                       String
+  generatedDocumentId               String
+  primaryCompanyId                  String
+  authorizedRepresentativeSnapshots Json
+  signerContactIds                  Json
+  agreementDate                     DateTime                          @db.Date
+  effectiveDate                     DateTime?                         @db.Date
+  termMonths                        Int                               @default(12)
+  status                            ServiceAgreementStatus            @default(DRAFT)
+  signedAt                          DateTime?
+  activatedAt                       DateTime?
+  activationStatus                  ServiceAgreementActivationStatus  @default(NOT_READY)
+  activationSource                  ServiceAgreementActivationSource?
+  activationAttemptCount            Int                               @default(0)
+  activationAvailableAt             DateTime?
+  activationClaimedAt               DateTime?
+  activationLeaseExpiresAt          DateTime?
+  activationClaimToken              String?                           @db.VarChar(36)
+  activationLastError               String?
+  activationRequestedById           String?
+  activationReason                  String?                           @db.VarChar(1000)
+  cancelledAt                       DateTime?
+  createdAt                         DateTime                          @default(now())
+  updatedAt                         DateTime                          @updatedAt
+  workspace                         Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  generatedDocument                 GeneratedDocument                 @relation(fields: [workspaceId, generatedDocumentId], references: [workspaceId, id], onDelete: Restrict)
+  primaryCompany                    Company                           @relation("ServiceAgreementPrimaryCompany", fields: [workspaceId, primaryCompanyId], references: [workspaceId, id], onDelete: Restrict)
+  activationRequestedBy             User?                             @relation("ServiceAgreementActivationRequester", fields: [activationRequestedById], references: [id], onDelete: SetNull)
+  entities                          ServiceAgreementEntity[]
+  items                             ServiceAgreementItem[]
+  clientServices                    ClientService[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, generatedDocumentId])
+  @@index([workspaceId])
+  @@index([workspaceId, status, updatedAt])
+  @@index([workspaceId, primaryCompanyId])
+}
+
+model ServiceAgreementEntity {
+  id           String                       @id @default(cuid())
+  workspaceId  String
+  agreementId  String
+  companyId    String
+  nameSnapshot String                       @db.VarChar(255)
+  uenSnapshot  String                       @db.VarChar(50)
+  displayOrder Int                          @default(0)
+  workspace    Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  agreement    ServiceAgreement             @relation(fields: [workspaceId, agreementId], references: [workspaceId, id], onDelete: Cascade)
+  company      Company                      @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  itemLinks    ServiceAgreementItemEntity[]
+  feeLines     ServiceAgreementFeeLine[]
+
+  @@unique([workspaceId, id])
+  @@unique([agreementId, companyId])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([agreementId, displayOrder])
+}
+
+model ServiceAgreementItem {
+  id                          String                       @id @default(cuid())
+  workspaceId                 String
+  agreementId                 String
+  serviceVariantId            String
+  variantVersion              Int
+  familyNameSnapshot          String                       @db.VarChar(200)
+  variantNameSnapshot         String                       @db.VarChar(200)
+  serviceCadence              ServiceCadence
+  customCadenceLabel          String?                      @db.VarChar(100)
+  sowPartialId                String
+  partialVersion              Int
+  partialContentSnapshot      String
+  partialPlaceholdersSnapshot Json
+  partialDependencySnapshot   Json
+  startDate                   DateTime                     @db.Date
+  endDate                     DateTime?                    @db.Date
+  fieldValues                 Json                         @default("{}")
+  displayOrder                Int                          @default(0)
+  createdAt                   DateTime                     @default(now())
+  updatedAt                   DateTime                     @updatedAt
+  workspace                   Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  agreement                   ServiceAgreement             @relation(fields: [workspaceId, agreementId], references: [workspaceId, id], onDelete: Cascade)
+  serviceVariant              ServiceVariant               @relation(fields: [workspaceId, serviceVariantId], references: [workspaceId, id], onDelete: Restrict)
+  sowPartial                  TemplatePartial              @relation(fields: [workspaceId, sowPartialId], references: [workspaceId, id], onDelete: Restrict)
+  entityLinks                 ServiceAgreementItemEntity[]
+  feeLines                    ServiceAgreementFeeLine[]
+  clientServices              ClientService[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, agreementId, displayOrder])
+  @@index([workspaceId, serviceVariantId])
+}
+
+model ServiceAgreementItemEntity {
+  id                String                 @id @default(cuid())
+  workspaceId       String
+  itemId            String
+  agreementEntityId String
+  workspace         Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  item              ServiceAgreementItem   @relation(fields: [workspaceId, itemId], references: [workspaceId, id], onDelete: Cascade)
+  agreementEntity   ServiceAgreementEntity @relation(fields: [workspaceId, agreementEntityId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@unique([itemId, agreementEntityId])
+  @@index([workspaceId])
+  @@index([workspaceId, agreementEntityId])
+}
+
+model ServiceAgreementFeeLine {
+  id                    String                 @id @default(cuid())
+  workspaceId           String
+  itemId                String
+  agreementEntityId     String
+  description           String                 @db.VarChar(500)
+  // Integer cents (SGD), never a decimal amount.
+  amountCents           BigInt
+  currency              String                 @default("SGD") @db.VarChar(3)
+  billingFrequency      BillingFrequency
+  customFrequencyLabel  String?                @db.VarChar(100)
+  billingStartDate      DateTime?              @db.Date
+  // Prepaid follows the schedule; postpaid bills when its trigger filing is Filed (copied to the client service fee line).
+  billingTiming         BillingTiming          @default(PREPAID)
+  // Postpaid only: the filing that raises the bill (see POSTPAID_TRIGGERS).
+  postpaidTrigger       String?                @db.VarChar(60)
+  // Postpaid only: quantity tiers; null for a fixed amount.
+  tieredPricing         Json?
+  // An explicit "included at no charge": a zero amount is then intended, not an unpriced fee.
+  isIncluded            Boolean                @default(false)
+  displayOrder          Int                    @default(0)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  workspace             Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  item                  ServiceAgreementItem   @relation(fields: [workspaceId, itemId], references: [workspaceId, id], onDelete: Cascade)
+  agreementEntity       ServiceAgreementEntity @relation(fields: [workspaceId, agreementEntityId], references: [workspaceId, id], onDelete: Cascade)
+  clientServiceFeeLines ClientServiceFeeLine[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, itemId, displayOrder])
+  @@index([workspaceId, agreementEntityId])
+}
+
+model ServiceVariantFeeTemplate {
+  id                   String           @id @default(cuid())
+  workspaceId          String
+  variantId            String
+  description          String           @db.VarChar(500)
+  // Integer cents (SGD); null when the amount is set per engagement.
+  defaultAmountCents   BigInt?
+  currency             String           @default("SGD") @db.VarChar(3)
+  billingFrequency     BillingFrequency
+  customFrequencyLabel String?          @db.VarChar(100)
+  billingTiming        BillingTiming    @default(PREPAID)
+  // Postpaid only: the filing that raises the bill (see POSTPAID_TRIGGERS).
+  postpaidTrigger      String?          @db.VarChar(60)
+  // Postpaid only: quantity tiers (see billing/tiered-pricing); null for a fixed amount.
+  tieredPricing        Json?
+  displayOrder         Int              @default(0)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  workspace            Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  variant              ServiceVariant   @relation(fields: [workspaceId, variantId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, variantId, displayOrder])
+}

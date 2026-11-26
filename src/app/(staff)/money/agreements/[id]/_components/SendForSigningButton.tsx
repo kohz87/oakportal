@@ -1,0 +1,27 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { Button } from "@/components/ui";
+import type { ActionState } from "@/app/(staff)/_shared/action-result";
+import { FormError } from "@/app/(staff)/_shared/FormError";
+import { sendForSigningAction } from "../actions/send-for-signing-action";
+
+export function SendForSigningButton({ agreementId }: { agreementId: string }) {
+  const [state, formAction, pending] = useActionState<ActionState<{ envelopeId: string }>, FormData>(sendForSigningAction, null);
+  return (
+    <form action={formAction}>
+      <input type="hidden" name="agreementId" value={agreementId} />
+      <p className="co-hint">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
+      <Button type="submit" variant="primary" disabled={pending} icon="pen">
+        {pending ? "Preparing…" : "Prepare for signing"}
+      </Button>
+      {state?.ok ? (
+        <p className="co-hint">
+          Envelope ready. <Link href={"/documents/esigning?envelope=" + state.envelopeId}>Open it to send</Link>.
+        </p>
+      ) : null}
+      <FormError state={state} />
+    </form>
+  );
+}

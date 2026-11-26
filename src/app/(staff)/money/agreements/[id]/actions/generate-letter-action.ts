@@ -1,0 +1,21 @@
+"use server";
+
+import { requireCtx } from "@/lib/auth/require-ctx";
+import type { ActionResult } from "@/app/(staff)/_shared/action-result";
+import { formText } from "@/app/(staff)/_shared/form-text";
+import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
+import { revalidateAgreement } from "@/app/(staff)/money/agreements/_lib/revalidate-agreement";
+import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+
+// Renders the engagement letter from the current draft. The result lists any letter placeholders still empty.
+export async function generateLetterAction(_previous: unknown, formData: FormData): Promise<ActionResult<{ missing: string[] }>> {
+  const agreementId = formText(formData, "agreementId") ?? "";
+  try {
+    const ctx = await requireCtx();
+    const result = await generateEngagementLetter(ctx, { agreementId });
+    revalidateAgreement(agreementId);
+    return { ok: true, missing: result.missing };
+  } catch (err) {
+    return mapActionError(err);
+  }
+}

@@ -1,0 +1,127 @@
+// Money: client service fee lines, billing occurrences and billing coverage issues.
+
+model ClientServiceFeeLine {
+  id                       String                   @id @default(cuid())
+  workspaceId              String
+  clientServiceId          String
+  sourceAgreementFeeLineId String?
+  description              String                   @db.VarChar(500)
+  // Integer cents (SGD), never a decimal amount.
+  amountCents              BigInt
+  currency                 String                   @default("SGD") @db.VarChar(3)
+  billingFrequency         BillingFrequency
+  customFrequencyLabel     String?                  @db.VarChar(100)
+  billingStartDate         DateTime?                @db.Date
+  scheduleConfig           Json?
+  // Prepaid follows the schedule; postpaid bills when its trigger filing is Filed.
+  billingTiming            BillingTiming            @default(PREPAID)
+  // Postpaid only: the filing that raises the bill (see POSTPAID_TRIGGERS).
+  postpaidTrigger          String?                  @db.VarChar(60)
+  // Postpaid only: quantity tiers (see billing/tiered-pricing); null for a fixed amount.
+  tieredPricing            Json?
+  // Included at no charge: a zero amount is intended (no coverage issue).
+  isIncluded               Boolean                  @default(false)
+  isActive                 Boolean                  @default(true)
+  deletedAt                DateTime?
+  deletedReason            String?                  @db.VarChar(1000)
+  displayOrder             Int                      @default(0)
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  workspace                Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  clientService            ClientService            @relation(fields: [workspaceId, clientServiceId], references: [workspaceId, id], onDelete: Cascade)
+  sourceAgreementFeeLine   ServiceAgreementFeeLine? @relation(fields: [workspaceId, sourceAgreementFeeLineId], references: [workspaceId, id], onDelete: Restrict)
+  billingOccurrences       BillingOccurrence[]
+  billingCoverageIssues    BillingCoverageIssue[]
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, id, clientServiceId])
+  @@unique([workspaceId, clientServiceId, sourceAgreementFeeLineId])
+  @@index([workspaceId])
+  @@index([workspaceId, clientServiceId, displayOrder])
+}
+
+model BillingOccurrence {
+  id                                  String                  @id @default(cuid())
+  workspaceId                         String
+  companyId                           String
+  clientServiceId                     String
+  feeLineId                           String
+  billingPeriodKey                    String                  @db.VarChar(100)
+  scheduleEntryKey                    String                  @default("") @db.VarChar(64)
+  generationKey                       String                  @db.VarChar(100)
+  calculatedExpectedDate              DateTime                @db.Date
+  operativeExpectedDate               DateTime                @db.Date
+  dateOverridden                      Boolean                 @default(false)
+  dateOverrideReason                  String?                 @db.VarChar(1000)
+  dateOverriddenAt                    DateTime?
+  dateOverriddenById                  String?
+  // Integer cents (SGD). Currency fields hold the ISO code of each amount.
+  baseAmountCents                     BigInt
+  baseCurrency                        String                  @db.VarChar(3)
+  operativeAmountCents                BigInt
+  operativeCurrency                   String                  @db.VarChar(3)
+  // Tiered postpaid entries: the quantity billed; null until staff enter it.
+  quantity                            Decimal?                @db.Decimal(14, 2)
+  valueOverridden                     Boolean                 @default(false)
+  valueOverrideReason                 String?                 @db.VarChar(1000)
+  valueOverriddenAt                   DateTime?
+  valueOverriddenById                 String?
+  status                              BillingOccurrenceStatus @default(OPEN)
+  billedDate                          DateTime?               @db.Date
+  markedBilledAt                      DateTime?
+  markedBilledById                    String?
+  externalReference                   String?                 @db.VarChar(200)
+  notes                               String?                 @db.Text
+  waivedAt                            DateTime?
+  waivedById                          String?
+  waiverReason                        String?                 @db.VarChar(1000)
+  cancelledAt                         DateTime?
+  cancelledById                       String?
+  cancellationReason                  String?                 @db.VarChar(1000)
+  // Plain id: reconciliation requests are not ported yet.
+  cancellationReconciliationRequestId String?
+  createdAt                           DateTime                @default(now())
+  updatedAt                           DateTime                @updatedAt
+  workspace                           Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company                             Company                 @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  clientService                       ClientService           @relation(fields: [workspaceId, clientServiceId, companyId], references: [workspaceId, id, companyId], onDelete: Restrict)
+  feeLine                             ClientServiceFeeLine    @relation(fields: [workspaceId, feeLineId, clientServiceId], references: [workspaceId, id, clientServiceId], onDelete: Restrict)
+  dateOverriddenBy                    User?                   @relation("BillingOccurrenceDateOverrideActor", fields: [dateOverriddenById], references: [id], onDelete: Restrict)
+  valueOverriddenBy                   User?                   @relation("BillingOccurrenceValueOverrideActor", fields: [valueOverriddenById], references: [id], onDelete: Restrict)
+  markedBilledBy                      User?                   @relation("BillingOccurrenceBilledActor", fields: [markedBilledById], references: [id], onDelete: Restrict)
+  waivedBy                            User?                   @relation("BillingOccurrenceWaiverActor", fields: [waivedById], references: [id], onDelete: Restrict)
+  cancelledBy                         User?                   @relation("BillingOccurrenceCancellationActor", fields: [cancelledById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, feeLineId, billingPeriodKey, scheduleEntryKey, generationKey])
+  @@index([workspaceId])
+  @@index([workspaceId, operativeExpectedDate, status])
+  @@index([workspaceId, companyId, operativeExpectedDate, status])
+  @@index([workspaceId, clientServiceId, operativeExpectedDate])
+}
+
+model BillingCoverageIssue {
+  id              String                       @id @default(cuid())
+  workspaceId     String
+  companyId       String
+  clientServiceId String
+  feeLineId       String?
+  type            BillingCoverageIssueType
+  severity        BillingCoverageIssueSeverity
+  issueKey        String                       @db.VarChar(64)
+  details         Json                         @default("{}")
+  firstDetectedAt DateTime                     @default(now())
+  lastDetectedAt  DateTime                     @default(now())
+  resolvedAt      DateTime?
+  createdAt       DateTime                     @default(now())
+  updatedAt       DateTime                     @updatedAt
+  workspace       Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company         Company                      @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  clientService   ClientService                @relation(fields: [workspaceId, clientServiceId, companyId], references: [workspaceId, id, companyId], onDelete: Restrict)
+  feeLine         ClientServiceFeeLine?        @relation(fields: [workspaceId, feeLineId, clientServiceId], references: [workspaceId, id, clientServiceId], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, clientServiceId, resolvedAt])
+  @@index([workspaceId, companyId, severity, resolvedAt])
+}

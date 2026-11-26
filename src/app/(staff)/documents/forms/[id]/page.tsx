@@ -86,7 +86,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         </>
       ) : null}
       {tab === "responses" ? (
-        <Card title="Responses" subtitle={"Showing " + responses.length + " of " + form.submissionsCount + " responses"}>
+        <Card title="Responses" subtitle={"Showing " + responses.length + " of " + form.submissionsCount + (form.submissionsCount === 1 ? " response" : " responses")}>
           <FormResponsesTable formId={id} rows={responses} />
         </Card>
       ) : null}

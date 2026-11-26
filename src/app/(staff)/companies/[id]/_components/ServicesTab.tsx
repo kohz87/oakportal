@@ -5,6 +5,7 @@ import { PermissionError } from "@/lib/errors";
 import { dateText } from "@/lib/labels/date-text";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
+import { AgreementsCard } from "./AgreementsCard";
 import { serviceStatusView } from "../../../services/_lib/service-status";
 
 export interface ServicesTabProps {
@@ -72,6 +73,7 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
           emptyHint="Assign a service from the Services screen."
         />
       </Card>
+      <AgreementsCard companyId={companyId} ctx={ctx} />
       <Card title="Next deadlines" subtitle="Open, earliest due first">
         <DataTable
           columns={DEADLINE_COLUMNS}

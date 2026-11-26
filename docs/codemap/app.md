@@ -304,12 +304,89 @@ src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, builds A
 
 ## src/app/(staff)/money/billing
 src/app/(staff)/money/billing/page.tsx — Placeholder page for /money/billing (Phase 4)
+src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
+src/app/(staff)/money/billing/_components/BillingBulkBar.tsx — billed date, reference and submit for selected rows
+src/app/(staff)/money/billing/_components/BillingCoverageBanner.tsx — coverage banner
+src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search and company filter
+src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts
+src/app/(staff)/money/billing/_components/BillingTable.tsx — table with selection, columns and row actions
+src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog and form
+src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
+src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card
+src/app/(staff)/money/billing/_components/ReopenButton.tsx — reopen button
+src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and form
+src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
+src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
+src/app/(staff)/money/billing/_lib/format-day-key.ts — day key to "25 Nov 2026"
+src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
+src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
+src/app/(staff)/money/billing/actions/defer-occurrence-action.ts — defer action
+src/app/(staff)/money/billing/actions/mark-occurrences-billed-action.ts — bulk billed action
+src/app/(staff)/money/billing/actions/reopen-occurrence-action.ts — reopen action
+src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive action
+src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
 
 ## src/app/(staff)/money/coa
 src/app/(staff)/money/coa/page.tsx — Placeholder page for /money/coa (Phase 4)
+src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AccountRowActions.tsx — Account row actions component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AccountTree.tsx — uses CSS classes and `flattenAccountTree`.
+src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingRowActions.tsx — Mapping row actions component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings panel component of the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/account-type-tone.ts — Account type tone helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/flatten-account-tree.ts — Flatten account tree helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/group-accounts.test.ts — Tests for group accounts (chart of accounts).
+src/app/(staff)/money/coa/_lib/group-accounts.ts — Group accounts helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/read-account-form.ts — Read account form helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/read-mapping-form.ts — Read mapping form helper for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/archive-account-action.ts — Archive account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/create-account-action.ts — Create account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/create-mapping-action.ts — Create mapping server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/delete-mapping-action.ts — Delete mapping server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/update-account-action.ts — Update account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
 
 ## src/app/(staff)/money/fx
 src/app/(staff)/money/fx/page.tsx — Placeholder page for /money/fx (Phase 4)
+src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests for agreement status view (agreements).
+src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/form-list.ts — Form list helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/parse-amount-cents.test.ts — Tests for parse amount cents (agreements).
+src/app/(staff)/money/agreements/_lib/parse-amount-cents.ts — Parse amount cents helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/revalidate-agreement.ts — Revalidate agreement helper for the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — inline styles replaced by classes.
+src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/activate-agreement-action.ts — Activate agreement server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.ts — Generate letter server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Send for signing server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/page.tsx — grids use classes.
+src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — inline styles replaced by classes.
+src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/RateFilters.tsx — Rate filters component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/RateRowActions.tsx — Rate row actions component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/SyncButtons.tsx — Sync buttons component of the exchange rates screen.
+src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
+src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
+src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
+src/app/(staff)/money/fx/actions/create-manual-rate-action.ts — Create manual rate server action for the exchange rates screen.
+src/app/(staff)/money/fx/actions/delete-manual-rate-action.ts — Delete manual rate server action for the exchange rates screen.
+src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual rate server action for the exchange rates screen.
 
 ## src/app/(staff)
 src/app/(staff)/page.tsx — Home placeholder (greeting only)
@@ -484,6 +561,7 @@ src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — cre
 src/app/(staff)/companies/[id]/actions/mark-item-received-action.ts — mark an item received
 src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
 src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
+src/app/(staff)/companies/[id]/actions/create-agreement-action.ts — Create agreement server action for the agreements screen.
 src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
 src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — wizard state and step container
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
@@ -955,6 +1033,7 @@ src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: 
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
 src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Accept all, Reject all and Apply accepted changes for one intake item
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
+src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — company and contact datalist inputs for linking an intake item.
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
 src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
 src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it
@@ -964,6 +1043,7 @@ src/app/(staff)/documents/intake/actions/apply-proposal-action.ts — Applies th
 src/app/(staff)/documents/intake/actions/approve-agent-action.ts — Approves an agent item that has an applier; the approving person is recorded and the change is applied
 src/app/(staff)/documents/intake/actions/decide-field-action.ts — Accepts or rejects one field
 src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject all, or Reject on an agent item
+src/app/(staff)/documents/intake/actions/link-record-action.ts — server action that links an intake item to a record.
 
 ## src/app/(public)/verify/[id]/download/_lib
 src/app/(public)/verify/[id]/download/_lib/download-headers.ts — Headers for the signed PDF download: attachment, nosniff, no cache, no referrer.

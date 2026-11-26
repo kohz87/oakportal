@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ActivityTab } from "./ActivityTab";
 import type { CompanyTab } from "./company-tabs";
 import type { CompanyView } from "./company-view";
+import { BillingTab } from "./BillingTab";
 import { ComingLaterTab } from "./ComingLaterTab";
 import { ContactsTab } from "./ContactsTab";
 import { DocumentsTab } from "./DocumentsTab";
@@ -26,5 +27,6 @@ export function TabBody({ tab, companyId, view, ctx }: TabBodyProps) {
   if (tab === "services") return <ServicesTab companyId={companyId} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
   if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} />;
+  if (tab === "billing") return <BillingTab companyId={companyId} />;
   return <ComingLaterTab tab={tab} />;
 }

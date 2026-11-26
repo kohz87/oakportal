@@ -1,0 +1,206 @@
+import "./load-test-env";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { PermissionAction } from "@/generated/prisma/client";
+import { db } from "@/lib/db/client";
+import { ValidationError } from "@/lib/errors";
+import { createCompany } from "@/server/companies/create-company";
+import { activateAgreement } from "@/server/agreements/activate-agreement";
+import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
+import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+import { loadAgreement } from "@/server/agreements/load-agreement";
+import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
+import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
+import { terminateAgreement } from "@/server/agreements/terminate-agreement";
+import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
+import { listCompanyAgreements } from "@/server/agreements/list-company-agreements";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeServiceCatalog } from "./helpers/make-service-catalog";
+import { makeUser } from "./helpers/make-user";
+import { makeWorkspace } from "./helpers/make-workspace";
+import { personCtx } from "./helpers/person-ctx";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { uniqueSuffix } from "./helpers/unique-suffix";
+
+// The letter PDF is rendered by a headless browser; the test swaps it for a small PDF so it runs anywhere.
+vi.mock("@/lib/pdf/html-to-pdf", async () => {
+  const { makePdfBytes: make } = await import("./helpers/make-pdf-bytes");
+  return { htmlToPdf: async () => make(["Engagement letter"]) };
+});
+
+
+const GRANTS: [string, PermissionAction][] = [
+  ["billing", "CREATE"],
+  ["billing", "READ"],
+  ["billing", "UPDATE"],
+  ["services", "CREATE"],
+  ["services", "READ"],
+  ["services", "UPDATE"],
+  ["catalog", "READ"],
+  ["companies", "CREATE"],
+  ["companies", "READ"],
+  ["templates", "READ"],
+  ["generation", "CREATE"],
+  ["generation", "READ"],
+  ["generation", "UPDATE"],
+  ["vault", "CREATE"],
+  ["vault", "READ"],
+  ["esigning", "CREATE"],
+  ["esigning", "READ"],
+  ["esigning", "UPDATE"],
+  ["esigning", "APPROVE"],
+];
+
+beforeAll(() => {
+  process.env.ENCRYPTION_KEY ??= "cd".repeat(32);
+});
+
+async function setup(label: string) {
+  const ws = await makeWorkspace(label);
+  const role = await makeRole(ws.id, GRANTS);
+  const user = await makeUser({ name: "Mei Ling Tan" });
+  await makeMembership(user.id, ws.id, role.id);
+  const ctx = personCtx(user.id, ws.id, role.id);
+  const suffix = uniqueSuffix();
+  const primary = await createCompany(ctx, { uen: "2026" + suffix.slice(0, 5).toLowerCase() + "K", name: "Kopi Lane Holdings Pte Ltd" });
+  const related = await createCompany(ctx, { uen: "2027" + suffix.slice(0, 5).toLowerCase() + "K", name: "Harbourline Logistics Pte Ltd" });
+  const officer = await db.companyOfficer.create({
+    data: { workspaceId: ws.id, companyId: primary.id, role: "DIRECTOR", name: "Mei Ling Tan", isCurrent: true },
+  });
+  const catalog = await makeServiceCatalog(ws.id);
+  const partial = await db.templatePartial.create({
+    data: {
+      workspaceId: ws.id,
+      name: "SOW_Test_" + suffix,
+      content: "<p>Annual compliance for year of assessment {{service.fields.ya}}.</p>",
+      placeholders: [{ key: "service.fields.ya", label: "Year of assessment", required: true }],
+      category: "AGREEMENT",
+      createdById: user.id,
+    },
+  });
+  await db.serviceVariant.update({ where: { id: catalog.variant.id }, data: { sowPartialId: partial.id } });
+  await db.serviceVariantFeeTemplate.create({
+    data: {
+      workspaceId: ws.id,
+      variantId: catalog.variant.id,
+      description: "Annual secretarial fee",
+      defaultAmountCents: BigInt(220000),
+      billingFrequency: "ANNUALLY",
+    },
+  });
+  const template = await db.documentTemplate.create({
+    data: {
+      workspaceId: ws.id,
+      name: "Engagement letter " + suffix,
+      content: "<p>Engagement letter</p>",
+      contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Engagement letter" }] }] },
+      placeholders: [],
+      category: "CONTRACT",
+      createdById: user.id,
+    },
+  });
+  const draftInput = {
+    primaryCompanyId: primary.id,
+    relatedCompanyIds: [related.id],
+    templateId: template.id,
+    agreementDate: "2026-11-25",
+    effectiveDate: null,
+    termMonths: 12,
+    representativeOfficerIds: [officer.id],
+    signerOfficerIds: [officer.id],
+    items: [{ serviceVariantId: catalog.variant.id, entityCompanyIds: [primary.id, related.id], startDate: "2026-12-01", endDate: null, fieldValues: { ya: "2026" } }],
+  };
+  return { ws, ctx, user, primary, related, officer, catalog, partial, template, draftInput };
+}
+
+describe("service agreements", () => {
+  it("drafts, letters, sends for signing, activates on completion, and is idempotent", async () => {
+    const t = await setup("agreements-flow");
+    try {
+      const draft = await createAgreementDraft(t.ctx, t.draftInput);
+      const view = await loadAgreement(t.ctx, draft.agreementId);
+      expect(view.status).toBe("DRAFT");
+      expect(view.entities.map((e) => e.companyId)).toEqual([t.primary.id, t.related.id]);
+      expect(view.items).toHaveLength(1);
+      // One fee line per company covered, copied from the variant's fee template.
+      expect(view.items[0].feeLines.map((f) => [f.companyId, f.amountCents])).toEqual([
+        [t.primary.id, 220000],
+        [t.related.id, 220000],
+      ]);
+
+      // The letter exists as a draft document and renders to a PDF.
+      const letter = await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
+      expect(letter.status).toBe("GENERATED");
+      const document = await db.generatedDocument.findFirstOrThrow({ where: { id: draft.generatedDocumentId } });
+      expect(document.pdfFileId).not.toBeNull();
+
+      // Sending prepares a draft envelope with the finalised letter and the officer as signer.
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      const again = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      expect(again.envelopeId).toBe(envelopeId);
+      const envelope = await db.esigningEnvelope.findFirstOrThrow({
+        where: { id: envelopeId },
+        include: { documents: true, recipients: true },
+      });
+      expect(envelope.status).toBe("DRAFT");
+      expect(envelope.documents).toHaveLength(1);
+      expect(envelope.documents[0].generatedDocumentId).toBe(draft.generatedDocumentId);
+      expect(envelope.recipients.map((r) => r.officerId)).toEqual([t.officer.id]);
+
+      // A draft cannot be edited while its letter is out for signing.
+      await expect(updateAgreementDraft(t.ctx, { ...t.draftInput, agreementId: draft.agreementId })).rejects.toThrow(/out for signing/);
+
+      // The envelope completes; the hook activates the agreement.
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED", completedAt: new Date() } });
+      const done = await onEnvelopeCompleted(t.ctx, envelopeId);
+      expect(done).toEqual({ agreementId: draft.agreementId, activated: true });
+
+      const active = await loadAgreement(t.ctx, draft.agreementId);
+      expect(active.status).toBe("EFFECTIVE");
+      expect(active.liveServiceCount).toBe(2);
+      const services = await db.clientService.findMany({
+        where: { agreementId: draft.agreementId },
+        include: { feeLines: true },
+        orderBy: { companyId: "asc" },
+      });
+      expect(services).toHaveLength(2);
+      for (const service of services) {
+        expect(service.source).toBe("AGREEMENT");
+        expect(service.status).toBe("ACTIVE");
+        expect(service.feeLines).toHaveLength(1);
+        expect(service.feeLines[0].amountCents).toBe(BigInt(220000));
+        expect(service.feeLines[0].sourceAgreementFeeLineId).not.toBeNull();
+      }
+
+      // Second call and manual activation change nothing.
+      expect(await onEnvelopeCompleted(t.ctx, envelopeId)).toEqual({ agreementId: draft.agreementId, activated: false });
+      const manual = await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      expect(manual.alreadyActive).toBe(true);
+      expect(await db.clientService.count({ where: { agreementId: draft.agreementId } })).toBe(2);
+
+      const listed = await listCompanyAgreements(t.ctx, t.primary.id);
+      expect(listed.map((row) => row.id)).toContain(draft.agreementId);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("refuses to send an agreement with a fee still at zero, and cancels a draft", async () => {
+    const t = await setup("agreements-cancel");
+    try {
+      const draft = await createAgreementDraft(t.ctx, {
+        ...t.draftInput,
+        relatedCompanyIds: [],
+        items: [{ ...t.draftInput.items[0], entityCompanyIds: [t.primary.id], fieldValues: {} }],
+      });
+      await expect(sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId })).rejects.toBeInstanceOf(ValidationError);
+
+      const cancelled = await terminateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client withdrew the proposal" });
+      expect(cancelled.endedServiceCount).toBe(0);
+      expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("CANCELLED");
+      await expect(activateAgreement(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow(/cancelled/);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+});

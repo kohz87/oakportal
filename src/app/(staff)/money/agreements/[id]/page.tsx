@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { EmptyState, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import type { Ctx } from "@/lib/ctx/types";
+import { NotFoundError, PermissionError } from "@/lib/errors";
+import { loadAgreement } from "@/server/agreements/load-agreement";
+import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
+import { AgreementActivationCard } from "./_components/AgreementActivationCard";
+import { AgreementDraftEditor } from "./_components/AgreementDraftEditor";
+import { AgreementItemsCard } from "./_components/AgreementItemsCard";
+import { AgreementLetterCard } from "./_components/AgreementLetterCard";
+import { AgreementSigningCard } from "./_components/AgreementSigningCard";
+import { AgreementSummaryCard } from "./_components/AgreementSummaryCard";
+
+export const metadata: Metadata = { title: "Service agreement · Oakportal" };
+
+// One service agreement: its terms, services and fees (editable while a draft), the letter, signing and activation.
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  let ctx: Ctx;
+  try {
+    ctx = await requireCtx();
+  } catch (err) {
+    if (err instanceof PermissionError) redirect("/login");
+    throw err;
+  }
+  let view: Awaited<ReturnType<typeof loadAgreement>>;
+  try {
+    view = await loadAgreement(ctx, id);
+  } catch (err) {
+    if (err instanceof NotFoundError) notFound();
+    if (err instanceof PermissionError) {
+      return (
+        <section className="card">
+          <EmptyState title="You cannot see this agreement" description={err.message} />
+        </section>
+      );
+    }
+    throw err;
+  }
+  const envelope = await loadAgreementEnvelope(ctx, view.generatedDocumentId);
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href={"/companies/" + view.primaryCompanyId + "?tab=services"}>{view.primaryCompanyName}</Link>}
+        title="Service agreement"
+        subtitle={view.documentTitle}
+      />
+      <div className="grid money-min-340">
+        <AgreementSummaryCard view={view} />
+        <AgreementActivationCard view={view} />
+      </div>
+      {view.status === "DRAFT" ? <AgreementDraftEditor view={view} /> : <AgreementItemsCard view={view} />}
+      <div className="grid money-min-340">
+        <AgreementLetterCard view={view} />
+        <AgreementSigningCard view={view} envelope={envelope} />
+      </div>
+    </>
+  );
+}

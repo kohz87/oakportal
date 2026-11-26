@@ -1,3 +1,4 @@
+import { resolveFormChildren } from "./resolve-form-children.mjs";
 import { firstRecordId } from "./first-record-id.mjs";
 import { readSeedValue } from "./read-seed-value.mjs";
 import { resolvedIds } from "./resolved-ids.mjs";
@@ -23,4 +24,9 @@ export async function resolveIds(page) {
   for (const [kind, [url, prefix]] of Object.entries(lists)) {
     resolvedIds[kind] = (await firstRecordId(page, url, prefix)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";
   }
+  // The first agreement link on the first company's Services tab; none is seeded, so this is usually empty.
+  resolvedIds.agreement = resolvedIds.company
+    ? (await firstRecordId(page, "/companies/" + resolvedIds.company + "?tab=services", "/money/agreements/")) || process.env.CHECK_AGREEMENT_ID || ""
+    : "";
+  await resolveFormChildren(page);
 }

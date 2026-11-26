@@ -13,7 +13,7 @@ scripts/lib/count-code-lines.mjs — Counts lines of code, ignoring blanks and c
 
 ## scripts/lib/screens
 scripts/lib/screens/check-width.mjs — Visits one screen at one viewport width, screenshots it and reports problems
-scripts/lib/screens/concrete-path.mjs — Replaces dynamic route segments with a sample id
+scripts/lib/screens/concrete-path.mjs — Replaces dynamic route segments with resolved ids ([rid] and [did] use the form that holds them)
 scripts/lib/screens/constants.mjs — Shared settings for the screen check (URLs, widths, timeouts, output folder)
 scripts/lib/screens/first-line.mjs — First line of an error message
 scripts/lib/screens/inspect-page.mjs — Browser-side layout facts for the current page
@@ -111,3 +111,15 @@ tests/integration/forms-public.test.ts — Integration: save, resume, submit, ra
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
+tests/integration/agreements-flow.test.ts — Tests for agreements flow (this area).
+tests/integration/billing-engine.test.ts — engine integration tests (9)
+tests/integration/billing-seed.test.ts — seed integration test
+tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
+tests/integration/intake-fixes.test.ts — integration tests for ID masking, linking before apply, accept-all and decide locking, and the ID number applier.
+tests/integration/link-proposal-record.test.ts — integration tests for linking, permissions, status, workspace scope and audit.
+tests/integration/money-coa.test.ts — chart of accounts integration tests
+tests/integration/money-fx.test.ts — FX integration tests
+
+## scripts/lib/screens (form children)
+scripts/lib/screens/resolve-form-children.mjs — Finds a real form response id and draft id (and their form) for the screenshot run
+scripts/lib/screens/skip-unresolved-path.mjs — Skips agreement screen paths when no agreement exists to open.

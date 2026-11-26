@@ -1,9 +1,12 @@
 import { ButtonLink } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { listFeeTemplates } from "@/server/billing/fee-templates/list-fee-templates";
 import type { ServiceVariantDto } from "@/server/catalog/to-service-variant-dto";
 import { cadenceLabel } from "../_lib/cadence-label";
 import type { AttachableRule } from "../_lib/list-attachable-rules";
 import { archiveVariantAction } from "../actions/archive-variant-action";
 import { ArchiveButton } from "./ArchiveButton";
+import { FeeTemplateDialog } from "./FeeTemplateDialog";
 import { VariantFormDialog } from "./VariantFormDialog";
 import { VariantRulesDialog } from "./VariantRulesDialog";
 
@@ -13,7 +16,8 @@ export interface VariantRowProps {
 }
 
 // One variant of a family: cadence, version and rule count, with its actions.
-export function VariantRow({ variant, rules }: VariantRowProps) {
+export async function VariantRow({ variant, rules }: VariantRowProps) {
+  const templates = await listFeeTemplates(await requireCtx(), variant.id);
   const count = variant.ruleLinks.length;
   const ruleText = count === 1 ? "1 deadline rule" : count + " deadline rules";
   const cadence = cadenceLabel(variant.serviceCadence, variant.customCadenceLabel);
@@ -28,6 +32,7 @@ export function VariantRow({ variant, rules }: VariantRowProps) {
           Edit wording
         </ButtonLink>
         <VariantRulesDialog variantId={variant.id} variantName={variant.name} links={variant.ruleLinks} rules={rules} />
+        <FeeTemplateDialog variantId={variant.id} variantName={variant.name} templates={templates} />
         <VariantFormDialog
           familyId={variant.familyId}
           variant={{

@@ -6,12 +6,14 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { applyDefaultFeeLinesInTx } from "@/server/billing/apply-default-fee-lines-in-tx";
 import { buildClientRuleRow } from "./build-client-rule-row";
 import { loadRuleCatalog } from "./load-rule-catalog";
 import { proposeServiceChange } from "./propose-service-change";
 import { assignServiceSchema } from "./schemas";
 
-// Starts a client service from a service variant: creates the service and one rule row per variant link.
+// Starts a client service from a service variant: creates the service, one rule row per variant link and the
+// variant's default fee lines.
 export async function assignServiceVariant(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(assignServiceSchema, input);
   await requirePermission(ctx, "services", "create");
@@ -87,6 +89,8 @@ export async function assignServiceVariant(ctx: Ctx, input: unknown) {
       summary,
       after: { serviceVariantId: variant.id, ruleCount: ruleRows.length },
     });
+    // The variant's default fees are part of assigning the service (no separate billing permission check).
+    await applyDefaultFeeLinesInTx(tx, ctx, { clientServiceId: service.id });
     return { service, rules: ruleRows };
   });
 }

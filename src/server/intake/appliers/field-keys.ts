@@ -11,10 +11,10 @@ export const COMPANY_PROFILE_KEYS: readonly string[] = [
   "isGstRegistered", "gstRegistrationNumber", "gstRegistrationDate", "isRegisteredCharity", "charityUEN",
 ];
 
-// Contact fields the contact service accepts (updateContact), including the ID number and its type.
+// Contact fields the contact service accepts (updateContact), including the ID type. The ID number has its own applier.
 export const CONTACT_FIELD_KEYS: readonly string[] = [
   "contactType", "firstName", "lastName", "fullName", "alias", "nationality", "dateOfBirth", "gender",
-  "corporateName", "corporateUen", "fullAddress", "identificationType", "idNumber",
+  "corporateName", "corporateUen", "fullAddress", "identificationType",
 ];
 
 // The part of a key after its area prefix ("company.name" gives "name").

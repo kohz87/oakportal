@@ -6,7 +6,7 @@ import { NotFoundError } from "@/lib/errors";
 export async function loadDraftForSubmit(ctx: Ctx, formId: string, draftId: string) {
   const draft = await getScopedDb(ctx).formDraft.findFirst({
     where: { id: draftId, formId, expiresAt: { gt: new Date() } },
-    select: { id: true, companyId: true },
+    select: { id: true, companyId: true, contactLinkId: true },
   });
   if (!draft) throw new NotFoundError("This saved draft has expired or was removed.");
   return draft;

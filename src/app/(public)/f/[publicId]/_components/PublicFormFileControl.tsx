@@ -27,7 +27,7 @@ export function PublicFormFileControl({ field, storedName, uploadUrl }: PublicFo
         required={field.isRequired && storedName === null}
       />
       <p className="foot-note">PDF, PNG, JPEG, DOCX or XLSX, up to 25 MB. A phone photo works.</p>
-      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} size="sm" icon="upload">
+      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} formNoValidate size="sm" icon="upload">
         Upload this file
       </Button>
     </div>

@@ -2,6 +2,8 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertConditionOrder } from "./assert-condition-order";
+import { parseFieldCondition } from "./parse-field-condition";
 import { toJsonOrDbNull } from "./to-json-or-db-null";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readFieldOptions } from "./field-options";
@@ -16,6 +18,16 @@ export async function updateFormField(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "forms", "update");
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  if (data.condition !== undefined) {
+    const rows = await getScopedDb(ctx).formField.findMany({ where: { formId: form.id }, select: { id: true, key: true, position: true, condition: true } });
+    assertConditionOrder(
+      rows.map((row) => ({
+        key: row.key,
+        position: row.position,
+        condition: row.id === field.id ? data.condition ?? null : parseFieldCondition(row.condition),
+      })),
+    );
+  }
   const options = data.choices !== undefined
     ? toFieldOptionsJson({ ...readFieldOptions(field.options), choices: data.choices })
     : undefined;

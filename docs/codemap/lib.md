@@ -97,7 +97,7 @@ src/lib/db/assert-oakportal-db.test.ts — Tests for the Oakcloud database guard
 src/lib/db/assert-oakportal-db.ts — Refuses connection strings that could reach Oakcloud's database
 src/lib/db/assert-safe-query-args.test.ts — Tests for the include/select guard
 src/lib/db/assert-safe-query-args.ts — Rejects include or select of relations that are not allowed
-src/lib/db/business-models.ts — Models scoped by workspace (CRM and work models)
+src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms and money models)
 src/lib/db/check-nested.ts — Applies the nested-write guard with the known Json fields
 src/lib/db/check-write-data.ts — Blocks moving rows to another workspace
 src/lib/db/client.ts — Raw Prisma client (pg adapter)
@@ -398,6 +398,8 @@ src/lib/proposals/write-result.ts — What a write service returns when it can e
 ## Phase 3: documents (vault, requests, templates, generation)
 
 src/lib/jobs/jobs/document-request-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/billing-reconcile.ts — nightly billing reconcile job (registered at 23 3 * * *)
+src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan form uploads, and their stored files.
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates

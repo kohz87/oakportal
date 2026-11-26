@@ -1,0 +1,33 @@
+import { Card, Pill } from "@/components/ui";
+import { dateText } from "@/lib/labels/date-text";
+import type { AgreementView } from "@/server/agreements/to-agreement-view";
+import { ActivateAgreementButton } from "./ActivateAgreementButton";
+import { TerminateAgreementForm } from "./TerminateAgreementForm";
+
+// Activation turns the draft into live services. Termination cancels a draft, or ends an effective agreement's services.
+export function AgreementActivationCard({ view }: { view: AgreementView }) {
+  if (view.status === "CANCELLED") {
+    return (
+      <Card title="Activation" subtitle="Cancelled">
+        <Pill tone="grey">Cancelled</Pill>
+        {view.cancelledAt ? <p>Cancelled on {dateText(view.cancelledAt)}.</p> : null}
+      </Card>
+    );
+  }
+  if (view.status === "EFFECTIVE") {
+    return (
+      <Card title="Activation" subtitle={view.liveServiceCount + " live services"}>
+        <p>Effective since {view.activatedAt ? dateText(view.activatedAt) : "signing"}.</p>
+        <TerminateAgreementForm agreementId={view.id} />
+      </Card>
+    );
+  }
+  return (
+    <Card title="Activation" subtitle="Creates the services once the letter is signed or when you activate by hand">
+      <div className="money-row money-row-gap">
+        <ActivateAgreementButton agreementId={view.id} />
+      </div>
+      <TerminateAgreementForm agreementId={view.id} />
+    </Card>
+  );
+}

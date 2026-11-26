@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { ConflictError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
@@ -39,7 +40,9 @@ export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<Submi
   const values = validateFormAnswers(fields, data.answers);
   const draft = data.draftId ? await loadDraftForSubmit(ctx, form.id, data.draftId) : null;
   await verifyUploadAnswers(ctx, { formId: form.id, draftId: draft?.id ?? null, fields, values });
-  const link = data.contactLinkId ? await loadOpenContactLink(ctx, form.id, data.contactLinkId) : null;
+  // The link on the post wins; a resumed draft keeps the link it was started from.
+  const linkId = data.contactLinkId ?? draft?.contactLinkId ?? null;
+  const link = linkId ? await loadOpenContactLink(ctx, form.id, linkId) : null;
   const companyId = draft?.companyId ?? null;
   const contactId = link?.contactId ?? null;
 
@@ -80,9 +83,17 @@ export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<Submi
     if (draft) {
       // A draft's uploads are detached from the draft before the draft goes, so its cascade cannot delete them.
       await tx.formUpload.updateMany({ where: { draftId: draft.id }, data: { draftId: null } });
-      await tx.formDraft.deleteMany({ where: { id: draft.id } });
+      // Conditional: a second submit of the same draft finds it gone and is refused, rolling this response back.
+      const consumed = await tx.formDraft.deleteMany({ where: { id: draft.id } });
+      if (consumed.count === 0) throw new ConflictError("This saved draft was already submitted.");
     }
-    if (link) await tx.contactFormLink.updateMany({ where: { id: link.id }, data: { submissionId } });
+    if (link) {
+      const claimed = await tx.contactFormLink.updateMany({
+        where: { id: link.id, submissionId: null, unlinkedAt: null },
+        data: { submissionId },
+      });
+      if (claimed.count === 0) throw new ConflictError("This link has already been used.");
+    }
     if (proposalId) {
       await tx.proposal.create({
         data: {

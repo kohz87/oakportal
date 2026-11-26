@@ -21,7 +21,7 @@ export function FormListCard(props: FormListCardProps) {
       <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         <Pill tone={formStatusTone(props.status)}>{FORM_STATUS_LABEL[props.status]}</Pill>
         <Pill tone="grey">{props.fieldCount + " fields"}</Pill>
-        <Pill tone="grey">{props.submissionsCount + " responses"}</Pill>
+        <Pill tone="grey">{props.submissionsCount + (props.submissionsCount === 1 ? " response" : " responses")}</Pill>
       </span>
       <b style={{ fontSize: 15 }}>{props.title}</b>
       <span style={{ fontSize: 12.5, color: "var(--muted)" }}>

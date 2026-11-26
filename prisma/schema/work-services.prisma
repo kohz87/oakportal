@@ -5,7 +5,6 @@ model ClientService {
   workspaceId                     String
   companyId                       String
   source                          ClientServiceSource         @default(AGREEMENT)
-  // links to service agreements come in Phase 3 (plain ids until then)
   agreementId                     String?
   agreementItemId                 String?
   serviceVariantId                String
@@ -17,7 +16,8 @@ model ClientService {
   startDate                       DateTime                    @db.Date
   endDate                         DateTime?                   @db.Date
   fieldValues                     Json                        @default("{}")
-  // billing disposition and billing reason come in Phase 4
+  billingDisposition              BillingDisposition          @default(UNREVIEWED)
+  billingNotRequiredReason        String?                     @db.VarChar(500)
   // First Year of Assessment the firm files for this engagement.
   engagementStartYearOfAssessment Int?
   createdAt                       DateTime                    @default(now())
@@ -31,11 +31,17 @@ model ClientService {
   serviceCycles                   ServiceCycle[]
   deadlineOccurrences             DeadlineOccurrence[]
   deliveredDeadlines              DeadlineOccurrence[]        @relation("DeadlineOccurrenceDeliveryService")
-  // links to fee lines and billing come in Phase 4
+  agreement                       ServiceAgreement?           @relation(fields: [workspaceId, agreementId], references: [workspaceId, id], onDelete: Restrict)
+  agreementItem                   ServiceAgreementItem?       @relation(fields: [workspaceId, agreementItemId], references: [workspaceId, id], onDelete: Restrict)
+  feeLines                        ClientServiceFeeLine[]
+  billingOccurrences              BillingOccurrence[]
+  billingCoverageIssues           BillingCoverageIssue[]
   // monitoring coverage and obligation scopes are not ported yet
 
   @@unique([agreementItemId, companyId])
   @@unique([workspaceId, id])
+  // Lets billing rows reference the service together with its company.
+  @@unique([workspaceId, id, companyId])
   @@index([workspaceId])
   @@index([workspaceId, companyId, status, deletedAt])
   @@index([workspaceId, agreementId])

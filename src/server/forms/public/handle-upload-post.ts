@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import { answersFromFormData } from "./answers-from-form-data";
+import { contactLinkIdFromForm } from "./contact-link-id-from-form";
 import { draftTokenFromForm } from "./draft-token-from-form";
 import { formPagePath } from "./form-page-path";
 import { formString } from "./form-string";
@@ -20,10 +21,11 @@ export async function handleUploadPost(ctx: Ctx, form: FormData, target: FormPos
   const saved = await saveFormDraft(ctx, {
     formId: target.formId,
     draftToken: draftTokenFromForm(form),
+    contactLinkId: await contactLinkIdFromForm(form, target),
     answers: answersFromFormData(form, fields),
   });
   for (const upload of uploads) {
     await storeFormUpload(ctx, { formId: target.formId, fieldKey: upload.fieldKey, draftId: saved.draftId, file: upload.file });
   }
-  return formPagePath(target.publicId, { draft: saved.token, msg: "uploaded" });
+  return formPagePath(target.publicId, { draft: saved.token, link: formString(form, "link"), msg: "uploaded" });
 }

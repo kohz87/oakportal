@@ -143,6 +143,9 @@ model FormDraft {
   draftTokenEncrypted String
   answers             Json
   metadata            Json?
+  // The personal contact link this draft was started from, kept so a resumed draft still submits as that contact.
+  // A plain id, not a relation: the link may be unlinked or removed while the draft lives on.
+  contactLinkId       String?
   expiresAt           DateTime
   lastSavedAt         DateTime     @default(now())
   createdAt           DateTime     @default(now())
@@ -156,6 +159,7 @@ model FormDraft {
   @@index([workspaceId])
   @@index([workspaceId, formId, expiresAt])
   @@index([workspaceId, expiresAt])
+  @@index([workspaceId, contactLinkId])
 }
 
 // A file answer. The bytes and metadata live in StoredFile.

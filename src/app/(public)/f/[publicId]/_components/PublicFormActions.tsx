@@ -14,7 +14,7 @@ export function PublicFormActions({ submitUrl, saveUrl, canSave }: PublicFormAct
         Submit
       </Button>
       {canSave ? (
-        <Button type="submit" formAction={saveUrl}>
+        <Button type="submit" formAction={saveUrl} formNoValidate>
           Save and continue later
         </Button>
       ) : null}

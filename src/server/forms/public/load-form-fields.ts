@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { isIdNumberField } from "@/server/forms/is-id-number-field";
+import { parseFieldCondition } from "@/server/forms/parse-field-condition";
 import { readFieldOptions } from "@/server/forms/field-options";
 import type { PublicFormField } from "./public-form-view";
 
@@ -20,6 +21,7 @@ export async function loadFormFields(ctx: Ctx, formId: string): Promise<PublicFo
       hideLabel: true,
       isReadOnly: true,
       options: true,
+      condition: true,
     },
   });
   return rows.map((row) => ({
@@ -33,6 +35,7 @@ export async function loadFormFields(ctx: Ctx, formId: string): Promise<PublicFo
     hideLabel: row.hideLabel,
     isReadOnly: row.isReadOnly,
     isIdNumber: isIdNumberField(row),
+    condition: parseFieldCondition(row.condition),
     options: readFieldOptions(row.options).choices.map((choice) => ({ value: choice, label: choice })),
   }));
 }

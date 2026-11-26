@@ -8,6 +8,7 @@ import { fileVaultCopies, type VaultCopyInput } from "./file-vault-copies";
 import { loadCompletionBundle } from "./load-completion-bundle";
 import { markCompletionFailed } from "./mark-completion-failed";
 import { nextArtifactVersion } from "./next-artifact-version";
+import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { notifyCompletion, type IssuedForMail } from "./notify-completion";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
 import { storeIssuedArtifact } from "./store-issued-artifact";
@@ -63,6 +64,13 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
       data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },
     });
     if (marked.count !== 1) return "skipped";
+    // An agreement whose letter was in this envelope is activated now. A failure is logged and never fails the run: the
+    // agreement stays a draft and can be activated by hand.
+    try {
+      await onEnvelopeCompleted(ctx, envelopeId);
+    } catch (activationError) {
+      console.error("Agreement activation after e-signing failed", activationError);
+    }
     try {
       const base = publicBaseUrl();
       await notifyCompletion(

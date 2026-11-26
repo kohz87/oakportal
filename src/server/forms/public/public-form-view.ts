@@ -16,5 +16,7 @@ export interface PublicFormField {
   isReadOnly: boolean;
   // True for an ID-number question (decided by the same rule as submissions): its value is never sent back to a page.
   isIdNumber: boolean;
+  // Shown only when the named earlier question has this answer; such a question never renders as required.
+  condition: { fieldKey: string; equals: string } | null;
   options: FieldOption[];
 }

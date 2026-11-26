@@ -1,0 +1,89 @@
+// Money: exchange rates and the chart of accounts (with accounting-software mappings).
+
+model ExchangeRate {
+  id               String           @id @default(cuid())
+  workspaceId      String
+  sourceCurrency   String           @db.VarChar(3)
+  targetCurrency   String           @default("SGD") @db.VarChar(3)
+  rate             Decimal          @db.Decimal(18, 8)
+  inverseRate      Decimal?         @db.Decimal(18, 8)
+  rateDate         DateTime         @db.Date
+  rateType         ExchangeRateType
+  isManualOverride Boolean          @default(false)
+  manualReason     String?
+  createdById      String?
+  fetchedAt        DateTime         @default(now())
+  sourceRef        String?
+  sourceHash       String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  workspace        Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy        User?            @relation("ExchangeRateCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, sourceCurrency, targetCurrency, rateDate, rateType])
+  @@index([workspaceId])
+  @@index([workspaceId, sourceCurrency, targetCurrency, rateDate])
+  @@index([workspaceId, sourceCurrency, rateDate])
+  @@index([workspaceId, rateDate])
+}
+
+model ChartOfAccount {
+  id                 String                   @id @default(cuid())
+  workspaceId        String
+  companyId          String?
+  code               String
+  name               String
+  description        String?
+  accountType        AccountType
+  status             AccountStatus            @default(ACTIVE)
+  parentId           String?
+  sortOrder          Int                      @default(0)
+  isSystem           Boolean                  @default(false)
+  isTaxApplicable    Boolean                  @default(true)
+  isHeader           Boolean                  @default(false)
+  createdById        String?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  deletedAt          DateTime?
+  workspace          Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company?                 @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  parent             ChartOfAccount?          @relation("AccountHierarchy", fields: [workspaceId, parentId], references: [workspaceId, id], onDelete: Restrict)
+  children           ChartOfAccount[]         @relation("AccountHierarchy")
+  createdBy          User?                    @relation("ChartOfAccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  externalMappings   ChartOfAccountsMapping[]
+
+  @@unique([workspaceId, id])
+  // Code uniqueness is two partial unique indexes in SQL (per company, and per workspace when companyId is null).
+  @@index([workspaceId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, accountType])
+  @@index([workspaceId, parentId])
+  @@index([workspaceId, status, deletedAt])
+  @@index([workspaceId, companyId, status, deletedAt])
+}
+
+model ChartOfAccountsMapping {
+  id           String             @id @default(cuid())
+  workspaceId  String
+  accountId    String
+  companyId    String
+  provider     AccountingProvider
+  externalCode String?
+  externalId   String?
+  externalName String?
+  lastSyncedAt DateTime?
+  syncStatus   String?
+  createdById  String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  workspace    Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  account      ChartOfAccount     @relation(fields: [workspaceId, accountId], references: [workspaceId, id], onDelete: Cascade)
+  company      Company            @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  createdBy    User?              @relation("ChartOfAccountsMappingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, accountId, companyId, provider])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, provider])
+}

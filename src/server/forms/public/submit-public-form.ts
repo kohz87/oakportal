@@ -1,7 +1,11 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError } from "@/lib/errors";
-import { storeFormUpload } from "@/server/forms/store-form-upload";
+import { discardFormUpload } from "@/server/forms/discard-form-upload";
+import { loadPublishedForm } from "@/server/forms/load-published-form";
+import { storeFormUpload, type StoreFormUploadResult } from "@/server/forms/store-form-upload";
 import { submitFormAnswers } from "@/server/forms/submit-form-answers";
+import { toAnswerFields } from "@/server/forms/to-answer-fields";
+import { validateFormAnswers } from "@/server/forms/validate-form-answers";
 import type { AttachedUpload } from "./read-attached-uploads";
 import { loadDraftUploads } from "./load-draft-uploads";
 import { loadFormDraft } from "./load-form-draft";
@@ -16,8 +20,10 @@ export interface SubmitPublicFormInput {
   contactLinkId: string | null;
 }
 
-// Finishes a public response. Files attached to the post are stored first; the draft's files and any new ones become the
-// file answers. Validation, the submission and the intake proposal are all in submitFormAnswers.
+// Finishes a public response. The answers are checked first, with a stand-in for each attached file, so a response that
+// cannot be accepted stores nothing. Then the files attached to the post are stored; the draft's files and any new ones
+// become the file answers. If the submission fails after that, the files stored here are removed again.
+// Validation, the submission and the intake proposal are all in submitFormAnswers.
 export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): Promise<{ submissionId: string }> {
   const fields = await loadFormFields(ctx, input.formId);
   let stored: Record<string, unknown> | null = null;
@@ -30,22 +36,31 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
       fileIds.set(upload.fieldKey, [...(fileIds.get(upload.fieldKey) ?? []), upload.fileId]);
     }
   }
-  for (const upload of input.uploads) {
-    const kept = await storeFormUpload(ctx, {
+  const merged = mergeStoredIdAnswers(fields, input.answers, stored);
+  const answerFields = toAnswerFields((await loadPublishedForm(ctx, input.formId)).fields);
+  const stand: Record<string, unknown> = { ...merged };
+  for (const [fieldKey, ids] of fileIds) stand[fieldKey] = ids;
+  for (const upload of input.uploads) stand[upload.fieldKey] = [...(Array.isArray(stand[upload.fieldKey]) ? (stand[upload.fieldKey] as string[]) : []), "pending-upload"];
+  validateFormAnswers(answerFields, stand);
+
+  const kept: StoreFormUploadResult[] = [];
+  try {
+    for (const upload of input.uploads) {
+      const result = await storeFormUpload(ctx, { formId: input.formId, fieldKey: upload.fieldKey, draftId: input.draftId, file: upload.file });
+      kept.push(result);
+      fileIds.set(upload.fieldKey, [...(fileIds.get(upload.fieldKey) ?? []), result.fileId]);
+    }
+    const answers: Record<string, unknown> = { ...merged };
+    for (const [fieldKey, ids] of fileIds) answers[fieldKey] = ids;
+    const result = await submitFormAnswers(ctx, {
       formId: input.formId,
-      fieldKey: upload.fieldKey,
+      answers,
       draftId: input.draftId,
-      file: upload.file,
+      contactLinkId: input.contactLinkId,
     });
-    fileIds.set(upload.fieldKey, [...(fileIds.get(upload.fieldKey) ?? []), kept.fileId]);
+    return { submissionId: result.submissionId };
+  } catch (err) {
+    for (const upload of kept) await discardFormUpload(ctx, upload);
+    throw err;
   }
-  const answers: Record<string, unknown> = mergeStoredIdAnswers(fields, input.answers, stored);
-  for (const [fieldKey, ids] of fileIds) answers[fieldKey] = ids;
-  const result = await submitFormAnswers(ctx, {
-    formId: input.formId,
-    answers,
-    draftId: input.draftId,
-    contactLinkId: input.contactLinkId,
-  });
-  return { submissionId: result.submissionId };
 }

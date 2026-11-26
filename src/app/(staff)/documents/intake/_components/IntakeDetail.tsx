@@ -1,19 +1,23 @@
 import { Icon, Pill } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format-date-time";
+import type { LinkOptions } from "@/server/intake/list-link-options";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
 import { intakeKindTone } from "@/server/intake/intake-kind-tone";
 import type { IntakeItemView } from "@/server/intake/get-intake-item";
 import { resourceLabel } from "../_lib/resource-label";
 import { IntakeAgentActions } from "./IntakeAgentActions";
 import { IntakeFieldRow } from "./IntakeFieldRow";
+import { IntakeLinkRecord } from "./IntakeLinkRecord";
 import { IntakeProposalActions } from "./IntakeProposalActions";
 
 export interface IntakeDetailProps {
   item: IntakeItemView | null;
+  // Records the item can be linked to; given when a change needs a company or a contact.
+  linkOptions?: LinkOptions;
 }
 
 // The selected item: where it came from, what it would change, and the decision for each change.
-export function IntakeDetail({ item }: IntakeDetailProps) {
+export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
   if (!item) {
     return (
       <section className="card grow">
@@ -51,6 +55,17 @@ export function IntakeDetail({ item }: IntakeDetailProps) {
       ) : null}
       {item.fields.length > 0 ? (
         <>
+          {open && (item.needsCompany || item.needsContact) ? (
+            <IntakeLinkRecord
+              key={item.id + (item.companyName ?? "") + (item.contactName ?? "")}
+              proposalId={item.id}
+              companyName={item.companyName}
+              contactName={item.contactName}
+              companies={linkOptions?.companies ?? []}
+              contacts={linkOptions?.contacts ?? []}
+              disabled={false}
+            />
+          ) : null}
           <div className="list">
             {item.fields.map((field) => (
               <IntakeFieldRow key={field.id} field={field} open={open} />

@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadCompanyNames } from "./company-names";
 import { fallbackIntakeTitle } from "./fallback-intake-title";
+import { intakeLinkNeeds } from "./intake-link-needs";
 import { intakeKindOf, type IntakeKind } from "./intake-kind";
 import { readIntakeFlags } from "./read-intake-flags";
 import { resolveResourceApplier } from "./appliers/resolve-resource-applier";
@@ -28,6 +29,9 @@ export interface IntakeItemView {
   status: "PENDING" | "APPROVED" | "REJECTED" | "APPLIED" | "PARTIAL";
   createdAt: Date;
   companyName: string | null;
+  contactName: string | null;
+  needsCompany: boolean;
+  needsContact: boolean;
   note: string | null;
   flags: string[];
   fields: IntakeFieldView[];
@@ -42,14 +46,18 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
   const scoped = getScopedDb(ctx);
   const row = await scoped.proposal.findFirst({ where: { id: proposalId } });
   if (!row) return null;
-  const [fields, names] = await Promise.all([
+  const [fields, names, contact] = await Promise.all([
     scoped.proposalField.findMany({
       where: { proposalId },
       orderBy: { id: "asc" },
       select: { id: true, fieldKey: true, label: true, currentValue: true, incomingValue: true, decision: true },
     }),
     loadCompanyNames(ctx, row.companyId ? [row.companyId] : []),
+    row.contactId
+      ? scoped.contact.findFirst({ where: { id: row.contactId }, select: { fullName: true } })
+      : Promise.resolve(null),
   ]);
+  const needs = intakeLinkNeeds(fields);
   return {
     id: row.id,
     kind: intakeKindOf(row),
@@ -59,6 +67,9 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
     status: row.status,
     createdAt: row.createdAt,
     companyName: row.companyId ? (names.get(row.companyId) ?? null) : null,
+    contactName: contact?.fullName ?? null,
+    needsCompany: needs.company,
+    needsContact: needs.contact,
     note: row.note,
     flags: readIntakeFlags(row.changes),
     fields,

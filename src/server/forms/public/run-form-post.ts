@@ -7,6 +7,7 @@ import { checkFormPostRate } from "./check-form-post-rate";
 import { draftTokenFromForm } from "./draft-token-from-form";
 import { FORM_MAX_BODY_BYTES } from "./form-body-limit";
 import { formAccessFor } from "./form-access-for";
+import { formString } from "./form-string";
 import { formPagePath } from "./form-page-path";
 import { makeFormPublicCtx } from "./make-form-public-ctx";
 import type { FormPostTarget } from "./form-post-target";
@@ -18,19 +19,20 @@ export type FormPostHandler = (ctx: Ctx, form: FormData, target: FormPostTarget)
 
 // Shared order for every public form post (save, upload, submit), following the request upload route:
 // 1. server action / RSC headers refused (403); 2. a declared length is required and within the limit (411 / 413);
-// 3. the per-address and per-form limits are checked before the body is read; 4. the form must exist and be open
-// (unknown, unpublished or deleted is a 404); 5. the body is read with a cap; 6. the handler runs and answers 303
+// 3. the public id must resolve (unknown is a 404 and records nothing); 4. the per-address, address-wide and per-form
+// limits are checked before the body is read (only a post within them is recorded); then the form must be open
+// (unpublished or deleted is a 404); 5. the body is read with a cap; 6. the handler runs and answers 303
 // back to the page with a notice code only.
 export async function runFormPost(request: Request, publicId: string, handle: FormPostHandler): Promise<Response> {
   if (isServerActionRequest(request.headers)) return new Response("Forbidden", { status: 403 });
   const header = request.headers.get("content-length");
   if (header === null || !/^\d+$/.test(header.trim())) return new Response("Length required", { status: 411 });
   if (Number(header) > FORM_MAX_BODY_BYTES) return new Response("Payload too large", { status: 413 });
+  const found = await resolveFormByPublicId(publicId);
+  if (!found) return new Response("Not found", { status: 404 });
   if (!(await checkFormPostRate(clientIp(request.headers), publicId))) {
     return seeOther(formPagePath(publicId, { msg: "rate" }));
   }
-  const found = await resolveFormByPublicId(publicId);
-  if (!found) return new Response("Not found", { status: 404 });
   const ctx = makeFormPublicCtx(found.workspaceId, found.formId);
   const access = await formAccessFor(ctx, found.formId);
   if (access === "hidden") return new Response("Not found", { status: 404 });
@@ -41,11 +43,12 @@ export async function runFormPost(request: Request, publicId: string, handle: Fo
     return seeOther(formPagePath(publicId, { msg: "invalid" }));
   }
   const draft = draftTokenFromForm(capped.form);
+  const link = formString(capped.form, "link");
   const target: FormPostTarget = { publicId, workspaceId: found.workspaceId, formId: found.formId };
   try {
     return seeOther(await handle(ctx, capped.form, target));
   } catch (err) {
     if (!(err instanceof AppError)) console.error("Public form post failed", err);
-    return seeOther(formPagePath(publicId, { draft, msg: noticeCodeOfFormError(err) }));
+    return seeOther(formPagePath(publicId, { draft, link, msg: noticeCodeOfFormError(err) }));
   }
 }

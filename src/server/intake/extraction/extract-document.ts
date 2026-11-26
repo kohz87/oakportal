@@ -6,8 +6,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { extractDocumentSchema } from "../schemas";
 import { buildBizfileMessages } from "./bizfile-prompt";
+import { EXTRACTION_TEXT_LIMIT } from "./extraction-constants";
 import type { ExtractDocumentResult } from "./extract-document-result";
 import { loadDocumentText } from "./load-document-text";
+import { maskIdNumbers } from "./mask-id-numbers";
 import { parseBizfileReply } from "./parse-bizfile-reply";
 import { recordBizfileExtraction } from "./record-bizfile-extraction";
 import { recordFailedExtraction } from "./record-failed-extraction";
@@ -30,16 +32,19 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
   if (!document.companyId) {
     throw new ValidationError("Link the BizFile to a company first.", { companyId: ["Choose the company this BizFile is for."] });
   }
-  const text = await loadDocumentText(ctx, documentId);
-  if (!text) {
+  const rawText = await loadDocumentText(ctx, documentId);
+  if (!rawText) {
     await recordFailedExtraction(ctx, documentId, NO_TEXT, "");
     return { status: "FAILED", documentId, message: NO_TEXT };
   }
+  // ID numbers are masked on the full text, then it is cut, so no number reaches the model.
+  const text = maskIdNumbers(rawText).slice(0, EXTRACTION_TEXT_LIMIT);
+  const note = additionalContext ? maskIdNumbers(additionalContext) : null;
   let reply;
   try {
     reply = await complete(ctx, {
       purpose: "bizfile-extraction",
-      messages: buildBizfileMessages(text, additionalContext),
+      messages: buildBizfileMessages(text, note),
       maxTokens: 2000,
     });
   } catch (err) {

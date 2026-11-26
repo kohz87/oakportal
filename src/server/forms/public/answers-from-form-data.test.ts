@@ -14,6 +14,7 @@ function field(key: string, type: string, extra: Partial<PublicFormField> = {}):
     hideLabel: false,
     isReadOnly: false,
     isIdNumber: false,
+    condition: null,
     options: [],
     ...extra,
   };
