@@ -13,6 +13,12 @@ export function renderMarkdown(report: MigrationReport): string {
       lines.push(`| ${m.module} | ${table} | ${c.read} | ${c.written} | ${c.skipped} |`);
     }
   }
+  lines.push("", "## Recycle bin (soft-deleted in Oakcloud)", "");
+  lines.push("Rows soft-deleted in Oakcloud are copied with deletedAt set to the run time, so staff have 30 days to review them in the bin before the nightly purge (R18).", "");
+  const binned = report.modules.flatMap((m) => Object.entries(m.tables).filter(([, c]) => c.binned).map(([table, c]) => ({ m: m.module, table, b: c.binned! })));
+  if (binned.length === 0) lines.push("None.");
+  else lines.push("| Module | Table | Rows in bin | Oakcloud deleted (earliest) | Oakcloud deleted (latest) |", "| --- | --- | ---: | --- | --- |");
+  for (const { m, table, b } of binned) lines.push(`| ${m} | ${table} | ${b.count} | ${b.earliest} | ${b.latest} |`);
   lines.push("", "## Warnings", "");
   if (report.warnings.length === 0) lines.push("None.");
   for (const w of report.warnings) lines.push(`- [${w.module}] ${w.table}${w.sourceId ? " " + w.sourceId : ""}: ${w.message}`);

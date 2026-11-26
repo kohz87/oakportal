@@ -3,6 +3,7 @@
 // pass through. This server always overwrites x-oak-socket-ip with the socket address, and drops the forwarding
 // headers unless TRUST_PROXY=true (set only when a reverse proxy in front of this process writes them).
 import { createServer } from "node:http";
+import { createHmac } from "node:crypto";
 import next from "next";
 
 const port = Number(process.env.PORT || 3100);
@@ -15,7 +16,14 @@ const handle = app.getRequestHandler();
 function setTrustedHeaders(req) {
   const address = req.socket.remoteAddress;
   delete req.headers["x-oak-socket-ip"];
-  if (address) req.headers["x-oak-socket-ip"] = address;
+  delete req.headers["x-oak-socket-sig"];
+  // Behind a proxy the socket is the proxy, not the client, so /mcp gets no socket address (it then answers only with MCP_ALLOW_LAN=true).
+  // The address is signed (same recipe as src/server/mcp/auth/sign-socket-ip.ts) so a client cannot send it itself.
+  if (address && !trustProxy && process.env.SESSION_SECRET) {
+    const key = createHmac("sha256", process.env.SESSION_SECRET).update("oakportal-socket-ip").digest();
+    req.headers["x-oak-socket-ip"] = address;
+    req.headers["x-oak-socket-sig"] = createHmac("sha256", key).update(address).digest("hex");
+  }
   if (!trustProxy) {
     delete req.headers["x-forwarded-for"];
     delete req.headers["x-real-ip"];

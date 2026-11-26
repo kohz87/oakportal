@@ -17,6 +17,7 @@ export interface TableSummaryRow {
   skipped: number;
   matched: number;
   missing: number;
+  inBin: number;
   workspaceRows: number | null;
   reportRead: number | null;
   reportWritten: number | null;
@@ -30,6 +31,8 @@ export interface VerifySummary {
   fieldRowsCompared: number;
   fileChecks: number;
   fileNotChecked: number;
+  // Matched rows in the recycle bin (migrated soft-deleted rows start there; the nightly purge removes them after 30 days).
+  rowsInBin: number;
   unexpectedFindings: number;
   informationalFindings: number;
   exitCode: number;

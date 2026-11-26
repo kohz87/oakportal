@@ -7,7 +7,7 @@ import { ROLE_RANK } from "./role-rank";
 // Oakcloud role names that differ from the seeded Oakportal role names.
 const ROLE_RENAMES: Record<string, string> = {};
 
-// Each user gets their highest-ranked workspace role (D-15). Company-scoped role assignments are dropped (D-13) and
+// Each user gets their highest-ranked workspace role (D-15), on the first run only: memberships that already exist are kept (N10). Company-scoped role assignments are dropped (D-13) and
 // listed in the report for an Admin to re-grant.
 export async function migrateMemberships(ctx: MigrationContext): Promise<ModuleResult> {
   const result = emptyResult("identity");
@@ -61,8 +61,8 @@ export async function migrateMemberships(ctx: MigrationContext): Promise<ModuleR
     }
     if (!ctx.dryRun) {
       const existing = await membership.findFirst({ where: { userId: targetUser, workspaceId: ctx.workspaceId }, select: { id: true } });
-      if (existing) await membership.update({ where: { id: existing.id }, data: { roleId: targetRole.id } });
-      else await membership.create({ data: { userId: targetUser, workspaceId: ctx.workspaceId, roleId: targetRole.id, status: "ACTIVE" } });
+      // N10: an existing membership is kept as it is. A re-run must not undo a role change an Admin made after cut-over.
+      if (!existing) await membership.create({ data: { userId: targetUser, workspaceId: ctx.workspaceId, roleId: targetRole.id, status: "ACTIVE" } });
     }
     result.written += 1;
   }

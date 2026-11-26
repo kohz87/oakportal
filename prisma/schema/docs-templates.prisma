@@ -36,25 +36,25 @@ model DocumentTemplate {
 }
 
 model TemplatePartial {
-  id           String                  @id @default(cuid())
-  workspaceId  String
-  name         String                  @db.VarChar(100)
-  displayName  String?                 @db.VarChar(200)
+  id                    String                  @id @default(cuid())
+  workspaceId           String
+  name                  String                  @db.VarChar(100)
+  displayName           String?                 @db.VarChar(200)
   // Resolution partials: the numbered heading used in resolutions; falls back to the display name.
-  header       String?                 @db.VarChar(200)
-  description  String?
-  content      String
-  contentJson  Json?
-  placeholders Json                    @default("[]")
+  header                String?                 @db.VarChar(200)
+  description           String?
+  content               String
+  contentJson           Json?
+  placeholders          Json                    @default("[]")
   // Groups partials in pickers: agreement scopes of work, resolutions, others.
-  category     TemplatePartialCategory @default(OTHER)
-  version      Int                     @default(1)
-  createdById  String
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
-  deletedAt    DateTime?
-  workspace    Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  createdBy    User                    @relation("TemplatePartialCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  category              TemplatePartialCategory @default(OTHER)
+  version               Int                     @default(1)
+  createdById           String
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  deletedAt             DateTime?
+  workspace             Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy             User                    @relation("TemplatePartialCreator", fields: [createdById], references: [id], onDelete: Restrict)
   serviceAgreementItems ServiceAgreementItem[]
   // ServiceVariant.sowPartialId stays a plain id until Phase 3.
 

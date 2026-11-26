@@ -1,0 +1,26 @@
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { AppError } from "@/lib/errors";
+import { renderResponsePdf } from "@/server/forms/render-response-pdf";
+
+export const runtime = "nodejs";
+
+// A PDF of one response. requireCtx needs a signed-in person and renderResponsePdf checks forms read in the workspace.
+export async function GET(_request: Request, context: { params: Promise<{ id: string; rid: string }> }) {
+  try {
+    const ctx = await requireCtx();
+    const { id, rid } = await context.params;
+    const { name, bytes } = await renderResponsePdf(ctx, { formId: id, submissionId: rid });
+    return new Response(new Uint8Array(bytes), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="' + name.replace(/"/g, "") + '"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (err) {
+    if (err instanceof AppError) return new Response(err.message, { status: err.httpStatus });
+    console.error("Form response PDF failed", err);
+    return new Response("Something went wrong.", { status: 500 });
+  }
+}

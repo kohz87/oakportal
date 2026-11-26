@@ -10,10 +10,12 @@ export function reviewRows(templates: readonly WizardTemplate[], companies: read
     new Date(),
   ).map((item) => ({
     title: item.title,
+    companyId: item.company.id,
     companyName: item.company.name,
     templateName: item.template.name,
     status: "NOT_STARTED",
     message: "",
+    missing: [],
   }));
 }
 

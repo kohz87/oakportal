@@ -12,12 +12,13 @@ export interface DockProps {
   badges?: BadgeMap;
 }
 
-/** Left-hand section dock; becomes the bottom bar on phones (see nav.css). */
+/** Left-hand section dock; becomes the bottom bar on phones (see nav.css). Always shows icon and label, as in the mockup. */
 export function Dock({ badges = {} }: DockProps) {
   const pathname = usePathname();
   const active = sectionOfPath(pathname);
+
   return (
-    <nav className="side" aria-label="Main">
+    <nav className={"side"} aria-label="Main">
       {SECTIONS.map((section) => {
         const on = section.id === active;
         const badge = badges[section.id];

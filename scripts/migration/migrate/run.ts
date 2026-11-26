@@ -17,12 +17,12 @@ import { writeReport } from "./report/write-report";
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const env = process.env;
-  assertSafeSourceUrl(env.SOURCE_DATABASE_URL, env);
+  const sourceConfig = assertSafeSourceUrl(env.SOURCE_DATABASE_URL, env);
   if (!env.ENCRYPTION_KEY) throw new Error("ENCRYPTION_KEY is not set; ID numbers cannot be encrypted without it");
   const uploadsDir = env.SOURCE_UPLOADS_DIR ? resolve(env.SOURCE_UPLOADS_DIR) : null;
 
   const target = await loadTargetClient();
-  const source = await openSourceConnection(env.SOURCE_DATABASE_URL as string);
+  const source = await openSourceConnection(sourceConfig);
   try {
     const tenant = await pickSourceTenant(source, env.SOURCE_TENANT_SLUG);
     const workspace = await ensureWorkspace(target, options.workspaceSlug, tenant.name, tenant.id, options.dryRun);
@@ -32,6 +32,7 @@ async function main(): Promise<void> {
       workspaceId: workspace.id,
       sourceTenantId: tenant.id,
       dryRun: options.dryRun,
+      runAt: new Date(),
       uploadsDir,
       sourceEncryptionKey: env.SOURCE_ENCRYPTION_KEY ? env.SOURCE_ENCRYPTION_KEY : null,
       copied: new Map(),

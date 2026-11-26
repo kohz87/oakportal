@@ -39,6 +39,7 @@ export async function loadAttentionEnvelopeItems(ctx: Ctx): Promise<SectionResul
         dayKey: instantDayKey(row.updatedAt),
         pill: "Start here · " + (declined ? "Declined" : "Expired"),
         scoreDrafted: false,
+        declined,
       };
     }),
   };

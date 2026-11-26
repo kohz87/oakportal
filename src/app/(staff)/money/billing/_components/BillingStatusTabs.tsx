@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/ui";
 import { BILLING_STATUS_TABS, BILLING_TAB_LABELS, type BillingStatusTab } from "@/server/billing/billing-constants";
+import type { OccurrenceFilter } from "@/server/billing/billing-types";
+import { billingParams } from "../_lib/billing-href";
 
 export interface BillingStatusTabsProps {
   tab: BillingStatusTab;
   counts: Record<BillingStatusTab, number>;
-  q?: string;
-  companyId?: string;
+  filter: OccurrenceFilter;
 }
 
-// Status tabs with counts. Choosing one keeps the search and company filter.
-export function BillingStatusTabs({ tab, counts, q, companyId }: BillingStatusTabsProps) {
+// Status tabs with counts. Choosing one keeps the search, company, family and date filters.
+export function BillingStatusTabs({ tab, counts, filter }: BillingStatusTabsProps) {
   const router = useRouter();
   const items = BILLING_STATUS_TABS.map((value) => ({ value, label: BILLING_TAB_LABELS[value], count: counts[value] }));
   return (
@@ -20,13 +21,7 @@ export function BillingStatusTabs({ tab, counts, q, companyId }: BillingStatusTa
       label="Billing status"
       items={items}
       value={tab}
-      onChange={(next) => {
-        const params = new URLSearchParams();
-        params.set("tab", next);
-        if (q) params.set("q", q);
-        if (companyId) params.set("companyId", companyId);
-        router.push("/money/billing?" + params.toString());
-      }}
+      onChange={(next) => router.push("/money/billing?" + billingParams({ ...filter, tab: next as BillingStatusTab }).toString())}
     />
   );
 }

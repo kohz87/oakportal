@@ -1,0 +1,25 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button } from "@/components/ui";
+import type { ActionState, FormAction } from "../../_shared/action-result";
+
+export interface PipelineActionButtonProps {
+  action: FormAction;
+  pipelineId: string;
+  label: string;
+}
+
+// One pipeline action (Duplicate, Archive or Unarchive) as a small form button. A failure shows under the button.
+export function PipelineActionButton({ action, pipelineId, label }: PipelineActionButtonProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
+  return (
+    <form action={formAction}>
+      <input type="hidden" name="pipelineId" value={pipelineId} />
+      <Button type="submit" disabled={pending}>
+        {label}
+      </Button>
+      {state && !state.ok ? <p className="svc-error" role="alert">{state.error}</p> : null}
+    </form>
+  );
+}

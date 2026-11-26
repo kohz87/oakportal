@@ -398,7 +398,7 @@ src/app/(staff)/page.tsx — Home placeholder (greeting only)
 src/app/(staff)/pipelines/page.tsx — Placeholder page for /pipelines (Phase 2)
 
 ## src/app/(staff)/profile/signature
-src/app/(staff)/profile/signature/page.tsx — Placeholder page for /profile/signature (Phase 0)
+src/app/(staff)/profile/signature/page.tsx — Signature specimen page: your saved signature and initials with draw, upload and remove
 
 ## src/app/(staff)/services
 src/app/(staff)/services/page.tsx — Placeholder page for /services (Phase 2)
@@ -589,7 +589,6 @@ src/app/(staff)/companies/[id]/_components/AddressesCard.tsx — Card listing co
 src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Table of audit history rows
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
-src/app/(staff)/companies/[id]/_components/ComingLaterTab.tsx — Placeholder for tabs that arrive in a later phase
 src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Head card of the client page: name, stage, risk, owner and tabs
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — Client page tabs as links in the section-tab strip (subnav/sn-tabs), one scrolling row
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
@@ -620,13 +619,12 @@ src/app/(staff)/companies/[id]/_components/SummaryContactsCard.tsx — Overview 
 src/app/(staff)/companies/[id]/_components/SummaryOfficersCard.tsx — Overview card of officers
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
 src/app/(staff)/companies/[id]/_components/SummaryShareholdersCard.tsx — Overview card of shareholders
-src/app/(staff)/companies/[id]/_components/TabBody.tsx — Chooses the tab body to render
+src/app/(staff)/companies/[id]/_components/TabBody.tsx — Picks the body for the active company tab (overview, profile, contacts, screening, services, activity, documents, billing, signing)
 src/app/(staff)/companies/[id]/_components/UnlinkContactButton.tsx — Button to unlink a contact from the company
 src/app/(staff)/companies/[id]/_components/audit-kind-filter.test.ts — Tests for audit-kind-filter
 src/app/(staff)/companies/[id]/_components/audit-kind-filter.ts — Reads the audit kind filter from the URL
 src/app/(staff)/companies/[id]/_components/audit-kind-options.ts — Options for the audit kind filter
 src/app/(staff)/companies/[id]/_components/audit-row-input.ts — Type of one audit row read for display
-src/app/(staff)/companies/[id]/_components/coming-later.ts — Text for tabs that arrive later
 src/app/(staff)/companies/[id]/_components/company-tabs.test.ts — Tests for company-tabs
 src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs and tab name check
 src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the company record the client page renders
@@ -979,6 +977,7 @@ src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — ad
 src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany and setVisibility
 
 ## src/app/(staff)/documents/esigning/new/_data
+src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live) so the wizard opens with it filled in
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
 
@@ -1200,3 +1199,33 @@ src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the
 src/app/(staff)/setup/mcp/_components/ScoreTriggerRow.tsx — One trigger's address, write-only secret and switch.
 src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listing the Score trigger rows.
 src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.
+src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF of one form response (signed-in, forms read), downloaded not prefetched
+src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.ts — GET: download of a file sent with a response, always as an attachment
+src/app/(staff)/documents/forms/[id]/builder/_components/FormDropoffCard.tsx — Where people stop: bars per question from saved drafts
+src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
+src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
+src/app/(staff)/documents/generated/[id]/actions/unarchive-generated-action.ts — Server action: unarchive a generated document
+src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form for a generated document
+src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
+src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — E-signing card listing the real envelopes made from the document
+src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
+src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
+src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — Server action: contacts with email for a company's request
+src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefilled document request form (uses createDocumentRequestAction)
+src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
+
+## src/app/(staff)/profile/signature
+src/app/(staff)/profile/signature/_components/SpecimenCard.tsx — one specimen card: saved image, remove button and the pad to replace it
+src/app/(staff)/profile/signature/_components/SpecimenEditor.tsx — client drawing pad with PNG upload; posts the pad as a PNG data URL
+src/app/(staff)/profile/signature/_components/RemoveSpecimenForm.tsx — form with a button that removes one saved specimen
+src/app/(staff)/profile/signature/_lib/draw-image-on-pad.ts — draws an uploaded PNG onto the pad and returns plain 8-bit RGBA PNG data
+src/app/(staff)/profile/signature/actions/save-specimen-action.ts — server action: save the drawn or uploaded image as signature or initials
+src/app/(staff)/profile/signature/actions/remove-specimen-action.ts — server action: remove the saved signature or initials
+
+## src/app/(staff)/companies/[id]/_components
+src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab: the company's envelopes from the e-signing list with a New envelope action
+
+## src/app/(staff)/_shared
+src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
+src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
+src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe

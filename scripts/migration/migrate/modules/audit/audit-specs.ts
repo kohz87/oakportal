@@ -1,7 +1,8 @@
 import { SOURCE_CRM } from "../../source-map/source-crm";
 import type { TableSpec } from "../../engine/types";
+import { scrubSensitiveJson } from "../../transform/scrub-sensitive-json";
 
-// The audit trail and the communication log. The audit rows keep the actor and the change; no personal data is added.
+// The audit trail and the communication log. The audit rows keep the actor and the change; no personal data is added, and the changes are scrubbed of ID numbers (S6).
 export const AUDIT_SPECS: TableSpec[] = [
   {
     target: "AuditLog",
@@ -18,7 +19,7 @@ export const AUDIT_SPECS: TableSpec[] = [
       { to: "resourceId", from: "entityId" },
       { to: "summary", transform: (_v, row) => String(row.reason ?? row.entityName ?? row.action ?? "Change") },
       { to: "before", transform: () => null },
-      { to: "after", from: "changes" },
+      { to: "after", from: "changes", transform: (v) => scrubSensitiveJson(v) },
       { to: "ip", from: "ipAddress" },
     ],
     drop: ["changes"],

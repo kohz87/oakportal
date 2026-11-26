@@ -12,7 +12,7 @@ export const addIntakeNoteTool = defineMcpTool({
     note: z.string().trim().min(1).max(2000),
   },
   run: async (ctx, args) => {
-    await requirePermission(ctx, "intake", "read");
+    await requirePermission(ctx, "intake", "update");
     const item = await getScopedDb(ctx).proposal.findFirst({ where: { id: args.proposalId, status: "PENDING" }, select: { id: true } });
     if (!item) throw new NotFoundError("No pending intake item with that id.");
     await writeReportNote(ctx, {

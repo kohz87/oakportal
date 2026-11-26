@@ -6,5 +6,8 @@ export const COMPANY_COOKIE = "op_company";
 
 export const ALL_COMPANIES = "all";
 
+/** The company picker's "search all companies" choice. It opens the Companies list instead of picking a company. */
+export const SEARCH_COMPANIES = "__search";
+
 /** Window event that opens the search palette (dispatched by SearchTrigger). */
 export const OPEN_SEARCH_EVENT = "op:open-search";

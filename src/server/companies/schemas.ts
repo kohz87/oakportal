@@ -45,6 +45,7 @@ export const companyIdOnlySchema = z.object({ companyId: idSchema });
 export const companyFilterSchema = z.object({
   search: z.string().trim().max(100).optional(),
   ownerUserId: idSchema.optional(),
+  companyId: idSchema.optional(),
   includeDeleted: z.boolean().optional(),
 });
 

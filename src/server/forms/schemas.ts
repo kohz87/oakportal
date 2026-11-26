@@ -77,6 +77,8 @@ export const listSubmissionsSchema = z.object({
 
 export const submissionRefSchema = z.object({ formId: idField, submissionId: idField });
 
+export const submissionUploadRefSchema = submissionRefSchema.extend({ uploadId: idField });
+
 export const markReviewedSchema = submissionRefSchema.extend({ reviewed: z.boolean() });
 
 export const draftRefSchema = z.object({ formId: idField, draftId: idField });

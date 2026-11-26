@@ -29,29 +29,29 @@ model ExchangeRate {
 }
 
 model ChartOfAccount {
-  id                 String                   @id @default(cuid())
-  workspaceId        String
-  companyId          String?
-  code               String
-  name               String
-  description        String?
-  accountType        AccountType
-  status             AccountStatus            @default(ACTIVE)
-  parentId           String?
-  sortOrder          Int                      @default(0)
-  isSystem           Boolean                  @default(false)
-  isTaxApplicable    Boolean                  @default(true)
-  isHeader           Boolean                  @default(false)
-  createdById        String?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  deletedAt          DateTime?
-  workspace          Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company            Company?                 @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
-  parent             ChartOfAccount?          @relation("AccountHierarchy", fields: [workspaceId, parentId], references: [workspaceId, id], onDelete: Restrict)
-  children           ChartOfAccount[]         @relation("AccountHierarchy")
-  createdBy          User?                    @relation("ChartOfAccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  externalMappings   ChartOfAccountsMapping[]
+  id               String                   @id @default(cuid())
+  workspaceId      String
+  companyId        String?
+  code             String
+  name             String
+  description      String?
+  accountType      AccountType
+  status           AccountStatus            @default(ACTIVE)
+  parentId         String?
+  sortOrder        Int                      @default(0)
+  isSystem         Boolean                  @default(false)
+  isTaxApplicable  Boolean                  @default(true)
+  isHeader         Boolean                  @default(false)
+  createdById      String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  deletedAt        DateTime?
+  workspace        Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company          Company?                 @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  parent           ChartOfAccount?          @relation("AccountHierarchy", fields: [workspaceId, parentId], references: [workspaceId, id], onDelete: Restrict)
+  children         ChartOfAccount[]         @relation("AccountHierarchy")
+  createdBy        User?                    @relation("ChartOfAccountCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  externalMappings ChartOfAccountsMapping[]
 
   @@unique([workspaceId, id])
   // Code uniqueness is two partial unique indexes in SQL (per company, and per workspace when companyId is null).

@@ -3,9 +3,17 @@ import { dayInput, idInput } from "@/server/deadlines/schemas";
 
 export const parameterValuesInput = z.record(z.string().min(1).max(100), z.unknown()).default({});
 
-export const listClientServicesSchema = z.object({ companyId: idInput });
+export const listClientServicesSchema = z.object({ companyId: idInput, archived: z.boolean().optional() });
 export const listServicesByVariantSchema = z.object({ serviceVariantId: idInput });
-export const rosterSchema = z.object({ limit: z.number().int().min(1).max(500).default(200) });
+export const SERVICE_STATUS_FILTERS = ["active", "paused", "ended", "archived"] as const;
+export type ServiceStatusFilter = (typeof SERVICE_STATUS_FILTERS)[number];
+
+export const rosterSchema = z.object({
+  limit: z.number().int().min(1).max(500).default(200),
+  status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
+  // Matches company name, UEN or service name.
+  q: z.string().trim().max(100).optional(),
+});
 
 export const assignServiceSchema = z.object({
   companyId: idInput,

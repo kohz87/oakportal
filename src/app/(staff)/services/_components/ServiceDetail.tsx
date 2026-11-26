@@ -20,12 +20,14 @@ export interface ServiceDetailProps {
   cycles: ServiceCycleGroup[];
   nextDeadlines: NextDeadline[];
   parameterSets: ParameterSet[];
+  /** An archived service: facts, rules and deadlines only, no editing or ending. */
+  readOnly?: boolean;
 }
 
 // The service drawer body: facts, rules, parameters, cycles, the next deadlines, and ending the service.
-export function ServiceDetail({ service, companyName, cycles, nextDeadlines, parameterSets }: ServiceDetailProps) {
+export function ServiceDetail({ service, companyName, cycles, nextDeadlines, parameterSets, readOnly = false }: ServiceDetailProps) {
   const status = serviceStatusView(service.status);
-  const withFields = parameterSets.filter((set) => set.definitions.length > 0);
+  const withFields = readOnly ? [] : parameterSets.filter((set) => set.definitions.length > 0);
   return (
     <>
       <div className="stack">
@@ -33,7 +35,9 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
         <h2>{service.serviceName}</h2>
         <span>
           <Pill tone={status.tone}>{status.label}</Pill>
+          {readOnly ? <> <Pill tone="grey">Archived</Pill></> : null}
         </span>
+        {readOnly ? <span className="mut">This service was removed. It is shown read-only for the record.</span> : null}
       </div>
       <KeyValue
         pairs={[
@@ -74,7 +78,7 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
       ) : null}
       <ServiceCycles cycles={cycles} />
       <ServiceNextDeadlines deadlines={nextDeadlines} />
-      {service.status !== "ENDED" ? (
+      {!readOnly && service.status !== "ENDED" ? (
         <Card title="End service" subtitle="Open deadlines after the end date are cancelled">
           <FoldPanel label="End service">
             <EndServiceForm clientServiceId={service.id} />

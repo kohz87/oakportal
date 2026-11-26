@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, ButtonLink, Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
@@ -44,7 +45,9 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         subtitle={"Submitted " + formatDateTime(submission.submittedAt) + " · " + formTitle}
         actions={
           <>
-            <Button type="button" disabled title="PDF download is not built yet">Download PDF</Button>
+            <a className={buttonClasses({})} href={"/documents/forms/" + id + "/responses/" + rid + "/pdf"} download>
+              Download PDF
+            </a>
             <MarkReviewedButton formId={id} submissionId={rid} reviewed={reviewed} />
             <ButtonLink href="/documents/intake" variant="primary" icon="inbox">Send to intake</ButtonLink>
           </>
@@ -56,7 +59,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         </div>
         <div className="side-col">
           <ResponseAiCard proposalStatus={proposal?.status ?? null} flags={readIntakeFlags(proposal?.changes)} />
-          <ResponseAttachmentsCard files={files} />
+          <ResponseAttachmentsCard formId={id} submissionId={rid} files={files} />
           <Card title="Record">
             <KeyValue
               pairs={[

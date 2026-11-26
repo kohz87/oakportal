@@ -57,50 +57,50 @@ model Company {
   createdAt                        DateTime      @default(now())
   updatedAt                        DateTime      @updatedAt
 
-  workspace                 Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  owner                     User?                      @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
-  formerNames               CompanyFormerName[]
-  addresses                 CompanyAddress[]
-  sharePointFolder          CompanySharePointFolder?
-  noteTabs                  NoteTab[]
-  contactLinks              CompanyContact[]
-  contactDetails            ContactDetail[]
-  officers                  CompanyOfficer[]
-  auditor                   CompanyAuditor?
-  shareCapital              ShareCapital[]
-  shareholders              CompanyShareholder[]
-  charges                   CompanyCharge[]
-  userAssignments           UserCompanyAssignment[]
-  communications            Communication[]
-  clientServices            ClientService[]
-  serviceCycles             ServiceCycle[]
-  deadlineOccurrences       DeadlineOccurrence[]
-  companyFinancialPeriods   CompanyFinancialPeriod[]
-  tasks                     Task[]
-  taskStageOutcomes         TaskStageOutcome[]
+  workspace                  Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  owner                      User?                      @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  formerNames                CompanyFormerName[]
+  addresses                  CompanyAddress[]
+  sharePointFolder           CompanySharePointFolder?
+  noteTabs                   NoteTab[]
+  contactLinks               CompanyContact[]
+  contactDetails             ContactDetail[]
+  officers                   CompanyOfficer[]
+  auditor                    CompanyAuditor?
+  shareCapital               ShareCapital[]
+  shareholders               CompanyShareholder[]
+  charges                    CompanyCharge[]
+  userAssignments            UserCompanyAssignment[]
+  communications             Communication[]
+  clientServices             ClientService[]
+  serviceCycles              ServiceCycle[]
+  deadlineOccurrences        DeadlineOccurrence[]
+  companyFinancialPeriods    CompanyFinancialPeriod[]
+  tasks                      Task[]
+  taskStageOutcomes          TaskStageOutcome[]
   // links to tasks come in Phase 2
   // links to services and deadlines come in Phase 2
   // links to documents and e-signing come in Phase 3
-  serviceAgreementsAsPrimary      ServiceAgreement[]        @relation("ServiceAgreementPrimaryCompany")
-  serviceAgreementEntities        ServiceAgreementEntity[]
-  billingOccurrences              BillingOccurrence[]
-  billingCoverageIssues           BillingCoverageIssue[]
-  chartOfAccounts                 ChartOfAccount[]
-  chartOfAccountsMappings         ChartOfAccountsMapping[]
+  serviceAgreementsAsPrimary ServiceAgreement[]         @relation("ServiceAgreementPrimaryCompany")
+  serviceAgreementEntities   ServiceAgreementEntity[]
+  billingOccurrences         BillingOccurrence[]
+  billingCoverageIssues      BillingCoverageIssue[]
+  chartOfAccounts            ChartOfAccount[]
+  chartOfAccountsMappings    ChartOfAccountsMapping[]
   // links to screening runs come in Phase 1
   // audit history is looked up by resource and resourceId (no relation)
-  documents                 Document[]
-  documentTags              DocumentTag[]
-  documentStateEvents       DocumentStateEvent[]
-  documentDerivedFiles      DocumentDerivedFile[]
-  clientRequests            ClientRequest[]
-  generatedDocuments        GeneratedDocument[]
-  documentGenerationBatches DocumentGenerationBatch[]
-  formSubmissions           FormSubmission[]
-  formDrafts                FormDraft[]
-  proposals                 Proposal[]
-  esigningEnvelopes         EsigningEnvelope[]
-  esigningSharePointFilings EsigningSharePointFiling[]
+  documents                  Document[]
+  documentTags               DocumentTag[]
+  documentStateEvents        DocumentStateEvent[]
+  documentDerivedFiles       DocumentDerivedFile[]
+  clientRequests             ClientRequest[]
+  generatedDocuments         GeneratedDocument[]
+  documentGenerationBatches  DocumentGenerationBatch[]
+  formSubmissions            FormSubmission[]
+  formDrafts                 FormDraft[]
+  proposals                  Proposal[]
+  esigningEnvelopes          EsigningEnvelope[]
+  esigningSharePointFilings  EsigningSharePointFiling[]
 
   @@unique([workspaceId, uen])
   @@unique([workspaceId, id])

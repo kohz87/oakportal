@@ -30,6 +30,6 @@ export async function seedVaultExtras(client: Client): Promise<void> {
   await insertRows(client, "document_extractions", [
     { ...ex, id: fxid("dex", 1), processing_document_id: fxid("pd", 1), raw_json: { companyName: "Kopi Lane Holdings Pte. Ltd.", attempt: 1 }, overall_confidence: 0.61, created_at: "2026-11-19 08:00:00" },
     { ...ex, id: fxid("dex", 2), processing_document_id: fxid("pd", 1), raw_json: { companyName: "Kopi Lane Holdings Pte. Ltd.", attempt: 2 }, overall_confidence: 0.93, created_at: "2026-11-19 09:00:00" },
-    { ...ex, id: fxid("dex", 3), processing_document_id: fxid("pd", 2), raw_json: { companyName: "Harbourline Logistics Pte. Ltd." }, overall_confidence: 0.88, created_at: "2026-11-19 09:30:00" },
+    { ...ex, id: fxid("dex", 3), processing_document_id: fxid("pd", 2), raw_json: { companyName: "Harbourline Logistics Pte. Ltd.", holder: { identificationNumber: "S8812345D", line: "NRIC S8812345D (made-up)" } }, overall_confidence: 0.88, created_at: "2026-11-19 09:30:00" },
   ]);
 }

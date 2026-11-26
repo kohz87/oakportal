@@ -9,11 +9,11 @@ export function renderVerifyMarkdown(report: VerifyReport): string {
   lines.push("- Workspace: " + cell(report.workspace.slug) + " (" + cell(report.workspace.id) + ")");
   lines.push("- Reports used: " + (report.reportsUsed.length === 0 ? "none" : report.reportsUsed.map((f) => cell(f)).join(", ")));
   lines.push("- Exit code: " + s.exitCode + " (" + (s.exitCode === 0 ? "passed" : "FAILED") + ")", "");
-  lines.push("## Summary", "", "| Tables | Rows matched | Field rows compared | Files checked | Files not checked | Unexpected findings | Informational |", "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
-  lines.push("| " + [s.tables, s.rowsMatched, s.fieldRowsCompared, s.fileChecks, s.fileNotChecked, s.unexpectedFindings, s.informationalFindings].map((v) => cell(v)).join(" | ") + " |", "");
-  lines.push("## Tables", "", "| Module | Table | Source rows | Writable | Skipped | Matched | Missing | Workspace rows | Report read | Report written | Report skipped |", "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  lines.push("## Summary", "", "| Tables | Rows matched | Field rows compared | Files checked | Files not checked | Rows in recycle bin | Unexpected findings | Informational |", "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  lines.push("| " + [s.tables, s.rowsMatched, s.fieldRowsCompared, s.fileChecks, s.fileNotChecked, s.rowsInBin, s.unexpectedFindings, s.informationalFindings].map((v) => cell(v)).join(" | ") + " |", "");
+  lines.push("## Tables", "", "| Module | Table | Source rows | Writable | Skipped | Matched | Missing | In bin | Workspace rows | Report read | Report written | Report skipped |", "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
   for (const t of report.tables) {
-    const values = [t.module, t.table, t.sourceRead, t.writable, t.skipped, t.matched, t.missing, t.workspaceRows, t.reportRead, t.reportWritten, t.reportSkipped];
+    const values = [t.module, t.table, t.sourceRead, t.writable, t.skipped, t.matched, t.missing, t.inBin, t.workspaceRows, t.reportRead, t.reportWritten, t.reportSkipped];
     lines.push("| " + values.map((v) => cell(v)).join(" | ") + " |");
   }
   lines.push("", "## Findings", "");

@@ -43,8 +43,8 @@ model ScoreConnection {
   tokenId     String?
   createdAt   DateTime              @default(now())
   updatedAt   DateTime              @updatedAt
-  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  token       AgentToken?          @relation(fields: [workspaceId, tokenId], references: [workspaceId, id], onDelete: Restrict)
+  workspace   Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  token       AgentToken?           @relation(fields: [workspaceId, tokenId], references: [workspaceId, id], onDelete: Restrict)
 
   @@unique([workspaceId, tokenId])
 }

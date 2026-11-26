@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { ValidationError } from "@/lib/errors";
 import { buildTriggerBody } from "@/lib/score/build-trigger-body";
+import { deriveWebhookId } from "@/lib/score/derive-webhook-id";
 import type { ScoreActionState } from "@/lib/score/score-action-state";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertScorePerson } from "./assert-score-person";
@@ -24,7 +25,11 @@ export async function handToScore(ctx: Ctx, input: unknown): Promise<HandToScore
   await loadScoreTrigger(ctx, data.kind);
   const payload = await buildHandPayload(ctx, data.kind, data.resourceId);
   const body = buildTriggerBody(payload);
-  const outcome = await callScoreTrigger(ctx, { kind: data.kind, body });
+  const outcome = await callScoreTrigger(ctx, {
+    kind: data.kind,
+    body,
+    webhookId: deriveWebhookId({ kind: data.kind, resourceId: data.resourceId, userId: ctx.userId }),
+  });
   const queued = outcome.kind === "queued" ? { queueId: outcome.queueId } : null;
   const started = outcome.kind === "started" ? { jobId: outcome.jobId } : null;
   await recordScoreHandoff(ctx, {

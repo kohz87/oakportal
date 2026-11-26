@@ -9,7 +9,7 @@ import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import { loadContactCompanyLinks } from "./load-contact-company-links";
 import { listContactsSchema } from "./schemas";
 
-// Lists live contacts. Search matches full name, corporate name, email or phone, or an exact ID number (matched on the keyed hash, never decrypted).
+// Lists live contacts. Search matches full name, corporate name, email or phone, or an exact ID number (matched on the keyed hash, never decrypted; not for agents, so an agent cannot confirm whether a number belongs to a client).
 // Each row carries the nationality and the active company links (id, name); names need companies:read.
 // The mask comes from the stored prefix and last four characters; nothing is decrypted and no plain number is returned.
 export async function listContacts(ctx: Ctx, input: unknown) {
@@ -25,7 +25,7 @@ export async function listContacts(ctx: Ctx, input: unknown) {
     });
     const contactIds = detailHits.flatMap((d) => (d.contactId ? [d.contactId] : []));
     const normalizedId = normalizeIdNumber(search);
-    const idHash = normalizedId.length >= 5 && /\d/.test(normalizedId) ? hashIdNumber(normalizedId) : null;
+    const idHash = ctx.actor !== "agent" && normalizedId.length >= 5 && /\d/.test(normalizedId) ? hashIdNumber(normalizedId) : null;
     where.OR = [
       ...(idHash ? [{ idNumberHash: idHash }] : []),
       { fullName: { contains: search, mode: "insensitive" } },

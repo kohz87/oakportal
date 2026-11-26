@@ -100,18 +100,23 @@ src/lib/db/allowed-ports.ts — Database ports allowed by OAKPORTAL_DB_PORTS
 src/lib/db/assert-no-nested-writes.test.ts — Tests for the nested-write guard
 src/lib/db/assert-no-nested-writes.ts — Rejects nested relation writes in create or update data
 src/lib/db/assert-oakportal-db.test.ts — Tests for the Oakcloud database guard
-src/lib/db/assert-oakportal-db.ts — Refuses connection strings that could reach Oakcloud's database
+src/lib/db/assert-no-pg-env.ts — Refuses a run with PGHOST, PGPORT, PGDATABASE or similar set in the environment
+src/lib/db/assert-oakportal-db.ts — Refuses connection strings that could reach Oakcloud's database and returns the checked values for pg
 src/lib/db/assert-safe-query-args.test.ts — Tests for the include/select guard
 src/lib/db/assert-safe-query-args.ts — Rejects include or select of relations that are not allowed
 src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms, money and setup and Score models)
 src/lib/db/check-nested.ts — Applies the nested-write guard with the known Json fields
 src/lib/db/check-write-data.ts — Blocks moving rows to another workspace
-src/lib/db/client.ts — Raw Prisma client (pg adapter)
+src/lib/db/check-query-params.ts — The only query parameters a database URL may carry (schema, sslmode, application_name)
+src/lib/db/checked-pg-config.ts — The explicit host, port, database and user a checked connection string becomes
+src/lib/db/client.ts — Raw Prisma client (pg adapter), connecting with the checked values
 src/lib/db/database-name.ts — Extracts the database name from a URL path
 src/lib/db/db-port-constants.ts — Port constants (Oakcloud, default Postgres, allowed default)
 src/lib/db/has-nested-write-key.ts — Detects Prisma nested write operators in a value
 src/lib/db/is-business-model.ts — Type guard for business models
 src/lib/db/is-record.ts — Plain-object type guard
+src/lib/db/decode-url-part.ts — Percent-decodes one part of a connection string
+src/lib/db/parse-checked-pg-url.ts — Parses a connection string into explicit checked values (no query or PG* bypass)
 src/lib/db/nested-write-keys.ts — List of Prisma nested write operator names
 src/lib/db/reject-relation.ts — Throws a validation error for a disallowed relation
 src/lib/db/scope-create-data.ts — Adds workspaceId to create data
@@ -597,3 +602,14 @@ src/lib/score/send-trigger.ts — Signed POST to a Score trigger with timeout an
 src/lib/score/sign-webhook.test.ts — Signature test against a computed vector.
 src/lib/score/sign-webhook.ts — Standard Webhooks v1 signature over id, timestamp and body.
 src/lib/score/trigger-kinds.ts — The six Score trigger kinds and their labels.
+src/lib/auth/rate-limit/consume-rate-limit.ts — Takes one rate-limit slot atomically under an advisory lock per key
+src/lib/score/assert-score-host.test.ts — Tests for the Score host rule (loopback literals, ports, vetted address)
+src/lib/score/create-pinned-fetch.ts — POST that connects to the vetted IP (fixed lookup) and caps the answer
+src/lib/score/create-pinned-fetch.test.ts — Tests for the pinned POST
+src/lib/score/derive-webhook-id.ts — webhook-id from kind, record, user and minute bucket (double clicks start one job)
+src/lib/score/derive-webhook-id.test.ts — Tests for the derived webhook id
+src/lib/score/is-score-local-target.ts — True for 127.0.0.1, ::1 or localhost on Score's allowed ports
+src/lib/score/is-score-local-target.test.ts — Tests for the local Score target rule
+src/lib/score/read-capped-text.ts — Reads a response body up to a byte cap
+src/lib/score/read-capped-text.test.ts — Tests for the capped body read
+src/lib/score/score-failure-code.test.ts — Tests that only known failure codes are kept

@@ -14,6 +14,7 @@ export function summarizeVerification(tables: TableVerification[]): VerifySummar
     fieldRowsCompared: sum((t) => t.fieldRows),
     fileChecks: sum((t) => t.fileChecks),
     fileNotChecked: sum((t) => t.fileNotChecked),
+    rowsInBin: sum((t) => t.inBin),
     unexpectedFindings: unexpected,
     informationalFindings: findings.length - unexpected,
     exitCode: exitCodeFor(findings),

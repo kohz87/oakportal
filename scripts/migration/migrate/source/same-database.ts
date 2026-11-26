@@ -1,14 +1,9 @@
-import { DEFAULT_POSTGRES_PORT } from "@/lib/db/db-port-constants";
-import { databaseName } from "@/lib/db/database-name";
+import type { CheckedPgConfig } from "@/lib/db/checked-pg-config";
 
-export function sameDatabase(a: string, b: string): boolean {
-  try {
-    const x = new URL(a.trim());
-    const y = new URL(b.trim());
-    const portX = x.port === "" ? DEFAULT_POSTGRES_PORT : Number(x.port);
-    const portY = y.port === "" ? DEFAULT_POSTGRES_PORT : Number(y.port);
-    return x.hostname === y.hostname && portX === portY && databaseName(x.pathname) === databaseName(y.pathname);
-  } catch {
-    return false;
-  }
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
+
+// Two checked targets are the same database when host (loopback names count as one), port and database match.
+export function sameDatabase(a: CheckedPgConfig, b: CheckedPgConfig): boolean {
+  const host = (h: string): string => (LOOPBACK.has(h.toLowerCase()) ? "loopback" : h.toLowerCase());
+  return host(a.host) === host(b.host) && a.port === b.port && a.database === b.database;
 }

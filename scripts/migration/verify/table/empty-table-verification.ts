@@ -16,6 +16,7 @@ export function emptyTableVerification(
     skipReasons: {},
     matched: 0,
     missing: 0,
+    inBin: 0,
     workspaceRows: null,
     fieldRows: 0,
     fileChecks: 0,

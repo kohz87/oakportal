@@ -7,6 +7,7 @@ import { givenNameOf } from "./_home/given-name-of";
 import { DueThisWeekCard } from "./_home/DueThisWeekCard";
 import { ForApprovalCard } from "./_home/ForApprovalCard";
 import { HomeGreeting } from "./_home/HomeGreeting";
+import { HomeScoreOffStrip } from "./_home/HomeScoreOffStrip";
 import { HomeScoreStrip } from "./_home/HomeScoreStrip";
 import { NeedAFixCard } from "./_home/NeedAFixCard";
 import { StartHereCard } from "./_home/StartHereCard";
@@ -27,13 +28,13 @@ export default async function StaffHomePage() {
           weekCount: home.dueThisWeek.count,
         })}
       />
-      <StartHereCard item={home.startHere} connected={connected} />
+      <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />
       <div className="big3">
         <NeedAFixCard section={home.needAFix} connected={connected} />
         <ForApprovalCard section={home.forApproval} connected={connected} />
         <DueThisWeekCard week={home.dueThisWeek} connected={connected} />
       </div>
-      {connected ? <HomeScoreStrip /> : null}
+      {connected ? <HomeScoreStrip jobs={home.scoreJobs} /> : <HomeScoreOffStrip />}
     </>
   );
 }

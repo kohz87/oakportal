@@ -1,7 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import type { Proposal, ProposalField } from "@/generated/prisma/client";
 
-export type ProposalForApply = Pick<Proposal, "id" | "title" | "resource" | "companyId" | "contactId" | "changes">;
+export type ProposalForApply = Pick<Proposal, "id" | "title" | "resource" | "companyId" | "contactId" | "changes"> & { sourceKind?: Proposal["sourceKind"] };
 export type FieldForApply = Pick<ProposalField, "id" | "fieldKey" | "incomingValue">;
 
 // Writes accepted changes of one kind. It calls the owning service, which checks permissions and writes the audit entry.

@@ -429,10 +429,24 @@ src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
 src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
 src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
 src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
-src/app/(staff)/_home/HomeScoreStrip.tsx — Score connected strip with link to Score settings
-src/app/(staff)/_home/HomeScoreTag.tsx — small "Drafted by Score" tag
+src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: recent Score jobs with a link to Score settings
+src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
 src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
 src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
-src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item, or the plain no-late line
+src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
 src/app/(staff)/_home/given-name-of.test.ts — unit test for it
 src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
+src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
+src/app/(staff)/_home/actions/approve-start-here-action.ts — Approve and send: approves Score's draft through the intake approval, refreshes Home
+src/app/(staff)/_home/actions/do-it-myself-action.ts — Do it myself: remembers the choice for this person and item
+src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it: hands the Start here item to Score, refreshes Home
+src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
+src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
+src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
+src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
+src/app/(staff)/pipelines/_components/PipelinesViewSwitch.tsx — Live or Archived switch for the pipelines list (link in the URL)
+src/app/(staff)/pipelines/actions/archive-pipeline-action.ts — Server action that archives a pipeline
+src/app/(staff)/pipelines/actions/duplicate-pipeline-action.ts — Server action that duplicates a pipeline as '<name> (copy)'
+src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
+src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
+src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch

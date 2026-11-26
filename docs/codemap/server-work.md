@@ -415,3 +415,19 @@ src/server/fx/schemas.ts — Zod input schemas for exchange rates.
 src/server/fx/sync-mas-rates.ts — Sync mas rates (exchange rates).
 src/server/fx/to-rate-dto.ts — To rate dto (exchange rates).
 src/server/fx/update-manual-rate.ts — Update manual rate (exchange rates).
+src/server/billing/list/build-occurrence-where.test.ts — Tests the Upcoming, Due and Overdue date rules and the range/family filters
+src/server/billing/list/find-family-service-ids.ts — Ids of client services in a named service family, for the billing family filter
+src/server/billing/list/list-billing-families.ts — Service family names with client services, for the billing family filter
+src/server/billing/list/timing-date-filter.ts — Expected-date bounds for the Upcoming, Due and Overdue tabs
+src/server/billing/timing/due-window-end.ts — Last day that still counts as Due (today + 14 days)
+src/server/client-services/group-services-by-family.test.ts — Tests grouping services by family
+src/server/client-services/group-services-by-family.ts — Groups services by family name in name order
+src/server/client-services/matches-service-search.test.ts — Tests the company, UEN and service name search
+src/server/client-services/matches-service-search.ts — True when search text is in the service name, company name or UEN
+src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
+src/server/pipelines/archive-marker.ts — Reason marker that makes a soft-deleted pipeline an archived one
+src/server/pipelines/archive-pipeline.ts — Archives a pipeline (pipelines:update, audited)
+src/server/pipelines/copy-pipeline-name.test.ts — Tests the '<name> (copy)' naming
+src/server/pipelines/copy-pipeline-name.ts — Builds '<name> (copy)' within the 200 character limit
+src/server/pipelines/duplicate-pipeline.ts — Duplicates a pipeline with its stages and settings as a draft (pipelines:create, audited)
+src/server/pipelines/unarchive-pipeline.ts — Unarchives a pipeline (pipelines:update, audited)

@@ -1,0 +1,27 @@
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { AppError } from "@/lib/errors";
+import { readSubmissionUpload } from "@/server/forms/read-submission-upload";
+
+export const runtime = "nodejs";
+
+// A file a respondent sent. Always served as a download (never inline): it is untrusted client content.
+export async function GET(_request: Request, context: { params: Promise<{ id: string; rid: string; uploadId: string }> }) {
+  try {
+    const ctx = await requireCtx();
+    const { id, rid, uploadId } = await context.params;
+    const { name, mimeType, bytes } = await readSubmissionUpload(ctx, { formId: id, submissionId: rid, uploadId });
+    const safe = name.replace(/[^\w.\- ]/g, "_");
+    return new Response(new Uint8Array(bytes), {
+      headers: {
+        "Content-Type": mimeType || "application/octet-stream",
+        "Content-Disposition": 'attachment; filename="' + safe + '"',
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (err) {
+    if (err instanceof AppError) return new Response(err.message, { status: err.httpStatus });
+    console.error("Form response file download failed", err);
+    return new Response("Something went wrong.", { status: 500 });
+  }
+}

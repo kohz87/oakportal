@@ -5,6 +5,7 @@ import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { NewEnvelopeWizard } from "./_components/NewEnvelopeWizard";
 import { loadDocumentPickers } from "./_data/load-document-pickers";
+import { loadPrefillCompany } from "./_data/load-prefill-company";
 import { loadEnvelopeView } from "./_data/load-envelope-view";
 import type { EnvelopeViewData } from "./_lib/envelope-view-data";
 import { findPrefill } from "./_lib/find-prefill";
@@ -17,7 +18,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The New envelope wizard. ?envelope= resumes a draft; ?doc= and ?generated= start one from a document.
+// The New envelope wizard. ?envelope= resumes a draft; ?doc= and ?generated= start one from a document; ?company= starts one for that company.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const ctx = await requireCtx();
@@ -25,7 +26,8 @@ export default async function Page({ searchParams }: PageProps) {
   const pickers = await loadDocumentPickers(ctx);
   if (!envelopeId) {
     const prefill = findPrefill(pickers, firstParam(params.doc), firstParam(params.generated));
-    return <NewEnvelopeWizard initial={initialWizardState(null, null)} pickers={pickers} prefill={prefill} />;
+    const company = await loadPrefillCompany(ctx, firstParam(params.company));
+    return <NewEnvelopeWizard initial={initialWizardState(company?.id ?? null, company?.name ?? null)} pickers={pickers} prefill={prefill} />;
   }
   let view: EnvelopeViewData;
   try {

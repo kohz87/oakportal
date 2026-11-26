@@ -7,13 +7,14 @@ import { BILLING_STATUS_TABS, type BillingStatusTab } from "../billing-constants
 import { billingFilterSchema } from "../schemas";
 import type { OccurrenceFilter, OccurrenceListResult } from "../billing-types";
 import { buildOccurrenceWhere } from "./build-occurrence-where";
+import { findFamilyServiceIds } from "./find-family-service-ids";
 import { findSearchIds, type SearchIds } from "./search-ids";
 import { loadOccurrenceLookups } from "./load-occurrence-lookups";
 import { toOccurrenceDto } from "./to-occurrence-dto";
 
 export const DEFAULT_LIST_LIMIT = 2000;
 
-// The billing occurrences in the workspace, filtered by status tab, company and search text, with the count per tab.
+// The billing occurrences in the workspace, filtered by status tab, company, date range, service family and search text, with the count per tab.
 // Reads only; agents may read billing.
 export async function listBillingOccurrences(
   ctx: Ctx,
@@ -24,8 +25,9 @@ export async function listBillingOccurrences(
   const filter = parseOrThrow(billingFilterSchema, input);
   const db = getScopedDb(ctx);
   const search: SearchIds | null = filter.q ? await findSearchIds(db, filter.q) : null;
-  const scope = { companyId: filter.companyId, search };
   const todayKey = singaporeDayKey(new Date());
+  const familyServiceIds = await findFamilyServiceIds(db, filter.family);
+  const scope = { companyId: filter.companyId, search, from: filter.from, to: filter.to, familyServiceIds, todayDayKey: todayKey };
   const [rows, ...tabCounts] = await Promise.all([
     db.billingOccurrence.findMany({
       where: buildOccurrenceWhere({ ...scope, tab: filter.tab }),

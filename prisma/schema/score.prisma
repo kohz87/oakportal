@@ -54,3 +54,19 @@ model ScoreJobLink {
   @@index([workspaceId, createdAt])
   @@index([createdById])
 }
+
+// A person chose "Do it myself" on a Home Start here item: the card shows the plain steps for that person. One row
+// per workspace, person and item key (the Home item id, for example "deadline-<id>").
+model ScoreManualChoice {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  itemKey     String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId, itemKey])
+  @@index([workspaceId])
+  @@index([userId])
+}

@@ -1,4 +1,6 @@
 import pg from "pg";
+import type { CheckedPgConfig } from "@/lib/db/checked-pg-config";
+import { assertSingleSelect } from "./assert-single-select";
 
 // The source is read through one connection and one read-only transaction; it is never written.
 export interface SourceConnection {
@@ -10,9 +12,10 @@ export interface SourceConnection {
 const TIMESTAMP = 1114;
 const DATE = 1082;
 
-export async function openSourceConnection(url: string): Promise<SourceConnection> {
+// Connects with the checked values returned by assertSafeSourceUrl, not with a URL string.
+export async function openSourceConnection(config: CheckedPgConfig): Promise<SourceConnection> {
   const client = new pg.Client({
-    connectionString: url,
+    ...config,
     types: {
       getTypeParser: (oid: number, format?: string) => {
         if (oid === TIMESTAMP) return (value: string) => new Date(value.replace(" ", "T") + "Z");
@@ -26,8 +29,10 @@ export async function openSourceConnection(url: string): Promise<SourceConnectio
   await client.query("SET TRANSACTION READ ONLY");
   return {
     async query<T extends Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
-      if (!/^\s*SELECT\b/i.test(sql)) throw new Error("The source connection only runs SELECT statements.");
-      const result = await client.query(sql, params);
+      assertSingleSelect(sql);
+      // The extended protocol takes exactly one statement, even when there are no parameters.
+      const config = { text: sql, values: params, queryMode: "extended" };
+      const result = await client.query(config);
       return result.rows as T[];
     },
     async close(): Promise<void> {

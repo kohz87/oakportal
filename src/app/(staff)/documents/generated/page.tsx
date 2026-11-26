@@ -13,7 +13,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Generated documents with status chips and search. Finalise and send for signing from the document page.
+// Generated documents with status chips and search; archived ones show only under the Archived chip. Finalise and send for signing from the document page.
 export default async function Page({ searchParams }: PageProps) {
   const filters = readGeneratedFilters(await searchParams);
   const ctx = await requireCtx();

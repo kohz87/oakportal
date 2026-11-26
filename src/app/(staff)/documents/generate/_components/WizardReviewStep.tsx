@@ -3,6 +3,7 @@
 import { Button, ButtonLink, Card, Pill } from "@/components/ui";
 import { summariseRows } from "../_lib/summarise-rows";
 import type { RunRow } from "../_lib/wizard-types";
+import { RequestMissingPanel } from "./RequestMissingPanel";
 import { WizardBatchProgress } from "./WizardBatchProgress";
 
 export interface WizardReviewStepProps {
@@ -28,6 +29,7 @@ export function WizardReviewStep({ rows, missingCount, running, finished, error,
       ) : null}
       <WizardBatchProgress rows={rows} />
       {started ? <p className="mut">{summariseRows(rows)}</p> : null}
+      <RequestMissingPanel rows={rows} />
       {error ? (
         <p role="alert" className="work-error">
           {error}

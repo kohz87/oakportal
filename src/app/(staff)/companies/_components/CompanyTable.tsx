@@ -18,13 +18,12 @@ const COLUMNS: DataColumn<CompanyListRow>[] = [
     render: (row) => (
       <span className="co-cell">
         <CompanyMark id={row.id} name={row.name} />
-        <span className="co-stack">
-          <b>{row.name}</b>
-          <span className="mut">{row.uen}</span>
-        </span>
+        <b>{row.name}</b>
       </span>
     ),
   },
+  { key: "uen", label: "UEN", width: "nowrap" },
+  { key: "entityType", label: "Type", render: (row) => humanizeEnum(row.entityType) },
   {
     key: "stage",
     label: "Stage",
@@ -40,6 +39,8 @@ const COLUMNS: DataColumn<CompanyListRow>[] = [
     label: "FYE",
     render: (row) => fyeLabel(row.financialYearEnd.day, row.financialYearEnd.month) ?? "—",
   },
+  { key: "officerCount", label: "Officers", numeric: true },
+  { key: "shareholderCount", label: "Shareholders", numeric: true },
   { key: "status", label: "ACRA status", render: (row) => humanizeEnum(row.status) },
   {
     key: "ownerName",
@@ -56,7 +57,8 @@ const COLUMNS: DataColumn<CompanyListRow>[] = [
   },
 ];
 
-const TABLE_ID = "companies";
+// Bumped from "companies" so the new UEN, Type, Officers and Shareholders columns show for people with a saved choice.
+const TABLE_ID = "companies-v2";
 const OPTIONAL_KEYS: readonly string[] = ["status"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 const DEFAULT_KEYS = OPTIONS.map((option) => option.key).filter((key) => !OPTIONAL_KEYS.includes(key));
@@ -65,7 +67,7 @@ export interface CompanyTableProps {
   rows: CompanyListRow[];
 }
 
-// Companies list. The company name links to the company page; Edit opens the edit form. The Columns button picks
+// Companies list: name, UEN, type, stage, risk, year end, officer and shareholder counts, owner. The company name links to the company page; Edit opens the edit form. The Columns button picks
 // which columns show, and the choice is remembered in this browser.
 export function CompanyTable({ rows }: CompanyTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);

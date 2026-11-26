@@ -7,6 +7,7 @@ export type WriteOutcome =
   | { kind: "other-workspace" };
 
 // Creates the row, or updates the row the key fields already find in this workspace. Keys default to the id.
+// A row already in the bin keeps its bin time on a re-run, so a re-run does not restart the 30 days (S3).
 export async function writeTargetRow(
   ctx: MigrationContext,
   spec: TableSpec,
@@ -16,13 +17,15 @@ export async function writeTargetRow(
 ): Promise<WriteOutcome> {
   const keyFields = spec.keyFields ?? ["id"];
   const where = Object.fromEntries(keyFields.map((f) => [f, data[f]]));
-  const select = hasWorkspace ? { id: true, workspaceId: true } : { id: true };
+  const hasDeletedAt = "deletedAt" in data;
+  const select = { id: true, ...(hasWorkspace ? { workspaceId: true } : {}), ...(hasDeletedAt ? { deletedAt: true } : {}) };
   const existing = await delegate.findFirst({ where, select });
   if (existing) {
     if (hasWorkspace && existing.workspaceId !== ctx.workspaceId) return { kind: "other-workspace" };
     if (spec.onExisting === "keep") return { kind: "written", id: String(existing.id) };
     const { id, ...rest } = data;
     void id;
+    if (hasDeletedAt && existing.deletedAt != null && rest.deletedAt != null) delete rest.deletedAt;
     await delegate.update({ where: { id: existing.id }, data: rest });
     return { kind: "written", id: String(existing.id) };
   }

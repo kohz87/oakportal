@@ -39,9 +39,12 @@ export type RunStatus = "NOT_STARTED" | "GENERATING" | "GENERATED" | "FAILED";
 
 export interface RunRow {
   title: string;
+  companyId: string;
   companyName: string;
   templateName: string;
   status: RunStatus;
   message: string;
+  // Placeholder keys the data did not fill (known once the draft is rendered).
+  missing: string[];
 }
 

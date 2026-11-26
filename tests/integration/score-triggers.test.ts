@@ -37,7 +37,12 @@ function sentHeaders(call: unknown[]): Record<string, string> {
   return init.headers as Record<string, string>;
 }
 
-const fetchMock = vi.fn<typeof fetch>();
+// sendTrigger connects through createPinnedFetch(vetted address); the tests swap it for a mock.
+const fetchMock = vi.hoisted(() => vi.fn<typeof fetch>());
+vi.mock("@/lib/score/create-pinned-fetch", () => ({
+  createPinnedFetch: () => fetchMock,
+  PINNED_RESPONSE_LIMIT_BYTES: 64 * 1024,
+}));
 let db: PrismaClient;
 let workspaceId: string;
 let ctx: Awaited<ReturnType<typeof makeVaultUser>>["ctx"];
@@ -50,11 +55,9 @@ beforeAll(async () => {
   workspaceId = vault.workspaceId;
   ctx = vault.ctx;
   companyId = vault.company.id;
-  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterAll(async () => {
-  vi.unstubAllGlobals();
   await deleteTestWorkspace(db, workspaceId);
   await db.$disconnect();
 });
@@ -147,6 +150,32 @@ describe("Score triggers", () => {
     await expect(failure).rejects.toMatchObject({ failureCode: "unauthorized" });
     const trigger = await db.scoreTrigger.findFirst({ where: { workspaceId, kind: "HAND_COMPANY" } });
     expect(trigger?.lastStatus).toBe("unauthorized");
+  });
+
+  it("gives a double click the same webhook-id, and records only a known failure code", async () => {
+    fetchMock.mockImplementation(async () => new Response('{"ok":true,"jobId":"job_d"}', { status: 200 }));
+    await handToScore(ctx, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null });
+    await handToScore(ctx, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null });
+    const ids = fetchMock.mock.calls.map((call) => sentHeaders(call as unknown[])["webhook-id"]);
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toBe(ids[1]);
+    expect(ids[0]).toMatch(/^msg_[0-9a-f]{32}$/);
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce(new Response('{"error":{"code":"<script>alert(1)</script>","message":"x"}}', { status: 500 }));
+    await expect(handToScore(ctx, { kind: "HAND_COMPANY", resource: "companies", resourceId: companyId })).rejects.toMatchObject({
+      failureCode: "unexpected",
+    });
+    const trigger = await db.scoreTrigger.findFirst({ where: { workspaceId, kind: "HAND_COMPANY" } });
+    expect(trigger?.lastStatus).toBe("unexpected");
+  });
+
+  it("lists Score jobs with no resource only for records the person may read", async () => {
+    await db.scoreJobLink.create({
+      data: { workspaceId, kind: "INTAKE_ITEM", resource: "intake", resourceId: "p_none", status: "SENT", jobId: "job_intake", createdById: ctx.userId! },
+    });
+    const jobs = await listScoreJobs(ctx);
+    expect(jobs.map((job) => job.jobId)).not.toContain("job_intake");
+    expect(jobs.map((job) => job.jobId)).toContain("job_d");
   });
 
   it("refuses agents and a trigger that is switched off, without calling Score", async () => {

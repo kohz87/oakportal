@@ -73,6 +73,7 @@ tests/integration/catalog.test.ts — Tests for service catalog
 tests/integration/client-services.test.ts — Tests for client services
 tests/integration/deadlines.test.ts — Tests for deadlines
 tests/integration/pipelines.test.ts — Tests for pipelines
+tests/integration/pipelines-archive.test.ts — tests for duplicating, archiving and unarchiving pipelines (copy, list, audit, permissions, workspace isolation)
 tests/integration/rules.test.ts — Tests for deadline rules: versions and publishing
 tests/integration/tasks.test.ts — Tests for tasks
 tests/integration/reconcile-deadlines.test.ts — Reconcile of service deadlines: add, re-date, cancel, idempotence
@@ -129,6 +130,7 @@ tests/integration/audit-log.test.ts — audit list, filters, paging, redacted de
 tests/integration/billing-fixes.test.ts — integration tests for the blockers and should-fix items above
 tests/integration/connectors.test.ts — connector services against the database, host check mocked
 tests/integration/home.test.ts — integration tests: ranking, Score flag, permission filtering
+tests/integration/home-score.test.ts — Start here Score states (offer, working, draft, manual) and the Score tag, with real rows
 tests/integration/mcp-settings.test.ts — MCP and token integration tests
 tests/integration/recycle-bin.test.ts — bin list, restore and guarded purge
 tests/integration/workspace-backups.test.ts — workspace backups; prune test uses scheduled backups
@@ -434,7 +436,7 @@ scripts/migration/migrate/rules/request-token-rules.ts — Field rules for docum
 scripts/migration/migrate/rules/text-or-empty.ts — Text of a value, or an empty string when it is null
 scripts/migration/migrate/source-map/source-forms-more.ts — Oakcloud source table and column map for the remaining forms tables
 scripts/migration/migrate/source/is-fixture-target.ts — True only for the made-up fixture database on 127.0.0.1 port 5434
-scripts/migration/migrate/source/same-database.ts — Refuses a run where the source and the target are the same database
+scripts/migration/migrate/source/same-database.ts — True when two checked connection targets are the same database (loopback names count as one)
 scripts/migration/migrate/source/source-target.ts — Parsed host, port and database name of a source URL, for the guard checks
 scripts/migration/migrate/transform/number-to-plain.ts — Writes a number as plain digits, without exponent notation
 scripts/migration/migrate/transform/sha256-hex.ts — SHA-256 of file bytes, as StoredFile.sha256 stores it
@@ -446,3 +448,24 @@ tests/migration/connector-shape.test.ts — Tests for the connector config shapi
 tests/migration/grant-translation.test.ts — Tests for translating Oakcloud role grants into Oakportal permissions
 tests/migration/source-secret.test.ts — Tests for re-encrypting source secrets with the Oakportal key
 docs/migration/RUNBOOK.md — Demo machine and switch-over runbook: backup, env vars, dry run, run, verify, re-run
+
+## tests/integration
+tests/integration/shell-profile-companies.test.ts — signature specimen, sidebar recent companies, list columns and the bell
+
+## scripts/migration (added in Phase 7 review fixes)
+scripts/migration/fixture/seed/seed-review-cases.ts — Made-up fixture rows for the review fixes: an orphan note tab, NRIC-bearing audit changes, one soft-deleted contact
+scripts/migration/migrate/engine/describe-write-error.ts — The Prisma error code and field names MIGRATION_DEBUG may print for a failed write, never the message
+scripts/migration/migrate/engine/lacks-parent-in-tenant.ts — S5: true for an all-scope row whose parent keys all failed to resolve in this workspace
+scripts/migration/migrate/engine/move-to-bin.ts — S3: sets deletedAt to the run time for a row soft-deleted in Oakcloud and returns its original deletion time
+scripts/migration/migrate/engine/note-binned.ts — Adds a row's original Oakcloud deletion time to the table's recycle-bin counts in the report
+scripts/migration/migrate/source/assert-single-select.ts — Refuses any source SQL that is not one SELECT (no semicolons)
+scripts/migration/migrate/transform/has-nric-shape.ts — True when a text holds an NRIC/FIN-shaped string
+scripts/migration/migrate/transform/mask-nric-shapes.ts — Replaces NRIC/FIN-shaped strings in a text with the mask
+scripts/migration/migrate/transform/nric-pattern.ts — The NRIC/FIN pattern, the ID-number key pattern and the mask text
+scripts/migration/migrate/transform/scrub-sensitive-json.ts — S6: drops ID-number keys and masks NRIC/FIN strings in JSON bound for audit and extraction rows
+scripts/migration/verify/compare/json-has-nric-shape.ts — True when any string inside a JSON value looks like an NRIC/FIN number
+scripts/migration/verify/table/check-row-json.ts — S6: flags an NRIC/FIN-shaped string in a migrated JSON column, never showing the value
+tests/migration/assert-single-select.test.ts — Tests for the one-SELECT rule on the source connection
+tests/migration/bin-and-parent-rules.test.ts — Tests for the recycle-bin time, all-scope parent rule and debug error text
+tests/migration/scrub-sensitive-json.test.ts — Tests for the ID-number scrubber and NRIC shape detection
+scripts/migration/verify/compare/tag-of.ts — A short per-run keyed tag of a value, so a report can show that two values differ without printing them

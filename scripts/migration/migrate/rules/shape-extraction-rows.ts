@@ -1,6 +1,7 @@
 import type { MigrationContext } from "../context/types";
 import type { SourceRow } from "../engine/types";
 import { SOURCE_DOCS } from "../source-map/source-docs";
+import { scrubSensitiveJson } from "../transform/scrub-sensitive-json";
 import { isNewerExtraction } from "./is-newer-extraction";
 
 // Oakcloud keeps every extraction attempt per processing document. Oakportal keeps one row per document, so only the
@@ -25,7 +26,7 @@ export async function shapeExtractionRows(rows: SourceRow[], ctx: MigrationConte
     provider: row.provider,
     model: row.model,
     status: "SUCCEEDED",
-    extractedFields: row.rawJson,
+    extractedFields: scrubSensitiveJson(row.rawJson),
     confidence: row.overallConfidence,
     completedAt: row.createdAt,
     createdAt: row.createdAt,

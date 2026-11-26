@@ -27,9 +27,12 @@ describe("compareFields", () => {
       source: { name: "Harbourline Logistics" },
       target: { name: "Harbourline Logstics" },
     });
-    expect(findings).toEqual([
-      { table: "Company", id: "co_1", field: "name", kind: "mismatch", source: "Harbourline Logistics", target: "Harbourline Logstics", note: null },
-    ]);
+    // Text is never printed (S6): only its length and a tag.
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ table: "Company", id: "co_1", field: "name", kind: "mismatch", note: null });
+    expect(findings[0]?.source).toMatch(/^\[text, 21 chars, tag [0-9a-f]{10}\]$/);
+    expect(findings[0]?.target).toMatch(/^\[text, 20 chars, tag [0-9a-f]{10}\]$/);
+    expect(JSON.stringify(findings)).not.toContain("Harbourline");
   });
 
   it("masks secret fields in the output", () => {

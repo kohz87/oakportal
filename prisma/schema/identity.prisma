@@ -70,6 +70,7 @@ model User {
   connectorUsageLogs               ConnectorUsageLog[]
   agentTokens                      AgentToken[]
   scoreJobLinks                    ScoreJobLink[]
+  scoreManualChoices               ScoreManualChoice[]
 }
 
 // A suspended membership keeps the person in the workspace but refuses access to it; other workspaces are unaffected.
@@ -79,16 +80,16 @@ enum MembershipStatus {
 }
 
 model Membership {
-  id          String    @id @default(cuid())
+  id          String           @id @default(cuid())
   userId      String
   workspaceId String
   roleId      String
   status      MembershipStatus @default(ACTIVE)
-  createdAt   DateTime  @default(now())
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdAt   DateTime         @default(now())
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   // Composite key: the role must belong to the same workspace as the membership.
-  role        Role      @relation(fields: [workspaceId, roleId], references: [workspaceId, id], onDelete: Restrict)
+  role        Role             @relation(fields: [workspaceId, roleId], references: [workspaceId, id], onDelete: Restrict)
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])

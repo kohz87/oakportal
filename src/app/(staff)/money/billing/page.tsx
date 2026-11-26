@@ -5,6 +5,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { listCompanies } from "@/server/companies/list-companies";
 import { listBillingOccurrences } from "@/server/billing/list/list-billing-occurrences";
+import { listBillingFamilies } from "@/server/billing/list/list-billing-families";
 import { listBillingCoverage } from "@/server/billing/coverage/list-billing-coverage";
 import { listOutsideEngagement } from "@/server/billing/outside/list-outside-engagement";
 import { AccountingSystemCard } from "./_components/AccountingSystemCard";
@@ -13,6 +14,8 @@ import { BillingSearchForm } from "./_components/BillingSearchForm";
 import { BillingStatusTabs } from "./_components/BillingStatusTabs";
 import { BillingTable } from "./_components/BillingTable";
 import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
+import { readCompanyScope } from "../../_shared/read-company-scope";
+import { billingParams } from "./_lib/billing-href";
 import { readBillingFilter } from "./_lib/read-billing-filter";
 
 export const metadata: Metadata = { title: "Billing · Oakportal" };
@@ -24,26 +27,25 @@ type PageProps = {
 // Billing occurrences from active services and their fee lines: the coverage banner, status tabs, the table, and the
 // side cards for work outside the engagement and the accounting export.
 export default async function Page({ searchParams }: PageProps) {
-  const filter = readBillingFilter(await searchParams);
+  const parsed = readBillingFilter(await searchParams);
   const ctx = await requireCtx();
+  const filter = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
   if (!(await hasPermission(ctx, "billing", "read"))) {
     return <EmptyState title="You cannot see billing" description="Ask an administrator for billing access." />;
   }
   const today = singaporeDayKey(new Date());
   const canCompanies = await hasPermission(ctx, "companies", "read");
-  const [list, banner, outside, companies] = await Promise.all([
+  const [list, banner, outside, companies, families] = await Promise.all([
     listBillingOccurrences(ctx, filter),
     listBillingCoverage(ctx),
     listOutsideEngagement(ctx, today),
     canCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
+    listBillingFamilies(ctx),
   ]);
   const companyOptions: SelectOption[] | null = companies
     ? companies.rows.map((row) => ({ value: row.id, label: row.name }))
     : null;
-  const exportParams = new URLSearchParams({ tab: filter.tab ?? "open" });
-  if (filter.q) exportParams.set("q", filter.q);
-  if (filter.companyId) exportParams.set("companyId", filter.companyId);
-  const exportHref = "/money/billing/export?" + exportParams.toString();
+  const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   return (
     <>
       <PageHead
@@ -54,8 +56,8 @@ export default async function Page({ searchParams }: PageProps) {
       />
       <BillingCoverageBanner banner={banner} />
       <div className="tools">
-        <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} q={filter.q} companyId={filter.companyId} />
-        <BillingSearchForm tab={filter.tab ?? "open"} q={filter.q} companyId={filter.companyId} companies={companyOptions} />
+        <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} filter={filter} />
+        <BillingSearchForm filter={filter} companies={companyOptions} families={families} />
       </div>
       <div className="row">
         <section className="card grow">

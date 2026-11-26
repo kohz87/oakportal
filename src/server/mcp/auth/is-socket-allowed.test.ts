@@ -24,4 +24,9 @@ describe("MCP socket check", () => {
     expect(isSocketAllowed("10.0.0.5", true)).toBe(true);
     expect(isSocketAllowed("127.0.0.1", false)).toBe(true);
   });
+
+  it("refuses /mcp behind a trusted proxy unless LAN access is on", () => {
+    expect(isSocketAllowed("127.0.0.1", false, true)).toBe(false);
+    expect(isSocketAllowed("127.0.0.1", true, true)).toBe(true);
+  });
 });

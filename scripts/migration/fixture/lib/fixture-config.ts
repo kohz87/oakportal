@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { config } from "dotenv";
+import { parseCheckedPgUrl } from "@/lib/db/parse-checked-pg-url";
 import { APP_DIR } from "./fixture-paths";
 
 export const FIXTURE_DB_NAME = "oakcloud_fixture";
@@ -23,7 +24,9 @@ export function readFixtureUrls(): FixtureUrls {
     throw new Error("DATABASE_URL is not set in the Oakportal app .env");
   }
   const server = new URL(raw.trim());
-  if (server.port !== String(FIXTURE_PORT)) {
+  // Refuses query parameters and PG* variables that could redirect the connection.
+  const checked = parseCheckedPgUrl(raw, "DATABASE_URL");
+  if (checked.port !== FIXTURE_PORT) {
     throw new Error(`DATABASE_URL must use port ${FIXTURE_PORT} (the Oakportal container); refusing to continue`);
   }
   const fixture = new URL(server.toString());

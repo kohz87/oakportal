@@ -4,6 +4,7 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { ScoreActionState } from "@/lib/score/score-action-state";
+import { deriveWebhookId } from "@/lib/score/derive-webhook-id";
 import { assertScorePerson } from "./assert-score-person";
 import { askScoreSchema } from "./schemas";
 import { buildAskPayload } from "./build-ask-payload";
@@ -36,7 +37,11 @@ export async function askScore(ctx: Ctx, input: unknown): Promise<AskScoreResult
     title: data.pageContext.title,
     companyName,
   });
-  const outcome = await callScoreTrigger(ctx, { kind: "ASK_SCORE", body });
+  const outcome = await callScoreTrigger(ctx, {
+    kind: "ASK_SCORE",
+    body,
+    webhookId: deriveWebhookId({ kind: "ASK_SCORE", resourceId: companyId, userId: ctx.userId, detail: data.question }),
+  });
   const queued = outcome.kind === "queued" ? { queueId: outcome.queueId } : null;
   const started = outcome.kind === "started" ? { jobId: outcome.jobId } : null;
   await recordScoreHandoff(ctx, {

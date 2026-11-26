@@ -32,6 +32,8 @@ export interface HomeItem {
   pill: string | null;
   // True when Score drafted the row. The Score tag shows only while Score is connected.
   scoreDrafted: boolean;
+  // True on an attention envelope a signer declined (an expired one cannot be handed to Score).
+  declined?: boolean;
 }
 
 export interface SectionResult {

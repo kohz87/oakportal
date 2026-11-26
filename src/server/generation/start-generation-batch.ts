@@ -15,6 +15,7 @@ export interface StartedBatchItem {
   itemId: string;
   documentId: string;
   title: string;
+  companyId: string;
   companyName: string;
   templateName: string;
 }
@@ -84,6 +85,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown) {
         itemId: item.id,
         documentId: document.id,
         title: planned.title,
+        companyId: planned.company.id,
         companyName: planned.company.name,
         templateName: planned.template.name,
       });

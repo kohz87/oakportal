@@ -11,11 +11,19 @@ export interface AgentTokenRow {
   createdById: string;
   revokedAt: Date | null;
   expiresAt: Date | null;
+  /** The creator's account status: only an ACTIVE person's tokens work, as for a staff session. */
+  creatorStatus: string;
 }
 
 export async function resolveAgentToken(tokenHash: string): Promise<AgentTokenRow | null> {
-  return db.agentToken.findUnique({
+  const row = await db.agentToken.findUnique({
     where: { tokenHash },
-    select: { id: true, workspaceId: true, name: true, scopes: true, createdById: true, revokedAt: true, expiresAt: true },
+    select: {
+      id: true, workspaceId: true, name: true, scopes: true, createdById: true, revokedAt: true, expiresAt: true,
+      createdBy: { select: { status: true } },
+    },
   });
+  if (!row) return null;
+  const { createdBy, ...token } = row;
+  return { ...token, creatorStatus: createdBy.status };
 }

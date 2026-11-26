@@ -28,6 +28,7 @@ export function buildVerifyReport(input: BuildVerifyInput): VerifyReport {
       skipped: t.verifiedSkipped,
       matched: t.matched,
       missing: t.missing,
+      inBin: t.inBin,
       workspaceRows: t.workspaceRows,
       reportRead: t.expectation?.read ?? null,
       reportWritten: t.expectation?.written ?? null,

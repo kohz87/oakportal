@@ -1,0 +1,21 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { asJsonRecord } from "./as-json-record";
+import { computeDropoff } from "./compute-dropoff";
+import { loadFormOrThrow } from "./load-form-or-throw";
+import { toAnswerFields } from "./to-answer-fields";
+
+// Where people stop: how many saved drafts last stopped at each question, beside the finished responses.
+// It is built from the drafts still kept (they expire), so it shows recent behaviour only.
+export async function getFormDropoff(ctx: Ctx, formId: string) {
+  await requirePermission(ctx, "forms", "read");
+  const form = await loadFormOrThrow(ctx, formId);
+  const scoped = getScopedDb(ctx);
+  const [fields, drafts] = await Promise.all([
+    scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } }),
+    scoped.formDraft.findMany({ where: { formId: form.id, expiresAt: { gt: new Date() } }, select: { answers: true } }),
+  ]);
+  const rows = computeDropoff(toAnswerFields(fields), drafts.map((draft) => asJsonRecord(draft.answers)));
+  return { submitted: form.submissionsCount, drafts: drafts.length, rows };
+}

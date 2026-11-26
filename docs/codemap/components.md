@@ -14,10 +14,10 @@ src/components/public/NotActiveCard.tsx — "Not active yet" card for unbuilt cl
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J); knows the open company from the path
-src/components/shell/CompanySelect.tsx — Company filter; choice kept in cookie
-src/components/shell/Dock.tsx — Left section dock / mobile bottom bar
+src/components/shell/CompanySelect.tsx — Top-bar company picker; the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
+src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
-src/components/shell/Notifications.tsx — Bell popover listing notification items
+src/components/shell/Notifications.tsx — Bell popover listing notification items; each item links to its record when it has an href
 src/components/shell/PlaceholderPage.tsx — Header + empty state for unbuilt screens
 src/components/shell/ProfileMenu.tsx — Profile popover with sign-out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
@@ -115,7 +115,7 @@ src/components/ui/FilterPopover.tsx — The "Filters" pill button with an active
 src/components/ui/ActiveFilterChips.tsx — Row of removable chips for active filters; each chip links to the same page without that filter
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
-src/styles/companies.css — Client page, company list (split layout, sticky side), company form and owner dialog styles
+src/styles/companies.css — Client page head (co-head, co-meta, pills, owner line), company form grid and fields, Companies list split layout with sticky side column and phone table cards
 src/styles/contacts.css — Contact page hint, error and layout helpers
 src/styles/controls.css — buttons, inputs, pills (including .pill-wrap), toggles and other controls
 src/styles/data.css — Tables, lists, stats, bars, empty states, steppers
@@ -154,10 +154,20 @@ src/styles/intake.css — Intake inbox and BizFile upload
 src/styles/billing.css — banner tints (import it in `src/styles/index.css`)
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — new: Home-only classes (hero, summary card, rows, day groups, Score strip)
-src/styles/people.css — new; .perm-5 matrix, roles list layout (editor must import it)
+src/styles/people.css — Users and roles screens (five-column permission matrix, roles list) and the signature specimen cards and drawing pad
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
 src/components/score/ScoreWorkingStrip.tsx — "Score is working on" strip of recent jobs.
+src/components/score/home/HomeApproveButton.tsx — Approve and send button for Score's draft on the Start here card.
+src/components/score/home/HomeHandButton.tsx — Let Score prepare it button on the Start here card.
+src/components/score/home/HomeManualButton.tsx — Do it myself button that remembers the choice per person and item.
+src/components/score/home/ScoreDraftBox.tsx — Start here box for Score's draft: summary, approve, edit, do it myself.
+src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Score prepare it or Do it myself.
+src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link and, when Score is off, the connect line.
+src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
+src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
 src/components/shell/ask-score/AskScoreAskedNote.tsx — "Asked Score" note with a link to Score.
 src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question form that calls the action.
+
+## src/components/shell

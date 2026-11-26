@@ -24,12 +24,12 @@ async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (options.dryRun || options.only !== null) throw new Error("verify takes --workspace-slug only");
   const env = process.env;
-  assertSafeSourceUrl(env.SOURCE_DATABASE_URL, env);
+  const sourceConfig = assertSafeSourceUrl(env.SOURCE_DATABASE_URL, env);
   if (!env.ENCRYPTION_KEY) throw new Error("ENCRYPTION_KEY is not set; ID numbers cannot be checked without it");
   const uploadsDir = env.SOURCE_UPLOADS_DIR ? resolve(env.SOURCE_UPLOADS_DIR) : null;
 
   const target = await loadTargetClient();
-  const source = await openSourceConnection(env.SOURCE_DATABASE_URL as string);
+  const source = await openSourceConnection(sourceConfig);
   try {
     const tenant = await pickSourceTenant(source, env.SOURCE_TENANT_SLUG);
     const workspace = await loadTargetWorkspace(target, options.workspaceSlug, tenant.id);
@@ -55,6 +55,7 @@ async function main(): Promise<void> {
     const paths = await writeVerifyReport(reportsDir, report);
     const s = report.summary;
     console.log("Tables checked: " + s.tables + ", rows matched: " + s.rowsMatched + ", field rows compared: " + s.fieldRowsCompared);
+    console.log("Rows in the recycle bin (review within 30 days): " + s.rowsInBin);
     console.log("Files checked: " + s.fileChecks + ", not checked: " + s.fileNotChecked + ", unexpected findings: " + s.unexpectedFindings);
     console.log("Report: " + paths.md);
     console.log(s.exitCode === 0 ? "Verification passed." : "Verification FAILED: see the report.");

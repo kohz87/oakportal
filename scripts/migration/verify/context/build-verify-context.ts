@@ -17,6 +17,7 @@ export function buildVerifyContext(input: VerifyContextInput): MigrationContext 
   return {
     ...input,
     dryRun: true,
+    runAt: new Date(),
     copied: new Map(),
     seenUnique: new Map(),
     warnings: [],

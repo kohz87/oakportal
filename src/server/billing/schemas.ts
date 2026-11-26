@@ -74,6 +74,10 @@ export const billingFilterSchema = z.object({
   tab: z.enum(BILLING_STATUS_TABS).default("open"),
   q: z.string().trim().max(200).optional(),
   companyId: z.string().trim().max(64).optional(),
+  // Expected-date range (inclusive) and service family name.
+  from: dayKey.optional(),
+  to: dayKey.optional(),
+  family: z.string().trim().max(200).optional(),
 });
 
 export const generateBillingSchema = z.object({ from: dayKey, to: dayKey });

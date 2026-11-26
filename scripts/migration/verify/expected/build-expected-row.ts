@@ -3,6 +3,7 @@ import { coerceForColumn } from "../../migrate/engine/coerce-for-column";
 import { enumLabels } from "../../migrate/engine/enum-labels";
 import type { TargetColumn } from "../../migrate/engine/target-columns";
 import type { SourceRow, TableSpec } from "../../migrate/engine/types";
+import { lacksParentInTenant } from "../../migrate/engine/lacks-parent-in-tenant";
 import { TARGET_RELATIONS } from "../../migrate/source-map/target-relations";
 import { isNotCompared } from "./is-not-compared";
 import { resolveParentId } from "./resolve-parent-id";
@@ -54,9 +55,11 @@ export async function buildExpectedRow(
     if (rule.sha256To) handled.add(rule.sha256To);
   }
 
+  const parentFields: string[] = [];
   for (const [field, parent] of Object.entries(TARGET_RELATIONS[spec.target] ?? {})) {
     if (handled.has(field) || !cols.has(field)) continue;
     handled.add(field);
+    parentFields.push(field);
     sources[field] = field;
     const value = row[field];
     if (value === null || value === undefined || !ctx.scope.has(parent)) {
@@ -73,6 +76,8 @@ export async function buildExpectedRow(
     if (resolved === null) return { skip: true, reason: "parent " + parent + " was not migrated" };
     data[field] = resolved;
   }
+
+  if (lacksParentInTenant(spec, data, parentFields)) return { skip: true, reason: "no parent in this tenant" };
 
   for (const col of cols.values()) {
     if (handled.has(col.name) || spec.drop?.includes(col.name)) continue;

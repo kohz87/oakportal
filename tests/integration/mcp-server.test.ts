@@ -4,6 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { MCP_TOOL_CATALOGUE } from "@/lib/mcp/tool-catalogue";
 import { createCompany } from "@/server/companies/create-company";
 import { handleMcpRequest } from "@/server/mcp/handle-mcp-request";
+import { signSocketIp } from "@/server/mcp/auth/sign-socket-ip";
 import { createAgentToken } from "@/server/mcp/create-agent-token";
 import { setToolEnabled } from "@/server/mcp/set-tool-enabled";
 import { MCP_TOOL_HANDLERS } from "@/server/mcp/tools/registry";
@@ -20,8 +21,8 @@ type Grant = [string, "READ" | "CREATE" | "UPDATE" | "DELETE"];
 const GRANTS: Grant[] = [
   ["mcp", "READ"], ["mcp", "CREATE"], ["mcp", "UPDATE"], ["mcp", "DELETE"],
   ["companies", "READ"], ["companies", "CREATE"],
-  ["tasks", "READ"], ["tasks", "CREATE"],
-  ["intake", "READ"],
+  ["tasks", "READ"], ["tasks", "CREATE"], ["tasks", "UPDATE"],
+  ["intake", "READ"], ["intake", "UPDATE"], ["contacts", "READ"],
 ];
 
 let db: PrismaClient;
@@ -43,12 +44,15 @@ function rpc(method: string, params: Record<string, unknown> = {}, id: number = 
 }
 
 // A POST to the endpoint from the given socket address (loopback unless a test says otherwise).
-function mcpPost(body: unknown, options: { token?: string; ip?: string } = {}): Promise<Response> {
+// The socket address is signed the way server.mjs signs it, unless a test asks for an unsigned one.
+function mcpPost(body: unknown, options: { token?: string; ip?: string; unsigned?: boolean } = {}): Promise<Response> {
+  const ip = options.ip ?? "127.0.0.1";
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json, text/event-stream",
-    "x-oak-socket-ip": options.ip ?? "127.0.0.1",
+    "x-oak-socket-ip": ip,
   };
+  if (!options.unsigned) headers["x-oak-socket-sig"] = signSocketIp(ip, process.env.SESSION_SECRET!);
   if (options.token) headers.authorization = "Bearer " + options.token;
   return handleMcpRequest(new Request("http://localhost/mcp", { method: "POST", headers, body: JSON.stringify(body) }));
 }
@@ -189,6 +193,88 @@ describe("Oakportal MCP server", () => {
     process.env.MCP_ALLOW_LAN = "true";
     expect((await mcpPost(rpc("tools/list"), { token: made.token, ip: "10.0.0.5" })).status).toBe(200);
     delete process.env.MCP_ALLOW_LAN;
+  });
+
+  it("trusts the socket address only when server.mjs signed it", async () => {
+    const t = await tenant("mcp-unsigned");
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["search_companies"], expiresInDays: 30 });
+    expect((await mcpPost(rpc("tools/list"), { token: made.token, unsigned: true })).status).toBe(403);
+    const forged = await handleMcpRequest(new Request("http://localhost/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json", accept: "application/json, text/event-stream",
+        authorization: "Bearer " + made.token, "x-oak-socket-ip": "127.0.0.1", "x-oak-socket-sig": "00".repeat(32),
+      },
+      body: JSON.stringify(rpc("tools/list")),
+    }));
+    expect(forged.status).toBe(403);
+  });
+
+  it("refuses /mcp behind TRUST_PROXY=true unless MCP_ALLOW_LAN=true", async () => {
+    const t = await tenant("mcp-proxy");
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["search_companies"], expiresInDays: 30 });
+    process.env.TRUST_PROXY = "true";
+    try {
+      expect((await mcpPost(rpc("tools/list"), { token: made.token })).status).toBe(403);
+      process.env.MCP_ALLOW_LAN = "true";
+      expect((await mcpPost(rpc("tools/list"), { token: made.token })).status).toBe(200);
+    } finally {
+      delete process.env.TRUST_PROXY;
+      delete process.env.MCP_ALLOW_LAN;
+    }
+  });
+
+  it("refuses JSON-RPC batches with 400", async () => {
+    const t = await tenant("mcp-batch");
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["search_companies"], expiresInDays: 30 });
+    const res = await mcpPost([rpc("tools/list", {}, 1), rpc("tools/list", {}, 2)], { token: made.token });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { message: string } }).error.message).toContain("Batches");
+  });
+
+  it("counts each tools/call atomically: parallel calls cannot pass the limit together", async () => {
+    const t = await tenant("mcp-rate");
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["search_companies"], expiresInDays: 30 });
+    await db.authAttempt.createMany({ data: Array.from({ length: 118 }, () => ({ key: "mcp:token:" + made.id })) });
+    const calls = await Promise.all(
+      Array.from({ length: 6 }, () => mcpPost(rpc("tools/call", { name: "search_companies", arguments: {} }, 5), { token: made.token })),
+    );
+    const statuses = calls.map((res) => res.status).sort();
+    expect(statuses.filter((s) => s === 200)).toHaveLength(2);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(4);
+  });
+
+  it("refuses a token whose creator account is disabled with 403", async () => {
+    const t = await tenant("mcp-disabled");
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["search_companies"], expiresInDays: 30 });
+    await db.user.update({ where: { id: t.userId }, data: { status: "DISABLED" } });
+    expect((await mcpPost(rpc("tools/list"), { token: made.token })).status).toBe(403);
+  });
+
+  it("needs tasks:update and intake:update for the report tools", async () => {
+    const t = await tenant("mcp-report-perms", [["mcp", "READ"], ["mcp", "CREATE"], ["tasks", "READ"], ["intake", "READ"]]);
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["add_task_comment", "post_task_report", "add_intake_note"], expiresInDays: 30 });
+    const comment = await callTool(made.token, "add_task_comment", { taskId: "t1", comment: "Started" });
+    const report = await callTool(made.token, "post_task_report", { taskId: "t1", outcome: "DONE", summary: "Filed" });
+    const note = await callTool(made.token, "add_intake_note", { proposalId: "p1", note: "Called" });
+    for (const out of [comment, report, note]) {
+      expect(out.body.result?.isError).toBe(true);
+      expect(out.body.result?.content[0]?.text).not.toBe("Task not found.");
+    }
+    expect(await db.auditLog.count({ where: { workspaceId: t.workspaceId, action: { endsWith: "_VIA_SCORE" } } })).toBe(0);
+  });
+
+  it("does not let an agent look up a contact by ID number", async () => {
+    const t = await tenant("mcp-idoracle");
+    const { hashIdNumber } = await import("@/lib/crypto/id-number/hash-id-number");
+    await db.contact.create({
+      data: { workspaceId: t.workspaceId, fullName: "Mei Ling Tan", firstName: "Mei Ling", lastName: "Tan", idNumberHash: hashIdNumber("S1234567D") },
+    });
+    const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["list_contacts"], expiresInDays: 30 });
+    const agentOut = await callTool(made.token, "list_contacts", { search: "S1234567D" });
+    expect(JSON.parse(agentOut.body.result?.content[0]?.text ?? "[]")).toEqual([]);
+    const { listContacts } = await import("@/server/contacts/list-contacts");
+    expect(await listContacts(t.ctx, { search: "S1234567D" })).toHaveLength(1);
   });
 
   it("does not exist on the public surface", async () => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { readCompanyScope } from "../_shared/read-company-scope";
 import { listCompanies } from "@/server/companies/list-companies";
 import { CompanyOwnerChip } from "./_components/CompanyOwnerChip";
 import { CompanySearch } from "./_components/CompanySearch";
@@ -22,6 +23,7 @@ export default async function Page({ searchParams }: PageProps) {
     search: filters.q || undefined,
     stage: filters.stage,
     ownerUserId: filters.mine ? (ctx.userId ?? undefined) : undefined,
+    companyId: await readCompanyScope(ctx),
   });
   const total = Object.values(result.stageCounts).reduce((sum, count) => sum + count, 0);
   return (

@@ -21,6 +21,7 @@ import { seedVaultExtras } from "./seed/seed-vault-extras";
 import { seedForms } from "./seed/seed-forms";
 import { seedGeneratedDocuments } from "./seed/seed-generated-documents";
 import { seedIdentity } from "./seed/seed-identity";
+import { seedReviewCases } from "./seed/seed-review-cases";
 import { seedServiceCatalog } from "./seed/seed-service-catalog";
 
 /**
@@ -60,6 +61,7 @@ async function main(): Promise<void> {
       await seedEsigningExtras(client);
       await seedForms(client);
       await seedAudit(client);
+      await seedReviewCases(client);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);

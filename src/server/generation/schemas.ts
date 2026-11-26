@@ -21,6 +21,11 @@ export const listGeneratedDocumentsSchema = z.object({
   companyId: id.optional(),
 });
 
+export const renameDocumentSchema = z.object({
+  documentId: id,
+  title: z.string().trim().min(1, "Give the document a name.").max(300, "Names are at most 300 characters."),
+});
+
 export const unlockDocumentSchema = z.object({
   documentId: id,
   reason: z.string().trim().min(3, "Give a reason for unlocking (at least 3 characters).").max(300),

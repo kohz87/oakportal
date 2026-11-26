@@ -3,9 +3,10 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { AD_HOC_PIPELINE_NAME } from "./ad-hoc-pipeline-name";
+import { PIPELINE_ARCHIVED_REASON } from "./archive-marker";
 import { pipelineListSchema } from "./schemas";
 
-// Lists live pipelines with their live (latest published) version and whether a draft is open.
+// Lists live pipelines (or, with archived, the archived ones) with their live (latest published) version and whether a draft is open.
 export async function listPipelines(ctx: Ctx, input?: unknown) {
   const args = parseOrThrow(pipelineListSchema, input ?? {});
   await requirePermission(ctx, "pipelines", "read");
@@ -13,7 +14,7 @@ export async function listPipelines(ctx: Ctx, input?: unknown) {
   const search = args.search;
   const pipelines = await scoped.taskPipeline.findMany({
     where: {
-      deletedAt: null,
+      ...(args.archived ? { deletedAt: { not: null }, deletedReason: PIPELINE_ARCHIVED_REASON } : { deletedAt: null }),
       AND: [{ name: { not: AD_HOC_PIPELINE_NAME } }, ...(search ? [{ name: { contains: search, mode: "insensitive" as const } }] : [])],
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],

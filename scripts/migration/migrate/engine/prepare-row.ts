@@ -3,6 +3,8 @@ import { importSourceFile } from "../files/import-source-file";
 import { TARGET_RELATIONS } from "../source-map/target-relations";
 import { coerceForColumn } from "./coerce-for-column";
 import { enumLabels } from "./enum-labels";
+import { lacksParentInTenant } from "./lacks-parent-in-tenant";
+import { moveToBin } from "./move-to-bin";
 import { resolveParent } from "./resolve-parent";
 import type { SourceRow, TableSpec } from "./types";
 import { skipRow as SKIP, type Prepared } from "./skip-row";
@@ -52,10 +54,12 @@ export async function prepareRow(
     }
   }
 
+  const parentFields: string[] = [];
   for (const [field, parentModel] of Object.entries(TARGET_RELATIONS[spec.target] ?? {})) {
     if (handled.has(field) || !cols.has(field)) continue;
     const value = row[field];
     handled.add(field);
+    parentFields.push(field);
     if (value === null || value === undefined) {
       data[field] = null;
       continue;
@@ -65,6 +69,8 @@ export async function prepareRow(
     else if (parent.kind === "out-of-scope") data[field] = null;
     else return SKIP(`parent ${parentModel} was not migrated`);
   }
+
+  if (lacksParentInTenant(spec, data, parentFields)) return SKIP("no parent in this tenant");
 
   for (const col of cols.values()) {
     if (handled.has(col.name) || spec.drop?.includes(col.name)) continue;
@@ -89,6 +95,8 @@ export async function prepareRow(
     if (data[name] === null && col.dataType.startsWith("json")) delete data[name];
   }
 
+  const binnedFrom = moveToBin(data, cols, ctx.runAt);
+
   for (const col of cols.values()) {
     // Prisma sets updatedAt itself (@updatedAt has no database default), so the raw write must do it.
     if (col.name === "updatedAt" && (data[col.name] === undefined || data[col.name] === null)) data[col.name] = new Date();
@@ -97,5 +105,5 @@ export async function prepareRow(
       return SKIP(`required field ${col.name} has no value`, true);
     }
   }
-  return { skip: false, data, notes };
+  return { skip: false, data, notes, ...(binnedFrom ? { binnedFrom } : {}) };
 }

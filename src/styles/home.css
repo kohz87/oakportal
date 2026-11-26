@@ -16,3 +16,15 @@
 .home-score-head{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
 .home-score-head b{display:block}
 .home-score-head span{font-size:13.5px;color:var(--muted)}
+.home-hero-action{min-width:0}
+.home-hero-action>.sbox{width:100%}
+.home-sbox-mark{width:30px;height:30px;flex:0 0 auto}
+.home-sbox-mark-sm{width:18px;height:18px;font-size:10px;flex:0 0 auto}
+.home-sbox-acts{align-items:flex-start}
+.home-sbox-push{margin-left:auto}
+.home-sbox-off{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--hair);padding-top:10px}
+.home-sbox-off a{color:var(--violet);text-decoration:underline}
+.home-draft-lines p{margin:0;overflow-wrap:anywhere}
+.home-draft-lines p+p{margin-top:4px}
+.home-score-strip .score-strip{flex:1 1 260px;min-width:0}
+.home-score-strip .btn{flex:0 0 auto}

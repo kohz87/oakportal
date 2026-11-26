@@ -11,6 +11,7 @@ import { countOverdueDeadlines } from "@/server/deadlines/count-overdue-deadline
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { listCompanies } from "@/server/companies/list-companies";
 import { deadlineHref } from "./_lib/deadline-href";
+import { readCompanyScope } from "../_shared/read-company-scope";
 import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/parse-deadline-search";
 import { DeadlineActiveFilters } from "./_components/DeadlineActiveFilters";
 import { DeadlineDrawerBody } from "./_components/DeadlineDrawerBody";
@@ -23,7 +24,7 @@ import { DeadlineViewSwitch } from "./_components/DeadlineViewSwitch";
 export const metadata: Metadata = { title: "Deadlines · Oakportal" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<RawSearch> }) {
-  const search = parseDeadlineSearch(await searchParams);
+  const parsed = parseDeadlineSearch(await searchParams);
   let ctx: Awaited<ReturnType<typeof requireCtx>>;
   try {
     ctx = await requireCtx();
@@ -31,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     if (err instanceof PermissionError) redirect("/login");
     throw err;
   }
+  const search = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
   const [overdue, open, completed, companies, members] = await Promise.all([
     countOverdueDeadlines(ctx),
     listDeadlines(ctx, { status: ["OPEN"], limit: 1 }),

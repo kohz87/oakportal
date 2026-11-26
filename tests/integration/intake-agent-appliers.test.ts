@@ -9,10 +9,16 @@ import { acceptAllFields } from "@/server/intake/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { approveAgentProposal } from "@/server/intake/approve-agent-proposal";
 import { listPrimaryRequestContacts } from "@/server/intake/appliers/list-primary-request-contacts";
+import { getIntakeItem } from "@/server/intake/get-intake-item";
 import { createAgentProposal } from "@/server/mcp/propose";
+import { requestDocumentsProposalTool } from "@/server/mcp/tools/request-documents-proposal";
 import { createTask } from "@/server/tasks/create-task";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeUser } from "./helpers/make-user";
 import { makeVaultUser } from "./helpers/make-vault-user";
+import { personCtx } from "./helpers/person-ctx";
 
 const GRANTS: [string, "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["tasks", "CREATE"], ["tasks", "READ"],
@@ -55,13 +61,35 @@ describe("approving an agent's task proposal", () => {
   });
 });
 
+const ITEMS_KEY = "vault.request.items";
+const RECIPIENTS_KEY = "vault.request.recipients";
+const MESSAGE_KEY = "vault.request.message";
+const NEW_LAYOUT = { op: "createDocumentRequest", fieldsVersion: 2 };
+
+let meiLingId: string;
+
+// Proposes a request the way the MCP tool does, then returns the proposal id and its fields by key.
+async function propose(args: { items: string[]; message?: string; dueDate?: string }) {
+  const out = (await requestDocumentsProposalTool.run(agent, { companyId: staff.company.id, ...args })) as { proposalId: string };
+  const fields = await db.proposalField.findMany({ where: { proposalId: out.proposalId } });
+  return { proposalId: out.proposalId, fieldOf: (key: string) => fields.find((f) => f.fieldKey === key) };
+}
+
+async function decide(fieldId: string | undefined, decision: "ACCEPTED" | "REJECTED") {
+  await db.proposalField.update({ where: { id: fieldId }, data: { decision } });
+}
+
 describe("approving an agent's document request proposal", () => {
-  it("sends the request to the listed primary contact only", async () => {
-    const contact = await db.contact.create({
+  beforeAll(async () => {
+    const meiLing = await db.contact.create({
       data: { workspaceId: staff.workspaceId, fullName: "Mei Ling Tan", firstName: "Mei Ling", lastName: "Tan" },
     });
+    meiLingId = meiLing.id;
     await db.companyContact.create({
-      data: { workspaceId: staff.workspaceId, companyId: staff.company.id, contactId: contact.id, relationship: "Director", isPrimary: true },
+      data: { workspaceId: staff.workspaceId, companyId: staff.company.id, contactId: meiLing.id, relationship: "Director", isPrimary: true },
+    });
+    await db.contactDetail.create({
+      data: { workspaceId: staff.workspaceId, contactId: meiLing.id, detailType: "EMAIL", value: "mei.ling@kopilane.example", isPrimary: true },
     });
     const other = await db.contact.create({
       data: { workspaceId: staff.workspaceId, fullName: "Arun Nair", firstName: "Arun", lastName: "Nair" },
@@ -72,30 +100,46 @@ describe("approving an agent's document request proposal", () => {
     await db.contactDetail.create({
       data: { workspaceId: staff.workspaceId, contactId: other.id, detailType: "EMAIL", value: "arun@kopilane.example", isPrimary: true },
     });
-    await db.contactDetail.create({
-      data: { workspaceId: staff.workspaceId, contactId: contact.id, detailType: "EMAIL", value: "mei.ling@kopilane.example", isPrimary: true },
-    });
+  });
+
+  it("stores contact ids only, and sends the accepted message to the primary contact only", async () => {
     const recipients = await listPrimaryRequestContacts(staff.ctx, staff.company.id);
     expect(recipients.map((r) => r.email)).toEqual(["mei.ling@kopilane.example"]);
-    const { proposalId } = await createAgentProposal(agent, {
-      resource: "vault",
-      title: "Documents from client: Bank statement",
-      summary: "Proposed a document request",
-      companyId: staff.company.id,
-      changes: { op: "createDocumentRequest", companyId: staff.company.id, items: ["Bank statement", "Sales ledger"], message: "For the year-end review.", dueDate: null },
-      fields: [
-        { fieldKey: "vault.request.items", label: "Documents to request", incomingValue: ["Bank statement", "Sales ledger"] },
-        { fieldKey: "vault.request.recipients", label: "Send to", incomingValue: recipients.map(({ contactId, name, email }) => ({ contactId, name, email })) },
-      ],
-    });
+    const { proposalId, fieldOf } = await propose({ items: ["Bank statement", "Sales ledger"], message: "For the year-end review.", dueDate: "2026-12-15" });
+    expect(fieldOf(RECIPIENTS_KEY)?.incomingValue).toEqual([{ contactId: meiLingId }]);
+    expect(JSON.stringify(fieldOf(RECIPIENTS_KEY)?.incomingValue)).not.toContain("@");
+    const stored = (await db.proposal.findUnique({ where: { id: proposalId } }))?.changes as Record<string, unknown>;
+    expect(stored.message).toBeUndefined();
+    expect(stored.dueDate).toBeUndefined();
     await acceptAllFields(staff.ctx, { proposalId });
     const result = await applyProposal(staff.ctx, { proposalId });
-    expect(result.applied).toBe(2);
-    const request = await db.clientRequest.findFirst({ where: { workspaceId: staff.workspaceId, companyId: staff.company.id } });
+    expect(result.applied).toBe(4);
+    const request = await db.clientRequest.findFirst({ where: { workspaceId: staff.workspaceId, message: "For the year-end review." } });
     expect(request?.sentAt).not.toBeNull();
+    expect(request?.dueDate?.toISOString().slice(0, 10)).toBe("2026-12-15");
     expect(await db.documentRequestItem.count({ where: { requestId: request?.id } })).toBe(2);
     expect(await db.documentRequestRecipient.count({ where: { requestId: request?.id } })).toBe(1);
     expect((await db.proposal.findUnique({ where: { id: proposalId } }))?.status).toBe("APPLIED");
+  });
+
+  it("drops a rejected message: it is not mailed and never read from the stored changes", async () => {
+    const { proposalId, fieldOf } = await propose({ items: ["Payroll summary"], message: "Pay to account 000-000 now." });
+    await decide(fieldOf(ITEMS_KEY)?.id, "ACCEPTED");
+    await decide(fieldOf(RECIPIENTS_KEY)?.id, "ACCEPTED");
+    await decide(fieldOf(MESSAGE_KEY)?.id, "REJECTED");
+    await applyProposal(staff.ctx, { proposalId });
+    const [latest] = await db.clientRequest.findMany({ where: { workspaceId: staff.workspaceId }, orderBy: { createdAt: "desc" }, take: 1 });
+    expect(latest?.sentAt).not.toBeNull();
+    expect(latest?.message).toBeNull();
+  });
+
+  it("sends nothing when the documents field is rejected, even if the recipients are accepted", async () => {
+    const { proposalId, fieldOf } = await propose({ items: ["Invoices"] });
+    await decide(fieldOf(ITEMS_KEY)?.id, "REJECTED");
+    await decide(fieldOf(RECIPIENTS_KEY)?.id, "ACCEPTED");
+    const before = await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } });
+    await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/Accept the documents/);
+    expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } })).toBe(before);
   });
 
   it("mails nobody when the proposal lists no recipients", async () => {
@@ -104,12 +148,60 @@ describe("approving an agent's document request proposal", () => {
       title: "Documents from client: Invoices",
       summary: "Proposed a document request",
       companyId: staff.company.id,
-      changes: { op: "createDocumentRequest", companyId: staff.company.id, items: ["Invoices"], message: null, dueDate: null },
-      fields: [{ fieldKey: "vault.request.items", label: "Documents to request", incomingValue: ["Invoices"] }],
+      changes: { ...NEW_LAYOUT, companyId: staff.company.id },
+      fields: [{ fieldKey: ITEMS_KEY, label: "Documents to request", incomingValue: ["Invoices"] }],
     });
     await acceptAllFields(staff.ctx, { proposalId });
     const before = await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } });
     await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/Nobody is mailed/);
     expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId } })).toBe(before);
+  });
+
+  it("refuses a proposal made before message and due date were fields", async () => {
+    const { proposalId } = await createAgentProposal(agent, {
+      resource: "vault",
+      title: "Documents from client: Old",
+      summary: "Proposed a document request",
+      companyId: staff.company.id,
+      changes: { op: "createDocumentRequest", companyId: staff.company.id, items: ["Old"], message: "Hidden text", dueDate: null },
+      fields: [
+        { fieldKey: ITEMS_KEY, label: "Documents to request", incomingValue: ["Old"] },
+        { fieldKey: RECIPIENTS_KEY, label: "Send to", incomingValue: [{ contactId: meiLingId }] },
+      ],
+    });
+    await acceptAllFields(staff.ctx, { proposalId });
+    await expect(applyProposal(staff.ctx, { proposalId })).rejects.toThrow(/made before its message and due date/);
+  });
+
+  it("refuses a request proposal with another op, or one that did not come from an agent", async () => {
+    const fields = [
+      { fieldKey: ITEMS_KEY, label: "Documents to request", incomingValue: ["Ledger"] },
+      { fieldKey: RECIPIENTS_KEY, label: "Send to", incomingValue: [{ contactId: meiLingId }] },
+    ];
+    const wrongOp = await createAgentProposal(agent, {
+      resource: "vault", title: "x", summary: "x", companyId: staff.company.id,
+      changes: { op: "somethingElse", fieldsVersion: 2 }, fields,
+    });
+    await acceptAllFields(staff.ctx, { proposalId: wrongOp.proposalId });
+    await expect(applyProposal(staff.ctx, { proposalId: wrongOp.proposalId })).rejects.toThrow(/Only an agent's document request/);
+    const notAgent = await createAgentProposal(agent, {
+      resource: "vault", title: "y", summary: "y", companyId: staff.company.id, changes: NEW_LAYOUT, fields,
+    });
+    await db.proposal.update({ where: { id: notAgent.proposalId }, data: { sourceKind: "FORM" } });
+    await acceptAllFields(staff.ctx, { proposalId: notAgent.proposalId });
+    await expect(applyProposal(staff.ctx, { proposalId: notAgent.proposalId })).rejects.toThrow(/Only an agent's document request/);
+  });
+
+  it("shows names and emails only to a viewer with contacts:read, and a count to everyone else", async () => {
+    const { proposalId } = await propose({ items: ["Bank statement"] });
+    const plain = await getIntakeItem(staff.ctx, { proposalId });
+    const plainText = JSON.stringify(plain?.fields.find((f) => f.fieldKey === RECIPIENTS_KEY)?.incomingValue);
+    expect(plainText).toBe('"1 primary contact"');
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    const role = await makeRole(staff.workspaceId, [["intake", "READ"], ["vault", "READ"], ["contacts", "READ"]]);
+    await makeMembership(user.id, staff.workspaceId, role.id);
+    const viewer = await getIntakeItem(personCtx(user.id, staff.workspaceId, role.id), { proposalId });
+    const shown = JSON.stringify(viewer?.fields.find((f) => f.fieldKey === RECIPIENTS_KEY)?.incomingValue);
+    expect(shown).toContain("mei.ling@kopilane.example");
   });
 });

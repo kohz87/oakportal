@@ -1,20 +1,20 @@
 model Connector {
-  id              String          @id @default(cuid())
+  id              String               @id @default(cuid())
   workspaceId     String
   type            ConnectorType
   name            String
   provider        String
-  isDefault       Boolean         @default(false)
+  isDefault       Boolean              @default(false)
   configEncrypted String
-  status          ConnectorStatus @default(ENABLED)
-  calls           Int             @default(0)
+  status          ConnectorStatus      @default(ENABLED)
+  calls           Int                  @default(0)
   lastUsedAt      DateTime?
   lastTestedAt    DateTime?
   lastTestStatus  ConnectorTestStatus?
   lastTestMessage String?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   sharePointFolders         CompanySharePointFolder[]
   esigningSharePointFilings EsigningSharePointFiling[]
@@ -48,6 +48,8 @@ model StoredFile {
   pdfGeneratedDocuments     GeneratedDocument[]          @relation("GeneratedPdf")
   esigningUploadedDocuments EsigningEnvelopeDocument[]   @relation("EsigningUploadedFile")
   esigningSignatureValues   EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
+  specimenSignatures        SignatureSpecimen[]          @relation("SpecimenSignatureFile")
+  specimenInitials          SignatureSpecimen[]          @relation("SpecimenInitialsFile")
   esigningArtifacts         EsigningIssuedArtifact[]     @relation("EsigningArtifactFile")
   formUploads               FormUpload[]
   workspaceBackups          WorkspaceBackup[]

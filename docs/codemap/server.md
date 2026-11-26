@@ -933,6 +933,23 @@ src/server/home/start-here-priority.ts — Most urgent first: overdue deadlines,
 src/server/home/to-coverage-item.ts — coverage issue row to a Home item
 src/server/home/load-home-sources.ts — loads the shared Home sources once per page load
 src/server/home/build-start-here.ts — picks the Start here item from the shared sources
+src/server/home/describe-draft.ts — Start here draft: title, short summary and whether this person can approve it as a whole
+src/server/home/load-score-jobs-soft.ts — recent Score jobs for the Home strip; empty for agents and on a failed read
+src/server/home/load-score-work.ts — two batched reads of open Score jobs and pending agent drafts for the Home rows
+src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data
+src/server/home/match-score-work.test.ts — unit test for matching a row to its Score job and draft
+src/server/home/match-score-work.ts — matches one Home row to its open Score job and pending agent draft
+src/server/home/read-manual-choice.ts — whether this person chose Do it myself for a Home item
+src/server/home/relates-to-proposal.ts — whether an agent proposal is about the record a Home row shows
+src/server/home/schemas.ts — zod schema for the Home item key
+src/server/home/score-target-of-item.test.ts — unit test for the Score hand-over a Home row maps to
+src/server/home/score-target-of-item.ts — the Score trigger kind, resource and record id for a Home row, or null
+src/server/home/score-work-types.ts — Score link, proposal and work facts read by Home, and the 24 hour open window
+src/server/home/set-manual-choice.ts — remembers Do it myself for this person and Home item
+src/server/home/start-here-state.test.ts — unit test for the Start here state choice
+src/server/home/start-here-state.ts — pure choice of the Start here box: manual, draft, working or offer
+src/server/home/strip-id-prefix.ts — the record id inside a Home row id
+src/server/home/tag-score-items.ts — marks Home rows that have an open Score job or pending draft
 src/server/mcp/assert-mcp-person.ts — refuses agents for MCP changes
 src/server/mcp/connect-score.ts — single locked transaction for token plus Score connection
 src/server/mcp/create-agent-token.ts — creates an agent token
@@ -1072,3 +1089,47 @@ src/server/score/schemas.ts — Zod schemas for Score inputs.
 src/server/score/score-call-error.ts — Error for a refused or failed Score call.
 src/server/score/score-trigger-view.ts — The redacted trigger view type.
 src/server/score/to-trigger-view.ts — Drops the secret to make the trigger view.
+src/server/forms/build-response-pdf-html.ts — Plain print-ready HTML of one form response, every value escaped
+src/server/forms/build-response-pdf-html.test.ts — tests for build response pdf html
+src/server/forms/render-response-pdf.ts — A PDF of one response (answers masked, attachment names) via htmlToPdf; forms read applies
+src/server/forms/response-answer-text.ts — One stored answer as plain text (files as a count, ID numbers as their mask)
+src/server/forms/read-submission-upload.ts — Bytes of one file sent with a response, checked against form and response, forms read
+src/server/forms/compute-dropoff.ts — Counts, per question, the saved drafts whose first unanswered visible question it is
+src/server/forms/compute-dropoff.test.ts — tests for compute dropoff
+src/server/forms/is-answered.ts — True when a stored draft answer holds something (an ID number object counts)
+src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the drafts still kept, plus submitted count
+src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
+src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
+src/server/generation/unarchive-generated-document.ts — Restores an archived document to the status it had before
+src/server/generation/list-document-envelopes.ts — The e-signing envelopes made from one generated document (by generatedDocumentId)
+tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
+
+## src/server/profile
+src/server/profile/schemas.ts — zod schemas for saving and removing a signature specimen
+src/server/profile/own-user-id.ts — returns the signed-in person's id and refuses agents and system work
+src/server/profile/specimen-field.ts — the SignatureSpecimen column that holds each specimen kind
+src/server/profile/save-signature-specimen.ts — saves the person's own signature or initials PNG, replacing the old one, with audit
+src/server/profile/remove-signature-specimen.ts — removes the person's own saved signature or initials, with audit
+src/server/profile/get-signature-specimen.ts — the person's saved signature and initials as PNG data URLs
+src/server/profile/read-specimen-image.ts — reads one stored specimen file as a PNG data URL
+src/server/profile/discard-specimen-file.ts — deletes a replaced or removed specimen file row and bytes
+
+## src/server/shell
+src/server/shell/notification-cap.ts — caps for the bell: ten in all, five per source
+src/server/shell/list-notifications.ts — the bell's items: approvals, my overdue tasks, declined envelopes, at most ten
+src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
+src/server/shell/overdue-task-notices.ts — my open tasks past their due date, oldest first
+src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
+
+## src/server/companies
+src/server/companies/list-recent-companies.ts — the sidebar picker's eight most recently updated companies plus the picked one
+src/server/intake/appliers/read-accepted-text.ts — Text of one accepted proposal field, or null
+src/server/intake/appliers/read-change-value.ts — Reads one key from a proposal's stored changes
+src/server/intake/appliers/read-request-recipients.test.ts — Tests for reading recipient contact ids
+src/server/intake/show-recipient-fields.ts — Resolves recipient names and emails for viewers with contacts:read, otherwise a count
+src/server/mcp/auth/sign-socket-ip.ts — HMAC signature of the socket address set by server.mjs
+src/server/mcp/auth/socket-headers.ts — Names of the socket address and signature headers
+src/server/mcp/auth/trusted-socket-ip.ts — Socket address only when its signature is valid
+src/server/mcp/auth/trusted-socket-ip.test.ts — Tests for the signed socket address
+src/server/mcp/inspect-mcp-body.ts — Classifies an MCP POST body as batch, tool call or other
+src/server/score/readable-job-resources.ts — The Score job resources a person may read

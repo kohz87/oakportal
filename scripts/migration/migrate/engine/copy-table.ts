@@ -1,6 +1,8 @@
 import type { MigrationContext, TableCounts } from "../context/types";
 import { cachedColumns } from "./cached-columns";
+import { describeWriteError } from "./describe-write-error";
 import { errorCode } from "./error-code";
+import { noteBinned } from "./note-binned";
 import { noteUnmapped } from "./note-unmapped";
 import { rememberCopied } from "./remember-copied";
 import { readSourceRows } from "./read-source-rows";
@@ -55,6 +57,7 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
     try {
       if (ctx.dryRun) {
         counts.written += 1;
+        if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
         rememberCopied(ctx, spec.target, sourceId, sourceId ?? "");
         claimUnique(ctx, spec, data, sourceId ?? "");
         continue;
@@ -65,11 +68,12 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
         continue;
       }
       counts.written += 1;
+      if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
       rememberCopied(ctx, spec.target, sourceId, outcome.id);
       claimUnique(ctx, spec, data, outcome.id);
     } catch (err) {
       fail("write failed (" + errorCode(err) + ")", true);
-      if (process.env.MIGRATION_DEBUG === "1") console.error(spec.target, sourceId, String((err as Error).message).slice(-500));
+      if (process.env.MIGRATION_DEBUG === "1") console.error(spec.target, sourceId, describeWriteError(err));
     }
   }
   return counts;

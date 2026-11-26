@@ -38,4 +38,7 @@ export type OccurrenceFilter = {
   tab?: BillingStatusTab;
   q?: string;
   companyId?: string;
+  from?: string;
+  to?: string;
+  family?: string;
 };

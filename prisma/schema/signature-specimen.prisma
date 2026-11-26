@@ -1,0 +1,18 @@
+// A person's saved signature and initials (PNG images), one row per person and workspace.
+// The images are StoredFiles, in the same PNG format the public signing page stores, so signing can offer them later.
+
+model SignatureSpecimen {
+  id              String      @id @default(cuid())
+  workspaceId     String
+  userId          String
+  signatureFileId String?
+  initialsFileId  String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  workspace       Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  signatureFile   StoredFile? @relation("SpecimenSignatureFile", fields: [workspaceId, signatureFileId], references: [workspaceId, id], onDelete: Restrict)
+  initialsFile    StoredFile? @relation("SpecimenInitialsFile", fields: [workspaceId, initialsFileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+}

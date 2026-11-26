@@ -4,6 +4,7 @@ import { ButtonLink, EmptyState, InlineSearch, PageHead, type SelectOption } fro
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { readCompanyScope } from "../_shared/read-company-scope";
 import { listCompanies } from "@/server/companies/list-companies";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
@@ -25,8 +26,9 @@ type PageProps = {
 };
 
 export default async function Page({ searchParams }: PageProps) {
-  const filters = readTaskListFilters(await searchParams);
+  const parsed = readTaskListFilters(await searchParams);
   const ctx = await requireCtx();
+  const filters = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
   const [canCompanies, canPipelines] = await Promise.all([
     hasPermission(ctx, "companies", "read"),
     hasPermission(ctx, "pipelines", "read"),

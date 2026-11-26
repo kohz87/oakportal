@@ -35,7 +35,11 @@ export const stageInputSchema = z.object({
   actionConfig: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
-export const pipelineListSchema = z.object({ search: z.string().trim().max(200).optional() }).strict();
+export const pipelineListSchema = z.object({
+  search: z.string().trim().max(200).optional(),
+  // true lists the archived pipelines instead of the live ones.
+  archived: z.boolean().optional(),
+}).strict();
 export const createPipelineSchema = z.object({
   name: nameSchema,
   description: descriptionSchema.nullable().optional(),

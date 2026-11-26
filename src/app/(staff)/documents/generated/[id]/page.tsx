@@ -4,9 +4,13 @@ import { notFound } from "next/navigation";
 import { Button, ButtonLink, Card, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { NotFoundError } from "@/lib/errors";
+import { NotFoundError, PermissionError } from "@/lib/errors";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
+import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
 import { AddCommentForm } from "./_components/AddCommentForm";
+import { ArchiveToggleForm } from "./_components/ArchiveToggleForm";
+import { DocumentEnvelopesCard } from "./_components/DocumentEnvelopesCard";
+import { RenameForm } from "./_components/RenameForm";
 import { CommentList } from "./_components/CommentList";
 import { FinaliseForm } from "./_components/FinaliseForm";
 import { GeneratedPdfPreview } from "./_components/GeneratedPdfPreview";
@@ -27,6 +31,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     throw err;
   }
   const { document: doc, comments } = view;
+  const envelopes = await listDocumentEnvelopes(ctx, { documentId: id }).catch((err: unknown) => {
+    if (err instanceof PermissionError) return null;
+    throw err;
+  });
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
   const commentCount = comments.filter((comment) => comment.status === "OPEN").length;
@@ -78,14 +86,16 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           <Card title="Details">
             <KeyValue pairs={documentDetailPairs(doc)} />
           </Card>
+          <Card title="Name and archive" subtitle={doc.status === "ARCHIVED" ? "Archived documents are hidden from the default list." : undefined}>
+            <RenameForm documentId={doc.id} title={doc.title} />
+            <ArchiveToggleForm documentId={doc.id} archived={doc.status === "ARCHIVED"} />
+          </Card>
           {isFinal ? (
             <Card title="Unlock" subtitle="Puts the document back to draft. The reason is kept in the audit log.">
               <UnlockForm documentId={doc.id} />
             </Card>
           ) : null}
-          <Card title="E-signing">
-            <EmptyState title="No envelopes yet" description="Send this document for signing once it is finalised." />
-          </Card>
+          <DocumentEnvelopesCard envelopes={envelopes} />
         </aside>
       </div>
     </>

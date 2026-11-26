@@ -12,7 +12,7 @@ import { ScoreCallError } from "./score-call-error";
 // or throws ScoreCallError for a refusal or a failure.
 export async function callScoreTrigger(
   ctx: Ctx,
-  input: { kind: ScoreTriggerKindName; body: string },
+  input: { kind: ScoreTriggerKindName; body: string; webhookId?: string },
 ): Promise<Exclude<TriggerOutcome, { kind: "failed" }>> {
   const trigger = await loadScoreTrigger(ctx, input.kind);
   let secret: string;
@@ -21,7 +21,7 @@ export async function callScoreTrigger(
   } catch {
     throw new ValidationError("The saved Score secret cannot be read. Enter it again in Setup › MCP.");
   }
-  const result = await sendTrigger({ triggerUrl: trigger.triggerUrl, secret, body: input.body });
+  const result = await sendTrigger({ triggerUrl: trigger.triggerUrl, secret, body: input.body, webhookId: input.webhookId });
   if (!result.ok) {
     await recordTriggerStatus(ctx, input.kind, result.reason);
     throw new ScoreCallError(result.message, result.reason);

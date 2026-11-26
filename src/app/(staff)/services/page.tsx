@@ -13,6 +13,8 @@ import { AssignServiceDialog } from "./_components/AssignServiceDialog";
 import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
 import { ServicesRoster, type RosterTableRow } from "./_components/ServicesRoster";
+import { ServicesFamilies } from "./_components/ServicesFamilies";
+import { ServicesSwitches } from "./_components/ServicesSwitches";
 import { ServicesSearchActive } from "./_components/ServicesSearchActive";
 
 export const metadata: Metadata = { title: "Services · Oakportal" };
@@ -34,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   );
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    roster = await getServicesRoster(ctx, { limit: 200 });
+    roster = await getServicesRoster(ctx, { limit: 200, status: search.status ?? "active", q: search.q });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -55,12 +57,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         .filter((variant) => variant.isActive && !variant.archivedAt)
         .map((variant) => ({ value: variant.id, label: family.name + " · " + variant.name })),
     );
-  const needle = search.q?.toLowerCase();
-  const rows: RosterTableRow[] = roster.rows
-    .filter((row) => !needle || row.companyName.toLowerCase().includes(needle))
-    .map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells }));
+  const rows: RosterTableRow[] = roster.rows.map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells }));
   const owner = search.service
-    ? roster.rows.find((row) => Object.values(row.cells).some((cell) => cell?.id === search.service))
+    ? roster.byFamily.flatMap((group) => group.services).find((service) => service.id === search.service)
     : undefined;
   return (
     <>
@@ -72,16 +71,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="tools">
         <div className="tools-l">
           <Suspense fallback={null}>
-            <InlineSearch placeholder="Search companies" />
+            <InlineSearch placeholder="Search company, UEN or service" />
           </Suspense>
           <ServicesSearchActive search={search} />
         </div>
+        <div className="tools-l">
+          <ServicesSwitches search={search} />
+        </div>
       </div>
-      <ServicesRoster families={roster.families} rows={rows} search={search} />
+      {search.view === "families" ? (
+        <ServicesFamilies groups={roster.byFamily} search={search} />
+      ) : (
+        <ServicesRoster families={roster.families} rows={rows} search={search} />
+      )}
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner && search.service ? (
-            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} />
+            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={search.status === "archived"} />
           ) : (
             <EmptyState title="Service not found" description="It may have been removed." icon="alert" />
           )}

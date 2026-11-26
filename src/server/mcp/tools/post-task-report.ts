@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requirePermission } from "@/lib/permissions/require-permission";
 import { getTask } from "@/server/tasks/get-task";
 import { writeReportNote } from "../report/write-report-note";
 import { defineMcpTool } from "../define-mcp-tool";
@@ -11,6 +12,7 @@ export const postTaskReportTool = defineMcpTool({
     summary: z.string().trim().min(1).max(2000),
   },
   run: async (ctx, args) => {
+    await requirePermission(ctx, "tasks", "update");
     await getTask(ctx, { taskId: args.taskId });
     const text = args.outcome + ": " + args.summary;
     await writeReportNote(ctx, { action: "TASK_REPORT_VIA_SCORE", resource: "tasks", resourceId: args.taskId, text });

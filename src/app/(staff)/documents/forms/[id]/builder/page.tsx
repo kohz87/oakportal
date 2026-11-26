@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Card, PageHead, ButtonLink } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
+import { getFormDropoff } from "@/server/forms/get-form-dropoff";
 import { getForm } from "@/server/forms/get-form";
 import { listOptionPresets } from "@/server/forms/list-option-presets";
 import { listSubmissions } from "@/server/forms/list-submissions";
@@ -75,7 +76,11 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           </div>
         </div>
       ) : (
-        <BuilderResponsesPanel formId={id} rows={(await listSubmissions(ctx, { formId: id, filter: "all" })).slice(0, 20)} />
+        <BuilderResponsesPanel
+          formId={id}
+          rows={(await listSubmissions(ctx, { formId: id, filter: "all" })).slice(0, 20)}
+          dropoff={await getFormDropoff(ctx, id)}
+        />
       )}
     </>
   );

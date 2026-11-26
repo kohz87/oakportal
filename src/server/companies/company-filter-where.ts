@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 export type CompanyFilters = {
   search?: string;
   ownerUserId?: string;
+  companyId?: string;
   includeDeleted?: boolean;
 };
 
@@ -14,6 +15,7 @@ export async function buildCompanyWhere(ctx: Ctx, filters: CompanyFilters): Prom
   const where: Prisma.CompanyWhereInput = {};
   if (!filters.includeDeleted) where.deletedAt = null;
   if (filters.ownerUserId) where.ownerUserId = filters.ownerUserId;
+  if (filters.companyId) where.id = filters.companyId;
   const term = filters.search;
   if (term) {
     const scoped = getScopedDb(ctx);

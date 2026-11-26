@@ -3,28 +3,31 @@ import { currentSurface } from "@/lib/surface/current-surface";
 import { authenticateAgent } from "./auth/authenticate-agent";
 import { consumeTokenRate } from "./auth/consume-token-rate";
 import { isSocketAllowed } from "./auth/is-socket-allowed";
+import { trustedSocketIp } from "./auth/trusted-socket-ip";
 import { buildMcpServer } from "./build-mcp-server";
 import { enabledToolNames } from "./enabled-tool-names";
+import { inspectMcpBody } from "./inspect-mcp-body";
 import { jsonRpcErrorResponse } from "./json-rpc-error-response";
 import { plainNotFoundResponse } from "./plain-not-found-response";
 import { runMcpTool } from "./run-mcp-tool";
 import { MCP_TOOL_HANDLERS } from "./tools/registry";
 
-// Set by server.mjs from the socket address; a client cannot send it through.
-const SOCKET_IP_HEADER = "x-oak-socket-ip";
-
 // The MCP endpoint, stateless: each request gets its own server and transport. Gates, in order: the staff surface,
-// the socket (loopback unless MCP_ALLOW_LAN=true), the bearer token and its creator, then the per-token rate limit.
+// the socket (loopback unless MCP_ALLOW_LAN=true; never behind TRUST_PROXY=true without it), the bearer token and its creator,
+// then one message per request (a JSON-RPC batch is refused) and the per-token rate limit, counted for each tools/call.
 // Only the tools that are switched on and in the token's scopes are listed or callable.
 export async function handleMcpRequest(request: Request): Promise<Response> {
   if (currentSurface() === "public") return plainNotFoundResponse();
-  const socketIp = request.headers.get(SOCKET_IP_HEADER);
-  if (!isSocketAllowed(socketIp, process.env.MCP_ALLOW_LAN === "true")) {
+  // server.mjs sets the socket address with a signature; without a valid one the socket counts as not this machine.
+  const socketIp = trustedSocketIp(request.headers, process.env.SESSION_SECRET);
+  if (!isSocketAllowed(socketIp, process.env.MCP_ALLOW_LAN === "true", process.env.TRUST_PROXY === "true")) {
     return jsonRpcErrorResponse(403, "MCP answers only from this machine.");
   }
   const auth = await authenticateAgent(request.headers.get("authorization"), socketIp);
   if (!auth.ok) return jsonRpcErrorResponse(auth.status, auth.message);
-  if (!(await consumeTokenRate(auth.tokenId))) {
+  const bodyKind = await inspectMcpBody(request);
+  if (bodyKind === "batch") return jsonRpcErrorResponse(400, "Send one JSON-RPC message per request. Batches are not accepted.");
+  if (bodyKind === "tool-call" && !(await consumeTokenRate(auth.tokenId))) {
     return jsonRpcErrorResponse(429, "Too many calls for this token. Wait a minute and try again.");
   }
   const { ctx, scopes } = auth;

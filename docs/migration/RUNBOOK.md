@@ -10,6 +10,8 @@ Never put a real URL, key or ID number in this file, in a ticket or in a chat. U
 - The migrator reads Oakcloud through SOURCE_DATABASE_URL only, in a read-only transaction. It never writes to the source.
 - A source on port 5433, or with "oakcloud" in its host or database name, is refused unless MIGRATION_ALLOW_REAL_SOURCE=yes is set. Set it only on the demo or real machine, and only for the run.
 - The source must never be the Oakportal database. The migrator refuses that.
+- Every connection URL (source, target, app) must spell out the host, port, database and user, and may carry only the query parameters sslmode, application_name and schema. A URL with host, port, hostaddr, dbname, options, service or any other parameter is refused, and so is a run with PGHOST, PGHOSTADDR, PGPORT, PGDATABASE, PGSERVICE or PGSERVICEFILE set in the environment. The connection uses the checked values, not the raw URL, so nothing can change the host or port after the check (review B2).
+- The source connection runs one SELECT at a time; a statement with a semicolon is refused (N8).
 - Reports (scripts/migration/reports/) hold ids and counts from real data. They are git-ignored. Keep them on the machine.
 
 ## 1. Environment
@@ -27,7 +29,7 @@ Set these in the Oakportal app .env (or in the shell for the run). Values are ex
 | SOURCE_TENANT_SLUG | migrate, verify | The Oakcloud tenant to copy. Required when the source holds more than one tenant; set it for every run, migrate and verify alike, so both read the same tenant. |
 | SOURCE_UPLOADS_DIR | migrate, verify | Folder that holds Oakcloud's uploaded files. It must be the uploads root, not a tenant folder: keys in the source already start with the tenant id (for example <tenant-id>/companies/...), so the folder must contain those tenant folders. Without it files are not copied and verify reports them as NOT CHECKED. |
 | SOURCE_ENCRYPTION_KEY | migrate | Oakcloud's ENCRYPTION_KEY. Needed to re-encrypt connector secrets. Without it no connector is migrated and the report says so. |
-| MIGRATION_DEBUG | migrate | Optional. 1 prints the last 500 characters of a failed row's error. Do not keep that output. |
+| MIGRATION_DEBUG | migrate | Optional. 1 prints the table, the source id, the Prisma error code and the names of the fields it names for a failed row. It never prints the error message or any row value (N9). |
 
 Set the variables for one run only where you can. Never print them, paste them into a ticket, or commit them.
 
@@ -69,6 +71,8 @@ Set the variables for one run only where you can. Never print them, paste them i
 
 - Reads the source (read only) and the Oakportal database (read only). Writes scripts/migration/reports/verify-<timestamp>.md and .json.
 - Exit code 0: nothing unexpected differs. Exit code 1: read the findings.
+- Rows in the recycle bin: migrated rows that Oakcloud had soft-deleted are put in the bin with deletedAt set to the migration run time (R18). Verify does not compare deletedAt, and reports how many matched rows sit in the bin (summary "Rows in recycle bin", and the "In bin" column per table).
+- Sensitive data: verify flags any NRIC/FIN-shaped string in a migrated JSON column (finding kind sensitive; the value is never shown), and its reports never print text, dates or JSON values, only a length and a tag (S6).
 - What it checks: rows per table against the latest migrator report for that table; every mapped field of companies, contacts, officers, shareholders, deadlines, client services, billing occurrences, envelopes and documents; ID numbers (decrypted and compared with the source, never printed); files (SHA-256 and size of the source file against the stored file and the bytes in STORAGE_PATH).
 - Findings kinds:
   - mismatch: a field, hash or file differs. Fix the data or the rule, then re-run.
@@ -78,6 +82,7 @@ Set the variables for one run only where you can. Never print them, paste them i
   - no-report: no migrator report has the table. Run the full migrator.
   - file: a file reference is missing, or its bytes are not readable. Check SOURCE_UPLOADS_DIR and STORAGE_PATH, then re-run.
   - not-checked: a check could not run (for example SOURCE_UPLOADS_DIR is not set). It counts as a failure until it runs.
+  - sensitive: a migrated JSON column holds an NRIC/FIN-shaped string. Scrub it in the migrator rule for that table (audit and extraction are already scrubbed) and re-run.
   - extra-in-target: informational. Workspace rows that verify did not match to a source row (for example rows created in Oakportal after the migration).
 - The "Expected differences" section lists rows skipped on purpose (for example a second contact with the same ID number, whose ID-number fields are left empty, R6). These do not fail the check.
 
@@ -131,4 +136,5 @@ Only after a final run with verify exit 0 and the walkthrough checklist complete
 5. Password hashes: bcrypt hashes carry over. Argon2id hashes do not verify until decision D-01 in docs/migration/MAPPING.md is settled; affected users use a password reset.
 6. Set up SMTP in Setup > Connectors (until then mail goes to the local outbox). Set up any connector the migrator did not copy.
 7. Keep the Oakcloud database and the migration backup offline for the agreed retention period. Do not delete them during switch-over.
-8. Record the verify report name and the walkthrough checklist in the migration notes.
+8. Review the recycle bin within 30 days: Setup > Recycle bin lists every migrated row that Oakcloud had soft-deleted (the migration report lists the count per table and the original Oakcloud deletion dates). Restore what staff still need; the nightly bin purge permanently deletes the rest 30 days after the migration run, together with its stored files. Put the date in the migration notes. A re-run of the migrator keeps the original bin time of rows already in the bin.
+9. Record the verify report name and the walkthrough checklist in the migration notes.

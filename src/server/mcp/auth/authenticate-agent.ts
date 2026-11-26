@@ -21,6 +21,7 @@ export async function authenticateAgent(
   const row = await resolveAgentToken(hashAgentToken(token));
   if (!row) return agentRefusal(401, "The agent token is not recognised.");
   if (tokenStatus(row, now) !== "ACTIVE") return agentRefusal(401, "The agent token is revoked or expired.");
+  if (row.creatorStatus !== "ACTIVE") return agentRefusal(403, "The person who made this token no longer has access to this workspace.");
   const creator = await ctxForMembership(row.createdById, row.workspaceId);
   if (!creator) return agentRefusal(403, "The person who made this token no longer has access to this workspace.");
   const ctx: Ctx = {

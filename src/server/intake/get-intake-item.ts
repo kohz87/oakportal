@@ -7,6 +7,7 @@ import { fallbackIntakeTitle } from "./fallback-intake-title";
 import { intakeLinkNeeds } from "./intake-link-needs";
 import { intakeKindOf, type IntakeKind } from "./intake-kind";
 import { readIntakeFlags } from "./read-intake-flags";
+import { showRecipientFields } from "./show-recipient-fields";
 import { resolveResourceApplier } from "./appliers/resolve-resource-applier";
 import { proposalIdSchema } from "./schemas";
 import { summarizeChanges, type ChangeLine } from "./summarize-changes";
@@ -72,7 +73,7 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
     needsContact: needs.contact,
     note: row.note,
     flags: readIntakeFlags(row.changes),
-    fields,
+    fields: await showRecipientFields(ctx, row.companyId, fields),
     summary: fields.length === 0 ? summarizeChanges(row.changes) : [],
     canApprove: fields.length === 0 && resolveResourceApplier(row.resource) !== null,
   };

@@ -1,16 +1,16 @@
 export interface ProposedRecipient {
   contactId: string;
-  email: string;
 }
 
-// The recipients written in a proposal's recipients field. Anything that is not { contactId, email } text is ignored.
+// The recipients written in a proposal's recipients field: only the contactId of each entry is read. Anything that is not an
+// object with a contactId text is ignored. (Names and emails are never stored; they are looked up when needed.)
 export function readRequestRecipients(value: unknown): ProposedRecipient[] {
   if (!Array.isArray(value)) return [];
   const result: ProposedRecipient[] = [];
   for (const entry of value) {
     if (!entry || typeof entry !== "object") continue;
-    const { contactId, email } = entry as Record<string, unknown>;
-    if (typeof contactId === "string" && typeof email === "string") result.push({ contactId, email });
+    const { contactId } = entry as Record<string, unknown>;
+    if (typeof contactId === "string") result.push({ contactId });
   }
   return result;
 }

@@ -4,42 +4,56 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { rosterSchema } from "./schemas";
 import { pickRosterCell } from "./pick-roster-cell";
+import { serviceStatusWhere } from "./service-status-where";
+import { matchesServiceSearch } from "./matches-service-search";
+import { groupServicesByFamily } from "./group-services-by-family";
 
-// Services page: one row per live company, one column per active service family, each cell the company's service in that family.
+// Services page. The roster has one row per company and one column per active service family, each cell the company's
+// service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
+// Paused, Ended, Archived) and the search, which matches company name, UEN or service name. When a status other than
+// Active or a search is on, only companies with a matching service are listed.
 export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(rosterSchema, input);
   await requirePermission(ctx, "services", "read");
   const scoped = getScopedDb(ctx);
-  const [companies, families] = await Promise.all([
-    scoped.company.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ name: "asc" }, { id: "asc" }],
-      take: args.limit,
-      select: { id: true, name: true },
-    }),
+  const filtered = args.status !== "active" || Boolean(args.q);
+  const [allCompanies, families, statusServices] = await Promise.all([
+    scoped.company.findMany({ where: { deletedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true, uen: true } }),
     scoped.serviceFamily.findMany({
       where: { isActive: true, deletedAt: null },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, displayColor: true },
     }),
+    scoped.clientService.findMany({
+      where: serviceStatusWhere(args.status),
+      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true },
+    }),
   ]);
-  const services = await scoped.clientService.findMany({
-    where: { companyId: { in: companies.map((c) => c.id) }, deletedAt: null },
-    select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, status: true },
+  const company = new Map(allCompanies.map((c) => [c.id, c]));
+  const services = statusServices.filter((s) => {
+    const owner = company.get(s.companyId);
+    return owner !== undefined && matchesServiceSearch(args.q, { serviceName: s.serviceName, companyName: owner.name, uen: owner.uen });
   });
+  const withServices = new Set(services.map((s) => s.companyId));
+  const companies = allCompanies.filter((c) => !filtered || withServices.has(c.id)).slice(0, args.limit);
+  const shown = new Set(companies.map((c) => c.id));
   const variants = await scoped.serviceVariant.findMany({
     where: { id: { in: [...new Set(services.map((s) => s.serviceVariantId))] } },
     select: { id: true, familyId: true },
   });
   const familyByVariant = new Map(variants.map((v) => [v.id, v.familyId]));
-  const rows = companies.map((company) => {
-    const mine = services.filter((s) => s.companyId === company.id);
+  const rows = companies.map((c) => {
+    const mine = services.filter((s) => s.companyId === c.id);
     const cells: Record<string, ReturnType<typeof pickRosterCell<(typeof mine)[number]>>> = {};
     for (const family of families) {
-      const inFamily = mine.filter((s) => familyByVariant.get(s.serviceVariantId) === family.id);
-      cells[family.id] = pickRosterCell(inFamily);
+      cells[family.id] = pickRosterCell(mine.filter((s) => familyByVariant.get(s.serviceVariantId) === family.id));
     }
-    return { companyId: company.id, companyName: company.name, cells };
+    return { companyId: c.id, companyName: c.name, cells };
   });
-  return { families, rows };
+  const byFamily = groupServicesByFamily(
+    services
+      .filter((s) => shown.has(s.companyId))
+      .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
+  );
+  return { families, rows, byFamily };
 }

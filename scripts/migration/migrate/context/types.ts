@@ -15,6 +15,9 @@ export interface TableCounts {
   skipped: number;
   // Skipped rows counted by reason, so the report says why.
   reasons: Record<string, number>;
+  // Rows put in the recycle bin because Oakcloud had them soft-deleted (S3): how many, and the original deletion times
+  // they had in Oakcloud (earliest and latest, ISO).
+  binned?: { count: number; earliest: string; latest: string };
 }
 
 export interface ModuleResult {
@@ -33,6 +36,8 @@ export interface MigrationContext {
   workspaceId: string;
   sourceTenantId: string;
   dryRun: boolean;
+  // When this run started. Rows that were soft-deleted in Oakcloud are put in the recycle bin with this time (S3).
+  runAt: Date;
   uploadsDir: string | null;
   // Oakcloud's ENCRYPTION_KEY (SOURCE_ENCRYPTION_KEY), used only to decrypt connector secrets. Null: connectors are not migrated.
   sourceEncryptionKey: string | null;

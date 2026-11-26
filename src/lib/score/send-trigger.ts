@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { isHttpsOrLoopback } from "@/server/connectors/is-https-or-loopback";
 import { ValidationError } from "@/lib/errors";
 import { assertScoreHost } from "./assert-score-host";
+import { createPinnedFetch, PINNED_RESPONSE_LIMIT_BYTES } from "./create-pinned-fetch";
+import { readCappedText } from "./read-capped-text";
 import { signWebhook } from "./sign-webhook";
 
 export const SCORE_CALL_TIMEOUT_MS = 10_000;
@@ -25,7 +27,7 @@ export interface SendTriggerInput {
   timestamp?: number;
 }
 
-// POSTs one signed trigger call to Score. Redirects are not followed. Network failures come back as results, not throws.
+// POSTs one signed trigger call to Score, to the vetted address. Redirects are not followed; only the first 64 KB of the answer is read. Network failures come back as results, not throws.
 export async function sendTrigger(input: SendTriggerInput): Promise<ScoreHttpResult> {
   if (!isHttpsOrLoopback(input.triggerUrl)) {
     throw new ValidationError("The Score trigger address must use https, or http on this machine.");
@@ -34,8 +36,9 @@ export async function sendTrigger(input: SendTriggerInput): Promise<ScoreHttpRes
     throw new ValidationError("The content for Score is too large to send.");
   }
   const url = new URL(input.triggerUrl);
+  let address: string;
   try {
-    await assertScoreHost(url);
+    address = await assertScoreHost(url);
   } catch (err) {
     return { ok: false, reason: "blocked", message: err instanceof Error ? err.message : "Score address refused." };
   }
@@ -47,7 +50,8 @@ export async function sendTrigger(input: SendTriggerInput): Promise<ScoreHttpRes
   } catch {
     return { ok: false, reason: "blocked", message: "The saved Score secret is malformed. Enter it again in Setup." };
   }
-  const fetchFn = input.fetchImpl ?? fetch;
+  // The call connects to the address that was just vetted, never to a second DNS answer.
+  const fetchFn = input.fetchImpl ?? createPinnedFetch(address);
   try {
     const response = await fetchFn(url.toString(), {
       method: "POST",
@@ -61,7 +65,7 @@ export async function sendTrigger(input: SendTriggerInput): Promise<ScoreHttpRes
       body: input.body,
       signal: AbortSignal.timeout(input.timeoutMs ?? SCORE_CALL_TIMEOUT_MS),
     });
-    return { ok: true, status: response.status, bodyText: await response.text() };
+    return { ok: true, status: response.status, bodyText: await readCappedText(response, PINNED_RESPONSE_LIMIT_BYTES) };
   } catch (err) {
     const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
     return timedOut

@@ -1,6 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { assertOakportalDatabaseUrl } from "./assert-oakportal-db";
 
 function createClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
@@ -9,7 +10,8 @@ function createClient(): PrismaClient {
       "DATABASE_URL is not set. Add it to the app .env file before starting Oakportal.",
     );
   }
-  const adapter = new PrismaPg(new Pool({ connectionString }));
+  // The pool gets the checked host, port, database and user, not the raw string.
+  const adapter = new PrismaPg(new Pool(assertOakportalDatabaseUrl(connectionString)));
   // passwordHash is never returned unless a query asks for it (select or omit: { passwordHash: false }).
   return new PrismaClient({ adapter, omit: { user: { passwordHash: true } } });
 }

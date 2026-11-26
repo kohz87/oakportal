@@ -13,13 +13,15 @@ export interface ServiceDrawerBodyProps {
   serviceId: string;
   companyId: string;
   companyName: string;
+  /** True when the service is in the Archived switch: it opens read-only. */
+  archived?: boolean;
 }
 
-// Loads one service with its deadlines and rule parameters for the drawer.
-export async function ServiceDrawerBody({ serviceId, companyId, companyName }: ServiceDrawerBodyProps) {
+// Loads one service with its deadlines and rule parameters for the drawer. An archived service opens read-only.
+export async function ServiceDrawerBody({ serviceId, companyId, companyName, archived = false }: ServiceDrawerBodyProps) {
   const ctx = await requireCtx();
   try {
-    const services = await listClientServices(ctx, { companyId });
+    const services = await listClientServices(ctx, { companyId, archived });
     const service = services.find((row) => row.id === serviceId);
     if (!service) {
       return <EmptyState title="Service not found" description="It may have been removed." icon="alert" />;
@@ -50,6 +52,7 @@ export async function ServiceDrawerBody({ serviceId, companyId, companyName }: S
         cycles={groupServiceCycles(deadlines.rows)}
         nextDeadlines={nextDeadlines}
         parameterSets={parameterSets}
+        readOnly={archived}
       />
     );
   } catch (err) {

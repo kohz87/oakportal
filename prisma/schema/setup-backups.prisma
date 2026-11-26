@@ -54,24 +54,24 @@ model BackupSchedule {
 
 /// Whole-install backup: every workspace, table and stored file, locked with the backup password.
 model SystemBackup {
-  id                   String              @id @default(cuid())
+  id                   String                @id @default(cuid())
   name                 String
-  source               SystemBackupSource  @default(MANUAL)
-  status               BackupStatus        @default(PENDING)
+  source               SystemBackupSource    @default(MANUAL)
+  status               BackupStatus          @default(PENDING)
   archiveKey           String?
-  sizeBytes            BigInt              @default(0)
-  rowsCount            Int                 @default(0)
-  filesCount           Int                 @default(0)
+  sizeBytes            BigInt                @default(0)
+  rowsCount            Int                   @default(0)
+  filesCount           Int                   @default(0)
   manifestJson         Json?
-  progress             Int                 @default(0)
+  progress             Int                   @default(0)
   currentStep          String?
   errorMessage         String?
   createdById          String?
   restoredAt           DateTime?
   restoredById         String?
-  createdAt            DateTime            @default(now())
+  createdAt            DateTime              @default(now())
   completedAt          DateTime?
-  updatedAt            DateTime            @updatedAt
+  updatedAt            DateTime              @updatedAt
   deletedAt            DateTime?
   sharePointStatus     SharePointCopyStatus?
   sharePointItemId     String?

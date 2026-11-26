@@ -1,14 +1,17 @@
-import { ButtonLink, Pill } from "@/components/ui";
+import { Pill } from "@/components/ui";
+import { StartHereScoreBox } from "@/components/score/home/StartHereScoreBox";
 import type { HomeItem } from "@/server/home/home-item";
+import type { StartHereScore } from "@/server/home/load-start-here-score";
 import { HomeScoreTag } from "./HomeScoreTag";
 
 export interface StartHereCardProps {
   item: HomeItem | null;
+  score: StartHereScore | null;
   connected: boolean;
 }
 
-// The hero: the single most urgent item, or a plain line when nothing is urgent.
-export function StartHereCard({ item, connected }: StartHereCardProps) {
+// The hero: the single most urgent item with its Score box, or a plain line when nothing is urgent.
+export function StartHereCard({ item, score, connected }: StartHereCardProps) {
   if (item === null) {
     return (
       <section className="hero-card home-hero-plain" aria-label="Start here">
@@ -31,9 +34,11 @@ export function StartHereCard({ item, connected }: StartHereCardProps) {
         <p className="home-hero-context">{item.context}</p>
       </div>
       <div className="home-hero-action">
-        <ButtonLink href={item.href} variant="primary">
-          Open
-        </ButtonLink>
+        <StartHereScoreBox
+          item={item}
+          score={score ?? { state: "manual", itemKey: item.id, target: null, draft: null }}
+          connected={connected}
+        />
       </div>
     </section>
   );

@@ -13,10 +13,12 @@ export async function runGenerationBatch(
   if (!started.ok) return { ok: false, error: started.error };
   let rows: RunRow[] = started.items.map((item) => ({
     title: item.title,
+    companyId: item.companyId,
     companyName: item.companyName,
     templateName: item.templateName,
     status: "NOT_STARTED",
     message: "",
+    missing: [],
   }));
   onUpdate(rows);
   for (let index = 0; index < started.items.length; index += 1) {
@@ -25,11 +27,11 @@ export async function runGenerationBatch(
     rows = rows.map((row, position) => (position === index ? { ...row, status: "GENERATING" } : row));
     onUpdate(rows);
     const result = await generateBatchItemAction({ batchId: started.batchId, itemId: item.itemId });
-    const next: Pick<RunRow, "status" | "message"> = !result.ok
-      ? { status: "FAILED", message: result.error }
+    const next: Pick<RunRow, "status" | "message" | "missing"> = !result.ok
+      ? { status: "FAILED", message: result.error, missing: [] }
       : result.status === "GENERATED"
-        ? { status: "GENERATED", message: result.missing.length ? "Missing " + result.missing.join(", ") : "" }
-        : { status: "FAILED", message: result.message };
+        ? { status: "GENERATED", message: result.missing.length ? "Missing " + result.missing.join(", ") : "", missing: result.missing }
+        : { status: "FAILED", message: result.message, missing: [] };
     rows = rows.map((row, position) => (position === index ? { ...row, ...next } : row));
     onUpdate(rows);
   }

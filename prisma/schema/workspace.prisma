@@ -121,5 +121,7 @@ model Workspace {
   agentTokens                      AgentToken[]
   scoreConnection                  ScoreConnection?
   scoreTriggers                    ScoreTrigger[]
+  signatureSpecimens               SignatureSpecimen[]
   scoreJobLinks                    ScoreJobLink[]
+  scoreManualChoices               ScoreManualChoice[]
 }

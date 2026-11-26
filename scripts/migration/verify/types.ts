@@ -8,7 +8,8 @@ export type FindingKind =
   | "source-drift"
   | "no-report"
   | "file"
-  | "not-checked";
+  | "not-checked"
+  | "sensitive";
 
 export interface Finding {
   table: string;
@@ -39,6 +40,8 @@ export interface TableVerification {
   skipReasons: Record<string, number>;
   matched: number;
   missing: number;
+  // Matched rows that sit in the recycle bin (deletedAt set). Migrated soft-deleted rows start there (S3).
+  inBin: number;
   workspaceRows: number | null;
   fieldRows: number;
   fileChecks: number;
