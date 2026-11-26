@@ -1,0 +1,16 @@
+/* Oakportal layout: app shell, main column, grids, rows, page head */
+.app{display:block;min-height:100%}
+.main{max-width:1720px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right,0px)) 96px 130px;display:flex;flex-direction:column;gap:22px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:4px}
+.head .crumb{font-size:13.5px;color:var(--muted)}
+.head .sub{font-size:15px;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(var(--min,340px),100%),1fr));align-items:stretch}
+.grid.eq{align-items:stretch}
+.fill{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.side-col>.card:last-child{flex:1}
+.grow{flex:999 1 560px}.side-col{flex:1 1 340px;display:flex;flex-direction:column;gap:20px}
+.wiz-side{flex:0 1 380px;position:sticky;top:16px;align-self:flex-start}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.acts{align-items:center}

@@ -1,0 +1,25 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { setSessionCookie } from "@/lib/auth/set-session-cookie";
+import { safeNextPath } from "@/lib/surface/path-rules";
+import { signIn } from "@/server/auth/sign-in";
+
+export type SignInState = { error?: string };
+
+// Checks the credentials and sets the session cookie. Every failure returns the same generic message.
+export async function signInAction(_previous: SignInState, formData: FormData): Promise<SignInState> {
+  const email = String(formData.get("email") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const requestHeaders = await headers();
+  const result = await signIn({
+    email,
+    password,
+    userAgent: requestHeaders.get("user-agent") ?? undefined,
+  });
+  if (!result.ok) return { error: result.error };
+  await setSessionCookie(result.token);
+  redirect(result.mustChangePassword ? "/change-password" : next);
+}

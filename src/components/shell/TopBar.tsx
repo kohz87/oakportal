@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { CompanySelect } from "./CompanySelect";
+import { NewMenu } from "./NewMenu";
+import { Notifications } from "./Notifications";
+import { ProfileMenu } from "./ProfileMenu";
+import { SearchTrigger } from "./SearchTrigger";
+import { ThemeToggle } from "./ThemeToggle";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import type { CompanyOption, NotificationItem, ShellUser, WorkspaceOption } from "./types";
+
+export interface TopBarProps {
+  user: ShellUser;
+  workspaces: readonly WorkspaceOption[];
+  currentWorkspaceId: string;
+  onSwitchWorkspace: (workspaceId: string) => Promise<void>;
+  companies: readonly CompanyOption[];
+  currentCompanyId: string;
+  notifications: readonly NotificationItem[];
+  signOut: () => Promise<void>;
+}
+
+/** Top bar inside the main column: brand, workspace and company pickers, search, New, theme, bell, profile. */
+export function TopBar({
+  user,
+  workspaces,
+  currentWorkspaceId,
+  onSwitchWorkspace,
+  companies,
+  currentCompanyId,
+  notifications,
+  signOut,
+}: TopBarProps) {
+  return (
+    <header className="top">
+      <Link href="/" className="brand" aria-label="Oakportal home">
+        <span className="mk">O</span>
+        <b>Oakportal</b>
+      </Link>
+      <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} onSwitch={onSwitchWorkspace} />
+      <CompanySelect companies={companies} value={currentCompanyId} />
+      <SearchTrigger />
+      <span className="sp">
+        <NewMenu />
+        <ThemeToggle />
+        <Notifications items={notifications} />
+        <ProfileMenu user={user} signOut={signOut} />
+      </span>
+    </header>
+  );
+}

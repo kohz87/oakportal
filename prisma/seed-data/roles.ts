@@ -1,0 +1,177 @@
+import { PermissionAction } from "../../src/generated/prisma/client";
+import type { PrismaClient } from "../../src/generated/prisma/client";
+import { PERMISSION_RESOURCES, type PermissionResource } from "./permission-resources";
+
+type Action = PermissionAction;
+type Grant = readonly [PermissionResource, readonly Action[]];
+
+const ALL_ACTIONS: readonly Action[] = [
+  PermissionAction.READ,
+  PermissionAction.CREATE,
+  PermissionAction.UPDATE,
+  PermissionAction.DELETE,
+  PermissionAction.APPROVE,
+];
+const WORK_ACTIONS: readonly Action[] = [PermissionAction.READ, PermissionAction.CREATE, PermissionAction.UPDATE];
+const READ_ONLY: readonly Action[] = [PermissionAction.READ];
+
+// Manager gets everything except DELETE on these resources.
+const MANAGER_NO_DELETE: readonly PermissionResource[] = ["users", "roles", "backup", "bin", "workspace"];
+
+// Work resources for Staff: READ + CREATE + UPDATE.
+const STAFF_WORK_RESOURCES: readonly PermissionResource[] = [
+  "companies",
+  "contacts",
+  "communication",
+  "tasks",
+  "deadlines",
+  "services",
+  "pipelines",
+  "vault",
+  "generation",
+  "esigning",
+  "forms",
+  "intake",
+];
+
+const DOCUMENT_RESOURCES: readonly PermissionResource[] = [
+  "vault",
+  "generation",
+  "esigning",
+  "forms",
+  "templates",
+  "partials",
+];
+
+// Seeded role names, in the order the mockup's Roles page lists them.
+export const ROLE_NAMES = [
+  "Admin",
+  "Manager",
+  "Staff",
+  "Auditor",
+  "Data Entry Clerk",
+  "Document Manager",
+  "Report Viewer",
+] as const;
+export type RoleName = (typeof ROLE_NAMES)[number];
+
+export interface RoleSeed {
+  name: RoleName;
+  description: string;
+  isSystem: boolean;
+  grants: readonly Grant[];
+}
+
+// Matches the mockup's Roles page (prototype-v14, DATA roles list).
+export const ROLE_SEEDS: readonly RoleSeed[] = [
+  {
+    name: "Admin",
+    description: "Full internal staff administration access",
+    isSystem: true,
+    grants: PERMISSION_RESOURCES.map((r): Grant => [r, ALL_ACTIONS]),
+  },
+  {
+    name: "Manager",
+    description: "Manage assigned companies and operational workflows",
+    isSystem: true,
+    grants: PERMISSION_RESOURCES.map((r): Grant => [
+      r,
+      MANAGER_NO_DELETE.includes(r) ? ALL_ACTIONS.filter((a) => a !== PermissionAction.DELETE) : ALL_ACTIONS,
+    ]),
+  },
+  {
+    name: "Staff",
+    description: "Read and work on assigned companies",
+    isSystem: true,
+    grants: [
+      ...STAFF_WORK_RESOURCES.map((r): Grant => [r, WORK_ACTIONS]),
+      ["billing", READ_ONLY],
+    ],
+  },
+  {
+    name: "Auditor",
+    description: "Read-only access to audit logs, companies and documents",
+    isSystem: false,
+    grants: PERMISSION_RESOURCES.map((r): Grant => [r, READ_ONLY]),
+  },
+  {
+    name: "Data Entry Clerk",
+    description: "Create and update companies and contacts, no delete or export",
+    isSystem: false,
+    grants: [
+      ["companies", WORK_ACTIONS],
+      ["contacts", WORK_ACTIONS],
+    ],
+  },
+  {
+    name: "Document Manager",
+    description: "Manage documents, templates and generation",
+    isSystem: false,
+    grants: DOCUMENT_RESOURCES.map((r): Grant => [r, ALL_ACTIONS]),
+  },
+  {
+    name: "Report Viewer",
+    description: "Read-only access to reports and summaries",
+    isSystem: false,
+    grants: [
+      ["companies", READ_ONLY],
+      ["deadlines", READ_ONLY],
+      ["billing", READ_ONLY],
+      ["audit", READ_ONLY],
+    ],
+  },
+];
+
+// Expands grants into unique "resource|action" keys.
+export function expandGrants(grants: readonly Grant[]): string[] {
+  const keys = new Set<string>();
+  for (const [resource, actions] of grants) {
+    for (const action of actions) keys.add(`${resource}|${action}`);
+  }
+  return [...keys].sort();
+}
+
+// Upserts the seven roles in each workspace and makes their permission rows match the table.
+// Returns role ids keyed by "workspaceSlug:RoleName".
+export async function upsertRoles(
+  db: PrismaClient,
+  workspaceIds: ReadonlyMap<string, string>,
+): Promise<Map<string, string>> {
+  const roleIds = new Map<string, string>();
+  for (const [slug, workspaceId] of workspaceIds) {
+    for (const seed of ROLE_SEEDS) {
+      const role = await db.role.upsert({
+        where: { workspaceId_name: { workspaceId, name: seed.name } },
+        create: { workspaceId, name: seed.name, description: seed.description, isSystem: seed.isSystem },
+        update: { description: seed.description, isSystem: seed.isSystem },
+      });
+      roleIds.set(`${slug}:${seed.name}`, role.id);
+      await syncPermissions(db, role.id, expandGrants(seed.grants));
+    }
+  }
+  return roleIds;
+}
+
+// Adds missing permission rows and removes stale ones, so the row set equals the table.
+async function syncPermissions(db: PrismaClient, roleId: string, desired: string[]): Promise<void> {
+  const existing = await db.rolePermission.findMany({ where: { roleId } });
+  const desiredSet = new Set(desired);
+  const existingKeys = new Set(existing.map((p) => `${p.resource}|${p.action}`));
+
+  const staleIds = existing
+    .filter((p) => !desiredSet.has(`${p.resource}|${p.action}`))
+    .map((p) => p.id);
+  if (staleIds.length > 0) {
+    await db.rolePermission.deleteMany({ where: { id: { in: staleIds } } });
+  }
+
+  const missing = desired
+    .filter((key) => !existingKeys.has(key))
+    .map((key) => {
+      const [resource, action] = key.split("|");
+      return { roleId, resource, action: action as PermissionAction };
+    });
+  if (missing.length > 0) {
+    await db.rolePermission.createMany({ data: missing, skipDuplicates: true });
+  }
+}

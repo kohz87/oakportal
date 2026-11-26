@@ -1,0 +1,28 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import type { MailMessage } from "./types";
+
+export type OutboxStatusValue = "QUEUED" | "SENT" | "FAILED";
+
+// Inserts an OutboxEmail row for the workspace and returns its id.
+export async function recordOutbox(
+  ctx: Ctx,
+  msg: MailMessage,
+  status: OutboxStatusValue,
+  error?: string,
+): Promise<string> {
+  const row = await getScopedDb(ctx).outboxEmail.create({
+    data: {
+      workspaceId: ctx.workspaceId,
+      to: msg.to,
+      cc: msg.cc ?? [],
+      subject: msg.subject,
+      textBody: msg.text,
+      htmlBody: msg.html ?? null,
+      status,
+      error: error ?? null,
+      sentAt: status === "SENT" ? new Date() : null,
+    },
+  });
+  return row.id;
+}

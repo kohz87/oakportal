@@ -1,0 +1,16 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { db } from "@/lib/db/client";
+import { LocalDiskProvider } from "@/lib/storage/local-disk-provider";
+import { buildEml } from "./build-eml";
+import { recordOutbox } from "./record-outbox";
+import type { MailMessage } from "./types";
+
+// Outbox mode: store the mail as QUEUED, write storage/outbox/<id>.txt, then mark it SENT.
+// If the file write fails the row stays QUEUED so it can be retried.
+export async function writeOutbox(ctx: Ctx, msg: MailMessage): Promise<string> {
+  const id = await recordOutbox(ctx, msg, "QUEUED");
+  const eml = buildEml(id, msg, new Date());
+  await new LocalDiskProvider().put("outbox/" + id + ".txt", new TextEncoder().encode(eml));
+  await db.outboxEmail.update({ where: { id }, data: { status: "SENT", sentAt: new Date() } });
+  return id;
+}
