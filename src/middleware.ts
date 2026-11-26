@@ -14,6 +14,8 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   if (isPublicPath(pathname) || isAuthPath(pathname)) return NextResponse.next();
+  // The MCP endpoint does its own bearer-token authentication and has no session cookie.
+  if (pathname === "/mcp") return NextResponse.next();
   if (request.cookies.has(SESSION_COOKIE_NAME_SECURE) || request.cookies.has(SESSION_COOKIE_NAME_PLAIN)) return NextResponse.next();
 
   const url = request.nextUrl.clone();

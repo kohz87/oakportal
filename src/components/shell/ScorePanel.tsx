@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { Button, ButtonLink, TextArea } from "@/components/ui";
-import type { ScoreMessage } from "./types";
+import { useEffect, useRef } from "react";
+import { ButtonLink } from "@/components/ui";
+import { AskScoreQuestionForm } from "./ask-score/AskScoreQuestionForm";
 
 export interface ScorePanelProps {
   label: string;
   connected: boolean;
-  messages: readonly ScoreMessage[];
-  onSend: (text: string) => void;
+  path: string;
+  companyId?: string;
+  /** ScoreConnection.baseUrl, when Score is connected. */
+  scoreBaseUrl: string | null;
   onMinimise: () => void;
   onClose: () => void;
 }
 
-/** The floating Ask Score window. Minimise keeps the conversation; close clears it (see AskScore). */
-export function ScorePanel({ label, connected, messages, onSend, onMinimise, onClose }: ScorePanelProps) {
-  const [draft, setDraft] = useState("");
+/** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer appears in Score. */
+export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
 
-  // The input is disabled while Score is not connected, so put focus on the window itself (Escape needs it inside).
+  // Put focus on the window itself so Escape works from the start.
   useEffect(() => {
     const panel = panelRef.current;
     if (panel && !panel.contains(document.activeElement)) panel.focus();
@@ -35,20 +36,6 @@ export function ScorePanel({ label, connected, messages, onSend, onMinimise, onC
     },
     [],
   );
-
-  function send() {
-    const text = draft.trim();
-    if (!connected || text === "") return;
-    onSend(text);
-    setDraft("");
-  }
-
-  function onKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      send();
-    }
-  }
 
   return (
     <aside className="spanel" aria-label="Ask Score" ref={panelRef} tabIndex={-1}>
@@ -68,8 +55,8 @@ export function ScorePanel({ label, connected, messages, onSend, onMinimise, onC
           type="button"
           className="iconbtn"
           onClick={onClose}
-          aria-label="Close and clear"
-          title="Close and clear the conversation"
+          aria-label="Close Score"
+          title="Close"
         >
           ×
         </button>
@@ -89,36 +76,12 @@ export function ScorePanel({ label, connected, messages, onSend, onMinimise, onC
             </ButtonLink>
           </div>
         )}
-        {messages.map((message) =>
-          message.who === "me" ? (
-            <div key={message.id} className="cm me">
-              {message.text}
-            </div>
-          ) : (
-            <div key={message.id} className="cm s">
-              <span className="smk">S</span>
-              <div className="sa">
-                <p>{message.text}</p>
-              </div>
-            </div>
-          ),
-        )}
       </div>
-      <div className="sp-in">
-        <TextArea
-          rows={2}
-          value={draft}
-          disabled={!connected}
-          autoFocus
-          placeholder={"Ask Score about " + label + "…"}
-          aria-label="Ask Score"
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-        />
-        <Button variant="primary" size="sm" disabled={!connected || draft.trim() === ""} onClick={send}>
-          Ask
-        </Button>
-      </div>
+      {connected ? (
+        <div className="sp-in">
+          <AskScoreQuestionForm path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
+        </div>
+      ) : null}
     </aside>
   );
 }

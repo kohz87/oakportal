@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ButtonLink, PageHead } from "@/components/ui";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -47,8 +49,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       <PageHead
         title="Deadlines"
         subtitle="Filing deadlines for every client, from the deadline rules"
-        actions={<ButtonLink href="/setup/rules">Deadline rules</ButtonLink>}
+        actions={
+          <>
+            <HandToScoreSlot kind="OVERDUE_DEADLINES" resource="deadlines" resourceId={null} />
+            <ButtonLink href="/setup/rules">Deadline rules</ButtonLink>
+          </>
+        }
       />
+      <ScoreWorkingSlot resource="deadlines" />
       <DeadlineStatRow stats={stats} search={search} />
       <div className="tools">
         <div className="tools-l">

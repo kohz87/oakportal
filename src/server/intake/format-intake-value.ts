@@ -1,5 +1,6 @@
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format-date";
+import { formatListEntry } from "./format-list-entry";
 import { formatAddress } from "./format-address";
 
 export const NOT_ON_FILE = "Not on file";
@@ -17,6 +18,7 @@ export function formatIntakeValue(value: unknown): string {
     if (ENUM_LIKE.test(value)) return humanizeEnum(value);
     return value;
   }
+  if (Array.isArray(value)) return value.map(formatListEntry).join(", ") || NOT_ON_FILE;
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
     if (typeof record.masked === "string") return record.masked;

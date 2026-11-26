@@ -1,0 +1,11 @@
+// Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column).
+// Regenerate when the Oakcloud schema changes; the migrator never reads that schema at run time.
+export const SOURCE_SETUP = {
+  RolePermission: { table: "role_permissions", cols: {"id":"id","roleId":"roleId","permissionId":"permissionId","createdAt":"createdAt"} },
+  Permission: { table: "permissions", cols: {"id":"id","resource":"resource","action":"action","description":"description"} },
+  Connector: { table: "connectors", cols: {"id":"id","workspaceId":"workspaceId","name":"name","type":"type","provider":"provider","credentials":"credentials","settings":"settings","isEnabled":"isEnabled","isDefault":"isDefault","callCount":"callCount","lastUsedAt":"lastUsedAt","lastTestedAt":"lastTestedAt","lastTestResult":"lastTestResult","createdAt":"createdAt","updatedAt":"updatedAt","deletedAt":"deletedAt","tenantId":"workspaceId"} },
+  ConnectorModelConfig: { table: "connector_model_configs", cols: {"id":"id","connectorId":"connectorId","modelId":"modelId","isEnabled":"isEnabled","createdAt":"createdAt","updatedAt":"updatedAt"} },
+  ConnectorUsageLog: { table: "connector_usage_logs", cols: {"id":"id","connectorId":"connectorId","workspaceId":"workspaceId","userId":"userId","model":"model","provider":"provider","inputTokens":"inputTokens","outputTokens":"outputTokens","totalTokens":"totalTokens","costCents":"costCents","latencyMs":"latencyMs","operation":"operation","success":"success","errorMessage":"errorMessage","metadata":"metadata","createdAt":"createdAt","tenantId":"workspaceId"} },
+  WorkspaceLetterhead: { table: "tenant_letterheads", cols: {"id":"id","tenantId":"tenant_id","headerHtml":"header_html","footerHtml":"footer_html","headerImageUrl":"header_image_url","footerImageUrl":"footer_image_url","logoUrl":"logo_url","pageMargins":"page_margins","isEnabled":"is_enabled","createdAt":"created_at","updatedAt":"updated_at"} },
+  CompanySharePointFolder: { table: "company_sharepoint_folders", cols: {"id":"id","tenantId":"tenant_id","companyId":"company_id","connectorId":"connector_id","driveId":"drive_id","folderItemId":"folder_item_id","folderName":"folder_name","folderWebUrl":"folder_web_url","lastVerifiedAt":"last_verified_at","verifiedById":"verified_by_id","createdAt":"created_at","updatedAt":"updated_at"} },
+} as const;

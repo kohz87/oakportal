@@ -1,4 +1,6 @@
 import { Icon, Pill } from "@/components/ui";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { formatDateTime } from "@/lib/time/format-date-time";
 import type { LinkOptions } from "@/server/intake/list-link-options";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
@@ -39,6 +41,8 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
         <Pill tone="grey">{resourceLabel(item.resource)}</Pill>
       </span>
       <h2>{item.title}</h2>
+      {open ? <HandToScoreSlot kind="INTAKE_ITEM" resource="intake" resourceId={item.id} /> : null}
+      <ScoreWorkingSlot resource="intake" resourceId={item.id} />
       <span className="s">
         {item.sourceName}
         {item.companyName ? " · " + item.companyName : ""} · {formatDateTime(item.createdAt)}

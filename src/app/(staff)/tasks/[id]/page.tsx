@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -56,8 +58,14 @@ export default async function Page({ params }: PageProps) {
         breadcrumb={<Link href="/tasks">Tasks</Link>}
         title={task.title}
         subtitle={subtitle}
-        actions={<TaskStatusActions taskId={task.id} status={task.status} />}
+        actions={
+          <>
+            <HandToScoreSlot kind="PIPELINE_STEP" resource="tasks" resourceId={task.id} />
+            <TaskStatusActions taskId={task.id} status={task.status} />
+          </>
+        }
       />
+      <ScoreWorkingSlot resource="tasks" resourceId={task.id} />
       <div className="row">
         <Card title="Stages" subtitle={stages.length + " stages"} className="grow">
           <StageList stages={stages} />

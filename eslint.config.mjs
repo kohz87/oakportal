@@ -38,6 +38,8 @@ const eslintConfig = [
       "src/server/forms/public/resolve-form-by-public-id.ts",
       "src/server/forms/public/resolve-draft-token.ts",
       "src/server/forms/public/resolve-contact-link-token.ts",
+      // The one raw lookup of an agent token by hash (the MCP endpoint carries no session, so no workspace yet).
+      "src/server/mcp/auth/resolve-agent-token.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },

@@ -135,3 +135,314 @@ tests/integration/workspace-backups.test.ts — workspace backups; prune test us
 tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
+
+## scripts/migration/fixture
+scripts/migration/fixture/create-fixture-db.ts — Creates oakcloud_fixture on Oakportal's container (127.0.0.1:5434) and applies
+scripts/migration/fixture/seed-fixture.ts — Seeds made-up Oakcloud-shaped data into oakcloud_fixture (127.0.0.1:5434)
+
+## scripts/migration/fixture/lib
+scripts/migration/fixture/lib/apply-fixture-schema.ts — Applies the generated DDL to oakcloud_fixture in one transaction
+scripts/migration/fixture/lib/assert-fixture-empty.ts — The seed only writes into an empty fixture
+scripts/migration/fixture/lib/assert-fixture-url.ts — Guard for every connection the fixture scripts make: only oakcloud_fixture on
+scripts/migration/fixture/lib/count-fixture-rows.ts — Exact row count for every table in the public schema, in name order
+scripts/migration/fixture/lib/count-public-tables.ts — Number of base tables in the public schema of the connected database
+scripts/migration/fixture/lib/encode-value.ts — Turns one JS value into a pg parameter: undefined is null, plain objects become JSON text
+scripts/migration/fixture/lib/ensure-fixture-database.ts — Creates oakcloud_fixture if missing
+scripts/migration/fixture/lib/fixture-config.ts — connection settings for creating and dropping the fixture database
+scripts/migration/fixture/lib/fixture-ids.ts — Shared, deterministic ids and dates for the made-up fixture
+scripts/migration/fixture/lib/fixture-paths.ts — paths of the fixture folder and its .tmp files
+scripts/migration/fixture/lib/fixture-public-tables.ts — Table count of the fixture, read with a short-lived connection
+scripts/migration/fixture/lib/generate-schema-sql.ts — Generates the full CREATE script from the schema copy with prisma migrate diff
+scripts/migration/fixture/lib/hash-fixture-password.ts — The made-up password every fixture user shares
+scripts/migration/fixture/lib/insert-rows.ts — Inserts rows with one parameterised INSERT
+scripts/migration/fixture/lib/make-sample-pdf.ts — Makes a tiny PDF: one page per entry in pages, each entry a list of text lines
+scripts/migration/fixture/lib/open-client.ts — Opens a pg client
+scripts/migration/fixture/lib/sha256-hex.ts — Lower-case hex sha256 of some bytes
+scripts/migration/fixture/lib/write-fixture-upload.ts — Writes bytes to .tmp/uploads/<storageKey> and returns the sha256 hex digest
+scripts/migration/fixture/lib/write-prisma-diff-inputs.ts — copies the Oakcloud schema so prisma migrate diff can build the fixture DDL
+
+## scripts/migration/fixture/seed
+scripts/migration/fixture/seed/company-data.ts — Eight made-up companies
+scripts/migration/fixture/seed/contact-data.ts — Made-up people and one corporate contact
+scripts/migration/fixture/seed/seed-audit.ts — A handful of audit rows that point at the seeded records
+scripts/migration/fixture/seed/seed-billing.ts — One billing occurrence per fee line: billed, open, waived
+scripts/migration/fixture/seed/seed-client-services.ts — Client services (one per company and variant) and one fee line each
+scripts/migration/fixture/seed/seed-communications.ts — Two client requests and four emails on Kopi Lane and Harbourline (all made up)
+scripts/migration/fixture/seed/seed-companies.ts — The eight companies and their registered-office addresses
+scripts/migration/fixture/seed/seed-company-records.ts — Former names, officers, shareholders, share capital, charges, contact links and staff assignments
+scripts/migration/fixture/seed/seed-contacts.ts — Contacts and their email and phone details
+scripts/migration/fixture/seed/seed-deadlines.ts — Service cycles and deadline occurrences
+scripts/migration/fixture/seed/seed-documents.ts — Three source documents; each PDF is written under .tmp/uploads at the stored key
+scripts/migration/fixture/seed/seed-esigning.ts — One completed two-signer envelope with fields, values, an event chain and issued PDFs
+scripts/migration/fixture/seed/seed-forms.ts — A published intake form, three fields, two submissions and one uploaded placeholder file
+scripts/migration/fixture/seed/seed-generated-documents.ts — One made-up template and two generated documents (one draft, one finalised)
+scripts/migration/fixture/seed/seed-identity.ts — Tenant, roles, permissions, made-up staff users and their role links
+scripts/migration/fixture/seed/seed-service-catalog.ts — Service families, variants with fee templates, a calendar, and two deadline rules with published versions
+
+## scripts/migration/migrate/cli
+scripts/migration/migrate/cli/parse-args.ts — Reads --workspace-slug <slug> (or --workspace-slug=<slug>), --dry-run and --only <module>
+
+## scripts/migration/migrate/context
+scripts/migration/migrate/context/types.ts — shared context and counters of an import run
+
+## scripts/migration/migrate/engine
+scripts/migration/migrate/engine/check-unique.ts — finds the target row that already holds a spec's unique values
+scripts/migration/migrate/engine/coerce-for-column.ts — Converts one value to the form Prisma takes for its target column
+scripts/migration/migrate/engine/copy-table.ts — Copies one Oakcloud table into its Oakportal model
+scripts/migration/migrate/engine/delegate-for.ts — The raw Prisma delegate for a model, typed by the few calls the importer makes
+scripts/migration/migrate/engine/empty-result.ts — an empty module result (no rows read, written or skipped)
+scripts/migration/migrate/engine/enum-labels.ts — Labels of a Postgres enum type, cached for the run
+scripts/migration/migrate/engine/merge-results.ts — Combines the results of the parts of one module into one result
+scripts/migration/migrate/engine/prepare-row.ts — Builds the Prisma data for one source row: explicit rules, files, foreign keys, then same-named columns, then type check
+scripts/migration/migrate/engine/read-source-rows.ts — Reads one Oakcloud table with the columns the map names, aliased back to Prisma field names
+scripts/migration/migrate/engine/resolve-parent.ts — Finds the target id of a parent row
+scripts/migration/migrate/engine/run-specs.ts — Runs the table specs of one module in order, so parents come before their children
+scripts/migration/migrate/engine/target-columns.ts — Column facts for one Oakportal table, read from the database so the importer follows the live schema
+scripts/migration/migrate/engine/types.ts — shared types of the import engine (table specs, target columns, results)
+scripts/migration/migrate/engine/write-target-row.ts — Creates the row, or updates the row the key fields already find in this workspace
+
+## scripts/migration/migrate/files
+scripts/migration/migrate/files/import-source-file.ts — Copies one Oakcloud file into Oakportal storage
+
+## scripts/migration/migrate/modules/audit
+scripts/migration/migrate/modules/audit/audit-specs.ts — The audit trail and the communication log
+scripts/migration/migrate/modules/audit/migrate-audit.ts — Audit trail and communication log
+
+## scripts/migration/migrate/modules/crm
+scripts/migration/migrate/modules/crm/crm-specs.ts — Companies, contacts and their links
+scripts/migration/migrate/modules/crm/migrate-crm.ts — CRM: companies, contacts, officers, shareholders, charges and their links
+
+## scripts/migration/migrate/modules/docs
+scripts/migration/migrate/modules/docs/docs-generation-specs.ts — Generated documents with their comments, drafts and generation batches
+scripts/migration/migrate/modules/docs/docs-specs.ts — Document templates, partials, the vault and client requests
+scripts/migration/migrate/modules/docs/docs-vault-extra-specs.ts — Vault extras that point at documents: tags on documents, links between documents, duplicate decisions, the state
+scripts/migration/migrate/modules/docs/link-comment-parents.ts — Second pass for comment replies: sets DocumentComment.parentId once every comment is copied
+scripts/migration/migrate/modules/docs/migrate-docs.ts — Documents: templates, generated documents, the vault, client requests
+
+## scripts/migration/migrate/modules/esigning
+scripts/migration/migrate/modules/esigning/esigning-more-specs.ts — Signed PDF copies as SIGNED_DOCUMENT artifacts (R16), SharePoint filings (history only) and email deliveries with their
+scripts/migration/migrate/modules/esigning/esigning-specs.ts — E-signing envelopes
+scripts/migration/migrate/modules/esigning/migrate-esigning.ts — E-signing: envelopes, documents, recipients, events, issued certificates and field values
+
+## scripts/migration/migrate/modules/forms
+scripts/migration/migrate/modules/forms/forms-specs.ts — Forms and their responses
+scripts/migration/migrate/modules/forms/migrate-forms.ts — Forms: definitions, options, responses and uploaded answers
+
+## scripts/migration/migrate/modules/identity
+scripts/migration/migrate/modules/identity/grant-translation.ts — Oakcloud permission resources (src/lib/rbac.ts) and the Oakportal resources they become
+scripts/migration/migrate/modules/identity/identity-role-specs.ts — table specs for custom roles
+scripts/migration/migrate/modules/identity/identity-specs.ts — Users are global: an existing account with the same email is kept as it is and only linked to this workspace
+scripts/migration/migrate/modules/identity/migrate-identity.ts — Identity: users (matched by email), custom roles and their grants, then each user's membership in the target workspace
+scripts/migration/migrate/modules/identity/migrate-memberships.ts — derives one membership per user from the Oakcloud roles
+scripts/migration/migrate/modules/identity/migrate-role-grants.ts — RolePermission for the custom roles copied in this run (R12)
+scripts/migration/migrate/modules/identity/role-rank.ts — Highest role first (D-15): a user with several workspace roles keeps the first one in this list
+scripts/migration/migrate/modules/identity/translate-grant.ts — One Oakcloud grant (resource, action) as the Oakportal grants it becomes, or null when it has no equivalent
+
+## scripts/migration/migrate/modules/money
+scripts/migration/migrate/modules/money/account-code-rule.ts — rule: a live account keeps its code (D-09)
+scripts/migration/migrate/modules/money/migrate-money.ts — Money: exchange rates, chart of accounts, agreements, client service fees and billing
+scripts/migration/migrate/modules/money/money-specs.ts — Exchange rates, the chart of accounts, service agreements and billing
+
+## scripts/migration/migrate/modules
+scripts/migration/migrate/modules/registry.ts — list of import modules in dependency order
+scripts/migration/migrate/modules/scope-models.ts — Every Prisma model some module copies
+
+## scripts/migration/migrate/modules/setup
+scripts/migration/migrate/modules/setup/migrate-setup.ts — Setup: connectors and their models and usage, the letterhead and company SharePoint folders
+scripts/migration/migrate/modules/setup/setup-specs.ts — Setup: connectors (secrets re-encrypted, R10), their models and usage, the letterhead and company SharePoint folders
+
+## scripts/migration/migrate/modules/work
+scripts/migration/migrate/modules/work/link-current-versions.ts — Sets DeadlineRule.currentVersionId once the versions are copied
+scripts/migration/migrate/modules/work/migrate-work.ts — Work: service catalogue, calendar, deadline rules, client services, deadlines and task pipelines
+scripts/migration/migrate/modules/work/work-specs.ts — Service catalogue, business calendar, deadline rules, client services and their deadlines
+scripts/migration/migrate/modules/work/work-task-specs.ts — Task pipelines and the tasks that run through them
+
+## scripts/migration/migrate/report
+scripts/migration/migrate/report/build-report.ts — builds the run report (counts, ids and reasons only)
+scripts/migration/migrate/report/gaps.ts — What this run does not carry over, with the decision that says so
+scripts/migration/migrate/report/render-markdown.ts — Markdown version of the report, for people to read after a run
+scripts/migration/migrate/report/write-report.ts — Writes scripts/migration/reports/<timestamp>.json and .md
+
+## scripts/migration/migrate/rules
+scripts/migration/migrate/rules/build-connector-config.ts — Turns Oakcloud's credentials and settings into the settings Oakportal stores for that connector type, and checks them
+scripts/migration/migrate/rules/cents-rule.ts — Money: a Decimal amount column in Oakcloud becomes an integer cents column in Oakportal
+scripts/migration/migrate/rules/connector-rules.ts — Field rules for Connector rows after shapeConnectorRows has added the _type, _provider and _configEncrypted fields
+scripts/migration/migrate/rules/connector-target.ts — Oakcloud providers that Oakportal has a connector for
+scripts/migration/migrate/rules/document-file-rules.ts — Page images and derived files are copied with their bytes (D-16)
+scripts/migration/migrate/rules/envelope-queue-rules.ts — An envelope is copied as history: its background work (PDF run, auto-filing) is cleared so no job restarts it, and its
+scripts/migration/migrate/rules/global-id-rule.ts — Rows Oakcloud shares between tenants (no tenant id) get a per-workspace id, so each workspace keeps its own copy
+scripts/migration/migrate/rules/id-number-rules.ts — The four stored ID-number columns, all derived from one plain Oakcloud column
+scripts/migration/migrate/rules/is-unfinished-status.ts — A queue status that some Oakportal job would pick up again (send the mail, upload the file, retry)
+scripts/migration/migrate/rules/letterhead-image-key.ts — The storage key behind a letterhead image address, or null when it is not a file Oakcloud stored itself (an external
+scripts/migration/migrate/rules/neutral-batch-item-rules.ts — A batch item that was still generating when Oakcloud was read is marked FAILED and its claim cleared, so nothing resumes
+scripts/migration/migrate/rules/queue-rules.ts — Rules for a queue-like table (email deliveries, SharePoint filings): unfinished rows become FAILED_PERMANENT with a
+scripts/migration/migrate/rules/request-token.ts — rule: client requests get new link tokens (D-10)
+scripts/migration/migrate/rules/shape-connector-rows.ts — Adds the Oakportal type, provider and re-encrypted settings to each Oakcloud connector row, or a _skip reason
+scripts/migration/migrate/rules/shape-extraction-rows.ts — Oakcloud keeps every extraction attempt per processing document
+scripts/migration/migrate/rules/shape-letterhead-rows.ts — Works out the stored-file key behind each letterhead image address
+scripts/migration/migrate/rules/shape-signed-copy-rows.ts — R16: envelope documents that have a signed PDF copy but no SIGNED_DOCUMENT artifact of their own in Oakcloud
+scripts/migration/migrate/rules/uen-rule.ts — field rule: UEN normalised to upper case without spaces or dashes
+
+## scripts/migration/migrate
+scripts/migration/migrate/run.ts — CLI entry of the Oakcloud importer (--workspace-slug, --dry-run, --only)
+
+## scripts/migration/migrate/source-map
+scripts/migration/migrate/source-map/source-crm.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-docs-more.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-docs.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-esigning-more.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-esigning.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-forms.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-identity.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-map-types.ts — One Oakcloud table: its database name and the database column behind each scalar Prisma field
+scripts/migration/migrate/source-map/source-money.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-setup.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/source-work.ts — Oakcloud source tables and columns, generated from prisma/schema.prisma (field -> database column)
+scripts/migration/migrate/source-map/target-relations.ts — Oakportal foreign keys to a parent row, generated from prisma/schema/*.prisma (child model -> field -> parent model)
+
+## scripts/migration/migrate/source
+scripts/migration/migrate/source/pick-source-tenant.ts — The Oakcloud tenant to copy
+scripts/migration/migrate/source/source-connection.ts — The source is read through one connection and one read-only transaction; it is never written
+scripts/migration/migrate/source/source-url-guard.ts — The one database the made-up fixture lives in
+
+## scripts/migration/migrate/target
+scripts/migration/migrate/target/ensure-workspace.ts — looks up the target workspace by slug
+scripts/migration/migrate/target/target-client.ts — the Oakportal database client for the importer
+
+## scripts/migration/migrate/transform
+scripts/migration/migrate/transform/cents.ts — Converts a decimal money amount (a string or number from Postgres) to integer cents, rounding half up at two places
+scripts/migration/migrate/transform/date-only.ts — The Singapore calendar day ("YYYY-MM-DD") of a stored value
+scripts/migration/migrate/transform/decrypt-source-secret.ts — Oakcloud's layout (src/lib/encryption.ts): AES-256-GCM, key = SHA-256 of the ENCRYPTION_KEY text, value = "iv:tag:data"
+scripts/migration/migrate/transform/enum-value.ts — Keeps an enum value only if the target enum has it
+scripts/migration/migrate/transform/id-number-fields.ts — Turns an Oakcloud plain ID number into the Oakportal stored form: encrypted, masked parts and the keyed hash
+scripts/migration/migrate/transform/normalize-uen.ts — Oakportal keys a company by its UEN with spaces and dashes removed and upper case, so the import does the same
+scripts/migration/migrate/transform/pg-array.ts — Parses a Postgres array literal ("{a,b}") that the driver returned as text, such as an enum array
+scripts/migration/migrate/transform/reencrypt-source-secret.ts — R10: decrypts an Oakcloud secret (a JSON object) with the source key, optionally reshapes it, and encrypts it again with
+scripts/migration/migrate/transform/storage-id.ts — Deterministic id for a row or file copied from Oakcloud: the same source key in the same workspace always gives the
+
+## scripts/migration/verify/compare
+scripts/migration/verify/compare/check-id-number.ts — Checks one stored ID number against its source without printing either value
+scripts/migration/verify/compare/compare-counts.ts — Count checks for one table against the migrator's last report: rows read, rows written, rows skipped
+scripts/migration/verify/compare/compare-fields.ts — compares expected and stored field values for one row
+scripts/migration/verify/compare/display-value.ts — The text a report shows for a value
+scripts/migration/verify/compare/normalize-value.ts — One comparable text per value: instants by time, decimals without trailing zeros (12.50 is 12.5), JSON with sorted
+scripts/migration/verify/compare/stable-json.ts — JSON text with object keys sorted, so equal JSON values always give the same text
+scripts/migration/verify/compare/values-match.ts — True when the expected value and the stored value are the same after normalising
+
+## scripts/migration/verify/context
+scripts/migration/verify/context/build-verify-context.ts — The context the migrator's row logic reads
+scripts/migration/verify/context/load-target-workspace.ts — The Oakportal workspace for the slug
+
+## scripts/migration/verify/decide
+scripts/migration/verify/decide/exit-code-for.ts — 1 when any finding is unexpected (including a check that could not run), otherwise 0
+scripts/migration/verify/decide/is-unexpected.ts — decides whether a finding needs a person's attention
+
+## scripts/migration/verify/expected
+scripts/migration/verify/expected/build-expected-row.ts — The row the migrator would write for this source row, built the same way as its prepareRow but without any write,
+scripts/migration/verify/expected/is-not-compared.ts — Fields never compared: tokens (new on every run) and the migrator-set update time
+scripts/migration/verify/expected/is-secret-field.ts — Values never printed in a report: ID numbers and their parts, hashes, ciphertext, tokens, passwords and secrets
+
+## scripts/migration/verify/files
+scripts/migration/verify/files/check-file-rule.ts — checks a row's file rule against the stored file
+scripts/migration/verify/files/check-row-files.ts — Every file reference of one row, checked in the order the spec lists them
+scripts/migration/verify/files/check-stored-file.ts — Checks one StoredFile against its source file: the row (workspace, SHA-256, size) and the bytes the storage provider
+scripts/migration/verify/files/read-source-file-hash.ts — SHA-256 and size of an Oakcloud file under the uploads folder
+
+## scripts/migration/verify/output
+scripts/migration/verify/output/build-verify-report.ts — The whole verification result: summary, one line per table, every finding and the expected differences
+scripts/migration/verify/output/expected-differences.ts — Rows that are skipped on purpose (the report and the mapping agree), with their reasons and row-level warnings
+scripts/migration/verify/output/render-verify-markdown.ts — The Markdown copy of the verification report
+scripts/migration/verify/output/report-types.ts — report types
+scripts/migration/verify/output/summarize-verification.ts — Totals for the report header and the exit code
+scripts/migration/verify/output/write-verify-report.ts — Writes scripts/migration/reports/verify-<timestamp>.json and .md
+
+## scripts/migration/verify/reports
+scripts/migration/verify/reports/list-migrator-reports.ts — Migrator report names are ISO timestamps
+scripts/migration/verify/reports/merge-expectations.ts — Each table takes its numbers from the newest migrator report (entries are newest first) that has it
+
+## scripts/migration/verify
+scripts/migration/verify/run.ts — CLI entry of the migration verification tool
+scripts/migration/verify/types.ts — Shared shapes for the verification tool
+
+## scripts/migration/verify/specs
+scripts/migration/verify/specs/all-table-specs.ts — Every table spec the migrator runs, in the migrator's module order
+scripts/migration/verify/specs/field-compare-tables.ts — Tables compared field by field: companies, contacts, officers, shareholders, deadlines, client services, billing
+
+## scripts/migration/verify/table
+scripts/migration/verify/table/check-row-id-number.ts — The ID number of a row: its stored ciphertext is decrypted and checked against the source
+scripts/migration/verify/table/count-skip.ts — Records a source row that the mapping skips, with its reason
+scripts/migration/verify/table/empty-table-verification.ts — A table's verification before any row is looked at
+scripts/migration/verify/table/ignored-fields.ts — fields the verification does not compare
+scripts/migration/verify/table/process-row.ts — Verifies one source row: whether the mapping writes it, whether the workspace holds it, and its fields, ID number and
+scripts/migration/verify/table/verify-memberships.ts — Memberships are derived (one per user, highest role), not copied row by row, so only the count is checked
+scripts/migration/verify/table/verify-table.ts — Verifies one table: every source row the migrator reads, then the workspace row count, then the count checks
+
+## scripts/migration/verify/target
+scripts/migration/verify/target/count-workspace-rows.ts — Rows of one table in the workspace
+scripts/migration/verify/target/find-target-row.ts — The stored row a source row maps to: found by its key fields (the id unless the spec names others)
+scripts/migration/verify/target/load-live-account-codes.ts — Chart-of-account codes in use by live accounts in the source (the same query the money module runs first, D-09)
+
+## tests/integration
+tests/integration/intake-agent-appliers.test.ts — integration tests: approving agent task and document-request proposals (recipients listed, none mailed unlisted)
+tests/integration/mcp-server.test.ts — integration tests for the endpoint (11 tests)
+
+## tests/migration
+tests/migration/account-code-and-arrays.test.ts — tests for migration account code and arrays
+tests/migration/cents.test.ts — tests for migration cents
+tests/migration/date-only.test.ts — tests for migration date only
+tests/migration/enum-and-uen.test.ts — tests for migration enum and uen
+tests/migration/id-number-fields.test.ts — tests for migration id number fields
+tests/migration/parse-args.test.ts — tests for migration parse args
+tests/migration/source-url-guard.test.ts — tests for migration source url guard
+
+## tests/migration/verify
+tests/migration/verify/compare-counts.test.ts — compare counts
+tests/migration/verify/compare-fields.test.ts — compare fields
+tests/migration/verify/display-value.test.ts — display value
+tests/migration/verify/exit-code-for.test.ts — exit code for
+tests/migration/verify/merge-expectations.test.ts — merge expectations
+tests/migration/verify/normalize-value.test.ts — normalize value
+
+## scripts/migration/fixture/lib
+scripts/migration/fixture/lib/fixture-source-key.ts — The made-up stand-in for Oakcloud's ENCRYPTION_KEY, kept in the git-ignored .tmp folder
+scripts/migration/fixture/lib/oakcloud-encrypt.ts — Encrypts text the way Oakcloud's src/lib/encryption.ts does: AES-256-GCM, key = SHA-256 of the key text,
+
+## scripts/migration/fixture/seed
+scripts/migration/fixture/seed/seed-esigning-extras.ts — A second envelope document with a signed copy but no issued artifact (R16), SharePoint filings and email deliveries
+scripts/migration/fixture/seed/seed-generation-extras.ts — Comments (the reply's id sorts before its parent), a draft, and one generation batch with a finished item and
+scripts/migration/fixture/seed/seed-setup-connectors.ts — A 1 x 1 PNG, the made-up letterhead logo
+scripts/migration/fixture/seed/seed-setup-roles.ts — A custom role with grants that need translating (manage overlapping read, export, and one resource Oakportal does not ha
+scripts/migration/fixture/seed/seed-vault-extras.ts — Processing records for the three vault documents, with a tag, a link, a duplicate decision, state events and extractions
+
+## scripts/migration/verify/compare
+scripts/migration/verify/compare/id-finding.ts — The finding for an ID number that does not match
+tests/integration/score-triggers.test.ts — DB-backed tests for save, hand, ask, refusals and redaction, with fetch stubbed.
+
+## scripts/migration (added in Phase 7 close-out)
+scripts/migration/migrate/engine/cached-columns.ts — Target table columns, read once per run and cached
+scripts/migration/migrate/engine/claim-unique.ts — Records the unique values of a written row so later duplicates find it
+scripts/migration/migrate/engine/error-code.ts — Prisma error code for a failed row, never the message
+scripts/migration/migrate/engine/find-duplicate.ts — Finds the earlier row of this run that holds the same unique values
+scripts/migration/migrate/engine/note-unmapped.ts — One warning per table for nullable target columns the source lacks
+scripts/migration/migrate/engine/remember-copied.ts — Remembers the target id of a copied source row for later foreign keys
+scripts/migration/migrate/engine/skip-row.ts — The prepared-row result type (skip with reason, or data and notes) and the skip helper
+scripts/migration/migrate/engine/unique-key.ts — Builds the key text for a row's unique field values
+scripts/migration/migrate/files/refresh-stored-file.ts — Refreshes an existing StoredFile row (hash, size) and re-puts missing or different bytes
+scripts/migration/migrate/rules/is-newer-extraction.ts — True when one extraction row is newer than another
+scripts/migration/migrate/rules/load-connector-model-ids.ts — Enabled model ids of each Oakcloud connector, oldest first
+scripts/migration/migrate/rules/request-token-rules.ts — Field rules for document-request tokens (hash kept, clear token dropped)
+scripts/migration/migrate/rules/text-or-empty.ts — Text of a value, or an empty string when it is null
+scripts/migration/migrate/source-map/source-forms-more.ts — Oakcloud source table and column map for the remaining forms tables
+scripts/migration/migrate/source/is-fixture-target.ts — True only for the made-up fixture database on 127.0.0.1 port 5434
+scripts/migration/migrate/source/same-database.ts — Refuses a run where the source and the target are the same database
+scripts/migration/migrate/source/source-target.ts — Parsed host, port and database name of a source URL, for the guard checks
+scripts/migration/migrate/transform/number-to-plain.ts — Writes a number as plain digits, without exponent notation
+scripts/migration/migrate/transform/sha256-hex.ts — SHA-256 of file bytes, as StoredFile.sha256 stores it
+scripts/migration/migrate/transform/to-day-key.ts — The Singapore calendar day (YYYY-MM-DD) of a stored value
+scripts/migration/verify/expected/resolve-parent-id.ts — Target id of a parent row in the workspace, or null
+scripts/migration/verify/files/required-file-problem.ts — The reason the migrator skips a row for a missing required file, or null
+scripts/migration/verify/target/model-finder.ts — Read-only raw Prisma delegate lookup by model
+tests/migration/connector-shape.test.ts — Tests for the connector config shaping rules
+tests/migration/grant-translation.test.ts — Tests for translating Oakcloud role grants into Oakportal permissions
+tests/migration/source-secret.test.ts — Tests for re-encrypting source secrets with the Oakportal key
+docs/migration/RUNBOOK.md — Demo machine and switch-over runbook: backup, env vars, dry run, run, verify, re-run

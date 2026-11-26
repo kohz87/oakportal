@@ -35,8 +35,3 @@ export interface SearchExtraItem {
   hint?: string;
 }
 
-export interface ScoreMessage {
-  id: number;
-  who: "me" | "score";
-  text: string;
-}

@@ -25,6 +25,7 @@ export interface AppShellProps {
   notifications: readonly NotificationItem[];
   signOut: () => Promise<void>;
   connectedScore?: boolean;
+  scoreBaseUrl?: string | null;
   searchItems?: readonly SearchExtraItem[];
   children: ReactNode;
 }
@@ -41,6 +42,7 @@ export function AppShell({
   notifications,
   signOut,
   connectedScore = false,
+  scoreBaseUrl = null,
   searchItems = [],
   children,
 }: AppShellProps) {
@@ -62,7 +64,7 @@ export function AppShell({
           <SectionTabs badges={badges} />
           {children}
         </main>
-        <AskScore connected={connectedScore} />
+        <AskScore connected={connectedScore} scoreBaseUrl={scoreBaseUrl} />
         <SearchPalette extraItems={searchItems} />
       </div>
     </ToastProvider>

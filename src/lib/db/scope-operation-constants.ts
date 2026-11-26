@@ -10,6 +10,7 @@ export const AUDIT_LOG_BLOCKED = ["update", "updateMany", "upsert", "delete", "d
 export const JSON_FIELDS: Record<string, readonly string[]> = {
   AuditLog: ["before", "after"],
   Proposal: ["changes"],
+  ScoreJobLink: ["pageContext"],
   Company: ["taskIntegrationContext"],
   ClientService: ["fieldValues"],
   DeadlineRuleVersion: ["recurrence", "applicability"],

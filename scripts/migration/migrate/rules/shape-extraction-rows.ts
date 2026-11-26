@@ -1,0 +1,33 @@
+import type { MigrationContext } from "../context/types";
+import type { SourceRow } from "../engine/types";
+import { SOURCE_DOCS } from "../source-map/source-docs";
+import { isNewerExtraction } from "./is-newer-extraction";
+
+// Oakcloud keeps every extraction attempt per processing document. Oakportal keeps one row per document, so only the
+// latest extraction of each vault document is carried (MAPPING step 44), reshaped to Oakportal's columns.
+export async function shapeExtractionRows(rows: SourceRow[], ctx: MigrationContext): Promise<SourceRow[]> {
+  const p = SOURCE_DOCS.ProcessingDocument;
+  const owners = await ctx.source.query<{ id: string; documentId: string }>(
+    `SELECT "${p.cols.id}" AS id, "${p.cols.documentId}" AS "documentId" FROM "${p.table}" WHERE "${p.cols.tenantId}" = $1`,
+    [ctx.sourceTenantId],
+  );
+  const documentOf = new Map(owners.map((r) => [r.id, r.documentId]));
+  const latest = new Map<string, SourceRow>();
+  for (const row of rows) {
+    const documentId = documentOf.get(String(row.processingDocumentId));
+    if (documentId === undefined) continue;
+    const current = latest.get(documentId);
+    if (current === undefined || isNewerExtraction(row, current)) latest.set(documentId, row);
+  }
+  return [...latest.entries()].map(([documentId, row]) => ({
+    id: row.id,
+    documentId,
+    provider: row.provider,
+    model: row.model,
+    status: "SUCCEEDED",
+    extractedFields: row.rawJson,
+    confidence: row.overallConfidence,
+    completedAt: row.createdAt,
+    createdAt: row.createdAt,
+  }));
+}

@@ -13,7 +13,7 @@ src/components/public/NotActiveCard.tsx — "Not active yet" card for unbuilt cl
 
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
-src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J); no AI calls yet
+src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J); knows the open company from the path
 src/components/shell/CompanySelect.tsx — Company filter; choice kept in cookie
 src/components/shell/Dock.tsx — Left section dock / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
@@ -21,7 +21,7 @@ src/components/shell/Notifications.tsx — Bell popover listing notification ite
 src/components/shell/PlaceholderPage.tsx — Header + empty state for unbuilt screens
 src/components/shell/ProfileMenu.tsx — Profile popover with sign-out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
-src/components/shell/ScorePanel.tsx — Ask Score chat window
+src/components/shell/ScorePanel.tsx — Ask Score window with the question form
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/SectionTabs.tsx — Underline tabs for the current section
@@ -124,7 +124,7 @@ src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids, page head
 src/styles/nav.css — Dock, top bar, section tabs, search palette
 src/styles/overlays.css — Scrim, modal, drawer, toast
-src/styles/score.css — Ask Score window
+src/styles/score.css — Ask Score window, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared layout and card utility classes
 src/styles/esigning.css — `touch-action` overrides for the field page and field boxes.
@@ -155,3 +155,9 @@ src/styles/billing.css — banner tints (import it in `src/styles/index.css`)
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — new: Home-only classes (hero, summary card, rows, day groups, Score strip)
 src/styles/people.css — new; .perm-5 matrix, roles list layout (editor must import it)
+src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
+src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
+src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
+src/components/score/ScoreWorkingStrip.tsx — "Score is working on" strip of recent jobs.
+src/components/shell/ask-score/AskScoreAskedNote.tsx — "Asked Score" note with a link to Score.
+src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question form that calls the action.

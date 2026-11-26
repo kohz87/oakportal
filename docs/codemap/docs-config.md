@@ -32,3 +32,17 @@ vitest.config.mts — See Tests
 ## docs/codemap
 docs/codemap/app-work.md — Code map for src/app/(staff) tasks, pipelines, deadlines, services, setup and shared files
 docs/codemap/server-work.md — Code map for the Phase 2 services in src/server
+
+## docs/migration
+docs/migration/FIXTURE.md — Migration fixture (oakcloud_fixture)
+docs/migration/MAPPING.md — Oakcloud to Oakportal data mapping
+docs/migration/README.md — Oakcloud to Oakportal migration mapping
+docs/migration/columns-01.md — Migration column mapping, part 1 of 8
+docs/migration/columns-02.md — Migration column mapping, part 2 of 8
+docs/migration/columns-03.md — Migration column mapping, part 3 of 8
+docs/migration/columns-04.md — Migration column mapping, part 4 of 8
+docs/migration/columns-05.md — Migration column mapping, part 5 of 8
+docs/migration/columns-06.md — Migration column mapping, part 6 of 8
+docs/migration/columns-07.md — Migration column mapping, part 7 of 8
+docs/migration/columns-08.md — Migration column mapping, part 8 of 8
+docs/migration/dropped.md — Dropped and gap models and fields

@@ -159,3 +159,4 @@ prisma/schema/setup-backups.prisma — Models SystemBackup, BackupSettings and B
 prisma/schema/setup-connectors.prisma — Connector usage and per-model settings
 prisma/schema/setup-enums.prisma — Setup enums: backups, connector test results and the Score connection
 prisma/schema/setup-mcp.prisma — MCP tool switches, agent tokens for MCP clients, and the single Score connection per workspace
+prisma/schema/score.prisma — ScoreTrigger and ScoreJobLink models with their enums.

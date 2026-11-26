@@ -23,6 +23,11 @@ describe("groupFieldsByApplier", () => {
     });
   });
 
+  it("claims the document list of an agent's document request", () => {
+    const { groups } = groupFieldsByApplier([field("5", "vault.request.items")]);
+    expect(groups.map((group) => group.applier.id)).toEqual(["document-request"]);
+  });
+
   it("returns fields no applier writes as unclaimed, so they are refused", () => {
     const { groups, unclaimed } = groupFieldsByApplier([field("9", "calendar.dueDate"), field("8", "company.uen")]);
     expect(groups).toEqual([]);

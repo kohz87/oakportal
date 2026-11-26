@@ -1,0 +1,27 @@
+import { assertNoSensitiveText } from "./assert-no-sensitive-text";
+import { clipText } from "./clip-text";
+
+export interface TriggerPayload {
+  /** Short, human reference, such as a company name. Never an internal id or an ID number. */
+  ref: string;
+  title: string;
+  /** Absolute link back into Oakportal, when the server knows its public address. */
+  link?: string;
+  details?: string[];
+}
+
+export const TRIGGER_LIMITS = { ref: 120, title: 200, link: 500, detail: 500, details: 40 } as const;
+
+// Builds the raw JSON body for a Score trigger. Only ref, title, link and details are sent; each text is checked for
+// ID numbers and secrets and cut to its limit. The caller signs and sends exactly this string.
+export function buildTriggerBody(payload: TriggerPayload): string {
+  const ref = clipText(payload.ref, TRIGGER_LIMITS.ref);
+  const title = clipText(payload.title, TRIGGER_LIMITS.title);
+  const link = payload.link ? clipText(payload.link, TRIGGER_LIMITS.link) : undefined;
+  const details = (payload.details ?? [])
+    .slice(0, TRIGGER_LIMITS.details)
+    .map((line) => clipText(line, TRIGGER_LIMITS.detail))
+    .filter((line) => line !== "");
+  for (const text of [ref, title, link ?? "", ...details]) assertNoSensitiveText(text);
+  return JSON.stringify({ ref, title, ...(link ? { link } : {}), details });
+}

@@ -704,7 +704,7 @@ src/server/intake/fallback-intake-title.ts — Title for untitled legacy proposa
 src/server/intake/field-counts.ts — Field counts per proposal
 src/server/intake/format-address.ts — An address value on one line: "12, Kopi Lane, #03-01, Singapore 049483"
 src/server/intake/format-intake-value.test.ts — Tests for value display
-src/server/intake/format-intake-value.ts — The text shown for a proposal value
+src/server/intake/format-intake-value.ts — The text shown for a proposal value (lists and people included)
 src/server/intake/get-intake-item.ts — One item with its fields
 src/server/intake/intake-kind-label.ts — The pill text for one source, as the intake list shows it
 src/server/intake/intake-kind-plural.ts — The filter chip text for one source
@@ -983,3 +983,92 @@ src/server/workspace-settings/schemas.ts — zod schema for the workspace name
 src/server/workspace-settings/timezone.ts — fixed Asia/Singapore time zone
 src/server/workspace-settings/update-workspace-firm.ts — Saves the firm address and UEN
 src/server/workspace-settings/update-workspace-name.ts — renames the workspace (firm name), audited
+
+## src/server/intake/appliers
+src/server/intake/appliers/document-request-applier.ts — applier: accepting an agent document-request proposal creates and sends the request, as the approver, to the listed recipients only
+src/server/intake/appliers/task-applier.ts — applier: approving an agent task proposal creates the task as the approving person
+src/server/intake/appliers/to-create-task-input.test.ts — tests for the task proposal to createTask input conversion
+src/server/intake/appliers/to-create-task-input.ts — turns a task proposal's stored changes back into createTask input
+src/server/intake/appliers/to-document-request-input.ts — builds createAndSendDocumentRequest input from an agent proposal (recipients: only those listed in the accepted recipients field, rechecked at apply)
+
+## src/server/mcp
+src/server/mcp/assert-live-company.ts — checks a company exists and is not deleted
+src/server/mcp/build-mcp-server.ts — creates the per-request MCP server with the given tools
+src/server/mcp/define-mcp-tool.ts — builds a tool from its catalogue entry and zod shape
+src/server/mcp/error-message-for-agent.ts — the message an agent may see for a failed call
+src/server/mcp/handle-mcp-request.ts — gates (surface, socket, token, rate), then builds and runs a stateless MCP server
+src/server/mcp/json-rpc-error-response.ts — JSON error response for refusals before MCP runs
+src/server/mcp/mcp-tool-types.ts — type of a runnable MCP tool
+src/server/mcp/plain-not-found-response.ts — 404 answer on the public surface
+src/server/mcp/propose.ts — agent proposal with ProposalFields and audit, for writes that refuse agents
+src/server/mcp/run-mcp-tool.ts — call-time switch and scope check, runs the tool, audits the call
+src/server/mcp/tool-error-result.ts — failed tool result
+src/server/mcp/tool-text-result.ts — successful tool result as sanitised JSON text
+src/server/mcp/write-mcp-call-audit.ts — audit row for each MCP tool call
+
+## src/server/mcp/auth
+src/server/mcp/auth/agent-auth-result.ts — type of the authentication result
+src/server/mcp/auth/agent-refusal.ts — builds a refused auth result
+src/server/mcp/auth/authenticate-agent.ts — bearer token to agent ctx (creator's membership, status checks, lastUsedAt)
+src/server/mcp/auth/consume-token-rate.ts — per-token call allowance (120 a minute)
+src/server/mcp/auth/is-loopback-address.ts — loopback IPv4, IPv6 and mapped checks
+src/server/mcp/auth/is-socket-allowed.test.ts — tests for the socket rule
+src/server/mcp/auth/is-socket-allowed.ts — loopback-only rule unless LAN is allowed
+src/server/mcp/auth/parse-bearer-token.test.ts — tests for the bearer parser
+src/server/mcp/auth/parse-bearer-token.ts — reads the agent token from an Authorization header
+src/server/mcp/auth/resolve-agent-token.ts — the one sanctioned raw AgentToken lookup by hash
+src/server/mcp/auth/touch-last-used.ts — sets lastUsedAt at most once a minute
+
+## src/server/mcp/output
+src/server/mcp/output/mask-tail.ts — masks a value to its last four characters
+src/server/mcp/output/sanitize-output.test.ts — tests for output sanitising
+src/server/mcp/output/sanitize-output.ts — strips secret columns, masks ID-like values, plain JSON
+
+## src/server/mcp/report
+src/server/mcp/report/write-report-note.ts — "Via Score" report-back note written as an audit row on the record
+
+## src/server/mcp/tools
+src/server/mcp/tools/add-intake-note.ts — tool: add a
+src/server/mcp/tools/add-task-comment.ts — tool: add a
+src/server/mcp/tools/create-task-proposal.ts — tool: propose a task
+src/server/mcp/tools/get-company.ts — tool: read one company
+src/server/mcp/tools/get-task.ts — tool: read one task
+src/server/mcp/tools/list-client-services.ts — tool: list a company's services
+src/server/mcp/tools/list-contacts.ts — tool: list contacts (ID numbers masked)
+src/server/mcp/tools/list-deadlines.ts — tool: list deadlines
+src/server/mcp/tools/list-documents.ts — tool: list vault documents
+src/server/mcp/tools/list-intake-items.ts — tool: list pending intake items
+src/server/mcp/tools/list-tasks.ts — tool: list tasks
+src/server/mcp/tools/log-communication-proposal.ts — tool: propose a logged communication
+src/server/mcp/tools/post-task-report.ts — tool: post a task outcome report
+src/server/mcp/tools/registry.ts — list of every MCP tool
+src/server/mcp/tools/request-documents-proposal.ts — tool: propose a document request, listing the primary contacts as recipients
+src/server/mcp/tools/search-companies.ts — tool: search companies
+src/server/intake/appliers/list-primary-request-contacts.ts — The company's primary contacts with an email, named as recipients in a document-request proposal.
+src/server/intake/appliers/read-request-recipients.ts — Reads the contact ids and emails from a proposal's recipients field.
+src/server/intake/format-list-entry.ts — Text for one entry of a list value in the intake review.
+src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
+src/server/score/ask-score.ts — Sends a question through the ASK_SCORE trigger.
+src/server/score/assert-score-person.ts — Refuses agents and system work.
+src/server/score/build-ask-payload.ts — Body for an Ask Score question (company name, never an id).
+src/server/score/build-hand-payload.ts — Dispatches to the payload builder for each kind.
+src/server/score/call-score-trigger.ts — Decrypts the secret, calls the trigger and records the outcome.
+src/server/score/can-hand-to-score.ts — Whether the hand-to-Score button shows: person, trigger on, can read the records.
+src/server/score/hand-to-score.ts — Hands one record to Score.
+src/server/score/list-score-jobs.ts — Latest job links for a record or for Ask Score.
+src/server/score/list-score-triggers.ts — One redacted row per trigger kind.
+src/server/score/load-score-base-url.ts — Address of the connected Score team for the Ask Score link.
+src/server/score/load-score-trigger.ts — Loads an enabled trigger or refuses.
+src/server/score/payloads/build-company-payload.ts — Company summary payload.
+src/server/score/payloads/build-declined-payload.ts — Declined envelope payload.
+src/server/score/payloads/build-intake-payload.ts — Intake item payload.
+src/server/score/payloads/build-overdue-payload.ts — Overdue deadlines payload.
+src/server/score/payloads/build-pipeline-payload.ts — Pipeline task payload.
+src/server/score/record-score-handoff.ts — Writes the job link and audit row in one transaction.
+src/server/score/record-trigger-status.ts — Records last call time and status on a trigger.
+src/server/score/resource-for-kind.ts — The permission resource for each trigger kind.
+src/server/score/save-score-trigger.ts — Admin save of a trigger with the secret re-entry rule.
+src/server/score/schemas.ts — Zod schemas for Score inputs.
+src/server/score/score-call-error.ts — Error for a refused or failed Score call.
+src/server/score/score-trigger-view.ts — The redacted trigger view type.
+src/server/score/to-trigger-view.ts — Drops the secret to make the trigger view.

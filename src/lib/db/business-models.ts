@@ -25,7 +25,7 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "ServiceAgreementFeeLine", "ServiceVariantFeeTemplate", "ClientServiceFeeLine", "BillingOccurrence",
   "BillingCoverageIssue", "ExchangeRate", "ChartOfAccount", "ChartOfAccountsMapping",
   "ConnectorUsageLog", "ConnectorModelConfig", "WorkspaceBackup", "BackupSchedule", "McpToolSetting", "AgentToken",
-  "ScoreConnection",
+  "ScoreConnection", "ScoreTrigger", "ScoreJobLink",
 ] as const;
 
 export type BusinessModel = (typeof BUSINESS_MODELS)[number];

@@ -5,9 +5,11 @@ import { PermissionError } from "@/lib/errors";
 import { getScoreConnection } from "@/server/mcp/get-score-connection";
 import { listAgentTokens } from "@/server/mcp/list-agent-tokens";
 import { listToolSettings } from "@/server/mcp/list-tool-settings";
+import { listScoreTriggers } from "@/server/score/list-score-triggers";
 import { AgentTokensTable } from "./_components/AgentTokensTable";
 import { NewAgentTokenButton } from "./_components/NewAgentTokenButton";
 import { ScoreConnectionPanel } from "./_components/ScoreConnectionPanel";
+import { ScoreTriggersCard } from "./_components/ScoreTriggersCard";
 import { ToolToggleList } from "./_components/ToolToggleList";
 import { GRID_MIN_420 } from "./_lib/grid-min-style";
 import { tokenRows } from "./_lib/token-rows";
@@ -20,8 +22,14 @@ export default async function Page() {
   let tools: Awaited<ReturnType<typeof listToolSettings>>;
   let tokens: Awaited<ReturnType<typeof listAgentTokens>>;
   let connection: Awaited<ReturnType<typeof getScoreConnection>>;
+  let triggers: Awaited<ReturnType<typeof listScoreTriggers>>;
   try {
-    [tools, tokens, connection] = await Promise.all([listToolSettings(ctx), listAgentTokens(ctx), getScoreConnection(ctx)]);
+    [tools, tokens, connection, triggers] = await Promise.all([
+      listToolSettings(ctx),
+      listAgentTokens(ctx),
+      getScoreConnection(ctx),
+      listScoreTriggers(ctx),
+    ]);
   } catch (err) {
     if (err instanceof PermissionError) return <EmptyState title="You cannot view MCP and agents." />;
     throw err;
@@ -60,6 +68,7 @@ export default async function Page() {
           />
         </Card>
       </div>
+      <ScoreTriggersCard triggers={triggers} />
       <Card title="Agent tokens" subtitle="A token is shown once, when it is made. Only its prefix stays visible.">
         <AgentTokensTable rows={rows} />
       </Card>

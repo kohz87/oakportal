@@ -69,6 +69,7 @@ model User {
   chartOfAccountsMappingsCreated   ChartOfAccountsMapping[]    @relation("ChartOfAccountsMappingCreator")
   connectorUsageLogs               ConnectorUsageLog[]
   agentTokens                      AgentToken[]
+  scoreJobLinks                    ScoreJobLink[]
 }
 
 // A suspended membership keeps the person in the workspace but refuses access to it; other workspaces are unaffected.

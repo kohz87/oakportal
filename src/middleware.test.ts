@@ -124,6 +124,17 @@ describe("middleware on the staff surface", () => {
     }
   });
 
+  it("lets /mcp through without a session cookie, since it checks the bearer token itself", () => {
+    vi.stubEnv("APP_SURFACE", "staff");
+    expect(passesThrough(middleware(request("/mcp")))).toBe(true);
+    expect(middleware(request("/mcp/other")).status).toBe(307);
+  });
+
+  it("keeps /mcp a 404 on the public surface", () => {
+    vi.stubEnv("APP_SURFACE", "public");
+    expect(middleware(request("/mcp")).status).toBe(404);
+  });
+
   it("redirects to /login with the requested path when the cookie is missing", () => {
     vi.stubEnv("APP_SURFACE", "staff");
     const response = middleware(request("/companies?tab=docs"));

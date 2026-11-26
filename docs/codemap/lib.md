@@ -103,7 +103,7 @@ src/lib/db/assert-oakportal-db.test.ts — Tests for the Oakcloud database guard
 src/lib/db/assert-oakportal-db.ts — Refuses connection strings that could reach Oakcloud's database
 src/lib/db/assert-safe-query-args.test.ts — Tests for the include/select guard
 src/lib/db/assert-safe-query-args.ts — Rejects include or select of relations that are not allowed
-src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms, money and setup models)
+src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms, money and setup and Score models)
 src/lib/db/check-nested.ts — Applies the nested-write guard with the known Json fields
 src/lib/db/check-write-data.ts — Blocks moving rows to another workspace
 src/lib/db/client.ts — Raw Prisma client (pg adapter)
@@ -573,3 +573,27 @@ src/lib/sharepoint/upload-file.ts — chooses small or large upload
 src/lib/sharepoint/upload-large-file.ts — uploads through a session, fragment by fragment
 src/lib/sharepoint/upload-small-file.ts — one simple PUT up to 4 MiB
 src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry margin
+
+## prisma/schema
+
+src/lib/score/assert-no-sensitive-text.ts — Refuses ID-number-shaped text and secrets in a Score body.
+src/lib/score/assert-score-host.ts — Allows loopback for Score, otherwise applies the connector host rule.
+src/lib/score/build-trigger-body.test.ts — Tests for the body builder and clipping.
+src/lib/score/build-trigger-body.ts — Builds the raw JSON trigger body.
+src/lib/score/clip-text.ts — Trims and cuts text to a limit.
+src/lib/score/decode-webhook-secret.test.ts — Tests for the secret decoder.
+src/lib/score/decode-webhook-secret.ts — Decodes a whsec_ secret to its key bytes.
+src/lib/score/is-retryable-score-failure.ts — Says whether a failed Score call may be retried.
+src/lib/score/parse-json-object.ts — Parses JSON text to an object or null.
+src/lib/score/parse-trigger-response.test.ts — Tests for each documented Score response.
+src/lib/score/parse-trigger-response.ts — Reads Score's started, queued or failed answer.
+src/lib/score/score-action-error.ts — Maps a thrown error to a Score action state.
+src/lib/score/score-action-state.ts — The state type returned by Score server actions.
+src/lib/score/score-failure-code.ts — Maps a failed response to Score's error code.
+src/lib/score/score-failure-message.ts — The sentence shown for each Score failure code.
+src/lib/score/score-job-view.ts — The job view type for the working strip.
+src/lib/score/send-trigger.test.ts — Mocked-fetch tests for signing, refusals and timeouts.
+src/lib/score/send-trigger.ts — Signed POST to a Score trigger with timeout and no redirects.
+src/lib/score/sign-webhook.test.ts — Signature test against a computed vector.
+src/lib/score/sign-webhook.ts — Standard Webhooks v1 signature over id, timestamp and body.
+src/lib/score/trigger-kinds.ts — The six Score trigger kinds and their labels.

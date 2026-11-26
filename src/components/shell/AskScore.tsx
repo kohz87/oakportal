@@ -1,26 +1,27 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { pageForPath } from "@/lib/nav/routes";
 import { ScoreFab } from "./ScoreFab";
 import { ScorePanel } from "./ScorePanel";
-import type { ScoreMessage } from "./types";
 
 export interface AskScoreProps {
   connected: boolean;
+  /** ScoreConnection.baseUrl, when Score is connected. */
+  scoreBaseUrl?: string | null;
 }
 
-// No AI calls in this phase: a question is recorded, and the reply says answering is not switched on yet.
-const NOT_WIRED_REPLY = "Score is connected, but answering is not switched on in this build yet.";
+const COMPANY_PATH = /^\/companies\/([^/?#]+)/;
+const NOT_A_COMPANY = new Set(["new", "import"]);
 
-/** Owns the Ask Score window state: Ctrl J toggles, Escape minimises, minimise keeps and close clears the chat. */
-export function AskScore({ connected }: AskScoreProps) {
+/** Owns the Ask Score window state: Ctrl J toggles, Escape or minimise hides it. Questions go to Score, not into a local chat. */
+export function AskScore({ connected, scoreBaseUrl = null }: AskScoreProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ScoreMessage[]>([]);
-  const nextId = useRef(0);
   const label = pageForPath(pathname)?.label ?? "this page";
+  const openCompany = COMPANY_PATH.exec(pathname)?.[1];
+  const companyId = openCompany && !NOT_A_COMPANY.has(openCompany) ? openCompany : undefined;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -38,30 +39,17 @@ export function AskScore({ connected }: AskScoreProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function send(text: string) {
-    const mine = nextId.current;
-    const reply = mine + 1;
-    nextId.current = mine + 2;
-    setMessages((prev) => [
-      ...prev,
-      { id: mine, who: "me", text },
-      { id: reply, who: "score", text: NOT_WIRED_REPLY },
-    ]);
-  }
-
   if (!open) return <ScoreFab onOpen={() => setOpen(true)} />;
 
   return (
     <ScorePanel
       label={label}
       connected={connected}
-      messages={messages}
-      onSend={send}
+      path={pathname}
+      companyId={companyId}
+      scoreBaseUrl={scoreBaseUrl}
       onMinimise={() => setOpen(false)}
-      onClose={() => {
-        setOpen(false);
-        setMessages([]);
-      }}
+      onClose={() => setOpen(false)}
     />
   );
 }

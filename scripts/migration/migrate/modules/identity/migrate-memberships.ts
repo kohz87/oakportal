@@ -1,0 +1,71 @@
+import type { MigrationContext, ModuleResult } from "../../context/types";
+import { SOURCE_IDENTITY } from "../../source-map/source-identity";
+import { delegateFor } from "../../engine/delegate-for";
+import { emptyResult } from "../../engine/empty-result";
+import { ROLE_RANK } from "./role-rank";
+
+// Oakcloud role names that differ from the seeded Oakportal role names.
+const ROLE_RENAMES: Record<string, string> = {};
+
+// Each user gets their highest-ranked workspace role (D-15). Company-scoped role assignments are dropped (D-13) and
+// listed in the report for an Admin to re-grant.
+export async function migrateMemberships(ctx: MigrationContext): Promise<ModuleResult> {
+  const result = emptyResult("identity");
+  const ura = SOURCE_IDENTITY.UserRoleAssignment;
+  const role = SOURCE_IDENTITY.Role;
+  const rows = await ctx.source.query<{ id: string; userId: string; roleName: string; companyId: string | null }>(
+    `SELECT ura."${ura.cols.id}" AS id, ura."${ura.cols.userId}" AS "userId", r."${role.cols.name}" AS "roleName", ura."${ura.cols.companyId}" AS "companyId"
+     FROM "${ura.table}" ura JOIN "${role.table}" r ON r."${role.cols.id}" = ura."${ura.cols.roleId}"
+     WHERE r."${role.cols.tenantId}" = $1`,
+    [ctx.sourceTenantId],
+  );
+  const rankOf = (name: string): number => {
+    const i = (ROLE_RANK as readonly string[]).indexOf(name);
+    return i === -1 ? ROLE_RANK.length : i;
+  };
+  const best = new Map<string, string>();
+  for (const row of rows) {
+    if (row.companyId !== null) {
+      ctx.warnings.push({ module: "identity", table: "Membership", sourceId: row.id, message: "company-scoped role dropped (D-13); re-grant workspace-wide if needed" });
+      result.skipped += 1;
+      continue;
+    }
+    const name = ROLE_RENAMES[row.roleName] ?? row.roleName;
+    const current = best.get(row.userId);
+    if (current === undefined || rankOf(name) < rankOf(current)) best.set(row.userId, name);
+  }
+  result.read = rows.length;
+  const membership = delegateFor(ctx, "Membership");
+  const roleDelegate = delegateFor(ctx, "Role");
+  const unknownRoles = new Set<string>();
+
+  for (const [userId, roleName] of best) {
+    const targetUser = ctx.copied.get("User")?.get(userId);
+    if (targetUser === undefined) {
+      result.skipped += 1;
+      continue;
+    }
+    const targetRole = await roleDelegate.findFirst({ where: { workspaceId: ctx.workspaceId, name: roleName }, select: { id: true } });
+    // A dry run has no seeded roles yet: a role the seed will create counts as planned.
+    if (!targetRole && ctx.dryRun && (ROLE_RANK as readonly string[]).includes(roleName)) {
+      result.written += 1;
+      continue;
+    }
+    if (!targetRole) {
+      result.skipped += 1;
+      if (!unknownRoles.has(roleName)) {
+        unknownRoles.add(roleName);
+        ctx.warnings.push({ module: "identity", table: "Membership", sourceId: null, message: "role has no Oakportal role of that name; members left out" });
+      }
+      continue;
+    }
+    if (!ctx.dryRun) {
+      const existing = await membership.findFirst({ where: { userId: targetUser, workspaceId: ctx.workspaceId }, select: { id: true } });
+      if (existing) await membership.update({ where: { id: existing.id }, data: { roleId: targetRole.id } });
+      else await membership.create({ data: { userId: targetUser, workspaceId: ctx.workspaceId, roleId: targetRole.id, status: "ACTIVE" } });
+    }
+    result.written += 1;
+  }
+  result.tables.Membership = { read: rows.length, written: result.written, skipped: result.skipped, reasons: {} };
+  return result;
+}

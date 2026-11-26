@@ -1,6 +1,10 @@
 // Field keys of intake proposals. A key is "<area>.<field>"; the area picks the applier.
 export const COMPANY_KEY_PREFIX = "company.";
 export const CONTACT_KEY_PREFIX = "contact.";
+// The document list of an agent's document-request proposal.
+export const DOCUMENT_REQUEST_ITEMS_KEY = "vault.request.items";
+// The people the request will be mailed to, shown to the approver: [{ contactId, name, email }].
+export const DOCUMENT_REQUEST_RECIPIENTS_KEY = "vault.request.recipients";
 export const COMPANY_ADDRESS_KEY = "company.registeredAddress";
 
 // Company fields the company service accepts (updateCompanySchema). Anything else, such as the UEN, is not claimed.

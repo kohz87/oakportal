@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageHead, StatusPill } from "@/components/ui";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatDate } from "@/lib/time/format";
 import { NotFoundError } from "@/lib/errors";
@@ -59,9 +61,13 @@ export default async function Page({ params, searchParams }: PageProps) {
             <StatusPill status={envelope.status} />
             {envelope.status === "DRAFT" ? <SendEnvelopeButton envelopeId={envelope.id} /> : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
+            {envelope.status === "DECLINED" ? (
+              <HandToScoreSlot kind="DECLINED_ENVELOPE" resource="esigning" resourceId={envelope.id} />
+            ) : null}
           </>
         }
       />
+      <ScoreWorkingSlot resource="esigning" resourceId={envelope.id} />
       <EmailFailedNotice names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)} />
       <div className="row">
         <div className="grow esg-col esg-col-top">

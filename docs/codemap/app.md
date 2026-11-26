@@ -300,7 +300,7 @@ src/app/(staff)/documents/vault/[id]/page.tsx — Placeholder page for /document
 src/app/(staff)/documents/vault/page.tsx — Placeholder page for /documents/vault (Phase 3)
 
 ## src/app/(staff)
-src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, builds AppShell
+src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, builds AppShell
 
 ## src/app/(staff)/money/billing
 src/app/(staff)/money/billing/page.tsx — Placeholder page for /money/billing (Phase 4)
@@ -492,7 +492,7 @@ src/app/(staff)/setup/connectors/actions/set-connector-enabled-action.ts — swi
 src/app/(staff)/setup/connectors/actions/test-connector-action.ts — run a test, optional send to the signed-in user
 
 ## src/app/(staff)/setup/mcp
-src/app/(staff)/setup/mcp/page.tsx — Placeholder page for /setup/mcp (Phase 5)
+src/app/(staff)/setup/mcp/page.tsx — MCP tools, agent tokens, Score connection and Score triggers
 src/app/(staff)/setup/mcp/_components/AgentTokensTable.tsx — agent tokens table
 src/app/(staff)/setup/mcp/_components/DisconnectScoreButton.tsx — disconnect Score button
 src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
@@ -1192,3 +1192,11 @@ src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certif
 ## src/app/(public)/verify/[id]/download
 src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and 404-on-throw.
 src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; 404 if reading it fails.
+
+## src/app/mcp
+src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server
+src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
+src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
+src/app/(staff)/setup/mcp/_components/ScoreTriggerRow.tsx — One trigger's address, write-only secret and switch.
+src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listing the Score trigger rows.
+src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.

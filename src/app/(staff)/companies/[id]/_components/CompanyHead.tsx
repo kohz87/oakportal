@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { Avatar, ButtonLink, Pill, type SelectOption } from "@/components/ui";
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
@@ -43,6 +45,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
           </div>
         </div>
         <div className="acts">
+          <HandToScoreSlot kind="HAND_COMPANY" resource="companies" resourceId={companyId} />
           <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
             Edit
           </ButtonLink>
@@ -54,6 +57,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
           <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
         </span>
       </div>
+      <ScoreWorkingSlot resource="companies" resourceId={companyId} />
       <CompanyTabs companyId={companyId} value={tab} />
     </section>
   );

@@ -1,0 +1,56 @@
+// Score triggers (Oakportal calls Score) and the links to the jobs Score started or queued.
+
+enum ScoreTriggerKind {
+  ASK_SCORE
+  HAND_COMPANY
+  OVERDUE_DEADLINES
+  DECLINED_ENVELOPE
+  INTAKE_ITEM
+  PIPELINE_STEP
+}
+
+enum ScoreJobLinkStatus {
+  SENT
+  QUEUED
+}
+
+// One Score trigger URL per kind and workspace. The secret is sealed with ENCRYPTION_KEY (AES-256-GCM).
+model ScoreTrigger {
+  id              String           @id @default(cuid())
+  workspaceId     String
+  kind            ScoreTriggerKind
+  triggerUrl      String
+  secretEncrypted String
+  enabled         Boolean          @default(false)
+  lastCalledAt    DateTime?
+  lastStatus      String?
+  updatedById     String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, kind])
+  @@index([workspaceId])
+}
+
+// A job Score started (jobId) or queued (queueId) for a record, or a question asked from Ask Score.
+model ScoreJobLink {
+  id          String             @id @default(cuid())
+  workspaceId String
+  kind        ScoreTriggerKind
+  resource    String
+  resourceId  String?
+  jobId       String?
+  queueId     String?
+  status      ScoreJobLinkStatus
+  createdById String
+  createdAt   DateTime           @default(now())
+  question    String?
+  pageContext Json?
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy   User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, resource, resourceId])
+  @@index([workspaceId, createdAt])
+  @@index([createdById])
+}

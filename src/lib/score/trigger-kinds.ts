@@ -1,0 +1,20 @@
+// The six Score trigger kinds. Setup shows one row per kind; the Prisma enum ScoreTriggerKind has the same values.
+export const SCORE_TRIGGER_KINDS = [
+  "ASK_SCORE",
+  "HAND_COMPANY",
+  "OVERDUE_DEADLINES",
+  "DECLINED_ENVELOPE",
+  "INTAKE_ITEM",
+  "PIPELINE_STEP",
+] as const;
+
+export type ScoreTriggerKindName = (typeof SCORE_TRIGGER_KINDS)[number];
+
+export const SCORE_TRIGGER_LABELS: Record<ScoreTriggerKindName, string> = {
+  ASK_SCORE: "Ask Score",
+  HAND_COMPANY: "Hand a company to Score",
+  OVERDUE_DEADLINES: "Overdue deadlines",
+  DECLINED_ENVELOPE: "Declined envelope",
+  INTAKE_ITEM: "Intake item",
+  PIPELINE_STEP: "Pipeline step",
+};

@@ -1,0 +1,165 @@
+import "./load-test-env";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { createHmac } from "node:crypto";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { decryptText } from "@/lib/crypto/decrypt-text";
+import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
+import { ScoreCallError } from "@/server/score/score-call-error";
+import { askScore } from "@/server/score/ask-score";
+import { handToScore } from "@/server/score/hand-to-score";
+import { listScoreJobs } from "@/server/score/list-score-jobs";
+import { listScoreTriggers } from "@/server/score/list-score-triggers";
+import { saveScoreTrigger } from "@/server/score/save-score-trigger";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { loadTestDb } from "./helpers/test-db";
+import { makeVaultUser } from "./helpers/make-vault-user";
+
+const SECRET = "whsec_MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+const KEY = Buffer.from("0123456789abcdef0123456789abcdef");
+const TRIGGER_BASE = "http://127.0.0.1:8740/hooks/";
+const GRANTS: [string, "READ" | "UPDATE"][] = [
+  ["mcp", "READ"],
+  ["mcp", "UPDATE"],
+  ["companies", "READ"],
+  ["deadlines", "READ"],
+];
+
+// Checks a signature the way a receiver does, with the same algorithm, computed here independently.
+function signatureOk(headers: Record<string, string>, body: string): boolean {
+  const expected = "v1," + createHmac("sha256", KEY)
+    .update(headers["webhook-id"] + "." + headers["webhook-timestamp"] + "." + body)
+    .digest("base64");
+  return headers["webhook-signature"] === expected;
+}
+
+function sentHeaders(call: unknown[]): Record<string, string> {
+  const init = call[1] as RequestInit;
+  return init.headers as Record<string, string>;
+}
+
+const fetchMock = vi.fn<typeof fetch>();
+let db: PrismaClient;
+let workspaceId: string;
+let ctx: Awaited<ReturnType<typeof makeVaultUser>>["ctx"];
+let companyId: string;
+
+beforeAll(async () => {
+  process.env.ENCRYPTION_KEY ??= "ab".repeat(32);
+  db = await loadTestDb();
+  const vault = await makeVaultUser("score-triggers", GRANTS);
+  workspaceId = vault.workspaceId;
+  ctx = vault.ctx;
+  companyId = vault.company.id;
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterAll(async () => {
+  vi.unstubAllGlobals();
+  await deleteTestWorkspace(db, workspaceId);
+  await db.$disconnect();
+});
+
+beforeEach(() => {
+  fetchMock.mockReset();
+});
+
+describe("Score triggers", () => {
+  it("saves a trigger, seals the secret and never returns it", async () => {
+    const saved = await saveScoreTrigger(ctx, {
+      kind: "OVERDUE_DEADLINES",
+      triggerUrl: TRIGGER_BASE + "overdue",
+      secret: SECRET,
+      enabled: true,
+    });
+    expect(JSON.stringify(saved)).not.toContain(SECRET);
+    const row = await db.scoreTrigger.findFirst({ where: { workspaceId, kind: "OVERDUE_DEADLINES" } });
+    expect(row?.secretEncrypted).not.toContain(SECRET);
+    expect(decryptText(row!.secretEncrypted)).toBe(SECRET);
+    const listed = await listScoreTriggers(ctx);
+    expect(JSON.stringify(listed)).not.toContain(SECRET);
+    expect(listed.find((t) => t.kind === "OVERDUE_DEADLINES")).toMatchObject({ configured: true, enabled: true });
+  });
+
+  it("refuses a changed address until the secret is entered again", async () => {
+    await expect(
+      saveScoreTrigger(ctx, { kind: "OVERDUE_DEADLINES", triggerUrl: TRIGGER_BASE + "moved", secret: "", enabled: true }),
+    ).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("refuses a bad secret and a plain http address that is not this machine", async () => {
+    await expect(
+      saveScoreTrigger(ctx, { kind: "INTAKE_ITEM", triggerUrl: TRIGGER_BASE + "x", secret: "nope", enabled: true }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      saveScoreTrigger(ctx, { kind: "INTAKE_ITEM", triggerUrl: "http://example.com/hooks/x", secret: SECRET, enabled: true }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it("hands the overdue list to Score with a signed call, and records the job and the audit row", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_9"}', { status: 200 }));
+    const result = await handToScore(ctx, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null });
+    expect(result).toEqual({ status: "SENT", jobId: "job_9", queueId: null });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe(TRIGGER_BASE + "overdue");
+    expect(init?.method).toBe("POST");
+    const body = String(init?.body);
+    expect(signatureOk(sentHeaders(fetchMock.mock.calls[0]!), body)).toBe(true);
+    expect(body).not.toContain(SECRET);
+    expect(JSON.parse(body).ref).toBe("Overdue deadlines");
+
+    const link = await db.scoreJobLink.findFirst({ where: { workspaceId, kind: "OVERDUE_DEADLINES" } });
+    expect(link).toMatchObject({ jobId: "job_9", status: "SENT", resource: "deadlines" });
+    const audit = await db.auditLog.findFirst({ where: { workspaceId, action: "HANDED_TO_SCORE" } });
+    expect(audit?.channel).toBe("SCORE");
+    const trigger = await db.scoreTrigger.findFirst({ where: { workspaceId, kind: "OVERDUE_DEADLINES" } });
+    expect(trigger?.lastStatus).toBe("started");
+  });
+
+  it("hands a company to Score through its own trigger", async () => {
+    await saveScoreTrigger(ctx, { kind: "HAND_COMPANY", triggerUrl: TRIGGER_BASE + "company", secret: SECRET, enabled: true });
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_c"}', { status: 200 }));
+    const result = await handToScore(ctx, { kind: "HAND_COMPANY", resource: "companies", resourceId: companyId });
+    expect(result.jobId).toBe("job_c");
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as { ref: string; title: string };
+    expect(body.ref).toBe("Kopi Lane Holdings Pte. Ltd.");
+  });
+
+  it("asks a question, queues it when Score is busy, and shows the author the job", async () => {
+    await saveScoreTrigger(ctx, { kind: "ASK_SCORE", triggerUrl: TRIGGER_BASE + "ask", secret: SECRET, enabled: true });
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"queued":true,"queueId":"q_1"}', { status: 202 }));
+    const result = await askScore(ctx, {
+      question: "Which deadlines slipped this month?",
+      pageContext: { path: "/companies", title: "Companies", companyId },
+    });
+    expect(result).toEqual({ status: "QUEUED", queueId: "q_1", jobId: null });
+    const link = await db.scoreJobLink.findFirst({ where: { workspaceId, kind: "ASK_SCORE" } });
+    expect(link).toMatchObject({ status: "QUEUED", queueId: "q_1", question: "Which deadlines slipped this month?" });
+    const jobs = await listScoreJobs(ctx, { resource: "ask" });
+    expect(jobs.map((job) => job.queueId)).toContain("q_1");
+  });
+
+  it("shows a refusal from Score with its message and records it on the trigger", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"error":{"code":"unauthorized","message":"bad"}}', { status: 401 }));
+    const failure = handToScore(ctx, { kind: "HAND_COMPANY", resource: "companies", resourceId: companyId });
+    await expect(failure).rejects.toBeInstanceOf(ScoreCallError);
+    await expect(failure).rejects.toMatchObject({ failureCode: "unauthorized" });
+    const trigger = await db.scoreTrigger.findFirst({ where: { workspaceId, kind: "HAND_COMPANY" } });
+    expect(trigger?.lastStatus).toBe("unauthorized");
+  });
+
+  it("refuses agents and a trigger that is switched off, without calling Score", async () => {
+    await expect(
+      handToScore({ ...ctx, actor: "agent" }, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null }),
+    ).rejects.toBeInstanceOf(PermissionError);
+    await expect(askScore({ ...ctx, actor: "agent" }, { question: "Hi", pageContext: { path: "/" } })).rejects.toBeInstanceOf(
+      PermissionError,
+    );
+    await saveScoreTrigger(ctx, { kind: "DECLINED_ENVELOPE", triggerUrl: TRIGGER_BASE + "declined", secret: SECRET, enabled: false });
+    await expect(
+      handToScore(ctx, { kind: "DECLINED_ENVELOPE", resource: "esigning", resourceId: "env_none" }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

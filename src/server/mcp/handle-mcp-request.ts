@@ -1,0 +1,37 @@
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { currentSurface } from "@/lib/surface/current-surface";
+import { authenticateAgent } from "./auth/authenticate-agent";
+import { consumeTokenRate } from "./auth/consume-token-rate";
+import { isSocketAllowed } from "./auth/is-socket-allowed";
+import { buildMcpServer } from "./build-mcp-server";
+import { enabledToolNames } from "./enabled-tool-names";
+import { jsonRpcErrorResponse } from "./json-rpc-error-response";
+import { plainNotFoundResponse } from "./plain-not-found-response";
+import { runMcpTool } from "./run-mcp-tool";
+import { MCP_TOOL_HANDLERS } from "./tools/registry";
+
+// Set by server.mjs from the socket address; a client cannot send it through.
+const SOCKET_IP_HEADER = "x-oak-socket-ip";
+
+// The MCP endpoint, stateless: each request gets its own server and transport. Gates, in order: the staff surface,
+// the socket (loopback unless MCP_ALLOW_LAN=true), the bearer token and its creator, then the per-token rate limit.
+// Only the tools that are switched on and in the token's scopes are listed or callable.
+export async function handleMcpRequest(request: Request): Promise<Response> {
+  if (currentSurface() === "public") return plainNotFoundResponse();
+  const socketIp = request.headers.get(SOCKET_IP_HEADER);
+  if (!isSocketAllowed(socketIp, process.env.MCP_ALLOW_LAN === "true")) {
+    return jsonRpcErrorResponse(403, "MCP answers only from this machine.");
+  }
+  const auth = await authenticateAgent(request.headers.get("authorization"), socketIp);
+  if (!auth.ok) return jsonRpcErrorResponse(auth.status, auth.message);
+  if (!(await consumeTokenRate(auth.tokenId))) {
+    return jsonRpcErrorResponse(429, "Too many calls for this token. Wait a minute and try again.");
+  }
+  const { ctx, scopes } = auth;
+  const enabled = await enabledToolNames(ctx);
+  const tools = MCP_TOOL_HANDLERS.filter((tool) => scopes.includes(tool.name) && enabled.includes(tool.name));
+  const server = buildMcpServer(tools, (tool, args) => runMcpTool({ ctx, tool, args, scopes }));
+  const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+  await server.connect(transport);
+  return transport.handleRequest(request);
+}
