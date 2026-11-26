@@ -8,7 +8,7 @@ export function snapshotOf(contact: Contact) {
     fullName: contact.fullName,
     canonicalName: contact.canonicalName,
     identificationType: contact.identificationType,
-    idNumberLast4: contact.idNumberLast4,
+    hasIdNumber: contact.idNumberEncrypted !== null,
     nationality: contact.nationality,
     corporateName: contact.corporateName,
     corporateUen: contact.corporateUen,

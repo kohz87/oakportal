@@ -12,6 +12,7 @@ import { seedContacts } from "./seed-data/crm/contacts";
 import { seedOfficers } from "./seed-data/crm/officers";
 import { seedShareholders } from "./seed-data/crm/shareholders";
 import { seedCommunications } from "./seed-data/crm/communications";
+import { seedAcraEntities } from "./seed-data/crm/acra-entities";
 
 // Fills the development database with made-up sample data. Safe to run repeatedly.
 // Usage: SEED_PASSWORD=... npx tsx prisma/seed.ts
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
     });
     const userIds = new Map(members.map((m) => [m.user.name, m.user.id]));
     await seedCompanies(db, crmWorkspaceId, userIds);
+    await seedAcraEntities(db, crmWorkspaceId);
     await seedContacts(db, crmWorkspaceId);
     await seedOfficers(db, crmWorkspaceId);
     await seedShareholders(db, crmWorkspaceId);
@@ -53,6 +55,7 @@ async function main(): Promise<void> {
       ["Contact", await db.contact.count({ where: { workspaceId: crmWorkspaceId } })],
       ["CompanyOfficer", await db.companyOfficer.count({ where: { workspaceId: crmWorkspaceId } })],
       ["CompanyShareholder", await db.companyShareholder.count({ where: { workspaceId: crmWorkspaceId } })],
+      ["AcraEntity", await db.acraEntity.count({ where: { workspaceId: crmWorkspaceId } })],
       ["Communication", await db.communication.count({ where: { workspaceId: crmWorkspaceId } })],
     ] as const) {
       console.log("  " + label.padEnd(16) + " " + count + " (oaktree)");

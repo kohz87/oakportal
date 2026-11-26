@@ -2,7 +2,9 @@ import "./load-test-env";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
-import { ConflictError, NotFoundError, PermissionError } from "@/lib/errors";
+import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { createContact } from "@/server/contacts/create-contact";
+import { updateOfficer } from "@/server/companies/update-officer";
 import { addOfficer } from "@/server/companies/add-officer";
 import { addShareholder } from "@/server/companies/add-shareholder";
 import { assignCompanyOwner } from "@/server/companies/assign-company-owner";
@@ -165,5 +167,114 @@ describe("companies CRUD", () => {
     const created = await createCompany(owner.ctx, { uen: KOPI.uen, name: KOPI.name });
     await expect(getCompany(other.ctx, { companyId: created.id })).rejects.toBeInstanceOf(NotFoundError);
     expect((await listCompanies(other.ctx, {})).total).toBe(0);
+  });
+
+  it("returns only a count of linked contacts to a role without contacts:read", async () => {
+    const { ctx } = await tenant("co-contacts-gate", [...FULL, ["contacts", "READ"], ["contacts", "CREATE"], ["contacts", "UPDATE"]]);
+    const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
+    const contact = await createContact(ctx, { contactType: "INDIVIDUAL", fullName: "Mei Ling Tan" });
+    await db.companyContact.create({
+      data: { workspaceId: ctx.workspaceId, companyId: created.id, contactId: contact.id, relationship: "Director" },
+    });
+    const full = await getCompany(ctx, { companyId: created.id });
+    expect(full.contacts).toHaveLength(1);
+    const role = await makeRole(ctx.workspaceId, [["companies", "READ"]]);
+    const user = await makeUser();
+    await makeMembership(user.id, ctx.workspaceId, role.id);
+    const limited = await getCompany(personCtx(user.id, ctx.workspaceId, role.id), { companyId: created.id });
+    expect(limited.contactCount).toBe(1);
+    expect(limited.contacts).toEqual([]);
+    expect(JSON.stringify(limited.contacts)).not.toContain("Mei Ling Tan");
+  });
+
+  it("refuses an owner who is not a member of the workspace, in create, assign and update", async () => {
+    const a = await tenant("co-owner-a");
+    const b = await tenant("co-owner-b");
+    await expect(
+      createCompany(a.ctx, { uen: KOPI.uen, name: KOPI.name, ownerUserId: b.ctx.userId }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const created = await createCompany(a.ctx, { uen: KOPI.uen, name: KOPI.name });
+    await expect(assignCompanyOwner(a.ctx, { companyId: created.id, ownerUserId: b.ctx.userId })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(
+      updateCompany(a.ctx, { companyId: created.id, name: "Changed name", ownerUserId: b.ctx.userId }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const unchanged = await getCompany(a.ctx, { companyId: created.id });
+    expect(unchanged.company.name).toBe(KOPI.name);
+  });
+
+  it("saves profile, owner, address and paid-up capital in one update", async () => {
+    const { ctx } = await tenant("co-one-tx");
+    const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
+    await updateCompany(ctx, {
+      companyId: created.id,
+      name: "Kopi Lane Holdings Pte Ltd",
+      ownerUserId: ctx.userId,
+      registeredAddress: { streetName: "Kopi Lane", postalCode: "049712", level: "03", unit: "01" },
+      paidUpCapital: { numberOfShares: "100000", totalValueCents: "10000000" },
+    });
+    const got = await getCompany(ctx, { companyId: created.id });
+    expect(got.company.ownerName).toBe("Mei Ling Tan");
+    expect(got.addresses[0]).toMatchObject({ addressType: "REGISTERED_OFFICE", isCurrent: true });
+    expect(got.addresses[0].fullAddress).toBe("Kopi Lane, #03-01, Singapore 049712");
+    expect(got.company.paidUpCapitalCents).toBe("10000000");
+    // Saving the same address again adds no history row.
+    await updateCompany(ctx, {
+      companyId: created.id,
+      registeredAddress: { streetName: "Kopi Lane", postalCode: "049712", level: "03", unit: "01" },
+    });
+    expect((await getCompany(ctx, { companyId: created.id })).addresses).toHaveLength(1);
+  });
+
+  it("creates a company with its address and capital together", async () => {
+    const { ctx } = await tenant("co-create-full");
+    const created = await createCompany(ctx, {
+      uen: KOPI.uen,
+      name: KOPI.name,
+      registeredAddress: { streetName: "Kopi Lane", postalCode: "049712" },
+      paidUpCapital: { numberOfShares: 1000, totalValueCents: 100000 },
+    });
+    const got = await getCompany(ctx, { companyId: created.id });
+    expect(got.addresses).toHaveLength(1);
+    expect(got.shareCapital).toHaveLength(1);
+  });
+
+  it("refuses changes to the officers of a deleted company and links to archived contacts", async () => {
+    const { ctx } = await tenant("co-deleted-kids", [...FULL, ["contacts", "READ"], ["contacts", "CREATE"]]);
+    const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
+    const officer = await addOfficer(ctx, { companyId: created.id, role: "DIRECTOR", name: "Mei Ling Tan" });
+    const contact = await createContact(ctx, { contactType: "INDIVIDUAL", fullName: "Harbourline Contact" });
+    await db.contact.update({ where: { id: contact.id }, data: { deletedAt: new Date() } });
+    await expect(
+      updateOfficer(ctx, { companyId: created.id, officerId: officer.id, contactId: contact.id }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await softDeleteCompany(ctx, { companyId: created.id });
+    await expect(updateOfficer(ctx, { companyId: created.id, officerId: officer.id, name: "New name" })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    await expect(
+      endOfficer(ctx, { companyId: created.id, officerId: officer.id, cessationDate: "2026-06-30" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("rejects share counts and amounts above the 64-bit limit", async () => {
+    const { ctx } = await tenant("co-bigint");
+    const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
+    await expect(
+      upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "99999999999999999999", totalValueCents: 1 }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "9223372036854775808", totalValueCents: 1 }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    const ok = await upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "9223372036854775807", totalValueCents: 1 });
+    expect(ok.numberOfShares).toBe("9223372036854775807");
+  });
+
+  it("keeps a date-only field on the same calendar day (31 Dec stays 31 Dec)", async () => {
+    const { ctx } = await tenant("co-dates");
+    const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name, incorporationDate: "2020-12-31" });
+    const row = await db.company.findFirstOrThrow({ where: { id: created.id } });
+    expect(row.incorporationDate?.toISOString().slice(0, 10)).toBe("2020-12-31");
   });
 });

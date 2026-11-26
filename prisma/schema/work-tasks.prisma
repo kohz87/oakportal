@@ -1,0 +1,165 @@
+// Work tasks: pipeline templates (versioned), tasks, their stages, checklists and outcomes.
+
+model TaskPipeline {
+  id            String                @id @default(cuid())
+  workspaceId   String
+  name          String                @db.VarChar(200)
+  description   String?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  deletedAt     DateTime?
+  deletedReason String?
+  workspace     Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  versions      TaskPipelineVersion[]
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, name])
+}
+
+model TaskPipelineVersion {
+  id          String              @id @default(cuid())
+  workspaceId String
+  pipelineId  String
+  version     Int
+  publishedAt DateTime?
+  createdAt   DateTime            @default(now())
+  workspace   Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  pipeline    TaskPipeline        @relation(fields: [workspaceId, pipelineId], references: [workspaceId, id], onDelete: Cascade)
+  stages      TaskPipelineStage[]
+  tasks       Task[]
+
+  @@unique([pipelineId, version])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, pipelineId, version])
+}
+
+model TaskPipelineStage {
+  id           String              @id @default(cuid())
+  workspaceId  String
+  versionId    String
+  name         String              @db.VarChar(200)
+  description  String?
+  position     Int
+  actionType   TaskStageActionType
+  icon         String              @db.VarChar(100)
+  isRequired   Boolean             @default(true)
+  actionConfig Json?
+  createdAt    DateTime            @default(now())
+  workspace    Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  version      TaskPipelineVersion @relation(fields: [workspaceId, versionId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([versionId, position])
+  @@index([workspaceId])
+  @@index([workspaceId, versionId, position])
+}
+
+model Task {
+  id                String              @id @default(cuid())
+  workspaceId       String
+  pipelineVersionId String
+  // Optional company; Restrict because a composite key cannot be set null.
+  companyId         String?
+  // Oakcloud owner, kept for one-to-one migration.
+  ownerId           String?
+  title             String              @db.VarChar(300)
+  description       String?
+  status            TaskStatus          @default(NOT_STARTED)
+  priority          TaskPriority        @default(MEDIUM)
+  dueDate           DateTime?           @db.Date
+  snapshotLockedAt  DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  deletedAt         DateTime?
+  deletedReason     String?
+  workspace         Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  pipelineVersion   TaskPipelineVersion @relation(fields: [workspaceId, pipelineVersionId], references: [workspaceId, id], onDelete: Restrict)
+  company           Company?            @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  owner             User?               @relation("TaskOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  stages            TaskStage[]
+  // links to company recovery contexts and e-signing preparations come in Phase 3
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, status, deletedAt])
+  @@index([workspaceId, pipelineVersionId])
+  @@index([workspaceId, companyId])
+  @@index([workspaceId, ownerId])
+  @@index([workspaceId, dueDate])
+}
+
+model TaskStage {
+  id             String                   @id @default(cuid())
+  workspaceId    String
+  taskId         String
+  name           String                   @db.VarChar(200)
+  description    String?
+  position       Int
+  actionType     TaskStageActionType
+  icon           String                   @db.VarChar(100)
+  isRequired     Boolean                  @default(true)
+  actionConfig   Json?
+  status         TaskStageStatus          @default(NOT_STARTED)
+  assigneeId     String?
+  notes          String?
+  skipReason     String?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  workspace      Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  task           Task                     @relation(fields: [workspaceId, taskId], references: [workspaceId, id], onDelete: Cascade)
+  assignee       User?                    @relation("TaskStageAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  checklistItems TaskStageChecklistItem[]
+  outcome        TaskStageOutcome?
+  // links to recovery contexts and e-signing preparations come in Phase 3
+
+  @@unique([taskId, position])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, taskId, status])
+  @@index([workspaceId, assigneeId])
+}
+
+model TaskStageChecklistItem {
+  id          String    @id @default(cuid())
+  workspaceId String
+  taskStageId String
+  label       String    @db.VarChar(300)
+  position    Int
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  taskStage   TaskStage @relation(fields: [workspaceId, taskStageId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([taskStageId, position])
+  @@index([workspaceId])
+  @@index([workspaceId, taskStageId, position])
+}
+
+model TaskStageOutcome {
+  id                  String               @id @default(cuid())
+  workspaceId         String
+  taskStageId         String               @unique
+  type                TaskStageOutcomeType
+  // Restrict (not SetNull): a composite key cannot be set null without clearing workspaceId.
+  companyId           String?
+  // links to generated documents come in Phase 3 (plain id until then)
+  generatedDocumentId String?
+  // links to e-signing envelopes come in Phase 3 (plain id until then)
+  esigningEnvelopeId  String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  workspace           Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  taskStage           TaskStage            @relation(fields: [workspaceId, taskStageId], references: [workspaceId, id], onDelete: Cascade)
+  company             Company?             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, taskStageId])
+  @@index([workspaceId])
+  @@index([workspaceId, type])
+  @@index([workspaceId, companyId])
+}

@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { NotFoundError, ValidationError } from "@/lib/errors";
-import { createTestWorkspace, type TestWorkspace } from "./support/create-test-workspace";
-import { deleteTestWorkspace } from "./support/delete-test-workspace";
-import { loadTestDb } from "./support/test-db";
+import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { loadTestDb } from "./helpers/test-db";
 
 let db: PrismaClient;
 let storeFile: typeof import("@/lib/storage/store-file").storeFile;

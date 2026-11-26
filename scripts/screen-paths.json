@@ -2,13 +2,24 @@
   "/",
   "/profile/signature",
   "/companies",
-  "/companies/sample",
-  "/companies/sample/audit",
+  "/companies/new",
+  "/companies/[id]/edit",
+  "/companies/bizfile",
+  "/companies/[id]?tab=profile",
+  "/companies/[id]?tab=contacts",
+  "/companies/[id]?tab=screening",
+  "/companies/[id]?tab=activity",
+  "/companies/[id]?tab=services",
+  "/companies/[id]",
+  "/companies/[id]/audit",
   "/contacts",
-  "/contacts/sample",
-  "/contacts/sample/audit",
+  "/contacts/new",
+  "/contacts/[id]/edit",
+  "/contacts/[id]",
+  "/contacts/[id]/audit",
   "/communication",
   "/acra",
+  "/acra?q=pte",
   "/tasks",
   "/deadlines",
   "/services",
@@ -43,5 +54,41 @@
   "/setup/backup",
   "/setup/audit",
   "/setup/bin",
-  "/setup/workspace"
+  "/setup/workspace",
+  {
+    "path": "/login",
+    "signedOut": true
+  },
+  {
+    "path": "/forgot-password",
+    "signedOut": true
+  },
+  {
+    "path": "/reset-password?token=x",
+    "signedOut": true
+  },
+  {
+    "path": "/change-password",
+    "signedOut": true
+  },
+  {
+    "path": "/verify/abc",
+    "signedOut": true,
+    "public": true
+  },
+  {
+    "path": "/s/abc",
+    "signedOut": true,
+    "public": true
+  },
+  {
+    "path": "/f/abc",
+    "signedOut": true,
+    "public": true
+  },
+  {
+    "path": "/r/abc",
+    "signedOut": true,
+    "public": true
+  }
 ]

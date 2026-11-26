@@ -11,7 +11,7 @@ model Connector {
   lastUsedAt      DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   sharePointFolders CompanySharePointFolder[]
 
@@ -20,18 +20,20 @@ model Connector {
 }
 
 model StoredFile {
-  id          String   @id @default(cuid())
-  workspaceId String
-  storageKey  String   @unique
-  name        String
-  mimeType    String
-  sizeBytes   Int
-  sha256      String
-  provider    String   @default("local")
-  createdById String?
-  createdAt   DateTime @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  id             String               @id @default(cuid())
+  workspaceId    String
+  storageKey     String               @unique
+  name           String
+  mimeType       String
+  sizeBytes      Int
+  sha256         String
+  provider       String               @default("local")
+  createdById    String?
+  createdAt      DateTime             @default(now())
+  workspace      Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  deadlineProofs DeadlineOccurrence[]
 
+  @@unique([workspaceId, id])
   @@index([workspaceId])
 }
 
@@ -47,7 +49,7 @@ model OutboxEmail {
   error       String?
   createdAt   DateTime     @default(now())
   sentAt      DateTime?
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@index([workspaceId, status])
 }

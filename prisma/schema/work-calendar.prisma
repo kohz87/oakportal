@@ -1,0 +1,48 @@
+// Work calendar: business calendars and their holidays.
+
+model BusinessCalendar {
+  id               String            @id @default(cuid())
+  workspaceId      String
+  name             String            @db.VarChar(100)
+  jurisdictionCode String            @db.VarChar(10)
+  timeZone         String            @db.VarChar(100)
+  weekendDays      Int[]             @default([0, 6])
+  revision         Int               @default(1)
+  isActive         Boolean           @default(true)
+  archivedAt       DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  holidays         BusinessHoliday[]
+  serviceCycles    ServiceCycle[]
+
+  @@unique([workspaceId, name])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, isActive])
+}
+
+model BusinessHoliday {
+  id               String                    @id @default(cuid())
+  workspaceId      String
+  calendarId       String
+  date             DateTime                  @db.Date
+  name             String                    @db.VarChar(100)
+  description      String?                   @db.VarChar(500)
+  isActive         Boolean                   @default(true)
+  // MANUAL rows are owned by the calendar's administrators. EXTERNAL rows are maintained by the public holiday sync.
+  sourceType       BusinessHolidaySourceType @default(MANUAL)
+  sourceProvider   PublicHolidayProvider?
+  sourceDatasetId  String?                   @db.VarChar(100)
+  sourceRecordKey  String?                   @db.VarChar(100)
+  sourceDataAsOf   String?                   @db.VarChar(64)
+  sourceImportedAt DateTime?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+  workspace        Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  calendar         BusinessCalendar          @relation(fields: [workspaceId, calendarId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([calendarId, date])
+  @@index([workspaceId])
+  @@index([workspaceId, calendarId, date])
+}

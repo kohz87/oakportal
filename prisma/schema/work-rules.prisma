@@ -1,0 +1,162 @@
+// Work rules: deadline rules, their versions and parameters, and how rules attach to services.
+
+model DeadlineRule {
+  id                  String                       @id @default(cuid())
+  workspaceId         String
+  code                String                       @db.VarChar(100)
+  name                String                       @db.VarChar(200)
+  description         String?
+  isActive            Boolean                      @default(true)
+  archivedAt          DateTime?
+  archivedById        String?
+  archiveReason       String?
+  currentVersionId    String?                      @unique
+  createdById         String?
+  updatedById         String?
+  createdAt           DateTime                     @default(now())
+  updatedAt           DateTime                     @updatedAt
+  workspace           Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  currentVersion      DeadlineRuleVersion?         @relation("DeadlineRuleCurrentVersion", fields: [workspaceId, currentVersionId], references: [workspaceId, id], onDelete: Restrict)
+  versions            DeadlineRuleVersion[]        @relation("DeadlineRuleVersions")
+  variantAssociations ServiceVariantDeadlineRule[]
+  clientAssociations  ClientServiceDeadlineRule[]
+  serviceCycles       ServiceCycle[]
+  createdBy           User?                        @relation("DeadlineRuleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy           User?                        @relation("DeadlineRuleUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  archivedBy          User?                        @relation("DeadlineRuleArchiver", fields: [archivedById], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, code])
+  @@unique([workspaceId, currentVersionId])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, isActive])
+}
+
+model DeadlineRuleVersion {
+  id                   String                            @id @default(cuid())
+  workspaceId          String
+  ruleId               String
+  version              Int
+  state                DeadlineRuleVersionState
+  schemaVersion        Int
+  recurrence           Json                              @default("{}")
+  applicability        Json                              @default("{}")
+  configHash           String                            @db.VarChar(64)
+  draftRevision        Int                               @default(1)
+  publishedAt          DateTime?
+  publishedById        String?
+  createdById          String?
+  createdAt            DateTime                          @default(now())
+  updatedAt            DateTime                          @updatedAt
+  workspace            Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  rule                 DeadlineRule                      @relation("DeadlineRuleVersions", fields: [workspaceId, ruleId], references: [workspaceId, id], onDelete: Restrict)
+  currentForRule       DeadlineRule?                     @relation("DeadlineRuleCurrentVersion")
+  publishedBy          User?                             @relation("DeadlineRuleVersionPublisher", fields: [publishedById], references: [id], onDelete: SetNull)
+  createdBy            User?                             @relation("DeadlineRuleVersionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  parameterDefinitions DeadlineRuleParameterDefinition[]
+  milestoneTemplates   DeadlineMilestoneTemplate[]
+  clientConfigurations ClientServiceDeadlineRule[]
+  serviceCycles        ServiceCycle[]
+  deadlineOccurrences  DeadlineOccurrence[]
+
+  @@unique([ruleId, version])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, state])
+  @@index([ruleId, state])
+}
+
+model DeadlineRuleParameterDefinition {
+  id            String                @id @default(cuid())
+  workspaceId   String
+  ruleVersionId String
+  key           String                @db.VarChar(100)
+  label         String                @db.VarChar(200)
+  type          DeadlineParameterType
+  isRequired    Boolean               @default(false)
+  defaultValue  Json?
+  validation    Json?
+  helpText      String?
+  displayOrder  Int                   @default(0)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  workspace     Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  ruleVersion   DeadlineRuleVersion   @relation(fields: [workspaceId, ruleVersionId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([ruleVersionId, key])
+  @@index([workspaceId])
+  @@index([workspaceId, ruleVersionId, displayOrder])
+}
+
+model DeadlineMilestoneTemplate {
+  id                    String                          @id @default(cuid())
+  workspaceId           String
+  ruleVersionId         String
+  milestoneKey          String                          @db.VarChar(100)
+  name                  String                          @db.VarChar(200)
+  description           String?
+  type                  DeadlineType
+  generationMode        DeadlineMilestoneGenerationMode
+  dateExpression        Json
+  businessDayAdjustment BusinessDayAdjustment
+  displayOrder          Int                             @default(0)
+  isActive              Boolean                         @default(true)
+  createdAt             DateTime                        @default(now())
+  updatedAt             DateTime                        @updatedAt
+  workspace             Workspace                       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  ruleVersion           DeadlineRuleVersion             @relation(fields: [workspaceId, ruleVersionId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([ruleVersionId, milestoneKey])
+  @@index([workspaceId])
+  @@index([workspaceId, ruleVersionId, displayOrder])
+}
+
+model ServiceVariantDeadlineRule {
+  id                String         @id @default(cuid())
+  workspaceId       String
+  serviceVariantId  String
+  ruleId            String
+  enabledByDefault  Boolean        @default(true)
+  parameterDefaults Json           @default("{}")
+  scheduleDefaults  Json           @default("[]")
+  displayOrder      Int            @default(0)
+  archivedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  workspace         Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  serviceVariant    ServiceVariant @relation(fields: [workspaceId, serviceVariantId], references: [workspaceId, id], onDelete: Restrict)
+  rule              DeadlineRule   @relation(fields: [workspaceId, ruleId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([serviceVariantId, ruleId])
+  @@index([workspaceId])
+  @@index([workspaceId, serviceVariantId, displayOrder])
+  @@index([workspaceId, ruleId])
+}
+
+model ClientServiceDeadlineRule {
+  id                     String                     @id @default(cuid())
+  workspaceId            String
+  clientServiceId        String
+  ruleId                 String
+  enabled                Boolean                    @default(true)
+  parameterValues        Json                       @default("{}")
+  parameterProvenance    Json                       @default("{}")
+  scheduleEntries        Json                       @default("[]")
+  lastEvaluatedVersionId String?
+  applicabilityState     DeadlineApplicabilityState @default(MISSING_INPUT)
+  applicabilityReason    String?
+  configHash             String?                    @db.VarChar(64)
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  updatedById            String?
+  workspace              Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  clientService          ClientService              @relation(fields: [workspaceId, clientServiceId], references: [workspaceId, id], onDelete: Restrict)
+  rule                   DeadlineRule               @relation(fields: [workspaceId, ruleId], references: [workspaceId, id], onDelete: Restrict)
+  lastEvaluatedVersion   DeadlineRuleVersion?       @relation(fields: [workspaceId, lastEvaluatedVersionId], references: [workspaceId, id], onDelete: Restrict)
+  updatedBy              User?                      @relation("ClientServiceDeadlineRuleUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([clientServiceId, ruleId])
+  @@index([workspaceId])
+  @@index([workspaceId, clientServiceId, enabled])
+  @@index([workspaceId, ruleId])
+}

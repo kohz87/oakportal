@@ -1,0 +1,21 @@
+"use server";
+
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { setCompanyStage } from "@/server/companies/set-company-stage";
+import type { ActionResult } from "./action-result";
+import { formText } from "./form-text";
+import { mapActionError } from "./map-action-error";
+import { revalidateCompany } from "./revalidate-company";
+
+// Moves the company to the stage picked on a chip.
+export async function setCompanyStageAction(_previous: unknown, formData: FormData): Promise<ActionResult> {
+  const companyId = formText(formData, "companyId") ?? "";
+  try {
+    const ctx = await requireCtx();
+    await setCompanyStage(ctx, { companyId, stage: formText(formData, "stage") });
+  } catch (err) {
+    return mapActionError(err);
+  }
+  revalidateCompany(companyId);
+  return { ok: true };
+}

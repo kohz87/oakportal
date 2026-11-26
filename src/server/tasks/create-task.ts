@@ -1,0 +1,77 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { NotFoundError, ValidationError } from "@/lib/errors";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { jsonObject } from "@/server/pipelines/json-input";
+import { buildTaskStageSeeds } from "./build-task-stage-seeds";
+import { ensureAdHocVersion } from "./ensure-ad-hoc-version";
+import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
+import { createTaskSchema } from "./schemas";
+import { proposeTaskChange } from "./propose-task-change";
+
+// Creates a task. From a published pipeline version it also creates the stages and checklist rows.
+export async function createTask(ctx: Ctx, input: unknown) {
+  const data = parseOrThrow(createTaskSchema, input);
+  if (ctx.actor === "agent") {
+    return proposeTaskChange(ctx, { op: "createTask", ...data }, "Proposed task " + data.title);
+  }
+  await requirePermission(ctx, "tasks", "create");
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const versionId = data.pipelineVersionId ?? (await ensureAdHocVersion(ctx, tx));
+    const version = await tx.taskPipelineVersion.findFirst({ where: { id: versionId }, select: { id: true, publishedAt: true } });
+    if (!version) throw new NotFoundError("Pipeline version not found.");
+    if (version.publishedAt === null) throw new ValidationError("Only published pipeline versions can start tasks.");
+    if (data.companyId) await ensureCompanyInWorkspace(tx, data.companyId);
+    const stages = await tx.taskPipelineStage.findMany({
+      where: { versionId },
+      orderBy: { position: "asc" },
+      select: { id: true, name: true, description: true, position: true, actionType: true, icon: true, isRequired: true, actionConfig: true },
+    });
+    const task = await tx.task.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        pipelineVersionId: versionId,
+        companyId: data.companyId ?? null,
+        ownerId: data.ownerId ?? null,
+        title: data.title,
+        description: data.description ?? null,
+        priority: data.priority ?? "MEDIUM",
+        dueDate: data.dueDate ?? null,
+        snapshotLockedAt: new Date(),
+      },
+      select: { id: true, title: true },
+    });
+    for (const seed of buildTaskStageSeeds(stages)) {
+      const row = await tx.taskStage.create({
+        data: {
+          workspaceId: ctx.workspaceId,
+          taskId: task.id,
+          name: seed.name,
+          description: seed.description,
+          position: seed.position,
+          actionType: seed.actionType,
+          icon: seed.icon,
+          isRequired: seed.isRequired,
+          actionConfig: jsonObject(seed.actionConfig) as Prisma.InputJsonObject,
+        },
+        select: { id: true },
+      });
+      if (seed.checklist.length > 0) {
+        await tx.taskStageChecklistItem.createMany({
+          data: seed.checklist.map((label, position) => ({ workspaceId: ctx.workspaceId, taskStageId: row.id, label, position })),
+        });
+      }
+    }
+    await writeAudit(tx, ctx, {
+      action: "TASK_CREATED",
+      resource: "tasks",
+      resourceId: task.id,
+      summary: "Created task " + task.title,
+      after: { pipelineVersionId: versionId, stageCount: stages.length, companyId: data.companyId ?? null },
+    });
+    return { id: task.id, title: task.title, stageCount: stages.length };
+  });
+}

@@ -1,0 +1,72 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
+import type { ActionState } from "../actions/action-result";
+import { addOfficerAction } from "../actions/add-officer-action";
+import { formErrorText } from "./form-error-text";
+import { formErrors } from "./form-errors";
+import { FieldErrorText } from "./FieldErrorText";
+import { FormMessage } from "./FormMessage";
+import { ID_TYPE_VALUES, OFFICER_ROLE_VALUES } from "./option-lists";
+import { toOptions } from "./to-options";
+import { withBlankOption } from "./with-blank-option";
+
+export interface AddOfficerFormProps {
+  companyId: string;
+  contacts: SelectOption[];
+  onDone: () => void;
+}
+
+export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(addOfficerAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = formErrors(state);
+  return (
+    <form action={formAction} className="co-form">
+      <input type="hidden" name="companyId" value={companyId} />
+      <Field label="Name">
+        <TextInput name="name" required autoComplete="off" />
+      </Field>
+      <FieldErrorText errors={errors.name} />
+      <Field label="Role">
+        <SelectInput name="role" options={toOptions(OFFICER_ROLE_VALUES)} defaultValue="DIRECTOR" />
+      </Field>
+      <FieldErrorText errors={errors.role} />
+      <Field label="Appointed on">
+        <TextInput name="appointmentDate" type="date" />
+      </Field>
+      <FieldErrorText errors={errors.appointmentDate} />
+      <Field label="Linked contact">
+        <SelectInput name="contactId" options={withBlankOption(contacts, "Not linked")} defaultValue="" />
+      </Field>
+      <Field label="ID type">
+        <SelectInput
+          name="identificationType"
+          options={withBlankOption(toOptions(ID_TYPE_VALUES), "Not recorded")}
+          defaultValue=""
+        />
+      </Field>
+      <Field label="ID number">
+        <TextInput name="idNumber" autoComplete="off" />
+      </Field>
+      <p className="co-hint">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
+      <FieldErrorText errors={errors.idNumber} />
+      <Field label="Nationality">
+        <TextInput name="nationality" />
+      </Field>
+      <Field label="Address">
+        <TextArea name="address" rows={2} />
+      </Field>
+      <div className="co-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          Add officer
+        </Button>
+      </div>
+      <FormMessage message={formErrorText(state)} />
+    </form>
+  );
+}

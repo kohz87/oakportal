@@ -5,7 +5,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 ## 1. Layout of the code
 - src/app/(staff)/... — staff portal pages (signed-in). src/app/(public)/... — client pages (signing /s/[token], forms /f/[slug], document requests /r/[token], certificate check /verify/[id]). src/app/(auth)/... — sign-in, forgot, reset, change password.
 - src/components/ui/<Name>.tsx — shared UI components, one per file. src/components/shell/* — dock, section tabs, top bar, search palette, Ask Score window.
-- Styles are split into src/styles/{tokens,base,layout,nav,controls,data,overlays,score,documents,auth}.css, imported by src/styles/index.css. No other global CSS. Pages use components and these classes only; no one-off colours, radii or shadows.
+- Styles are split into src/styles/{tokens,base,layout,nav,controls,data,overlays,score,documents,auth,companies,contacts}.css, imported by src/styles/index.css. No other global CSS. Pages use components and these classes only; no one-off colours, radii or shadows.
 - src/server/<module>/<verb-noun>.ts — one service function per file (for example src/server/companies/create-company.ts). src/server/<module>/schemas.ts — zod schemas for that module.
 - src/lib/<area>/... — infrastructure: db, auth, permissions, audit, mail, storage, crypto, ai, jobs, time, log.
 - prisma/schema.prisma — single schema file (one owner at a time). prisma/seed.ts — made-up sample data.
@@ -14,7 +14,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Every business table has workspaceId (String, indexed) and every query is scoped by it. Never query a business table without a workspace scope.
 - Identity tables (User, Session, PasswordResetToken, Membership, RolePermission, Workspace) are global and may be read with the raw db only inside src/lib/auth, src/lib/permissions, src/lib/workspace, src/server/auth and src/lib/audit (audit may only look up a user's name for the actor field). src/lib/jobs/jobs/cleanup-auth.ts may also delete expired identity rows (Session, PasswordResetToken, AuthAttempt) with the raw client.
 - Data access goes through scoped helpers: getScopedDb(ctx) returns a Prisma client extension that injects workspaceId into where/create for business models. Raw prisma is only used in src/lib/db and migrations/seed.
-- Business models reachable through getScopedDb are listed in src/lib/db/business-models.ts (includes all CRM models: Company, Contact and their child tables, Communication, AcraEntity, AcraSyncState). Json columns on them are allow-listed in JSON_FIELDS (scope-operation.ts). Share counts are BigInt.
+- Business models reachable through getScopedDb are listed in src/lib/db/business-models.ts (includes all CRM models: Company, Contact and their child tables, Communication, AcraEntity, AcraSyncState) and all work models (service catalog, deadline rules, client services, cycles, occurrences, task pipelines and tasks). Json columns on them are allow-listed in JSON_FIELDS (scope-operation.ts). Share counts are BigInt.
 - The active workspace comes from the signed-in session (user may belong to several workspaces; switching updates the session).
 
 ## 3. Request context
@@ -40,7 +40,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 
 ## 8. Email, storage, AI, jobs
 - Email: sendMail(ctx, msg) in src/lib/mail. MAIL_MODE=outbox (default) writes to the OutboxEmail table and storage/outbox/; MAIL_MODE=smtp uses the SMTP connector settings entered in Setup › Connectors.
-- Storage: putFile/getFile/deleteFile via a StorageProvider interface; the local-disk provider stores under STORAGE_PATH (default ./storage). StoredFile table holds metadata. Other providers (S3, OneDrive, Google Drive) are added later behind the same interface.
+- Storage (src/lib/storage): storeFile(ctx, input) in store-file.ts writes the bytes and a StoredFile row; readStoredFile(ctx, fileId) in read-file.ts returns the metadata and bytes. getStorageProvider() in get-storage-provider.ts returns the active StorageProvider (types.ts: id, put, get, remove, exists); the LocalDiskProvider (local-disk-provider.ts) stores under STORAGE_PATH (default ./storage). Helpers: buildStorageKey, assertSafeKey, sanitizeFileName, storeFileSchema. StoredFile table holds metadata. Other providers (S3, OneDrive, Google Drive) are added later behind the same interface.
 - AI: complete(ctx, { purpose, messages }) via an AiProvider interface; providers come from Connector rows of type "ai"; OpenRouter first and default.
 - Jobs: registerJob(name, cron, handler) in src/lib/jobs; handlers are idempotent; each run writes a JobRun row.
 - Connector secrets are encrypted at rest with ENCRYPTION_KEY (AES-256-GCM) via src/lib/crypto.

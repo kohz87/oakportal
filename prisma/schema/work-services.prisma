@@ -1,0 +1,183 @@
+// Work services: client services, their cycles, deadline occurrences and company financial periods.
+
+model ClientService {
+  id                              String                      @id @default(cuid())
+  workspaceId                     String
+  companyId                       String
+  source                          ClientServiceSource         @default(AGREEMENT)
+  // links to service agreements come in Phase 3 (plain ids until then)
+  agreementId                     String?
+  agreementItemId                 String?
+  serviceVariantId                String
+  familyName                      String                      @db.VarChar(200)
+  serviceName                     String                      @db.VarChar(200)
+  status                          ClientServiceStatus         @default(ACTIVE)
+  serviceCadence                  ServiceCadence
+  customCadenceLabel              String?                     @db.VarChar(100)
+  startDate                       DateTime                    @db.Date
+  endDate                         DateTime?                   @db.Date
+  fieldValues                     Json                        @default("{}")
+  // billing disposition and billing reason come in Phase 4
+  // First Year of Assessment the firm files for this engagement.
+  engagementStartYearOfAssessment Int?
+  createdAt                       DateTime                    @default(now())
+  updatedAt                       DateTime                    @updatedAt
+  deletedAt                       DateTime?
+  deletedReason                   String?
+  workspace                       Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company                         Company                     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  serviceVariant                  ServiceVariant              @relation(fields: [workspaceId, serviceVariantId], references: [workspaceId, id], onDelete: Restrict)
+  deadlineRules                   ClientServiceDeadlineRule[]
+  serviceCycles                   ServiceCycle[]
+  deadlineOccurrences             DeadlineOccurrence[]
+  deliveredDeadlines              DeadlineOccurrence[]        @relation("DeadlineOccurrenceDeliveryService")
+  // links to fee lines and billing come in Phase 4
+  // monitoring coverage and obligation scopes are not ported yet
+
+  @@unique([agreementItemId, companyId])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, status, deletedAt])
+  @@index([workspaceId, agreementId])
+  @@index([workspaceId, serviceVariantId])
+  @@index([workspaceId, companyId, serviceVariantId, startDate, deletedAt])
+}
+
+model ServiceCycle {
+  id                       String                 @id @default(cuid())
+  workspaceId              String
+  companyId                String
+  // SERVICE cycles belong to a client service; COMPANY cycles are canonical statutory periods.
+  ownershipScope           DeadlineOwnershipScope @default(SERVICE)
+  clientServiceId          String?
+  obligationCode           String?                @db.VarChar(100)
+  obligationPeriodKey      String?                @db.VarChar(40)
+  ruleId                   String
+  ruleVersionId            String
+  businessCalendarId       String?
+  businessCalendarRevision Int?
+  periodKey                String
+  periodStart              DateTime               @db.Date
+  periodEnd                DateTime               @db.Date
+  generationKey            String
+  origin                   ServiceCycleOrigin
+  recurrenceAnchor         Json                   @default("{}")
+  sourceSnapshot           Json                   @default("{}")
+  evaluationHash           String                 @db.VarChar(64)
+  createdById              String?
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+  workspace                Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company                  Company                @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  clientService            ClientService?         @relation(fields: [workspaceId, clientServiceId], references: [workspaceId, id], onDelete: Restrict)
+  rule                     DeadlineRule           @relation(fields: [workspaceId, ruleId], references: [workspaceId, id], onDelete: Restrict)
+  ruleVersion              DeadlineRuleVersion    @relation(fields: [workspaceId, ruleVersionId], references: [workspaceId, id], onDelete: Restrict)
+  businessCalendar         BusinessCalendar?      @relation(fields: [workspaceId, businessCalendarId], references: [workspaceId, id], onDelete: Restrict)
+  createdBy                User?                  @relation("ServiceCycleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  occurrences              DeadlineOccurrence[]
+
+  @@unique([workspaceId, clientServiceId, ruleId, periodKey, generationKey, origin])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, periodStart, periodEnd])
+  @@index([workspaceId, clientServiceId, periodStart])
+  @@index([workspaceId, ruleId, periodKey])
+}
+
+model DeadlineOccurrence {
+  id                          String                   @id @default(cuid())
+  workspaceId                 String
+  companyId                   String
+  ownershipScope              DeadlineOwnershipScope   @default(SERVICE)
+  clientServiceId             String?
+  // Canonical statutory identity for COMPANY rows (never the due date, filer or rule version).
+  obligationCode              String?                  @db.VarChar(100)
+  obligationPeriodKey         String?                  @db.VarChar(40)
+  financialPeriodStart        DateTime?                @db.Date
+  financialPeriodEnd          DateTime?                @db.Date
+  yearOfAssessment            Int?
+  periodProvisional           Boolean                  @default(false)
+  filingResponsibility        FilingResponsibility?
+  responsibilitySource        ResponsibilitySource?
+  deliveryClientServiceId     String?
+  filingProviderName          String?                  @db.VarChar(200)
+  responsibilityConfirmedAt   DateTime?
+  responsibilityConfirmedById String?
+  monitoringOwnerId           String?
+  coverageTiming              String?                  @db.VarChar(20)
+  // Created after its due date: filing status is unknown until evidence is recorded.
+  filingStatusUnconfirmed     Boolean                  @default(false)
+  cycleId                     String
+  ruleVersionId               String
+  milestoneKey                String
+  scheduleEntryKey            String                   @default("")
+  deadlineType                DeadlineType
+  calculatedDueDate           DateTime                 @db.Date
+  operativeDueDate            DateTime                 @db.Date
+  dateOverridden              Boolean                  @default(false)
+  dateOverride                DateTime?                @db.Date
+  dateOverrideReason          String?
+  dateOverriddenById          String?
+  dateOverriddenAt            DateTime?
+  status                      DeadlineOccurrenceStatus @default(OPEN)
+  completedAt                 DateTime?
+  completedById               String?
+  waivedAt                    DateTime?
+  waivedById                  String?
+  waiverReason                String?
+  cancelledAt                 DateTime?
+  cancelledById               String?
+  cancellationReason          String?
+  notes                       String?
+  origin                      ServiceCycleOrigin       @default(RULE)
+  // Closing needs proof: who closed it, when, and the proof (note and file).
+  closedAt                    DateTime?
+  closedByUserId              String?
+  closedProofNote             String?
+  closedProofFileId           String?
+  createdAt                   DateTime                 @default(now())
+  updatedAt                   DateTime                 @updatedAt
+  // responsibility change history and coverage links are not ported yet
+  workspace                   Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company                     Company                  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+  clientService               ClientService?           @relation(fields: [workspaceId, clientServiceId], references: [workspaceId, id], onDelete: Restrict)
+  deliveryClientService       ClientService?           @relation("DeadlineOccurrenceDeliveryService", fields: [workspaceId, deliveryClientServiceId], references: [workspaceId, id], onDelete: Restrict)
+  cycle                       ServiceCycle             @relation(fields: [workspaceId, cycleId], references: [workspaceId, id], onDelete: Restrict)
+  ruleVersion                 DeadlineRuleVersion      @relation(fields: [workspaceId, ruleVersionId], references: [workspaceId, id], onDelete: Restrict)
+  dateOverriddenBy            User?                    @relation("DeadlineOccurrenceOverrideActor", fields: [dateOverriddenById], references: [id], onDelete: SetNull)
+  completedBy                 User?                    @relation("DeadlineOccurrenceCompletionActor", fields: [completedById], references: [id], onDelete: SetNull)
+  waivedBy                    User?                    @relation("DeadlineOccurrenceWaiverActor", fields: [waivedById], references: [id], onDelete: SetNull)
+  cancelledBy                 User?                    @relation("DeadlineOccurrenceCancellationActor", fields: [cancelledById], references: [id], onDelete: SetNull)
+  closedBy                    User?                    @relation("DeadlineOccurrenceClosureActor", fields: [closedByUserId], references: [id], onDelete: SetNull)
+  closedProofFile             StoredFile?              @relation(fields: [workspaceId, closedProofFileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, cycleId, milestoneKey, scheduleEntryKey])
+  @@index([workspaceId])
+  @@index([workspaceId, operativeDueDate, status])
+  @@index([workspaceId, companyId, operativeDueDate, status])
+  @@index([workspaceId, clientServiceId, operativeDueDate])
+  @@index([workspaceId, ownershipScope, filingResponsibility])
+}
+
+model CompanyFinancialPeriod {
+  id                String                    @id @default(cuid())
+  workspaceId       String
+  companyId         String
+  periodStart       DateTime                  @db.Date
+  periodEnd         DateTime                  @db.Date
+  // Explicit basis allocation; empty means the normal mapping (end year + 1).
+  yearsOfAssessment Int[]                     @default([])
+  provenance        FinancialPeriodProvenance @default(CONFIRMED)
+  confirmedAt       DateTime?
+  // User id of the confirmer (no relation: users are global)
+  confirmedById     String?
+  notes             String?                   @db.VarChar(1000)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+  workspace         Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company           Company                   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, companyId, periodEnd])
+  @@index([workspaceId])
+  @@index([workspaceId, companyId, periodStart])
+}

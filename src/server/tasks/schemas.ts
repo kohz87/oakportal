@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { parseDateOnly } from "./scoped-day";
+
+const TASK_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "COMPLETED", "CANCELLED"] as const;
+const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
+const QUICK_FILTERS = ["mine", "dueThisWeek", "waitingOnClient", "overdue"] as const;
+const OUTCOMES = ["COMPANY", "GENERATED_DOCUMENT", "ESIGNING_ENVELOPE"] as const;
+
+const idSchema = z.string().trim().min(1).max(64);
+const dateOnlySchema = z.iso.date().transform((day) => parseDateOnly(day));
+const descriptionSchema = z.string().trim().max(5000);
+
+export const taskIdSchema = z.object({ taskId: idSchema }).strict();
+
+export const createTaskSchema = z.object({
+  title: z.string().trim().min(1).max(300),
+  description: descriptionSchema.nullable().optional(),
+  companyId: idSchema.nullable().optional(),
+  ownerId: idSchema.nullable().optional(),
+  dueDate: dateOnlySchema.nullable().optional(),
+  priority: z.enum(PRIORITIES).optional(),
+  // Without a version the task goes into the hand-started (ad hoc) pipeline.
+  pipelineVersionId: idSchema.optional(),
+}).strict();
+
+export const updateTaskSchema = z.object({
+  taskId: idSchema,
+  title: z.string().trim().min(1).max(300).optional(),
+  description: descriptionSchema.nullable().optional(),
+  companyId: idSchema.nullable().optional(),
+  ownerId: idSchema.nullable().optional(),
+  dueDate: dateOnlySchema.nullable().optional(),
+  priority: z.enum(PRIORITIES).optional(),
+}).strict().refine((value) => Object.keys(value).length > 1, "Nothing to change.");
+
+export const listTasksSchema = z.object({
+  status: z.enum(TASK_STATUSES).optional(),
+  companyId: idSchema.optional(),
+  ownerId: idSchema.optional(),
+  pipelineId: idSchema.optional(),
+  quick: z.enum(QUICK_FILTERS).optional(),
+  search: z.string().trim().max(200).optional(),
+  dueFrom: dateOnlySchema.optional(),
+  dueTo: dateOnlySchema.optional(),
+  page: z.number().int().min(1).default(1),
+  limit: z.number().int().min(1).max(200).default(50),
+}).strict();
+
+export const taskCountsSchema = z.object({}).strict();
+
+export const outcomeSchema = z.object({
+  type: z.enum(OUTCOMES),
+  companyId: idSchema.optional(),
+  generatedDocumentId: idSchema.optional(),
+  esigningEnvelopeId: idSchema.optional(),
+}).strict();
+
+export const completeStageSchema = z.object({
+  stageId: idSchema,
+  outcome: outcomeSchema.optional(),
+  notes: z.string().trim().max(5000).nullable().optional(),
+}).strict();
+
+export const tickChecklistSchema = z.object({
+  checklistItemId: idSchema,
+  isCompleted: z.boolean(),
+}).strict();

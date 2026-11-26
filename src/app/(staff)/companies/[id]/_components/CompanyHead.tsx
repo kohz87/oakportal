@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { Avatar, ButtonLink, Pill, type SelectOption } from "@/components/ui";
+import type { CompanyTab } from "./company-tabs";
+import { CompanyTabs } from "./CompanyTabs";
+import type { CompanyView } from "./company-view";
+import { fyeLabel } from "@/lib/labels/fye-label";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { OwnerChangeButton } from "./OwnerChangeButton";
+import { riskText } from "@/lib/labels/risk-text";
+import { riskTone } from "@/lib/labels/risk-tone";
+import { StageChips } from "./StageChips";
+
+export interface CompanyHeadProps {
+  companyId: string;
+  view: CompanyView;
+  tab: CompanyTab;
+  ownerOptions: readonly SelectOption[];
+}
+
+// The card at the top of the client page: name, lifecycle stage, risk, owner and the tabs.
+export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadProps) {
+  const c = view.company;
+  return (
+    <section className="card">
+      <div className="co-head">
+        <div className="co-id">
+          <Avatar name={c.name} className="co-hero" />
+          <div className="co-meta">
+            <span className="crumb">
+              <Link href="/companies">Companies</Link>
+              {" / " + (c.displayAlias ?? c.name)}
+            </span>
+            <h1>{c.name}</h1>
+            <span className="co-meta-line">
+              <span>{"UEN " + c.uen}</span>
+              <span>{humanizeEnum(c.status) + " on ACRA"}</span>
+              <span>{"FYE " + (fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set")}</span>
+              <span className="co-owner-line">
+                {"Owner " + (c.ownerName ?? "Unassigned")}
+                <OwnerChangeButton companyId={companyId} ownerUserId={c.ownerUserId} ownerOptions={ownerOptions} />
+              </span>
+            </span>
+          </div>
+        </div>
+        <div className="acts">
+          <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
+            Edit
+          </ButtonLink>
+        </div>
+      </div>
+      <div className="co-bar">
+        <StageChips companyId={companyId} stage={c.stage} />
+        <span className="co-pills">
+          <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
+        </span>
+      </div>
+      <CompanyTabs companyId={companyId} value={tab} />
+    </section>
+  );
+}

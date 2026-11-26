@@ -24,12 +24,15 @@ const shortText = z.string().trim().max(200).nullable().optional();
 const longText = z.string().trim().max(2000).nullable().optional();
 const noteText = z.string().max(20000).nullable().optional();
 const currencyCode = z.string().trim().length(3).toUpperCase();
-const dateInput = z.iso.date().transform((day) => new Date(day + "T00:00:00+08:00"));
+// A calendar day is stored as UTC midnight of that day, so the @db.Date column keeps the same day.
+const dateInput = z.iso.date().transform((day) => new Date(day + "T00:00:00Z"));
 const optionalDate = dateInput.nullable().optional();
 // Money is integer cents and share counts are whole numbers; both arrive as numbers or digit strings.
+const MAX_BIGINT = BigInt("9223372036854775807");
 const wholeNumber = z
-  .union([z.number().int().nonnegative(), z.string().regex(/^\d{1,20}$/)])
-  .transform((value) => BigInt(value));
+  .union([z.number().int().nonnegative(), z.string().regex(/^\d{1,19}$/, "Enter a whole number.")])
+  .transform((value) => BigInt(value))
+  .refine((value) => value <= MAX_BIGINT, "Enter a smaller number (at most 9,223,372,036,854,775,807).");
 const optionalWholeNumber = wholeNumber.nullable().optional();
 const parValueText = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, "Enter a par value with up to 4 decimal places.").nullable().optional();
 const percentText = z.string().regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter a percentage with up to 2 decimal places.").nullable().optional();
@@ -76,6 +79,24 @@ const companyProfileFields = z.object({
   charityUEN: shortText,
 });
 
+export const registeredAddressSchema = z.object({
+  block: shortText,
+  streetName: textSchema,
+  level: shortText,
+  unit: shortText,
+  buildingName: shortText,
+  postalCode,
+  effectiveFrom: optionalDate,
+});
+
+// The paid-up capital line the company form edits: one ordinary-share line marked paid up.
+export const paidUpCapitalSchema = z.object({
+  shareCapitalId: idSchema.nullable().optional(),
+  numberOfShares: wholeNumber,
+  totalValueCents: wholeNumber,
+  currency: currencyCode.default("SGD"),
+});
+
 export const createCompanySchema = companyProfileFields
   .pick({
     name: true, displayAlias: true, entityType: true, status: true, riskRating: true,
@@ -86,9 +107,16 @@ export const createCompanySchema = companyProfileFields
     name: textSchema,
     uen: uenInput,
     ownerUserId: idSchema.nullable().optional(),
+    registeredAddress: registeredAddressSchema.nullable().optional(),
+    paidUpCapital: paidUpCapitalSchema.nullable().optional(),
   });
 
-export const updateCompanySchema = companyProfileFields.extend({ companyId: idSchema });
+export const updateCompanySchema = companyProfileFields.extend({
+  companyId: idSchema,
+  ownerUserId: idSchema.nullable().optional(),
+  registeredAddress: registeredAddressSchema.nullable().optional(),
+  paidUpCapital: paidUpCapitalSchema.nullable().optional(),
+});
 
 export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.enum(COMPANY_STAGES) });
 
@@ -160,16 +188,9 @@ export const upsertShareCapitalSchema = z.object({
   effectiveDate: optionalDate,
 });
 
-export const setCompanyAddressSchema = z.object({
+export const setCompanyAddressSchema = registeredAddressSchema.extend({
   companyId: idSchema,
   addressType: z.enum(ADDRESS_TYPES),
-  block: shortText,
-  streetName: textSchema,
-  level: shortText,
-  unit: shortText,
-  buildingName: shortText,
-  postalCode,
-  effectiveFrom: optionalDate,
 });
 
 export const addFormerNameSchema = z.object({

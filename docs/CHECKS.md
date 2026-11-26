@@ -8,6 +8,20 @@ Runs these in order and stops at the first failure:
 - npm run lint: ESLint on src.
 - npm run test: Vitest unit and integration tests (src and tests), with TZ set to Asia/Singapore.
 - npm run check:lines: fails if any source file in src, prisma, scripts or tests has more than 450 lines of code. Blank and comment-only lines do not count.
+- npm run check:one-function: see below.
+- npm run check:codemap: see below.
+
+The production build is separate: npm run check:build (runs npm run build).
+
+ESLint also enforces that the raw database client (src/lib/db/client) is imported only from src/lib/{auth,permissions,workspace,audit,db,jobs}, src/server/auth, prisma and tests (docs/CONTRACTS.md section 2).
+
+## npm run check:one-function
+
+Fails when a source file in src, prisma, scripts or tests declares more than one top-level function, class or arrow/function-expression value (React components included). It skips *.test.ts, *.d.ts, src/app/**/route.ts, src/generated and prisma/migrations. Files listed in scripts/one-function-exceptions.json (each with a "file" and a "reason") are skipped.
+
+## npm run check:codemap
+
+Compares docs/CODEMAP.md and docs/codemap/*.md with the files tracked in git. Fails when a tracked file is not mentioned in a map, or a map names a path that does not exist.
 
 ## npm run check:screens
 
@@ -28,13 +42,16 @@ Options (environment variables):
 
 - BASE_URL: the server to check (default http://localhost:3100).
 - OAK_CHROME: path to a Chromium binary, if Playwright's bundled one is not installed.
-- CHECK_EMAIL and CHECK_PASSWORD: when both are set, the script signs in on /login before the visits.
+- CHECK_EMAIL and CHECK_PASSWORD: when both are set, the script signs in on /login before the visits of signed-in paths.
+- PUBLIC_URL: the public process (for example http://localhost:3443). Paths marked "public" in scripts/screen-paths.json (/verify, /s, /f, /r) only exist on the public surface and are skipped unless this is set.
+
+Entries in scripts/screen-paths.json are either a string (visited signed in) or an object { "path", "signedOut", "public" }. A path with "signedOut": true is visited in a fresh browser context with no session (login, forgot, reset and change-password pages, and the public pages).
 
 To check only some paths, pass them as arguments:
 
     node scripts/check-screens.mjs /companies /setup/users
 
-Dynamic segments such as [id] are visited as the id "sample", so those pages need a record with that id or they report not found.
+Dynamic segments such as [id] under /companies and /contacts are visited with seeded dev-DB ids (oaktree workspace). Defaults: CHECK_COMPANY_ID=cmwxt66b200153spfjds04cus and CHECK_CONTACT_ID=cmwxt66c5001i3spfp9pj27j0; set either variable to use another record. Other dynamic segments are visited as the id "sample", so those pages need a record with that id or they report not found.
 
 Screenshots are saved to tests/output/screens/<width>/<path>.png.
 

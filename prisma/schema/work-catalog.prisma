@@ -1,0 +1,56 @@
+// Work catalog: service families and the service variants inside them.
+
+model ServiceFamily {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  code         String           @db.VarChar(100)
+  name         String           @db.VarChar(200)
+  description  String?
+  displayColor String           @default("#2F6F5E") @db.VarChar(7)
+  displayOrder Int              @default(0)
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  deletedAt    DateTime?
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  variants     ServiceVariant[]
+
+  @@unique([workspaceId, code])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, deletedAt, isActive])
+  @@index([workspaceId, displayOrder])
+}
+
+model ServiceVariant {
+  id                       String                       @id @default(cuid())
+  workspaceId              String
+  familyId                 String
+  // links to SOW partial templates come in Phase 3 (plain id until then)
+  sowPartialId             String?
+  code                     String                       @db.VarChar(100)
+  name                     String                       @db.VarChar(200)
+  description              String?
+  serviceCadence           ServiceCadence
+  customCadenceLabel       String?                      @db.VarChar(100)
+  displayOrder             Int                          @default(0)
+  // Coverage profiles an active service of this variant starts.
+  monitoringProfiles       MonitoringProfile[]          @default([])
+  version                  Int                          @default(1)
+  isActive                 Boolean                      @default(true)
+  createdAt                DateTime                     @default(now())
+  updatedAt                DateTime                     @updatedAt
+  deletedAt                DateTime?
+  workspace                Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  family                   ServiceFamily                @relation(fields: [workspaceId, familyId], references: [workspaceId, id], onDelete: Restrict)
+  // links to default fee templates come in Phase 4
+  // links to service agreement items come in Phase 3
+  clientServices           ClientService[]
+  deadlineRuleAssociations ServiceVariantDeadlineRule[]
+
+  @@unique([workspaceId, code])
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, familyId, deletedAt, isActive])
+  @@index([workspaceId, displayOrder])
+}

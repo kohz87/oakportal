@@ -1,0 +1,64 @@
+# Tests and scripts
+
+One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
+
+## scripts
+scripts/check-codemap.mjs — Checks that docs/CODEMAP.md and docs/codemap/ list every in-scope file once and no missing file
+scripts/check-lines.mjs — Fails if a file exceeds 450 lines of code
+scripts/check-one-function.mjs — Fails when a source file declares more than one top-level function or component
+scripts/check-screens.mjs — Playwright visit of every screen at 1440/768/390
+
+## scripts/lib
+scripts/lib/count-code-lines.mjs — Counts lines of code, ignoring blanks and comments
+
+## scripts/lib/screens
+scripts/lib/screens/check-width.mjs — Visits one screen at one viewport width, screenshots it and reports problems
+scripts/lib/screens/concrete-path.mjs — Replaces dynamic route segments with a sample id
+scripts/lib/screens/constants.mjs — Shared settings for the screen check (URLs, widths, timeouts, output folder)
+scripts/lib/screens/first-line.mjs — First line of an error message
+scripts/lib/screens/inspect-page.mjs — Browser-side layout facts for the current page
+scripts/lib/screens/normalize-entry.mjs — Normalizes a screen-paths entry into an object
+scripts/lib/screens/problems-for.mjs — Turns page layout facts into a list of problems
+scripts/lib/screens/screenshot-file.mjs — Builds the screenshot file path for a width and path
+scripts/lib/screens/sign-in.mjs — Signs in through the login form for the screen check
+scripts/lib/screens/visit-paths.mjs — Visits every screen path at one width, optionally signed in, and collects failures
+
+## scripts
+scripts/one-function-exceptions.json — Files allowed to hold more than one function
+scripts/screen-paths.json — Paths visited by check-screens
+
+## tests/integration
+tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
+tests/integration/audit.test.ts — Audit writing tests
+tests/integration/auth.test.ts — Sign-in, reset, sessions tests
+tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
+tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
+tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
+tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
+
+## tests/integration/helpers
+tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
+tests/integration/helpers/make-membership.ts — Membership factory
+tests/integration/helpers/make-role.ts — Role factory
+tests/integration/helpers/make-user.ts — User factory
+tests/integration/helpers/make-workspace.ts — Workspace factory
+tests/integration/helpers/person-ctx.ts — Person Ctx builder
+tests/integration/helpers/test-db.ts — Loads the db client against the test database
+tests/integration/helpers/unique-suffix.ts — Unique test suffix
+
+## tests/integration
+tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
+tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
+tests/integration/permissions.test.ts — Permission check tests
+tests/integration/rate-limit.test.ts — Tests for rate limiting
+tests/integration/run-job.test.ts — Job runner tests
+tests/integration/scoped-coverage.test.ts — Checks every business model is covered by the scoped client
+tests/integration/scoped-db.test.ts — Workspace scoping tests
+tests/integration/acra-communication-fixes.test.ts — Tests for ACRA client lookup and communications of deleted companies
+tests/integration/shared-crm.test.ts — Tests for ACRA, audit history, communications and relationship services
+tests/integration/store-file.test.ts — File storage tests
+
+## tests
+tests/setup.ts — Sets TZ to Asia/Singapore

@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shell/PlaceholderPage";
+import Link from "next/link";
+import { ButtonLink, PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { findDuplicateContacts } from "@/server/contacts/find-duplicate-contacts";
+import { CompanyLinksCard } from "../_components/CompanyLinksCard";
+import { ContactDetailsCard } from "../_components/ContactDetailsCard";
+import { DuplicatesCard } from "../_components/DuplicatesCard";
+import { loadCompanyOptions } from "../_data/load-company-options";
+import { loadContactOrNotFound } from "../_data/load-contact-or-not-found";
 
 export const metadata: Metadata = { title: "Contact · Oakportal" };
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
-  return <PlaceholderPage pageId="contact" params={{ id }} />;
+  const ctx = await requireCtx();
+  const { contact, details, companies } = await loadContactOrNotFound(ctx, id);
+  const [candidates, companyOptions, canMerge] = await Promise.all([
+    findDuplicateContacts(ctx, { contactId: id }),
+    loadCompanyOptions(ctx),
+    hasPermission(ctx, "contacts", "delete"),
+  ]);
+  const typeLabel = contact.contactType === "CORPORATE" ? "Corporate" : "Individual";
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href="/contacts">Contacts</Link>}
+        title={contact.fullName}
+        subtitle={typeLabel + " · " + (contact.nationality ?? "No nationality recorded")}
+        actions={
+          <>
+            <ButtonLink href={"/contacts/" + id + "/audit"} icon="eye">
+              Audit history
+            </ButtonLink>
+            <ButtonLink href={"/contacts/" + id + "/edit"} icon="pen">
+              Edit
+            </ButtonLink>
+          </>
+        }
+      />
+      <div className="grid">
+        <ContactDetailsCard
+          contactId={id}
+          idNumberMasked={contact.idNumberMasked}
+          identificationType={contact.identificationType}
+          nationality={contact.nationality}
+          details={details}
+        />
+        <CompanyLinksCard contactId={id} links={companies} companyOptions={companyOptions} />
+        <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} />
+      </div>
+    </>
+  );
 }

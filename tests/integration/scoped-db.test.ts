@@ -145,6 +145,28 @@ describe("workspace scoping", () => {
     await expect(scopedA.role.findMany({ select: { id: true, permissions: { select: { id: true } } } })).rejects.toThrow(/relation/i);
   });
 
+  it("scopes a client from $transaction the same way", async () => {
+    const a = await tenant("scope-tx-a");
+    const b = await tenant("scope-tx-b");
+    const rowB = await db.connector.create({ data: connectorRow("B conn", b.ws.id) });
+    const scopedA = getScopedDb(a.ctx);
+    await scopedA.$transaction(async (tx) => {
+      const created = await tx.connector.create({ data: bareConnectorRow("tx solo") as never });
+      expect(created.workspaceId).toBe(a.ws.id);
+      expect(await tx.connector.findFirst({ where: { id: rowB.id } })).toBeNull();
+      expect((await tx.connector.updateMany({ where: { id: rowB.id }, data: { name: "hacked" } })).count).toBe(0);
+      expect((await tx.connector.deleteMany({ where: { id: rowB.id } })).count).toBe(0);
+    });
+    await expect(
+      scopedA.$transaction(async (tx) => {
+        await tx.connector.create({ data: connectorRow("sneaky", b.ws.id) });
+      }),
+    ).rejects.toThrow(/workspace/i);
+    expect((await db.connector.findUniqueOrThrow({ where: { id: rowB.id } })).name).toBe("B conn");
+    expect(await db.connector.count({ where: { workspaceId: a.ws.id } })).toBe(1);
+    expect(await db.connector.count({ where: { workspaceId: b.ws.id } })).toBe(1);
+  });
+
   it("keeps AuditLog append-only", async () => {
     const a = await tenant("scope-audit");
     const scopedA = getScopedDb(a.ctx);

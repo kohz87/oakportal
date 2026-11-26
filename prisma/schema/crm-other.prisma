@@ -20,7 +20,7 @@ model Communication {
   sentAt            DateTime?
   readAt            DateTime?
   createdAt         DateTime               @default(now())
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace         Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company           Company                @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId])
@@ -31,7 +31,7 @@ model Communication {
 
 // Public ACRA register mirror. Kept per workspace for simplicity.
 model AcraEntity {
-  id                          String   @id @default(cuid())
+  id                          String    @id @default(cuid())
   workspaceId                 String
   uen                         String
   entityName                  String
@@ -56,8 +56,8 @@ model AcraEntity {
   formerEntityName1           String?
   uenOfAuditFirm1             String?
   dataAsOf                    String
-  createdAt                   DateTime @default(now())
-  updatedAt                   DateTime @updatedAt
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
   workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@unique([workspaceId, uen])
@@ -73,7 +73,7 @@ model AcraSyncState {
   lastCompletedAt         DateTime?
   lastError               String?
   updatedAt               DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace               Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@id([workspaceId, id])
   @@index([workspaceId])

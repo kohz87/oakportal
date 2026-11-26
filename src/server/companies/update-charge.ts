@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertCompanyLive } from "./assert-company-live";
 import { assertContactExists } from "./assert-contact-exists";
 import { updateChargeSchema } from "./schemas";
 import { auditJson } from "./audit-json";
@@ -15,6 +16,7 @@ export async function updateCharge(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "companies", "update");
   await assertContactExists(ctx, patch.chargeHolderId);
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await assertCompanyLive(tx, companyId);
     const before = await tx.companyCharge.findFirst({ where: { id: chargeId, companyId } });
     if (!before) throw new NotFoundError("Charge not found.");
     const after = await tx.companyCharge.update({ where: { id: chargeId }, data: patch });

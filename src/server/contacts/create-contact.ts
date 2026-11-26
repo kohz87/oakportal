@@ -11,9 +11,10 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { canonicalText } from "./canonical-text";
+import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
 import { createContactSchema } from "./schemas";
 
-// Creates a contact. The ID number is stored only as ciphertext, last four characters and a keyed hash.
+// Creates a contact, with optional email/phone details. The ID number is stored only as ciphertext, last four characters and a keyed hash.
 export async function createContact(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "contacts", "create");
   const data = parseOrThrow(createContactSchema, input);
@@ -54,19 +55,38 @@ export async function createContact(ctx: Ctx, input: unknown) {
         fullAddress: data.fullAddress || null,
       },
     });
+    // Details are written in the same transaction, so one that fails leaves no half-created contact.
+    const primaryTaken = new Set<string>();
+    for (const detail of data.details) {
+      const isPrimary = detail.isPrimary && !primaryTaken.has(detail.detailType);
+      if (isPrimary) primaryTaken.add(detail.detailType);
+      await tx.contactDetail.create({
+        data: {
+          workspaceId: ctx.workspaceId,
+          contactId: created.id,
+          detailType: detail.detailType,
+          value: detail.value,
+          label: detail.label ?? null,
+          description: detail.description ?? null,
+          purposes: detail.purposes,
+          isPrimary,
+          isPoc: detail.isPoc,
+        },
+      });
+    }
     await writeAudit(tx, ctx, {
       action: "CONTACT_CREATED",
       resource: "contacts",
       resourceId: created.id,
       summary: "Created contact " + created.fullName,
-      after: { contactType: created.contactType, fullName: created.fullName, identificationType: created.identificationType },
+      after: { contactType: created.contactType, fullName: created.fullName, identificationType: created.identificationType, details: data.details.length },
     });
     return {
       id: created.id,
       contactType: created.contactType,
       fullName: created.fullName,
       identificationType: created.identificationType,
-      idNumberMasked: maskIdNumber(idFields.idNumberPrefix, idFields.idNumberLast4),
+      idNumberMasked: maskIdNumber(idFields.idNumberPrefix, idFields.idNumberLast4, idFields.idNumberEncrypted !== null),
     };
-  });
+  }).catch((err) => rethrowUniqueConflict(err, "A contact with this ID type and number already exists."));
 }

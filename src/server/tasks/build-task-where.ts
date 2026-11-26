@@ -1,0 +1,54 @@
+import type { Prisma, TaskStatus } from "@/generated/prisma/client";
+import { dueThisWeekRange, overdueBefore } from "./due-windows";
+
+export type QuickFilter = "mine" | "dueThisWeek" | "waitingOnClient" | "overdue";
+
+export type TaskListFilters = {
+  status?: TaskStatus;
+  companyId?: string;
+  ownerId?: string;
+  pipelineId?: string;
+  quick?: QuickFilter;
+  search?: string;
+  dueFrom?: Date;
+  dueTo?: Date;
+};
+
+const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED"];
+
+// Builds the where clause for task lists and counts. Live tasks only. The scoped client adds workspaceId.
+export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: string | null): Prisma.TaskWhereInput {
+  const and: Prisma.TaskWhereInput[] = [];
+  if (filters.status) and.push({ status: filters.status });
+  if (filters.companyId) and.push({ companyId: filters.companyId });
+  if (filters.ownerId) and.push({ ownerId: filters.ownerId });
+  if (filters.pipelineId) and.push({ pipelineVersion: { pipelineId: filters.pipelineId } });
+  if (filters.dueFrom || filters.dueTo) {
+    and.push({
+      dueDate: {
+        ...(filters.dueFrom ? { gte: filters.dueFrom } : {}),
+        ...(filters.dueTo ? { lte: filters.dueTo } : {}),
+      },
+    });
+  }
+  const search = filters.search?.trim();
+  if (search) {
+    and.push({
+      OR: [
+        { title: { contains: search, mode: "insensitive" } },
+        { company: { name: { contains: search, mode: "insensitive" } } },
+        { pipelineVersion: { pipeline: { name: { contains: search, mode: "insensitive" } } } },
+      ],
+    });
+  }
+  if (filters.quick === "mine") {
+    and.push(userId ? { ownerId: userId } : { id: { in: [] } });
+  } else if (filters.quick === "dueThisWeek") {
+    and.push({ dueDate: dueThisWeekRange(now) });
+  } else if (filters.quick === "waitingOnClient") {
+    and.push({ stages: { some: { status: "WAITING" } } });
+  } else if (filters.quick === "overdue") {
+    and.push({ dueDate: { lt: overdueBefore(now) }, status: { in: OPEN_TASK_STATUSES } });
+  }
+  return { deletedAt: null, AND: and };
+}

@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { dayInput, idInput } from "@/server/deadlines/schemas";
+
+export const parameterValuesInput = z.record(z.string().min(1).max(100), z.unknown()).default({});
+
+export const listClientServicesSchema = z.object({ companyId: idInput });
+export const listServicesByVariantSchema = z.object({ serviceVariantId: idInput });
+export const rosterSchema = z.object({ limit: z.number().int().min(1).max(500).default(200) });
+
+export const assignServiceSchema = z.object({
+  companyId: idInput,
+  serviceVariantId: idInput,
+  startDate: dayInput,
+  engagementStartYearOfAssessment: z.number().int().min(1900).max(2200).nullable().optional(),
+  parameterValues: parameterValuesInput,
+});
+
+export const updateServiceParametersSchema = z.object({
+  clientServiceId: idInput,
+  ruleId: idInput,
+  parameterValues: parameterValuesInput,
+});
+
+export const endServiceSchema = z.object({
+  clientServiceId: idInput,
+  endDate: dayInput,
+  reason: z.string().trim().min(1).max(500).optional(),
+});
+
+export const generateCyclesSchema = z.object({ clientServiceId: idInput });

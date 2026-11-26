@@ -34,8 +34,34 @@ const contactFieldsSchema = z.object({
   fullAddress: z.string().trim().max(500).optional(),
 });
 
+const contactDetailFieldsSchema = z.object({
+    detailType: contactDetailTypeSchema,
+    value: z.string().trim().min(1).max(200),
+    label: z.string().trim().max(60).optional(),
+    description: z.string().trim().max(300).optional(),
+    purposes: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+    isPrimary: z.boolean().default(false),
+    isPoc: z.boolean().default(false),
+});
+
+function checkDetailValue(value: { detailType: string; value: string }, ctx: z.RefinementCtx) {
+  if (value.detailType === "EMAIL" && !EMAIL_PATTERN.test(value.value)) {
+    ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid email address." });
+  }
+  if (value.detailType === "PHONE" && !PHONE_PATTERN.test(value.value)) {
+    ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid phone number." });
+  }
+}
+
+// A detail typed on the create form: the same checks as addContactDetailSchema, without a contact id yet.
+export const newContactDetailSchema = contactDetailFieldsSchema.superRefine(checkDetailValue);
+
+export const addContactDetailSchema = contactDetailFieldsSchema.extend({ contactId: id }).superRefine(checkDetailValue);
+
 // An ID number needs its type, because uniqueness is per type.
-export const createContactSchema = contactFieldsSchema.superRefine((value, ctx) => {
+export const createContactSchema = contactFieldsSchema
+  .extend({ details: z.array(newContactDetailSchema).max(10).default([]) })
+  .superRefine((value, ctx) => {
   if (value.idNumber && !value.identificationType) {
     ctx.addIssue({ code: "custom", path: ["identificationType"], message: "Choose the ID type for this number." });
   }
@@ -58,26 +84,6 @@ export const unlinkContactSchema = z.object({
   contactId: id,
   relationship: z.string().trim().min(1).max(60).optional(),
 });
-
-export const addContactDetailSchema = z
-  .object({
-    contactId: id,
-    detailType: contactDetailTypeSchema,
-    value: z.string().trim().min(1).max(200),
-    label: z.string().trim().max(60).optional(),
-    description: z.string().trim().max(300).optional(),
-    purposes: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
-    isPrimary: z.boolean().default(false),
-    isPoc: z.boolean().default(false),
-  })
-  .superRefine((value, ctx) => {
-    if (value.detailType === "EMAIL" && !EMAIL_PATTERN.test(value.value)) {
-      ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid email address." });
-    }
-    if (value.detailType === "PHONE" && !PHONE_PATTERN.test(value.value)) {
-      ctx.addIssue({ code: "custom", path: ["value"], message: "Enter a valid phone number." });
-    }
-  });
 
 export const removeContactDetailSchema = z.object({ detailId: id });
 

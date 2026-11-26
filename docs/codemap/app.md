@@ -1,0 +1,462 @@
+# App routes (src/app)
+
+One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
+
+## src/app/(auth)/change-password
+src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change
+
+## src/app/(auth)/change-password/actions
+src/app/(auth)/change-password/actions/change-password-action.ts — Server action: changes own password
+
+## src/app/(auth)/change-password
+src/app/(auth)/change-password/page.tsx — Change-password page (signed in)
+
+## src/app/(auth)/forgot-password
+src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; always shows "sent"
+
+## src/app/(auth)/forgot-password/actions
+src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
+
+## src/app/(auth)/forgot-password
+src/app/(auth)/forgot-password/page.tsx — Forgot-password page
+
+## src/app/(auth)
+src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
+
+## src/app/(auth)/login
+src/app/(auth)/login/LoginForm.tsx — Sign-in form (client) wired to signInAction
+
+## src/app/(auth)/login/actions
+src/app/(auth)/login/actions/sign-in-action.ts — Server action: checks credentials, sets session cookie
+
+## src/app/(auth)/login
+src/app/(auth)/login/page.tsx — Sign-in page; reads ?next
+
+## src/app/(auth)/reset-password
+src/app/(auth)/reset-password/ResetPasswordForm.tsx — New-password form with live rule checklist
+
+## src/app/(auth)/reset-password/actions
+src/app/(auth)/reset-password/actions/reset-password-action.ts — Server action: sets password from emailed token
+
+## src/app/(auth)/reset-password
+src/app/(auth)/reset-password/page.tsx — Reset page; reads ?token
+
+## src/app/(public)/f/[slug]
+src/app/(public)/f/[slug]/page.tsx — Form link: NotActiveCard (not built; Phase 3)
+
+## src/app/(public)
+src/app/(public)/layout.tsx — Public frame for client links and certificate checks
+
+## src/app/(public)/r/[token]
+src/app/(public)/r/[token]/page.tsx — Document-request link: NotActiveCard (not built; Phase 3)
+
+## src/app/(public)/s/[token]
+src/app/(public)/s/[token]/page.tsx — Signing link: NotActiveCard (not built; Phase 3)
+
+## src/app/(public)/verify/[id]
+src/app/(public)/verify/[id]/VerifyForm.tsx — ID lookup form for certificate check
+src/app/(public)/verify/[id]/page.tsx — Certificate check page (sample data only)
+
+## src/app/(staff)/acra/_components
+src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
+
+## src/app/(staff)/acra/_lib
+src/app/(staff)/acra/_lib/acra-entity-type.test.ts — Tests for acra-entity-type
+src/app/(staff)/acra/_lib/acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type
+src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
+src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
+src/app/(staff)/acra/_lib/describe-acra-sync.test.ts — Tests for describe-acra-sync
+src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title
+
+## src/app/(staff)/acra/actions
+src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: creates a prospect company from an ACRA entity
+
+## src/app/(staff)/acra
+src/app/(staff)/acra/page.tsx — ACRA records search page (Open client link for UENs that are already companies)
+
+## src/app/(staff)/actions
+src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing the client ip) and redirects to login
+src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace
+
+## src/app/(staff)/communication/_components
+src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
+src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Button that opens the log-communication form
+src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
+
+## src/app/(staff)/communication/_lib
+src/app/(staff)/communication/_lib/parse-communication-filters.test.ts — Tests for parse-communication-filters
+src/app/(staff)/communication/_lib/parse-communication-filters.ts — Reads company, channel and direction filters from the URL
+src/app/(staff)/communication/_lib/to-communication-rows.test.ts — Tests for to-communication-rows
+src/app/(staff)/communication/_lib/to-communication-rows.ts — Turns communications into display rows with Singapore dates
+src/app/(staff)/communication/_lib/with-singapore-offset.test.ts — Tests for with-singapore-offset
+src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapore offset to a datetime-local value
+
+## src/app/(staff)/communication/actions
+src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
+src/app/(staff)/communication/actions/form-to-log-input.ts — Reads the log-communication form into service input
+src/app/(staff)/communication/actions/log-communication-action.ts — Server action: logs a communication for the signed-in person
+
+## src/app/(staff)/communication
+src/app/(staff)/communication/page.tsx — Communication list page; company filter and log button need companies:read
+
+## src/app/(staff)/companies/[id]/audit
+src/app/(staff)/companies/[id]/audit/page.tsx — Placeholder page for /companies/[id]/audit (Phase 1)
+
+## src/app/(staff)/companies/[id]/edit
+src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page
+
+## src/app/(staff)/companies/[id]
+src/app/(staff)/companies/[id]/page.tsx — Placeholder page for /companies/[id] (Phase 1)
+
+## src/app/(staff)/companies/_components
+src/app/(staff)/companies/_components/CompanyForm.tsx — Company form used for create and edit
+src/app/(staff)/companies/_components/CompanyFormActivityCard.tsx — Form card for primary activity (SSIC code and description)
+src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address
+src/app/(staff)/companies/_components/CompanyFormCapitalCard.tsx — Form card for paid-up capital (issued shares and amount)
+src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx — Form card for year end and owner
+src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Form card for identity fields (UEN fixed after creation)
+src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles the owner = me filter
+src/app/(staff)/companies/_components/CompanySearch.tsx — Search box that writes ?q= into the URL
+src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
+src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list table with Columns chooser and row Edit
+src/app/(staff)/companies/_components/FieldError.tsx — Error message under a form field
+
+## src/app/(staff)/companies/_lib
+src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: people and addresses shared across clients
+src/app/(staff)/companies/_lib/build-companies-href.test.ts — Tests for build-companies-href
+src/app/(staff)/companies/_lib/build-companies-href.ts — Builds the companies list URL from filters
+src/app/(staff)/companies/_lib/build-owner-options.test.ts — Tests for build-owner-options
+src/app/(staff)/companies/_lib/build-owner-options.ts — Owner choices: Unassigned plus every workspace member
+src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
+src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
+src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cents-to-dollars-input
+src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
+src/app/(staff)/companies/_lib/company-form-defaults.test.ts — Tests for company-form-defaults
+src/app/(staff)/companies/_lib/company-form-defaults.ts — Form default values for an existing company
+src/app/(staff)/companies/_lib/company-form-input.ts — Type of the company form input the services take (incl. address and paid-up capital)
+src/app/(staff)/companies/_lib/describe-shared-person.test.ts — Tests for describeSharedPerson
+src/app/(staff)/companies/_lib/describe-shared-person.ts — One line naming a shared person's roles at their companies
+src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
+src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
+src/app/(staff)/companies/_lib/company-options.ts — Select options for entity type, status and year end
+src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
+src/app/(staff)/companies/_lib/echo-form-values.test.ts — Tests for echo-form-values
+src/app/(staff)/companies/_lib/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
+src/app/(staff)/companies/_lib/first-field-error.test.ts — Tests for first-field-error
+src/app/(staff)/companies/_lib/first-field-error.ts — First error message among given fields
+src/app/(staff)/companies/_lib/fye-option-value.test.ts — Tests for fye-option-value
+src/app/(staff)/companies/_lib/fye-option-value.ts — Builds the "month-day" select value for a year end
+src/app/(staff)/companies/_lib/join-with-and.ts — Joins words as "a, b and c"
+src/app/(staff)/companies/_lib/load-if-permitted.ts — Runs a loader, or returns null when the person lacks permission
+src/app/(staff)/companies/_lib/parse-fye-option-value.test.ts — Tests for parse-fye-option-value
+src/app/(staff)/companies/_lib/parse-fye-option-value.ts — Parses the "month-day" select value
+src/app/(staff)/companies/_lib/parse-stage-param.test.ts — Tests for parse-stage-param
+src/app/(staff)/companies/_lib/parse-stage-param.ts — Reads a company stage from the lower-case URL value
+src/app/(staff)/companies/_lib/read-company-form-extras.ts — Reads the registered address and paid-up capital fields of the company form
+src/app/(staff)/companies/_lib/read-capital-input.ts — Reads the paid-up capital fields of the company form
+src/app/(staff)/companies/_lib/read-company-form-input.test.ts — Tests for read-company-form-input
+src/app/(staff)/companies/_lib/read-company-form-input.ts — Turns the company form data into service input (blank optional fields become null)
+src/app/(staff)/companies/_lib/read-company-list-filters.test.ts — Tests for read-company-list-filters
+src/app/(staff)/companies/_lib/read-company-list-filters.ts — Reads the company list filters (q, stage, owner=me) from the URL
+src/app/(staff)/companies/_lib/read-form-text.ts — Reads a trimmed text field from form data
+src/app/(staff)/companies/_lib/read-optional-form-text.test.ts — Tests for read-optional-form-text
+src/app/(staff)/companies/_lib/read-optional-form-text.ts — Reads a trimmed text field, or null when blank
+src/app/(staff)/companies/_lib/to-company-action-state.test.ts — Tests for to-company-action-state
+src/app/(staff)/companies/_lib/to-company-action-state.ts — Maps a thrown error to a company form state
+src/app/(staff)/companies/_lib/to-date-input-value.test.ts — Tests for to-date-input-value
+src/app/(staff)/companies/_lib/to-date-input-value.ts — Formats a date as YYYY-MM-DD in Singapore time for date inputs
+
+## src/app/(staff)/companies/actions
+src/app/(staff)/companies/actions/create-company-action.ts — Server action: creates a company and opens it
+src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
+
+## src/app/(staff)/companies/bizfile
+src/app/(staff)/companies/bizfile/page.tsx — Upload BizFile screen (upload disabled until Phase 3)
+
+## src/app/(staff)/companies/new
+src/app/(staff)/companies/new/page.tsx — Add company page
+
+## src/app/(staff)/companies
+src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
+
+## src/app/(staff)/contacts/_components
+src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — "Add detail" button that opens the form in a dialog
+src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
+src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Card of linked companies with a "Link company" dialog button
+src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
+src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email, phone and purposes fields of the contact form
+src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Card with ID, nationality and contact details (type as label, purposes as pills) and an "Add detail" button
+src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
+src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
+src/app/(staff)/contacts/_components/ContactSearchForm.tsx — Search box for the contacts list (name, email, ID number)
+src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
+src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
+src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
+src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
+src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — "Link company" button that opens the form in a dialog
+src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
+src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that merges a duplicate into this contact
+src/app/(staff)/contacts/_components/purpose-pills.test.ts — Tests for purposePills
+src/app/(staff)/contacts/_components/purpose-pills.ts — Purposes and label of a contact detail as pill texts
+src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — Button that removes a contact detail
+src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Button that reveals the full ID number
+src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — Button that ends a company link
+src/app/(staff)/contacts/_components/contact-form-initial.ts — Initial values for the contact form
+src/app/(staff)/contacts/_components/contact-list-href.test.ts — Tests for contactListHref
+src/app/(staff)/contacts/_components/contact-list-href.ts — Builds contacts list links with search and type
+src/app/(staff)/contacts/_components/id-type-select-options.test.ts — Tests for idTypeSelectOptions
+src/app/(staff)/contacts/_components/id-type-select-options.ts — Select options for ID types
+src/app/(staff)/contacts/_components/identification-type-options.test.ts — Tests for identificationTypeOptions
+src/app/(staff)/contacts/_components/identification-type-options.ts — ID type choices for a contact type
+
+## src/app/(staff)/contacts/[id]/audit
+src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit history page
+
+## src/app/(staff)/contacts/[id]/edit
+src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
+
+## src/app/(staff)/contacts/actions
+src/app/(staff)/contacts/actions/action-error.ts — Maps service errors to action results
+src/app/(staff)/contacts/actions/action-result.ts — Result and form-state types for contact actions
+src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
+src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
+src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
+src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts
+src/app/(staff)/contacts/actions/read-contact-form.test.ts — Tests for readContactForm
+src/app/(staff)/contacts/actions/read-contact-form.ts — Reads the shared contact form fields
+src/app/(staff)/contacts/actions/record-duplicate-decision-action.ts — Server action: record a duplicate decision
+src/app/(staff)/contacts/actions/remove-contact-detail-action.ts — Server action: remove a contact detail
+src/app/(staff)/contacts/actions/reveal-id-number-action.ts — Server action: reveal a full ID number
+src/app/(staff)/contacts/actions/to-create-input.test.ts — Tests for toCreateInput
+src/app/(staff)/contacts/actions/to-create-input.ts — Turns the create form into createContact input
+src/app/(staff)/contacts/actions/to-detail-inputs.test.ts — Tests for toDetailInputs
+src/app/(staff)/contacts/actions/to-detail-inputs.ts — Turns the form email and phone into details for createContact
+src/app/(staff)/contacts/actions/to-update-input.test.ts — Tests for toUpdateInput
+src/app/(staff)/contacts/actions/to-update-input.ts — Turns the edit form into updateContact input
+src/app/(staff)/contacts/actions/unlink-contact-action.ts — Server action: unlink a contact from a company
+src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: update a contact
+
+## src/app/(staff)/contacts/_data
+src/app/(staff)/contacts/_data/load-company-options.ts — Loads company choices for the link-to-company form
+src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contact with details and companies, or 404s
+
+## src/app/(staff)/contacts/[id]
+src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
+
+## src/app/(staff)/contacts/new
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not the same and Merge
+src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button and confirm dialog naming the record that stays
+src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not the same person
+src/app/(staff)/contacts/duplicates/_lib/describe-duplicate-reasons.ts — Readable text for why two contacts look alike
+src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.test.ts — Tests for describeMasterReason
+src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence on why the left record of a duplicate pair stays in a merge
+src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page
+src/app/(staff)/contacts/new/page.tsx — Add contact page
+
+## src/app/(staff)/contacts
+src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button
+
+## src/app/(staff)/deadlines
+src/app/(staff)/deadlines/page.tsx — Placeholder page for /deadlines (Phase 2)
+
+## src/app/(staff)/documents/esigning/[id]
+src/app/(staff)/documents/esigning/[id]/page.tsx — Placeholder page for /documents/esigning/[id] (Phase 3)
+
+## src/app/(staff)/documents/esigning/new
+src/app/(staff)/documents/esigning/new/page.tsx — Placeholder page for /documents/esigning/new (Phase 3)
+
+## src/app/(staff)/documents/esigning
+src/app/(staff)/documents/esigning/page.tsx — Placeholder page for /documents/esigning (Phase 3)
+
+## src/app/(staff)/documents/forms/[id]/builder
+src/app/(staff)/documents/forms/[id]/builder/page.tsx — Placeholder page for /documents/forms/[id]/builder (Phase 3)
+
+## src/app/(staff)/documents/forms/[id]/drafts/[did]
+src/app/(staff)/documents/forms/[id]/drafts/[did]/page.tsx — Placeholder page for /documents/forms/[id]/drafts/[did] (Phase 3)
+
+## src/app/(staff)/documents/forms/[id]
+src/app/(staff)/documents/forms/[id]/page.tsx — Placeholder page for /documents/forms/[id] (Phase 3)
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]
+src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — Placeholder page for /documents/forms/[id]/responses/[rid] (Phase 3)
+
+## src/app/(staff)/documents/forms
+src/app/(staff)/documents/forms/page.tsx — Placeholder page for /documents/forms (Phase 3)
+
+## src/app/(staff)/documents/generate
+src/app/(staff)/documents/generate/page.tsx — Placeholder page for /documents/generate (Phase 3)
+
+## src/app/(staff)/documents/generated/[id]
+src/app/(staff)/documents/generated/[id]/page.tsx — Placeholder page for /documents/generated/[id] (Phase 3)
+
+## src/app/(staff)/documents/generated
+src/app/(staff)/documents/generated/page.tsx — Placeholder page for /documents/generated (Phase 3)
+
+## src/app/(staff)/documents/intake
+src/app/(staff)/documents/intake/page.tsx — Placeholder page for /documents/intake (Phase 3)
+
+## src/app/(staff)/documents/vault/[id]
+src/app/(staff)/documents/vault/[id]/page.tsx — Placeholder page for /documents/vault/[id] (Phase 3)
+
+## src/app/(staff)/documents/vault
+src/app/(staff)/documents/vault/page.tsx — Placeholder page for /documents/vault (Phase 3)
+
+## src/app/(staff)
+src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, builds AppShell
+
+## src/app/(staff)/money/billing
+src/app/(staff)/money/billing/page.tsx — Placeholder page for /money/billing (Phase 4)
+
+## src/app/(staff)/money/coa
+src/app/(staff)/money/coa/page.tsx — Placeholder page for /money/coa (Phase 4)
+
+## src/app/(staff)/money/fx
+src/app/(staff)/money/fx/page.tsx — Placeholder page for /money/fx (Phase 4)
+
+## src/app/(staff)
+src/app/(staff)/page.tsx — Home placeholder (greeting only)
+
+## src/app/(staff)/pipelines
+src/app/(staff)/pipelines/page.tsx — Placeholder page for /pipelines (Phase 2)
+
+## src/app/(staff)/profile/signature
+src/app/(staff)/profile/signature/page.tsx — Placeholder page for /profile/signature (Phase 0)
+
+## src/app/(staff)/services
+src/app/(staff)/services/page.tsx — Placeholder page for /services (Phase 2)
+
+## src/app/(staff)/setup/audit
+src/app/(staff)/setup/audit/page.tsx — Placeholder page for /setup/audit (Phase 5)
+
+## src/app/(staff)/setup/backup
+src/app/(staff)/setup/backup/page.tsx — Placeholder page for /setup/backup (Phase 5)
+
+## src/app/(staff)/setup/bin
+src/app/(staff)/setup/bin/page.tsx — Placeholder page for /setup/bin (Phase 5)
+
+## src/app/(staff)/setup/calendar
+src/app/(staff)/setup/calendar/page.tsx — Placeholder page for /setup/calendar (Phase 5)
+
+## src/app/(staff)/setup/catalog
+src/app/(staff)/setup/catalog/page.tsx — Placeholder page for /setup/catalog (Phase 5)
+
+## src/app/(staff)/setup/connectors
+src/app/(staff)/setup/connectors/page.tsx — Placeholder page for /setup/connectors (Phase 5)
+
+## src/app/(staff)/setup/mcp
+src/app/(staff)/setup/mcp/page.tsx — Placeholder page for /setup/mcp (Phase 5)
+
+## src/app/(staff)/setup/partials/[id]
+src/app/(staff)/setup/partials/[id]/page.tsx — Placeholder page for /setup/partials/[id] (Phase 5)
+
+## src/app/(staff)/setup/partials
+src/app/(staff)/setup/partials/page.tsx — Placeholder page for /setup/partials (Phase 5)
+
+## src/app/(staff)/setup/roles
+src/app/(staff)/setup/roles/page.tsx — Placeholder page for /setup/roles (Phase 5)
+
+## src/app/(staff)/setup/rules
+src/app/(staff)/setup/rules/page.tsx — Placeholder page for /setup/rules (Phase 5)
+
+## src/app/(staff)/setup/templates
+src/app/(staff)/setup/templates/page.tsx — Placeholder page for /setup/templates (Phase 5)
+
+## src/app/(staff)/setup/users
+src/app/(staff)/setup/users/page.tsx — Placeholder page for /setup/users (Phase 5)
+
+## src/app/(staff)/setup/workspace
+src/app/(staff)/setup/workspace/page.tsx — Placeholder page for /setup/workspace (Phase 5)
+
+## src/app/(staff)/tasks
+src/app/(staff)/tasks/page.tsx — Placeholder page for /tasks (Phase 2)
+
+## src/app
+src/app/favicon.ico — Site icon
+src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
+src/app/layout.tsx — Root layout: html/body, title, globals.css
+
+## src/app/(staff)/companies/[id]/_components
+src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab
+src/app/(staff)/companies/[id]/_components/AddOfficerButton.tsx — Button that opens the add-officer form
+src/app/(staff)/companies/[id]/_components/AddOfficerForm.tsx — Form to add an officer
+src/app/(staff)/companies/[id]/_components/AddShareholderButton.tsx — Button that opens the add-shareholder form
+src/app/(staff)/companies/[id]/_components/AddShareholderForm.tsx — Form to add a shareholder
+src/app/(staff)/companies/[id]/_components/AddressesCard.tsx — Card listing company addresses
+src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Table of audit history rows
+src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
+src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
+src/app/(staff)/companies/[id]/_components/ComingLaterTab.tsx — Placeholder for tabs that arrive in a later phase
+src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Head card of the client page: name, stage, risk, owner and tabs
+src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — Client page tabs as links in the section-tab strip (subnav/sn-tabs), one scrolling row
+src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
+src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: linked people with type, email, phone, role and flags
+src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
+src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
+src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
+src/app/(staff)/companies/[id]/_components/FormMessage.tsx — Success or error line under a form
+src/app/(staff)/companies/[id]/_components/FormerNamesCard.tsx — Card listing former company names
+src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, entity type and status
+src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
+src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Button that opens the link-contact form
+src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
+src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
+src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Stat row of the overview tab (no highlighted card; linked contacts shown as a count)
+src/app/(staff)/companies/[id]/_components/OverviewTab.tsx — Overview tab
+src/app/(staff)/companies/[id]/_components/OwnerChangeButton.tsx — Small Change button beside the owner name that opens the owner dialog
+src/app/(staff)/companies/[id]/_components/OwnerForm.tsx — Owner picker in the dialog: any workspace member or unassigned
+src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Company profile tab
+src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
+src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab with the risk rating
+src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Form to set the risk rating
+src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
+src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
+src/app/(staff)/companies/[id]/_components/StageChips.tsx — Chips to move the company between lifecycle stages
+src/app/(staff)/companies/[id]/_components/SummaryContactsCard.tsx — Overview card of linked contacts
+src/app/(staff)/companies/[id]/_components/SummaryOfficersCard.tsx — Overview card of officers
+src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
+src/app/(staff)/companies/[id]/_components/SummaryShareholdersCard.tsx — Overview card of shareholders
+src/app/(staff)/companies/[id]/_components/TabBody.tsx — Chooses the tab body to render
+src/app/(staff)/companies/[id]/_components/UnlinkContactButton.tsx — Button to unlink a contact from the company
+src/app/(staff)/companies/[id]/_components/audit-kind-filter.test.ts — Tests for audit-kind-filter
+src/app/(staff)/companies/[id]/_components/audit-kind-filter.ts — Reads the audit kind filter from the URL
+src/app/(staff)/companies/[id]/_components/audit-kind-options.ts — Options for the audit kind filter
+src/app/(staff)/companies/[id]/_components/audit-row-input.ts — Type of one audit row read for display
+src/app/(staff)/companies/[id]/_components/coming-later.ts — Text for tabs that arrive later
+src/app/(staff)/companies/[id]/_components/company-tabs.test.ts — Tests for company-tabs
+src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs and tab name check
+src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the company record the client page renders
+src/app/(staff)/companies/[id]/_components/form-error-text.ts — Message text from a form result
+src/app/(staff)/companies/[id]/_components/form-errors.ts — Field errors from a form result
+src/app/(staff)/companies/[id]/_components/load-company.ts — Loads context and company for the client page; 404 for unknown ids
+src/app/(staff)/companies/[id]/_components/money-text.test.ts — Tests for money-text
+src/app/(staff)/companies/[id]/_components/money-text.ts — Money as "S$1,200.00"
+src/app/(staff)/companies/[id]/_components/option-lists.ts — Option lists for the client page forms
+src/app/(staff)/companies/[id]/_components/pick-registered-address.ts — Picks the current registered address
+src/app/(staff)/companies/[id]/_components/shares-text.ts — Share count as text
+src/app/(staff)/companies/[id]/_components/stage-steps.ts — Lifecycle stages in order
+src/app/(staff)/companies/[id]/_components/to-audit-row-view.test.ts — Tests for to-audit-row-view
+src/app/(staff)/companies/[id]/_components/to-audit-row-view.ts — Turns an audit row into display values
+src/app/(staff)/companies/[id]/_components/to-options.ts — Turns enum values into select options
+src/app/(staff)/companies/[id]/_components/with-blank-option.ts — Adds a blank option to a select list
+
+## src/app/(staff)/companies/[id]/actions
+src/app/(staff)/companies/[id]/actions/action-result.ts — Result types of the client page actions
+src/app/(staff)/companies/[id]/actions/add-officer-action.ts — Server action: adds an officer
+src/app/(staff)/companies/[id]/actions/add-shareholder-action.ts — Server action: adds a shareholder
+src/app/(staff)/companies/[id]/actions/assign-company-owner-action.ts — Server action: sets the owner to a workspace member or clears it
+src/app/(staff)/companies/[id]/actions/contact-hit.ts — Type of a contact search hit
+src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
+src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
+src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
+src/app/(staff)/companies/[id]/actions/form-text.test.ts — Tests for form-text
+src/app/(staff)/companies/[id]/actions/form-text.ts — Reads a form field as trimmed text, blank as undefined
+src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
+src/app/(staff)/companies/[id]/actions/map-action-error.test.ts — Tests for map-action-error
+src/app/(staff)/companies/[id]/actions/map-action-error.ts — Maps a thrown error to a form result
+src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
+src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
+src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
+src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
+src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact

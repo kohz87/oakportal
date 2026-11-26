@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
-import { createTestWorkspace, type TestWorkspace } from "./support/create-test-workspace";
-import { deleteTestWorkspace } from "./support/delete-test-workspace";
-import { loadTestDb } from "./support/test-db";
+import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { loadTestDb } from "./helpers/test-db";
 
 let db: PrismaClient;
 let registerJob: typeof import("@/lib/jobs/registry").registerJob;
+let getJob: typeof import("@/lib/jobs/registry").getJob;
 let runJob: typeof import("@/lib/jobs/run-job").runJob;
 let withAdvisoryLock: typeof import("@/lib/jobs/with-advisory-lock").withAdvisoryLock;
 let sweepStaleRuns: typeof import("@/lib/jobs/sweep-stale-runs").sweepStaleRuns;
@@ -17,7 +18,7 @@ const suffix = randomBytes(4).toString("hex");
 
 beforeAll(async () => {
   db = await loadTestDb();
-  ({ registerJob } = await import("@/lib/jobs/registry"));
+  ({ registerJob, getJob } = await import("@/lib/jobs/registry"));
   ({ runJob } = await import("@/lib/jobs/run-job"));
   ({ withAdvisoryLock } = await import("@/lib/jobs/with-advisory-lock"));
   ({ sweepStaleRuns, STALE_RUN_DETAIL } = await import("@/lib/jobs/sweep-stale-runs"));
@@ -118,11 +119,12 @@ describe("runJob", () => {
     expect(outcome).toMatchObject({ status: "SUCCEEDED", runId: seen });
   });
 
-  it("allows re-registering the same name and cron but not a different cron", () => {
+  it("replaces a job re-registered with the same or a different cron", () => {
     const name = "test-rereg-" + suffix;
     registerJob(name, "5 4 * * *", async () => "one");
     expect(() => registerJob(name, "5 4 * * *", async () => "two")).not.toThrow();
-    expect(() => registerJob(name, "6 4 * * *", async () => "three")).toThrow(/different schedule/);
+    expect(() => registerJob(name, "6 4 * * *", async () => "three")).not.toThrow();
+    expect(getJob(name)?.cronExpr).toBe("6 4 * * *");
   });
 
   it("sweeps stale RUNNING rows to FAILED and leaves recent ones", async () => {

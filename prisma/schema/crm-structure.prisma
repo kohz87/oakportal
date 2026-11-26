@@ -22,7 +22,7 @@ model CompanyOfficer {
   sourceDocumentId   String?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
 
@@ -51,7 +51,7 @@ model ShareCapital {
   sourceDocumentId String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId])
@@ -86,7 +86,7 @@ model CompanyShareholder {
   sourceDocumentId   String?
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company            Company             @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact            Contact?            @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Restrict)
 
@@ -109,7 +109,7 @@ model CompanyAuditor {
   sourceDocumentId String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@unique([workspaceId, companyId])
@@ -117,27 +117,27 @@ model CompanyAuditor {
 }
 
 model CompanyCharge {
-  id                String    @id @default(cuid())
-  workspaceId       String
-  companyId         String
-  chargeHolderId    String?
-  chargeNumber      String?
-  chargeType        String?
-  description       String?
-  chargeHolderName  String
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  companyId          String
+  chargeHolderId     String?
+  chargeNumber       String?
+  chargeType         String?
+  description        String?
+  chargeHolderName   String
   amountSecuredCents BigInt?
-  amountSecuredText String?
-  currency          String?   @default("SGD")
-  registrationDate  DateTime?
-  dischargeDate     DateTime?
-  isFullyDischarged Boolean   @default(false)
+  amountSecuredText  String?
+  currency           String?   @default("SGD")
+  registrationDate   DateTime?
+  dischargeDate      DateTime?
+  isFullyDischarged  Boolean   @default(false)
   // links to documents come in Phase 3
-  sourceDocumentId  String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company           Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
-  chargeHolder      Contact?  @relation(fields: [workspaceId, chargeHolderId], references: [workspaceId, id], onDelete: Restrict)
+  sourceDocumentId   String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company            Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  chargeHolder       Contact?  @relation(fields: [workspaceId, chargeHolderId], references: [workspaceId, id], onDelete: Restrict)
 
   @@index([workspaceId])
   @@index([workspaceId, companyId, isFullyDischarged, registrationDate])

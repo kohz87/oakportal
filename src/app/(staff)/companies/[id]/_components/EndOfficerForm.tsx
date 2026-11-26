@@ -1,0 +1,43 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { Button, Field, TextInput } from "@/components/ui";
+import type { ActionState } from "../actions/action-result";
+import { endOfficerAction } from "../actions/end-officer-action";
+import { formErrorText } from "./form-error-text";
+import { formErrors } from "./form-errors";
+import { FieldErrorText } from "./FieldErrorText";
+import { FormMessage } from "./FormMessage";
+
+export interface EndOfficerFormProps {
+  companyId: string;
+  officerId: string;
+  name: string;
+  onDone: () => void;
+}
+
+export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOfficerFormProps) {
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(endOfficerAction, null);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  const errors = formErrors(state);
+  return (
+    <form action={formAction} className="co-form">
+      <input type="hidden" name="companyId" value={companyId} />
+      <input type="hidden" name="officerId" value={officerId} />
+      <p className="co-hint">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
+      <Field label="Cessation date">
+        <TextInput name="cessationDate" type="date" required />
+      </Field>
+      <FieldErrorText errors={errors.cessationDate} />
+      <div className="co-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          End appointment
+        </Button>
+      </div>
+      <FormMessage message={formErrorText(state)} />
+    </form>
+  );
+}

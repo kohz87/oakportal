@@ -1,0 +1,13 @@
+import type { SelectOption } from "@/components/ui";
+import type { WorkspaceMember } from "@/lib/workspace/list-workspace-members";
+
+// Owner choices: "Unassigned" (empty value) then every workspace member. The signed-in person is marked "(you)".
+export function buildOwnerOptions(members: readonly WorkspaceMember[], currentUserId: string | null): SelectOption[] {
+  return [
+    { value: "", label: "Unassigned" },
+    ...members.map((member) => ({
+      value: member.id,
+      label: member.id === currentUserId ? member.name + " (you)" : member.name,
+    })),
+  ];
+}

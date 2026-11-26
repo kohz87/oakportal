@@ -8,14 +8,20 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { comparableValue } from "./comparable-value";
 import { contactFingerprint } from "./contact-fingerprint";
 import { linkKey } from "./link-key";
+import { mergeContactDetails } from "./merge-contact-details";
+import { mergeContactIdNumber } from "./merge-contact-id-number";
+import { mergeContactReferences } from "./merge-contact-references";
+import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
 import { mergeContactsSchema } from "./schemas";
 import { snapshotOf } from "./snapshot-of";
 
-// Merges source contacts into a master in one transaction. Company links and details move to the master;
-// a link the master already has is folded in (not duplicated). Sources are soft-deleted (deletedAt).
+// Merges source contacts into a master in one transaction (needs contacts:delete, as sources are archived).
+// Company links, live details, officer and shareholder positions, charges and notes move to the master; a link or
+// detail the master already has is folded in (not duplicated). An ID number the master lacks moves to it, and the
+// sources' ID columns are cleared. Sources are soft-deleted (deletedAt).
 // The idempotencyKey makes a repeated call return the first result instead of merging again.
 export async function mergeContacts(ctx: Ctx, input: unknown) {
-  await requirePermission(ctx, "contacts", "update");
+  await requirePermission(ctx, "contacts", "delete");
   const data = parseOrThrow(mergeContactsSchema, input);
   const approverId = ctx.userId;
   if (!approverId) throw new PermissionError("Sign in to merge contacts.");
@@ -80,10 +86,9 @@ export async function mergeContacts(ctx: Ctx, input: unknown) {
       linksFolded++;
     }
 
-    const movedDetails = await tx.contactDetail.updateMany({
-      where: { contactId: { in: data.sourceContactIds } },
-      data: { contactId: master.id },
-    });
+    const detailMoves = await mergeContactDetails(tx, master.id, data.sourceContactIds);
+    const references = await mergeContactReferences(tx, master.id, data.sourceContactIds);
+    const idNumberMoved = await mergeContactIdNumber(tx, master, sources);
     await tx.contact.updateMany({
       where: { id: { in: data.sourceContactIds } },
       data: { deletedAt: new Date(), isActive: false },
@@ -92,7 +97,13 @@ export async function mergeContacts(ctx: Ctx, input: unknown) {
     const movedRecordCounts = {
       companyLinks: linksMoved,
       companyLinksFolded: linksFolded,
-      contactDetails: movedDetails.count,
+      contactDetails: detailMoves.moved,
+      contactDetailsFolded: detailMoves.folded,
+      companyOfficers: references.officers,
+      companyShareholders: references.shareholders,
+      companyCharges: references.charges,
+      noteTabs: references.notes,
+      idNumber: idNumberMoved ? 1 : 0,
     };
     const operation = await tx.contactMergeOperation.create({
       data: {
@@ -123,5 +134,5 @@ export async function mergeContacts(ctx: Ctx, input: unknown) {
       movedRecordCounts,
       alreadyApplied: false,
     };
-  });
+  }).catch((err) => rethrowUniqueConflict(err, "This merge was already applied or is being applied."));
 }

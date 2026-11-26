@@ -2,41 +2,41 @@
 // ID numbers are never stored in plain text: see idNumberEncrypted, idNumberLast4, idNumberHash.
 
 model Contact {
-  id                 String              @id @default(cuid())
-  workspaceId        String
-  contactType        ContactType         @default(INDIVIDUAL)
-  firstName          String?
-  lastName           String?
-  fullName           String
-  canonicalName      String?
-  alias              String?
-  canonicalAlias     String?
-  identificationType IdentificationType?
-  idNumberEncrypted  String?
-  idNumberPrefix     String?
-  idNumberLast4      String?
-  idNumberHash       String?
-  nationality        String?
-  dateOfBirth        DateTime?
+  id                        String                     @id @default(cuid())
+  workspaceId               String
+  contactType               ContactType                @default(INDIVIDUAL)
+  firstName                 String?
+  lastName                  String?
+  fullName                  String
+  canonicalName             String?
+  alias                     String?
+  canonicalAlias            String?
+  identificationType        IdentificationType?
+  idNumberEncrypted         String?
+  idNumberPrefix            String?
+  idNumberLast4             String?
+  idNumberHash              String?
+  nationality               String?
+  dateOfBirth               DateTime?
   // Individuals only; null when not recorded. Sent to Sentroweb searches (MALE / FEMALE only).
-  gender             ContactGender?
-  corporateName      String?
-  corporateUen       String?
-  fullAddress        String?
-  isActive           Boolean             @default(true)
-  deletedAt          DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  chargeHoldings     CompanyCharge[]
-  companyRelations   CompanyContact[]
-  officerPositions   CompanyOfficer[]
-  shareholdings      CompanyShareholder[]
-  contactDetails     ContactDetail[]
-  noteTabs           NoteTab[]
+  gender                    ContactGender?
+  corporateName             String?
+  corporateUen              String?
+  fullAddress               String?
+  isActive                  Boolean                    @default(true)
+  deletedAt                 DateTime?
+  createdAt                 DateTime                   @default(now())
+  updatedAt                 DateTime                   @updatedAt
+  workspace                 Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  chargeHoldings            CompanyCharge[]
+  companyRelations          CompanyContact[]
+  officerPositions          CompanyOfficer[]
+  shareholdings             CompanyShareholder[]
+  contactDetails            ContactDetail[]
+  noteTabs                  NoteTab[]
   duplicateDecisionsAsLeft  ContactDuplicateDecision[] @relation("DuplicateLeft")
   duplicateDecisionsAsRight ContactDuplicateDecision[] @relation("DuplicateRight")
-  mergeOperations    ContactMergeOperation[]          @relation("MergeMaster")
+  mergeOperations           ContactMergeOperation[]    @relation("MergeMaster")
   // links to forms (contact form links) come in Phase 3
 
   @@unique([workspaceId, identificationType, idNumberHash])
@@ -67,7 +67,7 @@ model ContactDetail {
   deletedAt    DateTime?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace    Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company      Company?          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact      Contact?          @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
 
@@ -88,7 +88,7 @@ model CompanyContact {
   isPoc        Boolean   @default(false)
   createdAt    DateTime  @default(now())
   deletedAt    DateTime?
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company      Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact      Contact   @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
 
@@ -111,7 +111,7 @@ model ContactDuplicateDecision {
   decidedById      String
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   leftContact      Contact   @relation("DuplicateLeft", fields: [workspaceId, leftContactId], references: [workspaceId, id], onDelete: Cascade)
   rightContact     Contact   @relation("DuplicateRight", fields: [workspaceId, rightContactId], references: [workspaceId, id], onDelete: Cascade)
 
@@ -121,7 +121,7 @@ model ContactDuplicateDecision {
 }
 
 model ContactMergeOperation {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   workspaceId       String
   idempotencyKey    String
   masterContactId   String
@@ -134,9 +134,9 @@ model ContactMergeOperation {
   movedRecordCounts Json
   matchingReasons   Json
   approvedById      String
-  approvedAt        DateTime @default(now())
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  masterContact     Contact  @relation("MergeMaster", fields: [workspaceId, masterContactId], references: [workspaceId, id], onDelete: Restrict)
+  approvedAt        DateTime  @default(now())
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  masterContact     Contact   @relation("MergeMaster", fields: [workspaceId, masterContactId], references: [workspaceId, id], onDelete: Restrict)
 
   @@unique([workspaceId, idempotencyKey])
   @@index([workspaceId])
@@ -145,16 +145,16 @@ model ContactMergeOperation {
 }
 
 model UserCompanyAssignment {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   workspaceId String
   userId      String
   companyId   String
-  isPrimary   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  company     Company  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isPrimary   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  company     Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, companyId])
   @@index([workspaceId])

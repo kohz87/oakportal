@@ -1,0 +1,123 @@
+# Components and styles (src/components, src/styles)
+
+One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
+
+## src/components/auth
+src/components/auth/AuthCard.tsx — White card used by auth and public pages
+src/components/auth/AuthNotice.tsx — Tone-coloured notice box for auth pages
+src/components/auth/PasswordRules.tsx — Live password rule checklist
+
+## src/components/public
+src/components/public/CertificateResult.tsx — Certificate check result view
+src/components/public/NotActiveCard.tsx — "Not active yet" card for unbuilt client links
+
+## src/components/shell
+src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
+src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J); no AI calls yet
+src/components/shell/CompanySelect.tsx — Company filter; choice kept in cookie
+src/components/shell/Dock.tsx — Left section dock / mobile bottom bar
+src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
+src/components/shell/Notifications.tsx — Bell popover listing notification items
+src/components/shell/PlaceholderPage.tsx — Header + empty state for unbuilt screens
+src/components/shell/ProfileMenu.tsx — Profile popover with sign-out
+src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
+src/components/shell/ScorePanel.tsx — Ask Score chat window
+src/components/shell/SearchPalette.tsx — Ctrl K jump palette
+src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
+src/components/shell/SectionTabs.tsx — Underline tabs for the current section
+src/components/shell/SetupTabs.tsx — Setup group tabs plus sub-page pills
+src/components/shell/SubPagePills.tsx — Pill switcher for pages in a Setup group
+src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
+src/components/shell/ThemeToggle.tsx — Light/dark toggle, remembered locally
+src/components/shell/TopBar.tsx — Top bar: brand, pickers, search, New, theme, bell, profile
+src/components/shell/WorkspaceSwitcher.tsx — Workspace picker calling a switch action
+src/components/shell/apply-theme.ts — Sets the theme on the document
+src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map
+src/components/shell/page-badge.ts — Live badge count for a nav page
+src/components/shell/palette-items.ts — Search palette filtering over nav pages + extras
+src/components/shell/placeholder-href.ts — fillPath(): fills [id] segments in route paths
+src/components/shell/placeholder-phase.ts — Maps nav section to workplan phase number
+src/components/shell/resolve-tab-page.ts — Resolves hidden pages to their visible tab ancestor
+src/components/shell/shell-keys.ts — Theme storage key and company cookie names
+src/components/shell/stored-theme.ts — Reads the saved theme from local storage
+src/components/shell/system-theme.ts — Reads the operating-system theme preference
+src/components/shell/theme-type.ts — Theme type (light or dark)
+src/components/shell/toIconName.ts — Narrows nav icon name to a known IconName
+src/components/shell/types.ts — Shell types: ShellUser, WorkspaceOption, CompanyOption, BadgeInfo
+src/components/shell/useDismiss.ts — Hook: close popover on outside click, Escape, route change
+
+## src/components/ui
+src/components/ui/Avatar.tsx — Initials circle
+src/components/ui/Badge.tsx — Small count badge
+src/components/ui/Button.tsx — Button with variants and sizes
+src/components/ui/ButtonLink.tsx — Link styled as a button
+src/components/ui/Card.tsx — Card with title, subtitle, actions
+src/components/ui/Chip.tsx — Toggle chip
+src/components/ui/ChipGroup.tsx — Single or multi-select chip set
+src/components/ui/ColumnsChooser.tsx — Columns n/total button and checkbox popover
+src/components/ui/CompanyMark.tsx — Coloured company initials tile
+src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row
+src/components/ui/column-class.test.ts — Tests for column-class
+src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
+src/components/ui/DataTable.tsx — Generic table with column defs, visible-keys filter and row actions
+src/components/ui/Dialog.tsx — Modal dialog
+src/components/ui/Drawer.tsx — Side drawer
+src/components/ui/EmptyState.tsx — Empty-state block with icon
+src/components/ui/Field.tsx — Labelled form field wrapper
+src/components/ui/Icon.tsx — Renders an icon by name
+src/components/ui/KeyValue.tsx — Label/value pair list
+src/components/ui/ListRow.tsx — List row with title, subtitle, right slot, optional link
+src/components/ui/PageHead.tsx — Page header: breadcrumb, title, actions
+src/components/ui/Pill.tsx — Tone-coloured pill
+src/components/ui/ProgressBar.tsx — Percent bar
+src/components/ui/SearchBox.tsx — Search input
+src/components/ui/SegmentedControl.tsx — Segmented button group
+src/components/ui/SelectInput.tsx — Select element from options
+src/components/ui/Stat.tsx — KPI tile (hero, active, link)
+src/components/ui/StatRow.tsx — Responsive row of Stat tiles
+src/components/ui/StatusPill.tsx — Pill coloured by status
+src/components/ui/Stepper.tsx — Step indicator
+src/components/ui/Tabs.tsx — Tab bar
+src/components/ui/TextArea.tsx — Styled textarea
+src/components/ui/TextInput.tsx — Styled text input
+src/components/ui/Toast.tsx — ToastProvider and toast display
+src/components/ui/ToastContext.ts — Toast context and ToastApi type
+src/components/ui/buttonClasses.ts — Button variant/size to class names
+src/components/ui/cell-content.ts — Renders a table cell value, with a dash for empty
+src/components/ui/column-storage-key.ts — localStorage key for a table's saved columns
+src/components/ui/companyPalette.ts — Stable colour pair per company id
+src/components/ui/cx.ts — Class-name joiner
+src/components/ui/data-table-types.ts — Column type for DataTable (label, numeric, width)
+src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
+src/components/ui/index.ts — Barrel: import UI from "@/components/ui"
+src/components/ui/initials.ts — Initials from a name
+src/components/ui/pick-visible-columns.test.ts — Tests for pickVisibleColumns
+src/components/ui/pick-visible-columns.ts — Filters DataTable columns to the visible keys
+src/components/ui/read-stored-columns.test.ts — Tests for readStoredColumns
+src/components/ui/read-stored-columns.ts — Reads saved column keys for a table
+src/components/ui/default-storage.ts — The browser localStorage, or null when unavailable
+src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleColumns
+src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay)
+src/components/ui/statusLabel.ts — Readable label for a status key
+src/components/ui/statusTone.ts — Status word to pill tone
+src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser
+src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert
+src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape and focus
+src/components/ui/useToast.ts — Hook to show a toast
+
+## src/styles
+src/components/ui/write-stored-columns.ts — Saves column keys for a table
+src/styles/auth.css — Sign-in and public page styles
+src/styles/base.css — Reset, typography, focus, reduced motion
+src/styles/companies.css — Client page, company list (split layout, sticky side), company form and owner dialog styles
+src/styles/contacts.css — Contact page hint, error and layout helpers
+src/styles/controls.css — Buttons, pills, chips (centred inline-flex), fields, tabs, toggles
+src/styles/data.css — Tables, lists, stats, bars, empty states, steppers
+src/styles/documents.css — Viewer, signing, wizard, PDF preview styles
+src/styles/index.css — Entry: fonts, then all sheets in cascade order
+src/styles/layout.css — App shell, main column, grids, page head
+src/styles/nav.css — Dock, top bar, section tabs, search palette
+src/styles/overlays.css — Scrim, modal, drawer, toast
+src/styles/score.css — Ask Score window
+src/styles/tokens.css — Design tokens (light-dark colours, radii)
+src/styles/utilities.css — Small shared layout and card utility classes

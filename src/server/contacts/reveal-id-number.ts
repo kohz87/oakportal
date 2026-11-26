@@ -7,10 +7,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { revealIdNumberSchema } from "./schemas";
 
-// Returns the plain ID number. Only callers with contacts read may reveal it, and every reveal is audited
+// Returns the plain ID number. Only callers who can edit contacts (contacts update) may reveal it, and every reveal is audited
 // in the same transaction, so a reveal without an audit entry cannot happen.
 export async function revealIdNumber(ctx: Ctx, input: unknown): Promise<string> {
-  await requirePermission(ctx, "contacts", "read");
+  await requirePermission(ctx, "contacts", "update");
   const { contactId } = parseOrThrow(revealIdNumberSchema, input);
   return getScopedDb(ctx).$transaction(async (tx) => {
     const contact = await tx.contact.findFirst({

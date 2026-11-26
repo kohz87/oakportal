@@ -12,6 +12,25 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
+    // Raw db client is only for identity, audit, jobs and db code (docs/CONTRACTS.md section 2).
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{
+          group: ["@/lib/db/client", "**/db/client", "./client"],
+          message: "Use getScopedDb(ctx). The raw db client is only for src/lib/{auth,permissions,workspace,audit,db,jobs} and src/server/auth.",
+        }],
+      }],
+    },
+  },
+  {
+    files: [
+      "src/lib/auth/**", "src/lib/permissions/**", "src/lib/workspace/**", "src/server/auth/**",
+      "src/lib/audit/**", "src/lib/db/**", "src/lib/jobs/**", "prisma/**", "tests/**",
+    ],
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
     ignores: [
       "node_modules/**",
       ".next/**",

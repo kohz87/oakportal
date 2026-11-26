@@ -7,7 +7,7 @@ import { listCommunicationsSchema } from "./schemas";
 
 export type ListCommunicationsInput = z.input<typeof listCommunicationsSchema>;
 
-// Lists logged communications, newest first. Date range filters on sentAt.
+// Lists logged communications of live companies, newest first. Date range filters on sentAt.
 export async function listCommunications(ctx: Ctx, input: ListCommunicationsInput = {}) {
   const data = parseOrThrow(listCommunicationsSchema, input);
   await requirePermission(ctx, "communication", "read");
@@ -15,6 +15,8 @@ export async function listCommunications(ctx: Ctx, input: ListCommunicationsInpu
   return getScopedDb(ctx).communication.findMany({
     where: {
       companyId: data.companyId,
+      // Communications of deleted companies are not shown.
+      company: { deletedAt: null },
       channel: data.channel,
       direction: data.direction,
       sentAt,

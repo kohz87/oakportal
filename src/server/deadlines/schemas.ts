@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+export const DEADLINE_STATUSES = ["OPEN", "COMPLETED", "WAIVED", "CANCELLED"] as const;
+export const FILING_RESPONSIBILITIES = ["OAKCLOUD", "CLIENT", "EXTERNAL_PROVIDER", "UNCONFIRMED"] as const;
+
+export const idInput = z.string().min(1).max(64);
+// A calendar day from the client, stored as UTC midnight of that day (the @db.Date convention).
+export const dayInput = z.iso.date().transform((day) => new Date(day + "T00:00:00.000Z"));
+
+const filterFields = {
+  status: z.array(z.enum(DEADLINE_STATUSES)).optional(),
+  from: dayInput.optional(),
+  to: dayInput.optional(),
+  companyId: idInput.optional(),
+  ownerId: idInput.optional(),
+  serviceId: idInput.optional(),
+};
+
+export const listDeadlinesSchema = z
+  .object({
+    ...filterFields,
+    page: z.number().int().min(1).default(1),
+    limit: z.number().int().min(1).max(200).default(50),
+  })
+  .refine((v) => !v.from || !v.to || v.from <= v.to, { message: "From must be on or before to", path: ["to"] });
+
+// Views (matrix, calendar, workload) need a bounded range.
+export const deadlineRangeSchema = z
+  .object({
+    ...filterFields,
+    from: dayInput,
+    to: dayInput,
+  })
+  .refine((v) => v.from <= v.to, { message: "From must be on or before to", path: ["to"] })
+  .refine((v) => v.to.getTime() - v.from.getTime() <= 400 * 86_400_000, {
+    message: "A view covers at most 400 days",
+    path: ["to"],
+  });
+
+export const deadlineIdSchema = z.object({ deadlineId: idInput });
+export const emptyInputSchema = z.object({});
+
+export const assignOwnerSchema = z.object({
+  deadlineId: idInput,
+  ownerUserId: idInput.nullable(),
+});
+
+export const setResponsibilitySchema = z.object({
+  deadlineId: idInput,
+  filingResponsibility: z.enum(FILING_RESPONSIBILITIES),
+  filingProviderName: z.string().trim().min(1).max(200).nullable().optional(),
+  deliveryClientServiceId: idInput.nullable().optional(),
+});
+
+export const closeDeadlineSchema = z
+  .object({
+    deadlineId: idInput,
+    proofNote: z.string().trim().min(1).max(2000).optional(),
+    proofFileId: idInput.optional(),
+  })
+  .refine((v) => Boolean(v.proofNote) || Boolean(v.proofFileId), {
+    message: "Closing needs proof: a note or a file.",
+    path: ["proofNote"],
+  });
+
+export const waiveDeadlineSchema = z.object({
+  deadlineId: idInput,
+  reason: z.string().trim().min(3).max(500),
+});

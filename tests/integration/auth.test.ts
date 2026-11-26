@@ -1,5 +1,5 @@
 import "./load-test-env";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: vi.fn(async () => undefined) }));
 
@@ -15,6 +15,7 @@ import { loadSessionByToken } from "@/lib/auth/load-session-by-token";
 import { revokeSession } from "@/lib/auth/revoke-session";
 import { createSession } from "@/lib/auth/create-session";
 import { verifySessionToken } from "@/lib/auth/session-token";
+import { GLOBAL_RESET_KEY, GLOBAL_SIGN_IN_KEY } from "@/lib/auth/rate-limit/limits";
 import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
 import { changePassword } from "@/server/auth/change-password";
@@ -31,6 +32,11 @@ import { uniqueSuffix } from "./helpers/unique-suffix";
 const OLD_PASSWORD = "Old-Passphrase-42";
 const NEW_PASSWORD = "Brand-New-Passphrase-99";
 const TIMEOUT = 30_000;
+
+// Global reset/sign-in limits count AuthAttempt rows from earlier runs; start each test clean (test DB only).
+beforeEach(async () => {
+  await db.authAttempt.deleteMany({ where: { key: { in: [GLOBAL_SIGN_IN_KEY, GLOBAL_RESET_KEY] } } });
+});
 
 async function setupMember(options: { password?: string; mustChangePassword?: boolean } = {}) {
   const ws = await makeWorkspace("auth");
@@ -192,12 +198,16 @@ describe("auth hardening", () => {
     const failed = await db.auditLog.findFirst({ where: { workspaceId: ws.id, action: "SIGN_IN_FAILED" } });
     expect(failed?.resourceId).toBe(user.id);
     expect(failed?.ip).toBe("203.0.113.7");
+    expect(failed?.actorType).toBe("SYSTEM");
+    expect(failed?.actorId).toBeNull();
+    expect(failed?.actorName).toBe("Failed sign-in");
     expect(failed?.summary).not.toContain("Wrong-Secret-Value-1");
     await requestPasswordReset({ email: user.email });
     expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "PASSWORD_RESET_REQUESTED" } })).toBe(1);
     const ok = await signIn({ email: user.email, password: OLD_PASSWORD });
     if (!ok.ok) throw new Error("sign-in failed in test setup");
-    await signOut(ok.token);
+    await signOut(ok.token, "203.0.113.8");
     expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "SIGN_OUT" } })).toBe(1);
+    expect((await db.auditLog.findFirst({ where: { workspaceId: ws.id, action: "SIGN_OUT" } }))?.ip).toBe("203.0.113.8");
   }, TIMEOUT);
 });

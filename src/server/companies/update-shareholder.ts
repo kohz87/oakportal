@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertCompanyLive } from "./assert-company-live";
 import { assertContactExists } from "./assert-contact-exists";
 import { idNumberFields } from "./id-number-fields";
 import { updateShareholderSchema } from "./schemas";
@@ -17,6 +18,7 @@ export async function updateShareholder(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "companies", "update");
   await assertContactExists(ctx, patch.contactId);
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await assertCompanyLive(tx, companyId);
     const before = await tx.companyShareholder.findFirst({ where: { id: shareholderId, companyId } });
     if (!before) throw new NotFoundError("Shareholder not found.");
     const after = await tx.companyShareholder.update({

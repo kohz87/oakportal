@@ -1,77 +1,83 @@
 // CRM: companies, former names, addresses, SharePoint folder mapping and note tabs.
 
 model Company {
-  id                                 String        @id @default(cuid())
-  workspaceId                        String
-  uen                                String
-  name                               String
-  displayAlias                       String?       @db.VarChar(10)
-  formerName                         String?
-  dateOfNameChange                   DateTime?
-  entityType                         EntityType    @default(PRIVATE_LIMITED)
-  status                             CompanyStatus @default(LIVE)
-  stage                              CompanyStage  @default(PROSPECT)
-  riskRating                         RiskRating    @default(NOT_RATED)
-  ownerUserId                        String?
-  statusDate                         DateTime?
-  incorporationDate                  DateTime?
-  registrationDate                   DateTime?
-  dateOfAddress                      DateTime?
-  primarySsicCode                    String?
-  primarySsicDescription             String?
-  secondarySsicCode                  String?
-  secondarySsicDescription           String?
-  financialYearEndDay                Int?
-  financialYearEndMonth              Int?
-  fyeAsAtLastAr                      DateTime?
-  homeCurrency                       String?       @default("SGD")
-  lastAgmDate                        DateTime?
-  lastArFiledDate                    DateTime?
-  accountsDueDate                    DateTime?
-  paidUpCapitalCurrency              String?       @default("SGD")
-  paidUpCapitalCents                 BigInt?
-  issuedCapitalCurrency              String?       @default("SGD")
-  issuedCapitalCents                 BigInt?
-  hasCharges                         Boolean       @default(false)
-  currentOfficerCount                Int           @default(0)
-  currentShareholderCount            Int           @default(0)
-  activeChargeCount                  Int           @default(0)
-  documentCount                      Int           @default(0)
-  hasPoc                             Boolean       @default(false)
-  isGstRegistered                    Boolean       @default(false)
-  gstRegistrationNumber              String?
-  gstRegistrationDate                DateTime?
-  isRegisteredCharity                Boolean       @default(false)
-  charityRegistrationDate            DateTime?
-  charityUEN                         String?
-  isIPC                              Boolean       @default(false)
-  ipcEffectiveDate                   DateTime?
-  ipcExpiryDate                      DateTime?
-  annualReceiptsOrExpenditureCents   BigInt?
-  screeningStatus                    String?
-  screenedAt                         DateTime?
-  aggregateRevision                  Int           @default(0)
-  taskIntegrationContext             Json?
-  deletedAt                          DateTime?
-  deletedReason                      String?
-  createdAt                          DateTime      @default(now())
-  updatedAt                          DateTime      @updatedAt
+  id                               String        @id @default(cuid())
+  workspaceId                      String
+  uen                              String
+  name                             String
+  displayAlias                     String?       @db.VarChar(10)
+  formerName                       String?
+  dateOfNameChange                 DateTime?
+  entityType                       EntityType    @default(PRIVATE_LIMITED)
+  status                           CompanyStatus @default(LIVE)
+  stage                            CompanyStage  @default(PROSPECT)
+  riskRating                       RiskRating    @default(NOT_RATED)
+  ownerUserId                      String?
+  statusDate                       DateTime?
+  incorporationDate                DateTime?
+  registrationDate                 DateTime?
+  dateOfAddress                    DateTime?
+  primarySsicCode                  String?
+  primarySsicDescription           String?
+  secondarySsicCode                String?
+  secondarySsicDescription         String?
+  financialYearEndDay              Int?
+  financialYearEndMonth            Int?
+  fyeAsAtLastAr                    DateTime?
+  homeCurrency                     String?       @default("SGD")
+  lastAgmDate                      DateTime?
+  lastArFiledDate                  DateTime?
+  accountsDueDate                  DateTime?
+  paidUpCapitalCurrency            String?       @default("SGD")
+  paidUpCapitalCents               BigInt?
+  issuedCapitalCurrency            String?       @default("SGD")
+  issuedCapitalCents               BigInt?
+  hasCharges                       Boolean       @default(false)
+  currentOfficerCount              Int           @default(0)
+  currentShareholderCount          Int           @default(0)
+  activeChargeCount                Int           @default(0)
+  documentCount                    Int           @default(0)
+  hasPoc                           Boolean       @default(false)
+  isGstRegistered                  Boolean       @default(false)
+  gstRegistrationNumber            String?
+  gstRegistrationDate              DateTime?
+  isRegisteredCharity              Boolean       @default(false)
+  charityRegistrationDate          DateTime?
+  charityUEN                       String?
+  isIPC                            Boolean       @default(false)
+  ipcEffectiveDate                 DateTime?
+  ipcExpiryDate                    DateTime?
+  annualReceiptsOrExpenditureCents BigInt?
+  screeningStatus                  String?
+  screenedAt                       DateTime?
+  aggregateRevision                Int           @default(0)
+  taskIntegrationContext           Json?
+  deletedAt                        DateTime?
+  deletedReason                    String?
+  createdAt                        DateTime      @default(now())
+  updatedAt                        DateTime      @updatedAt
 
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  owner                              User?                     @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
-  formerNames                        CompanyFormerName[]
-  addresses                          CompanyAddress[]
-  sharePointFolder                   CompanySharePointFolder?
-  noteTabs                           NoteTab[]
-  contactLinks                       CompanyContact[]
-  contactDetails                     ContactDetail[]
-  officers                           CompanyOfficer[]
-  auditor                            CompanyAuditor?
-  shareCapital                       ShareCapital[]
-  shareholders                       CompanyShareholder[]
-  charges                            CompanyCharge[]
-  userAssignments                    UserCompanyAssignment[]
-  communications                     Communication[]
+  workspace               Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  owner                   User?                    @relation("CompanyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  formerNames             CompanyFormerName[]
+  addresses               CompanyAddress[]
+  sharePointFolder        CompanySharePointFolder?
+  noteTabs                NoteTab[]
+  contactLinks            CompanyContact[]
+  contactDetails          ContactDetail[]
+  officers                CompanyOfficer[]
+  auditor                 CompanyAuditor?
+  shareCapital            ShareCapital[]
+  shareholders            CompanyShareholder[]
+  charges                 CompanyCharge[]
+  userAssignments         UserCompanyAssignment[]
+  communications          Communication[]
+  clientServices          ClientService[]
+  serviceCycles           ServiceCycle[]
+  deadlineOccurrences     DeadlineOccurrence[]
+  companyFinancialPeriods CompanyFinancialPeriod[]
+  tasks                   Task[]
+  taskStageOutcomes       TaskStageOutcome[]
   // links to tasks come in Phase 2
   // links to services and deadlines come in Phase 2
   // links to documents and e-signing come in Phase 3
@@ -102,7 +108,7 @@ model CompanyFormerName {
   // links to documents come in Phase 3
   sourceDocumentId String?
   createdAt        DateTime  @default(now())
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company          Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId])
@@ -129,7 +135,7 @@ model CompanyAddress {
   sourceDocumentId String?
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace        Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company          Company     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId])
@@ -150,7 +156,7 @@ model CompanySharePointFolder {
   verifiedById   String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company        Company   @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   connector      Connector @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Restrict)
   verifiedBy     User?     @relation("CompanySharePointFolderVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
@@ -170,7 +176,7 @@ model NoteTab {
   contactId   String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  workspace                   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   company     Company?  @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
   contact     Contact?  @relation(fields: [workspaceId, contactId], references: [workspaceId, id], onDelete: Cascade)
 

@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertCompanyLive } from "./assert-company-live";
 import { endOfficerSchema } from "./schemas";
 import { auditJson } from "./audit-json";
 import { toPlain } from "./to-plain";
@@ -14,6 +15,7 @@ export async function endOfficer(ctx: Ctx, input: unknown) {
   const { companyId, officerId, cessationDate } = parseOrThrow(endOfficerSchema, input);
   await requirePermission(ctx, "companies", "update");
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await assertCompanyLive(tx, companyId);
     const before = await tx.companyOfficer.findFirst({ where: { id: officerId, companyId } });
     if (!before) throw new NotFoundError("Officer not found.");
     if (before.appointmentDate && cessationDate.getTime() < before.appointmentDate.getTime()) {

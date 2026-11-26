@@ -42,6 +42,12 @@ export async function linkContactToCompany(ctx: Ctx, input: unknown) {
       resourceId: contact.id,
       summary: "Linked " + contact.fullName + " to " + company.name + " as " + data.relationship,
     });
+    await writeAudit(tx, ctx, {
+      action: "COMPANY_CONTACT_LINKED",
+      resource: "companies",
+      resourceId: company.id,
+      summary: "Linked " + contact.fullName + " as " + data.relationship,
+    });
     return {
       linkId: link.id,
       companyId: company.id,

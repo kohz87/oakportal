@@ -6,6 +6,11 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "ShareCapital", "CompanyShareholder", "CompanyAuditor", "CompanyCharge", "Contact", "ContactDetail",
   "CompanyContact", "ContactDuplicateDecision", "ContactMergeOperation", "UserCompanyAssignment",
   "Communication", "AcraEntity", "AcraSyncState",
+  "ServiceFamily", "ServiceVariant", "BusinessCalendar", "BusinessHoliday", "DeadlineRule", "DeadlineRuleVersion",
+  "DeadlineRuleParameterDefinition", "DeadlineMilestoneTemplate", "ServiceVariantDeadlineRule",
+  "ClientServiceDeadlineRule", "ClientService", "ServiceCycle", "DeadlineOccurrence", "CompanyFinancialPeriod",
+  "TaskPipeline", "TaskPipelineVersion", "TaskPipelineStage", "Task", "TaskStage", "TaskStageChecklistItem",
+  "TaskStageOutcome",
 ] as const;
 
 export type BusinessModel = (typeof BUSINESS_MODELS)[number];

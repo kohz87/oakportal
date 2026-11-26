@@ -1,0 +1,11 @@
+/* Contact pages: hint and error text that wraps at 390px, and small layout helpers for the contacts screens. */
+.contact-hint { font-size: 12.5px; font-weight: 500; color: var(--muted); overflow-wrap: anywhere; min-width: 0; max-width: 100%; margin: 0; }
+.contact-error { font-size: 13px; font-weight: 600; color: var(--red); overflow-wrap: anywhere; min-width: 0; max-width: 100%; margin: 0; }
+.contact-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.contact-toolbar { margin-bottom: 12px; }
+.contact-pad { padding: 8px 0; }
+.contact-actions-end { justify-content: flex-end; }
+.contact-section-gap { margin-top: 20px; }
+.contact-mt { margin-top: 12px; }
+.contact-check { display: flex; align-items: center; gap: 6px; }
+.contact-id { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

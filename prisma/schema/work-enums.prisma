@@ -1,0 +1,144 @@
+// Work enums, ported from Oakcloud. TaskPriority is new in Oakportal.
+
+enum ClientServiceSource {
+  AGREEMENT
+  MANUAL
+}
+
+enum ClientServiceStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum ServiceCadence {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUALLY
+  ANNUALLY
+  ONE_TIME
+  AD_HOC
+  CUSTOM
+}
+
+enum DeadlineRuleVersionState {
+  DRAFT
+  PUBLISHED
+}
+
+enum DeadlineParameterType {
+  DATE
+  INTEGER
+  DECIMAL
+  STRING
+  BOOLEAN
+  ENUM
+}
+
+enum DeadlineMilestoneGenerationMode {
+  ONCE_PER_CYCLE
+  ONCE_PER_SCHEDULE_ENTRY
+}
+
+enum BusinessDayAdjustment {
+  NONE
+  PREVIOUS
+  NEXT
+}
+
+enum ServiceCycleOrigin {
+  RULE
+  MANUAL_TRIGGER
+}
+
+enum DeadlineType {
+  STATUTORY
+  CLIENT
+  INTERNAL
+}
+
+enum DeadlineOccurrenceStatus {
+  OPEN
+  COMPLETED
+  WAIVED
+  CANCELLED
+}
+
+enum DeadlineOwnershipScope {
+  SERVICE
+  COMPANY
+}
+
+enum FinancialPeriodProvenance {
+  CONFIRMED
+  IMPORTED
+}
+
+enum BusinessHolidaySourceType {
+  MANUAL
+  EXTERNAL
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStageStatus {
+  NOT_STARTED
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+  FAILED
+}
+
+enum TaskStageActionType {
+  MANUAL
+  COMPANY_PROFILE
+  DOCUMENT_GENERATION
+  ESIGNING
+}
+
+enum TaskStageOutcomeType {
+  COMPANY
+  GENERATED_DOCUMENT
+  ESIGNING_ENVELOPE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum PublicHolidayProvider {
+  DATA_GOV_SG_MOM
+}
+
+enum MonitoringProfile {
+  CORPORATE_TAX
+  CORPORATE_SECRETARIAL
+  NOMINEE_DIRECTOR
+}
+
+enum DeadlineApplicabilityState {
+  APPLICABLE
+  NOT_APPLICABLE
+  MISSING_INPUT
+}
+
+enum FilingResponsibility {
+  OAKCLOUD
+  CLIENT
+  EXTERNAL_PROVIDER
+  UNCONFIRMED
+}
+
+enum ResponsibilitySource {
+  PROJECTED
+  STAFF
+}

@@ -14,7 +14,7 @@ model AuditLog {
   after       Json?
   proposalId  String?
   ip          String?
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@index([workspaceId, at])
   @@index([workspaceId, resource, resourceId])
@@ -33,7 +33,7 @@ model Proposal {
   decidedById String?
   decidedAt   DateTime?
   note        String?
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@index([workspaceId, status])
 }

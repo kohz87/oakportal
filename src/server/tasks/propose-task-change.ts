@@ -1,0 +1,29 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+
+// Agent writes never change tasks directly: they create a PENDING Proposal for a person to approve.
+export async function proposeTaskChange(ctx: Ctx, changes: Record<string, unknown>, summary: string) {
+  const payload = changes as Prisma.InputJsonObject;
+  return getScopedDb(ctx).$transaction(async (tx) => {
+    const proposal = await tx.proposal.create({
+      data: {
+        workspaceId: ctx.workspaceId,
+        source: ctx.channel === "score" ? "SCORE" : "AGENT",
+        sourceName: ctx.actorName ?? "Agent",
+        resource: "tasks",
+        changes: payload,
+      },
+    });
+    await writeAudit(tx, ctx, {
+      action: "PROPOSAL_CREATED",
+      resource: "tasks",
+      resourceId: proposal.id,
+      summary,
+      proposalId: proposal.id,
+      after: payload,
+    });
+    return { proposalId: proposal.id, status: proposal.status };
+  });
+}

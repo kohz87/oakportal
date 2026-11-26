@@ -1,56 +1,17 @@
-import { mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
-import { BASE_URL, NAV_TIMEOUT_MS, VIEWPORT_HEIGHT } from "./constants.mjs";
-import { concretePath } from "./concrete-path.mjs";
-import { firstLine } from "./first-line.mjs";
-import { inspectPage } from "./inspect-page.mjs";
-import { problemsFor } from "./problems-for.mjs";
-import { screenshotFile } from "./screenshot-file.mjs";
-import { signIn } from "./sign-in.mjs";
+import { visit } from "./visit-paths.mjs";
+import { normalizeEntry } from "./normalize-entry.mjs";
 
 // Visits every path at one width. Returns the number of checks made.
-export async function checkWidth(browser, width, paths, failures) {
-  const context = await browser.newContext({ viewport: { width, height: VIEWPORT_HEIGHT } });
-  const page = await context.newPage();
-  let consoleErrors = [];
-  let pageErrors = [];
-  page.on("console", (msg) => {
-    if (msg.type() === "error") consoleErrors.push(msg.text());
-  });
-  page.on("pageerror", (err) => pageErrors.push(err.message));
-
-  if (process.env.CHECK_EMAIL && process.env.CHECK_PASSWORD) {
-    try {
-      await signIn(page);
-    } catch (err) {
-      failures.push({ width, path: "/login", problems: ["sign-in failed: " + firstLine(err)] });
-      await context.close();
-      return 0;
-    }
+// Signed-out entries use their own browser context with no session.
+export async function checkWidth(browser, width, entries, failures) {
+  const signedIn = [];
+  const signedOut = [];
+  for (const raw of entries) {
+    const entry = normalizeEntry(raw);
+    (entry.signedOut ? signedOut : signedIn).push(entry);
   }
-
   let checks = 0;
-  for (const path of paths) {
-    consoleErrors = [];
-    pageErrors = [];
-    const problems = [];
-    try {
-      const response = await page.goto(BASE_URL + concretePath(path), { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
-      if (!response) problems.push("no response");
-      else if (response.status() >= 400) problems.push("HTTP " + response.status());
-      const info = await page.evaluate(inspectPage);
-      problems.push(...problemsFor(info));
-      const file = screenshotFile(width, path);
-      await mkdir(dirname(file), { recursive: true });
-      await page.screenshot({ path: file });
-    } catch (err) {
-      problems.push("navigation failed: " + firstLine(err));
-    }
-    for (const text of consoleErrors) problems.push("console error: " + text);
-    for (const text of pageErrors) problems.push("page error: " + text);
-    if (problems.length > 0) failures.push({ width, path, problems });
-    checks++;
-  }
-  await context.close();
+  if (signedIn.length > 0) checks += await visit(browser, width, signedIn, failures, true);
+  if (signedOut.length > 0) checks += await visit(browser, width, signedOut, failures, false);
   return checks;
 }

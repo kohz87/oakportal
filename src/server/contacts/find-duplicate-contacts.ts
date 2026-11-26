@@ -4,11 +4,13 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { comparableValue } from "./comparable-value";
+import { decidedCandidateIds } from "./decided-candidate-ids";
 import { findDuplicateContactsSchema } from "./schemas";
 
 // Finds other live contacts that may be the same person or company. Two reasons are checked:
 // SAME_ID_NUMBER (the keyed hash of the ID number matches, whatever its type) and
 // SAME_NAME_AND_CONTACT (same canonical name and at least one shared email or phone).
+// Pairs ruled out with a NOT_DUPLICATE decision are left out while both records are unchanged since.
 export async function findDuplicateContacts(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "contacts", "read");
   const { contactId } = parseOrThrow(findDuplicateContactsSchema, input);
@@ -54,6 +56,7 @@ export async function findDuplicateContacts(ctx: Ctx, input: unknown) {
     }
   }
 
+  for (const id of await decidedCandidateIds(db, contactId, [...reasons.keys()])) reasons.delete(id);
   if (reasons.size === 0) return [];
   const matches = await db.contact.findMany({
     where: { id: { in: [...reasons.keys()] }, deletedAt: null },

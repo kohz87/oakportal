@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { maskIdNumber } from "@/lib/crypto/id-number/mask-id-number";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { getContactSchema } from "./schemas";
@@ -19,8 +20,10 @@ export async function getContact(ctx: Ctx, input: unknown) {
   });
   const links = await db.companyContact.findMany({ where: { contactId, deletedAt: null }, orderBy: { createdAt: "asc" } });
   const companyIds = links.map((link) => link.companyId);
+  // Company names are shown only to people who may read companies.
+  const canReadCompanies = await hasPermission(ctx, "companies", "read");
   const companies =
-    companyIds.length === 0
+    !canReadCompanies || companyIds.length === 0
       ? []
       : await db.company.findMany({ where: { id: { in: companyIds }, deletedAt: null }, select: { id: true, name: true, uen: true } });
   const companyById = new Map(companies.map((company) => [company.id, company]));
@@ -33,7 +36,7 @@ export async function getContact(ctx: Ctx, input: unknown) {
       fullName: contact.fullName,
       alias: contact.alias,
       identificationType: contact.identificationType,
-      idNumberMasked: maskIdNumber(contact.idNumberPrefix, contact.idNumberLast4),
+      idNumberMasked: maskIdNumber(contact.idNumberPrefix, contact.idNumberLast4, contact.idNumberEncrypted !== null),
       nationality: contact.nationality,
       dateOfBirth: contact.dateOfBirth,
       gender: contact.gender,

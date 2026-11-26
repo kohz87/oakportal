@@ -27,6 +27,7 @@ export async function searchAcraEntities(ctx: Ctx, input: AcraSearchInput) {
       entityName: true,
       entityStatus: true,
       entityType: true,
+      companyTypeDescription: true,
       registrationIncorporateDate: true,
       primarySsicCode: true,
       primarySsicDescription: true,

@@ -1,0 +1,64 @@
+import type { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
+import { MS_PER_DAY } from "@/lib/time/format-constants";
+import { singaporeDay } from "@/server/tasks/scoped-day";
+
+export type HealthTask = { id: string; status: TaskStatus; dueDate: Date | null };
+export type HealthStage = {
+  taskId: string;
+  name: string;
+  position: number;
+  status: TaskStageStatus;
+  startedAt: Date | null;
+  completedAt: Date | null;
+};
+export type PipelineHealthStage = {
+  name: string;
+  position: number;
+  openTasks: number;
+  completedInWindow: number;
+  averageDays: number | null;
+};
+export type PipelineHealth = { openTasks: number; overdueTasks: number; stages: PipelineHealthStage[] };
+
+const CLOSED_TASK: readonly string[] = ["COMPLETED", "CANCELLED"];
+const OPEN_STAGE: readonly string[] = ["NOT_STARTED", "WAITING", "IN_PROGRESS", "FAILED"];
+
+// Counts open tasks per stage, and the average days a stage took (completed within the window).
+// Stages are grouped by position and name, because task stages do not point back at pipeline stages.
+export function computePipelineHealth(input: {
+  tasks: readonly HealthTask[];
+  stages: readonly HealthStage[];
+  now: Date;
+  windowDays?: number;
+}): PipelineHealth {
+  const windowStart = input.now.getTime() - (input.windowDays ?? 90) * MS_PER_DAY;
+  const today = singaporeDay(input.now).getTime();
+  const open = new Map(input.tasks.filter((task) => !CLOSED_TASK.includes(task.status)).map((task) => [task.id, task]));
+  const overdueTasks = [...open.values()].filter((task) => task.dueDate !== null && task.dueDate.getTime() < today).length;
+  const groups = new Map<string, { name: string; position: number; taskIds: Set<string>; durations: number[] }>();
+  for (const stage of input.stages) {
+    const key = stage.position + ":" + stage.name;
+    let group = groups.get(key);
+    if (!group) {
+      group = { name: stage.name, position: stage.position, taskIds: new Set<string>(), durations: [] };
+      groups.set(key, group);
+    }
+    if (open.has(stage.taskId) && OPEN_STAGE.includes(stage.status)) group.taskIds.add(stage.taskId);
+    const { startedAt, completedAt } = stage;
+    if (stage.status === "COMPLETED" && startedAt && completedAt && completedAt.getTime() >= windowStart) {
+      group.durations.push((completedAt.getTime() - startedAt.getTime()) / MS_PER_DAY);
+    }
+  }
+  const stages = [...groups.values()]
+    .sort((a, b) => a.position - b.position)
+    .map((group) => ({
+      name: group.name,
+      position: group.position,
+      openTasks: group.taskIds.size,
+      completedInWindow: group.durations.length,
+      averageDays: group.durations.length === 0
+        ? null
+        : Math.round((group.durations.reduce((sum, value) => sum + value, 0) / group.durations.length) * 10) / 10,
+    }));
+  return { openTasks: open.size, overdueTasks, stages };
+}

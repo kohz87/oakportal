@@ -11,6 +11,8 @@ export async function unlinkContactFromCompany(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "contacts", "update");
   const { companyId, contactId, relationship } = parseOrThrow(unlinkContactSchema, input);
   return getScopedDb(ctx).$transaction(async (tx) => {
+    const company = await tx.company.findFirst({ where: { id: companyId }, select: { name: true } });
+    const contact = await tx.contact.findFirst({ where: { id: contactId }, select: { fullName: true } });
     const result = await tx.companyContact.updateMany({
       where: { companyId, contactId, deletedAt: null, ...(relationship ? { relationship } : {}) },
       data: { deletedAt: new Date() },
@@ -21,6 +23,12 @@ export async function unlinkContactFromCompany(ctx: Ctx, input: unknown) {
       resource: "contacts",
       resourceId: contactId,
       summary: "Ended " + result.count + " company role(s) for contact",
+    });
+    await writeAudit(tx, ctx, {
+      action: "COMPANY_CONTACT_UNLINKED",
+      resource: "companies",
+      resourceId: companyId,
+      summary: "Ended " + (contact?.fullName ?? "contact") + " as " + (relationship ?? "all roles") + (company ? " at " + company.name : ""),
     });
     return { companyId, contactId, endedCount: result.count };
   });

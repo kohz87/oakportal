@@ -1,14 +1,17 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { getCompanySchema } from "./schemas";
 import { toPlain } from "./to-plain";
+import { pickPrimaryDetails } from "./pick-primary-details";
 import { withoutIdSecrets } from "./without-id-secrets";
 
-// Loads one live company with its related records. Each child list is a separate scoped query.
+// Loads one live company with its related records. Each child list is a separate scoped query. Linked contacts are
+// listed only for callers with contacts:read; others get contactCount and an empty contacts list.
 export async function getCompany(ctx: Ctx, input: unknown) {
   const { companyId } = parseOrThrow(getCompanySchema, input);
   await requirePermission(ctx, "companies", "read");
@@ -30,17 +33,27 @@ export async function getCompany(ctx: Ctx, input: unknown) {
       db.noteTab.findMany({ where: { companyId }, orderBy: [{ order: "asc" }, { createdAt: "asc" }] }),
     ]);
 
-  const contactIds = links.map((link) => link.contactId);
-  const [contacts, owners] = await Promise.all([
+  // Contact names, emails and phones are contacts data: without contacts:read the page gets a count only.
+  const canReadContacts = await hasPermission(ctx, "contacts", "read");
+  const contactIds = canReadContacts ? links.map((link) => link.contactId) : [];
+  const [contacts, details, owners] = await Promise.all([
     contactIds.length === 0
       ? Promise.resolve([])
       : db.contact.findMany({
           where: { id: { in: contactIds } },
           select: { id: true, fullName: true, contactType: true },
         }),
+    contactIds.length === 0
+      ? Promise.resolve([])
+      : db.contactDetail.findMany({
+          where: { contactId: { in: contactIds }, detailType: { in: ["EMAIL", "PHONE"] }, deletedAt: null },
+          orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+          select: { contactId: true, detailType: true, value: true },
+        }),
     loadUserNames(ctx, company.ownerUserId ? [company.ownerUserId] : []),
   ]);
   const contactById = new Map(contacts.map((contact) => [contact.id, contact]));
+  const detailsById = pickPrimaryDetails(details);
 
   return toPlain({
     company: { ...company, ownerName: company.ownerUserId ? (owners.get(company.ownerUserId) ?? null) : null },
@@ -51,12 +64,16 @@ export async function getCompany(ctx: Ctx, input: unknown) {
     formerNames,
     charges,
     auditor,
-    contacts: links.map((link) => ({
+    canReadContacts,
+    contactCount: links.length,
+    contacts: (canReadContacts ? links : []).map((link) => ({
       id: link.id,
       relationship: link.relationship,
       isPrimary: link.isPrimary,
       isPoc: link.isPoc,
       contact: contactById.get(link.contactId) ?? null,
+      email: detailsById.get(link.contactId)?.email ?? null,
+      phone: detailsById.get(link.contactId)?.phone ?? null,
     })),
     sharePointFolder,
     notes,

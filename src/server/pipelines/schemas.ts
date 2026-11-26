@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+export const ACTION_TYPES = ["MANUAL", "COMPANY_PROFILE", "DOCUMENT_GENERATION", "ESIGNING"] as const;
+export const OUTCOME_TYPES = ["COMPANY", "GENERATED_DOCUMENT", "ESIGNING_ENVELOPE"] as const;
+
+export const idSchema = z.string().trim().min(1).max(64);
+const nameSchema = z.string().trim().min(1).max(200);
+const descriptionSchema = z.string().trim().max(2000);
+
+const checklistItemSchema = z.object({ label: z.string().trim().min(1).max(300) }).strict();
+const branchSchema = z.object({ outcomeType: z.enum(OUTCOME_TYPES), goToStageId: idSchema }).strict();
+const baseConfigShape = {
+  checklistItems: z.array(checklistItemSchema).max(50).optional(),
+  branches: z.array(branchSchema).max(10).optional(),
+};
+
+// Settings allowed per stage action type. Anything else is rejected.
+export const stageConfigSchemas = {
+  MANUAL: z.object(baseConfigShape).strict(),
+  COMPANY_PROFILE: z.object({ ...baseConfigShape, allowCreate: z.boolean().optional() }).strict(),
+  DOCUMENT_GENERATION: z.object({ ...baseConfigShape, templateIds: z.array(idSchema).min(1).max(20).optional() }).strict(),
+  ESIGNING: z.object({
+    ...baseConfigShape,
+    signingOrder: z.enum(["PARALLEL", "SEQUENTIAL", "MIXED"]).optional(),
+    expiresInDays: z.number().int().positive().max(365).optional(),
+  }).strict(),
+};
+
+export const stageInputSchema = z.object({
+  name: nameSchema,
+  description: descriptionSchema.nullable().optional(),
+  actionType: z.enum(ACTION_TYPES),
+  icon: z.string().trim().min(1).max(100).optional(),
+  isRequired: z.boolean().optional(),
+  actionConfig: z.record(z.string(), z.unknown()).optional(),
+}).strict();
+
+export const pipelineListSchema = z.object({ search: z.string().trim().max(200).optional() }).strict();
+export const createPipelineSchema = z.object({
+  name: nameSchema,
+  description: descriptionSchema.nullable().optional(),
+}).strict();
+export const pipelineIdSchema = z.object({ pipelineId: idSchema }).strict();
+export const versionIdSchema = z.object({ versionId: idSchema }).strict();
+export const addStageSchema = z.object({ versionId: idSchema, stage: stageInputSchema }).strict();
+export const updateStageSchema = z.object({
+  stageId: idSchema,
+  patch: stageInputSchema.partial().refine((value) => Object.keys(value).length > 0, "Nothing to change."),
+}).strict();
+export const reorderStagesSchema = z.object({
+  versionId: idSchema,
+  stageIds: z.array(idSchema).min(1).max(100),
+}).strict();
+export const stageIdSchema = z.object({ stageId: idSchema }).strict();

@@ -5,9 +5,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { PrismaClient } from "@/generated/prisma/client";
 import { encryptText } from "@/lib/crypto/encrypt-text";
 import { ValidationError } from "@/lib/errors";
-import { createTestWorkspace, type TestWorkspace } from "./support/create-test-workspace";
-import { deleteTestWorkspace } from "./support/delete-test-workspace";
-import { loadTestDb } from "./support/test-db";
+import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { loadTestDb } from "./helpers/test-db";
 
 vi.mock("@/lib/mail/send-via-smtp", () => ({ sendViaSmtp: vi.fn() }));
 

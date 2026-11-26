@@ -20,6 +20,7 @@ export { SelectInput, type SelectInputProps, type SelectOption } from "./SelectI
 export { TextArea, type TextAreaProps } from "./TextArea";
 export { SearchBox, type SearchBoxProps } from "./SearchBox";
 export { DataTable, type DataTableProps, type DataColumn } from "./DataTable";
+export { EditRowLink } from "./EditRowLink";
 export { ListRow, type ListRowProps } from "./ListRow";
 export { KeyValue, type KeyValueProps, type KeyValuePair } from "./KeyValue";
 export { Stepper, type StepperProps, type StepperStep } from "./Stepper";

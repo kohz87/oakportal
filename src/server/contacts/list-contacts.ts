@@ -4,9 +4,13 @@ import { maskIdNumber } from "@/lib/crypto/id-number/mask-id-number";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { hashIdNumber } from "@/lib/crypto/id-number/hash-id-number";
+import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
+import { loadContactCompanyLinks } from "./load-contact-company-links";
 import { listContactsSchema } from "./schemas";
 
-// Lists live contacts. Search matches full name, corporate name, email or phone.
+// Lists live contacts. Search matches full name, corporate name, email or phone, or an exact ID number (matched on the keyed hash, never decrypted).
+// Each row carries the nationality and the active company links (id, name); names need companies:read.
 // The mask comes from the stored prefix and last four characters; nothing is decrypted and no plain number is returned.
 export async function listContacts(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "contacts", "read");
@@ -20,20 +24,26 @@ export async function listContacts(ctx: Ctx, input: unknown) {
       select: { contactId: true },
     });
     const contactIds = detailHits.flatMap((d) => (d.contactId ? [d.contactId] : []));
+    const normalizedId = normalizeIdNumber(search);
+    const idHash = normalizedId.length >= 5 && /\d/.test(normalizedId) ? hashIdNumber(normalizedId) : null;
     where.OR = [
+      ...(idHash ? [{ idNumberHash: idHash }] : []),
       { fullName: { contains: search, mode: "insensitive" } },
       { corporateName: { contains: search, mode: "insensitive" } },
       { id: { in: contactIds } },
     ];
   }
   const rows = await db.contact.findMany({ where, orderBy: [{ fullName: "asc" }, { id: "asc" }], take: limit });
+  const links = await loadContactCompanyLinks(ctx, rows.map((row) => row.id));
   return rows.map((row) => ({
     id: row.id,
     contactType: row.contactType,
     fullName: row.fullName,
     corporateName: row.corporateName,
     identificationType: row.identificationType,
-    idNumberMasked: maskIdNumber(row.idNumberPrefix, row.idNumberLast4),
+    idNumberMasked: maskIdNumber(row.idNumberPrefix, row.idNumberLast4, row.idNumberEncrypted !== null),
+    nationality: row.nationality,
+    companies: links.get(row.id) ?? [],
     isActive: row.isActive,
     updatedAt: row.updatedAt,
   }));

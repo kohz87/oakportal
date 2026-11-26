@@ -1,0 +1,26 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { ActivityTab } from "./ActivityTab";
+import type { CompanyTab } from "./company-tabs";
+import type { CompanyView } from "./company-view";
+import { ComingLaterTab } from "./ComingLaterTab";
+import { ContactsTab } from "./ContactsTab";
+import { OverviewTab } from "./OverviewTab";
+import { ProfileTab } from "./ProfileTab";
+import { ScreeningTab } from "./ScreeningTab";
+
+export interface TabBodyProps {
+  tab: CompanyTab;
+  companyId: string;
+  view: CompanyView;
+  ctx: Ctx;
+}
+
+// Picks the body for the active tab.
+export function TabBody({ tab, companyId, view, ctx }: TabBodyProps) {
+  if (tab === "overview") return <OverviewTab companyId={companyId} view={view} />;
+  if (tab === "profile") return <ProfileTab companyId={companyId} view={view} />;
+  if (tab === "contacts") return <ContactsTab companyId={companyId} view={view} />;
+  if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} />;
+  if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
+  return <ComingLaterTab tab={tab} />;
+}

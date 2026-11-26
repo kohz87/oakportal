@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { updateContactAction } from "../../actions/update-contact-action";
+import { ContactForm } from "../../_components/ContactForm";
+import type { ContactFormInitial } from "../../_components/contact-form-initial";
+import { loadContactOrNotFound } from "../../_data/load-contact-or-not-found";
+
+export const metadata: Metadata = { title: "Edit contact · Oakportal" };
+
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  const ctx = await requireCtx();
+  const { contact } = await loadContactOrNotFound(ctx, id);
+  const initial: ContactFormInitial = {
+    contactId: contact.id,
+    contactType: contact.contactType,
+    fullName: contact.fullName,
+    nationality: contact.nationality ?? "",
+    identificationType: contact.identificationType ?? "",
+    idNumberMasked: contact.idNumberMasked ?? "",
+  };
+  return (
+    <>
+      <PageHead
+        breadcrumb={<Link href={"/contacts/" + id}>{contact.fullName}</Link>}
+        title="Edit contact"
+        subtitle="Changes are saved to the audit log"
+      />
+      <ContactForm mode="edit" action={updateContactAction} initial={initial} cancelHref={"/contacts/" + id} />
+    </>
+  );
+}

@@ -12,6 +12,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { canonicalText } from "./canonical-text";
+import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
 import { updateContactSchema } from "./schemas";
 
 // Updates the given fields of a live contact. A new ID number is re-encrypted and re-hashed.
@@ -77,7 +78,7 @@ export async function updateContact(ctx: Ctx, input: unknown) {
       contactType: after.contactType,
       fullName: after.fullName,
       identificationType: after.identificationType,
-      idNumberMasked: maskIdNumber(after.idNumberPrefix, after.idNumberLast4),
+      idNumberMasked: maskIdNumber(after.idNumberPrefix, after.idNumberLast4, after.idNumberEncrypted !== null),
     };
-  });
+  }).catch((err) => rethrowUniqueConflict(err, "Another contact already has this ID type and number."));
 }
