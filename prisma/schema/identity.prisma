@@ -67,6 +67,14 @@ model User {
   exchangeRatesCreated             ExchangeRate[]              @relation("ExchangeRateCreator")
   chartOfAccountsCreated           ChartOfAccount[]            @relation("ChartOfAccountCreator")
   chartOfAccountsMappingsCreated   ChartOfAccountsMapping[]    @relation("ChartOfAccountsMappingCreator")
+  connectorUsageLogs               ConnectorUsageLog[]
+  agentTokens                      AgentToken[]
+}
+
+// A suspended membership keeps the person in the workspace but refuses access to it; other workspaces are unaffected.
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
 }
 
 model Membership {
@@ -74,6 +82,7 @@ model Membership {
   userId      String
   workspaceId String
   roleId      String
+  status      MembershipStatus @default(ACTIVE)
   createdAt   DateTime  @default(now())
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)

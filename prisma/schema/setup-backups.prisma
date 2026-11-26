@@ -1,0 +1,109 @@
+// Backups. WorkspaceBackup files are StoredFile rows (composite FK on workspaceId). SystemBackup and
+// BackupSettings are whole-install records and carry no workspaceId.
+
+model WorkspaceBackup {
+  id                String       @id @default(cuid())
+  workspaceId       String
+  name              String?
+  backupType        BackupType   @default(MANUAL)
+  status            BackupStatus @default(PENDING)
+  storedFileId      String?
+  manifestJson      Json?
+  databaseSizeBytes BigInt       @default(0)
+  filesSizeBytes    BigInt       @default(0)
+  totalSizeBytes    BigInt       @default(0)
+  filesCount        Int          @default(0)
+  progress          Int          @default(0)
+  currentStep       String?
+  errorMessage      String?
+  errorDetails      Json?
+  restoredAt        DateTime?
+  restoredById      String?
+  retentionDays     Int?
+  expiresAt         DateTime?
+  createdById       String?
+  createdAt         DateTime     @default(now())
+  completedAt       DateTime?
+  deletedAt         DateTime?
+  workspace         Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  storedFile        StoredFile?  @relation(fields: [workspaceId, storedFileId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, status])
+  @@index([workspaceId, storedFileId])
+  @@index([expiresAt])
+}
+
+model BackupSchedule {
+  id                  String    @id @default(cuid())
+  workspaceId         String    @unique
+  cronPattern         String
+  isEnabled           Boolean   @default(false)
+  timezone            String    @default("Asia/Singapore")
+  retentionDays       Int       @default(30)
+  maxBackups          Int       @default(10)
+  lastRunAt           DateTime?
+  lastBackupId        String?
+  nextRunAt           DateTime?
+  lastError           String?
+  consecutiveFailures Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+}
+
+/// Whole-install backup: every workspace, table and stored file, locked with the backup password.
+model SystemBackup {
+  id                   String              @id @default(cuid())
+  name                 String
+  source               SystemBackupSource  @default(MANUAL)
+  status               BackupStatus        @default(PENDING)
+  archiveKey           String?
+  sizeBytes            BigInt              @default(0)
+  rowsCount            Int                 @default(0)
+  filesCount           Int                 @default(0)
+  manifestJson         Json?
+  progress             Int                 @default(0)
+  currentStep          String?
+  errorMessage         String?
+  createdById          String?
+  restoredAt           DateTime?
+  restoredById         String?
+  createdAt            DateTime            @default(now())
+  completedAt          DateTime?
+  updatedAt            DateTime            @updatedAt
+  deletedAt            DateTime?
+  sharePointStatus     SharePointCopyStatus?
+  sharePointItemId     String?
+  sharePointWebUrl     String?
+  sharePointError      String?
+  sharePointUploadedAt DateTime?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Single row (id "default"): backup password (AES-256-GCM via src/lib/crypto) and the full-backup schedule.
+/// sharePointConnectorId is a Connector id, kept without a foreign key because this row is not workspace-scoped.
+model BackupSettings {
+  id                    String    @id @default("default")
+  passwordCiphertext    String?
+  passwordUpdatedAt     DateTime?
+  scheduleEnabled       Boolean   @default(false)
+  cronPattern           String    @default("0 2 * * *")
+  timezone              String    @default("Asia/Singapore")
+  maxBackups            Int       @default(14)
+  nextRunAt             DateTime?
+  lastRunAt             DateTime?
+  lastBackupId          String?
+  lastError             String?
+  consecutiveFailures   Int       @default(0)
+  updatedAt             DateTime  @updatedAt
+  updatedById           String?
+  sharePointConnectorId String?
+  sharePointDriveId     String?
+  sharePointFolderId    String?
+  sharePointFolderName  String?
+  sharePointFolderUrl   String?
+  sharePointMaxBackups  Int       @default(30)
+}

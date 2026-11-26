@@ -30,6 +30,8 @@ export const PLACEHOLDER_CATALOGUE: readonly PlaceholderEntry[] = [
   { key: "contact.email", label: "Primary contact email", group: "Contact" },
   { key: "contact.phone", label: "Primary contact phone", group: "Contact" },
   { key: "firm.name", label: "Firm name", group: "Firm" },
+  { key: "firm.address", label: "Firm address", group: "Firm" },
+  { key: "firm.uen", label: "Firm UEN", group: "Firm" },
   { key: "today", label: "Today's date", group: "Date" },
 ];
 

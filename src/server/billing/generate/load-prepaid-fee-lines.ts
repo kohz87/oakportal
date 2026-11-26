@@ -7,22 +7,25 @@ export type PrepaidFeeLine = {
   clientServiceId: string;
   billingFrequency: "MONTHLY" | "QUARTERLY" | "SEMI_ANNUALLY" | "ANNUALLY" | "ONE_TIME" | "CUSTOM";
   startDayKey: string;
+  endDayKey: string | null;
   amountCents: bigint;
   currency: string;
 };
 
-// Active prepaid fee lines on active services that have a start date and a fixed cadence.
+// Active prepaid fee lines on active services that have a start date and a fixed cadence. Services marked billing-not-required
+// and lines marked included in the fee make nothing.
 export async function loadPrepaidFeeLines(tx: ScopedTx): Promise<PrepaidFeeLine[]> {
   const services = await tx.clientService.findMany({
-    where: { deletedAt: null, status: "ACTIVE" },
-    select: { id: true, companyId: true },
+    where: { deletedAt: null, status: "ACTIVE", billingDisposition: { not: "NOT_REQUIRED" } },
+    select: { id: true, companyId: true, endDate: true },
   });
   if (services.length === 0) return [];
-  const companyOf = new Map(services.map((service) => [service.id, service.companyId]));
+  const serviceOf = new Map(services.map((service) => [service.id, service]));
   const rows = await tx.clientServiceFeeLine.findMany({
     where: {
-      clientServiceId: { in: [...companyOf.keys()] },
+      clientServiceId: { in: [...serviceOf.keys()] },
       isActive: true,
+      isIncluded: false,
       deletedAt: null,
       billingTiming: "PREPAID",
       billingStartDate: { not: null },
@@ -32,10 +35,11 @@ export async function loadPrepaidFeeLines(tx: ScopedTx): Promise<PrepaidFeeLine[
   });
   return rows.map((row) => ({
     id: row.id,
-    companyId: companyOf.get(row.clientServiceId)!,
+    companyId: serviceOf.get(row.clientServiceId)!.companyId,
     clientServiceId: row.clientServiceId,
     billingFrequency: row.billingFrequency,
     startDayKey: storedDayKey(row.billingStartDate!),
+    endDayKey: serviceOf.get(row.clientServiceId)!.endDate ? storedDayKey(serviceOf.get(row.clientServiceId)!.endDate!) : null,
     amountCents: row.amountCents,
     currency: row.currency,
   }));

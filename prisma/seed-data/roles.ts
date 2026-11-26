@@ -17,7 +17,13 @@ const WORK_ACTIONS: readonly Action[] = [PermissionAction.READ, PermissionAction
 const READ_ONLY: readonly Action[] = [PermissionAction.READ];
 
 // Manager gets everything except DELETE on these resources.
-const MANAGER_NO_DELETE: readonly PermissionResource[] = ["users", "roles", "backup", "bin", "workspace"];
+const MANAGER_NO_DELETE: readonly PermissionResource[] = ["users", "roles", "bin", "workspace"];
+
+// Admin only: a backup download holds the whole workspace, and MCP tokens give an agent access to it.
+const ADMIN_ONLY: readonly PermissionResource[] = ["backup", "mcp"];
+
+// Manager can see the connectors (to know what is switched on) but not change them.
+const MANAGER_READ_ONLY: readonly PermissionResource[] = ["connectors"];
 
 // Work resources for Staff: READ + CREATE + UPDATE.
 const STAFF_WORK_RESOURCES: readonly PermissionResource[] = [
@@ -75,9 +81,13 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
     name: "Manager",
     description: "Manage assigned companies and operational workflows",
     isSystem: true,
-    grants: PERMISSION_RESOURCES.map((r): Grant => [
+    grants: PERMISSION_RESOURCES.filter((r) => !ADMIN_ONLY.includes(r)).map((r): Grant => [
       r,
-      MANAGER_NO_DELETE.includes(r) ? ALL_ACTIONS.filter((a) => a !== PermissionAction.DELETE) : ALL_ACTIONS,
+      MANAGER_READ_ONLY.includes(r)
+        ? READ_ONLY
+        : MANAGER_NO_DELETE.includes(r)
+          ? ALL_ACTIONS.filter((a) => a !== PermissionAction.DELETE)
+          : ALL_ACTIONS,
     ]),
   },
   {
@@ -99,7 +109,8 @@ export const ROLE_SEEDS: readonly RoleSeed[] = [
     name: "Auditor",
     description: "Read-only access to audit logs, companies and documents",
     isSystem: false,
-    grants: PERMISSION_RESOURCES.map((r): Grant => [r, READ_ONLY]),
+    // Everything but the Admin-only resources and the connectors (which hold secrets).
+    grants: PERMISSION_RESOURCES.filter((r) => !ADMIN_ONLY.includes(r) && !MANAGER_READ_ONLY.includes(r)).map((r): Grant => [r, READ_ONLY]),
   },
   {
     name: "Data Entry Clerk",

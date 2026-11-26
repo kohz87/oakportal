@@ -14,7 +14,7 @@ export function AccountingSystemCard({ exportHref }: AccountingSystemCardProps) 
         <ListRow
           title="CSV export"
           subtitle="Available today: the current view"
-          right={<ButtonLink href={exportHref} size="sm" variant="default">Download</ButtonLink>}
+          right={<ButtonLink href={exportHref} prefetch={false} size="sm" variant="default">Download</ButtonLink>}
         />
       </div>
     </Card>

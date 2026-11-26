@@ -9,12 +9,17 @@ model Connector {
   status          ConnectorStatus @default(ENABLED)
   calls           Int             @default(0)
   lastUsedAt      DateTime?
+  lastTestedAt    DateTime?
+  lastTestStatus  ConnectorTestStatus?
+  lastTestMessage String?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   sharePointFolders         CompanySharePointFolder[]
   esigningSharePointFilings EsigningSharePointFiling[]
+  usageLogs                 ConnectorUsageLog[]
+  modelConfigs              ConnectorModelConfig[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId, type])
@@ -45,6 +50,7 @@ model StoredFile {
   esigningSignatureValues   EsigningDocumentFieldValue[] @relation("EsigningSignatureFile")
   esigningArtifacts         EsigningIssuedArtifact[]     @relation("EsigningArtifactFile")
   formUploads               FormUpload[]
+  workspaceBackups          WorkspaceBackup[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId])

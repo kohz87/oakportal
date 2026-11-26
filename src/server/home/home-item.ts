@@ -1,0 +1,40 @@
+// One row on a Home card. Every row has a title, a context line, a link and a tone.
+export type HomeTone = "red" | "amber" | "blue" | "green" | "grey" | "violet";
+
+// Where a row came from. Start here ranks the first six kinds in this order (see rank-start-here.ts).
+export type HomeSource =
+  | "overdue-deadline"
+  | "overdue-task"
+  | "attention-envelope"
+  | "pending-approval"
+  | "coverage-error"
+  | "overdue-request"
+  | "coverage"
+  | "failed-batch"
+  | "failed-extraction"
+  | "failed-envelope"
+  | "failed-connector"
+  | "week-deadline"
+  | "week-task";
+
+export interface HomeItem {
+  id: string;
+  source: HomeSource;
+  title: string;
+  context: string;
+  href: string;
+  tone: HomeTone;
+  companyId: string | null;
+  companyName: string | null;
+  // The day the row is about, "YYYY-MM-DD" in Singapore time. Null when it has none.
+  dayKey: string | null;
+  // Start here pill text, for example "Start here · 3 days late". Null on the other cards.
+  pill: string | null;
+  // True when Score drafted the row. The Score tag shows only while Score is connected.
+  scoreDrafted: boolean;
+}
+
+export interface SectionResult {
+  count: number;
+  items: HomeItem[];
+}

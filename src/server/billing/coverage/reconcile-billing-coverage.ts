@@ -3,6 +3,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { GENERATION_TRANSACTION_OPTIONS } from "../billing-limits";
 import { assertPersonCtx } from "../assert-person-ctx";
 import { computeCoverageIssues } from "./compute-coverage-issues";
 import { applyCoverage } from "./apply-coverage";
@@ -28,5 +29,5 @@ export async function reconcileBillingCoverage(ctx: Ctx): Promise<CoverageCounts
       });
     }
     return counts;
-  });
+  }, GENERATION_TRANSACTION_OPTIONS);
 }

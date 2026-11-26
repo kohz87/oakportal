@@ -31,7 +31,7 @@ export function buildSnapshotData(input: TemplateDataInput): Record<string, unkn
       email: contact?.email ?? null,
       phone: contact?.phone ?? null,
     },
-    firm: { name: input.firmName },
+    firm: { name: input.firmName, address: input.firmAddress ?? null, uen: input.firmUen ?? null },
     today: formatDate(input.today),
     officers: c.officers.map(officerRow),
     shareholders: c.shareholders.map(shareholderRow),

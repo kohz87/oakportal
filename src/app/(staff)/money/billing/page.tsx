@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: PageProps) {
         breadcrumb="Money"
         title="Billing"
         subtitle="Billing occurrences from active services and their fee lines"
-        actions={<ButtonLink href={exportHref}>Export CSV</ButtonLink>}
+        actions={<ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>}
       />
       <BillingCoverageBanner banner={banner} />
       <div className="tools">

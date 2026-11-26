@@ -729,3 +729,225 @@ src/server/esigning/public/map-view-to-page.ts — maps wizard-view coordinates 
 src/server/esigning/public/map-view-to-page.test.ts — unit tests for the mapper and for stamping a rotated, cropped page.
 src/server/esigning/public/completion-stale-cutoff.ts — the 15-minute stale-claim cutoff for completion runs.
 src/server/esigning/public/next-artifact-version.ts — the next issued-artifact version, highest existing plus 1.
+src/server/admin-identity/all-grant-keys.ts — Every resource and action pair a role can hold
+src/server/admin-identity/assert-admin-remains.ts — Refuses a change that would leave the workspace with no active Admin who can sign in
+src/server/admin-identity/assert-holds-grants.ts — Nobody can give out, or manage, a permission they do not hold themselves
+src/server/admin-identity/assert-holds-role-grants.ts — A person may only manage someone whose role holds no more than they do
+src/server/admin-identity/assert-person.ts — Users and roles are managed by signed-in people only
+src/server/admin-identity/assert-role-name-free.ts — Role names are unique per workspace
+src/server/admin-identity/build-added-mail.ts — The notice for someone who already has an account and is added to another workspace
+src/server/admin-identity/build-invite-mail.ts — The set-password email for a new account
+src/server/admin-identity/build-permission-matrix.test.ts — Build permission matrix tests
+src/server/admin-identity/build-permission-matrix.ts — One row per resource, one flag per action
+src/server/admin-identity/build-set-password-link.ts — builds the set-password link on the reset page
+src/server/admin-identity/count-active-admins.ts — counts active, passworded system Admins
+src/server/admin-identity/create-role.ts — creates an empty custom role, audited
+src/server/admin-identity/deactivate-member.ts — Suspends a person in this workspace only (Membership.status), ends their sessions here, audited
+src/server/admin-identity/delete-role.ts — deletes an unused custom role, audited
+src/server/admin-identity/deliver-mail.ts — sendMail wrapper that logs and reports failure
+src/server/admin-identity/derive-member-status.test.ts — unit test for status derivation
+src/server/admin-identity/derive-member-status.ts — ACTIVE, INVITED or SUSPENDED from account and membership state
+src/server/admin-identity/diff-grants.test.ts — unit test for diff and grant parsing
+src/server/admin-identity/diff-grants.ts — added and removed grant keys
+src/server/admin-identity/get-role-permissions.ts — one role with its permission matrix
+src/server/admin-identity/grant-keys.ts — grant key format, action order, split helper
+src/server/admin-identity/guard-last-admin.test.ts — unit test for the last-Admin rule
+src/server/admin-identity/guard-last-admin.ts — pure last-Admin check
+src/server/admin-identity/identity-client.ts — type of the raw identity client
+src/server/admin-identity/invite-context.ts — invite input and result types
+src/server/admin-identity/invite-existing-user.ts — adds an existing account to the workspace, sends notice
+src/server/admin-identity/invite-new-user.ts — creates account, membership and set-password token
+src/server/admin-identity/invite-user.ts — invite entry point, routes new or existing
+src/server/admin-identity/is-admin-role.ts — system Admin role check
+src/server/admin-identity/is-counted-admin.ts — counted-Admin predicate
+src/server/admin-identity/is-unique-violation.ts — detects unique constraint failures
+src/server/admin-identity/issue-set-password-token.ts — creates a reset token, stores only its hash
+src/server/admin-identity/last-admin-message.ts — shared last-Admin error message
+src/server/admin-identity/list-roles.ts — roles with member and permission counts
+src/server/admin-identity/list-workspace-users.ts — people in the workspace with status and last sign-in
+src/server/admin-identity/load-member.ts — Membership with account, membership status and role (raw read)
+src/server/admin-identity/load-role-grant-keys.ts — stored grants of a role as keys
+src/server/admin-identity/load-role.ts — role of this workspace or NotFound
+src/server/admin-identity/parse-grant-keys.ts — validates posted grants against resources and actions
+src/server/admin-identity/reactivate-member.ts — Lifts a suspension in this workspace (Membership.status back to ACTIVE), audited
+src/server/admin-identity/remove-member.ts — removes membership and ends sessions here, audited
+src/server/admin-identity/rename-role.ts — renames a custom role, audited
+src/server/admin-identity/role-summary.ts — role list select and mapper
+src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
+src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
+src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
+src/server/admin-identity/update-member-role.ts — changes a person's role, audited
+src/server/audit-log/audit-select.ts — audit columns for list and export
+src/server/audit-log/build-audit-csv.test.ts — CSV tests
+src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or after values
+src/server/audit-log/build-audit-where.test.ts — where-builder tests (Singapore day bounds)
+src/server/audit-log/build-audit-where.ts — audit filters to a Prisma where
+src/server/audit-log/count-audit-stats.ts — counts since a moment: all, MCP, client links
+src/server/audit-log/escape-csv-cell.ts — quotes a CSV cell and neutralises spreadsheet formulas
+src/server/audit-log/export-audit-log.ts — filtered rows for CSV, capped at 5,000, export audited
+src/server/audit-log/get-audit-entry.ts — one audit entry with before and after
+src/server/audit-log/list-audit-log.ts — paged, filtered audit list
+src/server/audit-log/schemas.ts — zod schemas and types for audit filters
+src/server/audit-log/singapore-day-start.ts — start of a Singapore calendar day
+src/server/audit-log/singapore-month-start.ts — start of the current Singapore month
+src/server/backups/assert-backup-writer.ts — refuses agents for backup writes
+src/server/backups/backup-error-message.ts — user-safe backup failure message
+src/server/backups/backup-row-filter.ts — rows left out of a model export
+src/server/backups/backup-select.ts — backup columns the screens read
+src/server/backups/backup-system-grants.ts — grants for the scheduled backup job
+src/server/backups/build-workspace-archive.ts — builds the workspace tar archive
+src/server/backups/collect-backup-payload.ts — reads rows and stored files to export
+src/server/backups/count-model-rows.ts — counts a model's rows
+src/server/backups/create-workspace-backup.ts — creates a workspace backup
+src/server/backups/default-backup-name.ts — default backup name
+src/server/backups/delete-workspace-backup.ts — deletes a backup and its file
+src/server/backups/download-workspace-backup.ts — reads a completed backup's file
+src/server/backups/fail-workspace-backup.ts — marks a backup failed
+src/server/backups/find-workspace-backup.ts — finds one live backup in the workspace
+src/server/backups/finish-workspace-backup.ts — marks a backup completed
+src/server/backups/get-backup-schedule.ts — reads the backup schedule
+src/server/backups/list-workspace-backups.ts — lists live backups
+src/server/backups/model-delegate.ts — looks up a model delegate on a scoped client
+src/server/backups/preview-workspace-restore.ts — compares a backup with current data
+src/server/backups/prune-workspace-backups.ts — deletes backups beyond the keep count
+src/server/backups/read-model-rows.ts — reads a model's rows
+src/server/backups/read-schema-migration.ts — newest applied migration name
+src/server/backups/remove-backup-bytes.ts — removes a backup file's bytes
+src/server/backups/restore-preview-types.ts — restore preview types
+src/server/backups/run-due-backup-schedule.ts — runs a due schedule
+src/server/backups/save-backup-schedule.ts — saves the backup schedule
+src/server/backups/schemas.ts — zod schemas for backup input
+src/server/connectors/ai-model-ids-of.ts — distinct AI model ids of a connector
+src/server/connectors/assert-person-connector.ts — refuses changes by agents
+src/server/connectors/assert-required-secrets.ts — field errors for missing required secrets
+src/server/connectors/bearer-headers.ts — bearer header for API-key probes
+src/server/connectors/connector-dto.ts — browser-safe connector and usage DTO types
+src/server/connectors/connector-network.test.ts — every connection test against mocked network
+src/server/connectors/connector-test-outcome.ts — type of a test result
+src/server/connectors/connector-types.ts — connector types in display order
+src/server/connectors/get-connector.ts — one redacted connector
+src/server/connectors/is-https-or-loopback.ts — An https address, or plain http only for this machine (localhost and 127.0.0.1), for development
+src/server/connectors/list-connector-model-ids.ts — model ids set up for one connector
+src/server/connectors/list-connector-usage.ts — usage log rows
+src/server/connectors/list-connectors.ts — lists redacted connectors
+src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
+src/server/connectors/load-default-connector.ts — default enabled connector of a type
+src/server/connectors/load-sharepoint-settings.ts — validated SharePoint settings of the default connector
+src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
+src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
+src/server/connectors/probe-get.ts — one GET probe with timeout
+src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
+src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
+src/server/connectors/provider-schemas.ts — zod settings schemas per connector type (stored shape)
+src/server/connectors/read-connector-config.ts — decrypts saved settings, empty object when unreadable
+src/server/connectors/record-connector-test.ts — stores the result, usage row and audit entry
+src/server/connectors/redact-connector-config.ts — schema-driven split into visible values and secret-set flags
+src/server/connectors/run-connector-test.ts — dispatches a test by connector type
+src/server/connectors/schemas.ts — zod inputs for connector services
+src/server/connectors/secret-keys.ts — secret fields per type, required secrets, messages
+src/server/connectors/set-connector-default.ts — makes a connector the default of its type
+src/server/connectors/set-connector-enabled.ts — switches a connector on or off
+src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
+src/server/connectors/test-ai-connection.ts — tiny AI completion test
+src/server/connectors/test-connector.ts — tests a saved connector
+src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test
+src/server/connectors/test-screening-connection.ts — screening reachability test
+src/server/connectors/test-sharepoint-connection.ts — Graph token and library read test
+src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message
+src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no secrets
+src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
+src/server/connectors/to-usage-dto.ts — usage row to DTO
+src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit
+src/server/home/closed-task-statuses.ts — task statuses that are finished
+src/server/home/day-key-difference.test.ts — unit test for day differences
+src/server/home/day-key-difference.ts — whole days between two day keys
+src/server/home/empty-section.ts — empty SectionResult
+src/server/home/format-day-key.test.ts — unit test for the date label
+src/server/home/format-day-key.ts — day key to "25 Nov 2026" and "Wed 25 Nov 2026"
+src/server/home/format-day-label.ts — "Wed 25 Nov 2026" for a "YYYY-MM-DD" day key
+src/server/home/greeting-for-hour.test.ts — unit test for greetings
+src/server/home/greeting-for-hour.ts — Good morning/afternoon/evening by Singapore hour
+src/server/home/group-items-by-day.test.ts — unit tests for day grouping
+src/server/home/group-items-by-day.ts — groups rows by day, earliest first
+src/server/home/home-clock.ts — builds today, today's key and this week's range from now
+src/server/home/home-item.ts — HomeItem, HomeSource, HomeTone and SectionResult types
+src/server/home/home-limits.ts — rows per source (3) and rows for the week (10)
+src/server/home/home-subtitle.test.ts — unit tests for the subtitle
+src/server/home/home-subtitle.ts — the line under the greeting
+src/server/home/instant-day-key.ts — Singapore day key of an instant
+src/server/home/is-score-connected.ts — whether the workspace has a CONNECTED Score connection
+src/server/home/late-text.ts — "N days late" wording
+src/server/home/list-due-this-week.ts — this week's deadlines and tasks, grouped by day
+src/server/home/list-for-approval.ts — For approval section, soft-wrapped
+src/server/home/list-need-a-fix.ts — Need a fix total and first rows across its sources
+src/server/home/load-attention-envelope-items.ts — declined or expired envelopes (Start here)
+src/server/home/load-coverage-items.ts — open billing coverage issues, blocking only or all
+src/server/home/load-failed-batch-items.ts — failed document generation batches (Need a fix)
+src/server/home/load-failed-connector-items.ts — enabled connectors whose last test failed (Need a fix)
+src/server/home/load-failed-envelope-items.ts — envelopes whose signed copy failed (Need a fix)
+src/server/home/load-failed-extraction-items.ts — vault documents whose extraction failed (Need a fix)
+src/server/home/load-home-data.ts — loads every Home section in parallel
+src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here)
+src/server/home/load-overdue-request-items.ts — sent, unexpired document requests past due (Start here)
+src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
+src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
+src/server/home/load-start-here.ts — gathers all Start here sources and picks the top item
+src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
+src/server/home/load-week-task-items.ts — my open tasks due this week
+src/server/home/my-company-ids.ts — companies assigned to the user, or null for no limit
+src/server/home/pick-start-here.ts — The single most urgent candidate, or null when there is none
+src/server/home/proposal-source-label.ts — label for a proposal's source
+src/server/home/rank-start-here.test.ts — unit tests for ranking and pick
+src/server/home/rank-start-here.ts — pure ranking for Start here (source order, then oldest day)
+src/server/home/soft-section.ts — runs one source; logs non-permission failures and returns empty
+src/server/home/start-here-priority.ts — Most urgent first: overdue deadlines, then overdue tasks, then envelopes, approvals, billing gaps and requests
+src/server/mcp/assert-mcp-person.ts — refuses agents for MCP changes
+src/server/mcp/connect-score.ts — connects Score and returns its token once
+src/server/mcp/create-agent-token.ts — creates an agent token
+src/server/mcp/disconnect-score.ts — disconnects Score and revokes its token
+src/server/mcp/enabled-tool-names.ts — names of switched-on tools
+src/server/mcp/get-score-connection.ts — Score connection for the page
+src/server/mcp/insert-agent-token.ts — stores a token and its audit entry
+src/server/mcp/list-agent-tokens.ts — lists agent tokens without hashes
+src/server/mcp/list-tool-settings.ts — lists tools with their switches
+src/server/mcp/read-tool-overrides.ts — saved switches by tool name
+src/server/mcp/revoke-agent-token.ts — revokes a token
+src/server/mcp/schemas.ts — zod schemas for MCP input
+src/server/mcp/score-token-name.ts — name of the Score token
+src/server/mcp/set-tool-enabled.ts — turns a tool on or off
+src/server/recycle-bin/deleted-item.ts — DeletedItem type
+src/server/recycle-bin/deleted-kinds.ts — bin kinds, labels and permission resource per kind
+src/server/recycle-bin/deleted-loaders.ts — loader for each kind
+src/server/recycle-bin/is-foreign-key-error.ts — detects a P2003 foreign-key failure
+src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts
+src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
+src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
+src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
+src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin
+src/server/recycle-bin/load-deleted-partials.ts — deleted partials for the bin
+src/server/recycle-bin/load-deleted-templates.ts — deleted or archived templates for the bin
+src/server/recycle-bin/load-deleted-vault.ts — deleted vault documents for the bin
+src/server/recycle-bin/purge-deleted-before.ts — runs the four guarded purges for a cutoff
+src/server/recycle-bin/purge-document-templates.ts — hard-deletes old unused templates
+src/server/recycle-bin/purge-forms.ts — hard-deletes old forms with no submissions or uploads
+src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unreferenced generated documents
+src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
+src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
+src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
+src/server/recycle-bin/restore-form.ts — restores a deleted form
+src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
+src/server/recycle-bin/restore-partial.ts — restores an archived partial
+src/server/recycle-bin/restore-template.ts — restores an archived template, active again
+src/server/recycle-bin/schemas.ts — zod schemas for bin input
+src/server/recycle-bin/try-purge.ts — runs one purge; a foreign-key failure counts as skipped
+src/server/workspace-settings/detect-logo-type.ts — PNG or JPEG check from the bytes, 2 MB limit
+src/server/workspace-settings/get-workspace-settings.ts — name, logo file id and time zone for the settings page
+src/server/workspace-settings/read-workspace-logo.ts — logo bytes for the preview
+src/server/workspace-settings/remove-workspace-logo.ts — clears the logo, audited
+src/server/workspace-settings/require-person-actor.ts — refuses agents, client links and system work
+src/server/workspace-settings/save-workspace-logo.ts — stores a logo and points the letterhead at it, audited
+src/server/workspace-settings/schemas.ts — zod schema for the workspace name
+src/server/workspace-settings/timezone.ts — fixed Asia/Singapore time zone
+src/server/workspace-settings/update-workspace-firm.ts — Saves the firm address and UEN
+src/server/workspace-settings/update-workspace-name.ts — renames the workspace (firm name), audited

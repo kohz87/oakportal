@@ -1,0 +1,37 @@
+// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// The columns a role list needs, with its member and permission counts.
+export const ROLE_SUMMARY_SELECT = {
+  id: true,
+  name: true,
+  description: true,
+  isSystem: true,
+  _count: { select: { memberships: true, permissions: true } },
+} as const;
+
+export type RoleSummary = {
+  id: string;
+  name: string;
+  description: string;
+  isSystem: boolean;
+  memberCount: number;
+  permissionCount: number;
+};
+
+type RoleSummaryRow = {
+  id: string;
+  name: string;
+  description: string;
+  isSystem: boolean;
+  _count: { memberships: number; permissions: number };
+};
+
+export function toRoleSummary(row: RoleSummaryRow): RoleSummary {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    isSystem: row.isSystem,
+    memberCount: row._count.memberships,
+    permissionCount: row._count.permissions,
+  };
+}

@@ -2,17 +2,24 @@ import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import type { ScopedTx } from "../scoped-tx";
 import { SCHEDULE_GENERATION_PREFIX, PREPAID_SCHEDULE_ENTRY_KEY } from "../billing-constants";
 import { enumeratePrepaidPeriods } from "../schedule/enumerate-prepaid-periods";
+import type { ExpectedOccurrence } from "./expected-occurrence";
 import { loadPrepaidFeeLines } from "./load-prepaid-fee-lines";
 
 // One open occurrence per fee line per prepaid period whose expected date is in the window. Existing rows
-// (any status) are never duplicated: the unique key skips them, so a second run creates nothing.
-export async function generatePrepaidOccurrences(tx: ScopedTx, workspaceId: string, window: { from: string; to: string }): Promise<number> {
+// (any status) are never duplicated: the unique key skips them, so a second run creates nothing. Also returns the schedule
+// the lines call for, so rows that no longer match it can be cancelled and moved ones realigned.
+export async function generatePrepaidOccurrences(
+  tx: ScopedTx,
+  workspaceId: string,
+  window: { from: string; to: string },
+): Promise<{ created: number; expected: ExpectedOccurrence[] }> {
   const lines = await loadPrepaidFeeLines(tx);
   const rows = lines.flatMap((line) => enumeratePrepaidPeriods({
     cadence: line.billingFrequency,
     startDate: line.startDayKey,
     from: window.from,
     to: window.to,
+    endDate: line.endDayKey,
   }).map((period) => ({
     workspaceId,
     companyId: line.companyId,
@@ -29,7 +36,7 @@ export async function generatePrepaidOccurrences(tx: ScopedTx, workspaceId: stri
     operativeCurrency: line.currency,
     status: "OPEN" as const,
   })));
-  if (rows.length === 0) return 0;
+  if (rows.length === 0) return { created: 0, expected: [] };
   const result = await tx.billingOccurrence.createMany({ data: rows, skipDuplicates: true });
-  return result.count;
+  return { created: result.count, expected: rows };
 }

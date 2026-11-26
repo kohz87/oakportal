@@ -15,6 +15,9 @@ src/lib/ai/openrouter-provider.ts — OpenRouter chat completion provider
 src/lib/ai/openrouter-request.ts — Builds OpenRouter request body
 src/lib/ai/openrouter-response-schema.ts — Zod schema for OpenRouter response
 src/lib/ai/types.ts — AI request, result and provider types
+src/lib/ai/record-ai-usage.ts — Writes one ConnectorUsageLog row per AI call: purpose, model, tokens, outcome; never the prompt
+src/lib/ai/resolve-purpose-model.test.ts — resolver tests
+src/lib/ai/resolve-purpose-model.ts — model for a purpose, else the default
 
 ## src/lib/audit
 src/lib/audit/audit-actor-type.ts — Ctx actor to audit actor type
@@ -97,7 +100,7 @@ src/lib/db/assert-oakportal-db.test.ts — Tests for the Oakcloud database guard
 src/lib/db/assert-oakportal-db.ts — Refuses connection strings that could reach Oakcloud's database
 src/lib/db/assert-safe-query-args.test.ts — Tests for the include/select guard
 src/lib/db/assert-safe-query-args.ts — Rejects include or select of relations that are not allowed
-src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms and money models)
+src/lib/db/business-models.ts — Models scoped by workspace (CRM, work, documents, e-signing, forms, money and setup models)
 src/lib/db/check-nested.ts — Applies the nested-write guard with the known Json fields
 src/lib/db/check-write-data.ts — Blocks moving rows to another workspace
 src/lib/db/client.ts — Raw Prisma client (pg adapter)
@@ -400,6 +403,8 @@ src/lib/proposals/write-result.ts — What a write service returns when it can e
 src/lib/jobs/jobs/document-request-reminders.ts — reminder job (not registered)
 src/lib/jobs/jobs/billing-reconcile.ts — nightly billing reconcile job (registered at 23 3 * * *)
 src/lib/jobs/jobs/forms-cleanup.ts — purges expired form drafts and orphan form uploads, and their stored files.
+src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (not registered)
+src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates
@@ -474,3 +479,94 @@ src/lib/uploads/upload-file.ts — checked upload type
 src/lib/uploads/validate-upload-size.test.ts — tests for validate upload size
 src/lib/uploads/validate-upload-size.ts — size check
 src/lib/workspace/get-workspace-name.ts — the display name of one workspace (the firm name on documents)
+src/lib/workspace/get-workspace-firm.ts — The firm details documents show: the workspace name, address and UEN
+src/lib/workspace/write-workspace-firm.ts — Saves the firm address and UEN that documents show
+src/lib/workspace/write-workspace-name.ts — raw Workspace rename with audit in one transaction
+src/lib/audit-diff/diff-json.test.ts — Diff json tests
+src/lib/audit-diff/diff-json.ts — The paths that were added, removed or changed between two audit snapshots, sorted by path
+src/lib/audit-diff/display-leaf.ts — The text shown for one leaf: a secret value is always "[redacted]"
+src/lib/audit-diff/flatten-json.ts — Flattens a JSON value into path -> leaf
+src/lib/audit-diff/format-diff-value.ts — Shows one leaf value as short text
+src/lib/audit-diff/is-plain-object.ts — True for a JSON object (not an array, not null)
+src/lib/audit-diff/is-secret-key.ts — Keys whose values never appear in the audit drawer: passwords, tokens, secrets, encrypted copies and hashes
+src/lib/audit-diff/types.ts — One changed path between two audit snapshots
+src/lib/backup/backup-file-name.ts — File name for a downloaded backup, in UTC: oakportal-workspace-20261127T040000.tar.gz
+src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup file
+src/lib/backup/backup-models.ts — Models that a backup leaves out
+src/lib/backup/backup-units.test.ts — Backup units tests
+src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
+src/lib/backup/count-ndjson-rows.ts — The number of non-empty lines in an NDJSON entry
+src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
+src/lib/backup/encode-json-bytes.ts — A value as pretty JSON bytes (UTF-8)
+src/lib/backup/encode-ndjson.ts — One JSON object per line, UTF-8
+src/lib/backup/file-entry-name.ts — The archive entry that holds one stored file's bytes
+src/lib/backup/format-bytes.ts — Sizes as the backup screen shows them: "512 B", "3.4 KB", "226 MB", "1.2 GB"
+src/lib/backup/gunzip-bytes.ts — Throws when the bytes are not gzip data; callers report that as a damaged backup
+src/lib/backup/gzip-bytes.ts — Gzip bytes
+src/lib/backup/json-replacer.ts — JSON has no BigInt form, so a BigInt is written as its decimal text
+src/lib/backup/manifest-schema.ts — What a backup file says about itself
+src/lib/backup/read-backup-manifest.ts — Opens a backup file (gzip of a tar archive) and returns its manifest
+src/lib/backup/schedule/backup-schedule-types.ts — Types for a backup schedule: daily or weekly, with a Singapore time of day
+src/lib/backup/schedule/backup-schedule.test.ts — Tests for the schedule to cron conversion and the next run time
+src/lib/backup/schedule/cron-to-schedule.ts — The reverse of scheduleToCron for the two patterns this screen writes; anything else is null
+src/lib/backup/schedule/next-backup-run.ts — The first run time strictly after after, at the given Singapore wall-clock time
+src/lib/backup/schedule/parse-time-of-day.ts — "HH:MM" in 24-hour time, or null when the text is not a time of day
+src/lib/backup/schedule/schedule-to-cron.ts — Daily runs every day; weekly runs on Sundays
+src/lib/backup/tar/block-padding.ts — Zero bytes needed after a file's data to reach the next 512-byte block
+src/lib/backup/tar/build-tar-archive.ts — A ustar archive: each entry is a header block, its bytes padded to 512, then two zero blocks at the end
+src/lib/backup/tar/build-tar-header.ts — A ustar header block for one regular file
+src/lib/backup/tar/concat-bytes.ts — Joins byte arrays end to end in one new array
+src/lib/backup/tar/parse-tar-octal.ts — Reads an octal tar field
+src/lib/backup/tar/read-tar-entries.ts — Reads the regular files of a ustar archive, in order
+src/lib/backup/tar/read-tar-name.ts — The entry name: text up to the first NUL in the 100-byte name field
+src/lib/backup/tar/tar-archive.test.ts — Tar archive tests
+src/lib/backup/tar/tar-checksum.ts — The header checksum: the sum of every header byte, with the checksum field itself counted as spaces
+src/lib/backup/tar/tar-octal.ts — Octal text for a tar numeric field: zero-padded digits and a trailing NUL, exactly width bytes long
+src/lib/backup/tar/tar-types.ts — One file inside a tar archive: its name in the archive, its bytes and its modification time (Unix seconds)
+src/lib/backup/tar/write-ascii-field.ts — Copies ASCII text into a fixed-width header field
+src/lib/mcp/find-catalogue-tool.ts — The catalogue entry for a tool name, or undefined for a name that is not a tool
+src/lib/mcp/mcp-catalogue.test.ts — Mcp catalogue tests
+src/lib/mcp/resolve-tool-states.ts — Each catalogue tool with its switch
+src/lib/mcp/token/agent-token-format.ts — token prefix and length constants
+src/lib/mcp/token/agent-token.test.ts — unit tests for token helpers
+src/lib/mcp/token/build-agent-token.ts — makes a token, its prefix and hash
+src/lib/mcp/token/expiry-from-days.ts — expiry moment from days
+src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
+src/lib/mcp/token/token-status.ts — active, expired or revoked status
+src/lib/mcp/tool-catalogue.ts — The tools Score will get through the MCP server (Phase 8)
+src/lib/mcp/tool-types.ts — tool definition and state types
+src/lib/sharepoint/assert-fragment-size.ts — fragment size rule (320 KiB multiple, under 60 MiB)
+src/lib/sharepoint/build-client-folder-path.ts — Clients/company/subfolders path
+src/lib/sharepoint/cache-key-of.ts — cache key from tenant, client and secret fingerprint
+src/lib/sharepoint/chunk-ranges.ts — splits a file into fragment ranges
+src/lib/sharepoint/clear-token-cache.ts — clears cached tokens
+src/lib/sharepoint/content-range-header.ts — Content-Range value
+src/lib/sharepoint/create-child-folder.ts — creates a folder, or returns the existing one
+src/lib/sharepoint/create-upload-session.ts — opens an upload session
+src/lib/sharepoint/drive-item-path.ts — Graph path of a drive item
+src/lib/sharepoint/drive-item-schema.ts — driveItem zod schema and type
+src/lib/sharepoint/encode-path-segments.ts — encodes and joins path segments
+src/lib/sharepoint/ensure-client-folder-path.ts — ensures Clients/company folder
+src/lib/sharepoint/ensure-folder-path.ts — creates missing folders top down
+src/lib/sharepoint/fetch-graph-token.ts — client-credentials token request
+src/lib/sharepoint/get-drive-item-by-path.ts — item at a path or null
+src/lib/sharepoint/get-graph-token.ts — cached or fresh token
+src/lib/sharepoint/graph-constants.ts — Graph URLs, upload limits, root folder name
+src/lib/sharepoint/graph-error.ts — Graph error with status and fixed message
+src/lib/sharepoint/graph-request.ts — authorised Graph call
+src/lib/sharepoint/join-drive-path.ts — folder path plus sanitised file name
+src/lib/sharepoint/list-drive-children.ts — lists children with paging
+src/lib/sharepoint/parse-drive-item.ts — validates an item response
+src/lib/sharepoint/put-fragment.ts — PUTs one fragment without a bearer token
+src/lib/sharepoint/read-cached-token.ts — cached token or null
+src/lib/sharepoint/resolve-drive-id.ts — configured or site default library
+src/lib/sharepoint/sanitize-and-paths.test.ts — name, path and chunk tests
+src/lib/sharepoint/sanitize-folder-name.ts — makes a name SharePoint-safe
+src/lib/sharepoint/sharepoint-settings.ts — settings type
+src/lib/sharepoint/token-cache.test.ts — cache and token request tests
+src/lib/sharepoint/token-store.ts — in-memory token map
+src/lib/sharepoint/upload-and-folders.test.ts — upload and folder creation tests with mocked fetch
+src/lib/sharepoint/upload-file.ts — chooses small or large upload
+src/lib/sharepoint/upload-large-file.ts — uploads through a session, fragment by fragment
+src/lib/sharepoint/upload-small-file.ts — one simple PUT up to 4 MiB
+src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry margin

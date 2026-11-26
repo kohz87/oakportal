@@ -16,6 +16,7 @@ export type FeeLineRow = {
   postpaidTrigger: string | null;
   tieredPricing: unknown;
   isActive: boolean;
+  isIncluded: boolean;
   displayOrder: number;
 };
 
@@ -38,6 +39,7 @@ export async function listFeeLines(ctx: Ctx, clientServiceId: string): Promise<F
     postpaidTrigger: row.postpaidTrigger,
     tieredPricing: row.tieredPricing,
     isActive: row.isActive,
+    isIncluded: row.isIncluded,
     displayOrder: row.displayOrder,
   }));
 }

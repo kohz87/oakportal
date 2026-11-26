@@ -254,6 +254,9 @@ src/server/agreements/update-agreement-draft.ts — Update agreement draft (serv
 src/server/agreements/variant-snapshot-types.ts — Variant snapshot types (service agreements).
 src/server/agreements/write-agreement-entities.ts — Write agreement entities (service agreements).
 src/server/agreements/write-agreement-items.ts — Write agreement items (service agreements).
+src/server/agreements/assert-no-signing-in-progress.ts — refuses manual activation while an envelope is SENT or IN_PROGRESS.
+src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETRYABLE with the error after an automatic activation fails.
+src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved.
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
@@ -281,6 +284,7 @@ src/server/billing/fee-lines/list-fee-lines.ts — live fee lines of a service
 src/server/billing/fee-lines/remove-fee-line.ts — removes a line, cancels its open rows
 src/server/billing/fee-lines/to-fee-line-data.ts — stored columns for a fee line
 src/server/billing/fee-lines/update-fee-line.ts — changes a fee line
+src/server/billing/fee-lines/list-company-fee-lines.ts — services of a company with their fee lines
 src/server/billing/fee-templates/create-fee-template.ts — adds a variant default fee
 src/server/billing/fee-templates/delete-fee-template.ts — removes a default fee
 src/server/billing/fee-templates/list-fee-templates.ts — defaults of one variant
@@ -295,6 +299,10 @@ src/server/billing/generate/generate-prepaid-occurrences.ts — prepaid rows for
 src/server/billing/generate/load-filings-by-rule.ts — completed filings by rule code, with year of assessment
 src/server/billing/generate/load-prepaid-fee-lines.ts — active prepaid lines for generation
 src/server/billing/generate/sync-open-occurrences.ts — reprices open rows dated today or later
+src/server/billing/generate/cancel-unmatched-occurrences.test.ts — tests for the cancel function.
+src/server/billing/generate/cancel-unmatched-occurrences.ts — cancels future open rows of a fee line whose period key is no longer planned.
+src/server/billing/generate/expected-occurrence.ts — ExpectedOccurrence type and its key function
+src/server/billing/generate/realign-matched-occurrence-dates.ts — moves the date of future matched rows
 src/server/billing/json-input.ts — Json input (billing).
 src/server/billing/list/build-occurrence-where.ts — where clause for the list
 src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter
@@ -309,6 +317,7 @@ src/server/billing/mutate/load-occurrence.ts — loads an occurrence or not-foun
 src/server/billing/mutate/mark-occurrences-billed.ts — bulk billed with date and reference (audited)
 src/server/billing/mutate/reopen-occurrence.ts — billed or waived back to open (audited)
 src/server/billing/mutate/waive-occurrence.ts — waives an open occurrence with reason (audited)
+src/server/billing/mutate/assert-tiered-quantities-entered.ts — refuses billing a tiered row with no quantity
 src/server/billing/outside/classify-outside-work.test.ts — classify tests
 src/server/billing/outside/classify-outside-work.ts — suggested action (+ test)
 src/server/billing/outside/list-outside-engagement.ts — companies with uncovered work
@@ -339,6 +348,7 @@ src/server/billing/tiered/units-cost.ts — Units cost (tiered pricing).
 src/server/billing/timing-rules.ts — Timing rules (billing).
 src/server/billing/timing/derive-billing-timing.test.ts — timing state tests
 src/server/billing/timing/derive-billing-timing.ts — Derive billing timing (billing).
+src/server/billing/billing-limits.ts — BILLING_BULK_LIMIT (500) and the generation transaction timeout options
 src/server/coa/account-type-label.test.ts — Tests for account type label (chart of accounts).
 src/server/coa/account-type-label.ts — Account type label (chart of accounts).
 src/server/coa/account-type-order.ts — Account type order (chart of accounts).

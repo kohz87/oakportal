@@ -1,11 +1,13 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
 import { assertAgreementDraft } from "./assert-agreement-draft";
+import { assertNoSigningInProgress } from "./assert-no-signing-in-progress";
 import { createAgreementService } from "./create-agreement-service";
 import { rulesForVariants } from "./rules-for-variants";
 import { loadAgreementRow } from "./load-agreement-row";
@@ -18,12 +20,15 @@ export type ActivationSource = "MANUAL" | "ESIGNING";
 // Turns a draft agreement into live services: one client service per item and covered company, with the item's
 // fee lines copied and the variant's deadline rules started. All in one transaction, so a failure leaves the draft
 // as it was. Deadlines are re-planned afterwards. Activating an effective agreement again does nothing.
+// By hand (MANUAL) it needs a signed-in person, is refused while the letter is out for signing, and finalises a rendered
+// draft letter. The e-signing hook (a system ctx) skips those three.
 export async function activateAgreement(
   ctx: Ctx,
   input: unknown,
   source: ActivationSource = "MANUAL",
 ): Promise<{ agreementId: string; clientServiceIds: string[]; alreadyActive: boolean }> {
   const data = parseOrThrow(agreementRefSchema, input);
+  if (ctx.actor === "agent") throw new PermissionError("Only a signed-in person can activate an agreement.");
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "services", "create");
   const scoped = getScopedDb(ctx);
@@ -36,6 +41,13 @@ export async function activateAgreement(
   const problems = viewProblems(toAgreementView(agreement));
   if (problems.length > 0) {
     throw new ValidationError("Finish the agreement before activating it.", { agreement: problems });
+  }
+
+  if (source === "MANUAL") {
+    await assertNoSigningInProgress(ctx, agreement.generatedDocumentId);
+    if (agreement.generatedDocument.status === "DRAFT" && agreement.generatedDocument.pdfFileId) {
+      await finaliseGeneratedDocument(ctx, { documentId: agreement.generatedDocumentId });
+    }
   }
 
   const rulesByVariant = await rulesForVariants(ctx, agreement.items.map((item) => item.serviceVariantId));
@@ -82,6 +94,7 @@ export async function activateAgreement(
       data: {
         status: "EFFECTIVE",
         activationStatus: "COMPLETED",
+        activationLastError: null,
         activatedAt: now,
         signedAt: source === "ESIGNING" ? now : agreement.signedAt,
       },

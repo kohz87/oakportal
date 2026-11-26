@@ -1,0 +1,36 @@
+import type { ConnectorType } from "@/generated/prisma/client";
+import type { ConnectorDto } from "@/server/connectors/connector-dto";
+import { AcraFields } from "./AcraFields";
+import { AiFields } from "./AiFields";
+import { MasRatesFields } from "./MasRatesFields";
+import { ScreeningFields } from "./ScreeningFields";
+import { SharePointFields } from "./SharePointFields";
+import { SmtpFields } from "./SmtpFields";
+
+export interface ConnectorFieldsByTypeProps {
+  type: ConnectorType;
+  connector: ConnectorDto | null;
+}
+
+// Picks the fields for one connector type. Saved values fill the inputs; secrets show only "set".
+export function ConnectorFieldsByType({ type, connector }: ConnectorFieldsByTypeProps) {
+  const values = connector?.values ?? {};
+  const secretsSet = connector?.secretsSet ?? {};
+  switch (type) {
+    case "AI":
+      return <AiFields values={values} secretsSet={secretsSet} />;
+    case "SMTP":
+      return <SmtpFields values={values} secretsSet={secretsSet} />;
+    case "SHAREPOINT":
+      return <SharePointFields values={values} secretsSet={secretsSet} />;
+    case "MAS_RATES":
+      return <MasRatesFields values={values} secretsSet={secretsSet} />;
+    case "ACRA":
+      return <AcraFields values={values} secretsSet={secretsSet} />;
+    case "SCREENING":
+      return <ScreeningFields values={values} secretsSet={secretsSet} />;
+    case "ACCOUNTING":
+    case "STORAGE":
+      return <p className="foot-note">This connector type cannot be set up yet.</p>;
+  }
+}

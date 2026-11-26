@@ -6,10 +6,12 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonCtx } from "../assert-person-ctx";
 import { markBilledSchema } from "../schemas";
+import { assertTieredQuantitiesEntered } from "./assert-tiered-quantities-entered";
 
 export type MarkBilledResult = { billed: number; skipped: number };
 
-// Marks open occurrences billed on a date with an optional invoice reference. Rows that are not open are skipped.
+// Marks open occurrences billed on a date with an optional invoice reference. Rows that are not open are skipped. A tiered
+// occurrence with no quantity entered yet refuses the whole request.
 export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<MarkBilledResult> {
   assertPersonCtx(ctx);
   await requirePermission(ctx, "billing", "update");
@@ -17,6 +19,7 @@ export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<M
   const ids = [...new Set(data.ids)];
   const reference = data.externalReference ? data.externalReference : null;
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await assertTieredQuantitiesEntered(tx, ids);
     const now = new Date();
     const result = await tx.billingOccurrence.updateMany({
       where: { id: { in: ids }, status: "OPEN" },

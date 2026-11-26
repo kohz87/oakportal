@@ -1,0 +1,38 @@
+// Setup enums: backups, connector test results and the Score connection.
+
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  RESTORING
+  RESTORED
+  DELETED
+}
+
+enum BackupType {
+  MANUAL
+  SCHEDULED
+}
+
+enum SystemBackupSource {
+  MANUAL
+  SCHEDULED
+  UPLOADED
+}
+
+enum SharePointCopyStatus {
+  UPLOADING
+  UPLOADED
+  FAILED
+}
+
+enum ConnectorTestStatus {
+  PASSED
+  FAILED
+}
+
+enum ScoreConnectionStatus {
+  CONNECTED
+  DISCONNECTED
+}

@@ -1,0 +1,50 @@
+// MCP tool switches, agent tokens for MCP clients, and the single Score connection per workspace.
+
+model McpToolSetting {
+  id          String    @id @default(cuid())
+  workspaceId String
+  toolName    String
+  enabled     Boolean   @default(true)
+  updatedAt   DateTime  @updatedAt
+  updatedById String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, toolName])
+}
+
+model AgentToken {
+  id              String           @id @default(cuid())
+  workspaceId     String
+  name            String
+  tokenHash       String           @unique
+  tokenPrefix     String
+  scopes          String[]
+  createdById     String
+  lastUsedAt      DateTime?
+  revokedAt       DateTime?
+  expiresAt       DateTime?
+  createdAt       DateTime         @default(now())
+  workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  createdBy       User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  scoreConnection ScoreConnection?
+
+  // Composite key: a Score connection can only point at a token of the same workspace.
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([createdById])
+}
+
+model ScoreConnection {
+  id          String                @id @default(cuid())
+  workspaceId String                @unique
+  baseUrl     String
+  status      ScoreConnectionStatus @default(DISCONNECTED)
+  connectedAt DateTime?
+  tokenId     String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  token       AgentToken?          @relation(fields: [workspaceId, tokenId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@unique([workspaceId, tokenId])
+}

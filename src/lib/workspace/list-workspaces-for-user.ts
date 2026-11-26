@@ -10,7 +10,7 @@ export type WorkspaceOption = {
 
 export async function listWorkspacesForUser(userId: string): Promise<WorkspaceOption[]> {
   const rows = await db.membership.findMany({
-    where: { userId, workspace: { status: "ACTIVE" } },
+    where: { userId, status: "ACTIVE", workspace: { status: "ACTIVE" } },
     orderBy: { createdAt: "asc" },
     select: {
       roleId: true,

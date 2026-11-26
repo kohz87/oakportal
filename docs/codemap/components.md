@@ -153,3 +153,5 @@ src/styles/vault.css — Vault
 src/styles/intake.css — Intake inbox and BizFile upload
 src/styles/billing.css — banner tints (import it in `src/styles/index.css`)
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
+src/styles/home.css — new: Home-only classes (hero, summary card, rows, day groups, Score strip)
+src/styles/people.css — new; .perm-5 matrix, roles list layout (editor must import it)

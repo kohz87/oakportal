@@ -2,6 +2,9 @@ model Workspace {
   id                               String                            @id @default(cuid())
   name                             String
   slug                             String                            @unique
+  // The firm details documents show (placeholders firm.address and firm.uen).
+  firmAddress                      String?
+  firmUen                          String?
   status                           WorkspaceStatus                   @default(ACTIVE)
   createdAt                        DateTime                          @default(now())
   updatedAt                        DateTime                          @updatedAt
@@ -110,4 +113,11 @@ model Workspace {
   exchangeRates                    ExchangeRate[]
   chartOfAccounts                  ChartOfAccount[]
   chartOfAccountsMappings          ChartOfAccountsMapping[]
+  connectorUsageLogs               ConnectorUsageLog[]
+  connectorModelConfigs            ConnectorModelConfig[]
+  workspaceBackups                 WorkspaceBackup[]
+  backupSchedule                   BackupSchedule?
+  mcpToolSettings                  McpToolSetting[]
+  agentTokens                      AgentToken[]
+  scoreConnection                  ScoreConnection?
 }

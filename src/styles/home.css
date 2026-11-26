@@ -1,0 +1,18 @@
+/* Home page (Start here hero and the three cards). Layout comes from score.css (.hero-card, .big3, .irow). */
+.home-summary{min-width:0}
+.home-empty{color:var(--muted);margin:8px 0}
+.home-footer{margin-top:auto;padding-top:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px}
+.home-row-context{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-row-action{flex:0 0 auto}
+.home-day{display:flex;flex-direction:column}
+.home-day-label{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.home-hero-plain{grid-template-columns:minmax(0,1fr)}
+.home-hero-main{min-width:0}
+.home-hero-pills{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.home-hero-title{font-size:25px;font-weight:600;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.home-hero-context{font-size:14.5px;color:var(--muted);margin:6px 0 0}
+.home-hero-action{display:flex;justify-content:flex-start}
+.home-score-strip{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 22px}
+.home-score-head{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
+.home-score-head b{display:block}
+.home-score-head span{font-size:13.5px;color:var(--muted)}

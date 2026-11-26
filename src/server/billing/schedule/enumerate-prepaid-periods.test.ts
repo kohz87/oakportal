@@ -10,6 +10,14 @@ describe("addMonthsToDayKey", () => {
   });
 });
 
+describe("enumeratePrepaidPeriods with an end date", () => {
+  it("makes no period that starts after the end date", () => {
+    const periods = enumeratePrepaidPeriods({ cadence: "MONTHLY", startDate: "2026-01-01", from: "2026-01-01", to: "2026-12-31", endDate: "2026-03-15" });
+    expect(periods.map((p) => p.billingPeriodKey)).toEqual(["2026-01", "2026-02", "2026-03"]);
+    expect(enumeratePrepaidPeriods({ cadence: "ONE_TIME", startDate: "2026-06-01", from: "2026-01-01", to: "2026-12-31", endDate: "2026-03-15" })).toEqual([]);
+  });
+});
+
 describe("enumeratePrepaidPeriods", () => {
   it("makes one monthly period per month inside the window", () => {
     const periods = enumeratePrepaidPeriods({ cadence: "MONTHLY", startDate: "2026-01-01", from: "2026-02-01", to: "2026-04-30" });

@@ -1,0 +1,55 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button, Field, Pill, TextInput } from "@/components/ui";
+import { connectScoreAction } from "../actions/connect-score-action";
+import type { McpActionState } from "../_lib/mcp-action-state";
+import { scoreStatusText } from "../_lib/score-status-text";
+import { DisconnectScoreButton } from "./DisconnectScoreButton";
+import { TokenReveal } from "./TokenReveal";
+
+export interface ScoreConnectionPanelProps {
+  connected: boolean;
+  baseUrl: string | null;
+  connectedAt: Date | null;
+  tokenPrefix: string | null;
+}
+
+const INITIAL: McpActionState = {};
+
+// Score's status and the connect or disconnect control. The connect form keeps the token it was given, so the
+// token stays on screen after the page refreshes to show Score as connected.
+export function ScoreConnectionPanel({ connected, baseUrl, connectedAt, tokenPrefix }: ScoreConnectionPanelProps) {
+  const [state, formAction, pending] = useActionState(connectScoreAction, INITIAL);
+  const messages = Object.values(state.fieldErrors ?? {}).flat();
+  return (
+    <div className="stack">
+      <div className="row">
+        <Pill tone={connected ? "green" : "grey"}>{connected ? "Connected" : "Not connected"}</Pill>
+      </div>
+      <span className="s">{scoreStatusText(connected, connectedAt, baseUrl)}</span>
+      {connected ? (
+        <>
+          {tokenPrefix ? <span className="foot-note">Token {tokenPrefix}••••• lists the tools that are on.</span> : null}
+          <DisconnectScoreButton />
+        </>
+      ) : (
+        <form action={formAction} className="stack">
+          <Field label="Score address">
+            <TextInput name="baseUrl" type="url" required maxLength={300} placeholder="https://score.example.com" />
+          </Field>
+          <div className="acts">
+            <Button type="submit" variant="primary" icon="plug" disabled={pending}>
+              Connect Score
+            </Button>
+          </div>
+          {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+          {messages.map((message, index) => (
+            <p key={index} role="alert" className="notice">{message}</p>
+          ))}
+        </form>
+      )}
+      {connected && state.revealed ? <TokenReveal token={state.revealed.token} message="Score is connected." /> : null}
+    </div>
+  );
+}

@@ -316,6 +316,8 @@ src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-
 src/app/(staff)/money/billing/_components/ReopenButton.tsx — reopen button
 src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and form
 src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
+src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
+src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
 src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
 src/app/(staff)/money/billing/_lib/format-day-key.ts — day key to "25 Nov 2026"
 src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
@@ -324,6 +326,7 @@ src/app/(staff)/money/billing/actions/defer-occurrence-action.ts — defer actio
 src/app/(staff)/money/billing/actions/mark-occurrences-billed-action.ts — bulk billed action
 src/app/(staff)/money/billing/actions/reopen-occurrence-action.ts — reopen action
 src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive action
+src/app/(staff)/money/billing/actions/enter-occurrence-quantity-action.ts — server action: enter a tiered occurrence quantity via enterOccurrenceQuantity.
 src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
 
 ## src/app/(staff)/money/coa
@@ -402,12 +405,49 @@ src/app/(staff)/services/page.tsx — Placeholder page for /services (Phase 2)
 
 ## src/app/(staff)/setup/audit
 src/app/(staff)/setup/audit/page.tsx — Placeholder page for /setup/audit (Phase 5)
+src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — client drawer with the redacted changes for one entry
+src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — GET filter form for the audit list
+src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table; the time cell opens the drawer
+src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
+src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
+src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
+src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
+src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
+src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
+src/app/(staff)/setup/audit/export/route.ts — CSV download of the filtered audit log
 
 ## src/app/(staff)/setup/backup
 src/app/(staff)/setup/backup/page.tsx — Placeholder page for /setup/backup (Phase 5)
+src/app/(staff)/setup/backup/[id]/download/content-disposition.ts — safe attachment header
+src/app/(staff)/setup/backup/[id]/download/route.ts — downloads a completed backup
+src/app/(staff)/setup/backup/_components/BackupRowActions.tsx — download and delete for one backup row
+src/app/(staff)/setup/backup/_components/BackupsTable.tsx — backup list table
+src/app/(staff)/setup/backup/_components/NewBackupButton.tsx — back up now button
+src/app/(staff)/setup/backup/_components/RestorePreviewPanel.tsx — picks a backup and previews restore
+src/app/(staff)/setup/backup/_components/RestorePreviewTable.tsx — restore preview counts table
+src/app/(staff)/setup/backup/_components/ScheduleForm.tsx — backup schedule form
+src/app/(staff)/setup/backup/_lib/backup-action-error.ts — maps backup errors to form state
+src/app/(staff)/setup/backup/_lib/backup-action-state.ts — backup action result type
+src/app/(staff)/setup/backup/_lib/backup-rows.ts — backup list display rows
+src/app/(staff)/setup/backup/_lib/backup-view.test.ts — unit tests for backup screen helpers
+src/app/(staff)/setup/backup/_lib/format-change.ts — signed change text
+src/app/(staff)/setup/backup/_lib/grid-min-style.ts — card grid style for the backup screen
+src/app/(staff)/setup/backup/_lib/human-model-name.ts — readable model name
+src/app/(staff)/setup/backup/_lib/next-run-text.ts — next scheduled run line
+src/app/(staff)/setup/backup/_lib/record-count.ts — row total from a manifest
+src/app/(staff)/setup/backup/_lib/restore-options.ts — completed backups as select options
+src/app/(staff)/setup/backup/_lib/schedule-form-values.ts — schedule form starting values
+src/app/(staff)/setup/backup/actions/create-backup-action.ts — starts a manual backup
+src/app/(staff)/setup/backup/actions/delete-backup-action.ts — deletes a backup
+src/app/(staff)/setup/backup/actions/preview-restore-action.ts — restore preview action
+src/app/(staff)/setup/backup/actions/save-backup-schedule-action.ts — saves the schedule form
 
 ## src/app/(staff)/setup/bin
 src/app/(staff)/setup/bin/page.tsx — Placeholder page for /setup/bin (Phase 5)
+src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
+src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text
+src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
 
 ## src/app/(staff)/setup/calendar
 src/app/(staff)/setup/calendar/page.tsx — Placeholder page for /setup/calendar (Phase 5)
@@ -417,9 +457,64 @@ src/app/(staff)/setup/catalog/page.tsx — Placeholder page for /setup/catalog (
 
 ## src/app/(staff)/setup/connectors
 src/app/(staff)/setup/connectors/page.tsx — Placeholder page for /setup/connectors (Phase 5)
+src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA dataset and key
+src/app/(staff)/setup/connectors/_components/AiFields.tsx — AI provider, key, models
+src/app/(staff)/setup/connectors/_components/ConnectorDefaultButton.tsx — make-default button
+src/app/(staff)/setup/connectors/_components/ConnectorDrawer.tsx — configure and add drawer
+src/app/(staff)/setup/connectors/_components/ConnectorEnabledButton.tsx — switch on or off button
+src/app/(staff)/setup/connectors/_components/ConnectorFieldsByType.tsx — picks fields by type
+src/app/(staff)/setup/connectors/_components/ConnectorForm.tsx — configure form and test section
+src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card with the connector table
+src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
+src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
+src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
+src/app/(staff)/setup/connectors/_components/ConnectorTabs.tsx — connectors and usage tabs
+src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
+src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
+src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
+src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
+src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
+src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
+src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
+src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
+src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
+src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
+src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
+src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
+src/app/(staff)/setup/connectors/_lib/first-param.ts — first value of a repeatable search param
+src/app/(staff)/setup/connectors/_lib/planned-providers.ts — planned accounting providers
+src/app/(staff)/setup/connectors/_lib/purpose-model-text.ts — saved model for a purpose
+src/app/(staff)/setup/connectors/_lib/read-connector-form-values.ts — drawer FormData to service values
+src/app/(staff)/setup/connectors/_lib/read-connector-search.ts — URL state (tab, drawers)
+src/app/(staff)/setup/connectors/actions/save-connector-action.ts — save from the drawer
+src/app/(staff)/setup/connectors/actions/set-connector-default-action.ts — make default
+src/app/(staff)/setup/connectors/actions/set-connector-enabled-action.ts — switch on or off
+src/app/(staff)/setup/connectors/actions/test-connector-action.ts — run a test, optional send to the signed-in user
 
 ## src/app/(staff)/setup/mcp
 src/app/(staff)/setup/mcp/page.tsx — Placeholder page for /setup/mcp (Phase 5)
+src/app/(staff)/setup/mcp/_components/AgentTokensTable.tsx — agent tokens table
+src/app/(staff)/setup/mcp/_components/DisconnectScoreButton.tsx — disconnect Score button
+src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
+src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx — agent token form
+src/app/(staff)/setup/mcp/_components/RevokeTokenButton.tsx — revoke token button
+src/app/(staff)/setup/mcp/_components/ScoreConnectionPanel.tsx — Score status and connect form
+src/app/(staff)/setup/mcp/_components/TokenReveal.tsx — shows a new token once
+src/app/(staff)/setup/mcp/_components/ToolToggleList.tsx — list of tool switches
+src/app/(staff)/setup/mcp/_components/ToolToggleRow.tsx — one tool switch
+src/app/(staff)/setup/mcp/_lib/grid-min-style.ts — card grid style for the MCP screen
+src/app/(staff)/setup/mcp/_lib/mcp-action-error.ts — maps MCP errors to form state
+src/app/(staff)/setup/mcp/_lib/mcp-action-state.ts — MCP action result type
+src/app/(staff)/setup/mcp/_lib/mcp-view.test.ts — unit tests for MCP screen helpers
+src/app/(staff)/setup/mcp/_lib/score-status-text.ts — Score status line
+src/app/(staff)/setup/mcp/_lib/token-rows.ts — token table display rows
+src/app/(staff)/setup/mcp/_lib/token-status-pill.ts — token status label and tone
+src/app/(staff)/setup/mcp/_lib/tool-kind-label.ts — label for each tool kind
+src/app/(staff)/setup/mcp/actions/connect-score-action.ts — connects Score from the form
+src/app/(staff)/setup/mcp/actions/create-agent-token-action.ts — makes an agent token from the form
+src/app/(staff)/setup/mcp/actions/disconnect-score-action.ts — disconnects Score
+src/app/(staff)/setup/mcp/actions/revoke-agent-token-action.ts — revokes an agent token
+src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
 
 ## src/app/(staff)/setup/partials/[id]
 src/app/(staff)/setup/partials/[id]/page.tsx — Placeholder page for /setup/partials/[id] (Phase 5)
@@ -429,6 +524,21 @@ src/app/(staff)/setup/partials/page.tsx — Placeholder page for /setup/partials
 
 ## src/app/(staff)/setup/roles
 src/app/(staff)/setup/roles/page.tsx — Placeholder page for /setup/roles (Phase 5)
+src/app/(staff)/setup/roles/_components/CreateRoleDialog.tsx — opens the create-role form
+src/app/(staff)/setup/roles/_components/CreateRoleForm.tsx — create-role form
+src/app/(staff)/setup/roles/_components/PermissionRow.tsx — one resource's checkboxes
+src/app/(staff)/setup/roles/_components/RenameRoleDialog.tsx — rename dialog
+src/app/(staff)/setup/roles/_components/RenameRoleForm.tsx — rename form
+src/app/(staff)/setup/roles/_components/RoleCardHeader.tsx — role title, rename and delete
+src/app/(staff)/setup/roles/_components/RoleList.tsx — role list links
+src/app/(staff)/setup/roles/_components/RolePermissionEditor.tsx — permission matrix form with Save
+src/app/(staff)/setup/roles/_lib/matrix-columns.ts — the five action columns
+src/app/(staff)/setup/roles/_lib/resource-labels.ts — labels for permission resources
+src/app/(staff)/setup/roles/actions/create-role-action.ts — create role server action
+src/app/(staff)/setup/roles/actions/delete-role-action.ts — delete server action
+src/app/(staff)/setup/roles/actions/rename-role-action.ts — rename server action
+src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and users screens
+src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
 
 ## src/app/(staff)/setup/rules
 src/app/(staff)/setup/rules/page.tsx — Placeholder page for /setup/rules (Phase 5)
@@ -438,9 +548,28 @@ src/app/(staff)/setup/templates/page.tsx — Placeholder page for /setup/templat
 
 ## src/app/(staff)/setup/users
 src/app/(staff)/setup/users/page.tsx — Placeholder page for /setup/users (Phase 5)
+src/app/(staff)/setup/users/_components/ChangeRoleDialog.tsx — dialog for changing a role
+src/app/(staff)/setup/users/_components/ChangeRoleForm.tsx — role select form
+src/app/(staff)/setup/users/_components/InviteUserDialog.tsx — opens the invite form
+src/app/(staff)/setup/users/_components/InviteUserForm.tsx — name, email and role form
+src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell
+src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
+src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
+src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with row actions
+src/app/(staff)/setup/users/_lib/to-member-rows.ts — row view model with labels and tones
+src/app/(staff)/setup/users/actions/invite-user-action.ts — invite server action
+src/app/(staff)/setup/users/actions/remove-member-action.ts — remove server action
+src/app/(staff)/setup/users/actions/revalidate-users.ts — refreshes users and roles screens
+src/app/(staff)/setup/users/actions/set-member-active-action.ts — suspend or reactivate server action
+src/app/(staff)/setup/users/actions/update-member-role-action.ts — role change server action
 
 ## src/app/(staff)/setup/workspace
 src/app/(staff)/setup/workspace/page.tsx — Placeholder page for /setup/workspace (Phase 5)
+src/app/(staff)/setup/workspace/_components/RemoveLogoButton.tsx — remove-logo button (client)
+src/app/(staff)/setup/workspace/_components/WorkspaceSettingsForm.tsx — name, time zone and logo form (client)
+src/app/(staff)/setup/workspace/actions/remove-workspace-logo-action.ts — remove-logo server action
+src/app/(staff)/setup/workspace/actions/save-workspace-action.ts — save name and logo server action
+src/app/(staff)/setup/workspace/logo/route.ts — serves the workspace logo for the preview
 
 ## src/app/(staff)/tasks
 src/app/(staff)/tasks/page.tsx — Placeholder page for /tasks (Phase 2)
@@ -562,6 +691,9 @@ src/app/(staff)/companies/[id]/actions/mark-item-received-action.ts — mark an 
 src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
 src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
 src/app/(staff)/companies/[id]/actions/create-agreement-action.ts — Create agreement server action for the agreements screen.
+src/app/(staff)/companies/[id]/actions/create-fee-line-action.ts — server action: add a fee line via createFeeLine.
+src/app/(staff)/companies/[id]/actions/remove-fee-line-action.ts — server action: remove a fee line via removeFeeLine.
+src/app/(staff)/companies/[id]/actions/update-fee-line-action.ts — server action: change a fee line via updateFeeLine.
 src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
 src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — wizard state and step container
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list

@@ -1,0 +1,66 @@
+import type { Prisma } from "@/generated/prisma/client";
+import { buildWorkspaceArchive } from "./build-workspace-archive";
+import { backupFileName } from "@/lib/backup/backup-file-name";
+import { BACKUP_MIME_TYPE } from "@/lib/backup/backup-format";
+import { gzipBytes } from "@/lib/backup/gzip-bytes";
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { logger } from "@/lib/log/logger";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import { storeFile } from "@/lib/storage/store-file";
+import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertBackupWriter } from "./assert-backup-writer";
+import { backupErrorMessage } from "./backup-error-message";
+import { BACKUP_SELECT } from "./backup-select";
+import { createBackupSchema } from "./schemas";
+import { defaultBackupName } from "./default-backup-name";
+import { failWorkspaceBackup } from "./fail-workspace-backup";
+import { finishWorkspaceBackup } from "./finish-workspace-backup";
+import { readSchemaMigration } from "./read-schema-migration";
+
+// Makes a backup of the caller's workspace: every exported model as NDJSON and every stored file, packed into one
+// gzipped tar and kept as a StoredFile. A failure is recorded on the backup row (status FAILED), not thrown.
+export async function createWorkspaceBackup(ctx: Ctx, input: unknown = {}) {
+  const data = parseOrThrow(createBackupSchema, input);
+  assertBackupWriter(ctx);
+  await requirePermission(ctx, "backup", "create");
+  const createdAt = new Date();
+  const name = data.name?.trim() || defaultBackupName(createdAt);
+  const pending = await getScopedDb(ctx).workspaceBackup.create({
+    data: {
+      workspaceId: ctx.workspaceId,
+      name,
+      backupType: data.backupType ?? "MANUAL",
+      status: "IN_PROGRESS",
+      currentStep: "Collecting records",
+      createdById: ctx.userId,
+    },
+    select: BACKUP_SELECT,
+  });
+  try {
+    const built = await buildWorkspaceArchive(ctx, {
+      createdAt,
+      schemaMigration: await readSchemaMigration(ctx),
+    });
+    const gzipped = gzipBytes(built.archive);
+    const stored = await storeFile(ctx, {
+      name: backupFileName(createdAt),
+      mimeType: BACKUP_MIME_TYPE,
+      bytes: gzipped,
+    });
+    return await finishWorkspaceBackup(ctx, pending.id, {
+      storedFileId: stored.id,
+      manifest: built.manifest as unknown as Prisma.InputJsonValue,
+      dataBytes: built.dataBytes,
+      fileBytes: built.fileBytes,
+      totalBytes: gzipped.byteLength,
+      filesCount: built.manifest.files.length,
+    });
+  } catch (err) {
+    logger.error("Workspace backup failed", {
+      backupId: pending.id,
+      reason: err instanceof Error ? err.message : "unknown error",
+    });
+    return failWorkspaceBackup(ctx, pending.id, backupErrorMessage(err));
+  }
+}

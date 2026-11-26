@@ -123,3 +123,14 @@ tests/integration/money-fx.test.ts — FX integration tests
 ## scripts/lib/screens (form children)
 scripts/lib/screens/resolve-form-children.mjs — Finds a real form response id and draft id (and their form) for the screenshot run
 scripts/lib/screens/skip-unresolved-path.mjs — Skips agreement screen paths when no agreement exists to open.
+tests/integration/admin-identity.test.ts — last-Admin, self-removal, matrix, invite and reset link, suspension tests
+tests/integration/agreements-fixes.test.ts — integration tests for the fixes above.
+tests/integration/audit-log.test.ts — audit list, filters, paging, redacted detail and export
+tests/integration/billing-fixes.test.ts — integration tests for the blockers and should-fix items above
+tests/integration/connectors.test.ts — Connector save, default switching, SMTP round trip, AI purpose model and usage row, test usage, no secrets in audit
+tests/integration/home.test.ts — integration tests: ranking, Score flag, permission filtering
+tests/integration/mcp-settings.test.ts — MCP and token integration tests
+tests/integration/recycle-bin.test.ts — bin list, restore and guarded purge
+tests/integration/workspace-backups.test.ts — backup integration tests
+tests/integration/workspace-settings.test.ts — rename, logo and permissions
+tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits

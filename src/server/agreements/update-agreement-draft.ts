@@ -12,6 +12,7 @@ import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { prepareDraftItems } from "./prepare-draft-items";
+import { revertLetterToDraft } from "./revert-letter-to-draft";
 import { resolveAgreementEntities } from "./resolve-agreement-entities";
 import { resolveRepresentatives } from "./resolve-representatives";
 import { updateAgreementDraftSchema } from "./schemas";
@@ -19,7 +20,7 @@ import { writeAgreementEntities } from "./write-agreement-entities";
 import { writeAgreementItems } from "./write-agreement-items";
 
 // Saves the draft's dates, people, companies, services, field values and fee lines. The letter's batch values are
-// updated too, so the next render of the letter uses them. Refused once the letter is out for signing.
+// updated too, so the next render of the letter uses them. Refused once the letter is out for signing. A finalised letter (left over from a voided envelope) goes back to draft.
 export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ agreementId: string }> {
   const data = parseOrThrow(updateAgreementDraftSchema, input);
   await requirePermission(ctx, "billing", "update");
@@ -55,12 +56,13 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
       where: { id: letter.batchId },
       data: { masterFieldValues: asJson(agreementMasterValues(data)) as Prisma.InputJsonValue },
     });
+    const letterUnlocked = await revertLetterToDraft(tx, agreement.generatedDocumentId);
     await writeAudit(tx, ctx, {
       action: "SERVICE_AGREEMENT_UPDATED",
       resource: "billing",
       resourceId: agreement.id,
       summary: "Updated the service agreement draft",
-      after: { items: prepared.items.length, companies: entities.length } as Prisma.InputJsonValue,
+      after: { items: prepared.items.length, companies: entities.length, letterUnlocked } as Prisma.InputJsonValue,
     });
   });
   return { agreementId: agreement.id };

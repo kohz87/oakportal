@@ -20,6 +20,7 @@ export function DocumentsCard({ envelope }: { envelope: EnvelopeView }) {
                 (document.visibility === "SIGNERS_ONLY" ? "Signers only get the signed copy" : "Everyone gets the signed copy")
               }
               href={"/documents/esigning/" + envelope.id + "/documents/" + document.id + "/file"}
+              prefetch={false}
             />
           ))}
         </div>

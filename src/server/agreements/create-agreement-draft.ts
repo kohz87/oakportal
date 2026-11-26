@@ -69,7 +69,7 @@ export async function createAgreementDraft(
     return { agreementId, generatedDocumentId };
   } catch (err) {
     // The letter was started before the agreement was saved; retire it so no orphan draft is left behind.
-    await scoped.generatedDocument.updateMany({ where: { id: generatedDocumentId }, data: { deletedAt: new Date() } });
+    await scoped.generatedDocument.updateMany({ where: { id: generatedDocumentId }, data: { deletedAt: new Date(), discardedBySystem: true } });
     throw err;
   }
 }

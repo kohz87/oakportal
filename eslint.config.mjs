@@ -18,7 +18,7 @@ const eslintConfig = [
       "no-restricted-imports": ["error", {
         patterns: [{
           group: ["@/lib/db/client", "**/db/client", "./client"],
-          message: "Use getScopedDb(ctx). The raw db client is only for src/lib/{auth,permissions,workspace,audit,db,jobs} and src/server/auth.",
+          message: "Use getScopedDb(ctx). The raw db client is only for src/lib/{auth,permissions,workspace,audit,db,jobs,backup} and src/server/{auth,admin-identity}.",
         }],
       }],
     },
@@ -27,6 +27,8 @@ const eslintConfig = [
     files: [
       "src/lib/auth/**", "src/lib/permissions/**", "src/lib/workspace/**", "src/server/auth/**",
       "src/lib/audit/**", "src/lib/db/**", "src/lib/jobs/**", "prisma/**", "tests/**",
+      // Identity admin (users, roles, invites: global tables) and global system backups (no workspaceId).
+      "src/server/admin-identity/**", "src/lib/backup/**",
       // The one raw lookup of a request by token hash (public client links carry no workspace).
       "src/server/requests/public/resolve-request-by-token.ts",
       // The two raw lookups of the public e-signing surface: a recipient by token hash, an envelope by certificate id.

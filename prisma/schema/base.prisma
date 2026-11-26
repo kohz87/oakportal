@@ -62,6 +62,10 @@ enum ConnectorType {
   SMTP
   STORAGE
   SHAREPOINT
+  MAS_RATES
+  ACRA
+  SCREENING
+  ACCOUNTING
 }
 
 enum ConnectorStatus {

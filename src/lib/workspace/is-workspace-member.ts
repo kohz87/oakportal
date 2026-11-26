@@ -5,7 +5,7 @@ import { db } from "@/lib/db/client";
 // identity tables, so this uses the raw client and reads no personal fields.
 export async function isWorkspaceMember(ctx: Ctx, userId: string): Promise<boolean> {
   const row = await db.membership.findFirst({
-    where: { workspaceId: ctx.workspaceId, userId, user: { status: "ACTIVE" } },
+    where: { workspaceId: ctx.workspaceId, userId, status: "ACTIVE", user: { status: "ACTIVE" } },
     select: { userId: true },
   });
   return row !== null;

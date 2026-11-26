@@ -109,6 +109,7 @@ prisma/schema/money-agreements.prisma — Service agreements, entities, items, i
 prisma/schema/money-billing.prisma — Client service fee lines, billing occurrences (cents), billing coverage issues
 prisma/schema/money-ledger.prisma — Exchange rates, chart of accounts (partial unique codes in SQL), accounting-software mappings
 prisma/migrations/20261127110000_money/migration.sql — Creates the money tables and enums; adds ClientService billing columns
+prisma/migrations/20261127160000_connector_types/migration.sql — Adds MAS_RATES, ACRA, SCREENING and ACCOUNTING to the ConnectorType enum
 prisma/migrations/20261127120000_money_fixes/migration.sql — Billing rows must match their service's company; partial unique ChartOfAccount codes
 prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general meeting, with a repeat block over the shareholders and typed meeting details
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
@@ -154,3 +155,7 @@ prisma/seed-data/money/manual-rate-seeds.ts — Made-up sample manual exchange r
 prisma/seed-data/money/seed-manual-rates.ts — Seeds the sample manual exchange rates into a workspace.
 prisma/seed-data/money/seed-system-accounts.ts — Seeds the standard chart of accounts into a workspace (chart only, no sample data).
 prisma/seed-data/money/system-account-seeds.ts — The standard Singapore SME chart of accounts rows.
+prisma/schema/setup-backups.prisma — Models SystemBackup, BackupSettings and BackupSchedule (global backups)
+prisma/schema/setup-connectors.prisma — Connector usage and per-model settings
+prisma/schema/setup-enums.prisma — Setup enums: backups, connector test results and the Score connection
+prisma/schema/setup-mcp.prisma — MCP tool switches, agent tokens for MCP clients, and the single Score connection per workspace

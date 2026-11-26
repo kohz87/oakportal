@@ -1,10 +1,12 @@
 import { billingReconcileJob } from "./jobs/billing-reconcile";
+import { binPurgeJob } from "./jobs/bin-purge";
 import { cleanupAuthJob } from "./jobs/cleanup-auth";
 import { deadlinesReconcileJob } from "./jobs/deadlines-reconcile";
 import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { esigningExpiryJob } from "./jobs/esigning-expiry";
 import { esigningRemindersJob } from "./jobs/esigning-reminders";
 import { formsCleanupJob } from "./jobs/forms-cleanup";
+import { workspaceBackupsJob } from "./jobs/workspace-backups";
 import { getJob, registerJob } from "./registry";
 
 // Registers the built-in jobs. Safe to call more than once.
@@ -21,4 +23,8 @@ export function registerCoreJobs(): void {
   if (!getJob("billing-reconcile")) registerJob("billing-reconcile", "23 3 * * *", billingReconcileJob);
   // 03:47 Singapore time: purges expired form drafts and orphan form uploads.
   if (!getJob("forms-cleanup")) registerJob("forms-cleanup", "47 3 * * *", formsCleanupJob);
+  // 04:27 Singapore time: removes bin records deleted more than 30 days ago.
+  if (!getJob("bin-purge")) registerJob("bin-purge", "27 4 * * *", binPurgeJob);
+  // Every 15 minutes: runs any workspace backup schedule that is due.
+  if (!getJob("workspace-backups")) registerJob("workspace-backups", "*/15 * * * *", workspaceBackupsJob);
 }

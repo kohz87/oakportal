@@ -29,28 +29,29 @@ export async function terminateAgreement(
 
   const scoped = getScopedDb(ctx);
   const endDate = dayKeyToDbDate(storedDayKey(sgToday()));
-  let services: EndableService[] = [];
-  if (agreement.status === "EFFECTIVE") {
-    await requirePermission(ctx, "services", "update");
-    const rows = await scoped.clientService.findMany({
-      where: { agreementId: agreement.id, deletedAt: null, status: { not: "ENDED" } },
-      select: { id: true, serviceName: true, status: true, startDate: true, endDate: true },
-    });
-    const notStarted = rows.find((row) => row.startDate > endDate);
-    if (notStarted) {
-      throw new ConflictError(notStarted.serviceName + " starts after today, so this agreement cannot be terminated yet.");
-    }
-    services = rows;
-  } else {
-    await assertNoLiveEnvelope(ctx, agreement.generatedDocument.id);
-  }
+  if (agreement.status === "EFFECTIVE") await requirePermission(ctx, "services", "update");
+  else await assertNoLiveEnvelope(ctx, agreement.generatedDocument.id);
 
+  let services: (EndableService & { startDate: Date })[] = [];
   await scoped.$transaction(async (tx) => {
-    for (const service of services) await endServiceInTx(tx, ctx, service, endDate, data.reason);
-    await tx.serviceAgreement.update({
-      where: { id: agreement.id },
+    // The status is claimed first (only if it is still what we read), so an activation that finished in between cannot
+    // leave a cancelled agreement with live services. The services are read after the claim, inside the transaction.
+    const claimed = await tx.serviceAgreement.updateMany({
+      where: { id: agreement.id, status: agreement.status },
       data: { status: "CANCELLED", cancelledAt: new Date() },
     });
+    if (claimed.count !== 1) throw new ConflictError("This agreement was changed by someone else. Refresh and try again.");
+    if (agreement.status === "EFFECTIVE") {
+      services = await tx.clientService.findMany({
+        where: { agreementId: agreement.id, deletedAt: null, status: { not: "ENDED" } },
+        select: { id: true, serviceName: true, status: true, startDate: true, endDate: true },
+      });
+      const notStarted = services.find((row) => row.startDate > endDate);
+      if (notStarted) {
+        throw new ConflictError(notStarted.serviceName + " starts after today, so this agreement cannot be terminated yet.");
+      }
+    }
+    for (const service of services) await endServiceInTx(tx, ctx, service, endDate, data.reason);
     await writeAudit(tx, ctx, {
       action: "SERVICE_AGREEMENT_TERMINATED",
       resource: "billing",

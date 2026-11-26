@@ -7,10 +7,12 @@ export interface ListRowProps {
   subtitle?: ReactNode;
   right?: ReactNode;
   href?: string;
+  /** Set false when href points at a route handler (a file download or export). */
+  prefetch?: boolean;
   className?: string;
 }
 
-export function ListRow({ title, subtitle, right, href, className }: ListRowProps) {
+export function ListRow({ title, subtitle, right, href, prefetch, className }: ListRowProps) {
   const body = (
     <>
       <span className="a">
@@ -22,7 +24,7 @@ export function ListRow({ title, subtitle, right, href, className }: ListRowProp
   );
   if (href) {
     return (
-      <Link href={href} className={cx("li", "li-link", className)}>
+      <Link href={href} prefetch={prefetch} className={cx("li", "li-link", className)}>
         {body}
       </Link>
     );

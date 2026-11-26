@@ -25,6 +25,10 @@ export function draftStateFromView(view: AgreementView): DraftState {
           billingFrequency: fee.billingFrequency,
           customFrequencyLabel: fee.customFrequencyLabel,
           billingStartDate: fee.billingStartDate,
+          billingTiming: fee.billingTiming,
+          postpaidTrigger: fee.postpaidTrigger,
+          tieredPricing: fee.tieredPricing,
+          isIncluded: fee.isIncluded,
         })),
       };
     }),

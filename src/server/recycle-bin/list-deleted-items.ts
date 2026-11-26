@@ -1,0 +1,36 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { loadUserNames } from "@/lib/workspace/load-user-names";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { requirePermission } from "@/lib/permissions/require-permission";
+import type { DeletedItem } from "./deleted-item";
+import { DELETED_KIND_RESOURCE, DELETED_KINDS, type DeletedKind } from "./deleted-kinds";
+import { DELETED_LOADERS } from "./deleted-loaders";
+
+export interface DeletedListItem extends DeletedItem {
+  deletedByName: string | null;
+}
+
+export interface DeletedList {
+  items: DeletedListItem[];
+  counts: Record<DeletedKind, number>;
+  visible: DeletedKind[];
+}
+
+// Everything in the bin that this person may see, newest deletion first. A kind is listed only when the role can read
+// its module, so the bin never shows a record the person could not open.
+export async function listDeletedItems(ctx: Ctx): Promise<DeletedList> {
+  await requirePermission(ctx, "bin", "read");
+  const visible: DeletedKind[] = [];
+  for (const kind of DELETED_KINDS) {
+    if (await hasPermission(ctx, DELETED_KIND_RESOURCE[kind], "read")) visible.push(kind);
+  }
+  const groups = await Promise.all(visible.map((kind) => DELETED_LOADERS[kind](ctx)));
+  const found = groups.flat();
+  const names = await loadUserNames(ctx, found.flatMap((item) => (item.deletedById ? [item.deletedById] : [])));
+  const items = found
+    .map((item) => ({ ...item, deletedByName: item.deletedById ? (names.get(item.deletedById) ?? null) : null }))
+    .sort((a, b) => b.deletedAt.getTime() - a.deletedAt.getTime());
+  const counts = Object.fromEntries(DELETED_KINDS.map((kind) => [kind, 0])) as Record<DeletedKind, number>;
+  for (const item of found) counts[item.kind] += 1;
+  return { items, counts, visible };
+}

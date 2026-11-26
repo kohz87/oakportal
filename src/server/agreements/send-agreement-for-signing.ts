@@ -1,4 +1,4 @@
-import { ValidationError } from "@/lib/errors";
+import { PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -16,9 +16,11 @@ import { agreementRefSchema } from "./schemas";
 
 // Prepares the signing envelope for an agreement: re-renders and finalises the letter, then creates a draft envelope
 // with the letter and the signers (current officers) pre-filled. The envelope is not sent; the e-signing wizard does
-// that. Returns the existing envelope when one is already out (idempotent).
+// that. The new envelope's id is stored on the agreement: only that envelope can activate it. Returns the existing
+// envelope when one is already out (idempotent). Needs a signed-in person.
 export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise<{ envelopeId: string }> {
   const data = parseOrThrow(agreementRefSchema, input);
+  if (ctx.actor === "agent") throw new PermissionError("Only a signed-in person can send an agreement for signing.");
   await requirePermission(ctx, "esigning", "create");
   await requirePermission(ctx, "billing", "update");
   const view = await loadAgreement(ctx, data.agreementId);
@@ -73,5 +75,8 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
       documentIds: [envelopeDocumentId],
     })),
   });
+  await scoped.$transaction((tx) =>
+    tx.serviceAgreement.update({ where: { id: view.id }, data: { signingEnvelopeId: envelopeId } }),
+  );
   return { envelopeId };
 }

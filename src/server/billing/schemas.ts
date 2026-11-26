@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BILLING_BULK_LIMIT } from "./billing-limits";
 import { BILLING_STATUS_TABS, POSTPAID_TRIGGERS } from "./billing-constants";
 import { timingRules } from "./timing-rules";
 
@@ -51,6 +52,7 @@ const feeLineFields = z.object({
   billingTiming: timing,
   postpaidTrigger: trigger.nullable().optional(),
   tieredPricing,
+  isIncluded: z.boolean().default(false),
   displayOrder: z.number().int().min(0).max(9999).default(0),
 });
 
@@ -59,7 +61,7 @@ export const updateFeeLineSchema = feeLineFields.extend({ id }).superRefine(timi
 export const removeFeeLineSchema = z.object({ id, reason });
 
 export const markBilledSchema = z.object({
-  ids: z.array(id).min(1, "Select at least one occurrence").max(500),
+  ids: z.array(id).min(1, "Select at least one occurrence").max(BILLING_BULK_LIMIT),
   billedDate: dayKey,
   externalReference: optionalText(200),
 });

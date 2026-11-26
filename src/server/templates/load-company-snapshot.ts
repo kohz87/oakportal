@@ -1,7 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
-import { getWorkspaceName } from "@/lib/workspace/get-workspace-name";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import type { CompanySnapshot, ContactSnapshot } from "@/lib/templates/build-template-data-types";
 import { loadPreviewContact } from "./load-preview-contact";
 
@@ -9,9 +9,11 @@ export type PreviewSnapshot = {
   company: CompanySnapshot;
   contact: ContactSnapshot | null;
   firmName: string;
+  firmAddress: string | null;
+  firmUen: string | null;
 };
 
-// The snapshot of one live company: its current officers, shareholders and primary contact, with the firm name
+// The snapshot of one live company: its current officers, shareholders and primary contact, with the firm name, address and UEN
 // from the workspace. ID numbers are read as stored prefix and last four only. The single source of template data.
 export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<PreviewSnapshot> {
   const db = getScopedDb(ctx);
@@ -60,7 +62,7 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       where: { companyId: company.id, isPrimary: true, deletedAt: null },
       select: { contactId: true },
     }),
-    getWorkspaceName(ctx.workspaceId),
+    getWorkspaceFirm(ctx.workspaceId),
   ]);
   const contactRow = primary ? await loadPreviewContact(ctx, primary.contactId) : null;
   return {
@@ -94,6 +96,8 @@ export async function loadCompanySnapshot(ctx: Ctx, companyId: string): Promise<
       })),
     },
     contact: contactRow,
-    firmName: firm,
+    firmName: firm.name,
+    firmAddress: firm.address,
+    firmUen: firm.uen,
   };
 }

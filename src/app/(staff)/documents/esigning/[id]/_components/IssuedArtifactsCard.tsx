@@ -17,6 +17,7 @@ export function IssuedArtifactsCard({ envelope }: { envelope: EnvelopeView }) {
               title={artifactKindLabel(artifact.kind) + " · version " + artifact.version}
               subtitle={formatDateTime(artifact.createdAt) + " · " + Math.max(1, Math.round(artifact.byteSize / 1024)) + " KB"}
               href={"/documents/esigning/" + envelope.id + "/artifacts/" + artifact.id + "/file"}
+              prefetch={false}
             />
           ))}
         </div>

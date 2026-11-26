@@ -55,6 +55,7 @@
   "/setup/partials",
   "/setup/partials/[id]",
   "/setup/connectors",
+  "/setup/connectors?tab=usage",
   "/setup/mcp",
   "/setup/backup",
   "/setup/audit",

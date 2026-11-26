@@ -68,6 +68,19 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                       }
                     />
                   </Field>
+                  <label className="co-hint">
+                    <input
+                      type="checkbox"
+                      checked={fee.isIncluded}
+                      onChange={(e) =>
+                        setItem(index, (cur) => ({
+                          ...cur,
+                          fees: cur.fees.map((f, i) => (i === feeIndex ? { ...f, isIncluded: e.target.checked } : f)),
+                        }))
+                      }
+                    />{" "}
+                    Included at no charge
+                  </label>
                 </div>
               ))}
             </section>

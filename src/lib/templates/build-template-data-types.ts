@@ -44,5 +44,7 @@ export type TemplateDataInput = {
   company: CompanySnapshot;
   contact: ContactSnapshot | null;
   firmName: string;
+  firmAddress?: string | null;
+  firmUen?: string | null;
   today: Date;
 };

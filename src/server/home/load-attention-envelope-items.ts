@@ -1,0 +1,47 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadCompanyNames } from "@/server/intake/company-names";
+import { emptySection } from "./empty-section";
+import { HOME_ROW_LIMIT } from "./home-limits";
+import type { SectionResult } from "./home-item";
+import { instantDayKey } from "./instant-day-key";
+
+// E-signing envelopes a signer declined or that expired before everyone signed.
+export async function loadAttentionEnvelopeItems(ctx: Ctx): Promise<SectionResult> {
+  if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
+  const scoped = getScopedDb(ctx);
+  const where = { status: { in: ["DECLINED" as const, "EXPIRED" as const] }, deletedAt: null };
+  const [count, rows] = await Promise.all([
+    scoped.esigningEnvelope.count({ where }),
+    scoped.esigningEnvelope.findMany({
+      where,
+      orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+      take: HOME_ROW_LIMIT,
+      select: { id: true, title: true, status: true, companyId: true, updatedAt: true },
+    }),
+  ]);
+  const names = await loadCompanyNames(ctx, rows.flatMap((row) => (row.companyId ? [row.companyId] : [])));
+  return {
+    count,
+    items: rows.map((row) => {
+      const declined = row.status === "DECLINED";
+      const companyName = row.companyId ? (names.get(row.companyId) ?? null) : null;
+      return {
+        id: "envelope-" + row.id,
+        source: "attention-envelope" as const,
+        title: row.title,
+        context: declined
+          ? "A signer declined. Open the envelope to see what to do next."
+          : "Expired before everyone signed. Open it to send it again.",
+        href: "/documents/esigning/" + row.id,
+        tone: "red" as const,
+        companyId: row.companyId,
+        companyName,
+        dayKey: instantDayKey(row.updatedAt),
+        pill: "Start here · " + (declined ? "Declined" : "Expired"),
+        scoreDrafted: false,
+      };
+    }),
+  };
+}

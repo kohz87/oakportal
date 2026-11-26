@@ -1,4 +1,4 @@
-import type { BillingFrequency, BillingTiming, Prisma, ServiceCadence } from "@/generated/prisma/client";
+import type { BillingFrequency, BillingTiming, Prisma, ServiceAgreementActivationStatus, ServiceCadence } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 
@@ -14,6 +14,9 @@ export type AgreementRow = {
   signedAt: Date | null;
   activatedAt: Date | null;
   cancelledAt: Date | null;
+  activationStatus: ServiceAgreementActivationStatus;
+  activationLastError: string | null;
+  signingEnvelopeId: string | null;
   authorizedRepresentativeSnapshots: unknown;
   signerContactIds: unknown;
   primaryCompany: { id: string; name: string; uen: string };
@@ -104,6 +107,9 @@ export async function loadAgreementRow(ctx: Ctx, agreementId: string): Promise<A
     signedAt: agreement.signedAt,
     activatedAt: agreement.activatedAt,
     cancelledAt: agreement.cancelledAt,
+    activationStatus: agreement.activationStatus,
+    activationLastError: agreement.activationLastError,
+    signingEnvelopeId: agreement.signingEnvelopeId,
     authorizedRepresentativeSnapshots: agreement.authorizedRepresentativeSnapshots,
     signerContactIds: agreement.signerContactIds,
     primaryCompany,

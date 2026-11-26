@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { aiConnectorConfigSchema } from "@/lib/ai/ai-connector-config-schema";
+import { smtpConfigSchema } from "@/lib/mail/smtp-config-schema";
+import { aiValuesSchema, acraValuesSchema, screeningValuesSchema, smtpValuesSchema } from "./provider-schemas";
+
+describe("connector settings", () => {
+  it("stores SMTP settings in the shape loadSmtpSettings reads", () => {
+    const stored = smtpValuesSchema.parse({
+      host: "smtp.harbourline.example",
+      port: "587",
+      secure: false,
+      user: "mailer",
+      pass: "not-a-real-password",
+      fromAddress: "office@harbourline.example",
+      fromName: "Harbourline Logistics",
+    });
+    expect(smtpConfigSchema.safeParse(JSON.parse(JSON.stringify(stored))).success).toBe(true);
+    expect(stored.port).toBe(587);
+  });
+
+  it("stores AI settings in the shape getAiProvider reads", () => {
+    const stored = aiValuesSchema.parse({
+      provider: "openrouter",
+      apiKey: "sk-made-up-key",
+      defaultModel: "example/model-a",
+      purposeModels: { "bizfile-extraction": "example/model-b", unknown: "example/model-c", blank: "" },
+    });
+    expect(stored.purposeModels).toEqual({ "bizfile-extraction": "example/model-b" });
+    expect(aiConnectorConfigSchema.safeParse(JSON.parse(JSON.stringify(stored))).success).toBe(true);
+  });
+
+  it("refuses an AI connector with no default model", () => {
+    expect(aiValuesSchema.safeParse({ provider: "openrouter", defaultModel: "" }).success).toBe(false);
+  });
+
+  it("keeps only the origin of a screening address and refuses plain http", () => {
+    const parsed = screeningValuesSchema.parse({ baseUrl: "https://screening.example/some/page", apiKey: "k" });
+    expect(parsed.baseUrl).toBe("https://screening.example");
+    expect(screeningValuesSchema.safeParse({ baseUrl: "http://screening.example", apiKey: "k" }).success).toBe(false);
+    expect(screeningValuesSchema.safeParse({ baseUrl: "http://localhost:8080", apiKey: "k" }).success).toBe(true);
+  });
+
+  it("accepts only plain dataset ids for ACRA", () => {
+    expect(acraValuesSchema.safeParse({ datasetId: "d_example-1", apiKey: "" }).success).toBe(true);
+    expect(acraValuesSchema.safeParse({ datasetId: "bad id; drop", apiKey: "" }).success).toBe(false);
+  });
+
+  it("refuses an SMTP from address that is not an email", () => {
+    const result = smtpValuesSchema.safeParse({ host: "h", port: 25, secure: false, fromAddress: "not-an-email" });
+    expect(result.success).toBe(false);
+  });
+});

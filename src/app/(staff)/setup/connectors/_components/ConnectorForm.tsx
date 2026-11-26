@@ -1,0 +1,71 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { FormError } from "@/app/(staff)/_shared/FormError";
+import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import type { ConnectorType } from "@/generated/prisma/client";
+import type { ConnectorDto } from "@/server/connectors/connector-dto";
+import { CONNECTOR_TYPE_LABELS } from "@/server/connectors/provider-labels";
+import { saveConnectorAction } from "../actions/save-connector-action";
+import { ConnectorFieldsByType } from "./ConnectorFieldsByType";
+import { ConnectorTestButton } from "./ConnectorTestButton";
+
+// The types a person can add from the drawer. Accounting and file storage are not set up here yet.
+const ADDABLE_TYPES: readonly ConnectorType[] = ["AI", "SMTP", "SHAREPOINT", "MAS_RATES", "ACRA", "SCREENING"];
+
+export interface ConnectorFormProps {
+  connector: ConnectorDto | null;
+  initialType: ConnectorType;
+  onDone: () => void;
+  onCancel: () => void;
+}
+
+// The configure form. Saving keeps the drawer open on error and closes it on success.
+export function ConnectorForm({ connector, initialType, onDone, onCancel }: ConnectorFormProps) {
+  const [state, formAction, pending] = useActionState(saveConnectorAction, null);
+  const [type, setType] = useState<ConnectorType>(connector?.type ?? initialType);
+  useEffect(() => {
+    if (state?.ok) onDone();
+  }, [state, onDone]);
+  return (
+    <form action={formAction} className="stack">
+      {connector ? (
+        <input type="hidden" name="connectorId" value={connector.id} />
+      ) : (
+        <Field label="Type">
+          <SelectInput
+            name="type"
+            value={type}
+            onChange={(event) => setType(event.target.value as ConnectorType)}
+            options={ADDABLE_TYPES.map((option) => ({ value: option, label: CONNECTOR_TYPE_LABELS[option] }))}
+          />
+        </Field>
+      )}
+      {connector ? <input type="hidden" name="type" value={type} /> : null}
+      <Field label="Name">
+        <TextInput name="name" defaultValue={connector?.name ?? ""} maxLength={80} placeholder="Blank uses the provider's name" />
+      </Field>
+      <ConnectorFieldsByType type={type} connector={connector} />
+      <FormError state={state} />
+      <div className="tools">
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? "Saving" : "Save connector"}
+        </Button>
+      </div>
+      {connector ? (
+        <section className="stack">
+          <h3>Test connection</h3>
+          <p className="foot-note">Tests use the saved settings, so save changes first.</p>
+          <ConnectorTestButton
+            connectorId={connector.id}
+            disabled={connector.status !== "ENABLED"}
+            offerSendToMe={connector.type === "SMTP"}
+            lastStatus={connector.lastTestStatus}
+            lastMessage={connector.lastTestMessage}
+          />
+        </section>
+      ) : null}
+    </form>
+  );
+}

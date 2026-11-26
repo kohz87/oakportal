@@ -11,6 +11,8 @@ export interface ButtonLinkProps {
   icon?: IconName;
   className?: string;
   target?: string;
+  /** Set false for links to route handlers (CSV exports, file downloads, previews) so they are not fetched ahead of a click. */
+  prefetch?: boolean;
   rel?: string;
   "aria-label"?: string;
   children: ReactNode;

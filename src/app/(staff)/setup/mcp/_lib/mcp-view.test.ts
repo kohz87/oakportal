@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { scoreStatusText } from "./score-status-text";
+import { tokenRows } from "./token-rows";
+import { toolKindLabel } from "./tool-kind-label";
+
+const now = new Date("2026-11-27T00:00:00Z");
+
+describe("MCP screen view helpers", () => {
+  it("shows token rows with the prefix only and the right action", () => {
+    const rows = tokenRows(
+      [
+        { id: "t1", name: "Claude Desktop", tokenPrefix: "oak_AbCd", scopes: ["search_companies"], createdAt: now, expiresAt: null, lastUsedAt: null, revokedAt: null },
+        { id: "t2", name: "Old agent", tokenPrefix: "oak_ZZZZ", scopes: [], createdAt: now, expiresAt: null, lastUsedAt: null, revokedAt: now },
+      ],
+      now,
+    );
+    expect(rows[0]).toMatchObject({ prefixText: "oak_AbCd•••••", toolCount: 1, expires: "No expiry", lastUsed: "Never", canRevoke: true });
+    expect(rows[0]!.status.label).toBe("Active");
+    expect(rows[1]).toMatchObject({ canRevoke: false });
+    expect(rows[1]!.status.label).toBe("Revoked");
+    expect(JSON.stringify(rows)).not.toContain("tokenHash");
+  });
+
+  it("describes Score's connection in one line", () => {
+    expect(scoreStatusText(false, null, null)).toMatch(/^Not connected/);
+    expect(scoreStatusText(true, now, "https://score.example.com")).toBe("Connected to https://score.example.com since 27 Nov 2026.");
+  });
+
+  it("labels each tool kind", () => {
+    expect(toolKindLabel("write")).toBe("Proposes changes");
+    expect(toolKindLabel("report")).toBe("Reports back");
+    expect(toolKindLabel("read")).toBe("Reads");
+  });
+});

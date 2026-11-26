@@ -17,6 +17,7 @@ type FeeLineFields = {
   billingTiming: BillingTiming;
   postpaidTrigger?: string | null;
   tieredPricing?: TieredPricing | null;
+  isIncluded?: boolean;
   displayOrder: number;
 };
 
@@ -37,6 +38,7 @@ export function toFeeLineData(input: FeeLineFields) {
     billingTiming: input.billingTiming,
     postpaidTrigger: input.postpaidTrigger || null,
     tieredPricing: pricing ? toJsonInput(pricing) : Prisma.DbNull,
+    isIncluded: input.isIncluded ?? false,
     displayOrder: input.displayOrder,
   };
 }

@@ -1,0 +1,10 @@
+/* Users and roles screens: the permission matrix with five action columns, and the roles list. */
+.perm.perm-5{grid-template-columns:minmax(84px,1.3fr) repeat(5,minmax(44px,1fr))}
+.perm.perm-5>b{font-size:11.5px}
+.perm.perm-5>:not(:nth-child(6n+1)){justify-content:center}
+.perm.perm-5>:nth-child(6n+1){justify-content:flex-start}
+.perm.perm-5>span{overflow-wrap:anywhere}
+.roles-side{flex:1 1 280px;max-width:360px;gap:6px;padding:12px}
+.roles-side a.role-i{text-decoration:none}
+.roles-title{display:flex;flex-direction:column;gap:2px}
+.roles-form{display:flex;flex-direction:column;gap:12px}

@@ -6,6 +6,8 @@ import { BUSINESS_MODELS } from "@/lib/db/business-models";
 // Models that have workspaceId but are identity or system tables. They are never exposed through
 // the scoped client; they are read raw inside the auth, permissions and workspace modules.
 const GLOBAL_WITH_WORKSPACE = ["Membership", "Session", "JobRun"];
+// Whole-install backup records: no workspaceId, so the scoped client never sees them. Only src/lib/backup/** reads or writes them.
+const GLOBAL_WITHOUT_WORKSPACE = ["SystemBackup", "BackupSettings"];
 
 const schemaDir = join(process.cwd(), "prisma", "schema");
 const schema = readdirSync(schemaDir)
@@ -37,6 +39,15 @@ describe("scoped client coverage", () => {
       (name) => !business.includes(name) && !GLOBAL_WITH_WORKSPACE.includes(name),
     );
     expect(uncovered).toEqual([]);
+  });
+
+  it("global backup models carry no workspaceId and are not business models", () => {
+    const business: readonly string[] = BUSINESS_MODELS;
+    for (const name of GLOBAL_WITHOUT_WORKSPACE) {
+      expect(modelsWithWorkspace).not.toContain(name);
+      expect(business).not.toContain(name);
+      expect(blocks.map((b) => b.name)).toContain(name);
+    }
   });
 
   it("every business model exists in the schema", () => {

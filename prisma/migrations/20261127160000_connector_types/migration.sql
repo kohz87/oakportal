@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "ConnectorType" ADD VALUE 'MAS_RATES';
+ALTER TYPE "ConnectorType" ADD VALUE 'ACRA';
+ALTER TYPE "ConnectorType" ADD VALUE 'SCREENING';
+ALTER TYPE "ConnectorType" ADD VALUE 'ACCOUNTING';

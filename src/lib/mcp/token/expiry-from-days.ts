@@ -1,0 +1,7 @@
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The expiry moment for a token made now: null means it does not expire.
+export function expiryFromDays(days: number | null, now: Date): Date | null {
+  if (days === null) return null;
+  return new Date(now.getTime() + days * DAY_MS);
+}

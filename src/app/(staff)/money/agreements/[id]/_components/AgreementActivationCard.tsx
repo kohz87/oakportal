@@ -24,6 +24,11 @@ export function AgreementActivationCard({ view }: { view: AgreementView }) {
   }
   return (
     <Card title="Activation" subtitle="Creates the services once the letter is signed or when you activate by hand">
+      {view.activationStatus === "FAILED_RETRYABLE" ? (
+        <p className="co-error" role="alert">
+          Activation after signing failed{view.activationLastError ? ": " + view.activationLastError : "."} Fix the cause and activate by hand to try again.
+        </p>
+      ) : null}
       <div className="money-row money-row-gap">
         <ActivateAgreementButton agreementId={view.id} />
       </div>

@@ -1,5 +1,39 @@
-import { PageHead } from "@/components/ui";
+import { requireCtx } from "@/lib/auth/require-ctx";
+import { singaporeParts } from "@/lib/time/singapore-parts";
+import { greetingForHour } from "@/server/home/greeting-for-hour";
+import { homeSubtitle } from "@/server/home/home-subtitle";
+import { loadHomeData } from "@/server/home/load-home-data";
+import { givenNameOf } from "./_home/given-name-of";
+import { DueThisWeekCard } from "./_home/DueThisWeekCard";
+import { ForApprovalCard } from "./_home/ForApprovalCard";
+import { HomeGreeting } from "./_home/HomeGreeting";
+import { HomeScoreStrip } from "./_home/HomeScoreStrip";
+import { NeedAFixCard } from "./_home/NeedAFixCard";
+import { StartHereCard } from "./_home/StartHereCard";
 
-export default function StaffHomePage() {
-  return <PageHead title="Good morning" subtitle="Placeholder until the real Home is built." />;
+export default async function StaffHomePage() {
+  const ctx = await requireCtx();
+  const now = new Date();
+  const home = await loadHomeData(ctx, now);
+  const connected = home.scoreConnected;
+  return (
+    <>
+      <HomeGreeting
+        greeting={greetingForHour(singaporeParts(now).hour)}
+        name={givenNameOf(ctx.actorName)}
+        subtitle={homeSubtitle({
+          needFix: home.needAFix.count,
+          startHere: home.startHere !== null,
+          weekCount: home.dueThisWeek.count,
+        })}
+      />
+      <StartHereCard item={home.startHere} connected={connected} />
+      <div className="big3">
+        <NeedAFixCard section={home.needAFix} connected={connected} />
+        <ForApprovalCard section={home.forApproval} connected={connected} />
+        <DueThisWeekCard week={home.dueThisWeek} connected={connected} />
+      </div>
+      {connected ? <HomeScoreStrip /> : null}
+    </>
+  );
 }

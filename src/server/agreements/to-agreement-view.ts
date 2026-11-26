@@ -46,6 +46,8 @@ export type AgreementView = {
   signedAt: string | null;
   activatedAt: string | null;
   cancelledAt: string | null;
+  activationStatus: string;
+  activationLastError: string | null;
   generatedDocumentId: string;
   documentTitle: string;
   documentStatus: string;
@@ -72,6 +74,8 @@ export function toAgreementView(row: AgreementRow): AgreementView {
     signedAt: row.signedAt?.toISOString() ?? null,
     activatedAt: row.activatedAt?.toISOString() ?? null,
     cancelledAt: row.cancelledAt?.toISOString() ?? null,
+    activationStatus: row.activationStatus,
+    activationLastError: row.activationLastError,
     generatedDocumentId: row.generatedDocument.id,
     documentTitle: row.generatedDocument.title,
     documentStatus: row.generatedDocument.status,

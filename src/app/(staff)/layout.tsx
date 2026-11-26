@@ -5,6 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
 import { listWorkspacesForUser } from "@/lib/workspace/list-workspaces-for-user";
+import { isScoreConnected } from "@/server/home/is-score-connected";
 import { loadDockBadges } from "./_shared/load-dock-badges";
 import { signOutAction } from "./actions/sign-out-action";
 import { switchWorkspaceAction } from "./actions/switch-workspace-action";
@@ -23,7 +24,11 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
   const loaded = await readSession();
   if (!loaded) redirect("/login");
   const { user } = loaded;
-  const [memberships, badges] = await Promise.all([listWorkspacesForUser(user.id), loadDockBadges(ctx)]);
+  const [memberships, badges, connectedScore] = await Promise.all([
+    listWorkspacesForUser(user.id),
+    loadDockBadges(ctx),
+    isScoreConnected(ctx),
+  ]);
   const current = memberships.find((m) => m.workspaceId === workspaceId);
   return (
     <AppShell
@@ -36,7 +41,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
       badges={badges}
       notifications={[]}
       signOut={signOutAction}
-      connectedScore={false}
+      connectedScore={connectedScore}
     >
       {children}
     </AppShell>

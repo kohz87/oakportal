@@ -46,5 +46,7 @@ export const JSON_FIELDS: Record<string, readonly string[]> = {
   ServiceVariantFeeTemplate: ["tieredPricing"],
   ClientServiceFeeLine: ["scheduleConfig", "tieredPricing"],
   BillingCoverageIssue: ["details"],
+  ConnectorUsageLog: ["metadata"],
+  WorkspaceBackup: ["manifestJson", "errorDetails"],
   ContactMergeOperation: ["masterSnapshot", "sourceSnapshots", "fingerprints", "fieldDecisions", "movedRecordCounts", "matchingReasons"],
 };

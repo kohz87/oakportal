@@ -12,6 +12,10 @@ describe("template data for a company", () => {
   it("resolves every catalogue key and repeat field, and never carries a full ID number", async () => {
     const staff = await makeVaultUser("template-data", []);
     const { workspaceId, company, ctx } = staff;
+    await db.workspace.update({
+      where: { id: workspaceId },
+      data: { firmAddress: "10 Anson Road, #20-01, Singapore 079903", firmUen: "201912345K" },
+    });
     await db.company.update({
       where: { id: company.id },
       data: {
@@ -76,6 +80,8 @@ describe("template data for a company", () => {
     }
     const workspace = await db.workspace.findUniqueOrThrow({ where: { id: workspaceId } });
     expect(lookupPath(scope, "firm.name")).toBe(workspace.name);
+    expect(lookupPath(scope, "firm.address")).toBe("10 Anson Road, #20-01, Singapore 079903");
+    expect(lookupPath(scope, "firm.uen")).toBe("201912345K");
     expect(lookupPath(scope, "company.entityType")).toBe("Private limited");
     expect(JSON.stringify(data)).not.toContain("S3");
     await deleteTestWorkspace(db, workspaceId);

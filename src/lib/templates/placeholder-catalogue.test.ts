@@ -7,6 +7,8 @@ import { PLACEHOLDER_CATALOGUE, REPEAT_BLOCKS } from "./placeholder-catalogue";
 
 const FULL: TemplateDataInput = {
   firmName: "Oaktree Advisory",
+  firmAddress: "1 Raffles Quay, #20-01, Singapore 048583",
+  firmUen: "201234567K",
   today: new Date("2026-11-27T03:00:00.000Z"),
   contact: { name: "Mei Ling Tan", email: "mei.ling@kopilane.example", phone: "+65 6555 0142" },
   company: {

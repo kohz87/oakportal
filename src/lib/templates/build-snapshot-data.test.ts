@@ -4,6 +4,8 @@ import type { TemplateDataInput } from "./build-template-data-types";
 
 const input: TemplateDataInput = {
   firmName: "Oaktree Advisory",
+  firmAddress: "1 Raffles Quay, #20-01, Singapore 048583",
+  firmUen: "201234567K",
   today: new Date("2026-11-27T03:00:00.000Z"),
   contact: { name: "Mei Ling Tan", email: null, phone: "+65 6555 0142" },
   company: {
@@ -42,7 +44,7 @@ describe("buildSnapshotData", () => {
     expect(data.company?.incorporationDate).toBe("14 Mar 2018");
     expect(data.company?.financialYearEnd).toBe("31 Dec");
     expect(data.today).toBe("27 Nov 2026");
-    expect(data.firm).toEqual({ name: "Oaktree Advisory" });
+    expect(data.firm).toEqual({ name: "Oaktree Advisory", address: "1 Raffles Quay, #20-01, Singapore 048583", uen: "201234567K" });
   });
 
   it("masks ID numbers and formats officer roles and shareholder shares", () => {

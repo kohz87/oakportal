@@ -35,7 +35,8 @@ export type ActivationFee = {
 
 // Starts (or links) the client service for one item and one company inside the activation transaction, then copies the
 // item's fee lines for that company onto it. A service of the same variant that is already active for the company is
-// linked rather than duplicated; one that belongs to another agreement is a conflict.
+// linked rather than duplicated (it keeps its own fee lines, so nothing bills twice); one that belongs to another
+// agreement is a conflict. A new service with fees starts as CONFIGURED so coverage does not flag it as unreviewed.
 export async function createAgreementService(
   tx: ScopedTx,
   ctx: Ctx,
@@ -81,6 +82,7 @@ export async function createAgreementService(
         startDate: item.startDate,
         endDate: item.endDate,
         fieldValues: (item.fieldValues ?? {}) as Prisma.InputJsonValue,
+        billingDisposition: input.fees.length > 0 ? "CONFIGURED" : "UNREVIEWED",
       },
     });
     if (input.rules.length > 0) {
@@ -94,7 +96,7 @@ export async function createAgreementService(
       });
     }
   }
-  if (input.fees.length > 0) {
+  if (!existing && input.fees.length > 0) {
     await tx.clientServiceFeeLine.createMany({
       skipDuplicates: true,
       data: input.fees.map((fee) => ({
@@ -121,7 +123,7 @@ export async function createAgreementService(
     resource: "services",
     resourceId: serviceId,
     summary: (existing ? "Linked " : "Started ") + item.variantNameSnapshot + " from a service agreement",
-    after: { agreementId: input.agreementId, feeLines: input.fees.length } as Prisma.InputJsonValue,
+    after: { agreementId: input.agreementId, feeLines: existing ? 0 : input.fees.length } as Prisma.InputJsonValue,
   });
   return serviceId;
 }

@@ -28,6 +28,18 @@ src/app/(staff)/companies/[id]/_components/BillingTab.tsx — company Billing ta
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineDialog.tsx — Add fee or Change button and dialog around the fee line form.
+src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineForm.tsx — add or change a fee line: amount, cadence, timing, filing trigger, start date, included checkbox, tiers.
+src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineList.tsx — a client service's fee lines with Change, Remove and Add fee.
+src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineTiers.tsx — quantity tier table fieldset (five rows).
+src/app/(staff)/companies/[id]/_components/fee-lines/RemoveFeeLineDialog.tsx — Remove button and dialog for one fee line.
+src/app/(staff)/companies/[id]/_components/fee-lines/RemoveFeeLineForm.tsx — removal form with a required reason.
+src/app/(staff)/companies/[id]/_components/fee-lines/describe-fee-amount.ts — amount text for a fee line
+src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-options.ts — select options for cadence, timing, trigger and tier mode.
+src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-types.ts — FeeLineListRow type (list row plus isIncluded).
+src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.test.ts — tests for the form reader.
+src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.ts — reads fee line form fields from FormData into service input.
+src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-tiers.ts — tier reader, 5 to 20 rows
 
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
@@ -412,3 +424,15 @@ src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, can
 src/app/(staff)/tasks/actions/task-status-changes.ts — Map of task status change names to their service calls
 src/app/(staff)/tasks/actions/tick-checklist-action.ts — Ticks or unticks one checklist item of a stage
 src/app/(staff)/tasks/actions/update-task-action.ts — Saves the details form of a task
+src/app/(staff)/_home/DueThisWeekCard.tsx — "Due this week" card
+src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
+src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
+src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
+src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
+src/app/(staff)/_home/HomeScoreStrip.tsx — Score connected strip with link to Score settings
+src/app/(staff)/_home/HomeScoreTag.tsx — small "Drafted by Score" tag
+src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
+src/app/(staff)/_home/NeedAFixCard.tsx — "Need a fix" card
+src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item, or the plain no-late line
+src/app/(staff)/_home/given-name-of.test.ts — unit test for it
+src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word

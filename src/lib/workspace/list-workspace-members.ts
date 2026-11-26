@@ -7,7 +7,7 @@ export type WorkspaceMember = { id: string; name: string; email: string; roleNam
 // uses the raw client and selects only the four fields below.
 export async function listWorkspaceMembers(ctx: Ctx): Promise<WorkspaceMember[]> {
   const rows = await db.membership.findMany({
-    where: { workspaceId: ctx.workspaceId, user: { status: "ACTIVE" } },
+    where: { workspaceId: ctx.workspaceId, status: "ACTIVE", user: { status: "ACTIVE" } },
     select: {
       user: { select: { id: true, name: true, email: true } },
       role: { select: { name: true } },

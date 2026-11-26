@@ -26,6 +26,8 @@ model GeneratedDocument {
   createdAt                            DateTime                     @default(now())
   updatedAt                            DateTime                     @updatedAt
   deletedAt                            DateTime?
+  // True when the system retired the draft itself (a failed agreement draft): it is clean-up, not a user deletion, so the bin hides it.
+  discardedBySystem                    Boolean                      @default(false)
   workspace                            Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   template                             DocumentTemplate?            @relation(fields: [workspaceId, templateId], references: [workspaceId, id], onDelete: Restrict)
   company                              Company?                     @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)

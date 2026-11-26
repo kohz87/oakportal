@@ -6,15 +6,19 @@ import { ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateBillingSchema } from "../schemas";
 import { assertPersonCtx } from "../assert-person-ctx";
+import { GENERATION_TRANSACTION_OPTIONS } from "../billing-limits";
 import { cancelOrphanOccurrences } from "./cancel-orphan-occurrences";
+import { cancelUnmatchedOccurrences } from "./cancel-unmatched-occurrences";
 import { generatePostpaidOccurrences } from "./generate-postpaid-occurrences";
 import { generatePrepaidOccurrences } from "./generate-prepaid-occurrences";
+import { realignMatchedOccurrenceDates } from "./realign-matched-occurrence-dates";
 import { syncOpenOccurrenceAmounts } from "./sync-open-occurrences";
 
 export type GenerationCounts = { created: number; recalculated: number; cancelled: number };
 
 // Makes the billing occurrences for every active fee line whose expected date falls between from and to, then
-// brings open amounts in line with their fee lines and cancels open rows that no longer belong. Safe to run again:
+// moves rows to a changed schedule date, brings open amounts and currencies in line with their fee lines and cancels open
+// rows that no longer belong (a replaced schedule, a removed line, an ended service). Safe to run again:
 // a second run on the same data changes nothing. Billed and waived rows are never touched.
 export async function generateBillingOccurrences(ctx: Ctx, input: unknown): Promise<GenerationCounts> {
   assertPersonCtx(ctx);
@@ -22,9 +26,12 @@ export async function generateBillingOccurrences(ctx: Ctx, input: unknown): Prom
   const window = parseOrThrow(generateBillingSchema, input);
   if (window.from > window.to) throw new ValidationError("The window starts after it ends.");
   return getScopedDb(ctx).$transaction(async (tx) => {
-    const created = (await generatePrepaidOccurrences(tx, ctx.workspaceId, window)) + (await generatePostpaidOccurrences(tx, ctx.workspaceId, window));
-    const recalculated = await syncOpenOccurrenceAmounts(tx);
-    const cancelled = await cancelOrphanOccurrences(tx);
+    const prepaid = await generatePrepaidOccurrences(tx, ctx.workspaceId, window);
+    const created = prepaid.created + (await generatePostpaidOccurrences(tx, ctx.workspaceId, window));
+    const realigned = await realignMatchedOccurrenceDates(tx, prepaid.expected);
+    const replaced = await cancelUnmatchedOccurrences(tx, prepaid.expected, window);
+    const recalculated = realigned + (await syncOpenOccurrenceAmounts(tx));
+    const cancelled = replaced + (await cancelOrphanOccurrences(tx));
     if (created + recalculated + cancelled > 0) {
       await writeAudit(tx, ctx, {
         action: "BILLING_OCCURRENCES_GENERATED",
@@ -34,5 +41,5 @@ export async function generateBillingOccurrences(ctx: Ctx, input: unknown): Prom
       });
     }
     return { created, recalculated, cancelled };
-  });
+  }, GENERATION_TRANSACTION_OPTIONS);
 }

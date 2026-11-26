@@ -7,7 +7,9 @@ import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS, BILLING_TABLE_ID } from "../_lib/billing-columns";
 import { toBillingRowView, type BillingRowView } from "../_lib/to-billing-row-view";
 import { BillingBulkBar } from "./BillingBulkBar";
+import { BILLING_BULK_LIMIT } from "@/server/billing/billing-limits";
 import { DeferDialog } from "./DeferDialog";
+import { QuantityDialog } from "./QuantityDialog";
 import { ReopenButton } from "./ReopenButton";
 import { WaiveDialog } from "./WaiveDialog";
 
@@ -26,7 +28,8 @@ export function BillingTable({ rows, defaultBilledDate, emptyText }: BillingTabl
   const toggle = useCallback((id: string) => {
     setSelected((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   }, []);
-  const openIds = views.filter((row) => row.status === "OPEN").map((row) => row.id);
+  // At most BILLING_BULK_LIMIT rows go in one bulk request, so Select all stops there.
+  const openIds = views.filter((row) => row.status === "OPEN").map((row) => row.id).slice(0, BILLING_BULK_LIMIT);
   const selectAll = () => setSelected((current) => (current.length === openIds.length ? [] : openIds));
 
   const columns: DataColumn<BillingRowView>[] = [
@@ -39,6 +42,7 @@ export function BillingTable({ rows, defaultBilledDate, emptyText }: BillingTabl
           type="checkbox"
           aria-label={"Select " + row.companyName + " " + row.feeDescription}
           checked={selected.includes(row.id)}
+          disabled={!selected.includes(row.id) && selected.length >= BILLING_BULK_LIMIT}
           onChange={() => toggle(row.id)}
         />
       ) : null),
@@ -65,7 +69,7 @@ export function BillingTable({ rows, defaultBilledDate, emptyText }: BillingTabl
       <div className="acts">
         <ColumnsChooser tableId={BILLING_TABLE_ID} columns={BILLING_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
         <Button variant="ghost" onClick={selectAll} disabled={openIds.length === 0}>
-          {selected.length === openIds.length && openIds.length > 0 ? "Clear selection" : "Select all open"}
+          {selected.length === openIds.length && openIds.length > 0 ? "Clear selection" : openIds.length === BILLING_BULK_LIMIT ? "Select first " + BILLING_BULK_LIMIT + " open" : "Select all open"}
         </Button>
       </div>
       {selected.length > 0 ? (
@@ -80,6 +84,7 @@ export function BillingTable({ rows, defaultBilledDate, emptyText }: BillingTabl
         rowActions={(row) => (
           row.status === "OPEN" ? (
             <span className="acts">
+              {row.isTiered ? <QuantityDialog occurrenceId={row.id} summary={row.companyName} currentQuantity={row.quantity} /> : null}
               <DeferDialog occurrenceId={row.id} currentDate={row.expectedDate} summary={row.companyName} />
               <WaiveDialog occurrenceId={row.id} summary={row.companyName} />
             </span>
