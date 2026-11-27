@@ -62,6 +62,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "connectors", label: "Connectors", section: "setup", setupGroup: "System", path: "/setup/connectors" },
   { id: "mcp", label: "MCP and agents", section: "setup", setupGroup: "System", path: "/setup/mcp", badgeKey: "mcp" },
   { id: "backup", label: "Backup and restore", section: "setup", setupGroup: "System", path: "/setup/backup" },
+  { id: "backupimport", label: "Import from Oakcloud", section: "setup", setupGroup: "System", path: "/setup/backup/import", hidden: true, parent: "backup" },
   { id: "audit", label: "Audit logs", section: "setup", setupGroup: "System", path: "/setup/audit" },
   { id: "bin", label: "Recycle bin", section: "setup", setupGroup: "System", path: "/setup/bin" },
   { id: "workspace", label: "Workspace settings", section: "setup", setupGroup: "System", path: "/setup/workspace" },

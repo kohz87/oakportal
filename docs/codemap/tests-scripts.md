@@ -782,3 +782,20 @@ scripts/migration/column-map/slice-from-top-level-update.ts — The text from th
 scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
 scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
 tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.
+prisma/schema/docs-drafts.prisma — GenerationWizardDraft and TemplatePartialDraft models
+prisma/schema/saved-conversations.prisma — SavedConversation model (owner-private, masked messages Json)
+scripts/migration/repair/lib/force-not-imported-allowed.ts — Allows --force-not-imported only with NODE_ENV=test and a _test database
+scripts/migration/repair/lib/is-oakcloud-tenant-id.ts — UUID-shape check for --confirm-workspace-id
+tests/integration/csv-export.test.ts — Integration tests for permissions, scoping, masking, audit entries
+tests/integration/generated-document-docx.test.ts — Integration test: valid DOCX, stored once, audit, permission, workspace scope, deleted document.
+tests/integration/oakcloud-import-failed-run-grant.test.ts — A module fails after creation, importer still Admin; re-run path
+tests/integration/save-drafts.test.ts — Integration tests for wizard and partial drafts"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":568,"cache_read_input_tokens":125202,"output_tokens":2834,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":568},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":2834,"cache_read_input_tokens":125202,"cache_creation_input_tokens":568,"cache_creation":{"ephemeral_5m_input_tokens":568,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"serverClassifierRequest":"96464d0c-6039-4c4d-aa3f-558ac3d13e68","apiBlockIndex":0,"requestId":"req_011ChTWXAQB42gBUC4LveYJQ","requestRef":"b248e759-78d9-4e8e-9974-e86dad557d7b","requestedModel":"claude-sonnet-5-5","promptCacheRequested":"5m","attributionAgent":"general-purpose","type":"assistant","uuid":"992662f5-5b49-4357-abac-7fe0e2a6c693","timestamp":"2026-11-27T13:27:11.571Z","advisorModel":"claude-fable-5-2","effort":"medium","perTurnEffort":"medium","madeBy":"model","userType":"external","entrypoint":"cli","cwd":"/home/raven/oaktree/oakportal/app","sessionId":"c8a12f32-349e-485e-81f0-2fee725184c5","version":"2.1.332","gitBranch":"HEAD","slug":"glittery-wobbling-wave-of-c8a12f32-349e-485e-81f0-2fee725184c5","dataFlowOn":true}
+tests/integration/saved-conversations.test.ts — Save, own-only, masking, rename, continue, delete tests
+tests/integration/vault-split.test.ts — Integration tests for splitting, refusals and permissions
+tests/integration/workspace-restore.test.ts — Restore integration tests.
+tests/migration/purge-guards.test.ts — Tests the two purge guards
+tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outcomes
+
+## tests/helpers
+tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
+tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests

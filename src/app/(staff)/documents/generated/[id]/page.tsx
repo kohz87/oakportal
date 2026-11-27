@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, ButtonLink, Card, DeferredControl, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
+import { Button, ButtonLink, Card, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -76,7 +76,9 @@ export default async function Page(props: {
                 Download PDF
               </a>
             ) : null}
-            <DeferredControl label="Download DOCX" />
+            <a className={buttonClasses({})} href={"/documents/generated/" + doc.id + "/docx"} download>
+              Download DOCX
+            </a>
             <GeneratedMoreMenu
               documentId={doc.id}
               title={doc.title}

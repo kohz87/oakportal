@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ButtonLink, DeferredControl, EmptyState, PageHead } from "@/components/ui";
+import { ButtonLink, EmptyState, PageHead } from "@/components/ui";
 import { listCompanyHistory } from "@/server/audit-history/list-company-history";
 import { AuditRowsTable } from "../_components/AuditRowsTable";
 import { parseAuditKindFilter } from "../_components/audit-kind-filter";
@@ -55,7 +55,11 @@ export default async function Page(props: {
             {" / Audit history"}
           </>
         }
-        actions={<DeferredControl label="Export CSV" icon="docs" />}
+        actions={
+          <ButtonLink href={"/companies/" + id + "/audit/export" + (kind === "all" ? "" : "?kind=" + kind)} icon="docs" prefetch={false}>
+            Export CSV
+          </ButtonLink>
+        }
         title="Audit history"
         subtitle={name + " · every change, document and signing event, with who made it and how"}
       />

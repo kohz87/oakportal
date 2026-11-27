@@ -11,10 +11,10 @@ const COLUMNS: readonly DataColumn<BackupDisplayRow>[] = [
     key: "name",
     label: "Backup",
     render: (row) => (
-      <>
+      <span className="cell-stack">
         <b>{row.name}</b>
-        {row.errorMessage ? <span className="s">{row.errorMessage}</span> : null}
-      </>
+        {row.errorMessage ? <span className="s backup-err">{row.errorMessage}</span> : null}
+      </span>
     ),
   },
   { key: "statusLabel", label: "Status", width: "nowrap", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },

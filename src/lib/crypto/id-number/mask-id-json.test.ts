@@ -23,6 +23,19 @@ describe("maskIdText and maskIdJson", () => {
     expect(stored.director.id).toBe("S8812345D");
   });
 
+  it("masks a value under an ID number key whatever its shape, and a passport number after its label", () => {
+    const shown = maskIdJson({ identificationNumber: "K1234567A", id_number: ["E7654321"], contact: { nric: { value: "X9876543B" } }, validNumber: "ABC123456", note: "Passport No: K1234567A" });
+    expect(shown).toEqual({
+      identificationNumber: "K••••567A",
+      id_number: ["••••"],
+      contact: { nric: { value: "X••••543B" } },
+      validNumber: "ABC123456",
+      note: "Passport No: K••••567A",
+    });
+    expect(maskIdJson(shown)).toEqual(shown);
+    expect(maskIdText("UEN 201912345K, passport photo attached")).toBe("UEN 201912345K, passport photo attached");
+  });
+
   it("finds the strings that hold an ID number", () => {
     expect(hasIdNumberJson({ a: ["S8812345D"] })).toBe(true);
     expect(hasIdNumberJson({ a: ["S••••345D"], b: "Kopi Lane" })).toBe(false);

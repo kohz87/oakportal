@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { PermissionError } from "@/lib/errors";
 import { getAuditEntry } from "@/server/audit-log/get-audit-entry";
+import { exportAuditLog } from "@/server/audit-log/export-audit-log";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
 import { getDraft } from "@/server/forms/get-draft";
 import { getSubmission } from "@/server/forms/get-submission";
@@ -12,6 +13,7 @@ import { updateFinancialExtraction } from "@/server/vault/financial/update-finan
 import { findVaultSnippets } from "@/server/vault/find-vault-snippets";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { updateVaultDocument } from "@/server/vault/update-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
 import { planExtractedReading } from "@/app/(staff)/documents/vault/_lib/plan-extracted-reading";
 import { saveExtractedReading } from "@/app/(staff)/documents/vault/_lib/save-extracted-reading";
@@ -163,7 +165,7 @@ describe("vault Extracted view", () => {
     await updateFinancialExtraction(user.ctx, {
       documentId, expectedUpdatedAt: stamp,
       lines: [
-        { description: "Fee for " + MASKED, quantity: "1", unitPrice: "100.00", amount: "100.00" },
+        { id: view.lines[0]!.id, description: "Fee for " + MASKED, quantity: "1", unitPrice: "100.00", amount: "100.00" },
         { description: "Courier", quantity: "1", unitPrice: "20.00", amount: "20.00" },
       ],
     });
@@ -184,5 +186,65 @@ describe("vault Extracted view", () => {
     expect((await findVaultSnippets(user.ctx, [documentId], RAW)).size).toBe(0);
     const found = await listVaultDocuments(user.ctx, { status: "all", q: RAW });
     expect(JSON.stringify(found)).not.toContain(documentId);
+  });
+});
+
+describe("ID numbers that are not NRIC-shaped", () => {
+  const PASSPORT = "K1234567A";
+  const PASSPORT_MASKED = "K••••567A";
+
+  it("masks a foreign passport number under identificationNumber in an audit entry, in the list and in the CSV export", async () => {
+    const row = await db.auditLog.create({
+      data: {
+        workspaceId: user.workspaceId, actorType: "SYSTEM", actorName: "Imported from Oakcloud", channel: "SYSTEM",
+        action: "UPDATE", resource: "contacts", summary: "Changed the contact",
+        before: { fullName: "Mei Ling Tan", identificationNumber: "E7654321" },
+        after: { fullName: "Mei Ling Tan", identificationNumber: PASSPORT, validNumber: "ABC123456" },
+      },
+    });
+    const entry = await getAuditEntry(user.ctx, { entryId: row.id });
+    expect(entry.after).toEqual({ fullName: "Mei Ling Tan", identificationNumber: PASSPORT_MASKED, validNumber: "ABC123456" });
+    expect(entry.before).toEqual({ fullName: "Mei Ling Tan", identificationNumber: "••••" });
+    const exported = await exportAuditLog(user.ctx, {});
+    const exportedRow = exported.rows.find((r) => r.id === row.id);
+    expect(JSON.stringify(exportedRow)).not.toContain(PASSPORT);
+    expect(JSON.stringify(await listAuditLog(user.ctx, { page: 1, pageSize: 50 }))).not.toContain(PASSPORT);
+    expect(JSON.stringify((await db.auditLog.findUniqueOrThrow({ where: { id: row.id } })).after)).toContain(PASSPORT);
+  });
+
+  it("masks a passport number after a label in a vault snippet", async () => {
+    const documentId = await newDocument("Passport scan.pdf");
+    const processing = await db.processingDocument.findFirstOrThrow({ where: { documentId } });
+    await db.documentPage.updateMany({ where: { processingDocumentId: processing.id }, data: { text: "Holder Mei Ling Tan. Passport No: " + PASSPORT + ". Kopi Lane Holdings" } });
+    const snippet = (await findVaultSnippets(user.ctx, [documentId], "Kopi Lane")).get(documentId)?.snippet ?? "";
+    expect(snippet).toContain("Passport No: " + PASSPORT_MASKED);
+    expect(snippet).not.toContain(PASSPORT);
+  });
+});
+
+describe("file names with an ID number", () => {
+  it("are masked in the vault list and on the document screen, the stored name is kept, a rename keeps the number, and search cannot match it", async () => {
+    const documentId = await newDocument("NRIC_" + RAW + ".pdf");
+    const listed = await listVaultDocuments(user.ctx, { status: "all" });
+    expect(listed.rows.find((r) => r.id === documentId)?.fileName).toBe("NRIC_" + MASKED + ".pdf");
+    const detail = await getVaultDocument(user.ctx, documentId);
+    expect(detail.document.fileName).toBe("NRIC_" + MASKED + ".pdf");
+    expect(detail.document.originalFileName).toBe("NRIC_" + MASKED + ".pdf");
+    expect(JSON.stringify(await listVaultDocuments(user.ctx, { status: "all", q: RAW }))).not.toContain(documentId);
+    await updateVaultDocument(user.ctx, { documentId, name: "NRIC_" + MASKED + " scan.pdf" });
+    expect((await db.document.findUniqueOrThrow({ where: { id: documentId } })).fileName).toBe("NRIC_" + RAW + " scan.pdf");
+  });
+});
+
+describe("a partial edit of a masked financial value", () => {
+  it("puts the stored ID number back around the person's edit, and refuses a token that cannot be mapped", async () => {
+    const documentId = await newDocument("Retainer.pdf");
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: null, vendorName: "Tan S1234567D Trading", total: "10.00" });
+    await db.vaultFinancialExtraction.updateMany({ where: { documentId }, data: { vendorName: "Tan " + RAW + " Trading" } });
+    const stamp = (await versionOf(documentId))!;
+    await updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: stamp, vendorName: "Tan " + MASKED + " Trading Pte" });
+    expect((await db.vaultFinancialExtraction.findFirstOrThrow({ where: { documentId } })).vendorName).toBe("Tan " + RAW + " Trading Pte");
+    const next = (await versionOf(documentId))!;
+    await expect(updateFinancialExtraction(user.ctx, { documentId, expectedUpdatedAt: next, vendorName: "Lim G••••567X Trading" })).rejects.toThrow(/Retype the ID number in full/);
   });
 });

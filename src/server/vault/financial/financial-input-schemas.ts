@@ -34,6 +34,7 @@ export const extractFinancialSchema = z.object({
 });
 
 export const financialLineSchema = z.object({
+  id: id.optional(),
   description: z.string().trim().min(1, "Describe the line").max(300),
   quantity,
   unitPrice: money,

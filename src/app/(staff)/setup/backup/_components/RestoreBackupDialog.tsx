@@ -1,6 +1,15 @@
 "use client";
 
-import { Button, DeferredControl, Dialog, Field, TextInput } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Button, Dialog } from "@/components/ui";
+import type { RestoreReport } from "@/lib/backup/restore/restore-types";
+import type { RestorePreview } from "@/server/backups/restore-preview-types";
+import { lastRestoreAction } from "../actions/last-restore-action";
+import { restoreBackupAction } from "../actions/restore-backup-action";
+import type { LastRestore } from "@/server/backups/read-last-restore";
+import { RestoreConfirmFields } from "./RestoreConfirmFields";
+import { RestoreDoneSummary } from "./RestoreDoneSummary";
 import { RestorePreviewPanel } from "./RestorePreviewPanel";
 
 export interface RestoreBackupDialogProps {
@@ -11,21 +20,94 @@ export interface RestoreBackupDialogProps {
   locked: boolean;
 }
 
-// The row's Restore dialog. Restoring over the live data comes after launch (DECISIONS.md), so the dialog offers the
-// preview, which compares counts and changes nothing, and keeps the red Restore button disabled with its note.
+// The row's Restore dialog. Preview first (it compares counts and changes nothing), then type RESTORE and press Restore. A
+// restore takes a safety backup of the current data, replaces this workspace's records and stored files with the backup's, and
+// ends in a short summary. The password lives only in this dialog's memory and is cleared when the restore ends or the dialog closes.
 export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: RestoreBackupDialogProps) {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [preview, setPreview] = useState<RestorePreview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState("");
+  const [report, setReport] = useState<RestoreReport | null>(null);
+  const [lastRestore, setLastRestore] = useState<LastRestore | null>(null);
+  const [pending, start] = useTransition();
+  const sameSchema = preview !== null && preview.schemaMigration.backup === preview.schemaMigration.current && preview.schemaMigration.current !== null;
+  const canRestore = sameSchema && confirm === "RESTORE";
+  const close = () => {
+    if (pending) return;
+    setPassword("");
+    setPreview(null);
+    setError(null);
+    setConfirm("");
+    setReport(null);
+    setLastRestore(null);
+    onClose();
+  };
+  const restore = () =>
+    start(async () => {
+      let result: Awaited<ReturnType<typeof restoreBackupAction>>;
+      try {
+        result = await restoreBackupAction(backupId, password, confirm);
+      } catch {
+        // The request itself failed (a proxy timeout, a dropped connection): the server may still be restoring, so say so.
+        setPassword("");
+        setConfirm("");
+        setError("The restore may still be running; check back in a few minutes.");
+        setLastRestore(await lastRestoreAction());
+        return;
+      }
+      setPassword("");
+      setConfirm("");
+      if (result.ok && result.report) {
+        setReport(result.report);
+        setError(null);
+        router.refresh();
+      } else {
+        setError(result.error ?? "The restore may still be running; check back in a few minutes.");
+      }
+    });
   return (
-    <Dialog open={open} onClose={onClose} label={"Restore " + name}>
-      <h2>Restore {name}?</h2>
-      <p className="mut">Restoring replaces every record and file in this installation with the backup. Preview what would change first.</p>
-      <RestorePreviewPanel backupId={backupId} locked={locked} />
-      <Field label="Type RESTORE to confirm">
-        <TextInput name="confirmRestore" placeholder="RESTORE" disabled autoComplete="off" />
-      </Field>
-      <div className="acts">
-        <Button onClick={onClose}>Cancel</Button>
-        <DeferredControl label="Restore" variant="danger" />
-      </div>
+    <Dialog open={open} onClose={close} label={"Restore " + name}>
+      {report ? (
+        <>
+          <RestoreDoneSummary report={report} />
+          <div className="acts">
+            <Button variant="primary" onClick={close}>Close</Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2>Restore {name}?</h2>
+          <p className="mut">
+            Restoring replaces every record and stored file of this workspace with the backup. Other workspaces and everyone&apos;s passwords
+            are not touched. A safety backup of the current data is taken first.
+          </p>
+          <RestorePreviewPanel
+            backupId={backupId}
+            locked={locked}
+            password={password}
+            onPassword={setPassword}
+            preview={preview}
+            onPreview={setPreview}
+            error={error}
+            onError={setError}
+            disabled={pending}
+          />
+          {lastRestore ? (
+            <p role="status" className="mut">
+              Last restore recorded: {lastRestore.summary} ({new Date(lastRestore.at).toLocaleString("en-SG")}, by {lastRestore.by}). If it is not the one you started, the restore is still running.
+            </p>
+          ) : null}
+          {preview && !sameSchema ? (
+            <p role="alert" className="form-error">This backup was made on a different version of Oakportal, so it cannot be restored here.</p>
+          ) : null}
+          {pending ? (
+            <p role="status" className="mut">Taking a safety backup, then replacing records and files. Keep this window open until it finishes.</p>
+          ) : null}
+          <RestoreConfirmFields value={confirm} onChange={setConfirm} canRestore={canRestore} pending={pending} onCancel={close} onRestore={restore} />
+        </>
+      )}
     </Dialog>
   );
 }

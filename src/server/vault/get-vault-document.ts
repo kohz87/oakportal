@@ -14,7 +14,7 @@ import { loadVaultTags } from "./load-vault-tags";
 
 // One vault document with everything its screen shows: pages, tags, links, contacts, duplicates and history.
 // Deleted documents can still be opened (to restore them). ID numbers in the page text and in the extracted data are masked
-// here (S••••567A); the stored text is never changed.
+// here (S••••567A), and so are the file names (the document's and its duplicates'); the stored text and names are never changed (a download keeps the real name).
 export async function getVaultDocument(ctx: Ctx, documentId: string) {
   await requirePermission(ctx, "vault", "read");
   const db = getScopedDb(ctx);
@@ -30,7 +30,12 @@ export async function getVaultDocument(ctx: Ctx, documentId: string) {
     db.storedFile.findFirst({ where: { id: document.fileId }, select: { id: true, mimeType: true, sizeBytes: true } }),
   ]);
   return {
-    document: { ...document, extractedData: maskIdJson(document.extractedData) },
+    document: {
+      ...document,
+      fileName: maskIdText(document.fileName),
+      originalFileName: maskIdText(document.originalFileName),
+      extractedData: maskIdJson(document.extractedData),
+    },
     processing: { ...processing, lastError: maskIdJson(processing.lastError) },
     companyName: document.companyId ? (companies.get(document.companyId) ?? null) : null,
     file,
@@ -38,7 +43,11 @@ export async function getVaultDocument(ctx: Ctx, documentId: string) {
     tags,
     links,
     contacts,
-    duplicates,
+    duplicates: {
+      ...duplicates,
+      original: duplicates.original && { ...duplicates.original, fileName: maskIdText(duplicates.original.fileName) },
+      copies: duplicates.copies.map((copy) => ({ ...copy, fileName: maskIdText(copy.fileName) })),
+    },
     history,
   };
 }

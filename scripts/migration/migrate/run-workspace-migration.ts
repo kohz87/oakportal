@@ -18,12 +18,15 @@ export interface WorkspaceMigrationInput {
   only: ModuleName | null;
   /** Called after each module finishes. */
   onModule?: (result: ModuleResult) => void;
+  /** Called, and awaited, right after this run creates the workspace (a real run only), before any module runs. */
+  onWorkspaceCreated?: (workspaceId: string) => void | Promise<void>;
 }
 
 // Copies one Oakcloud workspace into Oakportal: finds or creates the workspace, then runs the modules in dependency order
 // with a fresh context. A dry run writes nothing. The caller owns the source and the target client.
 export async function runWorkspaceMigration(input: WorkspaceMigrationInput): Promise<{ workspace: TargetWorkspace; results: ModuleResult[] }> {
   const workspace = await ensureWorkspace(input.target, input.slug, input.tenant.name, input.tenant.id, input.dryRun);
+  if (workspace.created && !input.dryRun) await input.onWorkspaceCreated?.(workspace.id);
   const ctx = buildMigrationContext({
     source: input.source,
     files: input.files,

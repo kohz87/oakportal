@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { listVaultSchema } from "./schemas";
@@ -48,7 +49,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
     const pd = processing.get(row.id);
     return {
       id: row.id,
-      fileName: row.fileName,
+      fileName: maskIdText(row.fileName),
       documentType: row.documentType,
       category: row.category,
       subCategory: row.subCategory,

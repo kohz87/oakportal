@@ -40,7 +40,7 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
         )}
       </div>
       <div className="ws-more stack" hidden={!firmOpen}>
-        <div className="stack">
+        <div className="stack form-gap">
           <Field label="Firm address">
             <TextArea name="firmAddress" defaultValue={firmAddress} rows={3} maxLength={300} />
           </Field>

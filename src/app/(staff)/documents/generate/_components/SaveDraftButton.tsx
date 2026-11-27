@@ -1,0 +1,36 @@
+"use client";
+
+import { useState } from "react";
+import { Button, useToast } from "@/components/ui";
+import { saveWizardDraftAction } from "../actions/save-wizard-draft-action";
+import type { WizardState } from "../_lib/wizard-types";
+
+export interface SaveDraftButtonProps {
+  state: WizardState;
+  draftId: string | null;
+  disabled?: boolean;
+  onSaved: (id: string) => void;
+}
+
+// Saves the wizard's template, company, values and step as a draft the person can resume from the drafts list.
+export function SaveDraftButton({ state, draftId, disabled, onSaved }: SaveDraftButtonProps) {
+  const { toast } = useToast();
+  const [saving, setSaving] = useState(false);
+  async function save() {
+    setSaving(true);
+    const { step, templateIds, companyIds, category, query, masterValues } = state;
+    const result = await saveWizardDraftAction({ id: draftId ?? undefined, state: { step, templateIds, companyIds, category, query, masterValues } });
+    setSaving(false);
+    if (result.ok) {
+      onSaved(result.id);
+      toast("Draft saved");
+    } else {
+      toast(result.error);
+    }
+  }
+  return (
+    <Button onClick={save} disabled={disabled || saving}>
+      {saving ? "Saving..." : "Save draft"}
+    </Button>
+  );
+}

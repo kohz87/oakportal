@@ -72,6 +72,7 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
       }
       counts.written += 1;
       if (outcome.created) counts.created = (counts.created ?? 0) + 1;
+      else if (outcome.kept) counts.kept = (counts.kept ?? 0) + 1;
       else counts.updated = (counts.updated ?? 0) + 1;
       if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
       rememberCopied(ctx, spec.target, sourceId, outcome.id);

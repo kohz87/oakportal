@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, Card, DeferredControl, EmptyState, ListRow, PageHead, Pill } from "@/components/ui";
+import { Card, EmptyState, ListRow, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { EMPTY_TEMPLATE_DOC } from "@/lib/templates/empty-template-doc";
+import { getPartialDraft } from "@/server/templates/get-partial-draft";
 import { getPartial } from "@/server/templates/get-partial";
 import { listPartials } from "@/server/templates/list-partials";
 import { partialPreviewHtml } from "@/server/templates/partial-preview-html";
 import { templatesUsingPartial } from "@/server/templates/templates-using-partial";
+import { PartialDraftRow } from "./_components/PartialDraftRow";
+import { PartialSaveButton } from "./_components/PartialSaveButton";
 import { PartialEditor } from "./_components/PartialEditor";
 
 export const metadata: Metadata = { title: "Edit partial · Oakportal" };
@@ -22,6 +25,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   });
+  const draft = await getPartialDraft(ctx, id);
+  // The editor opens on the unpublished draft when there is one; the preview and generation use the published wording.
   const doc = isTiptapNode(partial.contentJson) ? partial.contentJson : EMPTY_TEMPLATE_DOC;
   const [usedIn, previewHtml, others] = await Promise.all([
     templatesUsingPartial(ctx, partial.name),
@@ -32,6 +37,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     .filter((other) => other.id !== partial.id)
     .map((other) => ({ name: other.name, label: other.displayName ?? other.name }));
   const label = partial.displayName ?? partial.name;
+  const editing = draft ?? partial;
   return (
     <>
       <PageHead
@@ -43,10 +49,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         title={label}
         actions={
           <>
-            <DeferredControl label="Save draft" />
-            <Button type="submit" form="partial-form" variant="primary">
+            {draft ? <Pill tone="grey">Draft</Pill> : null}
+            <PartialSaveButton intent="draft">Save draft</PartialSaveButton>
+            <PartialSaveButton intent="publish" primary>
               {"Publish version " + (partial.version + 1)}
-            </Button>
+            </PartialSaveButton>
           </>
         }
         subtitle={"Reference {{> " + partial.name + "}} · used in " + usedIn.length + (usedIn.length === 1 ? " template" : " templates")}
@@ -56,11 +63,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           partials={insertable}
           partial={{
             id: partial.id,
-            name: partial.name,
-            displayName: partial.displayName,
-            description: partial.description,
-            category: partial.category,
-            contentJson: partial.contentJson,
+            name: editing.name,
+            displayName: editing.displayName,
+            description: editing.description,
+            category: editing.category,
+            contentJson: editing.contentJson,
           }}
         >
           <Card title="Preview" subtitle="Filled in with the first company in the workspace">
@@ -88,6 +95,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 subtitle={"Published " + formatDateTime(partial.updatedAt)}
                 right={<Pill tone="green">Live</Pill>}
               />
+              {draft ? <PartialDraftRow partialId={partial.id} updatedAt={draft.updatedAt} /> : null}
             </div>
           </Card>
         </PartialEditor>

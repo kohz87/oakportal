@@ -44,7 +44,7 @@ describe("review draft", () => {
     const payload = draftToPayload("doc1", withBlank);
     expect(payload.dueDate).toBeNull();
     expect(payload.lines).toHaveLength(2);
-    expect(payload.lines?.[0]).toEqual({ description: "Pallet hire", quantity: "3", unitPrice: "12.50", amount: "37.50" });
+    expect(payload.lines?.[0]).toEqual({ id: "l1", description: "Pallet hire", quantity: "3", unitPrice: "12.50", amount: "37.50" });
   });
 
   it("adds, edits and removes lines by key", () => {

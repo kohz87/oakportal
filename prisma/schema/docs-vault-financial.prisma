@@ -14,16 +14,16 @@ enum VaultReviewStatus {
 }
 
 model VaultFinancialExtraction {
-  id             String                 @id @default(cuid())
+  id             String                @id @default(cuid())
   workspaceId    String
   documentId     String
-  kind           VaultFinancialKind     @default(INVOICE)
-  reviewStatus   VaultReviewStatus      @default(EXTRACTED)
+  kind           VaultFinancialKind    @default(INVOICE)
+  reviewStatus   VaultReviewStatus     @default(EXTRACTED)
   vendorName     String?
   documentNumber String?
-  documentDate   DateTime?              @db.Date
-  dueDate        DateTime?              @db.Date
-  currency       String?                @db.VarChar(3)
+  documentDate   DateTime?             @db.Date
+  dueDate        DateTime?             @db.Date
+  currency       String?               @db.VarChar(3)
   subtotalCents  BigInt?
   taxCents       BigInt?
   totalCents     BigInt?
@@ -37,10 +37,10 @@ model VaultFinancialExtraction {
   approvedById   String?
   approvedByName String?
   approvedAt     DateTime?
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
-  workspace      Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  document       Document               @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  workspace      Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document       Document              @relation(fields: [workspaceId, documentId], references: [workspaceId, id], onDelete: Cascade)
   lines          VaultExtractionLine[]
 
   @@unique([workspaceId, id])

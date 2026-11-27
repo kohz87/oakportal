@@ -16,6 +16,7 @@ export function applyFinancialPatch(current: FinancialValues, patch: UpdateFinan
       : patch.lines.map((line, index) => {
           const amount = parseMoneyToCents(line.amount) ?? BigInt(0);
           return {
+            ...(line.id === undefined ? {} : { id: line.id }),
             position: index + 1,
             description: line.description,
             quantity: parseQuantity(line.quantity) ?? "1.0000",

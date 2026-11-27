@@ -21,6 +21,7 @@ import { loadFinancialExtraction } from "./load-financial-extraction";
 import { loadFinancialView } from "./load-financial-view";
 import { loadLiveDocument } from "./load-live-document";
 import { staleReadingError } from "./stale-reading-error";
+import { writeFinancialLines } from "./write-financial-lines";
 
 // A person's correction of the reading (never created for a BizFile): changed fields are merged, lines replaced when sent, totals checked again, and the
 // status becomes IN_REVIEW. A reading with no row yet (a document typed by hand) is created here. A person sends the
@@ -81,20 +82,7 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
         throw err;
       }
     }
-    await tx.vaultExtractionLine.deleteMany({ where: { extractionId: rowId } });
-    if (next.lines.length > 0) {
-      await tx.vaultExtractionLine.createMany({
-        data: next.lines.map((line) => ({
-          workspaceId: ctx.workspaceId,
-          extractionId: rowId,
-          position: line.position,
-          description: line.description,
-          quantity: line.quantity,
-          unitPriceCents: line.unitPriceCents,
-          amountCents: line.amountCents,
-        })),
-      });
-    }
+    await writeFinancialLines(tx, ctx.workspaceId, rowId, next.lines);
     await writeAudit(tx, ctx, {
       action: "FINANCIAL_UPDATED",
       resource: "vault",

@@ -12,6 +12,8 @@ import type { OakcloudImportReport } from "../../scripts/migration/migrate/repor
 import { readAvailableFixtureUrl } from "../migration/oakcloud-backup/fixture-available";
 import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 const fixtureUrl = await readAvailableFixtureUrl();
 const PASSWORD = "made-up-import-password-1";

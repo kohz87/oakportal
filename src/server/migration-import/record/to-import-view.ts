@@ -12,6 +12,7 @@ export type OakcloudImportView = {
   sha256Short: string;
   hasFile: boolean;
   errorCode: string | null;
+  notes: string[];
   startedAt: string | null;
   finishedAt: string | null;
   createdAt: string;
@@ -32,6 +33,7 @@ export function toImportView(row: OakcloudImportRow): OakcloudImportView {
     sha256Short: row.sha256.slice(0, 12),
     hasFile: row.storedPath !== null,
     errorCode: row.errorCode,
+    notes: row.runNotes,
     startedAt: row.startedAt ? row.startedAt.toISOString() : null,
     finishedAt: row.finishedAt ? row.finishedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),

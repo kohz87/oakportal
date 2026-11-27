@@ -10,6 +10,8 @@ import { KNOWN_OAKCLOUD_MIGRATIONS } from "../../scripts/migration/migrate/sourc
 import { runOakcloudImport } from "../../scripts/migration/migrate/run-oakcloud-import";
 import { readAvailableFixtureUrl } from "./oakcloud-backup/fixture-available";
 import { makeScratchDir } from "./oakcloud-backup/scratch-dir";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 const fixtureUrl = await readAvailableFixtureUrl();
 const PASSWORD = "made-up-older-import-password-1";

@@ -22,6 +22,8 @@ export interface OakcloudImportInput {
   /** Folder for the staging copy of the backup. Defaults to the system temp folder. */
   stagingRoot?: string;
   onProgress?: (p: { phase: ImportPhase; workspace?: string; module?: string; done: number; total: number }) => void;
+  /** Called, and awaited, right after a real run creates a workspace (its Oakportal id), before any module of it runs. */
+  onWorkspaceCreated?: (workspaceId: string) => void | Promise<void>;
 }
 
 // Imports every workspace of an Oakcloud full backup (.oakbackup) into Oakportal, then verifies each one. A dry run reads
@@ -70,6 +72,7 @@ export async function runOakcloudImport(input: OakcloudImportInput): Promise<Oak
         tenant,
         dryRun: input.dryRun,
         blockers: report.blockers,
+        onWorkspaceCreated: input.onWorkspaceCreated,
         onModuleDone: () => {
           done += 1;
           progress({ phase: "migrate", workspace: tenant.slug, done, total: wanted.length * MODULES.length });

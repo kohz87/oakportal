@@ -1,5 +1,8 @@
 /* Signing page: the signer's documents, each page with read-only boxes over that signer's fields. Positions arrive as custom properties in percent. */
 
+/* The signing page frame: header, notice and panels stack 14px apart like every public card stack. */
+.phone-page { display: flex; flex-direction: column; gap: 14px; width: min(820px, 100%); }
+.phone-page .card > .btn.g { align-self: flex-start; padding-left: 0; padding-right: 0; }
 .sgn-docs { display: flex; flex-direction: column; gap: 16px; }
 .sgn-doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .sgn-open { text-decoration: none; }

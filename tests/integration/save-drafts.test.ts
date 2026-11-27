@@ -1,0 +1,131 @@
+import "./load-test-env";
+import { describe, expect, it } from "vitest";
+import { db } from "@/lib/db/client";
+import { NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
+import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
+import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
+import { saveWizardDraft } from "@/server/generation/drafts/save-wizard-draft";
+import { createPartial } from "@/server/templates/create-partial";
+import { createTemplate } from "@/server/templates/create-template";
+import { discardPartialDraft } from "@/server/templates/discard-partial-draft";
+import { getPartial } from "@/server/templates/get-partial";
+import { getPartialDraft } from "@/server/templates/get-partial-draft";
+import { loadPartialMap } from "@/server/templates/load-partial-map";
+import { savePartialDraft } from "@/server/templates/save-partial-draft";
+import { updatePartial } from "@/server/templates/update-partial";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeUser } from "./helpers/make-user";
+import { makeVaultUser } from "./helpers/make-vault-user";
+import { personCtx } from "./helpers/person-ctx";
+
+const GRANTS: [string, "CREATE" | "READ" | "UPDATE" | "DELETE"][] = [
+  ["generation", "CREATE"],
+  ["generation", "READ"],
+  ["templates", "CREATE"],
+  ["templates", "READ"],
+  ["partials", "CREATE"],
+  ["partials", "READ"],
+  ["partials", "UPDATE"],
+];
+
+const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+
+async function auditActions(workspaceId: string, resource: string) {
+  const rows = await db.auditLog.findMany({ where: { workspaceId, resource }, orderBy: { at: "asc" }, select: { action: true } });
+  return rows.map((row) => row.action);
+}
+
+describe("generate wizard drafts (integration)", () => {
+  it("saves, updates, resumes and deletes a draft, with audit entries", async () => {
+    const user = await makeVaultUser("wizard-draft", GRANTS);
+    const template = (await createTemplate(user.ctx, { name: "Board resolution", category: "RESOLUTION", pageSize: "A4", contentJson: doc("Hello") })).value;
+    const state = { step: 3, templateIds: [template.id], companyIds: [user.company.id], category: "All", query: "", masterValues: { "meeting.date": "27 Nov 2026" } };
+    const saved = await saveWizardDraft(user.ctx, { state });
+    expect(saved.title).toBe("Board resolution for 1 company");
+    const again = await saveWizardDraft(user.ctx, { id: saved.id, state: { ...state, step: 4 } });
+    expect(again.id).toBe(saved.id);
+    expect(await db.generationWizardDraft.count({ where: { workspaceId: user.workspaceId } })).toBe(1);
+    const resumed = await getWizardDraft(user.ctx, saved.id);
+    expect(resumed.state.step).toBe(4);
+    expect(resumed.state.masterValues["meeting.date"]).toBe("27 Nov 2026");
+    await deleteWizardDraft(user.ctx, saved.id);
+    await expect(getWizardDraft(user.ctx, saved.id)).rejects.toBeInstanceOf(NotFoundError);
+    expect(await auditActions(user.workspaceId, "generation")).toEqual(["WIZARD_DRAFT_SAVED", "WIZARD_DRAFT_UPDATED", "WIZARD_DRAFT_DELETED"]);
+  });
+
+  it("keeps drafts private to their owner and masks ID numbers in the list", async () => {
+    const owner = await makeVaultUser("wizard-draft-owner", GRANTS);
+    const role = await makeRole(owner.workspaceId, GRANTS);
+    const colleague = await makeUser({ name: "Arjun Nair" });
+    await makeMembership(colleague.id, owner.workspaceId, role.id);
+    const other = personCtx(colleague.id, owner.workspaceId, role.id);
+    const state = { step: 3, templateIds: [], companyIds: [], category: "All", query: "", masterValues: { "signer.idNumber": "S1234567D", note: "Harbourline Logistics" } };
+    const saved = await saveWizardDraft(owner.ctx, { state });
+    const listed = await listWizardDrafts(owner.ctx);
+    expect(listed).toHaveLength(1);
+    const shown = listed[0]?.values.map((item) => item.value).join(" ") ?? "";
+    expect(shown).not.toContain("S1234567D");
+    expect(shown).toContain("Harbourline Logistics");
+    expect(await listWizardDrafts(other)).toEqual([]);
+    await expect(getWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(deleteWizardDraft(other, saved.id)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(saveWizardDraft(other, { id: saved.id, state })).rejects.toBeInstanceOf(NotFoundError);
+    // The audit entry never carries the typed values.
+    const audit = await db.auditLog.findMany({ where: { workspaceId: owner.workspaceId, resource: "generation" } });
+    expect(JSON.stringify(audit)).not.toContain("S1234567D");
+  });
+
+  it("needs the generation permission and valid input, and removes a draft once generated", async () => {
+    const user = await makeVaultUser("wizard-draft-perm", [["generation", "READ"]]);
+    const state = { step: 1, templateIds: [], companyIds: [], category: "All", query: "", masterValues: {} };
+    await expect(saveWizardDraft(user.ctx, { state })).rejects.toBeInstanceOf(PermissionError);
+    const full = await makeVaultUser("wizard-draft-full", GRANTS);
+    await expect(saveWizardDraft(full.ctx, { state: { ...state, step: 9 } })).rejects.toBeInstanceOf(ValidationError);
+    const saved = await saveWizardDraft(full.ctx, { state });
+    await deleteWizardDraft(full.ctx, saved.id, "generated");
+    expect(await auditActions(full.workspaceId, "generation")).toContain("WIZARD_DRAFT_COMPLETED");
+    expect(await listWizardDrafts(full.ctx)).toEqual([]);
+  });
+});
+
+describe("template partial drafts (integration)", () => {
+  const input = (text: string) => ({ name: "scope", displayName: "Scope of work", category: "AGREEMENT", contentJson: doc(text) });
+
+  it("keeps a draft beside the published partial; publishing replaces it", async () => {
+    const user = await makeVaultUser("partial-draft", GRANTS);
+    const created = (await createPartial(user.ctx, input("Published wording."))).value;
+    expect(await getPartialDraft(user.ctx, created.id)).toBeNull();
+    await savePartialDraft(user.ctx, created.id, input("Draft wording."));
+    await savePartialDraft(user.ctx, created.id, input("Newer draft wording."));
+    expect(await db.templatePartialDraft.count({ where: { partialId: created.id } })).toBe(1);
+    const draft = await getPartialDraft(user.ctx, created.id);
+    expect(JSON.stringify(draft?.contentJson)).toContain("Newer draft wording.");
+    // The published partial and what generation reads are unchanged.
+    const published = await getPartial(user.ctx, created.id);
+    expect(published.version).toBe(1);
+    expect(published.content).toContain("Published wording.");
+    const map = await loadPartialMap(user.ctx, ["scope"]);
+    expect(JSON.stringify([...map.values()])).toContain("Published wording.");
+    expect(JSON.stringify([...map.values()])).not.toContain("raft wording");
+    await updatePartial(user.ctx, created.id, input("Final wording."));
+    expect(await getPartialDraft(user.ctx, created.id)).toBeNull();
+    expect((await getPartial(user.ctx, created.id)).version).toBe(2);
+    expect(await auditActions(user.workspaceId, "partials")).toEqual(["PARTIAL_CREATED", "PARTIAL_DRAFT_SAVED", "PARTIAL_DRAFT_SAVED", "PARTIAL_UPDATED"]);
+  });
+
+  it("discards a draft and enforces permissions", async () => {
+    const user = await makeVaultUser("partial-discard", GRANTS);
+    const created = (await createPartial(user.ctx, input("Published wording."))).value;
+    await expect(discardPartialDraft(user.ctx, created.id)).rejects.toBeInstanceOf(NotFoundError);
+    await savePartialDraft(user.ctx, created.id, input("Draft wording."));
+    await discardPartialDraft(user.ctx, created.id);
+    expect(await getPartialDraft(user.ctx, created.id)).toBeNull();
+    expect((await getPartial(user.ctx, created.id)).content).toContain("Published wording.");
+    expect(await auditActions(user.workspaceId, "partials")).toContain("PARTIAL_DRAFT_DISCARDED");
+    const reader = await makeVaultUser("partial-draft-reader", [["partials", "READ"]]);
+    await expect(savePartialDraft(reader.ctx, created.id, input("x"))).rejects.toBeInstanceOf(PermissionError);
+    await expect(discardPartialDraft(reader.ctx, created.id)).rejects.toBeInstanceOf(PermissionError);
+  });
+});

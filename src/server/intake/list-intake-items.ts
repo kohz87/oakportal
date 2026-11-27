@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadCompanyNames } from "./company-names";
@@ -51,8 +52,9 @@ export async function listIntakeItems(ctx: Ctx, input: unknown = {}): Promise<In
     items.push({
       id: row.id,
       kind: rowKind,
-      title: row.title ?? fallbackIntakeTitle(row.resource),
-      sourceName: row.sourceName,
+      // Titles and source names can carry a file name with an ID number in it: shown masked.
+      title: maskIdText(row.title ?? fallbackIntakeTitle(row.resource)),
+      sourceName: maskIdText(row.sourceName),
       createdAt: row.createdAt,
       resource: row.resource,
       companyName: row.companyId ? (names.get(row.companyId) ?? null) : null,

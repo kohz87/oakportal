@@ -23,3 +23,6 @@
 /* Preview as a client: the frozen form and the stage around it. */
 .pv-frozen{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px}
 .pv-stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0}
+/* A previewed form inside its card fills the card (buttons not centred) and sits 8px lower than a bare title. */
+.auth-card .pv-frozen{align-items:stretch}
+.auth-card>h1+form,.auth-card>h1+.pv-frozen{margin-top:8px}

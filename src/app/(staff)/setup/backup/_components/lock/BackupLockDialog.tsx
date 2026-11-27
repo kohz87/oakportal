@@ -20,7 +20,7 @@ export function BackupLockDialog({ locked }: { locked: boolean }) {
       </div>
       <Dialog open={open} onClose={() => setOpen(false)} label={label}>
         <h2>{locked ? "Change the backup password" : "Set a backup password"}</h2>
-        <div className="stack">
+        <div className="stack form-gap">
           {locked ? (
             <>
               <p className="s">Earlier backups keep the password they were made with. A locked backup can be opened with its password alone, offline.</p>

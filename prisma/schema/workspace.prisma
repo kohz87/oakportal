@@ -5,6 +5,8 @@ model Workspace {
   // The firm details documents show (placeholders firm.address and firm.uen).
   firmAddress                      String?
   firmUen                          String?
+  // Set while a backup restore runs in this workspace; the scoped client refuses writes until it is cleared.
+  restoringSince                   DateTime?
   status                           WorkspaceStatus                   @default(ACTIVE)
   createdAt                        DateTime                          @default(now())
   updatedAt                        DateTime                          @updatedAt
@@ -58,8 +60,8 @@ model Workspace {
   taskStageOutcomes                TaskStageOutcome[]
   documents                        Document[]
   processingDocuments              ProcessingDocument[]
-  vaultFinancialExtractions VaultFinancialExtraction[]
-  vaultExtractionLines      VaultExtractionLine[]
+  vaultFinancialExtractions        VaultFinancialExtraction[]
+  vaultExtractionLines             VaultExtractionLine[]
   documentPages                    DocumentPage[]
   documentTags                     DocumentTag[]
   processingDocumentTags           ProcessingDocumentTag[]
@@ -73,6 +75,8 @@ model Workspace {
   documentRequestItems             DocumentRequestItem[]
   documentTemplates                DocumentTemplate[]
   templatePartials                 TemplatePartial[]
+  generationWizardDrafts           GenerationWizardDraft[]
+  templatePartialDrafts            TemplatePartialDraft[]
   workspaceLetterhead              WorkspaceLetterhead?
   documentTemplatePresets          DocumentTemplatePreset[]
   documentTemplatePresetItems      DocumentTemplatePresetItem[]
@@ -126,4 +130,5 @@ model Workspace {
   signatureSpecimens               SignatureSpecimen[]
   scoreJobLinks                    ScoreJobLink[]
   scoreManualChoices               ScoreManualChoice[]
+  savedConversations               SavedConversation[]
 }

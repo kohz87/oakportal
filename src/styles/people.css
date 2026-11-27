@@ -3,6 +3,8 @@
 .who{display:flex;gap:10px;align-items:center}
 .who>span:last-child{display:flex;flex-direction:column;min-width:0}
 .avatar.sm{width:30px;height:30px}
+/* In the phone card layout the cell is right-aligned: avatar at the right edge so every card lines up. */
+@media(max-width:600px){.t td .who{flex-direction:row-reverse;text-align:right}.t td .who>span:last-child{align-items:flex-end}}
 .perm.perm-5{grid-template-columns:minmax(110px,1.6fr) repeat(5,minmax(40px,1fr))}
 .perm.perm-5>:not(:nth-child(6n+1)){justify-content:center}
 .perm.perm-5>:nth-child(6n+1){justify-content:flex-start}
@@ -64,7 +66,14 @@ code.wrap{overflow-wrap:anywhere}
 .block-btn{width:100%}
 /* A button standing in a field's place (Backup password card) matches the input boxes beside it. */
 .btn.field-btn{height:42px;border-radius:12px}
-.sched-grid{gap:10px;margin-top:8px}
+.sched-grid{gap:14px 10px;margin-top:0}
+/* A fieldset of checkboxes (the MCP tool picker): legend like a field label, rows 6px apart. */
+fieldset.fs.fs-checks{gap:6px}
+/* A failed backup's reason sits under its name, not run on after it. */
+.backup-err{display:block}
+/* The restore preview lists every kind of record; it scrolls inside the dialog instead of making it taller than the screen. */
+/* .restore-scroll: no inner scroll (rule: no nested scroll); the dialog grows and the page scrolls. */
+.restore-scroll{display:block}
 /* Audit logs and filter popovers: a plain time inside the row link, and the stacked filter form. */
 .t a.row-link .audit-t{font-weight:400}
 .filter-form{display:flex;flex-direction:column;gap:12px}

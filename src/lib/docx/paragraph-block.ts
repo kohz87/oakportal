@@ -1,0 +1,24 @@
+import { Paragraph, type HeadingLevel } from "docx";
+import { isTag, type ChildNode, type Element } from "domhandler";
+import { inlineRuns } from "./inline-runs";
+import { readStyle } from "./read-style";
+import { takePageBreak } from "./take-page-break";
+import type { BlockContext } from "./types";
+
+// One Word paragraph from inline content. A list item's first paragraph carries its marker; a trailing line
+// break is dropped, as a browser draws no extra line for it.
+export function paragraphBlock(nodes: ChildNode[], ctx: BlockContext, opts: { el?: Element; heading?: (typeof HeadingLevel)[keyof typeof HeadingLevel] } = {}): Paragraph {
+  const read = opts.el ? readStyle(opts.el) : null;
+  const last = nodes[nodes.length - 1];
+  const content = last && isTag(last) && last.name === "br" ? nodes.slice(0, -1) : nodes;
+  const item = ctx.item && !ctx.item.used ? ctx.item : null;
+  if (item) item.used = true;
+  return new Paragraph({
+    children: inlineRuns(content, { ...ctx.style, ...read?.run }, ctx),
+    heading: opts.heading,
+    alignment: read?.align ?? ctx.align ?? undefined,
+    numbering: item ? { reference: item.reference, level: item.level, instance: item.instance } : undefined,
+    indent: !item && ctx.indentTwips > 0 ? { left: ctx.indentTwips } : undefined,
+    pageBreakBefore: takePageBreak(ctx) || undefined,
+  });
+}

@@ -13,7 +13,7 @@ export function NewRuleScratchFields() {
   const [recurrence, setRecurrence] = useState<RecurrenceDraft>({ kind: "ANNUALLY", interval: "1" });
   const [simple, setSimple] = useState<SimpleExpressionDraft>({ ...DEFAULT_SIMPLE_EXPRESSION });
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <Field label="Code">
         <TextInput name="code" required autoComplete="off" placeholder="SG_EXAMPLE" />
       </Field>

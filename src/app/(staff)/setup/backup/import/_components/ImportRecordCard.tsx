@@ -26,6 +26,7 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
         <RefreshWhileRunning active={running} />
         {running ? <ImportProgressPanel progress={view.progress} /> : null}
         {errorText ? <p role="alert" className="notice">{errorText}</p> : null}
+        {view.notes.map((note) => <p key={note} className="s">{note}</p>)}
         {!view.hasFile ? <EmptyState title="The file has been removed" description="The report is kept. Upload or pick the backup again to run it." /> : null}
         {view.hasFile && !running && view.previewBlockedReason === null ? <PreviewForm importId={view.id} /> : null}
         {view.hasFile && !running && view.previewBlockedReason !== null ? <p className="s">{view.previewBlockedReason}</p> : null}

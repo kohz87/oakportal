@@ -14,12 +14,14 @@ export type FinishRunInput = {
   dryRun: boolean;
   report: OakcloudImportReport | null;
   code: string;
+  notes?: string[];
 };
 
 // Writes the outcome of a run and its audit entry in one transaction. A preview ends PREVIEWED (even with blockers) or FAILED;
 // an import ends DONE or FAILED. Only counts and the short code are written, never the password.
 export async function finishImportRun(input: FinishRunInput): Promise<void> {
   const { record, ctx, dryRun, report, code } = input;
+  const runNotes = input.notes ?? [];
   const finishedAt = new Date();
   await db.$transaction(async (tx) => {
     if (report !== null && dryRun) {
@@ -41,6 +43,7 @@ export async function finishImportRun(input: FinishRunInput): Promise<void> {
     if (report !== null) {
       await updateImportRecord(tx, record.id, {
         status: "DONE",
+        runNotes,
         finalReport: asJsonValue(report),
         errorCode: null,
         finishedAt,
@@ -54,7 +57,7 @@ export async function finishImportRun(input: FinishRunInput): Promise<void> {
       });
       return;
     }
-    await updateImportRecord(tx, record.id, { status: "FAILED", errorCode: code, finishedAt, progressJson: Prisma.DbNull });
+    await updateImportRecord(tx, record.id, { status: "FAILED", errorCode: code, runNotes, finishedAt, progressJson: Prisma.DbNull });
     await writeAudit(tx, ctx, {
       action: dryRun ? IMPORT_AUDIT.previewFailed : IMPORT_AUDIT.importFailed,
       resource: "backup",

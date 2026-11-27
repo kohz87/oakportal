@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { writeOakcloudArchive } from "../../scripts/migration/fixture/backup/archive-writer";
 import { buildBackupManifest } from "../../scripts/migration/fixture/backup/build-backup-manifest";
 import { runOakcloudImport } from "../../scripts/migration/migrate/run-oakcloud-import";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 const PASSWORD = "made-up-blocked-password-1";
 let dir = "";

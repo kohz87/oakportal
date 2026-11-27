@@ -24,7 +24,7 @@ export function readTarEntries(archive: Uint8Array): TarEntry[] {
     if (flag === REGULAR_FILE_FLAG || flag === OLD_REGULAR_FILE_FLAG) {
       entries.push({
         name: readTarName(header),
-        bytes: archive.slice(start, end),
+        bytes: archive.subarray(start, end),
         mtimeSeconds: parseTarOctal(header.subarray(136, 148)),
       });
     }

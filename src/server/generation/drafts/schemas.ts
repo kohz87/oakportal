@@ -1,0 +1,19 @@
+import { z } from "zod";
+
+// What the Generate wizard keeps: the chosen templates and companies, the shared values and where the person was.
+export const wizardStateSchema = z.object({
+  step: z.number().int().min(1).max(4),
+  templateIds: z.array(z.string().min(1).max(60)).max(200),
+  companyIds: z.array(z.string().min(1).max(60)).max(500),
+  category: z.string().max(100),
+  query: z.string().max(200),
+  masterValues: z.record(z.string().max(200), z.string().max(5000)),
+});
+
+export const saveWizardDraftSchema = z.object({
+  // Present when the person is saving over a draft they already have.
+  id: z.string().min(1).max(60).optional(),
+  state: wizardStateSchema,
+});
+
+export type WizardDraftState = z.output<typeof wizardStateSchema>;

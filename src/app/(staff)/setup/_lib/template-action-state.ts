@@ -7,4 +7,6 @@ export type TemplateActionState = {
   values?: Record<string, string>;
   id?: string;
   savedAt?: string;
+  // "draft" when the save kept an unpublished draft instead of publishing.
+  saved?: "draft";
 };

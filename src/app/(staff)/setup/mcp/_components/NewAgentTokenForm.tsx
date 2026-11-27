@@ -34,10 +34,10 @@ export function NewAgentTokenForm({ tools }: { tools: readonly ToolOption[] }) {
       <Field label="Token expires">
         <SelectInput name="expiresInDays" defaultValue="90" options={EXPIRY_OPTIONS} />
       </Field>
-      <fieldset className="fieldset-plain">
+      <fieldset className="fs fs-checks">
         <legend>Tools this agent may use</legend>
         {tools.map((tool) => (
-          <label key={tool.name} className="row">
+          <label key={tool.name} className="row-center">
             <input type="checkbox" name="scope" value={tool.name} defaultChecked />
             <code>{tool.name}</code>
           </label>

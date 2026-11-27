@@ -16,6 +16,7 @@ export function financialValuesFromRow(row: FinancialRowInput): FinancialValues 
     lines: [...row.lines]
       .sort((a, b) => a.position - b.position)
       .map((line) => ({
+        id: line.id,
         position: line.position,
         description: line.description,
         quantity: line.quantity.toString(),

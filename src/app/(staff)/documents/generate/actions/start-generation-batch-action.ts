@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { deleteWizardDraft } from "@/server/generation/drafts/delete-wizard-draft";
 import { startGenerationBatch, type StartedBatchItem } from "@/server/generation/start-generation-batch";
 import type { ActionResult } from "../../../_shared/action-result";
 import { mapActionError } from "../../../_shared/map-action-error";
@@ -10,6 +11,8 @@ export interface StartBatchInput {
   templateIds: string[];
   companyIds: string[];
   masterValues: Record<string, string>;
+  /** The saved draft this batch came from; it is removed once the batch has started. */
+  draftId?: string;
 }
 
 // Creates the batch and its draft documents. The wizard then renders each item with generateBatchItemAction.
@@ -18,7 +21,11 @@ export async function startGenerationBatchAction(
 ): Promise<ActionResult<{ batchId: string; items: StartedBatchItem[] }>> {
   try {
     const ctx = await requireCtx();
-    const started = await startGenerationBatch(ctx, input);
+    const { draftId, ...batchInput } = input;
+    const started = await startGenerationBatch(ctx, batchInput);
+    // The draft has done its job. A draft that is already gone is not a failure.
+    if (draftId) await deleteWizardDraft(ctx, draftId, "generated").catch(() => undefined);
+    revalidatePath("/documents/generate");
     revalidatePath("/documents/generated");
     return { ok: true, batchId: started.batchId, items: started.items };
   } catch (err) {

@@ -42,6 +42,8 @@ export interface FinancialView {
 
 // One line as typed in the review form. Money fields are text such as "1,234.50".
 export interface FinancialLineInput {
+  // The id of the stored line this one was loaded from; absent for a new line. It lets a save put a masked ID number back.
+  id?: string;
   description: string;
   quantity: string;
   unitPrice: string;

@@ -42,6 +42,8 @@ model User {
   clientRequestsResolved           ClientRequest[]             @relation("ClientRequestResolver")
   documentTemplatesCreated         DocumentTemplate[]          @relation("DocumentTemplateCreator")
   templatePartialsCreated          TemplatePartial[]           @relation("TemplatePartialCreator")
+  generationWizardDrafts           GenerationWizardDraft[]     @relation("GenerationWizardDraftOwner")
+  templatePartialDraftsSaved       TemplatePartialDraft[]      @relation("TemplatePartialDraftSaver")
   documentTemplatePresetsCreated   DocumentTemplatePreset[]    @relation("DocumentTemplatePresetCreator")
   documentTemplatePresetsUpdated   DocumentTemplatePreset[]    @relation("DocumentTemplatePresetUpdater")
   generatedDocumentsCreated        GeneratedDocument[]         @relation("GeneratedDocumentCreator")
@@ -72,6 +74,7 @@ model User {
   agentTokens                      AgentToken[]
   scoreJobLinks                    ScoreJobLink[]
   scoreManualChoices               ScoreManualChoice[]
+  savedConversations               SavedConversation[]
 }
 
 // A suspended membership keeps the person in the workspace but refuses access to it; other workspaces are unaffected.

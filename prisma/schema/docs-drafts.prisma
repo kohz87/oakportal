@@ -1,0 +1,40 @@
+// Saved drafts: a half-finished Generate documents wizard (owned by one person), and an unpublished edit of a template partial.
+model GenerationWizardDraft {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  title       String    @db.VarChar(200)
+  // The wizard's choices: templateIds, companyIds, masterValues, category, query.
+  state       Json
+  step        Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  user        User      @relation("GenerationWizardDraftOwner", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@index([workspaceId])
+  @@index([workspaceId, userId, updatedAt])
+}
+
+// One unpublished edit beside a published partial. Publishing replaces the partial and removes the draft; generation never reads it.
+model TemplatePartialDraft {
+  id          String                  @id @default(cuid())
+  workspaceId String
+  partialId   String
+  savedById   String
+  name        String                  @db.VarChar(100)
+  displayName String?                 @db.VarChar(200)
+  description String?
+  category    TemplatePartialCategory @default(OTHER)
+  contentJson Json
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  workspace   Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  partial     TemplatePartial         @relation(fields: [workspaceId, partialId], references: [workspaceId, id], onDelete: Cascade)
+  savedBy     User                    @relation("TemplatePartialDraftSaver", fields: [savedById], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, id])
+  @@unique([workspaceId, partialId])
+  @@index([workspaceId])
+}

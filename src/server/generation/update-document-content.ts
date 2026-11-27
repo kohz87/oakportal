@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { assertDraftDocument } from "./assert-draft-document";
+import { discardReplacedDocx } from "./discard-replaced-docx";
 import { loadLiveDocument } from "./load-live-document";
 import { findUnfilledPlaceholders } from "./find-unfilled-placeholders";
 import { prepareDocumentBody } from "./prepare-document-body";
@@ -34,10 +35,11 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   const content = wrapDocumentHtml(body);
   const unfilled = findUnfilledPlaceholders(body);
   const pdfFileId = await renderDocumentPdf(ctx, doc, content);
-  const nextRevision = await getScopedDb(ctx).$transaction(async (tx) => {
+  const saved = await getScopedDb(ctx).$transaction(async (tx) => {
+    const before = await tx.generatedDocument.findFirst({ where: { id: documentId }, select: { docxFileId: true } });
     const result = await tx.generatedDocument.updateMany({
       where: { id: documentId, status: "DRAFT", deletedAt: null, revision },
-      data: { content, contentJson: Prisma.DbNull, pdfFileId, revision: { increment: 1 } },
+      data: { content, contentJson: Prisma.DbNull, pdfFileId, docxFileId: null, revision: { increment: 1 } },
     });
     if (result.count !== 1) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
     await refreshMissingPlaceholders(tx, documentId, unfilled);
@@ -49,7 +51,8 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
       before: { revision, characters: doc.content.length },
       after: { revision: revision + 1, characters: content.length },
     });
-    return revision + 1;
+    return { revision: revision + 1, oldDocx: before?.docxFileId ?? null };
   });
-  return { documentId, revision: nextRevision };
+  await discardReplacedDocx(ctx, saved.oldDocx);
+  return { documentId, revision: saved.revision };
 }

@@ -12,7 +12,7 @@ const COLUMNS: readonly DataColumn<Module>[] = [
   { key: "skipped", label: "Skipped", numeric: true },
   {
     key: "tables",
-    label: "New / overwritten, and why skipped",
+    label: "New / overwritten / kept, and why skipped",
     render: (row) => (
       <>
         <CreatedUpdatedCounts module={row} />

@@ -56,6 +56,7 @@ model TemplatePartial {
   workspace             Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   createdBy             User                    @relation("TemplatePartialCreator", fields: [createdById], references: [id], onDelete: Restrict)
   serviceAgreementItems ServiceAgreementItem[]
+  draft                 TemplatePartialDraft?
   // ServiceVariant.sowPartialId stays a plain id until Phase 3.
 
   @@unique([workspaceId, id])

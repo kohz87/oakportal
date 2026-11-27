@@ -12,6 +12,8 @@ const LABEL_BY_EVENT: Record<string, string> = {
   UNLINKED: "Link removed",
   DELETED: "Moved to the bin",
   RESTORED: "Restored from the bin",
+  SPLIT: "Split into separate documents",
+  SPLIT_FROM: "Made by splitting another document",
 };
 
 // The history line for an event type. Unknown types read as plain words.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DeferredControl, InlineSearch, PageHead } from "@/components/ui";
+import { ButtonLink, DeferredControl, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { firstParam } from "@/lib/url/first-param";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
@@ -47,7 +47,9 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         actions={
           <>
             <DeferredControl label="Sync now" connector="ACRA" />
-            <DeferredControl label="Export CSV" />
+            <ButtonLink href={"/acra/export" + (query ? "?q=" + encodeURIComponent(query) : "")} icon="docs" prefetch={false}>
+              Export CSV
+            </ButtonLink>
           </>
         }
       />
@@ -56,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           rows={rows}
           search={<InlineSearch placeholder="Search entity name or UEN" />}
           emptyText={query ? "No ACRA entities match" : "No ACRA entities yet"}
-          emptyHint={query ? "Try part of the name or the first digits of the UEN." : "They appear here once the ACRA collection has been synced."}
+          emptyHint={query ? "Try part of the name or the first digits of the UEN." : "The ACRA sync is not available yet because it needs the ACRA connection. Records will appear here once it is set up and has run."}
         />
       </section>
       {prospect ? (

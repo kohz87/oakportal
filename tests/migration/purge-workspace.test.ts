@@ -14,6 +14,8 @@ import { deleteTestWorkspace } from "../integration/helpers/delete-test-workspac
 import { makeMembership } from "../integration/helpers/make-membership";
 import { makeRole } from "../integration/helpers/make-role";
 import { makeUser } from "../integration/helpers/make-user";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 let target: TestWorkspace;
 let target2: TestWorkspace;

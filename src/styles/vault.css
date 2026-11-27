@@ -21,9 +21,17 @@
 .vault-bin{color:var(--red)}
 @media(max-width:600px){.vthumbs{position:static}}
 .vault-stage{background:var(--soft)}
-.vault-panel{gap:12px}
+.stack.vault-panel{gap:12px}
+/* A panel that is not a .stack (the financial lines and totals) lays out as a column itself; tables and lists fill the width. */
+.vault-panel:not(.stack){display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.vault-panel:not(.stack)>.t,.vault-panel:not(.stack)>dl,.vault-panel:not(.stack)>ul{align-self:stretch}
+/* Upload form and financial review: fields breathe like the mockup forms (14px); utilities.css loads last, so these need two classes. */
+.stack.vault-upload-form,.stack.vault-form-fin{gap:14px}
+.vault-fin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .stack.vault-form{gap:10px}
 .stack.vault-form-tight{gap:8px}
+/* The save button under a tight form sits level with the 20px between fields. */
+.stack.vault-form>.btn{margin-top:8px}
 .vault-viewer{gap:14px}
 .vault-tab-body{padding-top:14px}
 .vpage img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF}
@@ -31,4 +39,11 @@
 .vpage-text-card{padding:16px 18px}
 .vault-contacts{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
 .vault-contacts legend{font-size:12.5px;font-weight:500;color:var(--faint);padding:0;margin-bottom:6px}
+.vsplit-pages{display:flex;flex-wrap:wrap;gap:14px;min-width:0}
+.vsplit-cell{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;min-width:92px}
+.vsplit-thumb{cursor:default}
+.vsplit-end{font-size:12.5px;color:var(--muted);height:30px;display:flex;align-items:center}
+.vsplit-parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.vsplit-parts li{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.vsplit-parts .pill{flex:0 0 auto}
 .vault-contact-option{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}

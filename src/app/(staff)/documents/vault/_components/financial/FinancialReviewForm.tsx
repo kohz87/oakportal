@@ -58,7 +58,7 @@ export function FinancialReviewForm({ documentId, initial, saveAction, approveAc
     });
 
   return (
-    <section className="vault-form">
+    <section className="stack vault-form vault-form-fin">
       <div className="money-row">
         {status === null ? <span>Not read yet. Enter the details and save.</span> : <FinancialStatusPill status={status} />}
       </div>

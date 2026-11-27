@@ -17,6 +17,8 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { personCtx } from "./helpers/person-ctx";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 const mocks = vi.hoisted(() => ({ runOakcloudImport: vi.fn() }));
 vi.mock("@/server/migration-import/run/oakcloud-import-engine", () => ({ runOakcloudImport: mocks.runOakcloudImport }));

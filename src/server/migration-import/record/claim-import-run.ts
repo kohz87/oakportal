@@ -8,7 +8,7 @@ export async function claimImportRun(
 ): Promise<boolean> {
   const result = await tx.oakcloudImport.updateMany({
     where: { id: input.id, status: { in: [...input.from] } },
-    data: { status: input.to, startedAt: new Date(), finishedAt: null, progressJson: Prisma.DbNull, errorCode: null, ...(input.to === "IMPORTING" ? { importedById: input.importedById ?? null } : {}) },
+    data: { status: input.to, startedAt: new Date(), finishedAt: null, progressJson: Prisma.DbNull, errorCode: null, runNotes: [], ...(input.to === "IMPORTING" ? { importedById: input.importedById ?? null } : {}) },
   });
   return result.count === 1;
 }

@@ -15,7 +15,7 @@ export interface ParameterRowProps {
 export function ParameterRow({ value, errors, onChange, onRemove }: ParameterRowProps) {
   const set = (patch: Partial<ParameterDraft>) => onChange({ ...value, ...patch });
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <Field label="Key">
         <TextInput value={value.key} onChange={(event) => set({ key: event.target.value })} />
       </Field>

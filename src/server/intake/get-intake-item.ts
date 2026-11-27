@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { loadCompanyNames } from "./company-names";
 import { fallbackIntakeTitle } from "./fallback-intake-title";
 import { intakeLinkNeeds } from "./intake-link-needs";
@@ -43,7 +44,7 @@ export interface IntakeItemView {
 
 // One intake item with its field rows. ID numbers in the field values and the summary are masked (S••••567A), so the screen
 // and the Score payload built from it never carry one; the stored proposal is not changed and the appliers read it directly.
-// (Agent proposals without fields are shown read-only with their summary.) Agent proposals without fields are shown read-only with their summary.
+// The title and source name (they can hold a file name) are masked too. Agent proposals without fields are shown read-only with their summary.
 export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeItemView | null> {
   const { proposalId } = parseOrThrow(proposalIdSchema, input);
   await requirePermission(ctx, "intake", "read");
@@ -65,8 +66,8 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
   return {
     id: row.id,
     kind: intakeKindOf(row),
-    title: row.title ?? fallbackIntakeTitle(row.resource),
-    sourceName: row.sourceName,
+    title: maskIdText(row.title ?? fallbackIntakeTitle(row.resource)),
+    sourceName: maskIdText(row.sourceName),
     resource: row.resource,
     status: row.status,
     createdAt: row.createdAt,

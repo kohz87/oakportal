@@ -3,7 +3,7 @@ import { type Delegate } from "./delegate-for";
 import type { TableSpec } from "./types";
 
 export type WriteOutcome =
-  | { kind: "written"; id: string; created: boolean }
+  | { kind: "written"; id: string; created: boolean; kept?: boolean }
   | { kind: "other-workspace" };
 
 // Creates the row, or updates the row the key fields already find in this workspace. Keys default to the id.
@@ -24,7 +24,7 @@ export async function writeTargetRow(
   const existing = await delegate.findFirst({ where, select });
   if (existing) {
     if (hasWorkspace && existing.workspaceId !== ctx.workspaceId) return { kind: "other-workspace" };
-    if (spec.onExisting === "keep") return { kind: "written", id: String(existing.id), created: false };
+    if (spec.onExisting === "keep") return { kind: "written", id: String(existing.id), created: false, kept: true };
     const { id, ...rest } = data;
     void id;
     for (const field of lateFields) delete rest[field];

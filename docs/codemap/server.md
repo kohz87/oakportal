@@ -1471,3 +1471,66 @@ src/server/vault/searchable-term.ts — Search text for page text, or null when 
 src/server/vault/financial/mask-financial-view.ts — Masks ID numbers in the vendor, document number and line descriptions of the reading as shown
 src/server/vault/financial/keep-stored-when-masked.ts — Keeps the stored original when a save posts back the masked display text of a vendor, document number or line description
 src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers kept in one response (contacts update + forms read, person only), with a VIEW audit entry
+src/server/assistant/continue-conversation.ts — Appends masked messages and audits it
+src/server/assistant/delete-conversation.ts — Deletes one own conversation and audits it
+src/server/assistant/find-own-conversation.ts — Loads own conversation; others read as not found
+src/server/assistant/get-conversation.ts — Opens one own conversation with its messages
+src/server/assistant/list-conversations.ts — Lists own conversations, newest first
+src/server/assistant/mask-conversation.ts — Masks title and messages with maskIdText / maskIdJson
+src/server/assistant/own-person.ts — Owner-only guard (person actor with a user id)
+src/server/assistant/rename-conversation.ts — Renames one own conversation and audits it
+src/server/assistant/save-conversation.ts — Saves a masked conversation and writes the audit entry
+src/server/assistant/schemas.ts — Zod schemas for messages, title and ids
+src/server/audit-log/mask-audit-row.test.ts — Tests audit row masking of passport values under ID keys
+src/server/csv-export/build-csv.ts — Rows of text to safe CSV (reuses escapeCsvCell, CRLF)
+src/server/csv-export/company-history-where.ts — Company history filter (own, vault, e-signing, kind)
+src/server/csv-export/csv-download-response.ts — CSV Response (BOM, attachment, no-store, truncated header)
+src/server/csv-export/csv-error-response.ts — JSON error Response with the right status
+src/server/csv-export/csv-export.test.ts — Unit tests for CSV, injection guard, file name, response, ACRA CSV
+src/server/csv-export/csv-file-name.ts — Download name with slug and Singapore date
+src/server/csv-export/export-acra-entities.ts — Service: ACRA register rows for CSV, search applied, audited
+src/server/csv-export/export-company-history.ts — Service: company history rows for CSV, masked, audited
+src/server/csv-export/export-contact-history.ts — Service: contact history rows for CSV, masked, audited
+src/server/csv-export/require-history-export-access.ts — Audit read or own-resource read check
+src/server/csv-export/schemas.ts — Export caps and zod schemas (history, ACRA)
+src/server/generation/drafts/build-draft-title.test.ts — Tests for the title builder
+src/server/generation/drafts/build-draft-title.ts — Makes a draft's title from template names and counts
+src/server/generation/drafts/delete-wizard-draft.ts — Deletes an own draft (by hand or after generating), audited
+src/server/generation/drafts/get-wizard-draft.ts — Loads one own draft to resume
+src/server/generation/drafts/list-wizard-drafts.ts — Lists the person's own drafts with masked value previews
+src/server/generation/drafts/save-wizard-draft.ts — Saves or updates the person's wizard draft, audited
+src/server/generation/drafts/schemas.ts — Zod schemas for the wizard state and save input
+src/server/generation/read-generated-docx.ts — Service: permission check, build and store on first use, serve, audit.
+src/server/generation/render-document-docx.ts — Builds a generated document's Word file with its template page size, margins and letterhead.
+src/server/migration-import/run/find-earlier-importer.ts — Finds who ran the earlier import of the same backup that created a workspace
+src/server/migration-import/run/grant-admin-in-workspace.ts — Grants Admin of one created workspace and audits it
+src/server/migration-import/run/grant-failed-run-workspaces.ts — Grants for a run that ended with no report
+src/server/migration-import/run/record-created-workspace.ts — Writes created workspace ids on the import row
+src/server/templates/discard-partial-draft.ts — Discards a partial's draft, audited
+src/server/templates/get-partial-draft.ts — Reads a partial's draft
+src/server/templates/save-partial-draft.ts — Saves or replaces the unpublished draft of a partial, audited
+src/server/vault/financial/keep-stored-when-masked.test.ts — Tests for it
+src/server/vault/financial/restore-masked-id-numbers.test.ts — Tests for it
+src/server/vault/financial/restore-masked-id-numbers.ts — Swaps masked tokens in an edited value back to the stored originals, or refuses
+src/server/vault/financial/write-financial-lines.ts — Rewrites a reading's lines, keeping the ids of lines it already had
+src/server/vault/split/assert-valid-ranges.ts — Checks ranges are in bounds and do not overlap
+src/server/vault/split/build-part-pdf.ts — Builds one part's PDF with pdf-lib
+src/server/vault/split/build-split-part-name.ts — Names a part file \"Name (pages 1-2).pdf\"
+src/server/vault/split/format-page-range.ts — Formats a range as \"3\" or \"1-2\"
+src/server/vault/split/load-split-source.ts — Opens the original PDF or refuses with a clear message
+src/server/vault/split/parse-page-ranges.ts — Reads \"1-2,3\" into ranges
+src/server/vault/split/ranges-from-split-points.test.ts — Unit tests for the range helpers
+src/server/vault/split/ranges-from-split-points.ts — Turns cut points into ranges
+src/server/vault/split/split-schema.ts — Zod schema for the split input (2 to 50 ranges)
+src/server/vault/split/split-types.ts — PageRange and result types
+src/server/vault/split/split-vault-document.ts — Splits a PDF vault document into per-range documents (permissions, checks, files first, then rows, cleanup on failure)
+src/server/vault/split/write-split-rows.ts — One transaction: part documents, processing rows, pages, contacts, links, history, audit, original marked SPLIT_DONE
+src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
+src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
+src/server/backups/restore-workspace-backup.ts — The restore service.
+src/server/backups/missing-files-warning.ts — Warning text
+src/server/backups/read-last-restore.ts — Last restore audit entry
+src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the cap
+src/server/generation/discard-replaced-docx.ts — Deletes the old stored DOCX row and bytes after commit when a document's content or PDF is rewritten
+src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
+src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role

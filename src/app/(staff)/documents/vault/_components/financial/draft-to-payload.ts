@@ -8,6 +8,7 @@ export function draftToPayload(documentId: string, draft: FinancialDraft): Updat
   const lines: FinancialLineInput[] = draft.lines
     .filter((line) => line.description.trim() !== "" || line.unitPrice.trim() !== "" || line.amount.trim() !== "")
     .map((line) => ({
+      ...(line.storedId === undefined ? {} : { id: line.storedId }),
       description: line.description.trim(),
       quantity: line.quantity.trim() === "" ? "1" : line.quantity.trim(),
       unitPrice: line.unitPrice.trim(),

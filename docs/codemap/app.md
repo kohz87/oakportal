@@ -1692,3 +1692,35 @@ src/app/(staff)/actions/workspace-id-schema.ts — Zod schema for a workspace id
 src/app/(staff)/setup/backup/import/_components/report/CreatedUpdatedCounts.tsx — Rows created and overwritten per table in an import report.
 src/app/(staff)/setup/backup/import/_lib/existing-workspace-names.ts — Names of workspaces in a saved preview that already exist.
 src/app/(staff)/setup/backup/import/_lib/overwrite-notice.ts — The notice that a re-import overwrites Oakportal edits.
+src/app/(staff)/acra/_lib/build-acra-csv.ts — ACRA rows to CSV with the page's columns
+src/app/(staff)/acra/export/route.ts — GET download of the ACRA CSV (?q=)
+src/app/(staff)/companies/[id]/audit/export/route.ts — GET download of the company audit CSV (?kind=)
+src/app/(staff)/contacts/[id]/audit/export/route.ts — GET download of the contact audit CSV
+src/app/(staff)/documents/generate/_components/SaveDraftButton.tsx — Save draft button
+src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
+src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
+src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
+src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
+src/app/(staff)/documents/generate/actions/save-wizard-draft-action.ts — Server action: save draft
+src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downloads the Word file.
+src/app/(staff)/documents/vault/[id]/_components/VaultSplitButton.tsx — Header Split button and dialog
+src/app/(staff)/documents/vault/[id]/_components/VaultSplitPicker.tsx — Thumbnails with split toggles and a parts list
+src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
+src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
+src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
+src/app/(staff)/profile/assistant/_components/ConversationList.tsx — List rows with Open and Delete
+src/app/(staff)/profile/assistant/_components/DeleteConversationButton.tsx — Delete button
+src/app/(staff)/profile/assistant/_components/NewConversationForm.tsx — Save form (title and first message)
+src/app/(staff)/profile/assistant/_components/OpenConversation.tsx — Transcript card with rename and continue
+src/app/(staff)/profile/assistant/_components/RenameConversationForm.tsx — Rename form
+src/app/(staff)/profile/assistant/actions/continue-conversation-action.ts — Server action that adds a message
+src/app/(staff)/profile/assistant/actions/delete-conversation-action.ts — Server action that deletes
+src/app/(staff)/profile/assistant/actions/rename-conversation-action.ts — Server action that renames
+src/app/(staff)/profile/assistant/actions/save-conversation-action.ts — Server action that saves, then opens the conversation
+src/app/(staff)/setup/partials/[id]/_components/PartialDraftRow.tsx — Draft row with Discard draft button
+src/app/(staff)/setup/partials/[id]/actions/discard-partial-draft-action.ts — Server action: discard draft
+src/app/(staff)/setup/backup/_components/RestoreConfirmFields.tsx — The typed RESTORE field and the restore buttons in the Restore dialog
+src/app/(staff)/setup/backup/_components/RestoreDoneSummary.tsx — Short summary of a finished restore: counts and notices
+src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
+src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
+src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting

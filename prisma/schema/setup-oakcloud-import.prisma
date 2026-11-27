@@ -20,6 +20,10 @@ model OakcloudImport {
   sha256               String
   startedById          String?
   importedById         String?
+  // Workspaces this import created, as [{workspaceId, createdById}], written right after each one is created, so a run that failed part way still knows them and who ran it.
+  createdWorkspaces    Json                 @default("[]")
+  // Short plain-English lines about who was or was not made Admin by the last run (shown when the run left no report).
+  runNotes             String[]             @default([])
   startedInWorkspaceId String?
   progressJson         Json?
   dryRunReport         Json?

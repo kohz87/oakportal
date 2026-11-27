@@ -5,7 +5,7 @@ import { Card, DeferredControl, Field, TextArea, TextInput } from "@/components/
 export function MailboxSettingsCard() {
   return (
     <Card title="Mailbox settings" subtitle="Microsoft Graph connector">
-      <fieldset className="fs" disabled>
+      <fieldset className="fs form-gap" disabled>
         <Field label="Mailboxes">
           <TextArea name="mailboxes" rows={3} placeholder="One mailbox per line, for example accounts@oaktree.example" />
         </Field>

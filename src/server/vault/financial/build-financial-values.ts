@@ -7,6 +7,8 @@ import { parseQuantity } from "./parse-quantity";
 import { unitPriceFromAmount } from "./unit-price-from-amount";
 
 export interface FinancialLineValues {
+  // The stored line's id. Set only on lines read back from the database (a patch matches its lines to these by id).
+  id?: string;
   position: number;
   description: string;
   quantity: string;

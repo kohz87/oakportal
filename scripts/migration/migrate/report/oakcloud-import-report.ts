@@ -18,6 +18,8 @@ export interface OakcloudImportTableReport {
   // Rows created and rows overwritten in an existing workspace. Missing in previews and in older reports.
   created?: number;
   updated?: number;
+  // Rows that already existed and were left as they were (a person already in Oakportal), not overwritten.
+  kept?: number;
 }
 
 export interface OakcloudImportWorkspaceReport {

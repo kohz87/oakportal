@@ -25,6 +25,7 @@ export async function buildWorkspaceArchive(
     createdAt: options.createdAt,
     schemaMigration: options.schemaMigration,
     models: payload.models,
+    missingFiles: payload.missingFiles,
     files: payload.files.map((file) => ({
       id: file.id,
       name: file.name,

@@ -29,7 +29,7 @@ export function PartialDetailsMenu({ value, onChange }: PartialDetailsMenuProps)
       </MoreMenu>
       <Dialog open={open} onClose={() => setOpen(false)} label="Partial details">
         <h2>Partial details</h2>
-        <div className="stack">
+        <div className="stack form-gap">
           <Field label="Reference name">
             <TextInput value={value.name} onChange={(event) => onChange({ ...value, name: event.target.value })} required maxLength={100} pattern="[a-z][a-z0-9_-]*" />
           </Field>

@@ -1,0 +1,45 @@
+import { Document, Footer, Header, Packer, Paragraph } from "docx";
+import { parseDocument } from "htmlparser2";
+import { blockNodes } from "./block-nodes";
+import { DOCX_STYLES } from "./docx-styles";
+import { htmlBlocks } from "./html-blocks";
+import { newBlockContext } from "./new-block-context";
+import { numberingConfig } from "./numbering-config";
+import { pageSetup, type MarginsMm } from "./page-setup";
+import type { ListRegistry } from "./types";
+
+export interface BuildDocxInput {
+  title: string;
+  bodyHtml: string;
+  pageSize: "A4" | "LETTER";
+  margins: MarginsMm;
+  /** The letterhead bands as HTML (their images as data URIs); empty for none. */
+  headerHtml: string;
+  footerHtml: string;
+}
+
+// Makes the Word file for a document body: the same headings, text styles, lists, tables, rules and page
+// breaks as the PDF, on the same page size and margins, with the letterhead bands as the page header and footer.
+export async function buildDocx(input: BuildDocxInput): Promise<Uint8Array> {
+  const setup = pageSetup(input.pageSize, input.margins);
+  const registry: ListRegistry = { ordered: [] };
+  const body = blockNodes(parseDocument(input.bodyHtml).children, newBlockContext(setup.widthTwips, registry, null));
+  const band = (html: string) => (html.trim() === "" ? [] : htmlBlocks(html, newBlockContext(setup.widthTwips, registry, 60)));
+  const header = band(input.headerHtml);
+  const footer = band(input.footerHtml);
+  const doc = new Document({
+    title: input.title,
+    creator: "Oakportal",
+    styles: DOCX_STYLES,
+    numbering: { config: numberingConfig(registry) },
+    sections: [
+      {
+        properties: { page: setup.page },
+        headers: header.length > 0 ? { default: new Header({ children: header }) } : undefined,
+        footers: footer.length > 0 ? { default: new Footer({ children: footer }) } : undefined,
+        children: body.length > 0 ? body : [new Paragraph({})],
+      },
+    ],
+  });
+  return new Uint8Array(await Packer.toBuffer(doc));
+}

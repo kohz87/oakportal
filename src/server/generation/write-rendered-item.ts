@@ -3,6 +3,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
 import { getScopedDb } from "@/lib/db/scoped";
+import { discardReplacedDocx } from "./discard-replaced-docx";
 import type { TemplateData } from "@/lib/templates/template-data-types";
 
 export interface RenderedItemWrite {
@@ -17,15 +18,18 @@ export interface RenderedItemWrite {
   contentJson: unknown;
 }
 
-// Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction.
+// Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction. The cached Word file
+// is cleared too (it was built from the old text); its stored file is deleted after the commit.
 export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Promise<void> {
-  await getScopedDb(ctx).$transaction(async (tx) => {
+  const oldDocx = await getScopedDb(ctx).$transaction(async (tx) => {
+    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true } });
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
         content: input.html,
         placeholderData: input.data as Prisma.InputJsonValue,
         pdfFileId: input.pdfFileId,
+        docxFileId: null,
         revision: { increment: 1 },
         ...(input.contentJson === null || input.contentJson === undefined
           ? {}
@@ -48,6 +52,8 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
       resourceId: input.documentId,
       summary: "Generated " + input.title,
     });
+    return before?.docxFileId ?? null;
   });
+  await discardReplacedDocx(ctx, oldDocx);
 }
 

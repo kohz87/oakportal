@@ -20,6 +20,7 @@ export function draftFromView(view: FinancialView | null): FinancialDraft {
     total: centsToInputText(view.totalCents),
     lines: view.lines.map((line) => ({
       ...newDraftLine(),
+      storedId: line.id,
       description: line.description,
       quantity: line.quantity,
       unitPrice: centsToInputText(line.unitPriceCents),

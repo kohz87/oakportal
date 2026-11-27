@@ -22,9 +22,11 @@ export function RestorePreviewTable({ preview }: { preview: RestorePreview }) {
     ["Models that change", String(changed.length) + " of " + String(preview.models.length)],
   ];
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <KeyValue pairs={pairs} />
-      <DataTable columns={COLUMNS} rows={preview.models} rowKey={(row) => row.model} emptyText="Nothing to compare" />
+      <div className="restore-scroll">
+        <DataTable columns={COLUMNS} rows={preview.models} rowKey={(row) => row.model} emptyText="Nothing to compare" />
+      </div>
     </div>
   );
 }

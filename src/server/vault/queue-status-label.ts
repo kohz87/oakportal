@@ -10,6 +10,7 @@ const LABEL_BY_GROUP = {
 
 // The queue wording for a pipeline state, as the mockup shows it.
 export function queueStatusLabel(status: PipelineStatus): string {
+  if (status === "SPLIT_DONE") return "Split";
   for (const key of Object.keys(QUEUE_STATUS_GROUPS) as (keyof typeof QUEUE_STATUS_GROUPS)[]) {
     if ((QUEUE_STATUS_GROUPS[key] as readonly PipelineStatus[]).includes(status)) return LABEL_BY_GROUP[key];
   }

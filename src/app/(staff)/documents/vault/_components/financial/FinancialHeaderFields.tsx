@@ -19,7 +19,7 @@ const KIND_OPTIONS = [
 // The header of a reading: who, which number, the dates, the currency and the three totals.
 export function FinancialHeaderFields({ draft, onChange }: FinancialHeaderFieldsProps) {
   return (
-    <div className="vault-form">
+    <div className="vault-fin-grid">
       <Field label="Type">
         <SelectInput options={KIND_OPTIONS} value={draft.kind} onChange={(event) => onChange({ kind: event.target.value as FinancialDraft["kind"] })} />
       </Field>

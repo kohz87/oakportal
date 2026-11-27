@@ -7,6 +7,8 @@ export const manifestSchema = z.object({
   createdAt: z.string().min(1),
   schemaMigration: z.string().nullable(),
   models: z.record(z.string(), z.number().int().nonnegative()),
+  // Stored files whose bytes were missing on disk when the backup was made (the row is in the backup, the file is not). Older backups have none.
+  missingFiles: z.array(z.object({ storedFileId: z.string().min(1), key: z.string() })).default([]),
   files: z.array(
     z.object({
       id: z.string().min(1),

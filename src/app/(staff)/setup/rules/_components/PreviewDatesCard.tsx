@@ -22,15 +22,13 @@ export function PreviewDatesCard({ ruleId, versionId, versionLabel }: PreviewDat
       <form action={formAction} className="stack">
         <input type="hidden" name="ruleId" value={ruleId} />
         <input type="hidden" name="versionId" value={versionId ?? ""} />
-        <div className="row">
+        <div className="form-grid">
           <Field label="Period start">
             <TextInput type="date" name="periodStart" required />
           </Field>
           <Field label="Period end">
             <TextInput type="date" name="periodEnd" required />
           </Field>
-        </div>
-        <div className="row">
           <Field label="Financial year end, day">
             <TextInput type="number" name="fyeDay" min={1} max={31} />
           </Field>

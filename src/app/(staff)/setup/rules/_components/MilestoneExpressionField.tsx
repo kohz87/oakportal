@@ -14,7 +14,7 @@ export interface MilestoneExpressionFieldProps {
 // The date rule of one milestone: simple fields, or JSON for rules the simple fields cannot show.
 export function MilestoneExpressionField({ value, onChange }: MilestoneExpressionFieldProps) {
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <Field label="How to write the date rule">
         <SelectInput
           options={EXPRESSION_MODE_OPTIONS}

@@ -17,7 +17,7 @@ export function startReport(manifest: FullBackupManifest, dryRun: boolean, schem
     );
     warnings.push(...describeMissingChanges(manifest, names));
   }
-  warnings.push("Oakcloud leaves the ACRA register and its sync state out of a backup, so none is imported; Oakportal's ACRA sync downloads them again.");
+  warnings.push("Oakcloud leaves the ACRA register and its sync state out of a backup, so none is imported; the ACRA register stays empty until Oakportal's ACRA sync is connected.");
   if (manifest.lockedSecrets > 0) warnings.push(manifest.lockedSecrets + " connector secret(s) are locked in the backup; those connectors cannot be migrated.");
   if (manifest.skippedFiles.length > 0) warnings.push(manifest.skippedFiles.length + " stored file(s) were not included in the backup; rows that need them are reported.");
   const blockers: string[] = [];

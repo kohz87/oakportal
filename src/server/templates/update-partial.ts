@@ -48,6 +48,8 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown) {
           version: { increment: 1 },
         },
       });
+      // Publishing replaces the published wording, so the unpublished draft has done its job.
+      await tx.templatePartialDraft.deleteMany({ where: { partialId: id } });
       await writeAudit(tx, ctx, {
         action: "PARTIAL_UPDATED",
         resource: "partials",

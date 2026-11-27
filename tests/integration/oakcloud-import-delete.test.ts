@@ -10,6 +10,8 @@ import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { personCtx } from "./helpers/person-ctx";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 let ws: TestWorkspace;
 let ctx: Ctx;

@@ -1,0 +1,28 @@
+import type { Paragraph, Table } from "docx";
+import { isTag, type Element } from "domhandler";
+import { blockNodes } from "./block-nodes";
+import { paragraphBlock } from "./paragraph-block";
+import type { BlockContext } from "./types";
+
+const MAX_LEVEL = 5;
+
+// A bullet or numbered list. Each numbered list has its own numbering so it counts from its own start,
+// and nested lists go one level in.
+export function listBlocks(el: Element, ctx: BlockContext): (Paragraph | Table)[] {
+  const level = Math.min(MAX_LEVEL, ctx.item ? ctx.item.level + 1 : 0);
+  let reference = "ul";
+  if (el.name === "ol") {
+    const start = Number(el.attribs.start);
+    reference = "ol-" + ctx.registry.ordered.length;
+    ctx.registry.ordered.push({ reference, start: Number.isInteger(start) && start > 0 ? start : 1 });
+  }
+  const out: (Paragraph | Table)[] = [];
+  for (const li of el.children) {
+    if (!isTag(li) || li.name !== "li") continue;
+    const itemCtx: BlockContext = { ...ctx, indentTwips: 540 * (level + 1), item: { reference, level, instance: 1, used: false } };
+    const blocks = blockNodes(li.children, itemCtx);
+    if (!itemCtx.item?.used) blocks.unshift(paragraphBlock([], itemCtx));
+    out.push(...blocks);
+  }
+  return out;
+}

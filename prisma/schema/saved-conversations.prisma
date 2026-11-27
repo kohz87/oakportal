@@ -1,0 +1,17 @@
+// A person's saved assistant conversation. Private to its owner in the workspace: nobody else reads it, Admins included.
+// Messages are stored already masked (ID numbers shown as S••••567A); tool outputs are never kept unmasked.
+
+model SavedConversation {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  ownerId      String
+  title        String
+  messages     Json
+  messageCount Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  owner        User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, ownerId, updatedAt])
+}

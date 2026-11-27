@@ -7,6 +7,7 @@ export interface BuildManifestInput {
   schemaMigration: string | null;
   models: Record<string, number>;
   files: BackupManifest["files"];
+  missingFiles?: BackupManifest["missingFiles"];
 }
 
 // The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
@@ -18,6 +19,7 @@ export function buildManifest(input: BuildManifestInput): BackupManifest {
     createdAt: input.createdAt.toISOString(),
     schemaMigration: input.schemaMigration,
     models: input.models,
+    missingFiles: input.missingFiles ?? [],
     files: input.files,
   };
 }

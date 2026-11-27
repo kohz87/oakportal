@@ -36,7 +36,7 @@ export function ManualRateForm({ action, rate, onDone, onCancel }: ManualRateFor
         <TextInput name="reason" maxLength={500} defaultValue={rate?.manualReason ?? ""} />
       </Field>
       <FormError state={state} />
-      <div className="tools">
+      <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {rate ? "Save rate" : "Add rate"}

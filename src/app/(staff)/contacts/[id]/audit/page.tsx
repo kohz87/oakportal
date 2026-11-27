@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DeferredControl, PageHead } from "@/components/ui";
+import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listAuditForContact } from "@/server/audit-history/list-audit-for-contact";
 import { formatAuditWhen } from "../../../companies/[id]/_components/format-audit-when";
@@ -30,7 +30,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <Link href="/contacts">Contacts</Link> / <Link href={"/contacts/" + id}>{contact.fullName}</Link> / Audit history
           </>
         }
-        actions={<DeferredControl label="Export CSV" icon="docs" />}
+        actions={
+          <ButtonLink href={"/contacts/" + id + "/audit/export"} icon="docs" prefetch={false}>
+            Export CSV
+          </ButtonLink>
+        }
         title="Audit history"
         subtitle={contact.fullName + " · views of the ID number are logged here too"}
       />

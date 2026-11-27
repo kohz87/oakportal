@@ -43,6 +43,7 @@ const schema = z.object({
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
   OAKCLOUD_IMPORT_ENABLED: z.enum(["true", "false"], { error: "OAKCLOUD_IMPORT_ENABLED must be true or false" }).optional(),
+  RESTORE_MAX_BYTES: z.string().regex(/^[1-9][0-9]{0,15}$/, { error: "RESTORE_MAX_BYTES must be a whole number of bytes" }).optional(),
   OAKCLOUD_IMPORT_MAX_BYTES: z.string().regex(/^[1-9][0-9]{0,15}$/, { error: "OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes" }).optional(),
 });
 

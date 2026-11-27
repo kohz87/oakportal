@@ -18,6 +18,8 @@ import { makeMembership } from "../integration/helpers/make-membership";
 import { makeRole } from "../integration/helpers/make-role";
 import { readAvailableFixtureUrl } from "./oakcloud-backup/fixture-available";
 import { makeScratchDir } from "./oakcloud-backup/scratch-dir";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
 
 const fixtureUrl = await readAvailableFixtureUrl();
 const PASSWORD = "made-up-purge-password-1";

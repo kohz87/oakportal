@@ -33,6 +33,8 @@ export interface TableCounts {
   // Set by a real import only; a preview does not look rows up.
   created?: number;
   updated?: number;
+  // Rows that already existed and were left as they were (a person already in Oakportal), not overwritten.
+  kept?: number;
   binned?: { count: number; earliest: string; latest: string };
 }
 

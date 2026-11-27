@@ -26,7 +26,7 @@ export interface PartialEditorProps {
 const INITIAL: TemplateActionState = {};
 
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
-// they travel with the form as hidden fields). The header button publishes it.
+// they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
 export function PartialEditor({ partial, partials, children }: PartialEditorProps) {
   const [state, formAction] = useActionState(savePartialAction, INITIAL);
   const [json, setJson] = useState<JSONContent | null>(null);
@@ -42,6 +42,7 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
       <section className="card grow tpl-partial-card">
         <form id="partial-form" action={formAction} className="stack tpl-partial">
           <input type="hidden" name="id" value={partial.id} />
+          <input type="hidden" id="partial-intent" name="intent" defaultValue="publish" />
           <input type="hidden" name="name" value={details.name} />
           <input type="hidden" name="displayName" value={details.displayName} />
           <input type="hidden" name="category" value={details.category} />
@@ -51,7 +52,7 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
           <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
           <div className="tpl-save-row">
             <span className="tpl-status" role="status">
-              {state.savedAt ? "Published " + state.savedAt : ""}
+              {state.savedAt ? (state.saved === "draft" ? "Draft saved " : "Published ") + state.savedAt : ""}
             </span>
           </div>
           {state.error ? <p role="alert" className="notice">{state.error}</p> : null}

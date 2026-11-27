@@ -5,6 +5,7 @@ const TONE_BY_LABEL: Record<string, PillTone> = {
   Processing: "blue",
   "Pending review": "amber",
   Failed: "red",
+  Split: "grey",
 };
 
 // Pill colour for a queue label. Unknown labels are grey.

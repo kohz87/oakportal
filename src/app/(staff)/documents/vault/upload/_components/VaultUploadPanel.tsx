@@ -61,7 +61,7 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
   return (
     <div className="row">
     <section className="card grow">
-      <div className="stack vault-panel">
+      <div className="stack vault-panel vault-upload-form">
       <Field label="Company">
         <SelectInput
           value={companyId}

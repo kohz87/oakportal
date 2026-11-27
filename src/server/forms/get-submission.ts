@@ -9,6 +9,7 @@ import { submissionRefSchema } from "./schemas";
 import { listSubmissionUploads } from "./list-submission-uploads";
 import { hasIdNumberJson } from "@/lib/crypto/id-number/has-id-number-json";
 import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 
 // One response with the form's questions. ID number answers are returned as their stored mask, never decrypted, and any
 // NRIC/FIN-shaped text in the answers (kept as imported) is masked here, so every screen, PDF and export shows S••••567A.
@@ -36,6 +37,7 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     companyName: submission.companyId ? (companies.get(submission.companyId) ?? null) : null,
     review: readSubmissionMeta(submission.metadata),
     proposal: proposal ? { ...proposal, changes: maskIdJson(proposal.changes) } : null,
-    files,
+    // File names are masked like the answers (a download keeps the real name).
+    files: files.map((file) => ({ ...file, fileName: maskIdText(file.fileName) })),
   };
 }

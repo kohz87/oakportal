@@ -11,6 +11,9 @@ export interface FinishedBackupValues {
   fileBytes: number;
   totalBytes: number;
   filesCount: number;
+  // Shown on the backup row when the backup finished but something was left out.
+  warning?: string | null;
+  missingFiles?: { storedFileId: string; key: string }[];
 }
 
 // Marks a backup COMPLETED and records its audit entry in the same transaction.
@@ -29,6 +32,8 @@ export async function finishWorkspaceBackup(ctx: Ctx, backupId: string, values: 
         totalSizeBytes: BigInt(values.totalBytes),
         filesCount: values.filesCount,
         completedAt: new Date(),
+        errorMessage: values.warning ?? null,
+        errorDetails: values.missingFiles && values.missingFiles.length > 0 ? { missingFiles: values.missingFiles } : undefined,
       },
       select: BACKUP_SELECT,
     });
@@ -37,7 +42,7 @@ export async function finishWorkspaceBackup(ctx: Ctx, backupId: string, values: 
       resource: "backup",
       resourceId: backupId,
       summary: "Created backup " + (row.name ?? backupId),
-      after: { files: values.filesCount, totalBytes: values.totalBytes },
+      after: { files: values.filesCount, totalBytes: values.totalBytes, missingFiles: values.missingFiles?.length ?? 0 },
     });
     return row;
   });

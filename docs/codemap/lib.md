@@ -693,3 +693,78 @@ src/lib/crypto/id-number/collect-id-number-strings.ts — The strings in a JSON 
 src/lib/crypto/id-number/has-id-number-json.ts — True when a JSON value holds an NRIC/FIN-shaped string
 src/lib/crypto/id-number/mask-id-json.test.ts — Tests for masking text and JSON, idempotence and collecting ID strings
 src/lib/http/is-loopback-bind.ts — True for a bind address only this machine can reach.
+src/lib/crypto/id-number/is-id-number-key.test.ts — Tests for the key matcher
+src/lib/crypto/id-number/is-id-number-key.ts — True when a JSON key names an ID number (whole-word match)
+src/lib/crypto/id-number/mask-id-value.ts — Masks a whole value known to be an ID number, whatever its shape
+src/lib/crypto/id-number/replace-id-numbers.ts — Masks NRIC/FIN numbers and labelled passports, reporting each original/mask pair
+src/lib/docx/block-element.ts — Dispatches one block element (p, headings, lists, quote, pre, rule, table, container) and applies page breaks.
+src/lib/docx/block-nodes.ts — Turns sibling nodes into Word blocks, gathering loose inline content into paragraphs.
+src/lib/docx/build-docx.test.ts — Unit test: unzips the DOCX and checks the XML.
+src/lib/docx/build-docx.ts — Builds the Word file from document HTML, page size, margins and letterhead bands.
+src/lib/docx/docx-styles.ts — Word default and heading styles matching the PDF.
+src/lib/docx/heading-block.ts — H1–h4 as Word headings.
+src/lib/docx/html-blocks.ts — Word blocks for a piece of HTML (used for header and footer bands).
+src/lib/docx/image-run.ts — Embeds data-URI PNG, JPEG or GIF pictures, scaled to fit.
+src/lib/docx/image-size.ts — Reads picture size from PNG, JPEG or GIF headers.
+src/lib/docx/inline-runs.ts — Text runs for inline content (bold, italic, underline, strike, links, breaks, images).
+src/lib/docx/list-blocks.ts — Bullet and numbered lists with nesting and per-list numbering.
+src/lib/docx/new-block-context.ts — Makes a fresh block context for the body, header or footer.
+src/lib/docx/numbering-config.ts — Bullet and numbered list definitions.
+src/lib/docx/page-break-mode.ts — Detects a page-break style or class on an element.
+src/lib/docx/page-setup.ts — Word page size, margins and text width.
+src/lib/docx/paragraph-block.ts — One Word paragraph with alignment, list marker, indent and page break.
+src/lib/docx/pre-block.ts — Preformatted text block.
+src/lib/docx/read-style.ts — Reads text-align, colour and font-size from an inline style.
+src/lib/docx/rows-of.ts — Finds a table's rows across thead, tbody and tfoot.
+src/lib/docx/rule-block.ts — Horizontal rule paragraph.
+src/lib/docx/span-of.ts — Reads colspan and rowspan values.
+src/lib/docx/table-block.ts — Tables with borders, column widths, spans and bold header cells.
+src/lib/docx/take-page-break.ts — Hands a pending page break to the next block once.
+src/lib/docx/text-of.ts — Plain text of an element.
+src/lib/docx/types.ts — Shared types for the HTML-to-Word builder (run style, block context, list registry).
+src/lib/backup/restore/apply-cycle-fixups.ts — Writes the circular links back after all inserts.
+src/lib/backup/restore/apply-redacted-values.ts — Keeps a live copy when its hash matches, otherwise leaves it empty.
+src/lib/backup/restore/build-restore-report.ts — Builds the report and notices.
+src/lib/backup/restore/capture-redacted-values.ts — Reads live link copies and message bodies before deletion.
+src/lib/backup/restore/detach-cycle-columns.ts — Nulls circular links before insert and keeps the real values.
+src/lib/backup/restore/ensure-restorer-membership.ts — Keeps the restoring person's membership.
+src/lib/backup/restore/execute-restore.ts — Orchestrates staging, transaction, file removal and rollback cleanup.
+src/lib/backup/restore/insert-model-rows.ts — Batched insert through `jsonb_populate_recordset`.
+src/lib/backup/restore/parse-json-bytes.ts — JSON from bytes, or null.
+src/lib/backup/restore/parse-ndjson-rows.ts — NDJSON bytes to row objects.
+src/lib/backup/restore/plan-restore-steps.ts — Reuses the purge plan, filtered to the replaced models, plus insert order, cycle columns and user references.
+src/lib/backup/restore/read-restore-archive.ts — Opens and fully checks a backup (workspace, counts, checksums).
+src/lib/backup/restore/redacted-hash-columns.ts — Lookup-hash column paired with each redacted link copy.
+src/lib/backup/restore/remove-stored-files.ts — Removes stored files by key.
+src/lib/backup/restore/resolve-missing-users.ts — Handles backup rows that name deleted accounts.
+src/lib/backup/restore/restore-model-sets.ts — Which models are replaced and which are kept (Role, AuditLog).
+src/lib/backup/restore/restore-types.ts — Types for the archive, plan, report and run.
+src/lib/backup/restore/run-restore-transaction.ts — The single transaction: clear, insert, fix links, audit.
+src/lib/backup/restore/stage-restore-files.ts — Writes the backup's missing files before the transaction.
+src/lib/backup/restore/clear-restore-marker.ts — Clears the marker
+src/lib/backup/restore/clear-stale-restore-markers.ts — Clears markers left by crashed restores
+src/lib/backup/restore/credentials/capture-live-credentials.ts — Reads live link and secret state
+src/lib/backup/restore/credentials/carry-client-request.ts — Request link carry or void
+src/lib/backup/restore/credentials/carry-connector.ts — Connector key carry; vanished connectors disabled
+src/lib/backup/restore/credentials/carry-contact-form-link.ts — Personal form link carry or void
+src/lib/backup/restore/credentials/carry-form-draft.ts — Form resume link carry or void
+src/lib/backup/restore/credentials/carry-live-credentials.ts — Applies each model's carry step
+src/lib/backup/restore/credentials/carry-score-trigger.ts — Score trigger carry; vanished ones off
+src/lib/backup/restore/credentials/carry-signing-recipient.ts — Signing link and access code carry or void
+src/lib/backup/restore/credentials/credential-columns.ts — Live columns read per model
+src/lib/backup/restore/credentials/credential-notices.ts — Restore notices for credentials
+src/lib/backup/restore/credentials/credential-types.ts — Shared types for credential carrying
+src/lib/backup/restore/credentials/earlier-iso.ts — The earlier of two dates, null meaning never
+src/lib/backup/restore/credentials/iso-of.ts — Date to ISO text
+src/lib/backup/restore/credentials/prepare-kept-credential-rows.ts — Added-back tokens revoked, tool switches off, Score disconnected
+src/lib/backup/restore/credentials/set-column.ts — Sets a row column and reports a change
+src/lib/backup/restore/parse-ndjson-rows.test.ts — Tests for NDJSON and tar views
+src/lib/backup/restore/restore-max-bytes.ts — RESTORE_MAX_BYTES (default 2 GB)
+src/lib/backup/restore/restore-too-large-message.ts — The refusal text for oversize backups
+src/lib/backup/restore/set-restore-marker.ts — Sets the marker
+src/lib/backup/restore/unpack-backup.ts — Gunzip with cap and read tar entries
+src/lib/db/assert-workspace-writable.ts — Refuses writes while a restore runs
+src/lib/db/is-restore-writer.ts — True inside a restore's own work for that workspace
+src/lib/db/restore-marker-constants.ts — Marker max age and the refusal message
+src/lib/db/restore-writer-store.ts — AsyncLocalStorage naming the restore that may write
+src/lib/db/run-as-restore-writer.ts — Runs the restore's own work as the allowed writer

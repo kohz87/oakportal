@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { forceNotImportedAllowed } from "./lib/force-not-imported-allowed";
+import { isOakcloudTenantId } from "./lib/is-oakcloud-tenant-id";
 import { purgeFormatReport } from "./lib/purge-format-report";
 import { purgeWorkspaceRun } from "./lib/purge-workspace-run";
 import { parsePurgeWorkspaceArgs } from "./purge-workspace-args";
@@ -11,11 +13,15 @@ import { loadTargetClient } from "../migrate/target/target-client";
 // Usage: npx tsx scripts/migration/repair/purge-workspace.ts --workspace <slug> --dry-run
 //        npx tsx scripts/migration/repair/purge-workspace.ts --workspace <slug> --yes [--audit-workspace <slug>]
 // When the import entry that proves the workspace came from an import was deleted, the operator can pass
-// --confirm-workspace-id <the workspace's id> instead; it must match exactly.
+// --confirm-workspace-id <the workspace's id> instead; it must match exactly and must have the UUID shape of an Oakcloud tenant id
+// (native workspaces have other ids and can never be purged this way).
 // It takes the install-wide import lock, deletes in one transaction, and prints counts per table only.
 async function main(): Promise<void> {
   const options = parsePurgeWorkspaceArgs(process.argv.slice(2));
-  if (options.forceNotImported && !process.env.VITEST) throw new Error("--force-not-imported is for tests only.");
+  if (options.forceNotImported && !forceNotImportedAllowed(process.env)) throw new Error("--force-not-imported is for tests on a test database only.");
+  if (options.confirmWorkspaceId !== null && !isOakcloudTenantId(options.confirmWorkspaceId)) {
+    throw new Error("--confirm-workspace-id only takes the id of an imported workspace (an Oakcloud tenant id, a UUID). This workspace id is not one.");
+  }
   const db = await loadTargetClient();
   try {
     let auditWorkspaceId: string | null = null;

@@ -13,7 +13,7 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "TaskStageOutcome",
   "Document", "ProcessingDocument", "DocumentPage", "DocumentTag", "ProcessingDocumentTag", "DocumentLink",
   "DocumentContactLink", "DuplicateDecision", "DocumentStateEvent", "DocumentDerivedFile", "ClientRequest",
-  "DocumentRequestRecipient", "DocumentRequestItem", "DocumentTemplate", "TemplatePartial", "WorkspaceLetterhead",
+  "DocumentRequestRecipient", "DocumentRequestItem", "DocumentTemplate", "TemplatePartial", "TemplatePartialDraft", "GenerationWizardDraft", "WorkspaceLetterhead",
   "DocumentTemplatePreset", "DocumentTemplatePresetItem", "GeneratedDocument", "DocumentSection",
   "DocumentGenerationBatch", "DocumentGenerationBatchItem", "DocumentComment", "DocumentDraft",
   "EsigningEnvelope", "EsigningEnvelopeDocument", "EsigningEnvelopeRecipient", "EsigningRecipientDocument",
@@ -25,7 +25,7 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "ServiceAgreementFeeLine", "ServiceVariantFeeTemplate", "ClientServiceFeeLine", "BillingOccurrence",
   "BillingCoverageIssue", "ExchangeRate", "ChartOfAccount", "ChartOfAccountsMapping",
   "ConnectorUsageLog", "ConnectorModelConfig", "WorkspaceBackup", "BackupSchedule", "McpToolSetting", "AgentToken",
-  "ScoreConnection", "ScoreTrigger", "ScoreJobLink", "SignatureSpecimen", "ScoreManualChoice",
+  "ScoreConnection", "ScoreTrigger", "ScoreJobLink", "SignatureSpecimen", "ScoreManualChoice", "SavedConversation",
   "VaultFinancialExtraction", "VaultExtractionLine",
 ] as const;
 

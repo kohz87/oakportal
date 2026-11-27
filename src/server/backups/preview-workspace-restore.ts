@@ -13,7 +13,7 @@ import { readSchemaMigration } from "./read-schema-migration";
 import type { RestorePreview } from "./restore-preview-types";
 
 // Compares a backup with the live workspace: row counts per model, stored files and the schema migration.
-// Nothing is written. Input: { backupId, password? }; the password is needed only for a locked backup. Full restore is not built yet; this is the preview that comes before it.
+// Nothing is written. Input: { backupId, password? }; the password is needed only for a locked backup. The restore itself is restoreWorkspaceBackup; this preview comes before it.
 export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise<RestorePreview> {
   const data = parseOrThrow(restoreBackupSchema, input);
   await requirePermission(ctx, "backup", "read");

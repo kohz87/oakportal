@@ -21,7 +21,7 @@ export function MilestoneSimpleFields({ value, onChange }: MilestoneSimpleFields
   const usesMonth = value.kind === "FIXED_DATE_IN_ASSESSMENT_YEAR";
   const usesAmount = value.kind === "ADD_CALENDAR_DAYS" || value.kind === "ADD_MONTHS_MONTH_END";
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <Field label="Date rule">
         <SelectInput
           options={SIMPLE_KIND_OPTIONS}

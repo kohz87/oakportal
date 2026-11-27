@@ -1,0 +1,73 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button, ButtonLink, Card, ListRow, useToast } from "@/components/ui";
+import { formatDateTime } from "@/lib/time/format";
+import { deleteWizardDraftAction } from "../actions/delete-wizard-draft-action";
+
+export interface DraftListItem {
+  id: string;
+  title: string;
+  step: number;
+  templateCount: number;
+  companyCount: number;
+  values: { key: string; value: string }[];
+  updatedAt: string;
+}
+
+export interface WizardDraftsCardProps {
+  drafts: DraftListItem[];
+  activeId: string | null;
+}
+
+// The person's saved drafts: resume one (it reopens at the step they left) or delete it. Values shown here have ID numbers masked.
+export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  if (drafts.length === 0) return null;
+  async function remove(id: string) {
+    setBusyId(id);
+    const result = await deleteWizardDraftAction(id);
+    setBusyId(null);
+    if (!result.ok) {
+      toast(result.error);
+      return;
+    }
+    toast("Draft deleted");
+    if (activeId === id) router.replace("/documents/generate", { scroll: false });
+    router.refresh();
+  }
+  return (
+    <Card title="Saved drafts" subtitle="Pick up a batch where you left it">
+      <div className="list">
+        {drafts.map((draft) => (
+          <ListRow
+            key={draft.id}
+            boxed
+            title={draft.title}
+            subtitle={
+              "Step " + draft.step + " of 4 · " + draft.templateCount + (draft.templateCount === 1 ? " template" : " templates") +
+              " · " + draft.companyCount + (draft.companyCount === 1 ? " company" : " companies") +
+              (draft.values.length ? " · " + draft.values.map((item) => item.key + ": " + item.value).join(", ") : "") +
+              " · saved " + formatDateTime(new Date(draft.updatedAt))
+            }
+            right={
+              <span className="acts">
+                {draft.id === activeId ? null : (
+                  <ButtonLink href={"/documents/generate?draft=" + draft.id} size="sm">
+                    Resume
+                  </ButtonLink>
+                )}
+                <Button size="sm" variant="danger" disabled={busyId === draft.id} onClick={() => remove(draft.id)}>
+                  Delete
+                </Button>
+              </span>
+            }
+          />
+        ))}
+      </div>
+    </Card>
+  );
+}

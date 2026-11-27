@@ -16,6 +16,8 @@ export interface ImportWorkspaceInput {
   dryRun: boolean;
   blockers: string[];
   onModuleDone: () => void;
+  // Told right after this run creates the workspace, so "created by this import" survives a module failing later.
+  onWorkspaceCreated?: (workspaceId: string) => void | Promise<void>;
 }
 
 // Copies one workspace of the backup. A problem is added to the blockers and leaves this workspace unverified; the other
@@ -39,6 +41,13 @@ export async function importWorkspace(
       dryRun: input.dryRun,
       only: null,
       onModule: input.onModuleDone,
+      onWorkspaceCreated: async (workspaceId) => {
+        // The entry keeps the workspace even when a module throws later, so the importer is still granted Admin of it.
+        entry.workspaceId = workspaceId;
+        entry.created = true;
+        entry.existed = false;
+        await input.onWorkspaceCreated?.(workspaceId);
+      },
     });
     entry.slug = workspace.slug;
     entry.workspaceId = workspace.id;

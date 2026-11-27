@@ -67,14 +67,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <>
             <SyncButtons />
             <AddRateButton />
+            <RateFilters filters={filters} />
           </>
         }
       />
       <DefaultSourceCard />
       <section className="card">
-        <div className="tools tools-more">
-          <RateFilters filters={filters} />
-        </div>
         <DataTable
           columns={COLUMNS}
           rows={rates}

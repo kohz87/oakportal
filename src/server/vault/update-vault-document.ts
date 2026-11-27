@@ -10,6 +10,7 @@ import { recordVaultEvent } from "./record-vault-event";
 import { updateVaultSchema } from "./schemas";
 import { assertVaultCompany } from "./assert-vault-company";
 import { assertVaultContacts } from "./assert-vault-contacts";
+import { restoreMaskedIdNumbers } from "./financial/restore-masked-id-numbers";
 import { syncVaultContactLinks } from "./sync-vault-contact-links";
 
 // Changes the fields sent (name, category, sub-category, company, contact links) of a live document; fields left out stay as they are.
@@ -28,7 +29,8 @@ export async function updateVaultDocument(ctx: Ctx, input: unknown): Promise<{ d
     if (contactIds) await assertVaultContacts(tx, contactIds);
     const before = { fileName: document.fileName, category: document.category, subCategory: document.subCategory, companyId: document.companyId };
     const after = {
-      fileName: valid.name ?? document.fileName,
+      // The screens show the name masked (S••••567A); a masked ID number in the submitted name is put back from the stored name.
+      fileName: valid.name === undefined ? document.fileName : restoreMaskedIdNumbers(valid.name, document.fileName),
       category: valid.category === undefined ? document.category : valid.category,
       subCategory: valid.subCategory === undefined ? document.subCategory : valid.subCategory,
       companyId,

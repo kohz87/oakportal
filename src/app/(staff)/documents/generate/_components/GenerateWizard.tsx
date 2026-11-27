@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Card, Stepper, type StepperStep } from "@/components/ui";
+import Link from "next/link";
+import { Card, PageHead, Stepper, type StepperStep } from "@/components/ui";
 import { masterFieldKeys } from "../_lib/master-field-keys";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
+import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import { toggleId } from "../_lib/toggle-id";
 import {
   INITIAL_WIZARD_STATE,
@@ -15,7 +17,9 @@ import {
   type WizardState,
   type WizardTemplate,
 } from "../_lib/wizard-types";
+import { SaveDraftButton } from "./SaveDraftButton";
 import { WizardCompanyStep } from "./WizardCompanyStep";
+import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardMasterStep } from "./WizardMasterStep";
 import { WizardNav } from "./WizardNav";
 import { WizardReviewStep } from "./WizardReviewStep";
@@ -27,12 +31,19 @@ export interface GenerateWizardProps {
   companies: WizardCompany[];
   /** A template chosen on the templates list (?template=); it starts ticked in step 1. */
   initialTemplateId?: string;
+  /** The person's saved drafts, for the Saved drafts card. */
+  savedDrafts?: DraftListItem[];
+  /** A draft being resumed (?draft=): its saved choices and id. */
+  resume?: { id: string; state: Parameters<typeof wizardStateFromDraft>[0] };
 }
 
 // The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId }: GenerateWizardProps) {
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, savedDrafts = [], resume }: GenerateWizardProps) {
+  const [draftId, setDraftId] = useState<string | null>(resume?.id ?? null);
   const [state, setState] = useState<WizardState>(() =>
-    initialTemplateId && templates.some((template) => template.id === initialTemplateId)
+    resume
+      ? wizardStateFromDraft(resume.state, templates, companies)
+      : initialTemplateId && templates.some((template) => template.id === initialTemplateId)
       ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
       : INITIAL_WIZARD_STATE,
   );
@@ -62,11 +73,16 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         templateIds: state.templateIds,
         companyIds: state.companyIds,
         masterValues: Object.fromEntries(keys.map((key) => [key, state.masterValues[key] ?? ""])),
+        draftId: draftId ?? undefined,
       },
       setRows,
     );
     setRunning(false);
-    if (outcome.ok) setFinished(true);
+    if (outcome.ok) {
+      // The saved draft is removed once the batch has started.
+      setDraftId(null);
+      setFinished(true);
+    }
     else setError(outcome.error);
   }
 
@@ -140,6 +156,13 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   return (
     <>
+      <PageHead
+        breadcrumb={<Link href="/documents/generated">Document generation</Link>}
+        title="Generate documents"
+        subtitle="Batch: pick documents, set them up once, check the data, then generate"
+        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={setDraftId} />}
+      />
+      {finished ? null : <WizardDraftsCard drafts={savedDrafts} activeId={draftId} />}
       <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
       <div className="row">
         <section className="grow" aria-label="Batch steps">

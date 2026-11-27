@@ -16,7 +16,7 @@
 .co-end{justify-content:flex-end}
 .co-select-inline{width:auto;min-width:160px;flex:0 0 auto}
 .co-top{align-self:flex-start}
-.co-form{display:flex;flex-direction:column;gap:12px}
+.co-form{display:flex;flex-direction:column;gap:14px}
 .co-row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 /* Still used by the documents module forms (generate, vault request). */
 .co-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -40,5 +40,7 @@
 .co-drop-input{position:absolute;width:1px;height:1px;opacity:0}
 .co-gap12{gap:12px}
 .co-path{font-size:12.5px;overflow-wrap:anywhere}
+/* A request line whose button wraps keeps the button under the text, not under the circle. */
+.req-i>form,.req-i>.btn{margin-left:28px}
 /* A card's More menu button (companies, contacts, communication, billing) must not make the card head taller than its neighbours'. */
 .card-h>.more-menu,.card-h>.colsel,.card-h>.acts:has(.colsel){align-self:flex-start;margin-block:-4px -8px}

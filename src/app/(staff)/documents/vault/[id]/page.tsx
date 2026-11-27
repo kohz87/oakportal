@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, DeferredControl, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Card, PageHead, Pill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
@@ -22,8 +22,10 @@ import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
 import { VaultExtractedPanel } from "./_components/VaultExtractedPanel";
 import { VaultHistoryList } from "./_components/VaultHistoryList";
 import { VaultLinksPanel } from "./_components/VaultLinksPanel";
+import { VaultSplitButton } from "./_components/VaultSplitButton";
 import { VaultTagsPanel } from "./_components/VaultTagsPanel";
 import { VaultViewer } from "./_components/VaultViewer";
+import { splitBlockedReason } from "./_lib/split-blocked-reason";
 import { mergeOptionList } from "./_lib/merge-option-list";
 import { queueStatusTone } from "../_lib/queue-status-tone";
 import { financialPanelMode } from "../_components/financial/financial-panel-mode";
@@ -68,6 +70,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   const models = financialMode === "none" ? null : await listFinancialModelOptions(ctx);
   const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
   const linkCandidates = others.rows.filter((row) => row.id !== doc.id).map((row) => ({ id: row.id, fileName: row.fileName }));
+  const splitCount = detail.links.filter((link) => link.direction === "to" && (link.notes ?? "").startsWith("Split from")).length;
   const contactIds = detail.contacts.map((contact) => contact.contactId);
   return (
     <>
@@ -80,7 +83,12 @@ export default async function Page({ params, searchParams }: PageProps) {
             <Pill tone={queueStatusTone(statusLabel)}>{statusLabel}</Pill>
             {doc.deletedAt ? null : (
               <>
-                <DeferredControl label="Split" />
+                <VaultSplitButton
+                  documentId={doc.id}
+                  fileName={doc.fileName}
+                  pageCount={processing.pageCount ?? 0}
+                  blockedReason={splitBlockedReason(doc.documentType, processing.pageCount, processing.pipelineStatus, splitCount)}
+                />
                 <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
                   Send for signing
                 </ButtonLink>

@@ -32,10 +32,17 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
   }
   const term = filters.q?.trim();
   if (term) {
-    const pageTerm = searchableTerm(term);
-    const pageMatch: Prisma.DocumentWhereInput[] =
-      pageTerm === null ? [] : [{ processingDocument: { is: { pages: { some: { text: { contains: pageTerm, mode: "insensitive" } } } } } }];
-    clauses.push({ OR: [{ fileName: { contains: term, mode: "insensitive" } }, ...pageMatch] });
+    // A term that is an ID number matches neither page text nor file names (shown masked), so it cannot confirm a number is on file.
+    const safeTerm = searchableTerm(term);
+    clauses.push({
+      OR:
+        safeTerm === null
+          ? [{ id: { in: [] } }]
+          : [
+              { fileName: { contains: safeTerm, mode: "insensitive" } },
+              { processingDocument: { is: { pages: { some: { text: { contains: safeTerm, mode: "insensitive" } } } } } },
+            ],
+    });
   }
   return { deletedAt: null, isLatest: true, AND: clauses };
 }

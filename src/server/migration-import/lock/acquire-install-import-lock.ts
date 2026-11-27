@@ -1,3 +1,4 @@
+import { clearStaleRestoreMarkers } from "@/lib/backup/restore/clear-stale-restore-markers";
 import { db } from "@/lib/db/client";
 import { deferred } from "./deferred";
 import { importLockKey } from "./import-lock-key";
@@ -33,6 +34,8 @@ export async function acquireInstallImportLock(): Promise<InstallImportLock | nu
     await held;
     return null;
   }
+  // Holding the lock means no restore is running, so a restoring marker still set is a crashed restore's.
+  await clearStaleRestoreMarkers();
   return {
     release: async () => {
       released.resolve();

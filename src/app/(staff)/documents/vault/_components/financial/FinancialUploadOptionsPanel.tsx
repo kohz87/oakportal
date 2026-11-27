@@ -24,7 +24,7 @@ export interface FinancialUploadOptionsPanelProps {
 export function FinancialUploadOptionsPanel({ models, value, disabled, onChange }: FinancialUploadOptionsPanelProps) {
   const noAi = value.aiMode === "NONE";
   return (
-    <div className="stack">
+    <div className="stack form-gap">
       <Field label="AI model">
         <FinancialModelSelect
           name="model"
