@@ -38,7 +38,7 @@ export function ShareCapitalCard({ view }: ShareCapitalCardProps) {
     { key: "effective", label: "Effective" },
   ];
   return (
-    <Card title="Share capital" subtitle="Classes and values">
+    <Card title="Share capital" subtitle="Classes and values" className="co-full">
       <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} emptyText="No share capital recorded" />
     </Card>
   );

@@ -5,7 +5,7 @@ export const parameterValuesInput = z.record(z.string().min(1).max(100), z.unkno
 
 export const listClientServicesSchema = z.object({ companyId: idInput, archived: z.boolean().optional() });
 export const listServicesByVariantSchema = z.object({ serviceVariantId: idInput });
-export const SERVICE_STATUS_FILTERS = ["active", "paused", "ended", "archived"] as const;
+export const SERVICE_STATUS_FILTERS = ["active", "paused", "ended", "all", "archived"] as const;
 export type ServiceStatusFilter = (typeof SERVICE_STATUS_FILTERS)[number];
 
 export const rosterSchema = z.object({

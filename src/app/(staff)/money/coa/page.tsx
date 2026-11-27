@@ -7,19 +7,18 @@ import { listMappings } from "@/server/coa/list-mappings";
 import { AccountTree } from "./_components/AccountTree";
 import { AddAccountButton } from "./_components/AddAccountButton";
 import { MappingsPanel } from "./_components/MappingsPanel";
-import { groupAccountsByType } from "./_lib/group-accounts";
+import { groupAccountsByHeading } from "./_lib/group-accounts";
 
 export const metadata: Metadata = { title: "Chart of accounts · Oakportal" };
 
-// The chart of accounts: accounts grouped by type, then the accounting-system mappings.
+// The chart of accounts: one accordion row per heading account, then the accounting-system mappings.
 export default async function Page() {
   const ctx = await requireCtx();
   const [accounts, companies, mappings] = await Promise.all([listAccounts(ctx), listCompanyOptions(ctx), listMappings(ctx)]);
-  const groups = groupAccountsByType(accounts);
+  const groups = groupAccountsByHeading(accounts);
   return (
     <>
       <PageHead
-        breadcrumb="Money"
         title="Chart of accounts"
         subtitle="System accounts and your own, with mapping for accounting systems"
         actions={<AddAccountButton accounts={accounts} companies={companies} />}

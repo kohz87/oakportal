@@ -6,10 +6,12 @@ import { Button, Drawer, Field, SelectInput, type SelectOption } from "@/compone
 
 export interface VaultRequestButtonProps {
   companies: SelectOption[];
+  /** The button label; the intake inbox calls it "Send a data request". */
+  label?: string;
 }
 
 // "Request from client": picks the company, then opens its Documents tab where the request form lives.
-export function VaultRequestButton({ companies }: VaultRequestButtonProps) {
+export function VaultRequestButton({ companies, label = "Request from client" }: VaultRequestButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [companyId, setCompanyId] = useState("");
@@ -20,7 +22,7 @@ export function VaultRequestButton({ companies }: VaultRequestButtonProps) {
   return (
     <>
       <Button icon="link" onClick={() => setOpen(true)}>
-        Request from client
+        {label}
       </Button>
       <Drawer open={open} onClose={() => setOpen(false)} label="Request documents from a client">
         <div className="co-form">

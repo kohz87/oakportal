@@ -1,13 +1,18 @@
 "use client";
 
-import { DataTable, EditRowLink, Pill, type DataColumn, ColumnsChooser, useColumnVisibility } from "@/components/ui";
+import type { ReactNode } from "react";
+import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { CompanyMoreMenu } from "../../companies/_components/CompanyMoreMenu";
 
 export interface ContactListRow {
   id: string;
   fullName: string;
   contactType: string;
-  idNumberMasked: string | null;
+  /** "NRIC S••••421D": the ID type and the masked number. */
+  idNumber: string | null;
   nationality: string | null;
+  email: string | null;
+  phone: string | null;
   companies: string[];
 }
 
@@ -17,13 +22,13 @@ const columns: DataColumn<ContactListRow>[] = [
     key: "contactType",
     label: "Type",
     render: (row) => (
-      <Pill tone={row.contactType === "CORPORATE" ? "blue" : "grey"}>
-        {row.contactType === "CORPORATE" ? "Corporate" : "Individual"}
-      </Pill>
+      <Pill tone={row.contactType === "CORPORATE" ? "blue" : "grey"}>{row.contactType === "CORPORATE" ? "Corporate" : "Individual"}</Pill>
     ),
   },
-  { key: "idNumberMasked", label: "ID number" },
+  { key: "idNumber", label: "ID number" },
   { key: "nationality", label: "Nationality" },
+  { key: "email", label: "Email" },
+  { key: "phone", label: "Phone" },
   {
     key: "companies",
     label: "Companies",
@@ -31,16 +36,33 @@ const columns: DataColumn<ContactListRow>[] = [
   },
 ];
 
-const TABLE_ID = "contacts";
+const TABLE_ID = "contacts-v2";
 const OPTIONS = columns.map((column) => ({ key: column.key, label: column.label, required: column.key === "fullName" }));
+const DEFAULT_KEYS = ["fullName", "contactType", "idNumber", "nationality", "companies"];
 
-// Contacts list with a Columns chooser (remembered in this browser) and an Edit button on each row.
-export function ContactsTable({ rows }: { rows: readonly ContactListRow[] }) {
-  const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
+export interface ContactsTableProps {
+  rows: readonly ContactListRow[];
+  /** The search box, left of the tools row. */
+  search: ReactNode;
+  /** The type filter, inside the Views menu. */
+  typeFilter: ReactNode;
+  typeActive: boolean;
+}
+
+// Contacts list (mockup): search left, Columns right (5 of 7; Email and Phone start hidden), the whole row opens the
+// contact and Edit sits at the end. The Individual/Corporate filter is in the Views menu.
+export function ContactsTable({ rows, search, typeFilter, typeActive }: ContactsTableProps) {
+  const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="acts table-tools">
-        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+      <div className="tools">
+        {search}
+        <div className="co-tools-r">
+          <CompanyMoreMenu selecting={false} onSelecting={() => undefined} canSelect={false} activeCount={typeActive ? 1 : 0}>
+            {typeFilter}
+          </CompanyMoreMenu>
+          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+        </div>
       </div>
       <DataTable
         columns={columns}
@@ -50,7 +72,6 @@ export function ContactsTable({ rows }: { rows: readonly ContactListRow[] }) {
         rowHref={(row) => "/contacts/" + row.id}
         rowActions={(row) => <EditRowLink href={"/contacts/" + row.id + "/edit"} label={"Edit " + row.fullName} />}
         emptyText="No contacts match"
-        emptyHint="Try another search or clear the type filter."
       />
     </>
   );

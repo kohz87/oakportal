@@ -1,4 +1,4 @@
-import { ButtonLink } from "@/components/ui";
+import Link from "next/link";
 import type { SectionResult } from "@/server/home/home-item";
 import { HomeItemRow } from "./HomeItemRow";
 import { HomeSummaryCard } from "./HomeSummaryCard";
@@ -12,15 +12,10 @@ export function ForApprovalCard({ section, connected }: ForApprovalCardProps) {
   return (
     <HomeSummaryCard
       count={section.count}
-      countColour="var(--ink)"
-      title="For approval"
+      title="For your approval"
       hasRows={section.items.length > 0}
-      empty="Nothing is waiting for approval."
-      footer={
-        <ButtonLink href="/documents/intake" variant="ghost" size="sm">
-          Open the intake inbox
-        </ButtonLink>
-      }
+      empty="Nothing waiting for approval."
+      footer={<Link href="/documents/intake">Open the intake inbox →</Link>}
     >
       {section.items.map((item) => (
         <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Review" />

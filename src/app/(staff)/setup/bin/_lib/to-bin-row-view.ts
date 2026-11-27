@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { DELETED_KIND_LABEL, type DeletedKind } from "@/server/recycle-bin/deleted-kinds";
 import type { DeletedListItem } from "@/server/recycle-bin/list-deleted-items";
 
@@ -21,6 +21,6 @@ export function toBinRowView(item: DeletedListItem): BinRowView {
     label: item.label,
     typeLabel: DELETED_KIND_LABEL[item.kind],
     deletedBy: item.deletedByName ?? "—",
-    deleted: formatDateTime(item.deletedAt),
+    deleted: formatRelativeDateTime(item.deletedAt),
   };
 }

@@ -45,8 +45,7 @@ export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
   return (
     <div>
       <label
-        className="drop"
-        style={{ flexDirection: "row", justifyContent: "center", padding: 16, gap: 10 }}
+        className="drop co-drop-inline"
         onDragOver={(event) => event.preventDefault()}
         onDrop={onDrop}
       >
@@ -54,9 +53,7 @@ export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
         <span>
           <b>Drop files here to add them to this client’s vault</b>
           <br />
-          <span style={{ fontSize: 13, color: "var(--muted)" }}>
-            PDF, PNG, JPEG, DOCX or XLSX. They are filed under this client.
-          </span>
+          <span className="foot-note">PDF, PNG, JPEG, DOCX or XLSX. They are filed under this client.</span>
         </span>
         <input
           type="file"
@@ -64,7 +61,7 @@ export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
           accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
           disabled={pending}
           onChange={onPick}
-          style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}
+          className="co-drop-input"
         />
       </label>
       {pending ? <p className="foot-note" role="status">Adding files…</p> : null}

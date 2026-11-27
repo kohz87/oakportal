@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, ListRow, PageHead } from "@/components/ui";
+import { ButtonLink, Card, ListRow, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDate } from "@/lib/time/format";
@@ -10,7 +10,7 @@ import { listDrafts } from "@/server/forms/list-drafts";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import { CopyLinkButton } from "../_components/CopyLinkButton";
-import { FormStatusButton } from "./_components/FormStatusButton";
+import { completionPercent } from "@/server/forms/completion-percent";
 import { FormOverviewStats } from "./_components/FormOverviewStats";
 import { FormPublicLinkCard } from "./_components/FormPublicLinkCard";
 import { FormResponsesTable } from "./_components/FormResponsesTable";
@@ -60,26 +60,24 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         actions={
           <>
             <CopyLinkButton url={url} />
-            <ButtonLink href={"/preview/form/" + id} icon="eye">Preview as client</ButtonLink>
-            <ButtonLink href={"/documents/forms/" + id + "/builder"} icon="pen">Edit form</ButtonLink>
-            <FormStatusButton formId={id} status={form.status} />
+            <ButtonLink href={"/documents/forms/" + id + "/builder"} icon="pen" variant="primary">Edit form</ButtonLink>
           </>
         }
       />
       <FormTabNav items={tabs} active={tab} />
       {tab === "overview" ? (
         <>
-          <FormOverviewStats responses={form.submissionsCount} questions={form.fields.length} drafts={drafts.length} formId={id} />
+          <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length)} drafts={drafts.length} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
               <FormResponsesTable formId={id} rows={responses.slice(0, 8)} />
             </Card>
             <div className="side-col">
-              <FormPublicLinkCard path={"/f/" + form.publicId} url={url} />
+              <FormPublicLinkCard formId={id} url={url} />
               <Card title="Where answers go">
                 <div className="list">
-                  <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" />
-                  <ListRow title="AI review" subtitle="Flags expiring IDs and mismatches with BizFile" />
+                  <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" right={<Pill tone="violet">On</Pill>} />
+                  <ListRow title="AI review" subtitle="Flags expiring IDs and mismatches with BizFile" right={<Pill tone="green">On</Pill>} />
                 </div>
               </Card>
             </div>
@@ -87,14 +85,16 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         </>
       ) : null}
       {tab === "responses" ? (
-        <Card title="Responses" subtitle={"Showing " + responses.length + " of " + form.submissionsCount + (form.submissionsCount === 1 ? " response" : " responses")}>
+        <section className="card">
           <FormResponsesTable formId={id} rows={responses} />
-        </Card>
+          <p className="foot-note">{"Showing " + responses.length + " of " + form.submissionsCount + (form.submissionsCount === 1 ? " response" : " responses")}</p>
+        </section>
       ) : null}
       {tab === "drafts" ? (
-        <Card title="Saved drafts" subtitle="People who saved part of the form. Their link keeps their answers for 30 days.">
+        <section className="card">
+          <p className="foot-note">People who saved part of the form. Their link keeps their answers for 30 days.</p>
           <FormDraftsTable formId={id} rows={drafts} />
-        </Card>
+        </section>
       ) : null}
       {tab === "settings" ? (
         <FormSettingsSection

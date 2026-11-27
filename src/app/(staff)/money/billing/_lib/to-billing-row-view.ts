@@ -12,38 +12,35 @@ export type BillingRowView = OccurrenceDto & {
   statusLabel: string;
   statusTone: PillTone;
   timingLabel: string;
-  stateLabel: string;
-  stateTone: PillTone;
   billedLabel: string;
   periodLabel: string;
 };
 
 const STATUS_TONE: Record<OccurrenceDto["status"], PillTone> = {
-  OPEN: "amber",
+  OPEN: "blue",
   BILLED: "green",
   WAIVED: "grey",
   CANCELLED: "grey",
 };
 
+// For an open row the status pill carries the timing (the mockup's one pill per row): Upcoming blue, Due amber, Overdue red.
 const STATE: Record<NonNullable<OccurrenceDto["timingState"]>, { label: string; tone: PillTone }> = {
   UPCOMING: { label: "Upcoming", tone: "blue" },
   DUE: { label: "Due", tone: "amber" },
   OVERDUE: { label: "Overdue", tone: "red" },
 };
 
-// One billing row as the table shows it: formatted money and dates, and tones for the pills.
+// One billing row as the table shows it: formatted money and dates, and one status pill.
 export function toBillingRowView(row: OccurrenceDto): BillingRowView {
-  const state = row.timingState ? STATE[row.timingState] : null;
+  const state = row.status === "OPEN" && row.timingState ? STATE[row.timingState] : null;
   return {
     ...row,
     select: "",
     expectedLabel: formatDayKey(row.expectedDate),
     amountLabel: formatMoneyCents(row.amountCents, row.currency),
-    statusLabel: OCCURRENCE_STATUS_LABELS[row.status],
-    statusTone: STATUS_TONE[row.status],
+    statusLabel: state?.label ?? OCCURRENCE_STATUS_LABELS[row.status],
+    statusTone: state?.tone ?? STATUS_TONE[row.status],
     timingLabel: TIMING_LABELS[row.timing],
-    stateLabel: state?.label ?? "",
-    stateTone: state?.tone ?? "grey",
     billedLabel: formatDayKey(row.billedDate),
     periodLabel: row.billingPeriodKey,
   };

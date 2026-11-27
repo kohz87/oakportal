@@ -1,49 +1,53 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { Card, EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { formatDate } from "@/lib/time/format";
 import type { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
-import type { MatrixCellStatus } from "@/server/deadlines/matrix-cell-status";
 import { deadlineHref } from "../_lib/deadline-href";
+import { matrixCellView } from "../_lib/matrix-cell-view";
+import { filingOrder } from "../_lib/filing-order";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
+import { shortFilingLabel } from "../_lib/short-filing-label";
 
 type MatrixData = Awaited<ReturnType<typeof getDeadlineMatrix>>;
 
-const STATUS_LABEL: Record<MatrixCellStatus, string> = { overdue: "Overdue", due_soon: "Due soon", upcoming: "Upcoming", filed: "Filed" };
-
-// Clients down, filing types across. Each cell shows the next open due date and its status; a cell opens that deadline.
+// Clients down, filing types (ECI, Form C, AGM, AR) across. Each cell shows its status, then the next open due date;
+// a cell opens that deadline's drawer without leaving the matrix.
 export function DeadlineMatrixView({ data, search }: { data: MatrixData; search: DeadlineSearch }) {
   if (data.companies.length === 0) {
     return <EmptyState title="No deadlines yet" description="Deadlines appear here once a client has a service with deadline rules." />;
   }
-  const columnClass = "mx-" + String(Math.min(Math.max(data.columns.length, 1), 10));
+  const columns = [...data.columns].sort((a, b) => filingOrder(a.key) - filingOrder(b.key) || a.name.localeCompare(b.name));
+  const columnClass = "mx-" + String(Math.min(Math.max(columns.length, 1), 10));
   return (
-    <Card title="Matrix" subtitle="Clients down, filing types across. The next open due date for each; filed when nothing is open.">
-      {data.truncated ? <p className="mut">Only the first 5,000 deadlines are counted.</p> : null}
+    <section className="card">
+      {data.truncated ? <p className="foot-note">Only the first 5,000 deadlines are counted.</p> : null}
       <div className={"matrix " + columnClass}>
-        <span className="mut">Client</span>
-        {data.columns.map((column) => (
-          <span key={column.key} className="mut">{column.name}</span>
+        <span className="mx-h mx-first">Company</span>
+        {columns.map((column) => (
+          <span key={column.key} className="mx-h" title={column.name}>
+            {shortFilingLabel(column.key, column.name)}
+          </span>
         ))}
         {data.companies.map((company) => (
           <Fragment key={company.id}>
-            <Link href={"/companies/" + company.id} scroll={false}>{company.name}</Link>
-            {data.columns.map((column) => {
+            <Link href={"/companies/" + company.id} className="mx-co">{company.name}</Link>
+            {columns.map((column) => {
               const cell = data.cells[company.id]?.[column.key];
               if (!cell) {
-                return <span key={column.key} className="mx-cell none">No record</span>;
+                return <span key={column.key} className="mx-cell none">—</span>;
               }
-              const href = deadlineHref(search, { view: "table", companyId: company.id, from: undefined, to: undefined, status: undefined, page: 1, deadline: cell.deadlineId });
+              const view = matrixCellView(cell);
               return (
-                <Link key={column.key} href={href} scroll={false} className={"mx-cell " + cell.status}>
-                  {formatDate(new Date(cell.dueDay + "T00:00:00Z"))}
-                  <span>{STATUS_LABEL[cell.status] + (cell.servicePaused ? " (paused)" : "")}</span>
+                <Link key={column.key} href={deadlineHref(search, { deadline: cell.deadlineId })} scroll={false} className={"mx-cell " + view.tone}>
+                  {view.label + (cell.servicePaused ? " (paused)" : "")}
+                  <span>{formatDate(new Date(cell.dueDay + "T00:00:00Z"))}</span>
                 </Link>
               );
             })}
           </Fragment>
         ))}
       </div>
-    </Card>
+    </section>
   );
 }

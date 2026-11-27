@@ -1,0 +1,28 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
+import { listCompanyBilling } from "@/server/billing/list/list-company-billing";
+import { listClientServices } from "@/server/client-services/list-client-services";
+import { listDeadlines } from "@/server/deadlines/list-deadlines";
+import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { listTasks } from "@/server/tasks/list-tasks";
+import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { loadIfPermitted } from "../../_lib/load-if-permitted";
+import { loadCompanyGenerated } from "./documents/load-company-generated";
+
+// What the Overview tab reads besides the company record. Each source has its own permission, so a section the
+// person cannot read comes back null and the page still opens for someone who only has companies:read.
+export async function loadOverviewData(ctx: Ctx, companyId: string) {
+  const [deadlines, services, envelopes, billing, tasks, vault, generated, audit] = await Promise.all([
+    loadIfPermitted(() => listDeadlines(ctx, { companyId, status: ["OPEN"], limit: 20 })),
+    loadIfPermitted(() => listClientServices(ctx, { companyId })),
+    loadIfPermitted(() => listEnvelopes(ctx, { companyId })),
+    loadIfPermitted(() => listCompanyBilling(ctx, companyId)),
+    loadIfPermitted(() => listTasks(ctx, { companyId, limit: 200 })),
+    loadIfPermitted(() => listVaultDocuments(ctx, { companyId, limit: 2 })),
+    loadCompanyGenerated(ctx, companyId),
+    loadIfPermitted(() => listAuditForCompany(ctx, { companyId, limit: 2 })),
+  ]);
+  return { deadlines: deadlines?.rows ?? null, services, envelopes, billing: billing?.items ?? null, tasks, vault: vault?.rows ?? null, generated, audit };
+}
+
+export type OverviewData = Awaited<ReturnType<typeof loadOverviewData>>;

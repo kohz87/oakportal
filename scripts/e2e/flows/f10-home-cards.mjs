@@ -6,8 +6,8 @@ export async function f10HomeCards(page) {
   await go(page, "/");
   const text = await page.locator("main").innerText();
   check(/Good (morning|afternoon|evening), /.test(text), "a greeting");
-  check(/Need a fix/.test(text), "the Need a fix card");
-  check(/For approval/.test(text), "the For approval card");
+  check(/(More that need a fix|Need a fix)/.test(text), "the Need a fix card (titled More that need a fix when Start here shows an item)");
+  check(/For your approval/.test(text), "the For your approval card");
   check(/Due this week/.test(text), "the Due this week card");
   check(/Start here/.test(text), "the Start here card");
   check(/Annual general meeting/.test(text), "a filing named under Need a fix");

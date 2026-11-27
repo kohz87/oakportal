@@ -200,14 +200,14 @@ src/lib/nav/match-score.ts — Scores how well a route pattern matches a path
 src/lib/nav/normalize-path.ts — Strips query, hash, trailing slash
 src/lib/nav/page-for-path.ts — Finds page by path (most literal match)
 src/lib/nav/pages-in-section.ts — Pages of a section, hidden optional
-src/lib/nav/pages.ts — PAGES: every route with section, parent, badge (incl. contacts/duplicates)
+src/lib/nav/pages.ts — PAGES: every route with section, parent, badge (profile pages sit in the profile section)
 src/lib/nav/routes.test.ts — Tests for nav map
 src/lib/nav/routes.ts — Barrel for nav modules
 src/lib/nav/section-of-path.ts — Section for a path
 src/lib/nav/sections.ts — SECTIONS list
 src/lib/nav/segments.ts — Splits a path into segments
 src/lib/nav/setup-groups.ts — Setup groups with their pages
-src/lib/nav/types.ts — NavSection, NavPage, group types
+src/lib/nav/types.ts — NavSection, NavPage, group types (section ids include profile)
 
 ## src/lib/permissions
 src/lib/permissions/has-permission.ts — Boolean permission check
@@ -249,11 +249,15 @@ src/lib/time/format-constants.ts — Time zone, month names and shared date form
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
 src/lib/time/format-date.ts — Formats a date like "25 Nov 2026"
 src/lib/time/format-money-cents.ts — Formats integer cents as money, e.g. S$1,200.00
+src/lib/time/format-relative-date-time.ts — Relative short datetime for lists, activity and audit: Today 09:30, Thu 26 Nov 09:30, absolute beyond a week
+src/lib/time/format-relative-date.ts — Relative short date for lists: Today, Yesterday, Thu 26 Nov, absolute beyond a week
 src/lib/time/format-types.ts — Type for Singapore date and time parts
 src/lib/time/format.test.ts — Tests for formatting
-src/lib/time/format.ts — Singapore date, datetime and SGD formatting
+src/lib/time/format.ts — Singapore date, datetime, relative date and SGD formatting
 src/lib/time/group-thousands.ts — Adds thousands separators to a number
 src/lib/time/pad-2.ts — Pads a number to two digits
+src/lib/time/relative-date.test.ts — Tests for the relative date formats
+src/lib/time/relative-day-label.ts — Today, Yesterday, Tomorrow or weekday and day within a week of now, else null
 src/lib/time/singapore-parts.ts — Calendar and clock fields of a moment in Singapore time
 src/lib/time/is-real-day-key.test.ts — Tests for isRealDayKey
 src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD that exists (2026-02-30 and 2026-13-01 do not)
@@ -279,6 +283,8 @@ src/middleware.ts — See Middleware
 ## src/lib/labels
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
+src/lib/labels/audit-action-word.test.ts — tests for it
+src/lib/labels/audit-action-word.ts — one-word upper-case audit pill verb
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through
 src/lib/labels/channel-label.test.ts — Tests for channel-label

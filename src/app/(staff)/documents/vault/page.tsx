@@ -6,8 +6,10 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { VaultFilterForm } from "./_components/VaultFilterForm";
+import { VaultFoldersView } from "./_components/VaultFoldersView";
 import { VaultQueueTable } from "./_components/VaultQueueTable";
 import { VaultRequestButton } from "./_components/VaultRequestButton";
+import { VaultSearchView } from "./_components/VaultSearchView";
 import { VaultStatusTiles } from "./_components/VaultStatusTiles";
 import { VaultViewTabs } from "./_components/VaultViewTabs";
 import { readVaultListParams } from "./_lib/read-vault-list-params";
@@ -19,52 +21,61 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The vault queue: every file, with status tiles, filters, search inside the text of pages, and a column chooser.
+// The vault: the processing queue, client folders and search inside documents.
 export default async function Page({ searchParams }: PageProps) {
   const params = readVaultListParams(await searchParams);
   const ctx = await requireCtx();
-  const [list, companies] = await Promise.all([
-    listVaultDocuments(ctx, {
-      status: params.status,
-      category: params.category ? (params.category as DocumentCategory) : null,
-      companyId: params.companyId || null,
-      q: params.q || undefined,
-    }),
+  const [list, companyRows] = await Promise.all([
+    params.view === "queue"
+      ? listVaultDocuments(ctx, {
+          status: params.status,
+          category: params.category ? (params.category as DocumentCategory) : null,
+          companyId: params.companyId || null,
+          q: params.q || undefined,
+        })
+      : Promise.resolve(null),
     listVaultCompanyOptions(ctx),
   ]);
-  const rows = list.rows.map(toQueueRow);
+  const companies = companyRows.map((company) => ({ value: company.id, label: company.name }));
   const categories = Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }));
-  const total = list.counts.all;
   return (
     <>
       <PageHead
-        breadcrumb="Documents"
         title="Document vault"
-        subtitle={`${total} ${total === 1 ? "document" : "documents"}`}
+        subtitle="AI reads, classifies and extracts every document; you approve what it found"
         actions={
           <>
-            <VaultRequestButton companies={companies.map((company) => ({ value: company.id, label: company.name }))} />
+            <VaultRequestButton companies={companies} />
             <ButtonLink href="/documents/vault/upload" variant="primary" icon="upload">
               Upload
             </ButtonLink>
           </>
         }
       />
-      <VaultViewTabs params={params} />
-      <VaultStatusTiles counts={list.counts} params={params} />
-      <section className="card">
-        <VaultFilterForm
-          params={params}
-          companies={companies.map((company) => ({ value: company.id, label: company.name }))}
-          categories={categories}
-        />
-        <VaultQueueTable rows={rows} q={params.q} />
-        {list.total > rows.length ? (
-          <p className="foot-note">
-            Showing the first {rows.length} of {list.total} documents. Narrow the filters to see the rest.
-          </p>
-        ) : null}
-      </section>
+      <div className="tools">
+        <VaultViewTabs params={params} />
+      </div>
+      {list ? (
+        <>
+          <VaultStatusTiles counts={list.counts} params={params} />
+          <section className="card">
+            <VaultQueueTable
+              rows={list.rows.map(toQueueRow)}
+              q={params.q}
+              toolbar={<VaultFilterForm params={params} companies={companies} categories={categories} />}
+            />
+            {list.total > list.rows.length ? (
+              <p className="foot-note">
+                Showing the first {list.rows.length} of {list.total} documents. Narrow the filters to see the rest.
+              </p>
+            ) : null}
+          </section>
+        </>
+      ) : params.view === "folders" ? (
+        <VaultFoldersView ctx={ctx} params={params} companies={companies} />
+      ) : (
+        <VaultSearchView ctx={ctx} params={params} />
+      )}
     </>
   );
 }

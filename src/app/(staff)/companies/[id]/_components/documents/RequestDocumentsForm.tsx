@@ -70,7 +70,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
         </Field>
         <FieldErrorText errors={errors.items} />
       </fieldset>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+      <div className="grid min-160 co-gap12">
         <Field label="Due">
           <TextInput type="date" name="dueDate" />
         </Field>

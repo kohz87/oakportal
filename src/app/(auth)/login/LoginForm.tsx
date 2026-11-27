@@ -22,6 +22,9 @@ export function LoginForm({ next }: { next: string }) {
         <TextInput id="password" name="password" type="password" autoComplete="current-password" required />
       </Field>
       <div className="auth-row">
+        <label className="auth-keep">
+          <input type="checkbox" name="remember" defaultChecked /> Keep me signed in
+        </label>
         <Link href="/forgot-password">Forgot password?</Link>
       </div>
       {state.error ? <AuthNotice tone="bad" title={state.error} /> : null}

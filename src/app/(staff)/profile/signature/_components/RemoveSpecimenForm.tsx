@@ -7,7 +7,7 @@ export function RemoveSpecimenForm({ kind, label }: { kind: SpecimenKind; label:
   return (
     <form action={removeSpecimenAction} className="spec-remove">
       <input type="hidden" name="kind" value={kind} />
-      <Button type="submit" variant="ghost">
+      <Button type="submit" variant="danger">
         Remove {label}
       </Button>
     </form>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AccountDto } from "@/server/coa/to-account-dto";
-import { groupAccountsByType } from "./group-accounts";
+import { groupAccountsByHeading } from "./group-accounts";
 
 function acc(id: string, code: string, accountType: AccountDto["accountType"], parentId: string | null = null): AccountDto {
   return {
@@ -19,17 +19,17 @@ function acc(id: string, code: string, accountType: AccountDto["accountType"], p
   };
 }
 
-describe("groupAccountsByType", () => {
-  it("returns every type in chart order with its counts and nested roots", () => {
-    const groups = groupAccountsByType([
+describe("groupAccountsByHeading", () => {
+  it("returns one group per top-level account in code order, with the accounts nested under it", () => {
+    const groups = groupAccountsByHeading([
       acc("e", "4000", "REVENUE"),
       acc("a", "1000", "ASSET"),
       acc("b", "1010", "ASSET", "a"),
+      acc("c", "1011", "ASSET", "b"),
     ]);
-    expect(groups.map((g) => g.type)).toEqual(["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"]);
-    expect(groups.map((g) => g.count)).toEqual([2, 0, 0, 1, 0]);
-    expect(groups[0].roots).toHaveLength(1);
-    expect(groups[0].roots[0].children[0].code).toBe("1010");
-    expect(groups[0].label).toBe("Asset");
+    expect(groups.map((g) => g.root.code)).toEqual(["1000", "4000"]);
+    expect(groups.map((g) => g.count)).toEqual([2, 0]);
+    expect(groups[0].children.map((node) => node.code)).toEqual(["1010", "1011"]);
+    expect(groups[0].children.map((node) => node.depth)).toEqual([1, 2]);
   });
 });

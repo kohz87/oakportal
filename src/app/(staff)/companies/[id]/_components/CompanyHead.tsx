@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
-import { Avatar, ButtonLink, Pill, type SelectOption } from "@/components/ui";
+import { Avatar, ButtonLink, DeferredControl, Pill, type SelectOption } from "@/components/ui";
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
@@ -19,7 +19,8 @@ export interface CompanyHeadProps {
   ownerOptions: readonly SelectOption[];
 }
 
-// The card at the top of the client page: name, lifecycle stage, risk, owner and the tabs.
+// The card at the top of the client page: name, lifecycle stage, risk, owner, the actions and the tabs. The Sentroweb
+// check is a deferred feature (DeferredControl); the SharePoint pill shows only when the company has a folder mapped.
 export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadProps) {
   const c = view.company;
   return (
@@ -37,17 +38,19 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
               <span>{"UEN " + c.uen}</span>
               <span>{humanizeEnum(c.status) + " on ACRA"}</span>
               <span>{"FYE " + (fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set")}</span>
-              <span className="co-owner-line">
-                {"Owner " + (c.ownerName ?? "Unassigned")}
-                <OwnerChangeButton companyId={companyId} ownerUserId={c.ownerUserId} ownerOptions={ownerOptions} />
-              </span>
+              <span>{"Owner " + (c.ownerName ?? "Unassigned")}</span>
             </span>
           </div>
         </div>
         <div className="acts">
           <HandToScoreSlot kind="HAND_COMPANY" resource="companies" resourceId={companyId} />
+          <DeferredControl label="Sentroweb check" connector="Sentroweb" />
+          <OwnerChangeButton companyId={companyId} ownerUserId={c.ownerUserId} ownerOptions={ownerOptions} />
           <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
             Edit
+          </ButtonLink>
+          <ButtonLink href={"/tasks?company=" + companyId} variant="primary" icon="plus">
+            New task
           </ButtonLink>
         </div>
       </div>
@@ -55,6 +58,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <StageChips companyId={companyId} stage={c.stage} />
         <span className="co-pills">
           <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
+          {view.sharePointFolder ? <Pill tone="blue">SharePoint folder linked</Pill> : null}
         </span>
       </div>
       <ScoreWorkingSlot resource="companies" resourceId={companyId} />

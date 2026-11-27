@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { taskStatusData } from "@/server/tasks/task-status-data";
 import { nextTaskStatus } from "@/server/tasks/task-transitions";
 import type { FieldForApply, ProposalForApply } from "./intake-applier";
 import { TASK_STATUS_KEY } from "./agent-write-field-keys";
@@ -33,7 +34,7 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
     }
     const result = await tx.task.updateMany({
       where: { id: change.taskId, deletedAt: null, status: change.fromStatus },
-      data: { status },
+      data: taskStatusData(status, change.reason, new Date()),
     });
     if (result.count !== 1) throw new ConflictError(STALE);
     await writeAudit(tx, ctx, {
@@ -42,7 +43,7 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
       resourceId: change.taskId,
       summary: "Changed task " + task.title + " to " + status,
       before: { status: task.status },
-      after: { status },
+      after: { status, ...(status === "FAILED" ? { failureReason: change.reason } : {}) },
     });
   });
 }

@@ -7,8 +7,8 @@ export interface StatProps {
   value: ReactNode;
   sub?: ReactNode;
   on?: boolean;
-  /** "red" colours the number, for counts that need attention; "blue" for counts to be confirmed. */
-  tone?: "red" | "blue";
+  /** Colours the number: "red" for counts that need attention, "amber" for waiting, "violet" for Score or agents, "blue" for to be confirmed. */
+  tone?: "red" | "amber" | "violet" | "blue";
   /** The ringed tile the mockup uses for the one figure to look at first (.stat.hero). */
   hero?: boolean;
   href?: string;

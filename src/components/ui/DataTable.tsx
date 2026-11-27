@@ -4,12 +4,9 @@ import { cellContent } from "./cell-content";
 import { columnClass } from "./column-class";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
-import { Icon } from "./Icon";
 import { pickVisibleColumns } from "./pick-visible-columns";
 
 export type { DataColumn };
-
-const DEFAULT_EMPTY_HINT = "Change the filters or the company selector to see more.";
 
 export interface DataTableProps<T> {
   columns: readonly DataColumn<T>[];
@@ -23,6 +20,8 @@ export interface DataTableProps<T> {
   rowActions?: (row: T) => ReactNode;
   emptyText?: string;
   emptyHint?: string;
+  /** false keeps the page scroll position when a row link opens a drawer (Link scroll={false}). */
+  scroll?: boolean;
 }
 
 export function DataTable<T>({
@@ -33,7 +32,8 @@ export function DataTable<T>({
   visibleKeys,
   rowActions,
   emptyText = "Nothing here",
-  emptyHint = DEFAULT_EMPTY_HINT,
+  emptyHint,
+  scroll = true,
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
   const span = columns.length + (rowActions ? 1 : 0);
@@ -53,11 +53,7 @@ export function DataTable<T>({
         {rows.length === 0 ? (
           <tr>
             <td colSpan={span}>
-              <div className="empty">
-                <Icon name="inbox" size={22} />
-                <b>{emptyText}</b>
-                {emptyHint ? <span>{emptyHint}</span> : null}
-              </div>
+              <div className="empty">{emptyHint ? emptyText + ". " + emptyHint : emptyText}</div>
             </td>
           </tr>
         ) : (
@@ -68,16 +64,24 @@ export function DataTable<T>({
                 {columns.map((column, cellIndex) => {
                   const content = cellContent(row, column);
                   const sub = column.sub ? column.sub(row) : null;
+                  const body =
+                    href && cellIndex === 0 ? (
+                      <Link href={href} className="row-link" scroll={scroll}>
+                        {content}
+                      </Link>
+                    ) : (
+                      content
+                    );
                   return (
                     <td key={column.key} data-l={column.label} className={columnClass(column)}>
-                      {href && cellIndex === 0 ? (
-                        <Link href={href} className="row-link">
-                          {content}
-                        </Link>
+                      {sub ? (
+                        <div className="cell-stack">
+                          {body}
+                          <div className="mut">{sub}</div>
+                        </div>
                       ) : (
-                        content
+                        body
                       )}
-                      {sub ? <div className="mut">{sub}</div> : null}
                     </td>
                   );
                 })}

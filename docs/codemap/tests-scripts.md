@@ -75,6 +75,7 @@ tests/integration/deadlines.test.ts — Tests for deadlines
 tests/integration/pipelines.test.ts — Tests for pipelines
 tests/integration/pipelines-archive.test.ts — tests for duplicating, archiving and unarchiving pipelines (copy, list, audit, permissions, workspace isolation)
 tests/integration/rules.test.ts — Tests for deadline rules: versions and publishing
+tests/integration/task-waiting-failed.test.ts — Integration tests for marking a task waiting or failed, retry, and the MCP status proposal
 tests/integration/tasks.test.ts — Tests for tasks
 tests/integration/reconcile-deadlines.test.ts — Reconcile of service deadlines: add, re-date, cancel, idempotence
 tests/integration/deadline-proof-route.test.ts — Access rules of the deadline proof download route
@@ -629,16 +630,16 @@ tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word,
 tests/integration/oakcloud-import-upload.test.ts — upload, refusal, access, route and pick tests (engine not needed).
 tests/integration/oakcloud-import.test.ts — fixture backup into the test database: dry run, real run, repeat run, verify, report hygiene
 
-scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and missing/skipped notes
+scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and notes (assistant, clientlink, folders, services all, task drawer mapped)
 scripts/mockup-compare/run.mjs — entry point; captures screenshots, styles, tokens and index
-scripts/mockup-compare/lib/constants.mjs — paths, widths, BASE_URL and mockup file defaults
+scripts/mockup-compare/lib/constants.mjs — paths, widths, BASE_URL, PUBLIC_URL (falls back to the staff origin) and mockup file defaults
 scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards mode with a base tag and opens one view by its hash
 scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for one app view: signed-in state, theme preference and colour scheme
 scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
 scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
-scripts/mockup-compare/lib/resolve-app-url.mjs — Oakportal URL with record ids resolved as check-screens does
-scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens
+scripts/mockup-compare/lib/resolve-app-url.mjs — Oakportal URL with record ids resolved as check-screens does, and [task] for the tasks drawer
+scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links
 scripts/mockup-compare/lib/run-clicks.mjs — clicks step selectors, reports the first one not found
 scripts/mockup-compare/lib/visit-side.mjs — opens one side, reads styles, takes a full-page screenshot
 scripts/mockup-compare/lib/capture-mock.mjs — captures a mockup view at one width in a fresh context
@@ -659,3 +660,5 @@ scripts/mockup-compare/lib/format-tokens-md.mjs — tokens.md text
 scripts/mockup-compare/lib/build-outputs.mjs — writes styles.json, tokens.md and index.md, returns the summary
 scripts/mockup-compare/lib/format-index-md.mjs — index.md text
 tests/mockup-compare/compare.test.ts — vitest for the pure helpers above
+tests/integration/pipeline-stage-limits.test.ts — Integration: stage time limits, copied into drafts, over-limit health
+tests/integration/rule-impact.test.ts — Integration: the open deadlines a rule change affects

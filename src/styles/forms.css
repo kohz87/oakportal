@@ -1,0 +1,22 @@
+/* Forms screens: list cards, builder, overview, drafts. Dynamic widths arrive as the custom property --w. */
+.frm-col { display: flex; flex-direction: column; gap: 12px; }
+.frm-card { color: inherit; text-decoration: none; }
+.frm-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.frm-title { font-size: 15px; }
+.frm-meta { font-size: 12.5px; color: var(--muted); }
+.frm-link { max-width: none; flex: 0 0 auto; }
+.frm-link-text { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frm-progress { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.frm-progress-bar { flex: 1; }
+.frm-section { display: flex; flex-direction: column; gap: 8px; }
+.frm-section h3 { margin: 8px 0 0; font-size: 14px; }
+.frm-field { width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--hair); background: var(--card); border-radius: 14px; }
+.frm-field:hover { background: var(--soft); }
+.frm-drop { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.frm-drop-l { font-size: 13.5px; }
+.frm-drop-bar { height: 12px; }
+.frm-drop-bar > span { width: var(--w); }
+.frm-drop-bar.frm-worst > span { background: var(--amber); }
+.frm-drop .num { text-align: right; }
+.frm-step-bar { display: flex; align-items: center; gap: 8px; width: 160px; }
+.frm-fixed { pointer-events: none; }

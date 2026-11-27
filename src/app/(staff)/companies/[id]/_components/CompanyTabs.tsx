@@ -7,28 +7,27 @@ export interface CompanyTabsProps {
   value: CompanyTab;
 }
 
-// The client page's tabs. Same markup and classes as the section tabs (subnav, sn-tabs, sn), so on a narrow screen
-// they stay on one row and scroll sideways inside their own strip. Each tab is a link to ?tab=.
+// The client page's tabs: the mockup's .tabs row, which wraps onto more lines on a narrow screen instead of scrolling.
+// Each tab is a link to ?tab=.
 export function CompanyTabs({ companyId, value }: CompanyTabsProps) {
   return (
-    <nav className="subnav" aria-label="Client page sections">
-      <div className="sn-tabs">
-        {COMPANY_TABS.map((tab) => {
-          const on = tab.value === value;
-          return (
-            <Link
-              key={tab.value}
-              href={"/companies/" + companyId + "?tab=" + tab.value}
-              replace
-              scroll={false}
-              className={cx("sn", on && "on")}
-              aria-current={on ? "page" : undefined}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+    <div className="tabs" role="tablist" aria-label="Client page sections">
+      {COMPANY_TABS.map((tab) => {
+        const on = tab.value === value;
+        return (
+          <Link
+            key={tab.value}
+            href={"/companies/" + companyId + "?tab=" + tab.value}
+            replace
+            scroll={false}
+            role="tab"
+            className={cx(on && "on")}
+            aria-selected={on}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
+    </div>
   );
 }

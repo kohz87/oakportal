@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { DataTable, Pill, type DataColumn, ColumnsChooser } from "@/components/ui";
 import { resolveVisibleColumns, type ColumnOption } from "@/components/ui/resolve-visible-columns";
+import { taskDrawerHref } from "../_lib/task-drawer-href";
 import type { TaskRowView } from "../_lib/to-task-view";
+import { TaskStageSegs } from "./TaskStageSegs";
 
 const OPTIONS: ColumnOption[] = [
   { key: "companyName", label: "Company", required: true },
@@ -12,45 +14,57 @@ const OPTIONS: ColumnOption[] = [
   { key: "stageLabel", label: "Stage" },
   { key: "ownerName", label: "Owner" },
   { key: "dueLabel", label: "Due" },
+  { key: "latest", label: "Latest", defaultHidden: true },
 ];
 
 const ALL_COLUMNS: DataColumn<TaskRowView>[] = [
   { key: "companyName", label: "Company", render: (row) => <b>{row.companyName}</b> },
+  { key: "title", label: "Task" },
+  { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   {
-    key: "title",
-    label: "Task",
+    key: "stageLabel",
+    label: "Stage",
     render: (row) => (
-      <span className="stack">
-        <span>{row.title}</span>
-        <span className="mut">{row.pipelineName}</span>
-      </span>
+      <>
+        <TaskStageSegs position={row.stagePosition} completed={row.status === "COMPLETED"} status={row.status} />
+        <span className="mut">{row.stageLabel}</span>
+      </>
     ),
   },
-  { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
-  { key: "stageLabel", label: "Stage" },
   { key: "ownerName", label: "Owner" },
   { key: "dueLabel", label: "Due", width: "nowrap" },
+  { key: "latest", label: "Latest" },
 ];
 
 export interface TaskTableProps {
   rows: TaskRowView[];
+  /** The /tasks link with the current filters; a row adds ?task= to it to open the drawer. */
+  hrefBase: string;
+  /** The search box, left of the tools row inside the card. */
+  search: ReactNode;
+  /** The Filters pill, shown beside the column chooser. */
+  filters: ReactNode;
 }
 
-// Task list with a column chooser. The task title links to the task page.
-export function TaskTable({ rows }: TaskTableProps) {
-  const [chosen, setChosen] = useState<string[]>(OPTIONS.map((option) => option.key));
+// Task list card: search on the left, filters and the column chooser on the right. A row opens the drawer.
+export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
+  const [chosen, setChosen] = useState<string[]>(OPTIONS.filter((option) => !option.defaultHidden).map((option) => option.key));
   const shown = resolveVisibleColumns(OPTIONS, chosen);
   const columns = ALL_COLUMNS.filter((column) => shown.includes(column.key));
   return (
     <>
       <div className="tools">
-        <ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />
+        {search}
+        <div className="tools-r">
+          {filters}
+          <ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />
+        </div>
       </div>
       <DataTable
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}
-        rowHref={(row) => "/tasks/" + row.id}
+        rowHref={(row) => taskDrawerHref(hrefBase, row.id)}
         emptyText="No tasks match"
         emptyHint="Try another filter, or create a task."
       />

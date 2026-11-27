@@ -35,7 +35,7 @@ export function CompanySearch({ filters }: CompanySearchProps) {
     <SearchBox
       type="search"
       name="q"
-      placeholder="Search name, UEN or former name"
+      placeholder="Search name, UEN, officer, address"
       defaultValue={filters.q}
       autoComplete="off"
       onChange={onChange}

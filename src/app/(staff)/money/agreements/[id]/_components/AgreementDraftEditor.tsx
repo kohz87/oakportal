@@ -25,7 +25,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
       <form action={formAction} className="money-form">
         <input type="hidden" name="agreementId" value={view.id} />
         <input type="hidden" name="payload" value={"payload" in built ? JSON.stringify(built.payload) : ""} />
-        <div className="grid money-min-200">
+        <div className="grid min-200">
           <Field label="Agreement date">
             <TextInput type="date" value={draft.agreementDate} onChange={(e) => setDraft({ ...draft, agreementDate: e.target.value })} />
           </Field>
@@ -41,7 +41,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
           return (
             <section key={item.id} className="card money-flat">
               <h3>{view_?.variantName ?? "Service"}</h3>
-              <div className="grid money-min-200">
+              <div className="grid min-200">
                 <Field label="Starts">
                   <TextInput type="date" value={item.startDate} onChange={(e) => setItem(index, (cur) => ({ ...cur, startDate: e.target.value }))} />
                 </Field>
@@ -55,7 +55,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                 ))}
               </div>
               {item.fees.map((fee, feeIndex) => (
-                <div key={fee.id} className="grid money-min-200">
+                <div key={fee.id} className="grid min-200">
                   <Field label={fee.description + " (" + (view_?.feeLines[feeIndex]?.companyName ?? "") + ") in S$"}>
                     <TextInput
                       inputMode="decimal"

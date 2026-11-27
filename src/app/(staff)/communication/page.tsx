@@ -1,44 +1,24 @@
 import type { Metadata } from "next";
-import { Card, DataTable, PageHead, Pill, type DataColumn } from "@/components/ui";
+import { DataTable, DeferredControl, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { listCommunications } from "@/server/communication/list-communications";
 import { listCompanies } from "@/server/companies/list-companies";
 import { CommunicationFilters } from "./_components/CommunicationFilters";
 import { LogCommunicationButton } from "./_components/LogCommunicationButton";
+import { MailboxSettingsCard } from "./_components/MailboxSettingsCard";
 import { parseCommunicationFilters } from "./_lib/parse-communication-filters";
-import { toCommunicationRows, type CommunicationRow } from "./_lib/to-communication-rows";
+import { communicationColumns } from "./_lib/communication-columns";
+import { toCommunicationRows } from "./_lib/to-communication-rows";
 
 export const metadata: Metadata = { title: "Communication · Oakportal" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const COLUMNS: readonly DataColumn<CommunicationRow>[] = [
-  { key: "companyName", label: "Company" },
-  { key: "when", label: "Sent", width: "nowrap" },
-  { key: "channel", label: "Channel" },
-  {
-    key: "direction",
-    label: "Direction",
-    render: (row) => <Pill tone={row.outbound ? "green" : "blue"}>{row.direction}</Pill>,
-  },
-  {
-    key: "summary",
-    label: "Summary",
-    width: "grow",
-    render: (row) =>
-      row.subject ? (
-        <>
-          <b>{row.subject}</b>
-          <br />
-          {row.summary}
-        </>
-      ) : (
-        row.summary
-      ),
-  },
-];
-
+// Communication (mockup): "Matched emails" table (subject, company, from, received) beside the Mailbox settings
+// card. The call, meeting and note log stays: its filters sit in the Filter menu and apply on change, and logging
+// one is the button in the card header. Sync now and the mailbox settings are deferred (DECISIONS.md).
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const filters = parseCommunicationFilters(await searchParams);
   const ctx = await requireCtx();
@@ -50,27 +30,40 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   ]);
   const companyOptions = companies ? companies.rows.map((company) => ({ value: company.id, label: company.name })) : null;
   const names = new Map((companies?.rows ?? []).map((company) => [company.id, company.name] as const));
-  const rows = toCommunicationRows(communications, names);
+  const senders = await loadUserNames(ctx, communications.flatMap((item) => (item.fromUserId ? [item.fromUserId] : [])));
+  const rows = toCommunicationRows(communications, names, senders);
 
   return (
     <>
       <PageHead
-        breadcrumb="Clients"
         title="Communication"
         subtitle="Emails, calls, meetings and notes logged against companies"
-        actions={companyOptions ? <LogCommunicationButton companies={companyOptions} /> : undefined}
+        actions={<DeferredControl label="Sync now" icon="link" connector="Microsoft Graph" />}
       />
-      <Card title="Communications" subtitle={String(rows.length) + " shown"}>
-        <CommunicationFilters companies={companyOptions ?? undefined} filters={filters} />
-        <DataTable
-          columns={COLUMNS}
-          rows={rows}
-          rowKey={(row) => row.id}
-          rowHref={canReadCompanies ? (row) => "/companies/" + row.companyId : undefined}
-          emptyText="No communication logged yet"
-          emptyHint="Log a call, meeting, note or email against a company."
-        />
-      </Card>
+      <div className="row">
+        <section className="card grow">
+          <div className="card-h">
+            <div className="stack">
+              <h2>Matched emails</h2>
+              <span className="s">{String(rows.length) + " shown"}</span>
+            </div>
+            <span className="acts">
+              <CommunicationFilters companies={companyOptions ?? undefined} filters={filters} />
+              {companyOptions ? <LogCommunicationButton companies={companyOptions} /> : null}
+            </span>
+          </div>
+          <DataTable
+            columns={communicationColumns(canReadCompanies)}
+            rows={rows}
+            rowKey={(row) => row.id}
+            emptyText="No communication logged yet"
+            emptyHint="Log a call, meeting, note or email against a company."
+          />
+        </section>
+        <aside className="side-col">
+          <MailboxSettingsCard />
+        </aside>
+      </div>
     </>
   );
 }

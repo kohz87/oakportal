@@ -13,12 +13,12 @@ export interface SectionTabsProps {
   badges?: BadgeMap;
 }
 
-/** Underline tabs for the current section's visible pages. Renders nothing on Home. */
+/** Underline tabs for the current section's visible pages. Renders nothing on Home and the profile pages. */
 export function SectionTabs({ badges = {} }: SectionTabsProps) {
   const pathname = usePathname();
   if (normalizePath(pathname) === "/") return null;
   const current = currentTabPage(pathname);
-  if (!current || current.section === "home") return null;
+  if (!current || current.section === "home" || current.section === "profile") return null;
   if (current.section === "setup") return <SetupTabs current={current} badges={badges} />;
 
   return (

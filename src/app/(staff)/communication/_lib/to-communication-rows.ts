@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
 
@@ -11,6 +11,7 @@ export interface CommunicationSource {
   body: string;
   sentAt: Date | null;
   createdAt: Date;
+  fromUserId?: string | null;
 }
 
 export interface CommunicationRow {
@@ -21,6 +22,8 @@ export interface CommunicationRow {
   channel: string;
   direction: string;
   outbound: boolean;
+  /** Who sent it: the staff member for an outbound message, otherwise the client side. */
+  from: string;
   subject: string | null;
   summary: string;
 }
@@ -31,6 +34,7 @@ const SUMMARY_LENGTH = 140;
 export function toCommunicationRows(
   items: readonly CommunicationSource[],
   companyNames: ReadonlyMap<string, string>,
+  senderNames: ReadonlyMap<string, string> = new Map(),
 ): CommunicationRow[] {
   return items.map((item) => {
     const text = item.body.replace(/\s+/g, " ").trim();
@@ -38,10 +42,11 @@ export function toCommunicationRows(
       id: item.id,
       companyId: item.companyId,
       companyName: companyNames.get(item.companyId) ?? "Unknown company",
-      when: formatDateTime(item.sentAt ?? item.createdAt),
+      when: formatRelativeDateTime(item.sentAt ?? item.createdAt),
       channel: channelLabel(item.channel),
       direction: directionLabel(item.direction),
       outbound: item.direction === "OUTBOUND",
+      from: (item.fromUserId ? senderNames.get(item.fromUserId) : undefined) ?? (item.direction === "OUTBOUND" ? "Oaktree" : "Client"),
       subject: item.subject,
       summary: text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH - 1) + "…" : text,
     };

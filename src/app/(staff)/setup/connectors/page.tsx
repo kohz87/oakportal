@@ -5,7 +5,6 @@ import { listConnectors } from "@/server/connectors/list-connectors";
 import { listConnectorUsage } from "@/server/connectors/list-connector-usage";
 import { ConnectorDrawer } from "./_components/ConnectorDrawer";
 import { ConnectorGroups } from "./_components/ConnectorGroups";
-import { ConnectorTabs } from "./_components/ConnectorTabs";
 import { ConnectorUsageCard } from "./_components/ConnectorUsageCard";
 import { readConnectorSearch } from "./_lib/read-connector-search";
 
@@ -28,16 +27,17 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb="Setup · System"
         title="Connectors"
         subtitle="External services for AI, storage, email and accounting"
         actions={
-          <ButtonLink href="/setup/connectors?new=1" variant="primary" icon="plus">
-            Add connector
-          </ButtonLink>
+          <>
+            {search.tab === "usage" ? <ButtonLink href="/setup/connectors">Back to connectors</ButtonLink> : null}
+            <ButtonLink href="/setup/connectors?new=1" variant="primary" icon="plus">
+              Add connector
+            </ButtonLink>
+          </>
         }
       />
-      <ConnectorTabs current={search.tab} />
       {search.tab === "usage" ? <ConnectorUsageCard rows={usage} /> : <ConnectorGroups connectors={connectors} />}
       {drawerOpen ? (
         <ConnectorDrawer

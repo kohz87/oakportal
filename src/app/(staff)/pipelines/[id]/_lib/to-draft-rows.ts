@@ -12,6 +12,7 @@ export type DraftSourceStage = {
   position: number;
   actionType: string;
   isRequired: boolean;
+  limitDays?: number | null;
   actionConfig: unknown;
 };
 
@@ -24,6 +25,7 @@ export type DraftRow = {
   actionType: string;
   typeLabel: string;
   isRequired: boolean;
+  limitDays: number | null;
   branchTargetId: string;
   branchText: string | null;
   checklistText: string;
@@ -44,6 +46,7 @@ export function toDraftRows(stages: readonly DraftSourceStage[]): DraftRow[] {
       actionType: stage.actionType,
       typeLabel: stageTypeLabel(stage.actionType),
       isRequired: stage.isRequired,
+      limitDays: stage.limitDays ?? null,
       branchTargetId: config.branches[0]?.goToStageId ?? "",
       branchText: branchLabel(config.branches, names),
       checklistText: config.checklistItems.map((item) => item.label).join("\n"),

@@ -1,4 +1,4 @@
-import { Card, EmptyState } from "@/components/ui";
+import { Card } from "@/components/ui";
 import type { DropoffRow } from "@/server/forms/compute-dropoff";
 
 export interface FormDropoffCardProps {
@@ -7,27 +7,28 @@ export interface FormDropoffCardProps {
   rows: DropoffRow[];
 }
 
-// Where people stop: for each question, how many saved drafts last stopped there. Built from the drafts still kept.
+// Where people stop: for each question, how many saved drafts last stopped there. The worst one is amber.
 export function FormDropoffCard({ submitted, drafts, rows }: FormDropoffCardProps) {
   const most = Math.max(1, ...rows.map((row) => row.stopped));
+  const worst = rows.find((row) => row.stopped === most && most > 0);
+  const subtitle = drafts + (drafts === 1 ? " saved draft" : " saved drafts") + " · " + submitted + " submitted";
   return (
-    <Card title="Where people stop" subtitle={drafts + (drafts === 1 ? " saved draft" : " saved drafts") + " · " + submitted + " submitted"} className="side-col">
+    <Card title="Where people stop" subtitle={subtitle} className="grow">
       {drafts === 0 ? (
-        <EmptyState title="No saved drafts" description="When people save part of the form, the question they stopped at shows here." />
+        <p className="foot-note">No saved drafts yet. When people save part of the form, the question they stopped at shows here.</p>
       ) : (
-        <div className="list">
+        <>
           {rows.map((row) => (
-            <div key={row.fieldKey} className="li">
-              <span className="a">
-                <b>{row.label}</b>
-                <span className="bar" role="img" aria-label={row.stopped + " stopped here"}>
-                  <span style={{ width: (row.stopped / most) * 100 + "%" }} />
-                </span>
+            <div key={row.fieldKey} className="frm-drop">
+              <span className="frm-drop-l">{row.label}</span>
+              <span className={row === worst ? "bar frm-drop-bar frm-worst" : "bar frm-drop-bar"} role="img" aria-label={row.stopped + " stopped here"}>
+                <span style={{ ["--w" as string]: (row.stopped / most) * 100 + "%" }} />
               </span>
-              <b>{row.stopped}</b>
+              <b className="num">{row.stopped}</b>
             </div>
           ))}
-        </div>
+          {worst ? <p className="foot-note">{"Most people who stop do so at " + worst.label + "."}</p> : null}
+        </>
       )}
     </Card>
   );

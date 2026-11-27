@@ -7,6 +7,7 @@ enum ScoreTriggerKind {
   DECLINED_ENVELOPE
   INTAKE_ITEM
   PIPELINE_STEP
+  VAULT_DOCUMENT
 }
 
 enum ScoreJobLinkStatus {

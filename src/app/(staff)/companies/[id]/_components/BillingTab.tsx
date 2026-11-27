@@ -13,29 +13,23 @@ export interface BillingTabProps {
 const COLUMNS: DataColumn<BillingRowView>[] = [
   { key: "feeDescription", label: "Fee line", render: (row) => <span className="stack"><b>{row.serviceName}</b><span className="mut">{row.feeDescription}</span></span> },
   { key: "periodLabel", label: "Period" },
-  { key: "expectedLabel", label: "Expected", width: "nowrap" },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },
 ];
 
-// The company's Billing tab: the fee lines of each service (add, change, remove) and the billing occurrences, with the
-// quantity entry for tiered rows still open. The full list is one click away.
+// The company's Billing tab (mockup): one Billing card with fee line, period, status and amount, then the fee lines of
+// each service (add, change, remove) underneath. Cards sit in a column with the page gap. Tiered rows still open keep
+// their quantity entry.
 export async function BillingTab({ companyId }: BillingTabProps) {
   const ctx = await requireCtx();
   const [{ items }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
   const rows = items.map(toBillingRowView);
   return (
-    <div className="stack">
-      {services.map((service) => (
-        <Card key={service.clientServiceId} title={service.serviceName} subtitle="Fees on this service">
-          <FeeLineList companyId={companyId} clientServiceId={service.clientServiceId} lines={service.lines} />
-        </Card>
-      ))}
+    <div className="co-stack">
       <Card
         title="Billing"
         subtitle="Occurrences for this company"
         actions={<ButtonLink href={"/money/billing?companyId=" + companyId + "&tab=all"} size="sm">Open billing</ButtonLink>}
-        flush
       >
         {rows.length === 0 ? (
           <EmptyState title="No billing yet" description="Fee lines on this company's services make billing occurrences." />
@@ -53,6 +47,11 @@ export async function BillingTab({ companyId }: BillingTabProps) {
           />
         )}
       </Card>
+      {services.map((service) => (
+        <Card key={service.clientServiceId} title={service.serviceName} subtitle="Fees on this service">
+          <FeeLineList companyId={companyId} clientServiceId={service.clientServiceId} lines={service.lines} />
+        </Card>
+      ))}
     </div>
   );
 }

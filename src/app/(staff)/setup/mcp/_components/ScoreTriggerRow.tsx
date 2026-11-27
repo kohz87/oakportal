@@ -1,45 +1,62 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
-import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
-import type { McpActionState } from "../_lib/mcp-action-state";
+import { useCallback, useState, useTransition } from "react";
+import { Button, Dialog } from "@/components/ui";
 import type { ScoreTriggerView } from "@/server/score/score-trigger-view";
+import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
+import { ScoreTriggerForm } from "./ScoreTriggerForm";
 
 export interface ScoreTriggerRowProps {
   trigger: ScoreTriggerView;
 }
 
-const INITIAL: McpActionState = {};
-
-// One Score trigger: its address, its secret (write-only) and the switch. Saving a changed address asks for the secret again.
+// One Score trigger as a mockup row: the trigger name, a line under it, and the on/off checkbox on the right, which
+// saves at once. The address and secret open in a dialog from the Set up or Edit button.
 export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
-  const [state, formAction, pending] = useActionState(saveScoreTriggerAction, INITIAL);
-  const fieldErrors = Object.values(state.fieldErrors ?? {}).flat();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const [enabled, setEnabled] = useState(trigger.enabled);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const toggle = (next: boolean) => {
+    setEnabled(next);
+    setError(null);
+    start(async () => {
+      const formData = new FormData();
+      formData.set("kind", trigger.kind);
+      formData.set("triggerUrl", trigger.triggerUrl);
+      formData.set("secret", "");
+      if (next) formData.set("enabled", "on");
+      const result = await saveScoreTriggerAction({}, formData);
+      if (!result.ok) {
+        setEnabled(!next);
+        setError(result.error ?? "The trigger could not be changed.");
+      }
+    });
+  };
+  const sub = trigger.configured
+    ? trigger.lastStatus ? "Last call: " + trigger.lastStatus : "Not called yet"
+    : "Not set up: add its address and secret";
   return (
-    <form action={formAction} className="stack" aria-label={trigger.label}>
-      <input type="hidden" name="kind" value={trigger.kind} />
-      <Field label={trigger.label}>
-        <TextInput name="triggerUrl" type="url" required maxLength={500} defaultValue={trigger.triggerUrl} placeholder="https://score.example.com/hooks/…" />
-      </Field>
-      <Field label="Secret">
-        <TextInput name="secret" type="password" autoComplete="off" maxLength={500} placeholder={trigger.configured ? "Saved. Enter it again to change it." : "Paste the secret Score shows"} />
-      </Field>
-      <label className="row">
-        <input type="checkbox" name="enabled" defaultChecked={trigger.enabled} />
-        <span className="s">Switched on</span>
+    <>
+      <label className="li mcp-trigger">
+        <span className="a">
+          <b>{trigger.label}</b>
+          <span>{error ?? sub}</span>
+        </span>
+        <Button size="sm" onClick={() => setOpen(true)}>{trigger.configured ? "Edit" : "Set up"}</Button>
+        <input
+          type="checkbox"
+          aria-label={trigger.label + " switched on"}
+          checked={enabled}
+          disabled={pending || !trigger.configured}
+          onChange={(event) => toggle(event.target.checked)}
+        />
       </label>
-      <div className="acts">
-        <Button type="submit" variant="primary" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Save"}
-        </Button>
-        {trigger.lastStatus ? <span className="foot-note">Last call: {trigger.lastStatus}</span> : null}
-      </div>
-      {state.ok ? <span className="s">{state.message}</span> : null}
-      {state.error ? <span className="s" role="alert">{state.error}</span> : null}
-      {fieldErrors.map((message) => (
-        <span key={message} className="s" role="alert">{message}</span>
-      ))}
-    </form>
+      <Dialog open={open} onClose={close} label={trigger.label}>
+        <h2>{trigger.label}</h2>
+        <ScoreTriggerForm trigger={trigger} onDone={close} />
+      </Dialog>
+    </>
   );
 }

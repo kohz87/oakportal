@@ -6,9 +6,11 @@ The shared classes and components every screen uses. Each one mirrors a class or
 
 - DataTable (src/components/ui/DataTable.tsx) mirrors the mockup's table(). It is a server component: pass plain props, not client hooks.
   - rowHref makes the whole row clickable (mockup tr.click). The first cell holds a link with class row-link: bold ink text, no underline, and its ::after stretches over the row (tr.click is position:relative). Other links, buttons and inputs in the row sit above it automatically. A table that renders its own first-cell link uses the same class: <a class="row-link"> inside a td of <tr class="click">.
-  - column.sub gives the muted second line under a cell (mockup <span class="mut">UEN</span> under the name, or <div class="mut">source</div> under a document).
+  - column.sub gives the muted second line under a cell (mockup <span class="mut">UEN</span> under the name, or <div class="mut">source</div> under a document). The cell content and the line sit in one .cell-stack element, so a phone card (td is a flex row) keeps them stacked. Do not write a name-stack component.
+  - scroll={false} keeps the page scroll position when a row link opens a drawer (?task=, ?service=).
   - rowActions fills the last cell, class "num act". Put EditRowLink there: its label sits in span.lbl, hidden at 761-1180px so only the pen icon shows (mockup .t td.act .lbl).
-  - emptyText and emptyHint: the hint defaults to the mockup's "Change the filters or the company selector to see more."
+  - emptyText and emptyHint: the empty row is one muted line (the mockup's "Nothing here"); a hint, when given, is added to the same line.
+  - ColumnsChooser and useColumnVisibility: a column option with defaultHidden: true stays off until ticked (defaultColumnKeys gives the starting keys; pass defaultKeys only to override).
 - Phone layout: one breakpoint, 900px, in data.css (table.t becomes cards, td::before shows data-l). Never write a second copy in a module file. A colspan empty-state cell is centred automatically.
 - .mut: muted text anywhere (colour only). Inside a table it is also 13px (.t .mut).
 
@@ -19,10 +21,12 @@ The shared classes and components every screen uses. Each one mirrors a class or
 
 ## Stats, heads, tabs
 
-- Stat: hero (the ringed .stat.hero tile), on (.stat.on), tone "red" or "blue" for the number.
+- Stat: hero (the ringed .stat.hero tile), on (.stat.on), tone "red", "amber", "violet" or "blue" for the number. Do not wrap the value in a coloured span.
+- Card takes an id, so a link such as #comments scrolls to it. Do not wrap a Card in a div just to give it an id.
+- EmptyState is the mockup's single muted line (title, then an optional description on the same line); it takes no icon.
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
-- Grids: .grid with --min; the classes .grid.min-120 / 160 / 230 / 280 / 300 / 420 replace inline --min styles. Do not add helper files that return a style object.
+- Grids: .grid with --min; the classes .grid.min-120 / 160 / 200 / 230 / 260 / 280 / 300 / 340 / 420 replace inline --min styles. Do not add helper files that return a style object.
 
 ## Text
 
@@ -31,6 +35,10 @@ The shared classes and components every screen uses. Each one mirrors a class or
 - .row-center: flex row, centred, 8px gap, wraps (replaces esg-inline-center).
 - .acts: the page-head and card button row; .fs and .tgl for fieldsets and checkbox rows; .stack for a tight column.
 - Pills are always 24px high and one line (no pill-wrap).
+
+## Dates
+
+- Lists, activity and audit show the mockup's relative short dates: formatRelativeDate and formatRelativeDateTime (src/lib/time/format): "Today", "Yesterday", "Tomorrow", "Thu 26 Nov" within a week, then the absolute "25 Nov 2026" (datetimes: "Today 09:30", "25 Nov 2026, 11:24"). Forms, PDFs and exports keep formatDate and formatDateTime.
 
 ## Deferred features
 
@@ -43,7 +51,10 @@ Never leave a silent dead button, and never hide the control.
 
 ## Shell (already done; modules rely on it)
 
-- Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. The home and sign-in module must build those two pages (Business Assistant stub; the combined client-link preview start page) and add hidden entries for them in src/lib/nav/pages.ts, until then the two menu items lead to a 404.
+- Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. Both pages exist (the Business Assistant stub and the client-link preview start page) with hidden entries in src/lib/nav/pages.ts.
 - Search palette (Ctrl K): pages plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
 - Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (draft or declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = envelopeAttention + forms + intake.
+- Ask Score: openAskScore() (src/components/shell/open-ask-score.ts) opens the window from any client component; do not dispatch a Ctrl J keydown.
+- Nav: profile pages (/profile/*, /preview) belong to the "profile" section, which is not in the dock, so no dock item is active there and no tabs show.
+- Controls that every module may use and must not copy: .field>.filter, .tools-search, .tools-l.fill, .input[type=file] (controls.css).
 - Theme: useTheme (src/components/shell/use-theme.ts) is the one source for every toggle.

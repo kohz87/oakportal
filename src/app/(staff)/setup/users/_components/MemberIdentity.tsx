@@ -1,13 +1,14 @@
 import { Avatar } from "@/components/ui";
 import type { MemberRow } from "../_lib/to-member-rows";
 
+// The user cell: a 30px avatar, the name in bold and the email under it in muted text.
 export function MemberIdentity({ row }: { row: MemberRow }) {
   return (
-    <span className="row-center">
-      <Avatar name={row.name} />
-      <span className="a">
+    <span className="who">
+      <Avatar name={row.name} className="sm" />
+      <span>
         <b>{row.name}</b>
-        <span>{row.email}</span>
+        <span className="mut">{row.email}</span>
       </span>
     </span>
   );

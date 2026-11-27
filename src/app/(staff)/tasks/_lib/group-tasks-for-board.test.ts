@@ -17,23 +17,35 @@ function row(id: string, status: string, stageName: string | null, stagePosition
     ownerName: "Mei Ling Tan",
     dueDate: null,
     dueLabel: "No date",
+    latest: "",
   };
 }
 
 describe("groupTasksForBoard", () => {
-  it("orders stage columns by pipeline position and puts completed last", () => {
-    const columns = groupTasksForBoard([
-      row("a", "COMPLETED", null, null),
-      row("b", "IN_PROGRESS", "E-signing", 3),
-      row("c", "NOT_STARTED", "Company profile", 1),
-      row("d", "IN_PROGRESS", "Company profile", 1),
-    ]);
-    expect(columns.map((column) => column.label)).toEqual(["Company profile", "E-signing", "Completed"]);
-    expect(columns[0]?.tasks.map((task) => task.id)).toEqual(["c", "d"]);
+  it("always has four stage columns and Completed, even with no tasks", () => {
+    expect(groupTasksForBoard([]).map((column) => column.label)).toEqual(["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Completed"]);
   });
 
-  it("keeps cancelled tasks in their own column", () => {
-    const columns = groupTasksForBoard([row("x", "CANCELLED", "Risk review", 2)]);
-    expect(columns.map((column) => column.label)).toEqual(["Cancelled"]);
+  it("puts each task in the column of its stage position and names a column after its stage", () => {
+    const columns = groupTasksForBoard([
+      row("a", "COMPLETED", null, null),
+      row("b", "IN_PROGRESS", "E-signing", 4),
+      row("c", "NOT_STARTED", "Company profile", 2),
+      row("d", "IN_PROGRESS", "Company profile", 2),
+    ]);
+    expect(columns.map((column) => column.label)).toEqual(["Stage 1", "Company profile", "Stage 3", "E-signing", "Completed"]);
+    expect(columns[1]?.tasks.map((task) => task.id)).toEqual(["c", "d"]);
+    expect(columns[4]?.tasks.map((task) => task.id)).toEqual(["a"]);
+  });
+
+  it("calls a column Stage n when its tasks are at stages with different names, and folds later stages into the fourth", () => {
+    const columns = groupTasksForBoard([row("x", "IN_PROGRESS", "Risk review", 2), row("y", "IN_PROGRESS", "Filing", 2), row("z", "IN_PROGRESS", "Archive", 6)]);
+    expect(columns[1]?.label).toBe("Stage 2");
+    expect(columns[3]?.tasks.map((task) => task.id)).toEqual(["z"]);
+  });
+
+  it("keeps cancelled tasks in their own column after Completed", () => {
+    const columns = groupTasksForBoard([row("x", "CANCELLED", "Risk review", 3)]);
+    expect(columns.map((column) => column.label).slice(-2)).toEqual(["Completed", "Cancelled"]);
   });
 });

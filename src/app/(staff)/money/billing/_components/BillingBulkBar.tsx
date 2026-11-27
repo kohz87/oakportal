@@ -10,17 +10,18 @@ export interface BillingBulkBarProps {
   ids: string[];
   defaultBilledDate: string;
   onDone: () => void;
+  onCancel: () => void;
 }
 
-// Marks the selected open occurrences billed, with a billed date and an invoice reference.
-export function BillingBulkBar({ ids, defaultBilledDate, onDone }: BillingBulkBarProps) {
+// The form inside the "Mark as billed" dialog: a billed date and an invoice reference for the ticked occurrences.
+export function BillingBulkBar({ ids, defaultBilledDate, onDone, onCancel }: BillingBulkBarProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(markOccurrencesBilledAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="billing-bulk">
+    <form action={formAction} className="money-form">
       {ids.map((id) => (
         <input key={id} type="hidden" name="ids" value={id} />
       ))}
@@ -30,11 +31,14 @@ export function BillingBulkBar({ ids, defaultBilledDate, onDone }: BillingBulkBa
       <Field label="Invoice reference">
         <TextInput name="externalReference" maxLength={200} placeholder="For example: INV-0412" />
       </Field>
-      <Button type="submit" variant="primary" icon="receipt" disabled={pending || ids.length === 0}>
-        {"Mark " + ids.length + " as billed"}
-      </Button>
       <FieldMessages messages={[...(errors.billedDate ?? []), ...(errors.ids ?? [])]} />
       {state && !state.ok && !Object.keys(errors).length ? <p className="form-error" role="alert">{state.error}</p> : null}
+      <div className="acts">
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending || ids.length === 0}>
+          {"Mark " + ids.length + " as billed"}
+        </Button>
+      </div>
     </form>
   );
 }

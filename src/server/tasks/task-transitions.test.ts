@@ -13,9 +13,25 @@ describe("nextTaskStatus", () => {
     expect(() => nextTaskStatus(TaskStatus.PAUSED, "pause", OPEN_REQUIRED)).toThrow(ValidationError);
   });
 
-  it("resumes only a paused task, and works the status out again", () => {
+  it("resumes only a paused task or one waiting on the client, and works the status out again", () => {
     expect(nextTaskStatus(TaskStatus.PAUSED, "resume", DONE)).toBe(TaskStatus.COMPLETED);
+    expect(nextTaskStatus(TaskStatus.WAITING_ON_CLIENT, "resume", OPEN_REQUIRED)).toBe(TaskStatus.NOT_STARTED);
     expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "resume", DONE)).toThrow(ValidationError);
+    expect(() => nextTaskStatus(TaskStatus.FAILED, "resume", DONE)).toThrow(ValidationError);
+  });
+
+  it("marks an open task waiting on the client, and refuses a finished or paused one", () => {
+    expect(nextTaskStatus(TaskStatus.IN_PROGRESS, "waitClient", OPEN_REQUIRED)).toBe(TaskStatus.WAITING_ON_CLIENT);
+    expect(() => nextTaskStatus(TaskStatus.PAUSED, "waitClient", OPEN_REQUIRED)).toThrow(ValidationError);
+    expect(() => nextTaskStatus(TaskStatus.COMPLETED, "waitClient", DONE)).toThrow(ValidationError);
+  });
+
+  it("fails an open or waiting task, and retries only a failed task back to In progress", () => {
+    expect(nextTaskStatus(TaskStatus.IN_PROGRESS, "fail", OPEN_REQUIRED)).toBe(TaskStatus.FAILED);
+    expect(nextTaskStatus(TaskStatus.WAITING_ON_CLIENT, "fail", OPEN_REQUIRED)).toBe(TaskStatus.FAILED);
+    expect(() => nextTaskStatus(TaskStatus.PAUSED, "fail", OPEN_REQUIRED)).toThrow(ValidationError);
+    expect(nextTaskStatus(TaskStatus.FAILED, "retry", OPEN_REQUIRED)).toBe(TaskStatus.IN_PROGRESS);
+    expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "retry", OPEN_REQUIRED)).toThrow(ValidationError);
   });
 
   it("cancels anything not already finished", () => {
@@ -34,7 +50,9 @@ describe("nextTaskStatus", () => {
 });
 
 describe("assertTaskAcceptsStageChange", () => {
-  it("refuses stage changes on paused, cancelled and completed tasks", () => {
+  it("refuses stage changes on paused, waiting, failed, cancelled and completed tasks", () => {
+    expect(() => assertTaskAcceptsStageChange(TaskStatus.WAITING_ON_CLIENT)).toThrow(ValidationError);
+    expect(() => assertTaskAcceptsStageChange(TaskStatus.FAILED)).toThrow(ValidationError);
     expect(() => assertTaskAcceptsStageChange(TaskStatus.PAUSED)).toThrow(ValidationError);
     expect(() => assertTaskAcceptsStageChange(TaskStatus.CANCELLED)).toThrow(ValidationError);
     expect(() => assertTaskAcceptsStageChange(TaskStatus.COMPLETED)).toThrow(ValidationError);

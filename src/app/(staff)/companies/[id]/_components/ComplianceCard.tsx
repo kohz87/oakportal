@@ -1,7 +1,6 @@
 import { Card, KeyValue } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { dateText } from "@/lib/labels/date-text";
-import { fyeLabel } from "@/lib/labels/fye-label";
 
 export interface ComplianceCardProps {
   view: CompanyView;
@@ -15,10 +14,14 @@ export function ComplianceCard({ view }: ComplianceCardProps) {
     : "Not registered";
   const charity = c.isRegisteredCharity ? "Yes" + (c.charityUEN ? ", UEN " + c.charityUEN : "") : "No";
   return (
-    <Card title="Compliance" subtitle="Dates that drive the filing calendar">
+    <Card title="Registrations and dates" subtitle="Dates that drive the filing calendar">
       <KeyValue
         pairs={[
-          ["Financial year end", fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set"],
+          ["Former name", c.formerName ?? "None"],
+          ["Name changed on", dateText(c.dateOfNameChange)],
+          ["Display alias", c.displayAlias ?? "Not set"],
+          ["Status date", dateText(c.statusDate)],
+          ["Registered", dateText(c.registrationDate)],
           ["Last AGM", dateText(c.lastAgmDate)],
           ["Last annual return filed", dateText(c.lastArFiledDate)],
           ["Accounts due", dateText(c.accountsDueDate)],

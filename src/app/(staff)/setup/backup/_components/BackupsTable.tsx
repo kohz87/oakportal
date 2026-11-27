@@ -1,5 +1,9 @@
-import { DataTable, Pill, type DataColumn } from "@/components/ui";
+"use client";
+
+import { DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { TableTools } from "../../_components/TableTools";
 import type { BackupDisplayRow } from "../_lib/backup-rows";
+import { BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS, BACKUP_TABLE_ID } from "../_lib/backup-columns";
 import { BackupRowActions } from "./BackupRowActions";
 
 const COLUMNS: readonly DataColumn<BackupDisplayRow>[] = [
@@ -18,18 +22,25 @@ const COLUMNS: readonly DataColumn<BackupDisplayRow>[] = [
   { key: "records", label: "Records", numeric: true },
   { key: "files", label: "Files", numeric: true },
   { key: "created", label: "Created", width: "nowrap" },
+  // Copying backups to SharePoint comes after launch (DECISIONS.md), so no backup has a copy yet.
+  { key: "sharepoint", label: "SharePoint", render: (row) => <span className="mut">{row.sharepoint}</span> },
 ];
 
-// The backup list, newest first. The rows are display rows (see backup-rows.ts).
+// The backup list, newest first, with the Columns chooser (Records and Files start hidden, as in the mockup).
 export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
+  const [visible, setVisible] = useColumnVisibility(BACKUP_TABLE_ID, BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS);
   return (
-    <DataTable
-      columns={COLUMNS}
-      rows={rows}
-      rowKey={(row) => row.id}
-      rowActions={(row) => <BackupRowActions backupId={row.id} completed={row.completed} locked={row.locked} />}
-      emptyText="No backups yet"
-      emptyHint="Back up now makes the first copy of this workspace."
-    />
+    <div className="stack">
+      <TableTools tableId={BACKUP_TABLE_ID} columns={BACKUP_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
+      <DataTable
+        columns={COLUMNS}
+        rows={rows}
+        rowKey={(row) => row.id}
+        visibleKeys={visible}
+        rowActions={(row) => <BackupRowActions backupId={row.id} name={row.name} completed={row.completed} locked={row.locked} />}
+        emptyText="No backups yet"
+        emptyHint="Back up now makes the first copy of this workspace."
+      />
+    </div>
   );
 }

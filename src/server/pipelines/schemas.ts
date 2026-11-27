@@ -32,6 +32,8 @@ export const stageInputSchema = z.object({
   actionType: z.enum(ACTION_TYPES),
   icon: z.string().trim().min(1).max(100).optional(),
   isRequired: z.boolean().optional(),
+  // Time limit in days for this stage; null or absent means no limit. The pipeline chart turns red when the average passes it.
+  limitDays: z.number().int().min(1, "The limit is at least 1 day.").max(365, "The limit is at most 365 days.").nullable().optional(),
   actionConfig: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 

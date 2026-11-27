@@ -17,7 +17,7 @@ export type TaskListFilters = {
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const QUICK_FILTERS: readonly TaskQuickFilter[] = ["mine", "dueThisWeek", "waitingOnClient", "overdue"];
-const STATUSES: readonly string[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "COMPLETED", "CANCELLED"];
+const STATUSES: readonly string[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED", "COMPLETED", "CANCELLED"];
 
 // Reads the task list filters from the URL. Unknown values are ignored.
 export function readTaskListFilters(params: SearchParams): TaskListFilters {

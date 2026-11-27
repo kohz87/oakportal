@@ -1,6 +1,7 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { defaultWindow } from "../_lib/default-window";
+import { loadHolidayNames } from "../_lib/load-holiday-names";
 import { monthKeysIn } from "../_lib/month-keys-in";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 import { getDeadlineCalendar } from "@/server/deadlines/get-deadline-calendar";
@@ -20,16 +21,23 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
   const ctx = await requireCtx();
   const defaults = defaultWindow(storedDayKey(sgToday()));
   const range = { from: search.from ?? defaults.from, to: search.to ?? defaults.to };
-  const filters = { status: search.status ? [search.status] : undefined, companyId: search.companyId, ownerId: search.ownerId };
+  const filters = {
+    status: search.status ? [search.status] : undefined,
+    companyId: search.companyId,
+    ownerId: search.ownerId,
+    ruleCodes: search.rules,
+  };
   const overdueOnly = search.overdue ? { overdue: true, status: ["OPEN"] } : {};
+  const unconfirmedOnly = search.unconfirmed ? { unconfirmed: true } : {};
   try {
     if (search.view === "table") {
-      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, from: search.from, to: search.to, page: search.page, limit: 50 });
+      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50 });
       return <DeadlineTableView data={data} search={search} />;
     }
     if (search.view === "calendar") {
       const data = await getDeadlineCalendar(ctx, { ...filters, ...range });
-      return <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} />;
+      const holidays = await loadHolidayNames(ctx);
+      return <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} holidays={holidays} todayKey={storedDayKey(sgToday())} />;
     }
     if (search.view === "workload") {
       // Workload counts every open deadline by owner; it takes no date range.

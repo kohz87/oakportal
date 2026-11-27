@@ -14,9 +14,9 @@ export function SummaryProfileCard({ companyId, view }: SummaryProfileCardProps)
   return (
     <Card
       title="Company profile"
-      subtitle="From the company record"
+      subtitle="From BizFile"
       actions={
-        <ButtonLink href={"/companies/" + companyId + "/edit"} size="sm" icon="pen">
+        <ButtonLink href={"/companies/" + companyId + "/edit"} size="sm">
           Edit
         </ButtonLink>
       }

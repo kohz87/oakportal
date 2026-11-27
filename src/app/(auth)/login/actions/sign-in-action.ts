@@ -22,6 +22,6 @@ export async function signInAction(_previous: SignInState, formData: FormData): 
     userAgent: requestHeaders.get("user-agent") ?? undefined,
   });
   if (!result.ok) return { error: result.message ?? result.error };
-  await setSessionCookie(result.token);
+  await setSessionCookie(result.token, formData.get("remember") === "on");
   redirect(result.mustChangePassword ? "/change-password" : next);
 }

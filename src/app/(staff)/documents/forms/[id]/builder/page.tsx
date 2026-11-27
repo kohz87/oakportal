@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, PageHead, ButtonLink } from "@/components/ui";
+import { PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getFormDropoff } from "@/server/forms/get-form-dropoff";
@@ -12,12 +12,12 @@ import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import { CopyLinkButton } from "../../_components/CopyLinkButton";
 import { FormStatusButton } from "../_components/FormStatusButton";
 import { FormTabNav } from "../../_components/FormTabNav";
-import { FORM_STATUS_LABEL } from "../../_lib/form-status-tone";
+import { FORM_STATUS_LABEL, formStatusTone } from "../../_lib/form-status-tone";
 import { readTab } from "../../_lib/read-tab";
-import { AddFieldForm } from "./_components/AddFieldForm";
 import { BuilderFieldList } from "./_components/BuilderFieldList";
 import { BuilderResponsesPanel } from "./_components/BuilderResponsesPanel";
-import { FormPreviewCard } from "./_components/FormPreviewCard";
+import { AddFieldButton } from "./_components/AddFieldButton";
+import { FormBehaviourCard } from "./_components/FormBehaviourCard";
 import { toEditableField } from "./_lib/to-editable-field";
 
 export const metadata: Metadata = { title: "Form builder · Oakportal" };
@@ -53,11 +53,15 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           </>
         }
         title={form.title}
-        subtitle={FORM_STATUS_LABEL[form.status] + " · " + form.fields.length + " fields · tags " + (form.tags.join(", ") || "none")}
+        subtitle={
+          <>
+            <Pill tone={formStatusTone(form.status)}>{FORM_STATUS_LABEL[form.status]}</Pill>
+            {" · " + form.fields.length + " fields · tags " + (form.tags.join(", ") || "none")}
+          </>
+        }
         actions={
           <>
-            <CopyLinkButton url={url} />
-            <ButtonLink href={"/documents/forms/" + id} icon="eye">Form overview</ButtonLink>
+            <CopyLinkButton url={url} label="Copy public link" />
             <FormStatusButton formId={id} status={form.status} />
           </>
         }
@@ -65,15 +69,13 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       <FormTabNav items={tabs} active={tab} />
       {tab === "builder" ? (
         <div className="row">
-          <Card title="Questions" subtitle="Open a question to edit it. Changes save when you save the question." className="grow">
+          <section className="card grow">
             <BuilderFieldList formId={id} fields={fields} presets={presets} />
-          </Card>
-          <div className="side-col">
-            <Card title="Add a question">
-              <AddFieldForm formId={id} />
-            </Card>
-            <FormPreviewCard title={form.title} fields={fields} />
-          </div>
+            <AddFieldButton formId={id} />
+          </section>
+          <aside className="side-col">
+            <FormBehaviourCard />
+          </aside>
         </div>
       ) : (
         <BuilderResponsesPanel

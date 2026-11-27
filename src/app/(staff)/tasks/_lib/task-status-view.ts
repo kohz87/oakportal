@@ -6,6 +6,8 @@ const TASK_STATUS: Record<string, StatusView> = {
   NOT_STARTED: { label: "Not started", tone: "grey" },
   IN_PROGRESS: { label: "In progress", tone: "blue" },
   PAUSED: { label: "Paused", tone: "amber" },
+  WAITING_ON_CLIENT: { label: "Waiting on client", tone: "amber" },
+  FAILED: { label: "Failed", tone: "red" },
   COMPLETED: { label: "Completed", tone: "green" },
   CANCELLED: { label: "Cancelled", tone: "grey" },
 };

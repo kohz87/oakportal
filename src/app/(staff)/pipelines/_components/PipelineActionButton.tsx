@@ -16,7 +16,7 @@ export function PipelineActionButton({ action, pipelineId, label }: PipelineActi
   return (
     <form action={formAction}>
       <input type="hidden" name="pipelineId" value={pipelineId} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="sm" disabled={pending}>
         {label}
       </Button>
       {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}

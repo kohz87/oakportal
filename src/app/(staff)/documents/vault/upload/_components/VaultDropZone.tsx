@@ -20,7 +20,7 @@ export function VaultDropZone({ onFiles, disabled }: VaultDropZoneProps) {
     <label className="drop" onDragOver={(event) => event.preventDefault()} onDrop={onDrop}>
       <Icon name="upload" size={26} />
       <b>Drop files here, or choose files</b>
-      <span className="mut">PDF, PNG, JPEG, Word (DOCX) or Excel (XLSX) · up to 25 MB each</span>
+      <span className="mut">PDF, PNG, JPEG, DOCX, XLSX · up to 25 MB each</span>
       <input
         type="file"
         multiple

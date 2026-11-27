@@ -19,10 +19,9 @@ export function ForgotPasswordForm() {
       <AuthCard
         title="Check your email"
         subtitle="If that address has an account, a reset link is on its way. It works for 30 minutes."
-        foot={<Link href="/login">Back to sign in</Link>}
       >
         <div className="auth-f">
-          <ButtonLink href="/login" variant="primary">
+          <ButtonLink href="/login">
             Back to sign in
           </ButtonLink>
         </div>
@@ -34,7 +33,6 @@ export function ForgotPasswordForm() {
     <AuthCard
       title="Reset your password"
       subtitle="We will email you a link to choose a new one"
-      foot={<Link href="/login">Back to sign in</Link>}
     >
       <form action={formAction} className="auth-f">
         <Field label="Work email">
@@ -43,6 +41,7 @@ export function ForgotPasswordForm() {
         <Button type="submit" variant="primary" disabled={pending}>
           Send reset link
         </Button>
+        <Link href="/login">Back to sign in</Link>
       </form>
     </AuthCard>
   );

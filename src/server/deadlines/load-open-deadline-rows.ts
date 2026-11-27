@@ -8,7 +8,7 @@ import { buildDeadlineWhere } from "./build-deadline-where";
 export const OPEN_ROW_CAP = 5000;
 
 // Every open deadline (no date bounds), earliest due first, for the workload view. Reports truncated past the cap.
-export async function loadOpenDeadlineRows(ctx: Ctx, filters: { companyId?: string; ownerId?: string; serviceId?: string }) {
+export async function loadOpenDeadlineRows(ctx: Ctx, filters: { companyId?: string; ownerId?: string; serviceId?: string; ruleCodes?: string[] }) {
   const scoped = getScopedDb(ctx);
   const found = await scoped.deadlineOccurrence.findMany({
     where: buildDeadlineWhere({ ...filters, status: ["OPEN"] }),

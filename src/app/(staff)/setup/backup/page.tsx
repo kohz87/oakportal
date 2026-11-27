@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Card, EmptyState, PageHead } from "@/components/ui";
+import { ButtonLink, Card, DeferredControl, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
@@ -9,12 +9,9 @@ import { listWorkspaceBackups } from "@/server/backups/list-workspace-backups";
 import { NewBackupButton } from "./_components/NewBackupButton";
 import { BackupLockCard } from "./_components/lock/BackupLockCard";
 import { BackupsTable } from "./_components/BackupsTable";
-import { RestorePreviewPanel } from "./_components/RestorePreviewPanel";
 import { ScheduleForm } from "./_components/ScheduleForm";
 import { backupRows } from "./_lib/backup-rows";
-import { GRID_MIN_300 } from "./_lib/grid-min-style";
 import { nextRunText } from "./_lib/next-run-text";
-import { restoreOptions } from "./_lib/restore-options";
 import { scheduleFormValues } from "./_lib/schedule-form-values";
 
 export const metadata: Metadata = { title: "Backup and restore · Oakportal" };
@@ -39,17 +36,20 @@ export default async function Page() {
   return (
     <>
       <PageHead
-        breadcrumb="Setup · System"
         title="Backup and restore"
         subtitle="A workspace backup holds every record, template, setting and stored file in this workspace"
         actions={
           <>
-            {oakcloudImportEnabled() ? <ButtonLink href="/setup/backup/import" variant="default">Import from Oakcloud</ButtonLink> : null}
+            {oakcloudImportEnabled() ? (
+              <ButtonLink href="/setup/backup/import" variant="default" icon="upload">Upload backup file</ButtonLink>
+            ) : (
+              <DeferredControl label="Upload backup file" icon="upload" />
+            )}
             <NewBackupButton />
           </>
         }
       />
-      <div className="grid" style={GRID_MIN_300}>
+      <div className="grid min-300">
         <BackupLockCard status={lock} />
         <Card
           title="Scheduled backups"
@@ -57,13 +57,12 @@ export default async function Page() {
         >
           <ScheduleForm initial={scheduleFormValues(schedule)} />
         </Card>
-        <Card title="Restore preview" subtitle="Compare a backup with the live workspace. Nothing is changed.">
-          <RestorePreviewPanel options={restoreOptions(backups)} />
+        <Card title="SharePoint copy" subtitle="Each backup is copied to SharePoint once the connector is set up">
+          <DeferredControl label="Restore from SharePoint" size="sm" connector="SharePoint" />
         </Card>
       </div>
       <section className="card">
         <BackupsTable rows={rows} />
-        <span className="foot-note">Newest first. Last backup taken {rows[0] ? rows[0].created : "never"}.</span>
       </section>
     </>
   );

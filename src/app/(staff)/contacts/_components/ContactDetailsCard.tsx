@@ -31,9 +31,9 @@ const DETAIL_TYPE_LABEL: Record<string, string> = {
 export function ContactDetailsCard({ contactId, idNumberMasked, identificationType, nationality, details }: ContactDetailsCardProps) {
   const pairs: KeyValuePair[] = [
     [
-      "ID number",
+      "ID",
       <span key="id" className="contact-inline">
-        {identificationType ? <Pill tone="grey">{identificationType}</Pill> : null}
+        {identificationType ? <span className="contact-id">{identificationType}</span> : null}
         <RevealIdNumberButton contactId={contactId} maskedValue={idNumberMasked} />
       </span>,
     ],

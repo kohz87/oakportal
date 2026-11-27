@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Pill } from "@/components/ui";
 import { FieldEditDrawer } from "./FieldEditDrawer";
-import { FieldRowActions } from "./FieldRowActions";
 import type { EditableField } from "./FieldGeneralForm";
 import type { FormPresetOption } from "./preset-option";
 import { FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
@@ -19,13 +18,13 @@ export interface BuilderFieldRowProps {
   presets: FormPresetOption[];
 }
 
-// One question in the builder list. The row opens the editor drawer; the buttons move or remove it.
+// One question in the builder list, a clickable row that opens the editor drawer.
 export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields, presets }: BuilderFieldRowProps) {
   const [open, setOpen] = useState(false);
   const mapped = field.mapTo ? mappingTargetLabel(field.mapTo as MappingTarget) : null;
   return (
-    <div className="li" style={{ border: "1px solid var(--hair)", background: "var(--card)", flexWrap: "wrap" }}>
-      <button type="button" onClick={() => setOpen(true)} style={{ textAlign: "left", background: "none", border: 0, color: "inherit", cursor: "pointer", flex: "1 1 240px", minWidth: 0 }}>
+    <>
+      <button type="button" className="li frm-field" onClick={() => setOpen(true)}>
         <span className="a">
           <b>{field.label ?? "Untitled question"}</b>
           <span>
@@ -33,12 +32,13 @@ export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields,
             {field.isRequired ? " · Required" : ""}
           </span>
         </span>
+        {field.condition || mapped ? (
+          <span className="acts">
+            {field.condition ? <Pill tone="blue">Condition</Pill> : null}
+            {mapped ? <Pill tone="violet">{mapped}</Pill> : null}
+          </span>
+        ) : null}
       </button>
-      <span className="acts" style={{ alignItems: "center" }}>
-        {field.condition ? <Pill tone="blue">Condition</Pill> : null}
-        {mapped ? <Pill tone="violet">{mapped}</Pill> : null}
-      </span>
-      <FieldRowActions formId={formId} fieldId={field.id} isFirst={isFirst} isLast={isLast} />
       <FieldEditDrawer
         open={open}
         onClose={() => setOpen(false)}
@@ -46,7 +46,9 @@ export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields,
         field={field}
         earlierFields={earlierFields}
         presets={presets}
+        isFirst={isFirst}
+        isLast={isLast}
       />
-    </div>
+    </>
   );
 }

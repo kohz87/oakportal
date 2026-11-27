@@ -2,54 +2,56 @@
 
 import { useState } from "react";
 import { Icon, Pill } from "@/components/ui";
+import { accountTypeLabel } from "@/server/coa/account-type-label";
 import type { CompanyOption } from "@/server/coa/list-company-options";
 import type { AccountDto } from "@/server/coa/to-account-dto";
 import { accountTypeTone } from "../_lib/account-type-tone";
-import { flattenAccountTree } from "../_lib/flatten-account-tree";
-import type { AccountTypeGroup } from "../_lib/group-accounts";
+import type { AccountHeadingGroup } from "../_lib/group-accounts";
 import { AccountRowActions } from "./AccountRowActions";
 
 export interface AccountTreeProps {
-  groups: readonly AccountTypeGroup[];
+  groups: readonly AccountHeadingGroup[];
   accounts: readonly AccountDto[];
   companies: readonly CompanyOption[];
 }
 
-// The chart as one expandable group per account type, with each account's sub-accounts indented under it.
+// The chart as the mockup's accordion: one row per heading account (type and System pills, "N accounts"), one open at a
+// time (the first by default), with its accounts indented under it.
 export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
   return (
     <div className="list">
-      {groups.map((group) => {
-        const open = !closed[group.type];
+      {groups.map(({ root, count, children }) => {
+        const open = openId === root.id;
         return (
-          <div key={group.type} className="coa-group">
-            <button
-              type="button"
-              className="li coa-head"
-              aria-expanded={open}
-              onClick={() => setClosed((prev) => ({ ...prev, [group.type]: open }))}
-            >
-              <span className="coa-head-main">
+          <div key={root.id} className="coa-group">
+            <div className="li coa-row">
+              <button
+                type="button"
+                className="coa-head"
+                aria-expanded={open}
+                onClick={() => setOpenId(open ? null : root.id)}
+              >
                 <Icon name={open ? "down" : "chevron"} size={15} />
                 <span className="a">
-                  <b>{group.label}</b>
-                  <span>{group.count} accounts</span>
+                  <b>{root.code} · {root.name}</b>
+                  <span>{count} accounts</span>
                 </span>
+              </button>
+              <span className="pills">
+                <Pill tone={accountTypeTone(root.accountType)}>{accountTypeLabel(root.accountType)}</Pill>
+                {root.isSystem ? <Pill tone="violet">System</Pill> : null}
+                <AccountRowActions account={root} accounts={accounts} companies={companies} />
               </span>
-              <Pill tone={accountTypeTone(group.type)}>{group.label}</Pill>
-            </button>
+            </div>
             {open
-              ? flattenAccountTree(group.roots).map((node) => (
-                  <div key={node.id} className={"li coa-node coa-depth-" + Math.min(node.depth, 6)}>
+              ? children.map((node) => (
+                  <div key={node.id} className={"li boxed coa-row coa-node coa-depth-" + Math.min(node.depth - 1, 6)}>
                     <span className="a">
-                      <b>
-                        {node.code} · {node.name}
-                      </b>
+                      <b>{node.code} · {node.name}</b>
                       <span>{node.isHeader ? "Heading" : "Posting account"}</span>
                     </span>
-                    <span className="tools">
-                      {node.isSystem ? <Pill tone="violet">System</Pill> : null}
+                    <span className="pills">
                       <Pill tone={node.status === "ACTIVE" ? "green" : "grey"}>{node.status === "ACTIVE" ? "Active" : "Inactive"}</Pill>
                       <AccountRowActions account={node} accounts={accounts} companies={companies} />
                     </span>

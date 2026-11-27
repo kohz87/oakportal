@@ -18,7 +18,7 @@ export function RestoreItemButton({ kind, id }: RestoreItemButtonProps) {
     <form action={formAction} className="acts">
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" size="sm" icon="check" disabled={pending}>
+      <Button type="submit" size="sm" disabled={pending}>
         Restore
       </Button>
       {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}

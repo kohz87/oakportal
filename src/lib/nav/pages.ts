@@ -2,7 +2,9 @@ import type { NavPage } from "./types";
 
 export const PAGES: readonly NavPage[] = [
   { id: "dashboard", label: "Home", section: "home", path: "/" },
-  { id: "signature", label: "Signature specimen", section: "home", path: "/profile/signature", hidden: true, parent: "dashboard" },
+  { id: "signature", label: "Signature specimen", section: "profile", path: "/profile/signature", hidden: true, parent: "dashboard" },
+  { id: "assistant", label: "Business Assistant", section: "profile", path: "/profile/assistant", hidden: true, parent: "dashboard" },
+  { id: "clientlink", label: "Preview a client link", section: "profile", path: "/preview", hidden: true, parent: "dashboard" },
 
   { id: "companies", label: "Companies", section: "clients", path: "/companies" },
   { id: "company", label: "Client page", section: "clients", path: "/companies/[id]", hidden: true, parent: "companies" },

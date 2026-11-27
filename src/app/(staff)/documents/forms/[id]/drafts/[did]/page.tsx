@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHead } from "@/components/ui";
+import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
@@ -9,6 +9,7 @@ import { getDraft } from "@/server/forms/get-draft";
 import { getDraftResumeUrl } from "@/server/forms/get-draft-resume-url";
 import { getForm } from "@/server/forms/get-form";
 import { CopyLinkButton } from "../../../_components/CopyLinkButton";
+import { DraftReminderButtons } from "./_components/DraftReminderButtons";
 import { DeleteDraftButton } from "./_components/DeleteDraftButton";
 import { DraftAnswersCard } from "./_components/DraftAnswersCard";
 import { DraftProgressCard } from "./_components/DraftProgressCard";
@@ -45,8 +46,8 @@ export default async function Page(props: { params: Promise<{ id: string; did: s
         subtitle={"Saved " + formatDateTime(draft.lastSavedAt) + " · " + progress + "% done · link expires " + formatDateTime(draft.expiresAt)}
         actions={
           <>
-            <CopyLinkButton url={resumeUrl} label="Copy resume link" />
             <DeleteDraftButton formId={id} draftId={did} />
+            <DraftReminderButtons formId={id} draftId={did} />
           </>
         }
       />
@@ -56,6 +57,11 @@ export default async function Page(props: { params: Promise<{ id: string; did: s
         </div>
         <div className="side-col">
           <DraftAnswersCard fields={fields} answers={answers} />
+          <Card title="Resume link" subtitle="The respondent continues where they stopped">
+            <div className="acts">
+              <CopyLinkButton url={resumeUrl} label="Copy resume link" size="sm" />
+            </div>
+          </Card>
         </div>
       </div>
     </>

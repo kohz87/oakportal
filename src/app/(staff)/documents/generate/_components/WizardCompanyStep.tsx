@@ -25,7 +25,7 @@ export function WizardCompanyStep({ companies, selectedIds, query, onToggle, onQ
       ) : (
         <div className="list">
           {visible.map((company) => (
-            <label key={company.id} className="li" style={{ cursor: "pointer" }}>
+            <label key={company.id} className="li wiz-pick">
               <span className="a">
                 <b>{company.name}</b>
                 <span>UEN {company.uen}</span>

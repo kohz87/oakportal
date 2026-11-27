@@ -33,6 +33,7 @@ export async function getPipeline(ctx: Ctx, input: unknown) {
       actionType: true,
       icon: true,
       isRequired: true,
+      limitDays: true,
       actionConfig: true,
     },
   });
@@ -54,6 +55,7 @@ export async function getPipeline(ctx: Ctx, input: unknown) {
           actionType: stage.actionType,
           icon: stage.icon,
           isRequired: stage.isRequired,
+          limitDays: stage.limitDays,
           actionConfig: stage.actionConfig,
         })),
     })),

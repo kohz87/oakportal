@@ -6,7 +6,7 @@ import { buildTaskWhere, type QuickFilter } from "./build-task-where";
 import { taskCountsSchema } from "./schemas";
 
 const QUICK: QuickFilter[] = ["mine", "dueThisWeek", "waitingOnClient", "overdue"];
-const OPEN = ["NOT_STARTED", "IN_PROGRESS", "PAUSED"] as const;
+const OPEN = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"] as const;
 
 // Counts of open tasks for the dock badge. Each count is the open tasks that match one quick filter.
 export async function getTaskCounts(ctx: Ctx, input?: unknown) {

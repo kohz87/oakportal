@@ -6,7 +6,7 @@ import { handToScoreAction } from "@/app/(staff)/_score/actions/hand-to-score-ac
 import type { ScoreActionState } from "@/lib/score/score-action-state";
 
 export interface HandToScoreButtonProps {
-  kind: "HAND_COMPANY" | "OVERDUE_DEADLINES" | "DECLINED_ENVELOPE" | "INTAKE_ITEM" | "PIPELINE_STEP";
+  kind: "HAND_COMPANY" | "OVERDUE_DEADLINES" | "DECLINED_ENVELOPE" | "INTAKE_ITEM" | "PIPELINE_STEP" | "VAULT_DOCUMENT";
   resource: string;
   resourceId: string | null;
   label?: string;

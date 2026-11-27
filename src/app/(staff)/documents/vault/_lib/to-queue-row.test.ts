@@ -15,6 +15,11 @@ const base: VaultListRow = {
   duplicateStatus: "NONE",
   pageCount: 3,
   financialStatus: null,
+  vendorName: null,
+  documentNumber: null,
+  documentDate: null,
+  currency: null,
+  totalCents: null,
 } as VaultListRow;
 
 describe("toQueueRow", () => {
@@ -28,6 +33,12 @@ describe("toQueueRow", () => {
   it("carries the financial review state for the list pill", () => {
     expect(toQueueRow(base).financialStatus).toBeNull();
     expect(toQueueRow({ ...base, financialStatus: "APPROVED" }).financialStatus).toBe("APPROVED");
+  });
+
+  it("shows the extracted vendor, number, date and amount, or a dash", () => {
+    expect(toQueueRow(base)).toMatchObject({ vendor: "—", amount: "—", documentNumber: "—", documentDate: "—" });
+    const row = toQueueRow({ ...base, vendorName: "Harbourline Logistics", documentNumber: "INV-204", documentDate: new Date("2026-11-12T00:00:00Z"), currency: "SGD", totalCents: 120000 });
+    expect(row).toMatchObject({ vendor: "Harbourline Logistics", documentNumber: "INV-204", documentDate: "12 Nov 2026", amount: "S$1,200.00" });
   });
 
   it("flags a suspected duplicate and shows no company or page count when there are none", () => {

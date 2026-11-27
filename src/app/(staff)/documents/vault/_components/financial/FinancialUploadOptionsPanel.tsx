@@ -26,8 +26,8 @@ const AI_OPTIONS = [
   { value: "NONE", label: "Upload without AI" },
 ];
 
-// Upload options: read with AI (automatic for bills and invoices, or on request; choose the model, add a note) or upload without AI, and merge several files into one
-// document. It only collects the choices; the upload screen sends them with the files.
+// Extraction options: read with AI (automatic for bills and invoices, or on request), the model and a note. The merge choice is a chip on the upload form.
+// It only collects the choices; the upload screen sends them with the files.
 export function FinancialUploadOptionsPanel({ models, value, disabled, onChange }: FinancialUploadOptionsPanelProps) {
   const noAi = value.aiMode === "NONE";
   return (
@@ -59,10 +59,6 @@ export function FinancialUploadOptionsPanel({ models, value, disabled, onChange 
           onChange={(event) => onChange({ additionalContext: event.target.value })}
         />
       </Field>
-      <label className="field">
-        <input type="checkbox" checked={value.merge} disabled={disabled} onChange={(event) => onChange({ merge: event.target.checked })} />
-        Merge the files into one document (PDF, PNG and JPEG only, at most 28 MB together)
-      </label>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { PermissionError } from "@/lib/errors";
 import { buildAuditCsv } from "@/server/audit-log/build-audit-csv";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
+import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
 import { exportAuditLog } from "@/server/audit-log/export-audit-log";
 import { getAuditEntry } from "@/server/audit-log/get-audit-entry";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
@@ -98,6 +99,16 @@ describe("audit log", () => {
     const stats = await countAuditStats(ctx, new Date(Date.now() - 60_000));
     expect(stats.total).toBeGreaterThanOrEqual(3);
     expect(stats).toMatchObject({ mcp: 1, clientLink: 0 });
+  });
+
+  it("counts failed sign-ins since a moment", async () => {
+    const { ctx } = await tenant("audit-failed", AUDIT_READ);
+    expect(await countFailedSignIns(ctx, new Date(Date.now() - 86_400_000))).toBe(0);
+    await record(ctx, "SIGN_IN_FAILED", "users", "Failed sign-in attempt");
+    await record(ctx, "SIGN_IN_FAILED", "users", "Failed sign-in attempt");
+    await record(ctx, "NOTE_ADDED", "companies", "A note");
+    expect(await countFailedSignIns(ctx, new Date(Date.now() - 86_400_000))).toBe(2);
+    expect(await countFailedSignIns(ctx, new Date(Date.now() + 60_000))).toBe(0);
   });
 
   it("pages the list with the filters kept", async () => {

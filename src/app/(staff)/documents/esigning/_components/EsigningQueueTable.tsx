@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   ColumnsChooser,
   DataTable,
@@ -7,7 +8,7 @@ import {
   type DataColumn,
   useColumnVisibility,
 } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 
 const COLUMNS: DataColumn<EnvelopeListRow>[] = [
@@ -15,8 +16,8 @@ const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
   { key: "companyName", label: "Company", render: (row) => row.companyName ?? <span className="mut">Ad hoc</span> },
   { key: "signedCount", label: "Details", render: (row) => signedText(row) },
-  { key: "sentAt", label: "Sent", render: (row) => (row.sentAt ? formatDate(row.sentAt) : "Not sent") },
-  { key: "createdAt", label: "Created", render: (row) => formatDate(row.createdAt) },
+  { key: "sentAt", label: "Sent", render: (row) => (row.sentAt ? formatRelativeDate(row.sentAt) : "Not sent") },
+  { key: "createdAt", label: "Created", render: (row) => formatRelativeDate(row.createdAt) },
 ];
 
 const TABLE_ID = "esigning";
@@ -26,15 +27,21 @@ const DEFAULT_KEYS = OPTIONS.map((option) => option.key).filter((key) => !OPTION
 
 export interface EsigningQueueTableProps {
   rows: EnvelopeListRow[];
+  search: ReactNode;
+  views: ReactNode;
 }
 
 // The envelope table. The envelope name opens the envelope; the Columns button chooses which columns show.
-export function EsigningQueueTable({ rows }: EsigningQueueTableProps) {
+export function EsigningQueueTable({ rows, search, views }: EsigningQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="acts table-tools">
-        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+      <div className="tools">
+        {search}
+        <span className="acts">
+          {views}
+          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+        </span>
       </div>
       <DataTable
         columns={COLUMNS}

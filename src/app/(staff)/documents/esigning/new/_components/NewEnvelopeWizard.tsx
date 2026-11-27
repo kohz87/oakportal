@@ -53,7 +53,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
         breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
         title="New envelope"
         subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
-        actions={<ButtonLink href="/documents/esigning" variant="ghost">Cancel</ButtonLink>}
+        actions={<ButtonLink href="/documents/esigning">Cancel</ButtonLink>}
       />
       {ctl.error ? (
         <p role="alert" className="form-error full">

@@ -1,22 +1,15 @@
-import { ButtonLink, Card, DataTable, EmptyState, StatusPill, type DataColumn } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow, StatusPill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { formatDate } from "@/lib/time/format";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
-import { signedText, type EnvelopeListRow } from "../../../documents/esigning/_components/envelope-list-row";
+import { signedText } from "../../../documents/esigning/_components/envelope-list-row";
 
-const COLUMNS: DataColumn<EnvelopeListRow>[] = [
-  { key: "status", label: "Status", render: (row) => <StatusPill status={row.status} /> },
-  { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
-  { key: "signedCount", label: "Details", render: (row) => signedText(row) },
-  { key: "sentAt", label: "Sent", render: (row) => (row.sentAt ? formatDate(row.sentAt) : "Not sent") },
-  { key: "createdAt", label: "Created", render: (row) => formatDate(row.createdAt) },
-];
-
-// The Signing tab: this company's envelopes from the e-signing list. New envelope opens the wizard with this company filled in.
+// The Signing tab (mockup): a list of this company's envelopes, each row opening the envelope, with "k of n signed ·
+// sent" under the name and the status on the right. New envelope opens the wizard with this company filled in.
 export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: Ctx }) {
   const newEnvelope = (
-    <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} variant="primary" icon="plus">
+    <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} size="sm" icon="plus">
       New envelope
     </ButtonLink>
   );
@@ -32,15 +25,19 @@ export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: C
     );
   }
   return (
-    <Card title="Signing" subtitle={result.total + (result.total === 1 ? " envelope" : " envelopes")} actions={newEnvelope}>
-      <DataTable
-        columns={COLUMNS}
-        rows={result.rows}
-        rowKey={(row) => row.id}
-        rowHref={(row) => "/documents/esigning/" + row.id}
-        emptyText="No envelopes for this company"
-        emptyHint="Start a new envelope to send documents for signing."
-      />
+    <Card title="Signing" subtitle="Envelopes for this company" actions={newEnvelope}>
+      <div className="list">
+        {result.rows.map((row) => (
+          <ListRow
+            key={row.id}
+            href={"/documents/esigning/" + row.id}
+            title={row.title}
+            subtitle={signedText(row) + " · " + (row.sentAt ? "sent " + formatDate(row.sentAt) : "not sent")}
+            right={<StatusPill status={row.status} />}
+          />
+        ))}
+        {result.rows.length === 0 ? <div className="empty">No envelopes</div> : null}
+      </div>
       {result.total > result.rows.length ? (
         <p className="foot-note">Showing the latest {result.rows.length} of {result.total} envelopes.</p>
       ) : null}

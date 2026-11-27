@@ -31,7 +31,7 @@ export default async function StaffHomePage() {
       />
       <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />
       <div className="big3">
-        <NeedAFixCard section={home.needAFix} connected={connected} />
+        <NeedAFixCard section={home.needAFix} connected={connected} hasTop={home.startHere !== null} />
         <ForApprovalCard section={home.forApproval} connected={connected} />
         <DueThisWeekCard week={home.dueThisWeek} connected={connected} />
       </div>

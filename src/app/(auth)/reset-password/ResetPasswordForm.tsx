@@ -11,19 +11,20 @@ import { resetPasswordAction, type ResetPasswordState } from "./actions/reset-pa
 
 const INITIAL: ResetPasswordState = {};
 
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, email }: { token: string; email: string | null }) {
   const [state, formAction, pending] = useActionState(resetPasswordAction, INITIAL);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const mismatch = confirm.length > 0 && confirm !== password;
 
   return (
-    <AuthCard title="Choose a new password" subtitle="Use a password that passes every rule below.">
+    <AuthCard title="Choose a new password" subtitle={email ? "For " + email : "Use a password that passes every rule below."}>
       <form action={formAction} className="auth-f">
         <input type="hidden" name="token" value={token} />
         <Field label="New password">
           <TextInput
             id="password"
+            placeholder="New password"
             name="password"
             type="password"
             autoComplete="new-password"
@@ -35,6 +36,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <Field label="Type it again">
           <TextInput
             id="confirm"
+            placeholder="Same password again"
             name="confirm"
             type="password"
             autoComplete="new-password"

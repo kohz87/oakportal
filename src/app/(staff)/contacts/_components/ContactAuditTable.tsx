@@ -1,7 +1,9 @@
-import { DataTable, Pill, type DataColumn } from "@/components/ui";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
+"use client";
+
+import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { auditActionTone } from "@/lib/labels/audit-action-tone";
-import { auditChannelLabel } from "@/lib/labels/audit-channel-label";
+import { auditActionWord } from "@/lib/labels/audit-action-word";
+import { AuditThrough } from "../../companies/[id]/_components/AuditThrough";
 
 export interface AuditRowView {
   id: string;
@@ -14,28 +16,34 @@ export interface AuditRowView {
 
 const columns: DataColumn<AuditRowView>[] = [
   { key: "when", label: "When" },
-  {
-    key: "action",
-    label: "Action",
-    render: (row) => (
-      <Pill tone={auditActionTone(row.action)}>
-        {humanizeEnum(row.action)}
-      </Pill>
-    ),
-  },
+  { key: "action", label: "Action", render: (row) => <Pill tone={auditActionTone(row.action)}>{auditActionWord(row.action)}</Pill> },
   { key: "summary", label: "What happened", render: (row) => <b>{row.summary}</b> },
   { key: "actor", label: "Who" },
-  { key: "channel", label: "Through", render: (row) => auditChannelLabel(row.channel) },
+  { key: "channel", label: "Through", render: (row) => <AuditThrough channel={row.channel} /> },
 ];
 
+const TABLE_ID = "contact-audit";
+const OPTIONS = columns.map((column) => ({ key: column.key, label: column.label, required: column.key === "summary" }));
+
+// The contact's audit history (mockup): when, the action word, what happened, who and how, with the Columns chooser.
 export function ContactAuditTable({ rows }: { rows: readonly AuditRowView[] }) {
+  const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
   return (
-    <DataTable
-      columns={columns}
-      rows={rows}
-      rowKey={(row) => row.id}
-      emptyText="No history yet"
-      emptyHint="Changes to this contact appear here."
-    />
+    <>
+      <div className="tools">
+        <span />
+        <div className="co-tools-r">
+          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+        </div>
+      </div>
+      <DataTable
+        columns={columns}
+        visibleKeys={visible}
+        rows={rows}
+        rowKey={(row) => row.id}
+        emptyText="No history yet"
+        emptyHint="Changes to this contact appear here."
+      />
+    </>
   );
 }

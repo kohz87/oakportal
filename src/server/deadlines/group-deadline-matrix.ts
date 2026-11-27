@@ -11,6 +11,7 @@ export type DeadlineGroupRow = {
   ruleCode: string | null;
   ruleName: string | null;
   servicePaused: boolean;
+  filingStatusUnconfirmed?: boolean;
   linkedTask: { id: string; title: string } | null;
 };
 
@@ -22,6 +23,8 @@ export type MatrixCell = {
   openCount: number;
   filedCount: number;
   servicePaused: boolean;
+  // Set when the open deadline was created after its due date, so its filing status is still to be confirmed.
+  unconfirmed?: boolean;
   linkedTask: { id: string; title: string } | null;
 };
 
@@ -42,7 +45,7 @@ export function groupDeadlineMatrix(rows: DeadlineGroupRow[], todayKey: string) 
     if (row.status === "OPEN") {
       if (!cell || cell.status === "filed") {
         const counts = { openCount: (cell?.openCount ?? 0) + 1, filedCount: cell?.filedCount ?? 0 };
-        byRule[key] = { status: matrixCellStatus(row.dueDay, todayKey), dueDay: row.dueDay, deadlineId: row.id, servicePaused: row.servicePaused, linkedTask: row.linkedTask, ...counts };
+        byRule[key] = { status: matrixCellStatus(row.dueDay, todayKey), dueDay: row.dueDay, deadlineId: row.id, servicePaused: row.servicePaused, linkedTask: row.linkedTask, ...counts, ...(row.filingStatusUnconfirmed ? { unconfirmed: true } : {}) };
       } else {
         cell.openCount += 1;
       }

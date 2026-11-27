@@ -32,7 +32,8 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
     );
   }
   const open = item.status === "PENDING";
-  const accepted = item.fields.filter((field) => field.decision === "ACCEPTED").length;
+  // Undecided changes count as accepted while the item is open: every change starts on Accept.
+  const accepted = item.fields.filter((field) => (open ? field.decision !== "REJECTED" : field.decision === "ACCEPTED")).length;
   const pendingCount = item.fields.filter((field) => field.decision === "PENDING").length;
   return (
     <section className="card grow intake-detail">
@@ -40,7 +41,7 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
         <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
         <Pill tone="grey">{resourceLabel(item.resource)}</Pill>
       </span>
-      <h2>{item.title}</h2>
+      <h2 className="intake-title">{item.title}</h2>
       {open ? <HandToScoreSlot kind="INTAKE_ITEM" resource="intake" resourceId={item.id} /> : null}
       <ScoreWorkingSlot resource="intake" resourceId={item.id} />
       <span className="s">

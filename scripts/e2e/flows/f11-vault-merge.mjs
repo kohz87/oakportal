@@ -9,9 +9,9 @@ export async function f11VaultMerge(page) {
   const first = await makeInvoicePdf("MRG-A-" + state.stamp.slice(-4), ["Kopi Lane Holdings", "Page one of the merge test"]);
   const second = await makeInvoicePdf("MRG-B-" + state.stamp.slice(-4), ["Kopi Lane Holdings", "Page two of the merge test"]);
   await go(page, "/documents/vault/upload");
-  await page.getByLabel("Reading").selectOption({ label: "Upload without AI" });
+  await page.getByLabel("Upload without AI extraction").check();
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
-  await page.getByLabel(/Merge the files into one document/).check();
+  await page.getByLabel("Merge into one PDF").check();
   await page.locator('input[type="file"]').setInputFiles([
     { name: "E2E-merge-a-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: first },
     { name: "E2E-merge-b-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: second },

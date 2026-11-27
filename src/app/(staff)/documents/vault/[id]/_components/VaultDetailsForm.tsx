@@ -19,7 +19,7 @@ export interface VaultDetailsFormProps {
   contactIds: string[];
 }
 
-// Edits the name, category, sub-category, company and contact links of a document.
+// Corrects the name, category, sub-category, company and contact links of a document.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
   return (
@@ -45,7 +45,9 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
           options={[{ value: "", label: "No company" }, ...props.companies.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </Field>
-      <fieldset className="vault-contacts">
+      <details className="vault-contacts-more">
+        <summary>Change linked contacts ({props.contactIds.length})</summary>
+        <fieldset className="vault-contacts">
         <legend>Linked contacts</legend>
         {props.contacts.length === 0 ? <p className="foot-note">No contacts to link yet.</p> : null}
         {props.contacts.map((contact) => (
@@ -54,9 +56,10 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
             <span>{contact.fullName}</span>
           </label>
         ))}
-      </fieldset>
+        </fieldset>
+      </details>
       <Button type="submit" variant="primary" disabled={pending}>
-        Save details
+        Save corrections
       </Button>
       <VaultFormMessage state={state} />
     </form>

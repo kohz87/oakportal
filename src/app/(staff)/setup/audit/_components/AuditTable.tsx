@@ -1,43 +1,50 @@
-import { DataTable, Pill, type DataColumn } from "@/components/ui";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
+"use client";
+
+import type { ReactNode } from "react";
+import { DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { TableTools } from "../../_components/TableTools";
+import { AUDIT_COLUMN_OPTIONS, AUDIT_TABLE_ID } from "../_lib/audit-columns";
 import type { AuditRowView } from "../_lib/to-audit-row-view";
 
 const COLUMNS: readonly DataColumn<AuditRowView>[] = [
-  { key: "time", label: "Time", width: "nowrap" },
+  { key: "time", label: "Time", width: "nowrap", render: (row) => <span className="audit-t">{row.time}</span> },
   {
     key: "action",
     label: "Action",
-    render: (row) => (
-      <span title={row.action}>
-        <Pill tone={row.tone} className="pill-wrap">
-          {humanizeEnum(row.action)}
-        </Pill>
-      </span>
-    ),
+    width: "nowrap",
+    render: (row) => <Pill tone={row.tone}>{row.action}</Pill>,
   },
-  { key: "summary", label: "Description", width: "grow" },
-  { key: "actor", label: "User" },
+  { key: "summary", label: "Description" },
+  { key: "actor", label: "User", width: "nowrap" },
   {
     key: "source",
     label: "Source",
+    width: "nowrap",
     render: (row) => (row.viaMcp ? <Pill tone="violet">via MCP</Pill> : row.source),
   },
 ];
 
 export interface AuditTableProps {
   rows: readonly AuditRowView[];
+  /** The source chips and the Filters button, at the left of the toolbar. */
+  toolbarLeft: ReactNode;
 }
 
-// The audit list. The time cell opens the detail drawer for the entry.
-export function AuditTable({ rows }: AuditTableProps) {
+// The audit list with the mockup's toolbar (chips left, Columns right). A row opens the detail drawer.
+export function AuditTable({ rows, toolbarLeft }: AuditTableProps) {
+  const [visible, setVisible] = useColumnVisibility(AUDIT_TABLE_ID, AUDIT_COLUMN_OPTIONS);
   return (
-    <DataTable
-      columns={COLUMNS}
-      rows={rows}
-      rowKey={(row) => row.id}
-      rowHref={(row) => row.href}
-      emptyText="No audit entries match these filters"
-      emptyHint="Clear the filters to see every change."
-    />
+    <div className="stack">
+      <TableTools left={toolbarLeft} tableId={AUDIT_TABLE_ID} columns={AUDIT_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
+      <DataTable
+        columns={COLUMNS}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowHref={(row) => row.href}
+        visibleKeys={visible}
+        emptyText="No audit entries match these filters"
+        emptyHint="Clear the filters to see every change."
+      />
+    </div>
   );
 }

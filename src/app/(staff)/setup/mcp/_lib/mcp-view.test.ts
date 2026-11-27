@@ -27,8 +27,8 @@ describe("MCP screen view helpers", () => {
   });
 
   it("labels each tool kind", () => {
-    expect(toolKindLabel("write")).toBe("Proposes changes");
-    expect(toolKindLabel("report")).toBe("Reports back");
-    expect(toolKindLabel("read")).toBe("Reads");
+    expect(toolKindLabel("write")).toBe("Approval");
+    expect(toolKindLabel("report")).toBe("Report-back");
+    expect(toolKindLabel("read")).toBeNull();
   });
 });

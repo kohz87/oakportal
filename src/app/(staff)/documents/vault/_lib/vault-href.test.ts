@@ -5,7 +5,7 @@ import { readVaultListParams } from "./read-vault-list-params";
 describe("readVaultListParams and buildVaultHref", () => {
   it("reads defaults from an empty URL and leaves them out of the address", () => {
     const params = readVaultListParams({});
-    expect(params).toEqual({ view: "queue", status: "all", category: "", companyId: "", q: "" });
+    expect(params).toEqual({ view: "queue", status: "all", category: "", companyId: "", q: "", folder: "" });
     expect(buildVaultHref(params)).toBe("/documents/vault");
   });
 

@@ -4,18 +4,16 @@ export interface RosterWarningsCellProps {
   warnings: readonly string[];
 }
 
-// The Warnings cell: one amber pill per warning, stacked so no pill is squeezed; "None" when the client is clear.
+// The Warnings cell (mockup: one short amber pill, a dash when clear). The pill names the first warning without its service
+// ("2 overdue deadlines"), adds "+n" when there are more, and the full wording sits in the tooltip.
 export function RosterWarningsCell({ warnings }: RosterWarningsCellProps) {
-  if (warnings.length === 0) return <span className="mut">None</span>;
+  const first = warnings[0];
+  if (first === undefined) return <span className="mut">—</span>;
+  const short = first.split(":")[0] ?? first;
+  const more = warnings.length > 1 ? " +" + (warnings.length - 1) : "";
   return (
-    <span className="stack">
-      {warnings.map((warning) => (
-        <span key={warning}>
-          <Pill tone="amber" className="pill-wrap">
-            {warning}
-          </Pill>
-        </span>
-      ))}
+    <span title={warnings.join("; ")}>
+      <Pill tone="amber">{short + more}</Pill>
     </span>
   );
 }

@@ -1,12 +1,13 @@
 import type { McpToolState } from "@/lib/mcp/tool-types";
-import { ToolToggleRow } from "./ToolToggleRow";
+import { groupTools } from "../_lib/group-tools";
+import { ToolGroupTile } from "./ToolGroupTile";
 
-// Every catalogue tool with its switch, in catalogue order.
+// Every catalogue tool with its switch, grouped by module in tiles (a grid of 300px columns).
 export function ToolToggleList({ tools }: { tools: readonly McpToolState[] }) {
   return (
-    <div className="list">
-      {tools.map((tool) => (
-        <ToolToggleRow key={tool.name} tool={tool} />
+    <div className="grid min-300 mcp-tiles">
+      {groupTools(tools).map((group) => (
+        <ToolGroupTile key={group.key} group={group} />
       ))}
     </div>
   );

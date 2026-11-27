@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Field, SelectInput, TextInput } from "@/components/ui";
 import { RichEditor } from "@/components/editor/RichEditor";
 import type { PartialOption } from "@/components/editor/PartialMenu";
 import { PARTIAL_CATEGORY_OPTIONS } from "../../../_lib/template-options";
@@ -24,15 +24,17 @@ export interface PartialEditorProps {
 
 const INITIAL: TemplateActionState = {};
 
-// The partial form: reference and display name, the wording and Save.
+// The partial form: the wording, then reference and display name. The header button publishes it (it submits this form).
 export function PartialEditor({ partial, partials }: PartialEditorProps) {
-  const [state, formAction, pending] = useActionState(savePartialAction, INITIAL);
+  const [state, formAction] = useActionState(savePartialAction, INITIAL);
   const [json, setJson] = useState<JSONContent | null>(null);
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
-    <form action={formAction} className="stack">
+    <form id="partial-form" action={formAction} className="stack tpl-partial">
       <input type="hidden" name="id" value={partial.id} />
       <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
+      <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} />
+      <p className="foot-note">Fields are filled in from the company record when a document is generated.</p>
       <div className="tpl-form-grid">
         <Field label="Reference name">
           <TextInput name="name" defaultValue={state.values?.name ?? partial.name} required maxLength={100} pattern="[a-z][a-z0-9_-]*" />
@@ -47,14 +49,11 @@ export function PartialEditor({ partial, partials }: PartialEditorProps) {
           <TextInput name="description" defaultValue={state.values?.description ?? partial.description ?? ""} maxLength={1000} />
         </Field>
       </div>
-      <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} />
+
       <div className="tpl-save-row">
         <span className="tpl-status" role="status">
-          {state.savedAt ? "Saved " + state.savedAt : ""}
+          {state.savedAt ? "Published " + state.savedAt : ""}
         </span>
-        <Button type="submit" variant="primary" disabled={pending}>
-          Save
-        </Button>
       </div>
       {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
       {messages.map((message, index) => (

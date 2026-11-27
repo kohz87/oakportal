@@ -16,6 +16,10 @@ const filterFields = {
   serviceId: idInput.optional(),
   // Open deadlines due before today (the Overdue tile). Wins over a status filter.
   overdue: z.boolean().optional(),
+  // Open deadlines whose filing status is still to be confirmed (the To be confirmed tile).
+  unconfirmed: z.boolean().optional(),
+  // Only these filing types, by rule code (the ECI, Form C, AGM and AR chips).
+  ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
 };
 
 export const listDeadlinesSchema = z
@@ -44,6 +48,7 @@ export const deadlineMatrixSchema = z.object({
   companyId: idInput.optional(),
   ownerId: idInput.optional(),
   serviceId: idInput.optional(),
+  ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
 });
 export const deadlineWorkloadSchema = deadlineMatrixSchema;
 

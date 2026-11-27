@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { pageForPath } from "@/lib/nav/routes";
 import { ScoreFab } from "./ScoreFab";
 import { ScorePanel } from "./ScorePanel";
+import { OPEN_SCORE_EVENT } from "./shell-keys";
 
 export interface AskScoreProps {
   connected: boolean;
@@ -35,8 +36,13 @@ export function AskScore({ connected, scoreBaseUrl = null }: AskScoreProps) {
         setOpen(false);
       }
     };
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SCORE_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SCORE_EVENT, onOpen);
+    };
   }, []);
 
   if (!open) return <ScoreFab onOpen={() => setOpen(true)} />;

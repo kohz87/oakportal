@@ -12,7 +12,7 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
-src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J); knows the open company from the path
+src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J or the open event); knows the open company from the path
 src/components/shell/CompanySelect.tsx — Top-bar company picker; the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
@@ -22,8 +22,9 @@ src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
 src/components/shell/ScorePanel.tsx — Ask Score window with the question form
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
+src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
 src/components/shell/profile-menu-links.ts — Paths the profile menu and the search palette link to (signature, Business Assistant, client-link preview, change password)
-src/components/shell/SectionTabs.tsx — Underline tabs for the current section
+src/components/shell/SectionTabs.tsx — Underline tabs for the current section (none on Home and profile pages)
 src/components/shell/SetupTabs.tsx — Setup group tabs plus sub-page pills
 src/components/shell/SubPagePills.tsx — Pill switcher for pages in a Setup group
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
@@ -38,7 +39,7 @@ src/components/shell/new-menu-items.ts — New-menu entries resolved against nav
 src/components/shell/page-badge.ts — Live badge count for a nav page
 src/components/shell/palette-items.ts — Search palette items: pages (and a few hidden jump targets) matched on label, followed by the found clients and people
 src/components/shell/resolve-tab-page.ts — Resolves hidden pages to their visible tab ancestor
-src/components/shell/shell-keys.ts — Theme storage key and change event, company cookie names, and the open-search event
+src/components/shell/shell-keys.ts — Theme storage key and change event, company cookie names, and the open-search and open-Score events
 src/components/shell/subscribe-theme.ts — Subscribes to theme changes for useSyncExternalStore
 src/components/shell/system-theme.ts — Reads the operating-system theme preference
 src/components/shell/theme-type.ts — Theme type (light or dark)
@@ -54,7 +55,7 @@ src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
 src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later, with a quiet "Comes after launch" or "Needs the X connector" note
 src/components/ui/ButtonLink.tsx — Link styled as a button
-src/components/ui/Card.tsx — Card with title, subtitle, actions
+src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
 src/components/ui/Chip.tsx — Toggle chip
 src/components/ui/ChipGroup.tsx — Single or multi-select chip set
 src/components/ui/ColumnsChooser.tsx — Columns n/total button and checkbox popover
@@ -62,10 +63,10 @@ src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with wh
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link), secondary line (sub), row actions and an empty state
+src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and a one-line empty state
 src/components/ui/Dialog.tsx — Modal dialog
 src/components/ui/Drawer.tsx — Side drawer
-src/components/ui/EmptyState.tsx — Empty-state block with icon
+src/components/ui/EmptyState.tsx — Empty state: the mockup single muted line
 src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
 src/components/ui/KeyValue.tsx — Label/value pair list
@@ -76,7 +77,7 @@ src/components/ui/ProgressBar.tsx — Percent bar
 src/components/ui/SearchBox.tsx — Search input
 src/components/ui/SegmentedControl.tsx — Segmented button group
 src/components/ui/SelectInput.tsx — Select element from options
-src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red or blue number, link or button
+src/components/ui/Stat.tsx — KPI tile with hero ring, active ring, red, amber, violet or blue number, link or button
 src/components/ui/StatRow.tsx — Responsive row of Stat tiles
 src/components/ui/StatusPill.tsx — Pill coloured by status
 src/components/ui/Stepper.tsx — Step indicator
@@ -91,6 +92,8 @@ src/components/ui/column-storage-key.ts — localStorage key for a table's saved
 src/components/ui/companyPalette.ts — Stable solid colour per company id
 src/components/ui/cx.ts — Class-name joiner
 src/components/ui/data-table-types.ts — Column type for DataTable (label, numeric, width, render, sub)
+src/components/ui/default-column-keys.test.ts — Tests for default-column-keys
+src/components/ui/default-column-keys.ts — Column keys shown before the person chooses (those not marked defaultHidden)
 src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
 src/components/ui/index.ts — Barrel: import UI from "@/components/ui"
 src/components/ui/initials.ts — Initials from a name
@@ -100,10 +103,10 @@ src/components/ui/read-stored-columns.test.ts — Tests for readStoredColumns
 src/components/ui/read-stored-columns.ts — Reads saved column keys for a table
 src/components/ui/default-storage.ts — The browser localStorage, or null when unavailable
 src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleColumns
-src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay)
-src/components/ui/statusLabel.ts — Readable label for a status key
+src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay); column option type with defaultHidden
+src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
-src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser
+src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
 src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert
 src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape and focus
 src/components/ui/useToast.ts — Hook to show a toast
@@ -123,6 +126,7 @@ src/styles/contacts.css — Contact page layout helpers
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
 src/styles/data.css — Tables (whole-row link, one 900px phone layout), lists (boxed rows), stats, bars, empty states, company marks, steppers
 src/styles/documents.css — Viewer, field placement, wizard, signing and PDF preview styles
+src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head and rows
 src/styles/nav.css — Dock, top bar, profile popover, section tabs and the search palette
@@ -170,6 +174,7 @@ src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Scor
 src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link and, when Score is off, the connect line.
 src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
+src/components/score/home/plain-box-label.ts — Action label for the plain box by item source
 src/components/shell/ask-score/AskScoreAskedNote.tsx — "Asked Score" note with a link to Score.
 src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question form that calls the action.
 

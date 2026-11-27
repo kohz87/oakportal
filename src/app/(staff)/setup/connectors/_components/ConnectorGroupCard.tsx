@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui";
+import { Card, Icon } from "@/components/ui";
 import type { ConnectorDto } from "@/server/connectors/connector-dto";
 import { ConnectorGroupRow } from "./ConnectorGroupRow";
 import { PlannedConnectorRow } from "./PlannedConnectorRow";
@@ -9,10 +9,11 @@ export interface ConnectorGroupCardProps {
   planned: readonly { name: string }[];
 }
 
-// One card per group, with a table of its connectors. Long tables scroll with the page.
+// One card per group, with the mockup's six columns. A row opens the configure drawer; the default and on/off
+// switches live in that drawer.
 export function ConnectorGroupCard({ label, connectors, planned }: ConnectorGroupCardProps) {
   return (
-    <Card title={label} flush>
+    <Card title={label}>
       <table className="t">
         <thead>
           <tr>
@@ -22,7 +23,6 @@ export function ConnectorGroupCard({ label, connectors, planned }: ConnectorGrou
             <th className="num">Calls</th>
             <th>Last used</th>
             <th>Test</th>
-            <th className="w-nowrap" aria-label="Actions" />
           </tr>
         </thead>
         <tbody>
@@ -34,8 +34,12 @@ export function ConnectorGroupCard({ label, connectors, planned }: ConnectorGrou
           ))}
           {connectors.length === 0 && planned.length === 0 ? (
             <tr>
-              <td colSpan={7}>
-                <div className="empty">No connectors yet. Use Add connector to set one up.</div>
+              <td colSpan={6}>
+                <div className="empty">
+                  <Icon name="inbox" size={22} />
+                  <b>No connectors yet</b>
+                  <span>Use Add connector to set one up.</span>
+                </div>
               </td>
             </tr>
           ) : null}

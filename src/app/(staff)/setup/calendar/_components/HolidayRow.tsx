@@ -8,17 +8,19 @@ export interface HolidayRowProps {
   holiday: CalendarHolidayDto;
 }
 
-// One holiday: its name, its day, where it came from, and a remove control.
+// One holiday (mockup): the date in bold, the name beneath it, a MOM pill. Remove shows on hover or focus.
 export function HolidayRow({ calendarId, holiday }: HolidayRowProps) {
   return (
-    <div className="li svc-row">
+    <div className="li hol-row">
       <span className="a">
-        <b>{holiday.name}</b>
-        <span>{holidayDayLabel(holiday.date)}</span>
+        <b>{holidayDayLabel(holiday.date)}</b>
+        <span>{holiday.name}</span>
       </span>
-      <span className="svc-inline">
+      <span className="hol-end">
         {holiday.sourceType === "EXTERNAL" ? <Pill tone="blue">MOM</Pill> : <Pill tone="grey">Added by hand</Pill>}
-        <RemoveHolidayButton calendarId={calendarId} date={holiday.date} name={holiday.name} />
+        <span className="hol-remove">
+          <RemoveHolidayButton calendarId={calendarId} date={holiday.date} name={holiday.name} />
+        </span>
       </span>
     </div>
   );

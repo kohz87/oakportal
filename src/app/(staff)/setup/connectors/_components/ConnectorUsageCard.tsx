@@ -1,4 +1,4 @@
-import { Card, Pill } from "@/components/ui";
+import { Card, Icon, Pill } from "@/components/ui";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
 import { formatDateTime } from "@/lib/time/format";
 import type { ConnectorUsageDto } from "@/server/connectors/connector-dto";
@@ -10,7 +10,7 @@ export interface ConnectorUsageCardProps {
 // The usage log: connection tests and AI calls, newest first. Error text is always a fixed message.
 export function ConnectorUsageCard({ rows }: ConnectorUsageCardProps) {
   return (
-    <Card title="Usage log" subtitle="Connection tests and AI calls, newest first" flush>
+    <Card title="Usage log" subtitle="Connection tests and AI calls, newest first">
       <table className="t">
         <thead>
           <tr>
@@ -41,7 +41,11 @@ export function ConnectorUsageCard({ rows }: ConnectorUsageCardProps) {
           {rows.length === 0 ? (
             <tr>
               <td colSpan={7}>
-                <div className="empty">No connector activity yet.</div>
+                <div className="empty">
+                  <Icon name="inbox" size={22} />
+                  <b>No connector activity yet</b>
+                  <span>Tests and AI calls appear here.</span>
+                </div>
               </td>
             </tr>
           ) : null}

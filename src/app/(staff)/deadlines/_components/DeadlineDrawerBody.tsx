@@ -13,7 +13,7 @@ export async function DeadlineDrawerBody({ deadlineId }: { deadlineId: string })
     detail = await getDeadline(ctx, { deadlineId });
   } catch (err) {
     if (err instanceof AppError) {
-      return <EmptyState title="Deadline not found" description={err.message} icon="alert" />;
+      return <EmptyState title="Deadline not found" description={err.message} />;
     }
     throw err;
   }

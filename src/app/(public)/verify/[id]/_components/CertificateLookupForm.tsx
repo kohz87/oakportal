@@ -7,9 +7,11 @@ export function CertificateLookupForm({ defaultId }: { defaultId: string }) {
     <form method="get" action="/verify/lookup" className="auth-f">
       <div className="field">
         <label htmlFor="certificate-id">Certificate ID</label>
-        <div className="acts">
+        <div className="auth-lookup">
           <TextInput id="certificate-id" name="id" className="mono" autoComplete="off" spellCheck={false} defaultValue={defaultId} />
-          <Button type="submit" variant="primary">Check</Button>
+          <Button type="submit" variant="primary">
+            Check
+          </Button>
         </div>
       </div>
     </form>

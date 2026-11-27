@@ -18,9 +18,8 @@ export function PlannedConnectorRow({ name }: PlannedConnectorRowProps) {
         <Pill tone="grey">Planned</Pill>
       </td>
       <td data-l="Calls" className="num">0</td>
-      <td data-l="Last used">Never</td>
-      <td data-l="Test">Not yet</td>
-      <td data-l="Actions" />
+      <td data-l="Last used">—</td>
+      <td data-l="Test">—</td>
     </tr>
   );
 }

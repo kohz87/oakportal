@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toAuditRowView } from "./to-audit-row-view";
+
+const NOW = new Date("2026-11-27T05:00:00+08:00");
+
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+});
+
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe("toAuditRowView", () => {
   it("shows the time in Singapore, the action in words and the channel label", () => {
@@ -12,8 +23,8 @@ describe("toAuditRowView", () => {
       actorName: "Mei Ling Tan",
       channel: "MCP",
     });
-    expect(view.when).toBe("25 Nov 2026, 11:24");
-    expect(view.actionLabel).toBe("Company officer added");
+    expect(view.when).toBe("Wed 25 Nov 11:24");
+    expect(view.actionLabel).toBe("ADDED");
     expect(view.tone).toBe("green");
     expect(view.through).toBe("Agent (MCP)");
   });

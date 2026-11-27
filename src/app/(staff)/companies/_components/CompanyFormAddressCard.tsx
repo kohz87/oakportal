@@ -3,12 +3,13 @@ import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
 import { firstFieldError } from "../_lib/first-field-error";
 import { FieldError } from "./FieldError";
 
-// Registered address (Singapore). Leave every field blank to record no address.
+// "Addresses and activity" (mockup): the Singapore registered address (leave every field blank to record none) and
+// the primary activity as an SSIC code with its description.
 export function CompanyFormAddressCard({ values, errors }: CompanyFormCardProps) {
   const err = (name: string) => firstFieldError(errors, ["registeredAddress." + name]);
   return (
-    <Card title="Registered address">
-      <div className="grid co-field-grid">
+    <Card title="Addresses and activity">
+      <div className="grid co-field-grid-sm">
         <Field label="Postal code">
           <TextInput name="addrPostalCode" inputMode="numeric" placeholder="049712" defaultValue={values.addrPostalCode} />
           <FieldError message={err("postalCode")} />
@@ -28,6 +29,16 @@ export function CompanyFormAddressCard({ values, errors }: CompanyFormCardProps)
         </Field>
         <Field label="Building name">
           <TextInput name="addrBuilding" defaultValue={values.addrBuilding} />
+        </Field>
+      </div>
+      <div className="grid co-field-grid">
+        <Field label="Primary activity (SSIC)">
+          <TextInput name="primarySsicCode" placeholder="62011" defaultValue={values.primarySsicCode} />
+          <FieldError message={firstFieldError(errors, ["primarySsicCode"])} />
+        </Field>
+        <Field label="Activity description">
+          <TextInput name="primarySsicDescription" placeholder="Software development" defaultValue={values.primarySsicDescription} />
+          <FieldError message={firstFieldError(errors, ["primarySsicDescription"])} />
         </Field>
       </div>
     </Card>

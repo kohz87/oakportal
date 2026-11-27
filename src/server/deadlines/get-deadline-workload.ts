@@ -1,4 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { sgToday } from "@/lib/deadlines/sg-today";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { deadlineWorkloadSchema } from "./schemas";
@@ -11,5 +13,5 @@ export async function getDeadlineWorkload(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(deadlineWorkloadSchema, input);
   await requirePermission(ctx, "deadlines", "read");
   const { rows, truncated } = await loadOpenDeadlineRows(ctx, args);
-  return { owners: groupDeadlineWorkload(rows), truncated };
+  return { owners: groupDeadlineWorkload(rows, storedDayKey(sgToday())), truncated };
 }

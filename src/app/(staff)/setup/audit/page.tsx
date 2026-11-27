@@ -3,6 +3,7 @@ import { ButtonLink, PageHead, Stat, StatRow } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AUDIT_EXPORT_LIMIT } from "@/server/audit-log/export-audit-log";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
+import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
 import { singaporeMonthStart } from "@/server/audit-log/singapore-month-start";
 import { AuditDetailDrawer } from "./_components/AuditDetailDrawer";
@@ -10,6 +11,7 @@ import { AuditFilterBar } from "./_components/AuditFilterBar";
 import { AuditPager } from "./_components/AuditPager";
 import { AuditTable } from "./_components/AuditTable";
 import { auditHref } from "./_lib/audit-href";
+import { AuditSourceChips } from "./_components/AuditSourceChips";
 import { loadAuditDetail } from "./_lib/load-audit-detail";
 import { readAuditSearch } from "./_lib/read-audit-search";
 import { toAuditRowView } from "./_lib/to-audit-row-view";
@@ -26,16 +28,16 @@ export default async function Page({ searchParams }: PageProps) {
   const filter = readAuditSearch(params);
   const entry = typeof params.entry === "string" ? params.entry : undefined;
   const ctx = await requireCtx();
-  const [list, stats, detail] = await Promise.all([
+  const [list, stats, failedSignIns, detail] = await Promise.all([
     listAuditLog(ctx, filter),
     countAuditStats(ctx, singaporeMonthStart(new Date())),
+    countFailedSignIns(ctx, new Date(Date.now() - 24 * 60 * 60 * 1000)),
     entry ? loadAuditDetail(ctx, entry) : Promise.resolve(null),
   ]);
   const rows = list.rows.map((row) => toAuditRowView(row, filter));
   return (
     <>
       <PageHead
-        breadcrumb="Setup · System"
         title="Audit logs"
         subtitle="Every change, with who made it and through which channel"
         actions={
@@ -52,12 +54,20 @@ export default async function Page({ searchParams }: PageProps) {
       ) : null}
       <StatRow min={200}>
         <Stat label="Events this month" value={stats.total} sub="All sources" href={auditHref("/setup/audit", filter, { channel: null })} />
-        <Stat label="Through MCP" value={stats.mcp} sub="Agent proposals and calls" href={auditHref("/setup/audit", filter, { channel: "MCP" })} />
+        <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditHref("/setup/audit", filter, { channel: "MCP" })} />
         <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditHref("/setup/audit", filter, { channel: "CLIENT_LINK" })} />
+        <Stat label="Failed logins" value={failedSignIns} sub="Last 24 hours" tone="red" href={auditHref("/setup/audit", filter, { channel: null, action: "SIGN_IN_FAILED" })} />
       </StatRow>
       <section className="card">
-        <AuditFilterBar filter={filter} />
-        <AuditTable rows={rows} />
+        <AuditTable
+          rows={rows}
+          toolbarLeft={
+            <>
+              <AuditSourceChips filter={filter} />
+              <AuditFilterBar filter={filter} />
+            </>
+          }
+        />
         <AuditPager filter={filter} total={list.total} pageCount={list.pageCount} />
       </section>
       {detail ? <AuditDetailDrawer detail={detail} closeHref={auditHref("/setup/audit", filter, { entry: null })} /> : null}

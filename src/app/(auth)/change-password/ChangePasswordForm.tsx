@@ -26,15 +26,22 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
           ? "An admin reset your password, so choose a new one before you continue"
           : "Enter your current password, then choose a new one."
       }
-      foot={required ? undefined : <Link href="/">Cancel</Link>}
     >
       <form action={formAction} className="auth-f">
         <Field label="Current password">
-          <TextInput id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required />
+          <TextInput
+            id="currentPassword"
+            name="currentPassword"
+            type="password"
+            placeholder="Current password"
+            autoComplete="current-password"
+            required
+          />
         </Field>
         <Field label="New password">
           <TextInput
             id="newPassword"
+            placeholder="New password"
             name="newPassword"
             type="password"
             autoComplete="new-password"
@@ -46,6 +53,7 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
         <Field label="Type it again">
           <TextInput
             id="confirm"
+            placeholder="Same password again"
             name="confirm"
             type="password"
             autoComplete="new-password"
@@ -60,6 +68,7 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
         <Button type="submit" variant="primary" disabled={pending || mismatch}>
           Change password
         </Button>
+        {required ? null : <Link href="/">Cancel</Link>}
       </form>
     </AuthCard>
   );

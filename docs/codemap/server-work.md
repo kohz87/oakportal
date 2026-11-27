@@ -45,6 +45,7 @@ src/server/client-services/build-client-rule-row.ts — Builds the client rule r
 src/server/client-services/build-cycle-periods.test.ts — Tests for buildCyclePeriods
 src/server/client-services/build-cycle-periods.ts — Periods of a cadence from the service start, up to horizonEnd
 src/server/client-services/build-cycle-plan.ts — Plans the cycles and deadline occurrences a service should have
+src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts
 src/server/client-services/end-service.ts — Ends a service on an end date
 src/server/client-services/generate-service-cycles.ts — Service: generates the cycles and deadlines of a client service
 src/server/client-services/get-services-roster.ts — Services page: one row per live company, one column per active service family, each cell the company's service in that family
@@ -53,6 +54,7 @@ src/server/client-services/is-blank.ts — True for undefined, null and blank st
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
 src/server/client-services/list-services-by-variant.ts — Live services of one service variant, with the company name for each
 src/server/client-services/load-business-holidays.ts — The active business calendar and its holidays, as Singapore midnights for the date engine
+src/server/client-services/load-next-deadline-days.ts — earliest open deadline per service
 src/server/client-services/load-rule-catalog.ts — Loads the published rule versions that cycle planning needs
 src/server/client-services/load-service-rule-summaries.ts — Loads each rule of a service with its applicability and parameter values
 src/server/client-services/pause-client-service.ts — Pauses an active service
@@ -190,6 +192,8 @@ src/server/tasks/get-task.ts — One task with its pipeline, company, owner and 
 src/server/tasks/list-tasks.ts — Lists live tasks with filters and quick filters
 src/server/tasks/load-task-refs.ts — Names for the company, owner and pipeline of a set of tasks, loaded with separate queries
 src/server/tasks/load-task-stage-rows.ts — Stages of one task in order, each with its checklist and outcome
+src/server/tasks/mark-task-failed.ts — Marks a task failed with a reason
+src/server/tasks/mark-task-waiting.ts — Marks an open task as waiting on the client
 src/server/tasks/overdue-before.ts — The day before which a due date counts as overdue
 src/server/tasks/pause-task.ts — Pauses a task that has not finished
 src/server/tasks/pick-current-stage.test.ts — Tests for pickCurrentStage
@@ -200,12 +204,14 @@ src/server/tasks/require-task-row.ts — Loads a live task row inside a transact
 src/server/tasks/resolve-branch-plan.test.ts — Tests for resolveBranchPlan
 src/server/tasks/resolve-branch-plan.ts — Decides what follows a completed stage
 src/server/tasks/resume-task.ts — Resumes a paused task
+src/server/tasks/retry-task.ts — Retries a failed task and puts it back in progress
 src/server/tasks/schemas.ts — Zod input schemas for the task services
 src/server/tasks/stage-outcome-rules.test.ts — Tests for normalizeStageOutcome
 src/server/tasks/stage-outcome-rules.ts — Checks and normalises the outcome given for a stage type
 src/server/tasks/status.test.ts — Tests for deriveTaskStatus
 src/server/tasks/status.ts — A task is COMPLETED when every stage is done or skipped, NOT_STARTED when none has moved, otherwise IN_PROGRESS
 src/server/tasks/task-row-select.ts — Columns of a task row, used by list, detail and write services
+src/server/tasks/task-status-data.ts — Row data to write when a task status changes (failure reason and time only while failed)
 src/server/tasks/task-transitions.test.ts — Tests for nextTaskStatus
 src/server/tasks/task-transitions.ts — Returns the status a task moves to, or throws ValidationError when the move is not allowed
 src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item of a stage
@@ -475,3 +481,5 @@ src/server/migration-import/oakcloud-backup/skip-value.ts — JSON token skipper
 src/server/migration-import/oakcloud-backup/split-safe-path.ts — splits a path, refusing traversal, absolute paths, backslashes and NUL
 src/server/migration-import/oakcloud-backup/to-backup-error.ts — maps failures to a refusal (disk errors reported as disk)
 src/server/migration-import/oakcloud-backup/write-all.ts — writes a full buffer to a file descriptor
+src/server/pipelines/stage-limit-key.ts — Position and name key used to match a stage's time limit
+src/server/rules/list-rule-impact.ts — Open deadlines a rule change would recalculate

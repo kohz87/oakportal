@@ -6,8 +6,8 @@ export function CertificateCheckUpload({ certificateId }: { certificateId: strin
     <form method="post" action={"/verify/" + encodeURIComponent(certificateId) + "/check"} encType="multipart/form-data" className="auth-f">
       <div className="field">
         <label htmlFor="check-file">Check a PDF against this certificate</label>
-        <div className="acts">
-          <input id="check-file" name="file" type="file" accept="application/pdf,.pdf" required />
+        <div className="auth-lookup">
+          <input id="check-file" name="file" type="file" className="input" accept="application/pdf,.pdf" required />
           <Button type="submit">Check file</Button>
         </div>
       </div>

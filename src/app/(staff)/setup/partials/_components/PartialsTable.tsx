@@ -1,0 +1,41 @@
+"use client";
+
+import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { formatDate } from "@/lib/time/format";
+import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
+import type { PartialListRow } from "../_lib/partial-rows";
+
+const COLUMNS: DataColumn<PartialListRow>[] = [
+  { key: "label", label: "Partial", render: (row) => <b>{row.label}</b> },
+  { key: "name", label: "Reference", render: (row) => <code className="mono">{"{{> " + row.name + "}}"}</code> },
+  { key: "category", label: "Category", render: (row) => <Pill tone="grey">{PARTIAL_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
+  { key: "usedIn", label: "Used in", numeric: true, render: (row) => row.usedIn + (row.usedIn === 1 ? " template" : " templates") },
+  { key: "updatedAt", label: "Updated", render: (row) => formatDate(row.updatedAt) },
+];
+
+const TABLE_ID = "partials";
+const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "label" }));
+const DEFAULT_KEYS = ["label", "name", "category", "usedIn"];
+
+// The partials table: the Columns button on the right, an Edit button on each row. A row opens the partial.
+export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
+  const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  return (
+    <>
+      <div className="tools">
+        <span />
+        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+      </div>
+      <DataTable
+        columns={COLUMNS}
+        visibleKeys={visible}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowHref={(row) => "/setup/partials/" + row.id}
+        rowActions={(row) => <EditRowLink href={"/setup/partials/" + row.id} label={"Edit " + row.label} />}
+        emptyText="No partials yet"
+        emptyHint="Partials are reusable wording, placed into templates with a reference."
+      />
+    </>
+  );
+}

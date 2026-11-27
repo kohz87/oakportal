@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/ui";
+import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { formatDate } from "@/lib/time/format";
 import { getSignatureSpecimen } from "@/server/profile/get-signature-specimen";
 import { SpecimenCard } from "./_components/SpecimenCard";
+import { TypedSignatureForm } from "./_components/TypedSignatureForm";
 
 export const metadata: Metadata = { title: "Signature specimen · Oakportal" };
 
-// Your own saved signature and initials. Only you can see and change them.
+// Your own saved signature. Only you can see and change it. Drawing, uploading and initials sit under "More ways".
 export default async function Page() {
   const ctx = await requireCtx();
   const specimen = await getSignatureSpecimen(ctx);
@@ -15,12 +17,22 @@ export default async function Page() {
       <PageHead
         breadcrumb="Profile"
         title="Signature specimen"
-        subtitle="Your signature and initials, kept as images. Draw them or upload a PNG."
+        subtitle="Used to fill your signature fields faster; you are always asked before it is applied"
       />
-      <div className="spec-grid">
-        <SpecimenCard kind="signature" title="Signature" image={specimen.signature} width={600} height={180} />
-        <SpecimenCard kind="initials" title="Initials" image={specimen.initials} width={300} height={180} />
-      </div>
+      <Card
+        className="spec-card"
+        title="Saved signature"
+        subtitle={specimen.updatedAt ? "Last updated " + formatDate(specimen.updatedAt) : "Not saved yet"}
+      >
+        <TypedSignatureForm initialName={ctx.actorName ?? ""} image={specimen.signature} />
+      </Card>
+      <details className="spec-more">
+        <summary>Draw or upload a signature, or save your initials</summary>
+        <div className="spec-grid">
+          <SpecimenCard kind="signature" title="Signature" image={specimen.signature} width={600} height={180} />
+          <SpecimenCard kind="initials" title="Initials" image={specimen.initials} width={300} height={180} />
+        </div>
+      </details>
     </>
   );
 }

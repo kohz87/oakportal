@@ -3,6 +3,8 @@ import type { PillTone } from "@/components/ui";
 import { deadlineHref } from "./deadline-href";
 import { deadlineStatusView } from "./deadline-status-view";
 import type { DeadlineSearch } from "./parse-deadline-search";
+import { periodLabel } from "./period-label";
+import { shortFilingLabel } from "./short-filing-label";
 import { responsibilityLabel } from "./responsibility-label";
 
 // The fields a deadline list row needs, as the list service returns them.
@@ -13,6 +15,9 @@ export type DeadlineListRow = {
   milestoneKey: string;
   ruleName?: string | null;
   periodKey: string | null;
+  yearOfAssessment?: number | null;
+  filingStatusUnconfirmed?: boolean;
+  ruleCode?: string | null;
   dueDay: string;
   ownerName: string | null;
   filingResponsibility: string | null;
@@ -22,6 +27,8 @@ export type DeadlineListRow = {
 
 export type DeadlineTableRow = {
   id: string;
+  status: string;
+  action: string;
   href: string;
   company: string;
   service: string;
@@ -37,17 +44,20 @@ export type DeadlineTableRow = {
 // One table row, with the text already formatted and the link that opens its drawer.
 export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch): DeadlineTableRow {
   const view = deadlineStatusView(row.status, row.timing);
+  const tbc = row.status === "OPEN" && row.filingStatusUnconfirmed === true && row.timing !== "OVERDUE";
   return {
     id: row.id,
+    status: row.status,
+    action: row.status,
     href: deadlineHref(search, { deadline: row.id }),
     company: row.companyName ?? "Unknown client",
     service: row.serviceName ?? "No service",
-    deadline: row.ruleName ?? row.milestoneKey,
-    period: row.periodKey ?? "—",
+    deadline: row.ruleCode || row.ruleName ? shortFilingLabel(row.ruleCode ?? null, row.ruleName ?? null) : row.milestoneKey,
+    period: periodLabel(row.periodKey, row.yearOfAssessment, row.ruleCode ?? null),
     due: formatDate(new Date(row.dueDay + "T00:00:00.000Z")),
     owner: row.ownerName ?? "Unassigned",
     responsibility: responsibilityLabel(row.filingResponsibility),
-    statusLabel: view.label,
-    statusTone: view.tone,
+    statusLabel: tbc ? "To be confirmed" : view.label,
+    statusTone: tbc ? "blue" : view.tone,
   };
 }

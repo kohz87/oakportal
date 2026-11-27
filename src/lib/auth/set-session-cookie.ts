@@ -4,10 +4,11 @@ import { sessionCookieOptions } from "./session-cookie";
 import { SESSION_TTL_MS } from "./session-ttl";
 
 // Call from a server action or route handler after signIn() returns a token.
-export async function setSessionCookie(token: string): Promise<void> {
+// remember false leaves out maxAge, so the browser drops the cookie when it closes (the session row still ends on its own).
+export async function setSessionCookie(token: string, remember = true): Promise<void> {
   const store = await cookies();
   store.set(sessionCookieName(), token, {
     ...sessionCookieOptions(),
-    maxAge: Math.floor(SESSION_TTL_MS / 1000),
+    ...(remember ? { maxAge: Math.floor(SESSION_TTL_MS / 1000) } : {}),
   });
 }

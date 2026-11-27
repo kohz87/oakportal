@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead } from "@/components/ui";
+import { DeferredControl, EmptyState, PageHead } from "@/components/ui";
 import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
 import { AuditRowsTable } from "../_components/AuditRowsTable";
 import { parseAuditKindFilter } from "../_components/audit-kind-filter";
@@ -39,15 +39,16 @@ export default async function Page(props: {
           <>
             <Link href="/companies">Companies</Link>
             {" / "}
-            <Link href={"/companies/" + id}>{name}</Link>
+            <Link href={"/companies/" + id}>{loaded.view.company.displayAlias ?? name}</Link>
+            {" / Audit history"}
           </>
         }
+        actions={<DeferredControl label="Export CSV" icon="docs" />}
         title="Audit history"
         subtitle={name + " · every change, with who made it and how"}
       />
       <section className="card">
-        <KindFilterChips kind={kind} />
-        <AuditRowsTable rows={rows} emptyText="Nothing in this filter" />
+        <AuditRowsTable rows={rows} emptyText="Nothing in this filter" filters={<KindFilterChips kind={kind} />} />
       </section>
     </>
   );

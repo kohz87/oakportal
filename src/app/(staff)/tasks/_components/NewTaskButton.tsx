@@ -16,7 +16,7 @@ export function NewTaskButton({ companies, owners, pipelines }: NewTaskButtonPro
   return (
     <>
       <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
-        New task
+        Create task
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Create task">
         <h2>Create task</h2>

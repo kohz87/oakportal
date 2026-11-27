@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { getWorkspaceSettings } from "@/server/workspace-settings/get-workspace-settings";
-import { RemoveLogoButton } from "./_components/RemoveLogoButton";
 import { WorkspaceSettingsForm } from "./_components/WorkspaceSettingsForm";
 
 export const metadata: Metadata = { title: "Workspace settings · Oakportal" };
@@ -23,9 +22,6 @@ export default async function Page() {
         firmAddress={settings.firmAddress ?? ""}
         firmUen={settings.firmUen ?? ""}
       />
-      <div style={{ maxWidth: 720, marginTop: 12 }}>
-        <RemoveLogoButton disabled={!settings.logoFileId} />
-      </div>
     </>
   );
 }

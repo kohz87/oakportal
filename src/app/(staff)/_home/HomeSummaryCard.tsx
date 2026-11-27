@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 
 export interface HomeSummaryCardProps {
   count: number;
-  countColour: string;
+  /** "red" colours the big number (the mockup's red count on the fix card). */
+  tone?: "red";
   title: string;
   hasRows: boolean;
   empty: string;
@@ -11,11 +12,11 @@ export interface HomeSummaryCardProps {
 }
 
 // One of the three cards under the hero. Equal height comes from the .big3 grid; the list uses the page scroll.
-export function HomeSummaryCard({ count, countColour, title, hasRows, empty, footer, children }: HomeSummaryCardProps) {
+export function HomeSummaryCard({ count, tone, title, hasRows, empty, footer, children }: HomeSummaryCardProps) {
   return (
     <section className="card home-summary" aria-label={title}>
       <div className="bign">
-        <b style={{ color: countColour }}>{count}</b>
+        <b className={tone}>{count}</b>
         <span>{title}</span>
       </div>
       {hasRows ? children : <p className="home-empty">{empty}</p>}

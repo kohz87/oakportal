@@ -16,5 +16,5 @@ export function StartHereScoreBox({ item, score, connected }: StartHereScoreBoxP
   if (score.state === "offer" && score.target) return <ScoreOfferBox target={score.target} itemKey={score.itemKey} />;
   if (score.state === "working") return <ScoreWorkingBox target={score.target} itemKey={score.itemKey} />;
   if (score.state === "draft" && score.draft) return <ScoreDraftBox draft={score.draft} itemKey={score.itemKey} />;
-  return <ScorePlainBox href={item.href} connected={connected} />;
+  return <ScorePlainBox item={item} connected={connected} />;
 }

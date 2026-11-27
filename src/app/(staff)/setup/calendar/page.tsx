@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHead, StatRow } from "@/components/ui";
+import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
 import { getCalendar } from "@/server/calendar/get-calendar";
@@ -7,6 +7,7 @@ import { listCalendars } from "@/server/calendar/list-calendars";
 import { AddCalendarDialog } from "./_components/AddCalendarDialog";
 import { CalendarPicker } from "./_components/CalendarPicker";
 import { HolidayList } from "./_components/HolidayList";
+import { ImportHolidaysButton } from "./_components/ImportHolidaysButton";
 import { PublicHolidayCard } from "./_components/PublicHolidayCard";
 import { WeekendDaysCard } from "./_components/WeekendDaysCard";
 import { groupHolidaysByYear } from "./_lib/group-holidays-by-year";
@@ -26,10 +27,14 @@ export default async function Page({ searchParams }: PageProps) {
   const selected = calendars.find((calendar) => calendar.id === requested) ?? calendars[0];
   const head = (
     <PageHead
-      breadcrumb="Setup · Services"
       title="Business calendar"
       subtitle="Due dates count business days on this calendar"
-      actions={<AddCalendarDialog />}
+      actions={
+        <>
+          {selected ? <ImportHolidaysButton calendarId={selected.id} /> : null}
+          <AddCalendarDialog />
+        </>
+      }
     />
   );
   if (!selected) {
@@ -52,10 +57,10 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       {head}
       <CalendarPicker calendars={calendars} selectedId={calendar.id} />
-      <StatRow key={calendar.id} min={340}>
+      <div key={calendar.id} className="grid cal-top">
         <PublicHolidayCard calendar={calendar} />
         <WeekendDaysCard calendarId={calendar.id} calendarName={calendar.name} revision={calendar.revision} weekendDays={calendar.weekendDays} />
-      </StatRow>
+      </div>
       <HolidayList key={calendar.id} calendarId={calendar.id} years={years.map((group) => group.year)} year={year} holidays={shown} />
     </>
   );

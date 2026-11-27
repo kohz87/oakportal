@@ -35,6 +35,9 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
         homeCurrency: true,
         paidUpCapitalCents: true,
         paidUpCapitalCurrency: true,
+        incorporationDate: true,
+        issuedCapitalCents: true,
+        issuedCapitalCurrency: true,
       },
     }),
     scoped.company.count({ where }),
@@ -62,6 +65,9 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
     currency: row.homeCurrency,
     paidUpCapitalCents: row.paidUpCapitalCents === null ? null : Number(row.paidUpCapitalCents),
     paidUpCapitalCurrency: row.paidUpCapitalCurrency,
+    incorporationDate: row.incorporationDate ? row.incorporationDate.toISOString() : null,
+    issuedCapitalCents: row.issuedCapitalCents === null ? null : Number(row.issuedCapitalCents),
+    issuedCapitalCurrency: row.issuedCapitalCurrency,
   }));
   return { rows, total, stageCounts };
 }

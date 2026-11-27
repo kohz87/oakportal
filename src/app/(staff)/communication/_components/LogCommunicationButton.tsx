@@ -12,7 +12,7 @@ export function LogCommunicationButton({ companies }: LogCommunicationButtonProp
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
+      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
         Log a call or meeting
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Log a call or meeting">

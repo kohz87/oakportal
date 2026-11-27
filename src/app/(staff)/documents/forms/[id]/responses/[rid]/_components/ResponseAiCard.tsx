@@ -8,7 +8,7 @@ export interface ResponseAiCardProps {
 // Checks found on this response (intake flags). Nothing is changed by these; a person decides in intake.
 export function ResponseAiCard({ proposalStatus, flags }: ResponseAiCardProps) {
   return (
-    <Card title="AI review" subtitle="Checked before it goes into the record">
+    <Card title="AI review">
       {flags.length === 0 ? (
         <p className="foot-note">No issues found.</p>
       ) : (

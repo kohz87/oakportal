@@ -1,4 +1,4 @@
-export type NavSectionId = "home" | "clients" | "work" | "docs" | "money" | "setup";
+export type NavSectionId = "home" | "clients" | "work" | "docs" | "money" | "setup" | "profile";
 
 export type SetupGroup = "People" | "Services" | "Templates" | "System";
 

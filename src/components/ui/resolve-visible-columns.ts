@@ -3,6 +3,8 @@ export interface ColumnOption {
   key: string;
   label: string;
   required?: boolean;
+  /** Not shown until the person ticks it in the Columns menu. */
+  defaultHidden?: boolean;
 }
 
 // Returns the keys to show, in column order. Unknown keys are dropped and required columns are always included.

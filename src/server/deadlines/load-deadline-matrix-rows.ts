@@ -6,7 +6,7 @@ import { assembleDeadlineRows } from "./assemble-deadline-rows";
 import { buildDeadlineWhere } from "./build-deadline-where";
 import { OPEN_ROW_CAP } from "./load-open-deadline-rows";
 
-type Filters = { companyId?: string; ownerId?: string; serviceId?: string };
+type Filters = { companyId?: string; ownerId?: string; serviceId?: string; ruleCodes?: string[] };
 
 // Rows for the matrix: every open deadline, plus the most recent completed one for each client and filing type.
 // Sorted by due date ascending, so the next open deadline of a cell comes first. Completed history is read newest first

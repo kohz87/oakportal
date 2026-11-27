@@ -44,6 +44,9 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       <Field label="Description (optional)">
         <TextInput name="description" maxLength={2000} defaultValue={stage?.description ?? ""} />
       </Field>
+      <Field label="Time limit in days (optional)">
+        <TextInput name="limitDays" inputMode="numeric" maxLength={3} defaultValue={stage?.limitDays ? String(stage.limitDays) : ""} />
+      </Field>
       <label className="foot-note row-center">
         <input type="checkbox" name="isRequired" defaultChecked={stage ? stage.isRequired : true} /> Required before the
         task can complete

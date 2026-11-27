@@ -6,6 +6,7 @@ const base: StageFormValues = {
   description: null,
   actionType: "ESIGNING",
   isRequired: true,
+  limitDays: null,
   branchTargetId: undefined,
   checklist: " Passport copy \n\n Proof of address ",
   keptSettings: { signingOrder: "SEQUENTIAL" },
@@ -17,6 +18,11 @@ describe("buildStageInput", () => {
     expect(input.actionConfig.checklistItems).toEqual([{ label: "Passport copy" }, { label: "Proof of address" }]);
     expect(input.actionConfig.signingOrder).toBe("SEQUENTIAL");
     expect(input.actionConfig.branches).toEqual([]);
+  });
+
+  it("passes the time limit on, or none", () => {
+    expect(buildStageInput({ ...base, limitDays: 5 }).limitDays).toBe(5);
+    expect(buildStageInput(base).limitDays).toBeNull();
   });
 
   it("turns a branch target into a branch with the stage outcome", () => {

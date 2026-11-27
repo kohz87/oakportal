@@ -5,8 +5,9 @@ import { monthKeysIn } from "./month-keys-in";
 import { monthLabel } from "./month-label";
 
 describe("deadline window", () => {
-  it("covers the month of today and the two months after it", () => {
-    expect(defaultWindow("2026-11-27")).toEqual({ from: "2026-11-01", to: "2027-01-31" });
+  it("covers the month of today and the month after it", () => {
+    expect(defaultWindow("2026-11-27")).toEqual({ from: "2026-11-01", to: "2026-12-31" });
+    expect(defaultWindow("2026-12-05")).toEqual({ from: "2026-12-01", to: "2027-01-31" });
   });
 
   it("gives the first and last day of a month, including leap February", () => {
@@ -19,6 +20,6 @@ describe("deadline window", () => {
   });
 
   it("labels a month", () => {
-    expect(monthLabel("2026-11")).toBe("Nov 2026");
+    expect(monthLabel("2026-11")).toBe("November 2026");
   });
 });

@@ -18,7 +18,7 @@ export function NewBackupButton() {
     });
   return (
     <>
-      <Button variant="primary" icon="db" disabled={pending} onClick={run}>
+      <Button variant="primary" disabled={pending} onClick={run}>
         {pending ? "Backing up" : "Back up now"}
       </Button>
       {error ? <span role="alert" className="notice">{error}</span> : null}

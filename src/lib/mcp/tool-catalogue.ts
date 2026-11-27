@@ -152,7 +152,7 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
   {
     name: "task_status_proposal",
     title: "Propose a task status change",
-    description: "Propose pausing, resuming, cancelling or completing a task. A person approves it before it changes.",
+    description: "Propose pausing, resuming, cancelling, completing, marking waiting on the client, marking failed (with a reason) or retrying a task. A person approves it before it changes.",
     kind: "write",
     resource: "tasks",
   },

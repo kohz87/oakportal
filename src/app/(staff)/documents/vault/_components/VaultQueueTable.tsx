@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   ColumnsChooser,
   DataTable,
@@ -23,21 +24,25 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
   },
   { key: "companyName", label: "Company" },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
+  { key: "category", label: "Category" },
+  { key: "vendor", label: "Vendor" },
+  { key: "amount", label: "Amount", numeric: true, width: "nowrap" },
+  { key: "subCategory", label: "Sub-category" },
+  { key: "documentNumber", label: "Doc #" },
+  { key: "documentDate", label: "Doc date", width: "nowrap" },
   {
     key: "financialStatus",
     label: "Financial",
     width: "nowrap",
     render: (row) => (row.financialStatus ? <FinancialStatusPill status={row.financialStatus} /> : <span className="mut">—</span>),
   },
-  { key: "category", label: "Category" },
-  { key: "subCategory", label: "Sub-category" },
   { key: "documentType", label: "Type" },
   { key: "pages", label: "Pages", numeric: true },
   { key: "uploaded", label: "Uploaded", width: "nowrap" },
 ];
 
-const TABLE_ID = "vault";
-const OPTIONAL_KEYS: readonly string[] = ["subCategory", "documentType", "pages"];
+const TABLE_ID = "vault-v2";
+const OPTIONAL_KEYS: readonly string[] = ["subCategory", "documentNumber", "documentDate", "financialStatus", "documentType", "pages", "uploaded"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "fileName" }));
 const DEFAULT_KEYS = OPTIONS.map((option) => option.key).filter((key) => !OPTIONAL_KEYS.includes(key));
 
@@ -45,14 +50,17 @@ export interface VaultQueueTableProps {
   rows: VaultQueueRowView[];
   /** The search text of the list, carried to each document so its page can highlight it. */
   q: string;
+  /** The search and filters, shown on the left of the same row as the Columns button. */
+  toolbar: ReactNode;
 }
 
 // The queue table. The document name opens the document; the Columns button chooses which columns show.
-export function VaultQueueTable({ rows, q }: VaultQueueTableProps) {
+export function VaultQueueTable({ rows, q, toolbar }: VaultQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="acts table-tools">
+      <div className="tools">
+        {toolbar}
         <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
       </div>
       <DataTable

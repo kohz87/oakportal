@@ -9,6 +9,8 @@ export type DeadlineFilters = {
   ownerId?: string;
   serviceId?: string;
   overdue?: boolean;
+  unconfirmed?: boolean;
+  ruleCodes?: string[];
 };
 
 // Owner is the owner shown on the row: the monitoring owner, or the company owner when no monitoring owner is set.
@@ -31,6 +33,8 @@ export function buildDeadlineWhere(filters: DeadlineFilters): Prisma.DeadlineOcc
       ],
     });
   }
+  if (filters.unconfirmed) and.push({ status: "OPEN", filingStatusUnconfirmed: true });
+  if (filters.ruleCodes && filters.ruleCodes.length > 0) and.push({ cycle: { rule: { code: { in: filters.ruleCodes } } } });
   if (filters.serviceId) and.push({ clientServiceId: filters.serviceId });
   return { AND: and };
 }

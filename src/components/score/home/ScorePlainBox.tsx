@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
+import type { HomeItem } from "@/server/home/home-item";
+import { plainBoxLabel } from "./plain-box-label";
 
 export interface ScorePlainBoxProps {
-  href: string;
+  item: HomeItem;
   connected: boolean;
 }
 
-// The plain card, as before Score: a link to do the work. Score not being connected adds the way to connect it.
-export function ScorePlainBox({ href, connected }: ScorePlainBoxProps) {
+// The plain card, as before Score: the next step and a link to do the work. Score not being connected adds the way to connect it.
+export function ScorePlainBox({ item, connected }: ScorePlainBoxProps) {
   return (
     <div className="sbox plain">
+      <div className="sbox-h">
+        <div>
+          <b>Next step</b>
+          <span>{item.context}</span>
+        </div>
+      </div>
       <div className="acts">
-        <ButtonLink href={href} variant="primary">
-          Open
+        <ButtonLink href={item.href} variant="red" size="sm">
+          {plainBoxLabel(item)}
         </ButtonLink>
       </div>
       {connected ? null : (

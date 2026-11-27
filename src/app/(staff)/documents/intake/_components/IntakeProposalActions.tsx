@@ -14,7 +14,7 @@ export interface IntakeProposalActionsProps {
   pendingCount: number;
 }
 
-// Accept all, Reject all and Apply accepted changes for one intake item.
+// Reject all and Apply accepted changes for one intake item. Every change starts accepted, so Apply is ready at once.
 export function IntakeProposalActions({ proposalId, acceptedCount, total, pendingCount }: IntakeProposalActionsProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -37,21 +37,26 @@ export function IntakeProposalActions({ proposalId, acceptedCount, total, pendin
     });
   }
 
+  // Changes nobody rejected were shown as accepted; they are saved as accepted now, then applied.
+  async function applyAccepted() {
+    if (pendingCount > 0) {
+      const accepted = await acceptAllAction(proposalId);
+      if (!accepted.ok) return accepted;
+    }
+    return applyProposalAction(proposalId);
+  }
+
   return (
     <span className="stack intake-actions">
       <span className="acts">
         <span className="foot-note">{acceptedCount} of {total} changes accepted</span>
-        <Button size="sm" disabled={pending || pendingCount === 0} onClick={() => run(() => acceptAllAction(proposalId), false)}>
-          Accept all
-        </Button>
         <Button size="sm" variant="danger" disabled={pending} onClick={() => run(() => rejectProposalAction(proposalId), true)}>
           Reject all
         </Button>
-        <Button variant="primary" disabled={pending || pendingCount > 0 || acceptedCount === 0} onClick={() => run(() => applyProposalAction(proposalId), true)}>
+        <Button variant="primary" disabled={pending || acceptedCount === 0} onClick={() => run(applyAccepted, true)}>
           Apply accepted changes
         </Button>
       </span>
-      {pendingCount > 0 ? <span className="foot-note">Accept or reject the {pendingCount} open change(s) before applying.</span> : null}
       {error ? <span role="alert" className="foot-note">{error}</span> : null}
       {notice ? <span role="status" className="foot-note">{notice}</span> : null}
     </span>

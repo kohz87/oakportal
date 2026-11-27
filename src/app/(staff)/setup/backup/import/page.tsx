@@ -7,7 +7,6 @@ import { oakcloudImportEnabled } from "@/server/migration-import/access/oakcloud
 import { latestImportRecord } from "@/server/migration-import/record/latest-import-record";
 import { toImportView } from "@/server/migration-import/record/to-import-view";
 import { listStagedOakbackups } from "@/server/migration-import/staged/list-staged-oakbackups";
-import { GRID_MIN_300 } from "../_lib/grid-min-style";
 import { ImportRecordCard } from "./_components/ImportRecordCard";
 import { ImportReportSection } from "./_components/report/ImportReportSection";
 import { ImportUploadForm } from "./_components/ImportUploadForm";
@@ -20,7 +19,6 @@ export default async function Page() {
   const ctx = await requireCtx();
   const heading = (
     <PageHead
-      breadcrumb="Setup · Backup"
       title="Import from Oakcloud"
       subtitle="Every workspace in an Oakcloud backup is brought across. A preview comes first and writes nothing."
       actions={<ButtonLink href="/setup/backup" variant="default">Back to backups</ButtonLink>}
@@ -45,7 +43,7 @@ export default async function Page() {
   return (
     <>
       {heading}
-      <div className="grid" style={GRID_MIN_300}>
+      <div className="grid min-300">
         <Card title="Upload a backup" subtitle="Streams to this server, up to the import limit.">
           <ImportUploadForm />
         </Card>

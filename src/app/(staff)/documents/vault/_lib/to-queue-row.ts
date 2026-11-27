@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/time/format";
+import { formatDate, formatMoneyCents } from "@/lib/time/format";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { PillTone } from "@/components/ui";
 import { queueStatusTone } from "./queue-status-tone";
@@ -23,6 +23,10 @@ export interface VaultQueueRowView {
   documentType: string;
   pages: string;
   uploaded: string;
+  vendor: string;
+  documentNumber: string;
+  documentDate: string;
+  amount: string;
 }
 
 // One queue row, with the words and formats the screen shows.
@@ -41,5 +45,9 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
     documentType: row.documentType,
     pages: row.pageCount === null ? "—" : String(row.pageCount),
     uploaded: formatDate(row.createdAt),
+    vendor: row.vendorName ?? "—",
+    documentNumber: row.documentNumber ?? "—",
+    documentDate: row.documentDate ? formatDate(row.documentDate) : "—",
+    amount: row.totalCents === null ? "—" : formatMoneyCents(row.totalCents, row.currency ?? "SGD"),
   };
 }

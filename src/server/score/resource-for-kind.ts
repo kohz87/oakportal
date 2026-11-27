@@ -8,6 +8,7 @@ const RESOURCE_BY_KIND: Record<ScoreTriggerKindName, string> = {
   DECLINED_ENVELOPE: "esigning",
   INTAKE_ITEM: "intake",
   PIPELINE_STEP: "tasks",
+  VAULT_DOCUMENT: "vault",
 };
 
 export function resourceForKind(kind: ScoreTriggerKindName): string {

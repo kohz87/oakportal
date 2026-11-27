@@ -1,33 +1,34 @@
-import { Card, EmptyState, ProgressBar } from "@/components/ui";
+import { Card, EmptyState } from "@/components/ui";
 import type { getDeadlineWorkload } from "@/server/deadlines/get-deadline-workload";
-import { formatDate } from "@/lib/time/format";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
 type WorkloadData = Awaited<ReturnType<typeof getDeadlineWorkload>>;
 
-// Open deadlines per owner. Owner here is the monitoring owner, or the client's owner when none is set;
-// deadlines with neither are counted in the Unassigned lane.
+// Open filings per owner (mockup: "n open, n overdue", a bar that turns red when the owner has overdue items).
+// Owner here is the monitoring owner, or the client's owner when none is set; deadlines with neither are in Unassigned.
 export function DeadlineWorkloadView({ data }: { data: WorkloadData; search: DeadlineSearch }) {
   if (data.owners.length === 0) {
     return <EmptyState title="No open deadlines" description="Nothing is waiting on an owner." />;
   }
-  const largest = Math.max(1, ...data.owners.map((owner) => owner.open));
   return (
-    <Card title="Workload" subtitle="Open deadlines by owner, with the next weeks">
-      {data.truncated ? <p className="mut">Only the first 5,000 deadlines in this range are counted.</p> : null}
-      <div className="list">
-        {data.owners.map((owner) => (
-          <div key={owner.ownerId ?? "unassigned"} className="wl-row">
-            <span className="wl-head">
-              <b>{owner.ownerName}</b>
-              <span className="mut">{owner.open} open</span>
-            </span>
-            <ProgressBar value={(owner.open / largest) * 100} label={owner.ownerName + ": " + String(owner.open) + " open"} />
-            <span className="mut">
-              {owner.weeks.slice(0, 4).map((week) => "Week of " + formatDate(new Date(week.weekStart + "T00:00:00.000Z")) + ": " + String(week.open)).join(" · ")}
-            </span>
-          </div>
-        ))}
+    <Card title="Workload" subtitle="Open filings by client owner">
+      {data.truncated ? <p className="foot-note">Only the first 5,000 deadlines in this range are counted.</p> : null}
+      <div className="wl-list">
+        {data.owners.map((owner) => {
+          const overdue = owner.overdue;
+          const width = Math.min(100, owner.open * 10);
+          return (
+            <div key={owner.ownerId ?? "unassigned"} className="wl-row">
+              <span className="wl-head">
+                <b>{owner.ownerName}</b>
+                <span className="wl-count">{owner.open} open, {overdue} overdue</span>
+              </span>
+              <div className="bar" role="img" aria-label={owner.ownerName + ": " + String(owner.open) + " open"}>
+                <span className={overdue > 0 ? "wl-red" : undefined} style={{ width: width + "%" }} />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </Card>
   );

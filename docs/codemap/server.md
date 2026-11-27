@@ -5,6 +5,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 ## src/server/acra
 src/server/acra/find-client-company-ids.ts — Service: maps UENs that already belong to live companies to their ids (needs companies:read)
 src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA sync state
+src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
 src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix
 
@@ -18,11 +19,15 @@ src/server/audit-history/list-audit-for-resource.ts — Service: audit history f
 src/server/audit-history/schemas.ts — Zod schemas for audit history input
 
 ## src/server/auth
+src/server/auth/assert-password-not-reused.ts — Refuses a password equal to the current one or any of the last five kept
 src/server/auth/change-password.ts — checks the current password with the format-aware verifyPassword
 src/server/auth/dummy-hash.ts — Dummy hash for constant-time unknown-email sign-in
 src/server/auth/normalize-email.ts — Lower-cases emails
+src/server/auth/password-history-limit.ts — How many past password hashes are kept and checked, and the reuse message
 src/server/auth/password-rules.test.ts — Tests for password rules
 src/server/auth/password-rules.ts — Password rules (min 12, number, upper, lower, 72 bytes)
+src/server/auth/peek-reset-email.ts — Email behind a live reset link, or null
+src/server/auth/record-password-history.ts — Keeps the hash of a newly set password and drops all but the newest five
 src/server/auth/record-sign-in-failure.ts — Records a failed sign-in attempt and its audit row (written by the system as "Failed sign-in")
 src/server/auth/request-password-reset.ts — Service: issue reset token and email it
 src/server/auth/reset-password.ts — Service: set password from token (single use)
@@ -55,6 +60,7 @@ src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decima
 src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
+src/server/companies/get-screening-summary.ts — possible-match companies and high-risk count for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/pick-fields.ts — Picks named fields from a row for audit snapshots
@@ -86,6 +92,7 @@ src/server/contacts/add-contact-detail.ts — Service: adds an email, phone, web
 src/server/contacts/canonical-text.ts — Lower-cases and strips accents and punctuation for name matching
 src/server/contacts/collect-duplicate-pairs.test.ts — Tests for collectDuplicatePairs
 src/server/contacts/collect-duplicate-pairs.ts — Pure: finds duplicate contact pairs from loaded rows
+src/server/contacts/count-contacts.ts — live contact count for the Companies and Contacts subtitles
 src/server/contacts/for-each-unordered-pair.ts — Visits every unordered pair of items
 src/server/contacts/comparable-value.ts — Normalizes email and phone values for comparison
 src/server/contacts/contact-fingerprint.ts — Hash of a contact's content, used to detect changes
@@ -100,6 +107,8 @@ src/server/contacts/hide-decided-candidates.ts — Drops candidates ruled out by
 src/server/contacts/identity-fingerprint.ts — Hash of a contact's identity at the time of a duplicate decision
 src/server/contacts/link-contact-to-company.ts — Service: links a contact to a company under a role (audits contact and company)
 src/server/contacts/link-key.ts — Key identifying a company link by company and role
+src/server/contacts/list-contact-form-links.ts — KYC/CDD forms offered to one contact, with submission date
+src/server/contacts/list-contact-roles.ts — current officer roles and shareholdings of a contact, by company
 src/server/contacts/list-contacts.ts — Service: lists contacts with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
 src/server/contacts/list-duplicate-pairs.ts — Service: open duplicate pairs, master record on the left
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
@@ -141,6 +150,7 @@ src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every
 src/server/generation/build-document-title.test.ts — tests for build document title
 src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
+src/server/generation/count-generated-documents.ts — counts of generated documents per status for the status control
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
 src/server/generation/finalise-generated-document.ts — Locks the document and files a copy of its PDF in the company's vault (source GENERATED)
@@ -258,6 +268,7 @@ src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, ima
 src/server/templates/save-preset.ts — creates or updates a preset and its items
 src/server/templates/schemas.ts — A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes
 src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JPEG letterhead image
+src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
 src/server/templates/templates-using-partial.ts — templates that reference one partial
 src/server/templates/unique-partial-name.ts — maps a duplicate name to a conflict
 src/server/templates/update-partial.ts — saves a partial; refuses a rename while in use
@@ -266,6 +277,8 @@ src/server/vault/add-vault-tag.ts — Adds a tag to a document. The tag is found
 src/server/vault/assert-person-write.ts — Agents (Score, MCP) cannot change vault documents directly. Their writes would need a proposal, and the vault
 src/server/vault/assert-vault-company.ts — The company must exist and be live in the workspace (the caller's scope applies)
 src/server/vault/assert-vault-contacts.ts — Every contact id must exist in the workspace
+src/server/vault/build-snippet.test.ts — tests for buildSnippet
+src/server/vault/build-snippet.ts — text snippet around a search term
 src/server/vault/build-upload-pages.ts — Page rows for a new file. Images count as one page; Word and Excel files have no pages here
 src/server/vault/create-vault-rows.ts — Writes the Document, its ProcessingDocument, pages, contact link, history and audit in one transaction
 src/server/vault/decide-vault-duplicate.ts — Records what a person decided about a suspected duplicate
@@ -276,6 +289,7 @@ src/server/vault/discard-stored-file.ts — Removes a StoredFile row and its byt
 src/server/vault/duplicate-status-for.test.ts — tests for duplicate status for
 src/server/vault/duplicate-status-for.ts — The duplicate state a decision leaves the document in
 src/server/vault/find-duplicate-by-hash.ts — The oldest live document with the same file bytes (SHA-256), or null
+src/server/vault/find-vault-snippets.ts — first matching page and snippet per document for Search inside
 src/server/vault/get-vault-document-file.ts — The stored bytes of a live document, after the read permission and the workspace scope. Used by the file route
 src/server/vault/get-vault-document.ts — One vault document with everything its screen shows: pages, tags, links, contacts, duplicates and history
 src/server/vault/image-size.ts — Size in pixels of a PNG or JPEG. Zero when the header cannot be read; the file is still kept
@@ -287,6 +301,7 @@ src/server/vault/list-vault-company-options.ts — Live companies for the compan
 src/server/vault/list-vault-contact-options.ts — Contacts for the contact picker of a document. Limited to 200 names, alphabetical
 src/server/vault/list-vault-documents.ts — The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text
 src/server/vault/load-company-names.ts — Company names for the given ids (live companies only), keyed by id
+src/server/vault/load-financial-summaries.ts — financial review state, vendor, number, date and total per document (replaces load-financial-statuses.ts, now deleted)
 src/server/vault/load-processing-rows.ts — Processing records of the given documents, keyed by document id
 src/server/vault/load-vault-contacts.ts — People and corporate contacts linked to a document
 src/server/vault/load-vault-document-row.ts — loads a vault document row; fallback uses the shared processing fields and stored file hash
@@ -323,7 +338,6 @@ src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of 
 src/server/vault/vault-types.ts — Vault types
 src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
 src/server/vault/filed-copy-processing-data.test.ts — tests for filedCopyProcessingData
-src/server/vault/load-financial-statuses.ts — The review status of the financial reading of each given document (Extracted, In review or Approved), keyed by document id
 src/server/vault/pdf-worker-url.test.ts — checks the worker address points at a real file
 src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF reads work under Next
 
@@ -512,6 +526,8 @@ src/server/forms/build-id-number-value.ts — What an ID number answer holds in 
 src/server/forms/build-proposal-flags.ts — Intake flags for a response, stored in Proposal.changes as { flags: string[] } (the intake inbox reads plain strings)
 src/server/forms/build-submission-flags.ts — Intake flags for one response: an ID number another contact already holds, and a company mapping with no company yet
 src/server/forms/check-form-url-health.ts — Link checker for form URLs; not built yet, so it answers "not checked" and sends nothing
+src/server/forms/completion-percent.test.ts — test for completion-percent
+src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
 src/server/forms/count-draft-forms.ts — Forms still in draft, for the Forms tab badge
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
 src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
@@ -526,6 +542,7 @@ src/server/forms/draft-progress.ts — Share of the answerable questions that ha
 src/server/forms/encode-answers.ts — The answers as stored on the submission
 src/server/forms/ensure-unique-field-key.ts — The first answer key not used in this form: base, then base_2, base_3 and so on
 src/server/forms/ensure-unique-form-slug.ts — The first free slug for a form in the workspace: base, then base-2, base-3 and so on
+src/server/forms/extend-draft.ts — gives a saved draft 30 more days
 src/server/forms/field-options.ts — Type of the Json options column of a FormField
 src/server/forms/find-duplicate-contact-id.ts — True when another live contact in the workspace already holds this ID number (compared by its keyed hash)
 src/server/forms/find-respondent-email.ts — The respondent's email: the first short text question whose label asks for an email
@@ -543,8 +560,10 @@ src/server/forms/is-field-visible.ts — A field with a condition shows only whe
 src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
 src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
 src/server/forms/list-drafts.ts — Saved drafts that have not expired, most recently saved first, with how far each person has got
+src/server/forms/list-form-completion.ts — completion percentage per form
 src/server/forms/list-forms.ts — The workspace's forms, newest change first, each with its question count
 src/server/forms/list-option-presets.ts — The workspace's reusable option lists, by name
+src/server/forms/list-recent-submissions.ts — most recent responses across forms
 src/server/forms/list-submission-uploads.ts — The files a response holds, with the name and size from storage
 src/server/forms/list-submissions.ts — Responses to one form, newest first, with the status word derived for each
 src/server/forms/load-company-current-values.ts — What the company holds now for the mapped company fields
@@ -624,6 +643,7 @@ src/server/forms/publish-form.ts — Publishes the form: its public link serves 
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
+src/server/forms/remind-draft.ts — emails the resume link of a saved draft
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
@@ -799,6 +819,7 @@ src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or afte
 src/server/audit-log/build-audit-where.test.ts — where-builder tests (Singapore day bounds)
 src/server/audit-log/build-audit-where.ts — audit filters to a Prisma where
 src/server/audit-log/count-audit-stats.ts — counts since a moment: all, MCP, client links
+src/server/audit-log/count-failed-sign-ins.ts — failed sign-ins since a moment (tested in `tests/integration/audit-log.test.ts`)
 src/server/audit-log/escape-csv-cell.ts — quotes a CSV cell and neutralises spreadsheet formulas
 src/server/audit-log/export-audit-log.ts — filtered rows for CSV, capped at 5,000, export audited
 src/server/audit-log/get-audit-entry.ts — one audit entry with before and after
@@ -1100,6 +1121,7 @@ src/server/score/payloads/build-declined-payload.ts — Declined envelope payloa
 src/server/score/payloads/build-intake-payload.ts — Intake item payload.
 src/server/score/payloads/build-overdue-payload.ts — Overdue deadlines payload.
 src/server/score/payloads/build-pipeline-payload.ts — Pipeline task payload.
+src/server/score/payloads/build-vault-document-payload.ts — Score payload for one vault document: name, category and company only
 src/server/score/record-score-handoff.ts — Writes the job link and audit row in one transaction.
 src/server/score/record-trigger-status.ts — Records last call time and status on a trigger.
 src/server/score/resource-for-kind.ts — The permission resource for each trigger kind.
@@ -1124,9 +1146,13 @@ src/server/generation/unarchive-generated-document.ts — Restores an archived d
 src/server/generation/list-document-envelopes.ts — The e-signing envelopes made from one generated document (by generatedDocumentId)
 src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
 src/server/generation/status-before-archive.ts — The status an archived document had
+tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
 tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
 tests/integration/mcp-read-tools.test.ts — Tests for MCP read tools for e-signing, forms, billing and deadlines
+tests/integration/password-history.test.ts — Integration tests for password reuse refusal and history trimming
+tests/integration/peek-reset-email.test.ts — Live, unknown, used and expired links
 tests/integration/preview-as-client.test.ts — Tests for preview as client writes nothing
+tests/integration/score-vault-document.test.ts — Integration tests for the Score vault-document trigger payload
 tests/integration/service-owner.test.ts — Tests for getServiceOwner
 tests/integration/vault-financial-applier.test.ts — Tests for approving an agent's financial proposals
 tests/integration/vault-financial-extract.test.ts — Tests for financial extraction

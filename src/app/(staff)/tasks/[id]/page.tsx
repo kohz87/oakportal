@@ -17,6 +17,7 @@ import { taskStatusView } from "../_lib/task-status-view";
 import { CurrentStageCard } from "./_components/CurrentStageCard";
 import { EditTaskForm } from "./_components/EditTaskForm";
 import { StageList } from "./_components/StageList";
+import { TaskFailureNote } from "./_components/TaskFailureNote";
 import { TaskStatusActions } from "./_components/TaskStatusActions";
 import { findCurrentStage } from "./_lib/find-current-stage";
 import { withCurrentOption } from "./_lib/with-current-option";
@@ -68,7 +69,8 @@ export default async function Page({ params }: PageProps) {
       <ScoreWorkingSlot resource="tasks" resourceId={task.id} />
       <div className="row">
         <Card title="Stages" subtitle={stages.length + " stages"} className="grow">
-          <StageList stages={stages} />
+          <TaskFailureNote taskId={task.id} status={task.status} reason={task.failureReason} />
+          <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} />
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (

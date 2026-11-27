@@ -1,4 +1,4 @@
-import { Button, ButtonLink, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, ButtonLink, FilterPopover, SelectInput, TextInput } from "@/components/ui";
 import type { AuditPageFilter } from "@/server/audit-log/schemas";
 
 const CHANNELS = [
@@ -14,32 +14,24 @@ export interface AuditFilterBarProps {
   filter: AuditPageFilter;
 }
 
-// The filter form. A plain GET form, so the filters live in the URL and the links can be shared.
+// The extra filters (person, area, action, channel, dates) behind a Filters button. A plain GET form, so the filters
+// live in the URL and the links can be shared.
 export function AuditFilterBar({ filter }: AuditFilterBarProps) {
+  const active = [filter.actor, filter.resource, filter.action, filter.channel, filter.from, filter.to].filter(Boolean).length;
   return (
-    <form method="get" className="tools" role="search">
-      <Field label="Person">
-        <TextInput name="actor" defaultValue={filter.actor} maxLength={100} autoComplete="off" />
-      </Field>
-      <Field label="Area">
-        <TextInput name="resource" defaultValue={filter.resource} maxLength={60} placeholder="companies" autoComplete="off" />
-      </Field>
-      <Field label="Action">
-        <TextInput name="action" defaultValue={filter.action} maxLength={100} placeholder="COMPANY_UPDATED" autoComplete="off" />
-      </Field>
-      <Field label="Channel">
-        <SelectInput name="channel" defaultValue={filter.channel} options={CHANNELS} />
-      </Field>
-      <Field label="From">
-        <TextInput type="date" name="from" defaultValue={filter.from} />
-      </Field>
-      <Field label="To">
-        <TextInput type="date" name="to" defaultValue={filter.to} />
-      </Field>
-      <div className="acts">
-        <Button type="submit" variant="primary">Apply</Button>
-        <ButtonLink href="/setup/audit">Clear</ButtonLink>
-      </div>
-    </form>
+    <FilterPopover activeCount={active}>
+      <form method="get" className="filter-form" role="search">
+        <TextInput name="actor" aria-label="Person" placeholder="Person" defaultValue={filter.actor} maxLength={100} autoComplete="off" />
+        <TextInput name="resource" aria-label="Area" placeholder="Area, for example companies" defaultValue={filter.resource} maxLength={60} autoComplete="off" />
+        <TextInput name="action" aria-label="Action" placeholder="Action, for example COMPANY_UPDATED" defaultValue={filter.action} maxLength={100} autoComplete="off" />
+        <SelectInput name="channel" aria-label="Channel" defaultValue={filter.channel} options={CHANNELS} />
+        <TextInput type="date" name="from" aria-label="From" defaultValue={filter.from} />
+        <TextInput type="date" name="to" aria-label="To" defaultValue={filter.to} />
+        <div className="acts">
+          <Button type="submit" variant="primary" size="sm">Apply</Button>
+          <ButtonLink href="/setup/audit" size="sm">Clear</ButtonLink>
+        </div>
+      </form>
+    </FilterPopover>
   );
 }

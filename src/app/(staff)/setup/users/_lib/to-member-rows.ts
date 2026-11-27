@@ -1,5 +1,5 @@
 import type { PillTone } from "@/components/ui";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import type { MemberStatus } from "@/server/admin-identity/derive-member-status";
 import type { WorkspaceUserRow } from "@/server/admin-identity/list-workspace-users";
 
@@ -13,6 +13,8 @@ export type MemberRow = {
   statusLabel: string;
   statusTone: PillTone;
   lastLabel: string;
+  // Access is workspace-wide today (no per-person company limit exists), so this reads "All companies".
+  companiesLabel: string;
   isSelf: boolean;
 };
 
@@ -39,7 +41,8 @@ export function toMemberRows(users: readonly WorkspaceUserRow[], selfId: string 
     status: user.status,
     statusLabel: MEMBER_STATUS_LABEL[user.status],
     statusTone: STATUS_TONE[user.status],
-    lastLabel: user.lastLoginAt ? formatDateTime(user.lastLoginAt) : "Never",
+    lastLabel: user.lastLoginAt ? formatRelativeDate(user.lastLoginAt) : "Never",
+    companiesLabel: "All companies",
     isSelf: user.userId === selfId,
   }));
 }

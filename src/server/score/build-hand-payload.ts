@@ -7,6 +7,7 @@ import { buildDeclinedPayload } from "./payloads/build-declined-payload";
 import { buildIntakePayload } from "./payloads/build-intake-payload";
 import { buildOverduePayload } from "./payloads/build-overdue-payload";
 import { buildPipelinePayload } from "./payloads/build-pipeline-payload";
+import { buildVaultDocumentPayload } from "./payloads/build-vault-document-payload";
 
 // The payload for one record, built from the existing services (each checks its own read permission).
 export async function buildHandPayload(
@@ -25,5 +26,7 @@ export async function buildHandPayload(
       return buildIntakePayload(ctx, resourceId);
     case "PIPELINE_STEP":
       return buildPipelinePayload(ctx, resourceId);
+    case "VAULT_DOCUMENT":
+      return buildVaultDocumentPayload(ctx, resourceId);
   }
 }

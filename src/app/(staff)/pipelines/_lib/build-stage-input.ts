@@ -7,6 +7,7 @@ export type StageFormValues = {
   description: string | null;
   actionType: string;
   isRequired: boolean;
+  limitDays: number | null;
   branchTargetId: string | undefined;
   checklist: string;
   keptSettings: Record<string, unknown>;
@@ -17,6 +18,7 @@ export type StageInput = {
   description: string | null;
   actionType: string;
   isRequired: boolean;
+  limitDays: number | null;
   actionConfig: Record<string, unknown>;
 };
 
@@ -40,6 +42,7 @@ export function buildStageInput(values: StageFormValues): StageInput {
     description: values.description,
     actionType,
     isRequired: values.isRequired,
+    limitDays: values.limitDays,
     actionConfig: { ...values.keptSettings, checklistItems, branches },
   };
 }

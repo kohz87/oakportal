@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, PageHead } from "@/components/ui";
+import { Card, Field, PageHead, SelectInput, TextArea } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { BizfileUploadForm } from "./_components/BizfileUploadForm";
@@ -23,12 +23,26 @@ export default async function Page() {
           <BizfileUploadForm companies={companies.map((company) => ({ id: company.id, name: company.name }))} />
         </section>
         <aside className="side-col">
-          <Card title="What happens next" subtitle="Nothing on the company changes until you accept and apply">
-            <ul className="mut stack">
-              <li>The file is stored in the vault as a BizFile of the company.</li>
-              <li>The text is read and the profile values that differ are listed in the intake inbox.</li>
-              <li>Each change is accepted or rejected on its own before it is saved.</li>
-            </ul>
+          <Card title="Extraction settings">
+            <Field label="AI model">
+              <SelectInput
+                name="aiModel"
+                disabled
+                defaultValue="auto"
+                options={[
+                  { value: "auto", label: "Auto (recommended)" },
+                  { value: "mistral", label: "Mistral OCR" },
+                  { value: "gpt", label: "GPT" },
+                  { value: "claude", label: "Claude" },
+                  { value: "gemini", label: "Gemini" },
+                ]}
+              />
+            </Field>
+            <p className="foot-note">The model is chosen in Setup › Connectors. Picking one here comes after launch.</p>
+            <Field label="Additional context (optional)">
+              <TextArea name="additionalContext" form="bizfile-form" rows={3} maxLength={500} placeholder="For example: focus on shareholder details" />
+            </Field>
+            <p className="foot-note">Nothing on the company changes until you accept and apply each change in the intake inbox.</p>
           </Card>
         </aside>
       </div>

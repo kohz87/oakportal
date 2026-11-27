@@ -2,30 +2,39 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { Button, Dialog } from "@/components/ui";
 import { disconnectScoreAction } from "../actions/disconnect-score-action";
 
-// Disconnects Score after a confirmation; its token is revoked.
+// "Disconnect Score" for the page head; a confirm dialog first, then the token is revoked.
 export function DisconnectScoreButton() {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const disconnect = () => {
-    if (!window.confirm("Disconnect Score? Its token is revoked and Score stops working in this workspace.")) return;
     start(async () => {
       const result = await disconnectScoreAction();
-      setError(result.ok ? null : result.error ?? "Score could not be disconnected.");
+      if (result.ok) {
+        setError(null);
+        setOpen(false);
+      } else {
+        setError(result.error ?? "Score could not be disconnected.");
+      }
       router.refresh();
     });
   };
   return (
-    <div className="stack">
-      <div className="acts">
-        <Button variant="danger" icon="plug" disabled={pending} onClick={disconnect}>
-          Disconnect Score
-        </Button>
-      </div>
-      {error ? <p role="alert" className="notice">{error}</p> : null}
-    </div>
+    <>
+      <Button onClick={() => setOpen(true)}>Disconnect Score</Button>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Disconnect Score">
+        <h2>Disconnect Score?</h2>
+        <p className="mut">Its token is revoked and Score stops working in this workspace.</p>
+        {error ? <p role="alert" className="form-error">{error}</p> : null}
+        <div className="acts">
+          <Button onClick={() => setOpen(false)}>Keep</Button>
+          <Button variant="danger" disabled={pending} onClick={disconnect}>Disconnect</Button>
+        </div>
+      </Dialog>
+    </>
   );
 }

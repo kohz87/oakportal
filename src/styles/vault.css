@@ -4,6 +4,17 @@
 .vpage{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-width:0}
 .vpage canvas{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .vpage-empty{font-size:14px;color:var(--muted)}
+.vault-bigsearch{display:flex;flex-direction:column}
+.vault-bigsearch .filter{flex:0 0 auto;height:50px;max-width:none;box-shadow:inset 0 0 0 1.5px var(--oak)}
+.vault-folders{flex:1 1 220px;gap:4px;padding:12px}
+.vault-folders-h{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 6px}
+.vault-folders .nav-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.vault-folders .nav-sub.on{background:var(--soft)}
+.vault-folder-doc{padding:14px;gap:8px;color:inherit;box-shadow:none;text-decoration:none}
+.vault-folder-doc-h{display:flex;justify-content:space-between}
+.vault-find{flex:0 1 220px}.vault-find .filter{height:32px;max-width:none}
+.vault-contacts-more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.vpage canvas{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
 .vault-dup{color:var(--violet);font-size:12.5px}
 .vault-bin{color:var(--red)}
 @media(max-width:600px){.vthumbs{position:static}}
@@ -13,7 +24,6 @@
 .vault-form-tight{gap:8px}
 .vault-viewer{gap:14px}
 .vault-tab-body{padding-top:14px}
-.vault-steps{gap:6px;padding-left:18px;font-size:14px}
 .vpage img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF}
 .vpage-text{white-space:pre-wrap;font-size:14px;line-height:1.6;overflow-wrap:anywhere;margin:0}
 .vpage-text-card{padding:16px 18px}

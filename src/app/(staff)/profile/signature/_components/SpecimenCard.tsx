@@ -22,7 +22,7 @@ export function SpecimenCard({ kind, title, image, width, height }: SpecimenCard
           // eslint-disable-next-line @next/next/no-img-element
           <img className="spec-img" src={image} alt={"Your saved " + title.toLowerCase()} width={width} height={height} />
         ) : (
-          <span className="mut">Nothing saved.</span>
+          <span className="foot-note">Nothing saved.</span>
         )}
       </div>
       <SpecimenEditor kind={kind} width={width} height={height} label={title.toLowerCase()} />

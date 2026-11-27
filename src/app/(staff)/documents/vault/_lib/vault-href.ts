@@ -9,6 +9,7 @@ export function buildVaultHref(params: VaultListParams, overrides: Partial<Vault
   if (merged.category) search.set("category", merged.category);
   if (merged.companyId) search.set("companyId", merged.companyId);
   if (merged.q) search.set("q", merged.q);
+  if (merged.folder) search.set("folder", merged.folder);
   const query = search.toString();
   return "/documents/vault" + (query ? "?" + query : "");
 }

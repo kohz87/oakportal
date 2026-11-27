@@ -1,30 +1,35 @@
-import { ChipGroup, Field, TextInput } from "@/components/ui";
+import { Field, TextInput } from "@/components/ui";
 import { FieldErrors } from "./FieldErrors";
 
-const PURPOSES = [
-  { value: "Finance matters", label: "Finance matters" },
-  { value: "HR matters", label: "HR matters" },
-];
+const PURPOSES = ["Finance matters", "HR matters"];
 
 export interface ContactContactFieldsProps {
   errors: Record<string, string[]>;
-  purposes: string[];
-  onPurposesChange: (purposes: string[]) => void;
 }
 
-// Email and phone for a new contact. These become contact details, which the contact page then manages.
-export function ContactContactFields({ errors, purposes, onPurposesChange }: ContactContactFieldsProps) {
+// Email and phone for a new contact, then the purposes as check-box chips (mockup: label.chip with a checkbox).
+// These become contact details, which the contact page then manages.
+export function ContactContactFields({ errors }: ContactContactFieldsProps) {
   return (
-    <div className="grid">
-      <Field label="Email">
-        <TextInput name="email" type="email" maxLength={200} autoComplete="off" />
-        <FieldErrors messages={errors.email} />
-      </Field>
-      <Field label="Phone">
-        <TextInput name="phone" type="tel" maxLength={20} autoComplete="off" />
-        <FieldErrors messages={errors.phone} />
-      </Field>
-      <ChipGroup multiple options={PURPOSES} value={purposes} onChange={onPurposesChange} label="Used for" />
-    </div>
+    <>
+      <div className="grid contact-fields">
+        <Field label="Email">
+          <TextInput name="email" type="email" maxLength={200} autoComplete="off" />
+          <FieldErrors messages={errors.email} />
+        </Field>
+        <Field label="Phone">
+          <TextInput name="phone" type="tel" maxLength={20} autoComplete="off" />
+          <FieldErrors messages={errors.phone} />
+        </Field>
+      </div>
+      <div className="chips" role="group" aria-label="Used for">
+        {PURPOSES.map((purpose) => (
+          <label key={purpose} className="chip contact-chip-check">
+            <input type="checkbox" name="purposes" value={purpose} />
+            {purpose}
+          </label>
+        ))}
+      </div>
+    </>
   );
 }

@@ -1,11 +1,15 @@
-import Link from "next/link";
-import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { dateText } from "@/lib/labels/date-text";
+import { BILLING_FREQUENCY_LABELS } from "@/server/billing/billing-constants";
+import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
+import type { BillingFrequency } from "@/generated/prisma/client";
+import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { AgreementsCard } from "./AgreementsCard";
+import { describeFeeAmount } from "./fee-lines/describe-fee-amount";
 import { serviceStatusView } from "../../../services/_lib/service-status";
 
 export interface ServicesTabProps {
@@ -13,16 +17,10 @@ export interface ServicesTabProps {
   ctx: Ctx;
 }
 
-type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number];
-type DeadlineRow = Awaited<ReturnType<typeof listDeadlines>>["rows"][number];
+type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number] & { cadence: string; next: string; billing: string };
 
-const SERVICE_COLUMNS: DataColumn<ServiceRow>[] = [
-  {
-    key: "serviceName",
-    label: "Service",
-    render: (row) => <Link href={"/services?service=" + row.id}>{row.serviceName}</Link>,
-  },
-  { key: "familyName", label: "Family", render: (row) => row.familyName },
+const COLUMNS: DataColumn<ServiceRow>[] = [
+  { key: "serviceName", label: "Service", render: (row) => <b>{row.serviceName}</b> },
   {
     key: "status",
     label: "Status",
@@ -31,27 +29,18 @@ const SERVICE_COLUMNS: DataColumn<ServiceRow>[] = [
       return <Pill tone={view.tone}>{view.label}</Pill>;
     },
   },
-  { key: "startDate", label: "Started", render: (row) => dateText(row.startDate) },
+  { key: "cadence", label: "Cadence" },
+  { key: "next", label: "Next deadline" },
+  { key: "billing", label: "Billing" },
 ];
 
-const DEADLINE_COLUMNS: DataColumn<DeadlineRow>[] = [
-  {
-    key: "ruleName",
-    label: "Deadline",
-    render: (row) => <Link href={"/deadlines?deadline=" + row.id}>{row.ruleName ?? "Deadline"}</Link>,
-  },
-  { key: "serviceName", label: "Service", render: (row) => row.serviceName ?? "" },
-  { key: "periodKey", label: "Period", render: (row) => row.periodKey ?? "" },
-  { key: "dueDay", label: "Due", render: (row) => dateText(row.dueDay) },
-];
-
-// The company's services and its next open deadlines, each linking to the Work screens.
+// The Services tab (mockup): service, status, cadence, next deadline and billing, with the whole row opening the
+// service. Cadence and billing come from the service's fee lines, the next deadline from its earliest open deadline;
+// a column the person has no permission for shows a dash. Agreements follow underneath.
 export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
-  let services: ServiceRow[];
-  let deadlines: DeadlineRow[];
+  let services: Awaited<ReturnType<typeof listClientServices>>;
   try {
     services = await listClientServices(ctx, { companyId });
-    deadlines = (await listDeadlines(ctx, { companyId, status: ["OPEN"], limit: 5 })).rows;
   } catch (err) {
     if (err instanceof PermissionError) {
       return (
@@ -62,27 +51,41 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     }
     throw err;
   }
+  const [deadlines, fees] = await Promise.all([
+    loadIfPermitted(() => listDeadlines(ctx, { companyId, status: ["OPEN"], limit: 100 })),
+    loadIfPermitted(() => listCompanyFeeLines(ctx, companyId)),
+  ]);
+  const rows: ServiceRow[] = services.map((service) => {
+    const next = deadlines?.rows.find((d) => d.serviceName === service.serviceName);
+    const lines = fees?.find((f) => f.clientServiceId === service.id)?.lines ?? [];
+    const first = lines[0];
+    return {
+      ...service,
+      cadence: first ? (BILLING_FREQUENCY_LABELS[first.billingFrequency as BillingFrequency] ?? first.billingFrequency) : "—",
+      next: next ? dateText(next.dueDay) : "—",
+      billing: lines.length > 0 ? lines.map(describeFeeAmount).join(", ") : "—",
+    };
+  });
   return (
     <>
-      <Card title="Services" subtitle={services.length + (services.length === 1 ? " service" : " services")}>
+      <Card
+        title="Services"
+        subtitle="Active services create deadlines and billing"
+        actions={
+          <ButtonLink href="/services" size="sm" icon="plus">
+            Add service
+          </ButtonLink>
+        }
+      >
         <DataTable
-          columns={SERVICE_COLUMNS}
-          rows={services}
+          columns={COLUMNS}
+          rows={rows}
           rowKey={(row) => row.id}
-          emptyText="No services yet"
-          emptyHint="Assign a service from the Services screen."
+          rowHref={(row) => "/services?service=" + row.id}
+          emptyText="No services"
         />
       </Card>
       <AgreementsCard companyId={companyId} ctx={ctx} />
-      <Card title="Next deadlines" subtitle="Open, earliest due first">
-        <DataTable
-          columns={DEADLINE_COLUMNS}
-          rows={deadlines}
-          rowKey={(row) => row.id}
-          emptyText="No open deadlines"
-          emptyHint="Deadlines appear once a service with rules is active."
-        />
-      </Card>
     </>
   );
 }

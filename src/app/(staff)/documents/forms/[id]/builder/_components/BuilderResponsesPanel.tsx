@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, EmptyState, ListRow, Pill } from "@/components/ui";
+import { Card, ListRow, Pill } from "@/components/ui";
 import type { DropoffRow } from "@/server/forms/compute-dropoff";
 import { FormDropoffCard } from "./FormDropoffCard";
 import { formatDateTime } from "@/lib/time/format";
@@ -12,15 +12,15 @@ export interface BuilderResponsesPanelProps {
   dropoff: { submitted: number; drafts: number; rows: DropoffRow[] };
 }
 
-// The responses tab of the builder: the latest responses and where people stop.
+// The responses tab of the builder: where people stop (main) and the latest responses (side).
 export function BuilderResponsesPanel({ formId, rows, dropoff }: BuilderResponsesPanelProps) {
   return (
     <div className="row">
-      <Card title="Recent responses" subtitle="Link each person to a contact" className="grow">
-        {rows.length === 0 ? (
-          <EmptyState title="No responses yet" description="Responses appear here once people submit the form." />
-        ) : (
+      <FormDropoffCard submitted={dropoff.submitted} drafts={dropoff.drafts} rows={dropoff.rows} />
+      <aside className="side-col">
+        <Card title="Recent responses">
           <div className="list">
+            {rows.length === 0 ? <p className="mut">None yet</p> : null}
             {rows.slice(0, 5).map((row) => (
               <ListRow
                 key={row.id}
@@ -31,12 +31,11 @@ export function BuilderResponsesPanel({ formId, rows, dropoff }: BuilderResponse
               />
             ))}
           </div>
-        )}
-        <p className="foot-note">
-          <Link href={"/documents/forms/" + formId + "?tab=responses"}>All responses</Link>
-        </p>
-      </Card>
-      <FormDropoffCard submitted={dropoff.submitted} drafts={dropoff.drafts} rows={dropoff.rows} />
+          <p className="foot-note">
+            <Link href={"/documents/forms/" + formId + "?tab=responses"}>All responses</Link>
+          </p>
+        </Card>
+      </aside>
     </div>
   );
 }

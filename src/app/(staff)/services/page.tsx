@@ -13,8 +13,9 @@ import { parseServicesSearch } from "./_lib/services-search";
 import { AssignServiceDialog } from "./_components/AssignServiceDialog";
 import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
-import { ServicesRoster, type RosterTableRow } from "./_components/ServicesRoster";
-import { ServicesFamilies } from "./_components/ServicesFamilies";
+import { ServicesFamilyChips } from "./_components/ServicesFamilyChips";
+import { ServicesTable } from "./_components/ServicesTable";
+import { toServiceTableRow } from "./_lib/to-service-table-row";
 import { ServicesSwitches } from "./_components/ServicesSwitches";
 import { ServicesSearchActive } from "./_components/ServicesSearchActive";
 
@@ -43,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       return (
         <>
           {header}
-          <EmptyState title="Services cannot load" description={err.message} icon="alert" />
+          <EmptyState title="Services cannot load" description={err.message} />
         </>
       );
     }
@@ -58,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         .filter((variant) => variant.isActive && !variant.archivedAt)
         .map((variant) => ({ value: variant.id, label: family.name + " · " + variant.name })),
     );
-  const rows: RosterTableRow[] = roster.rows.map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells, warnings: row.warnings, billing: row.billing }));
+  const rows = roster.serviceRows.filter((row) => !search.family || row.familyName === search.family).map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
@@ -70,26 +71,28 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       />
       <div className="tools">
         <div className="tools-l">
-          <Suspense fallback={null}>
-            <InlineSearch placeholder="Search company, UEN or service" />
-          </Suspense>
+          <ServicesSwitches search={search} counts={roster.statusCounts} />
           <ServicesSearchActive search={search} />
         </div>
-        <div className="tools-l">
-          <ServicesSwitches search={search} />
-        </div>
+        <ServicesFamilyChips search={search} families={roster.families.map((family) => family.name)} />
       </div>
-      {search.view === "families" ? (
-        <ServicesFamilies groups={roster.byFamily} search={search} />
-      ) : (
-        <ServicesRoster families={roster.families} rows={rows} search={search} showBilling={roster.showBilling} />
-      )}
+      <section className="card" aria-label="Services">
+        <ServicesTable
+          rows={rows}
+          showBilling={roster.showBilling}
+          search={
+            <Suspense fallback={null}>
+              <InlineSearch placeholder="Search companies or services" />
+            </Suspense>
+          }
+        />
+      </section>
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
-          {owner && search.service ? (
+          {owner ? (
             <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} />
           ) : (
-            <EmptyState title="Service not found" description="It may have been removed." icon="alert" />
+            <EmptyState title="Service not found" description="It may have been removed." />
           )}
         </ServiceDrawerFrame>
       ) : null}

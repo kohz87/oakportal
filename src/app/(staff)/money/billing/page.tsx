@@ -11,8 +11,10 @@ import { listOutsideEngagement } from "@/server/billing/outside/list-outside-eng
 import { AccountingSystemCard } from "./_components/AccountingSystemCard";
 import { BillingCoverageBanner } from "./_components/BillingCoverageBanner";
 import { BillingSearchForm } from "./_components/BillingSearchForm";
+import { BillingSelectionProvider } from "./_components/BillingSelectionProvider";
 import { BillingStatusTabs } from "./_components/BillingStatusTabs";
 import { BillingTable } from "./_components/BillingTable";
+import { MarkBilledButton } from "./_components/MarkBilledButton";
 import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
@@ -49,12 +51,16 @@ export default async function Page({ searchParams }: PageProps) {
     : null;
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   return (
-    <>
+    <BillingSelectionProvider>
       <PageHead
-        breadcrumb="Money"
         title="Billing"
         subtitle="Billing occurrences from active services and their fee lines"
-        actions={<ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>}
+        actions={
+          <>
+            <ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>
+            <MarkBilledButton defaultBilledDate={today} />
+          </>
+        }
       />
       <BillingCoverageBanner banner={banner} />
       {filter.companyId ? (
@@ -65,21 +71,20 @@ export default async function Page({ searchParams }: PageProps) {
       ) : null}
       <div className="tools">
         <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} filter={filter} />
-        <BillingSearchForm filter={filter} companies={companyOptions} families={families} />
       </div>
       <div className="row">
-        <section className="card grow">
+        <section className="card grow billing-main">
           <BillingTable
             rows={list.items}
-            defaultBilledDate={today}
             emptyText="No occurrences in this view"
+            filters={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}
           />
         </section>
         <aside className="side-col">
           <OutsideEngagementCard rows={outside} />
-          <AccountingSystemCard exportHref={exportHref} />
+          <AccountingSystemCard />
         </aside>
       </div>
-    </>
+    </BillingSelectionProvider>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHead } from "@/components/ui";
+import { DeferredControl, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
 import { GenerateWizard } from "./_components/GenerateWizard";
@@ -17,6 +17,7 @@ export default async function Page() {
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
+        actions={<DeferredControl label="Save draft" />}
       />
       <GenerateWizard templates={sources.templates} presets={sources.presets} companies={sources.companies} />
     </>

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { Button, Dialog } from "@/components/ui";
 import { revokeAgentTokenAction } from "../actions/revoke-agent-token-action";
 
 export interface RevokeTokenButtonProps {
@@ -10,25 +10,38 @@ export interface RevokeTokenButtonProps {
   name: string;
 }
 
-// Revokes an agent token after a confirmation. Its token stops working at once.
+// The red Revoke button; it opens a confirm dialog. The token stops working at once; calls already logged stay in the audit log.
 export function RevokeTokenButton({ tokenId, name }: RevokeTokenButtonProps) {
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const revoke = () => {
-    if (!window.confirm("Revoke " + name + "? Its token stops working at once.")) return;
     start(async () => {
       const result = await revokeAgentTokenAction(tokenId);
-      setError(result.ok ? null : result.error ?? "The token could not be revoked.");
+      if (result.ok) {
+        setError(null);
+        setOpen(false);
+      } else {
+        setError(result.error ?? "The token could not be revoked.");
+      }
       router.refresh();
     });
   };
   return (
-    <span className="acts">
-      <Button size="sm" variant="danger" disabled={pending} onClick={revoke}>
+    <>
+      <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
         Revoke
       </Button>
-      {error ? <span role="alert" className="notice">{error}</span> : null}
-    </span>
+      <Dialog open={open} onClose={() => setOpen(false)} label={"Revoke " + name}>
+        <h2>Revoke {name}?</h2>
+        <p className="mut">Its token stops working at once. Calls already logged stay in the audit log.</p>
+        {error ? <p role="alert" className="form-error">{error}</p> : null}
+        <div className="acts">
+          <Button onClick={() => setOpen(false)}>Keep</Button>
+          <Button variant="danger" disabled={pending} onClick={revoke}>Revoke access</Button>
+        </div>
+      </Dialog>
+    </>
   );
 }

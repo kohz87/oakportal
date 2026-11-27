@@ -1,16 +1,24 @@
 /* Users and roles screens: the permission matrix with five action columns, and the roles list. */
-.perm.perm-5{grid-template-columns:minmax(84px,1.3fr) repeat(5,minmax(44px,1fr))}
-.perm.perm-5>b{font-size:11.5px}
+/* Users table: the person cell (a 30px avatar, bold name, muted email). */
+.who{display:flex;gap:10px;align-items:center}
+.who>span:last-child{display:flex;flex-direction:column;min-width:0}
+.avatar.sm{width:30px;height:30px}
+.perm.perm-5{grid-template-columns:minmax(96px,1.5fr) repeat(5,minmax(40px,1fr))}
 .perm.perm-5>:not(:nth-child(6n+1)){justify-content:center}
 .perm.perm-5>:nth-child(6n+1){justify-content:flex-start}
-.perm.perm-5>span{overflow-wrap:anywhere}
 .roles-side{flex:1 1 280px;max-width:360px;gap:6px;padding:12px}
 .roles-side a.role-i{text-decoration:none}
 .roles-title{display:flex;flex-direction:column;gap:2px}
 .roles-form{display:flex;flex-direction:column;gap:12px}
-/* Signature specimen: two cards (signature, initials) with a drawing pad each. */
+/* Signature specimen: one typed-signature card; drawing pads and initials sit in a "more ways" fold. */
 .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
-.spec-current{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;margin-bottom:14px;border-radius:14px;background:var(--soft)}
+.spec-card{max-width:720px}
+.spec-preview{justify-content:center;min-height:110px;background:var(--card);border:1px solid var(--hair);padding:12px 14px;border-radius:14px}
+.spec-sig{font-size:46px}
+.spec-more{max-width:720px}
+.spec-more summary{cursor:pointer;font-weight:600;color:var(--muted);margin-bottom:14px}
+.spec-more[open] summary{color:var(--ink)}
+.spec-current{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--hair)}
 .spec-img{display:block;max-width:100%;height:auto;background:#fff;border-radius:8px}
 .spec-form{display:flex;flex-direction:column;gap:12px}
 .spec-pad{display:block;width:100%;height:auto;touch-action:none;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--hair);cursor:crosshair}
@@ -19,3 +27,45 @@
 .spec-actions label.btn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .spec-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .spec-remove{margin-top:10px}
+/* Workspace settings form */
+.ws-form{max-width:720px}
+.logo-prev{justify-content:center;min-height:90px}
+.logo-prev img{max-height:70px}
+/* Preview a client link (staff): the phone frame content */
+.cl-pick{max-width:390px;margin:0 auto;width:100%;flex-wrap:nowrap}
+.cl-pick select{flex:1 1 auto;min-width:0}
+.cl-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--hair)}
+.cl-secure{font-size:12px;color:var(--muted);display:flex;gap:4px;align-items:center}
+.cl-body{padding:18px;display:flex;flex-direction:column;gap:12px}
+.cl-body h2{font-size:22px}
+.cl-sub{color:var(--muted)}
+.cl-card{padding:14px}
+.cl-row{display:flex;gap:12px}
+.cl-avatar{width:40px;height:40px}
+.cl-text{display:flex;flex-direction:column;gap:2px}
+.cl-text span{font-size:13px;color:var(--muted)}
+.btn.cl-btn{height:46px;justify-content:center}
+.cl-foot{margin:0;font-size:12.5px;color:var(--muted);text-align:center}
+.as-text{margin:0;line-height:1.6}
+/* MCP and agents: the server tile, agent and tool tiles, Score trigger rows. */
+.mcp-hero{flex:2 1 420px;cursor:default}
+.mcp-hero .l{display:flex;align-items:center;gap:8px}
+.mcp-url{font-family:ui-monospace,Menlo,monospace;font-size:15px;overflow-wrap:anywhere;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.18)}
+.mcp-tiles{gap:12px}
+.li.mcp-tile{flex-direction:column;align-items:stretch;gap:6px;background:var(--card);border:1px solid var(--hair)}
+.li.mcp-agent{gap:8px}
+.mcp-agent .who{display:flex;gap:10px;align-items:center}
+.avatar.mcp-bot{background:var(--violetBg);color:var(--violet)}
+.mcp-meta{font-size:12.5px;color:var(--muted)}
+.mcp-tool{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
+.mcp-tool.wait{cursor:wait}
+.mcp-tool code{overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
+.mcp-trigger{cursor:pointer}
+code.wrap{overflow-wrap:anywhere}
+/* Backup and restore: the full-width card button and the schedule grid. */
+.block-btn{width:100%}
+.sched-grid{gap:10px;margin-top:8px}
+/* Audit logs and filter popovers: a plain time inside the row link, and the stacked filter form. */
+.t a.row-link .audit-t{font-weight:400}
+.filter-form{display:flex;flex-direction:column;gap:12px}
+@media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(84px,1.2fr) repeat(5,minmax(46px,1fr))}.perm.perm-5>b{font-size:11px}}

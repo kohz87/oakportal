@@ -16,10 +16,12 @@ export interface CompanyLinksCardProps {
   contactId: string;
   links: readonly CompanyLinkView[];
   companyOptions: readonly { value: string; label: string }[] | null;
+  /** Current officer roles and shareholdings by company id, for the subtitle ("Director"). */
+  roles?: ReadonlyMap<string, readonly string[]>;
 }
 
 // Companies this contact holds a role at. The link form is hidden when the person cannot read companies.
-export function CompanyLinksCard({ contactId, links, companyOptions }: CompanyLinksCardProps) {
+export function CompanyLinksCard({ contactId, links, companyOptions, roles }: CompanyLinksCardProps) {
   return (
     <Card
       title="Companies"
@@ -33,8 +35,12 @@ export function CompanyLinksCard({ contactId, links, companyOptions }: CompanyLi
           {links.map((link) => (
             <ListRow
               key={link.linkId}
-              title={<Link href={"/companies/" + link.companyId}>{link.name}</Link>}
-              subtitle={link.relationship}
+              title={
+                <Link href={"/companies/" + link.companyId} className="contact-link-ink">
+                  {link.name}
+                </Link>
+              }
+              subtitle={roles?.get(link.companyId)?.join(" · ") || link.relationship}
               right={
                 <span className="contact-inline">
                   {link.isPrimary ? <Pill tone="green">Primary</Pill> : null}

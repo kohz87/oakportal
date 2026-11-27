@@ -25,7 +25,8 @@ describe("toTaskView", () => {
     expect(view.stageLabel).toBe("Company profile");
     expect(view.stagePosition).toBe(1);
     expect(view.ownerName).toBe("Unassigned");
-    expect(view.dueLabel).toBe("1 Dec 2026");
+    expect(view.dueLabel).toBe("Tue 1 Dec 2026");
+    expect(view.latest).toBe("Working on Company profile");
     expect(view.statusLabel).toBe("In progress");
   });
 

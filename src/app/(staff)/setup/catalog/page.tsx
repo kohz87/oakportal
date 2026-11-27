@@ -14,7 +14,6 @@ export default async function Page() {
   return (
     <>
       <PageHead
-        breadcrumb="Setup · Services"
         title="Service catalog"
         subtitle="Service families and their variants, with the scope of work and default fees"
         actions={<FamilyFormDialog triggerLabel="Add service family" triggerIcon="plus" primary />}

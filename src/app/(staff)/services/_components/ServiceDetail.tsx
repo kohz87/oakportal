@@ -6,6 +6,9 @@ import { cadenceLabel } from "../_lib/cadence-label";
 import { serviceStatusView } from "../_lib/service-status";
 import type { ServiceCycleGroup } from "../_lib/group-service-cycles";
 import { EndServiceForm } from "./EndServiceForm";
+import { FormActionButton } from "../../_shared/FormActionButton";
+import { pauseServiceAction } from "../actions/pause-service-action";
+import { resumeServiceAction } from "../actions/resume-service-action";
 import { FoldPanel } from "../../_shared/FoldPanel";
 import { ServiceCycles } from "./ServiceCycles";
 import { ServiceNextDeadlines, type NextDeadline } from "./ServiceNextDeadlines";
@@ -39,6 +42,16 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
         </span>
         {readOnly ? <span className="mut">This service was removed. It is shown read-only for the record.</span> : null}
       </div>
+      {!readOnly && (service.status === "ACTIVE" || service.status === "PAUSED") ? (
+        <div className="acts">
+          {service.status === "ACTIVE" ? (
+            <FormActionButton label="Pause service" action={pauseServiceAction} fields={{ clientServiceId: service.id }} />
+          ) : (
+            <FormActionButton label="Resume service" action={resumeServiceAction} fields={{ clientServiceId: service.id }} variant="primary" />
+          )}
+          <span className="foot-note">Pausing stops new deadlines and billing; ending keeps the history.</span>
+        </div>
+      ) : null}
       <KeyValue
         pairs={[
           ["Family", service.familyName],

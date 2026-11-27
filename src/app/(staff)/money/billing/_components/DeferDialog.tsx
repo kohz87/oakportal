@@ -1,26 +1,22 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { Dialog } from "@/components/ui";
 import { DeferForm } from "./DeferForm";
 
 export interface DeferDialogProps {
+  open: boolean;
+  onClose: () => void;
   occurrenceId: string;
   currentDate: string;
   summary: string;
 }
 
-// The Defer button and its dialog for one open occurrence.
-export function DeferDialog({ occurrenceId, currentDate, summary }: DeferDialogProps) {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+// The dialog that moves the expected date of one open occurrence; the row's More menu opens it.
+export function DeferDialog({ open, onClose, occurrenceId, currentDate, summary }: DeferDialogProps) {
   return (
-    <>
-      <Button size="sm" onClick={() => setOpen(true)}>Defer</Button>
-      <Dialog open={open} onClose={close} label="Defer occurrence">
-        <h2>Defer {summary}</h2>
-        <DeferForm occurrenceId={occurrenceId} currentDate={currentDate} onDone={close} />
-      </Dialog>
-    </>
+    <Dialog open={open} onClose={onClose} label="Defer occurrence">
+      <h2>Defer {summary}</h2>
+      <DeferForm occurrenceId={occurrenceId} currentDate={currentDate} onDone={onClose} />
+    </Dialog>
   );
 }

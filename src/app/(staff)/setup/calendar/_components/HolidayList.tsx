@@ -1,4 +1,4 @@
-import { Card, EmptyState, StatRow } from "@/components/ui";
+import { Card, EmptyState } from "@/components/ui";
 import type { CalendarHolidayDto } from "@/server/calendar/to-calendar-holiday-dto";
 import { AddHolidayDialog } from "./AddHolidayDialog";
 import { HolidayRow } from "./HolidayRow";
@@ -21,11 +21,11 @@ export function HolidayList({ calendarId, years, year, holidays }: HolidayListPr
       {holidays.length === 0 ? (
         <EmptyState title="No holidays in this year" description="Import the Singapore public holidays, or add one by hand." />
       ) : (
-        <StatRow min={260}>
+        <div className="grid hol-grid">
           {holidays.map((holiday) => (
             <HolidayRow key={holiday.id} calendarId={calendarId} holiday={holiday} />
           ))}
-        </StatRow>
+        </div>
       )}
     </Card>
   );

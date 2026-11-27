@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, EmptyState, KeyValue, PageHead } from "@/components/ui";
+import { Button, Card, DeferredControl, EmptyState, ListRow, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
@@ -11,7 +11,6 @@ import { getPartial } from "@/server/templates/get-partial";
 import { listPartials } from "@/server/templates/list-partials";
 import { partialPreviewHtml } from "@/server/templates/partial-preview-html";
 import { templatesUsingPartial } from "@/server/templates/templates-using-partial";
-import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
 import { PartialEditor } from "./_components/PartialEditor";
 
 export const metadata: Metadata = { title: "Edit partial · Oakportal" };
@@ -38,10 +37,18 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <PageHead
         breadcrumb={<Link href="/setup/partials">Partials</Link>}
         title={label}
+        actions={
+          <>
+            <DeferredControl label="Save draft" />
+            <Button type="submit" form="partial-form" variant="primary">
+              {"Publish version " + (partial.version + 1)}
+            </Button>
+          </>
+        }
         subtitle={"Reference {{> " + partial.name + "}} · used in " + usedIn.length + (usedIn.length === 1 ? " template" : " templates")}
       />
       <div className="row">
-        <section className="card grow" style={{ alignSelf: "flex-start" }}>
+        <section className="card grow tpl-partial-card">
           <PartialEditor
             partials={insertable}
             partial={{
@@ -78,14 +85,14 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               </div>
             )}
           </Card>
-          <Card title="Details">
-            <KeyValue
-              pairs={[
-                ["Category", PARTIAL_CATEGORY_LABELS[partial.category] ?? partial.category],
-                ["Version", "v" + partial.version],
-                ["Last saved", formatDateTime(partial.updatedAt)],
-              ]}
-            />
+          <Card title="Versions">
+            <div className="list">
+              <ListRow
+                title={"Version " + partial.version}
+                subtitle={"Published " + formatDateTime(partial.updatedAt)}
+                right={<Pill tone="green">Live</Pill>}
+              />
+            </div>
           </Card>
         </div>
       </div>

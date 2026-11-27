@@ -8,9 +8,7 @@ import {
   INITIAL_COMPANY_ACTION_STATE,
 } from "../_lib/company-action-state";
 import type { CompanyFormDefaults } from "../_lib/company-types";
-import { CompanyFormActivityCard } from "./CompanyFormActivityCard";
 import { CompanyFormAddressCard } from "./CompanyFormAddressCard";
-import { CompanyFormCapitalCard } from "./CompanyFormCapitalCard";
 import { CompanyFormComplianceCard } from "./CompanyFormComplianceCard";
 import { CompanyFormIdentityCard } from "./CompanyFormIdentityCard";
 import { CompanyFormParties } from "./CompanyFormParties";
@@ -33,31 +31,33 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   const [state, formAction, pending] = useActionState(action, INITIAL_COMPANY_ACTION_STATE);
   const values: CompanyFormDefaults = state.values ? { ...defaults, ...state.values } : defaults;
   const editing = companyId !== undefined;
+  const buttons = (
+    <div className="acts co-end co-full">
+      <ButtonLink href={cancelHref}>Cancel</ButtonLink>
+      <Button type="submit" variant="primary" disabled={pending}>
+        {submitLabel}
+      </Button>
+    </div>
+  );
   return (
     <form action={formAction} className="grid co-form-grid">
       {companyId ? <input type="hidden" name="companyId" value={companyId} /> : null}
       <CompanyFormIdentityCard values={values} errors={state.fieldErrors} editing={editing} />
-      <CompanyFormActivityCard values={values} errors={state.fieldErrors} editing={editing} />
+      <CompanyFormAddressCard values={values} errors={state.fieldErrors} editing={editing} />
       <CompanyFormComplianceCard
         values={values}
         errors={state.fieldErrors}
         editing={editing}
         ownerOptions={ownerOptions}
+        actions={withParties ? undefined : buttons}
       />
-      <CompanyFormAddressCard values={values} errors={state.fieldErrors} editing={editing} />
-      <CompanyFormCapitalCard values={values} errors={state.fieldErrors} editing={editing} />
       {withParties ? <CompanyFormParties key={state.attempt ?? 0} state={state} /> : null}
       {state.error ? (
         <div className="co-full">
           <AuthNotice tone="bad" title={state.error} />
         </div>
       ) : null}
-      <div className="acts co-full co-end">
-        <ButtonLink href={cancelHref}>Cancel</ButtonLink>
-        <Button type="submit" variant="primary" disabled={pending}>
-          {submitLabel}
-        </Button>
-      </div>
+      {withParties ? buttons : null}
     </form>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
+import { Button, Pill } from "@/components/ui";
 import type { ActionResult } from "../../../_shared/action-result";
 import { moveStageAction } from "../../actions/move-stage-action";
 import { removeStageAction } from "../../actions/remove-stage-action";
@@ -45,21 +45,24 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
     start(async () => report(await removeStageAction(null, formData)));
   }
 
-  const parts: string[] = [row.typeLabel];
+  const parts: string[] = [];
   if (!row.isRequired) parts.push("Optional");
+  parts.push(row.limitDays ? "Limit " + String(row.limitDays) + " days" : "Set the time limit");
   if (row.branchText) parts.push(row.branchText);
   if (row.description) parts.push(row.description);
 
   return (
     <>
-      <div className="li">
-        <span className="a">
-          <b>
-            {index + 1}. {row.name}
-          </b>
-          <span>{parts.join(" · ")}</span>
+      <div className="li boxed stage-box">
+        <span className="stage-id">
+          <span className="avatar stage-n">{index + 1}</span>
+          <span className="a">
+            <b>{row.name}</b>
+            <span>{parts.join(" · ")}</span>
+          </span>
         </span>
-        <span className="acts">
+        <span className="acts stage-acts">
+          <Pill tone="blue">{row.typeLabel}</Pill>
           <Button size="sm" disabled={pending || index === 0} onClick={() => move(-1)}>
             Up
           </Button>

@@ -29,6 +29,8 @@ describe("navigation map", () => {
     expect(sectionOfPath("/documents/esigning/new")).toBe("docs");
     expect(sectionOfPath("/documents/forms/f1/responses/r1")).toBe("docs");
     expect(sectionOfPath("/setup/roles?tab=2")).toBe("setup");
+    expect(sectionOfPath("/profile/signature")).toBe("profile");
+    expect(sectionOfPath("/preview")).toBe("profile");
     expect(sectionOfPath("/nowhere")).toBeNull();
   });
 

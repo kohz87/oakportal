@@ -1,8 +1,10 @@
 /* Contact pages: hint and error text that wraps at 390px, and small layout helpers for the contacts screens. */
 .contact-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
-.contact-toolbar { margin-bottom: 12px; }
 .contact-pad { padding: 8px 0; }
-.contact-actions-end { justify-content: flex-end; }
-.contact-section-gap { margin-top: 20px; }
 .contact-check { display: flex; align-items: center; gap: 6px; }
+.contact-actions-end { justify-content: flex-end; }
 .contact-id { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.contact-link-ink { color: inherit; }
+.contact-fields { --min: 200px; gap: 12px; }
+.contact-chip-check { gap: 6px; cursor: pointer; }
+.contact-chip-check input { accent-color: var(--ink); }

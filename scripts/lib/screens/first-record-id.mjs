@@ -10,7 +10,7 @@ export async function firstRecordId(page, listUrl, linkPrefix) {
       for (const link of document.querySelectorAll("main a[href]")) {
         const href = link.getAttribute("href") || "";
         if (!href.startsWith(prefix)) continue;
-        const id = href.slice(prefix.length).split(/[/?#]/)[0];
+        const id = href.slice(prefix.length).split(/[/?#&]/)[0];
         if (id && !skip.has(id)) return id;
       }
       return "";

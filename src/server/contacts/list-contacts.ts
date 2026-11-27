@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { maskIdNumber } from "@/lib/crypto/id-number/mask-id-number";
 import { getScopedDb } from "@/lib/db/scoped";
+import { pickPrimaryDetails } from "@/server/companies/pick-primary-details";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { hashIdNumber } from "@/lib/crypto/id-number/hash-id-number";
@@ -35,6 +36,12 @@ export async function listContacts(ctx: Ctx, input: unknown) {
   }
   const rows = await db.contact.findMany({ where, orderBy: [{ fullName: "asc" }, { id: "asc" }], take: limit });
   const links = await loadContactCompanyLinks(ctx, rows.map((row) => row.id));
+  const details = await db.contactDetail.findMany({
+    where: { deletedAt: null, contactId: { in: rows.map((row) => row.id) }, detailType: { in: ["EMAIL", "PHONE"] } },
+    orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }, { id: "asc" }],
+    select: { contactId: true, detailType: true, value: true },
+  });
+  const primary = pickPrimaryDetails(details);
   return rows.map((row) => ({
     id: row.id,
     contactType: row.contactType,
@@ -43,6 +50,8 @@ export async function listContacts(ctx: Ctx, input: unknown) {
     identificationType: row.identificationType,
     idNumberMasked: maskIdNumber(row.idNumberPrefix, row.idNumberLast4, row.idNumberEncrypted !== null),
     nationality: row.nationality,
+    email: primary.get(row.id)?.email ?? null,
+    phone: primary.get(row.id)?.phone ?? null,
     companies: links.get(row.id) ?? [],
     isActive: row.isActive,
     updatedAt: row.updatedAt,

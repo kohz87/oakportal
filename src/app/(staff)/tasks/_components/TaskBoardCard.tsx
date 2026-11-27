@@ -4,21 +4,22 @@ import type { TaskRowView } from "../_lib/to-task-view";
 
 export interface TaskBoardCardProps {
   task: TaskRowView;
+  /** Link that opens the task in the drawer. */
+  href: string;
 }
 
-// One task on the board. The whole card is a link to the task page. The company name has its own
-// line; the status pill sits on the meta row below so it never shrinks next to a long name.
-export function TaskBoardCard({ task }: TaskBoardCardProps) {
+// One task on the board (mockup: company and status pill, the task, then owner and due date). The whole card opens the drawer.
+export function TaskBoardCard({ task, href }: TaskBoardCardProps) {
   return (
-    <Link href={"/tasks/" + task.id} className="card board-card">
-      <b className="board-co">{task.companyName}</b>
-      <span className="mut">{task.title}</span>
-      <span className="board-meta">
+    <Link href={href} className="card board-card">
+      <span className="board-top">
+        <b className="board-co">{task.companyName}</b>
         <Pill tone={task.statusTone}>{task.statusLabel}</Pill>
-        <span className="mut">{task.dueLabel}</span>
       </span>
+      <span className="board-note">{task.title}</span>
       <span className="board-foot">
         <span>{task.ownerName}</span>
+        <span>{task.dueLabel}</span>
       </span>
     </Link>
   );

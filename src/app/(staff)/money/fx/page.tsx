@@ -11,6 +11,7 @@ import { DefaultSourceCard } from "./_components/DefaultSourceCard";
 import { RateFilters } from "./_components/RateFilters";
 import { RateRowActions } from "./_components/RateRowActions";
 import { SyncButtons } from "./_components/SyncButtons";
+import { formatRate } from "./_lib/format-rate";
 import { parseRateFilters } from "./_lib/parse-rate-filters";
 
 export const metadata: Metadata = { title: "Exchange rates · Oakportal" };
@@ -23,13 +24,13 @@ const COLUMNS: readonly DataColumn<ExchangeRateDto>[] = [
     label: "Currency",
     width: "nowrap",
     render: (rate) => (
-      <>
+      <span>
         <b>{rate.sourceCurrency}</b> to SGD
-      </>
+      </span>
     ),
   },
-  { key: "rate", label: "Rate", numeric: true },
-  { key: "inverseRate", label: "Inverse", numeric: true },
+  { key: "rate", label: "Rate", numeric: true, render: (rate) => formatRate(rate.rate) },
+  { key: "inverseRate", label: "Inverse", numeric: true, render: (rate) => formatRate(rate.inverseRate) },
   {
     key: "sourceLabel",
     label: "Source",
@@ -57,7 +58,6 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   return (
     <>
       <PageHead
-        breadcrumb="Money"
         title="Exchange rates"
         subtitle="MAS rates and manual overrides used for home-currency conversion"
         actions={
@@ -69,7 +69,11 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       />
       <DefaultSourceCard />
       <section className="card">
-        <RateFilters filters={filters} />
+        <div className="tools">
+          <div className="tools-l">
+            <RateFilters filters={filters} />
+          </div>
+        </div>
         <DataTable
           columns={COLUMNS}
           rows={rates}

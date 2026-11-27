@@ -1,19 +1,23 @@
+import type { ReactNode } from "react";
 import { Card, Field, SelectInput, type SelectOption } from "@/components/ui";
 import { FYE_OPTIONS } from "../_lib/company-options";
 import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
 import { firstFieldError } from "../_lib/first-field-error";
+import { CompanyFormCapitalFields } from "./CompanyFormCapitalFields";
 import { FieldError } from "./FieldError";
 
 const FYE_WITH_BLANK: readonly SelectOption[] = [{ value: "", label: "Not set" }, ...FYE_OPTIONS];
 
 export interface CompanyFormComplianceCardProps extends CompanyFormCardProps {
   ownerOptions: readonly SelectOption[];
+  /** The Cancel and Create buttons, when they sit in this card (mockup). */
+  actions?: ReactNode;
 }
 
-// Financial year end and the owner of the client.
-export function CompanyFormComplianceCard({ values, errors, ownerOptions }: CompanyFormComplianceCardProps) {
+// "Compliance and capital" (mockup): financial year end, owner and paid-up capital.
+export function CompanyFormComplianceCard({ values, errors, editing, ownerOptions, actions }: CompanyFormComplianceCardProps) {
   return (
-    <Card title="Compliance">
+    <Card title="Compliance and capital">
       <div className="grid co-field-grid">
         <Field label="Financial year end">
           <SelectInput name="fye" options={FYE_WITH_BLANK} defaultValue={values.fye} />
@@ -24,6 +28,8 @@ export function CompanyFormComplianceCard({ values, errors, ownerOptions }: Comp
           <FieldError message={firstFieldError(errors, ["ownerUserId"])} />
         </Field>
       </div>
+      <CompanyFormCapitalFields values={values} errors={errors} editing={editing} />
+      {actions}
     </Card>
   );
 }

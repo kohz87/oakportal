@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, ButtonLink, Card, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
+import { Button, ButtonLink, Card, DeferredControl, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError, PermissionError } from "@/lib/errors";
@@ -14,7 +14,7 @@ import { RenameForm } from "./_components/RenameForm";
 import { CommentList } from "./_components/CommentList";
 import { FinaliseForm } from "./_components/FinaliseForm";
 import { GeneratedPdfPreview } from "./_components/GeneratedPdfPreview";
-import { UnlockForm } from "./_components/UnlockForm";
+import { UnlockButton } from "./_components/UnlockButton";
 import { documentDetailPairs } from "./_lib/document-detail-pairs";
 
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
@@ -53,6 +53,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               </ButtonLink>
             ) : null}
             {isDraft ? <FinaliseForm documentId={doc.id} /> : null}
+            {isFinal ? <UnlockButton documentId={doc.id} /> : null}
             {isFinal ? (
               <ButtonLink href={"/documents/esigning/new?generated=" + doc.id} icon="pen">
                 Send for e-signing
@@ -67,22 +68,26 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 Download PDF
               </a>
             ) : null}
+            <DeferredControl label="Download DOCX" />
           </>
         }
       />
       <div className="row">
         <section className="grow">
-          <Card
-            title="Document"
-            subtitle={doc.hasPdf ? (isFinal ? "Final PDF, locked" : "Draft PDF") : "Not rendered yet"}
-          >
+          <section className="card gen-stage">
+            <div className="tools">
+              <span className="gen-caption">{doc.hasPdf ? (isFinal ? "Final PDF, locked" : "Draft PDF") : "Not rendered yet"}</span>
+              <ButtonLink href="#comments" size="sm">
+                Comments{commentCount > 0 ? " (" + commentCount + ")" : ""}
+              </ButtonLink>
+            </div>
             {doc.hasPdf ? (
               <GeneratedPdfPreview src={"/documents/generated/" + doc.id + "/file"} />
             ) : (
               <EmptyState title="No PDF yet" description="Generate this document from Generate documents." />
             )}
-          </Card>
-          <Card title="Comments" subtitle={commentCount === 1 ? "1 open comment" : commentCount + " open comments"}>
+          </section>
+          <Card id="comments" title="Comments" subtitle={commentCount === 1 ? "1 open comment" : commentCount + " open comments"}>
             <CommentList documentId={doc.id} comments={comments} />
             <AddCommentForm documentId={doc.id} />
           </Card>
@@ -91,16 +96,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           <Card title="Details">
             <KeyValue pairs={documentDetailPairs(doc)} />
           </Card>
+          <DocumentEnvelopesCard envelopes={envelopes} />
           <Card title="Name and archive" subtitle={doc.status === "ARCHIVED" ? "Archived documents are hidden from the default list." : undefined}>
             <RenameForm documentId={doc.id} title={doc.title} />
             <ArchiveToggleForm documentId={doc.id} archived={doc.status === "ARCHIVED"} />
           </Card>
-          {isFinal ? (
-            <Card title="Unlock to edit" subtitle="Puts the document back to draft. The reason is kept in the audit log.">
-              <UnlockForm documentId={doc.id} />
-            </Card>
-          ) : null}
-          <DocumentEnvelopesCard envelopes={envelopes} />
         </aside>
       </div>
     </>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHead } from "@/components/ui";
+import { DeferredControl, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { listAuditForContact } from "@/server/audit-history/list-audit-for-contact";
 import { ContactAuditTable } from "../../_components/ContactAuditTable";
 import { loadContactOrNotFound } from "../../_data/load-contact-or-not-found";
@@ -16,7 +16,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const history = await listAuditForContact(ctx, { contactId: id, limit: 100 });
   const rows = history.map((row) => ({
     id: row.id,
-    when: formatDateTime(row.at),
+    when: formatRelativeDateTime(row.at),
     action: row.action,
     summary: row.summary,
     actor: row.actorName || "System",
@@ -30,6 +30,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             <Link href="/contacts">Contacts</Link> / <Link href={"/contacts/" + id}>{contact.fullName}</Link> / Audit history
           </>
         }
+        actions={<DeferredControl label="Export CSV" icon="docs" />}
         title="Audit history"
         subtitle={contact.fullName + " · views of the ID number are logged here too"}
       />

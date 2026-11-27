@@ -1,29 +1,36 @@
 /* Home page (Start here hero and the three cards). Layout comes from score.css (.hero-card, .big3, .irow). */
-.home-summary{min-width:0}
+.home-summary{min-width:0;gap:4px}
+.bign b.red{color:var(--red)}
 .home-empty{color:var(--muted);margin:8px 0}
-.home-footer{margin-top:auto;padding-top:10px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px}
+.home-footer{margin-top:auto;padding-top:10px;font-size:13.5px}
 .home-row-context{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-row-action{flex:0 0 auto}
-.home-day{display:flex;flex-direction:column}
-.home-day-label{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.cmk.home-mark-none{background:#52525B}
 .home-hero-plain{grid-template-columns:minmax(0,1fr)}
 .home-hero-main{min-width:0}
 .home-hero-pills{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
-.home-hero-title{font-size:25px;font-weight:600;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.home-hero-pillrow{margin-bottom:10px}
+.home-hero-meta{font-size:13px;color:var(--muted)}
+.home-hero-name{display:flex;align-items:center;gap:14px}
+.cmk.home-hero-mark{width:44px;height:44px;border-radius:13px;font-size:15px}
+.home-hero-text{min-width:0}
+.home-hero-link,.home-hero-text h2{font-size:25px;font-weight:600;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.home-hero-detail{font-size:14.5px;color:var(--muted);margin-top:2px}
+.home-hero-title-plain{font-size:24px;margin:0}
 .home-hero-context{font-size:14.5px;color:var(--muted);margin:6px 0 0}
-.home-hero-action{display:flex;justify-content:flex-start}
-.home-score-strip{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 22px}
-.home-score-head{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
-.home-score-head b{display:block}
-.home-score-head span{font-size:13.5px;color:var(--muted)}
-.home-hero-action{min-width:0}
+.home-hero-action{display:flex;justify-content:flex-start;min-width:0}
 .home-hero-action>.sbox{width:100%}
+.home-score-strip{flex-direction:row;align-items:center;gap:14px 26px;flex-wrap:wrap;padding:16px 22px}
+.home-score-head{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0}
+.home-score-head b{display:block;font-size:15px}
+.home-score-head span{font-size:13.5px;color:var(--muted)}
+.home-score-head a{font-size:13.5px}
+.smk.home-strip-mark{width:32px;height:32px;border-radius:10px;flex:0 0 auto;font-size:15px}
 .home-sbox-mark{width:30px;height:30px;flex:0 0 auto}
 .home-sbox-mark-sm{width:18px;height:18px;font-size:10px;flex:0 0 auto}
 .home-sbox-acts{align-items:flex-start}
 .home-sbox-push{margin-left:auto}
 .home-sbox-off{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--hair);padding-top:10px}
-.home-sbox-off a{color:var(--violet);text-decoration:underline}
 .home-draft-lines p{margin:0;overflow-wrap:anywhere}
 .home-draft-lines p+p{margin-top:4px}
 .home-score-strip .score-strip{flex:1 1 260px;min-width:0}

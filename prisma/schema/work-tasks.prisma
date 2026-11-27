@@ -47,6 +47,8 @@ model TaskPipelineStage {
   icon         String              @db.VarChar(100)
   isRequired   Boolean             @default(true)
   actionConfig Json?
+  // Optional time limit in days for this stage; the chart shows red bars when the average passes it.
+  limitDays    Int?
   createdAt    DateTime            @default(now())
   workspace    Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   version      TaskPipelineVersion @relation(fields: [workspaceId, versionId], references: [workspaceId, id], onDelete: Cascade)
@@ -71,6 +73,9 @@ model Task {
   status               TaskStatus          @default(NOT_STARTED)
   priority             TaskPriority        @default(MEDIUM)
   dueDate              DateTime?           @db.Date
+  // Why the task failed, and when; set only while status is FAILED.
+  failureReason        String?             @db.VarChar(500)
+  failedAt             DateTime?
   snapshotLockedAt     DateTime?
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt

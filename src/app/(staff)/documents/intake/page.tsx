@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EmptyState, PageHead } from "@/components/ui";
+import { VaultRequestButton } from "../vault/_components/VaultRequestButton";
+import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { getIntakeItem } from "@/server/intake/get-intake-item";
 import { listLinkOptions } from "@/server/intake/list-link-options";
@@ -26,17 +27,22 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const detail = selectedId ? await getIntakeItem(ctx, { proposalId: selectedId }) : null;
   const needsLink = detail?.status === "PENDING" && (detail.needsCompany || detail.needsContact);
   const linkOptions = needsLink ? await listLinkOptions(ctx, {}) : undefined;
+  // The data request button needs the vault company list; a role without vault access simply does not see it.
+  const companies = await listVaultCompanyOptions(ctx).catch(() => null);
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/documents/vault">Documents</Link>}
         title="Intake inbox"
         subtitle="Everything coming in from clients and agents, checked before it changes a record"
+        actions={
+          companies ? (
+            <VaultRequestButton label="Send a data request" companies={companies.map((company) => ({ value: company.id, label: company.name }))} />
+          ) : null
+        }
       />
       {list.counts.ALL === 0 ? (
         <section className="card">
           <EmptyState
-            icon="check"
             title="All caught up"
             description="New form answers, BizFiles, emails and agent proposals land here."
           />

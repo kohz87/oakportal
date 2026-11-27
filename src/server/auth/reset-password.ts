@@ -6,6 +6,8 @@ import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { firstActiveCtx } from "@/lib/workspace/first-active-ctx";
+import { assertPasswordNotReused } from "./assert-password-not-reused";
+import { recordPasswordHistory } from "./record-password-history";
 import { resetPasswordSchema } from "./schemas";
 
 const INVALID_LINK = "This reset link is invalid or has expired.";
@@ -24,6 +26,8 @@ export async function resetPassword(input: unknown): Promise<void> {
   const owner = await db.user.findUnique({ where: { id: row.userId }, select: { status: true } });
   if (owner?.status !== "ACTIVE") throw invalid();
   const ctx = await firstActiveCtx(row.userId);
+  // A refused password leaves the link usable, so the person can try another.
+  await assertPasswordNotReused(row.userId, password, "password");
   // Hashing is slow, so it happens only once the token is known to be good.
   const passwordHash = await hashPassword(password);
 
@@ -38,6 +42,7 @@ export async function resetPassword(input: unknown): Promise<void> {
       where: { id: row.userId },
       data: { passwordHash, mustChangePassword: false },
     });
+    await recordPasswordHistory(tx, row.userId, passwordHash);
     await revokeUserSessions(row.userId, tx);
     if (ctx) {
       await writeAudit(tx, ctx, {

@@ -8,6 +8,7 @@ import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import { EsigningTabs } from "./_components/EsigningTabs";
 import { EsigningSavedViews } from "./_components/EsigningSavedViews";
 import { savedViewsKey } from "./_lib/saved-views-key";
+import { EsigningDropStrip } from "./_components/EsigningDropStrip";
 import { EsigningViewToggle } from "./_components/EsigningViewToggle";
 import { readEnvelopeListParams } from "./_lib/read-envelope-list-params";
 
@@ -25,7 +26,6 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb="Documents"
         title="E-signing"
         subtitle="Prepare, send and track documents for signature; signers use a link, no account needed"
         actions={
@@ -34,15 +34,25 @@ export default async function Page({ searchParams }: PageProps) {
           </ButtonLink>
         }
       />
+      <EsigningDropStrip />
       <div className="tools">
         <EsigningTabs params={params} counts={list.counts} />
-        <InlineSearch placeholder="Search envelopes, documents, recipients" />
         <EsigningViewToggle params={params} />
       </div>
-      <EsigningSavedViews params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />
       {params.view === "table" ? (
         <section className="card">
-          <EsigningQueueTable rows={list.rows} />
+          <EsigningQueueTable
+            rows={list.rows}
+            search={<InlineSearch placeholder="Search envelopes, documents, recipients" />}
+            views={
+              <details className="esg-views">
+                <summary className="btn sm">Saved views</summary>
+                <div className="esg-views-pop">
+                  <EsigningSavedViews params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />
+                </div>
+              </details>
+            }
+          />
         </section>
       ) : (
         <EsigningCards rows={list.rows} />

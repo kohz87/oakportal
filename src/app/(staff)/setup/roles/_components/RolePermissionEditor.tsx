@@ -1,12 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button } from "@/components/ui";
 import type { MatrixRow } from "@/server/admin-identity/build-permission-matrix";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormError } from "../../../_shared/FormError";
 import { setRolePermissionsAction } from "../actions/set-role-permissions-action";
-import { MATRIX_ACTIONS } from "../_lib/matrix-columns";
+import { MATRIX_ACTIONS, ROLE_FORM_ID } from "../_lib/matrix-columns";
 import { PermissionRow } from "./PermissionRow";
 
 export interface RolePermissionEditorProps {
@@ -15,14 +14,15 @@ export interface RolePermissionEditorProps {
   canEdit: boolean;
 }
 
-// The matrix for one role. Saving posts every checked box; the server diffs them against what is stored.
+// The matrix for one role. Saving (the card header's Save changes button, linked by form id) posts every checked box;
+// the server diffs them against what is stored.
 export function RolePermissionEditor({ roleId, matrix, canEdit }: RolePermissionEditorProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(setRolePermissionsAction, null);
+  const [state, formAction] = useActionState<ActionState, FormData>(setRolePermissionsAction, null);
   return (
-    <form action={formAction} className="roles-form">
+    <form action={formAction} className="roles-form" id={ROLE_FORM_ID}>
       <input type="hidden" name="roleId" value={roleId} />
       <div className="perm perm-5">
-        <b>Resource</b>
+        <b>Module</b>
         {MATRIX_ACTIONS.map((column) => (
           <b key={column.action}>{column.label}</b>
         ))}
@@ -31,14 +31,7 @@ export function RolePermissionEditor({ roleId, matrix, canEdit }: RolePermission
         ))}
       </div>
       <FormError state={state} />
-      {canEdit ? (
-        <div className="svc-actions">
-          {state?.ok ? <span className="foot-note" role="status">Saved</span> : null}
-          <Button type="submit" variant="primary" disabled={pending}>Save changes</Button>
-        </div>
-      ) : (
-        <p className="foot-note">System roles are fixed and cannot be changed.</p>
-      )}
+      {canEdit && state?.ok ? <span className="foot-note" role="status">Saved</span> : null}
     </form>
   );
 }

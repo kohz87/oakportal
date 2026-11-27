@@ -1,28 +1,40 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Field, TextArea } from "@/components/ui";
+import { useActionState, useEffect, useState } from "react";
+import { Button, Dialog, Field, TextArea } from "@/components/ui";
 import { voidEnvelopeAction } from "../actions/void-envelope-action";
 import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
 import { EsigningMessage } from "./EsigningMessage";
 
-// Voids the envelope after a reason is given. Signatures already given stay in the audit trail.
+// The Void button opens a confirmation. Signatures already given stay in the audit trail.
 export function VoidEnvelopeForm({ envelopeId }: { envelopeId: string }) {
+  const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(voidEnvelopeAction, IDLE_ESIGNING_STATE);
+  useEffect(() => {
+    if (state.ok && state.message) setOpen(false);
+  }, [state]);
   return (
-    <details>
-      <summary className="btn d">Void</summary>
-      <form action={formAction} className="stack">
-        <input type="hidden" name="envelopeId" value={envelopeId} />
-        <Field label="Reason for voiding">
-          <TextArea name="reason" required maxLength={500} rows={2} />
-        </Field>
-        <p className="foot-note">Signers can no longer open it. Signatures already given stay in the audit trail.</p>
-        <Button type="submit" variant="danger" disabled={pending}>
-          Void envelope
-        </Button>
-        <EsigningMessage state={state} />
-      </form>
-    </details>
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>
+        Void
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Void this envelope?">
+        <h2>Void this envelope?</h2>
+        <p className="mut">Signers can no longer open it. Signatures already given stay in the audit trail.</p>
+        <form action={formAction} className="stack">
+          <input type="hidden" name="envelopeId" value={envelopeId} />
+          <Field label="Reason for voiding">
+            <TextArea name="reason" required maxLength={500} rows={2} />
+          </Field>
+          <EsigningMessage state={state} />
+          <div className="acts">
+            <Button onClick={() => setOpen(false)}>Keep it</Button>
+            <Button type="submit" variant="danger" disabled={pending}>
+              Void envelope
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
   );
 }

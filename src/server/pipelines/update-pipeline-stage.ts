@@ -34,10 +34,11 @@ export async function updatePipelineStage(ctx: Ctx, input: unknown) {
     if (patch.name !== undefined) data.name = patch.name;
     if (patch.description !== undefined) data.description = patch.description;
     if (patch.isRequired !== undefined) data.isRequired = patch.isRequired;
+    if (patch.limitDays !== undefined) data.limitDays = patch.limitDays;
     const updated = await tx.taskPipelineStage.update({
       where: { id: stageId },
       data,
-      select: { id: true, name: true, position: true, actionType: true, icon: true, isRequired: true, actionConfig: true },
+      select: { id: true, name: true, position: true, actionType: true, icon: true, isRequired: true, limitDays: true, actionConfig: true },
     });
     assertBranchesValid(version.stages.map((s) => (s.id === stageId ? { ...updated } : { ...s })));
     await writeAudit(tx, ctx, {
@@ -45,8 +46,8 @@ export async function updatePipelineStage(ctx: Ctx, input: unknown) {
       resource: "pipelines",
       resourceId: version.id,
       summary: "Updated stage " + updated.name + " in a draft",
-      after: { stageId, actionType: updated.actionType },
+      after: { stageId, actionType: updated.actionType, limitDays: updated.limitDays },
     });
-    return { id: updated.id, versionId: version.id, name: updated.name, position: updated.position, actionType: updated.actionType, icon: updated.icon, isRequired: updated.isRequired };
+    return { id: updated.id, versionId: version.id, name: updated.name, position: updated.position, actionType: updated.actionType, icon: updated.icon, isRequired: updated.isRequired, limitDays: updated.limitDays };
   });
 }

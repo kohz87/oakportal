@@ -1,8 +1,6 @@
-import { Card, KeyValue, Pill, StatusPill } from "@/components/ui";
+import { Card, DeferredControl, ListRow, StatusPill } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { dateText } from "@/lib/labels/date-text";
-import { riskText } from "@/lib/labels/risk-text";
-import { riskTone } from "@/lib/labels/risk-tone";
 import { SetRiskForm } from "./SetRiskForm";
 
 export interface ScreeningTabProps {
@@ -10,20 +8,31 @@ export interface ScreeningTabProps {
   view: CompanyView;
 }
 
-// Risk rating and the last screening status. A status that is not clear is never shown as clear.
+// The Screening tab (mockup): one row for the company and one for each current officer, each with its status. The
+// company's result is stored; per-person results arrive with the Sentroweb connector, so people show the company's
+// status and a possible match is never shown as clear. Run check is deferred (DeferredControl); the risk rating can
+// still be set by hand underneath.
 export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
   const c = view.company;
+  const status = c.screeningStatus ?? "Not run";
+  const people = view.officers.filter((officer) => officer.isCurrent);
   return (
     <>
-      <Card title="Screening" subtitle="A possible match is never shown as clear">
-        <KeyValue
-          pairs={[
-            ["Risk rating", <Pill key="risk" tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>],
-            ["Screening status", <StatusPill key="status" status={c.screeningStatus ?? "Not run"} />],
-            ["Last screened", dateText(c.screenedAt)],
-          ]}
-        />
-        <p className="foot-note">Running a Sentroweb check from here comes after launch.</p>
+      <Card
+        title="Screening"
+        subtitle="Sentroweb AML/CFT checks of the company, its directors and shareholders. A possible match is never shown as clear."
+        actions={<DeferredControl label="Run check" connector="Sentroweb" size="sm" />}
+      >
+        <div className="list">
+          <ListRow
+            title={c.name}
+            subtitle={"Entity" + (c.screenedAt ? " · last screened " + dateText(c.screenedAt) : "")}
+            right={<StatusPill status={status} />}
+          />
+          {people.map((person) => (
+            <ListRow key={person.id} title={person.name} subtitle="Individual" right={<StatusPill status={status} />} />
+          ))}
+        </div>
       </Card>
       <Card title="Set risk rating" subtitle="Recorded in the audit history">
         <SetRiskForm companyId={companyId} riskRating={c.riskRating} />

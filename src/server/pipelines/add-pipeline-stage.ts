@@ -34,9 +34,10 @@ export async function addPipelineStage(ctx: Ctx, input: unknown) {
         actionType: stage.actionType,
         icon,
         isRequired,
+        limitDays: stage.limitDays ?? null,
         actionConfig: jsonObject(config) as Prisma.InputJsonObject,
       },
-      select: { id: true, name: true, position: true, actionType: true, actionConfig: true },
+      select: { id: true, name: true, position: true, actionType: true, actionConfig: true, limitDays: true },
     });
     assertBranchesValid([...version.stages.map((s) => ({ ...s, id: s.id })), { ...row, id: row.id, actionType: row.actionType }]);
     await writeAudit(tx, ctx, {
@@ -46,6 +47,6 @@ export async function addPipelineStage(ctx: Ctx, input: unknown) {
       summary: "Added stage " + row.name + " to a draft",
       after: { stageId: row.id, position: row.position, actionType: row.actionType },
     });
-    return { id: row.id, versionId, name: row.name, position: row.position, actionType: row.actionType, icon, isRequired };
+    return { id: row.id, versionId, name: row.name, position: row.position, actionType: row.actionType, icon, isRequired, limitDays: row.limitDays };
   });
 }

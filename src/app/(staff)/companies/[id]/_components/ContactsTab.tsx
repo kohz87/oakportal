@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { Card, DataTable, EmptyState, type DataColumn } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { LinkContactButton } from "./LinkContactButton";
@@ -15,7 +15,6 @@ type LinkRow = {
   isPrimary: boolean;
   isPoc: boolean;
   contactId: string | null;
-  actions: string;
 };
 
 export interface ContactsTabProps {
@@ -35,36 +34,17 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
     isPrimary: link.isPrimary,
     isPoc: link.isPoc,
     contactId: link.contact ? link.contact.id : null,
-    actions: "",
   }));
   const columns: DataColumn<LinkRow>[] = [
     {
       key: "name",
       label: "Name",
-      render: (row) => (row.contactId ? <Link href={"/contacts/" + row.contactId}>{row.name}</Link> : row.name),
+      render: (row) => <b>{row.contactId ? <Link href={"/contacts/" + row.contactId}>{row.name}</Link> : row.name}</b>,
+      sub: (row) => [row.relationship, row.isPrimary ? "Primary" : "", row.isPoc ? "Point of contact" : ""].filter(Boolean).join(" · "),
     },
-    { key: "type", label: "Type" },
-    { key: "email", label: "Email" },
-    { key: "phone", label: "Phone" },
-    { key: "relationship", label: "Role" },
-    {
-      key: "isPrimary",
-      label: "Flags",
-      render: (row) => (
-        <>
-          {row.isPrimary ? <Pill tone="blue">Primary</Pill> : null}
-          {row.isPoc ? <Pill tone="violet">POC</Pill> : null}
-        </>
-      ),
-    },
-    {
-      key: "actions",
-      label: "",
-      render: (row) =>
-        row.contactId ? (
-          <UnlinkContactButton companyId={companyId} contactId={row.contactId} relationship={row.relationship} />
-        ) : null,
-    },
+    { key: "type", label: "Type", render: (row) => row.type || "—" },
+    { key: "email", label: "Email", render: (row) => row.email || "—" },
+    { key: "phone", label: "Phone", render: (row) => row.phone || "—" },
   ];
   if (!view.canReadContacts) {
     return (
@@ -78,7 +58,15 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
   }
   return (
     <Card title="Contact details" subtitle="People linked to this company" actions={<LinkContactButton companyId={companyId} />}>
-      <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} emptyText="No contacts linked" emptyHint="Link a contact to record who speaks for the company." />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowActions={(row) =>
+          row.contactId ? <UnlinkContactButton companyId={companyId} contactId={row.contactId} relationship={row.relationship} /> : null
+        }
+        emptyText="No contacts linked"
+      />
     </Card>
   );
 }

@@ -3,6 +3,8 @@ import type { AuditPageFilter } from "@/server/audit-log/schemas";
 export interface AuditHrefPatch {
   page?: number | null;
   channel?: string | null;
+  resource?: string | null;
+  action?: string | null;
   entry?: string | null;
 }
 

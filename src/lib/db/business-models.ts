@@ -1,5 +1,5 @@
 // Models that hold workspace data. getScopedDb() adds workspaceId to every query on these.
-// Identity models (User, Session, Membership, Workspace, RolePermission, PasswordResetToken, JobRun)
+// Identity models (User, Session, Membership, Workspace, RolePermission, PasswordResetToken, UserPasswordHistory, JobRun)
 // are not reachable through getScopedDb; they are used raw inside the allowed folders only.
 export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile", "OutboxEmail", "Role",
   "Company", "CompanyFormerName", "CompanyAddress", "CompanySharePointFolder", "NoteTab", "CompanyOfficer",

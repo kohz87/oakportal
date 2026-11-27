@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SearchBox, SegmentedControl } from "@/components/ui";
+import { DeferredControl, SearchBox, SegmentedControl } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
 import { UploadDropZone } from "./UploadDropZone";
@@ -36,7 +36,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
             { value: "upload", label: "Upload" },
           ]}
         />
-        <span className="foot-note">SharePoint files come after launch.</span>
+        <DeferredControl label="SharePoint" icon="folder" size="sm" />
       </div>
       {source === "upload" ? (
         <UploadDropZone busy={props.busy} onUpload={props.onUpload} />

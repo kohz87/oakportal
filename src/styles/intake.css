@@ -1,9 +1,11 @@
 /* Intake inbox and BizFile upload. Colours and radii come from tokens.css. */
 .intake-list { flex: 1 1 320px; gap: 4px; }
-.intake-row { flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
+.intake-row { padding: 12px 14px; border-radius: 14px; border-bottom: 0; background: var(--card); flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
 .intake-row.on { background: var(--soft); box-shadow: inset 3px 0 0 var(--oak); }
 .intake-row-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .intake-detail { gap: 12px; }
+.intake-detail .intake-row-top { justify-content: flex-start; gap: 6px; }
+.intake-title { font-size: 19px; }
 .intake-flags { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--amberBg); }
 .intake-flag { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }
 .intake-field { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 6px 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--bg); }

@@ -5,7 +5,6 @@ import { humanModelName } from "./human-model-name";
 import { recordCount } from "./record-count";
 import { scheduleFormValues } from "./schedule-form-values";
 import { nextRunText } from "./next-run-text";
-import { restoreOptions } from "./restore-options";
 
 const when = new Date("2026-11-25T16:00:00Z");
 
@@ -52,14 +51,6 @@ describe("backup screen view helpers", () => {
   it("says when the next run is, or that the schedule is off", () => {
     expect(nextRunText(false, null)).toBe("Off. Turn it on to back up on a schedule.");
     expect(nextRunText(true, null)).toBe("Off. Turn it on to back up on a schedule.");
-  });
-
-  it("offers only completed backups to preview", () => {
-    const options = restoreOptions([
-      { id: "a", name: "One", status: "COMPLETED", createdAt: when },
-      { id: "b", name: "Two", status: "FAILED", createdAt: when },
-    ]);
-    expect(options.map((option) => option.value)).toEqual(["a"]);
   });
 
   it("turns model names into readable words and signs changes", () => {

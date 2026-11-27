@@ -1,5 +1,6 @@
 import { DEADLINE_STATUSES } from "@/server/deadlines/schemas";
 import { first } from "./first-search-value";
+import { readRules } from "./read-rules";
 import { dayKey } from "./read-day-key";
 
 export const DEADLINE_VIEWS = ["matrix", "table", "calendar", "workload"] as const;
@@ -15,6 +16,10 @@ export type DeadlineSearch = {
   to?: string;
   // Only open deadlines that are past due (the Overdue tile).
   overdue?: boolean;
+  // Open deadlines still to be confirmed (the To be confirmed tile).
+  unconfirmed?: boolean;
+  // Filing types picked with the chips, by rule code.
+  rules?: string[];
   page: number;
   deadline?: string;
 };
@@ -40,6 +45,8 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     from,
     to,
     overdue: first(raw.overdue) === "1" ? true : undefined,
+    unconfirmed: first(raw.unconfirmed) === "1" ? true : undefined,
+    rules: readRules(first(raw.rules)),
     page: Number.isFinite(page) && page >= 1 ? Math.min(page, 10000) : 1,
     deadline: first(raw.deadline),
   };

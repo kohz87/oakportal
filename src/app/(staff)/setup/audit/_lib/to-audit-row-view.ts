@@ -1,6 +1,6 @@
 import type { PillTone } from "@/components/ui";
 import type { AuditPageFilter } from "@/server/audit-log/schemas";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { auditChannelLabel } from "./audit-channel-label";
 import { auditHref } from "./audit-href";
 import { actionTone } from "./audit-action-tone";
@@ -30,7 +30,7 @@ export interface AuditRowView {
 export function toAuditRowView(row: AuditListRow, filter: AuditPageFilter): AuditRowView {
   return {
     id: row.id,
-    time: formatDateTime(row.at),
+    time: formatRelativeDateTime(row.at),
     action: row.action,
     tone: actionTone(row.action),
     summary: row.summary,

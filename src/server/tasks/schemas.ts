@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 
-const TASK_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "COMPLETED", "CANCELLED"] as const;
+const TASK_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED", "COMPLETED", "CANCELLED"] as const;
 const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 const QUICK_FILTERS = ["mine", "dueThisWeek", "waitingOnClient", "overdue"] as const;
 const OUTCOMES = ["COMPANY", "GENERATED_DOCUMENT", "ESIGNING_ENVELOPE"] as const;
@@ -11,6 +11,10 @@ const dateOnlySchema = z.iso.date().transform((day) => dayKeyToDbDate(day));
 const descriptionSchema = z.string().trim().max(5000);
 
 export const taskIdSchema = z.object({ taskId: idSchema }).strict();
+
+export const failTaskSchema = z
+  .object({ taskId: idSchema, reason: z.string().trim().min(1, "Say why it failed.").max(500) })
+  .strict();
 
 export const createTaskSchema = z.object({
   title: z.string().trim().min(1).max(300),

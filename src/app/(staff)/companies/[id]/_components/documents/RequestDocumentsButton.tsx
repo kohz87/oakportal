@@ -16,7 +16,7 @@ export function RequestDocumentsButton({ companyId, contacts }: RequestDocuments
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" variant="primary" icon="link" onClick={() => setOpen(true)}>
+      <Button size="sm" icon="link" onClick={() => setOpen(true)}>
         Request from client
       </Button>
       <Drawer open={open} onClose={close} label="Request documents">

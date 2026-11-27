@@ -35,9 +35,8 @@ export default async function Page() {
     return (
       <>
         <PageHead
-          breadcrumb="Setup · People"
           title="Users"
-          subtitle="Staff accounts and their roles"
+          subtitle="Staff accounts, their roles and the companies they can see"
           actions={canCreate && roles.length > 0 ? <InviteUserDialog roles={roles} /> : null}
         />
         <section className="card">
@@ -49,7 +48,7 @@ export default async function Page() {
     if (err instanceof PermissionError) {
       return (
         <>
-          <PageHead breadcrumb="Setup · People" title="Users" />
+          <PageHead title="Users" />
           <EmptyState title="You cannot view users." />
         </>
       );

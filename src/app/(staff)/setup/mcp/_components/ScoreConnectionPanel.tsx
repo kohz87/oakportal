@@ -5,7 +5,6 @@ import { Button, Field, Pill, TextInput } from "@/components/ui";
 import { connectScoreAction } from "../actions/connect-score-action";
 import type { McpActionState } from "../_lib/mcp-action-state";
 import { scoreStatusText } from "../_lib/score-status-text";
-import { DisconnectScoreButton } from "./DisconnectScoreButton";
 import { TokenReveal } from "./TokenReveal";
 
 export interface ScoreConnectionPanelProps {
@@ -31,7 +30,6 @@ export function ScoreConnectionPanel({ connected, baseUrl, connectedAt, tokenPre
       {connected ? (
         <>
           {tokenPrefix ? <span className="foot-note">Token {tokenPrefix}••••• lists the tools that are on.</span> : null}
-          <DisconnectScoreButton />
         </>
       ) : (
         <form action={formAction} className="stack">

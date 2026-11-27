@@ -5,7 +5,7 @@ export function HomeScoreOffStrip() {
   return (
     <section className="card home-score-strip" aria-label="Score is not connected">
       <div className="home-score-head">
-        <span className="smk off">S</span>
+        <span className="smk off home-strip-mark">S</span>
         <div>
           <b>Score is not connected</b>
           <span>Connect it to have reminders, replies and checks prepared for you to approve.</span>

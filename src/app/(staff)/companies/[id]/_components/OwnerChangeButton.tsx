@@ -11,15 +11,13 @@ export interface OwnerChangeButtonProps {
   ownerOptions: readonly SelectOption[];
 }
 
-// Small "Change" button beside the owner name; the member picker opens in a dialog.
+// "Change owner" button among the head actions; the member picker opens in a dialog.
 export function OwnerChangeButton({ companyId, ownerUserId, ownerOptions }: OwnerChangeButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" className="co-change" onClick={() => setOpen(true)}>
-        Change
-      </Button>
+      <Button onClick={() => setOpen(true)}>Change owner</Button>
       <Dialog open={open} onClose={close} label="Change owner">
         <h2>Change owner</h2>
         <OwnerForm companyId={companyId} ownerUserId={ownerUserId} ownerOptions={ownerOptions} onDone={close} />

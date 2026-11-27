@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Chip, EmptyState, SearchBox } from "@/components/ui";
+import { Button, Chip, EmptyState, SearchBox } from "@/components/ui";
 import { fieldLabel } from "../_lib/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
@@ -23,7 +23,7 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
   const categories = ["All", ...new Set(templates.map((template) => template.category))];
   const visible = filterTemplates(templates, category, query);
   return (
-    <Card title="Documents" subtitle={selectedIds.length + " selected"}>
+    <section className="card" aria-label="Documents">
       <div className="tools">
         <SearchBox
           placeholder="Search templates by name"
@@ -41,7 +41,7 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
       <div className="chips">
         {categories.map((value) => (
           <Chip key={value} selected={category === value} onClick={() => props.onCategory(value)}>
-            {value === "All" ? "All" : fieldLabel(value)}
+            {value === "All" ? "All" : fieldLabel(value)} {value === "All" ? templates.length : templates.filter((template) => template.category === value).length}
           </Chip>
         ))}
       </div>
@@ -65,7 +65,7 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           })}
         </div>
       )}
-    </Card>
+    </section>
   );
 }
 

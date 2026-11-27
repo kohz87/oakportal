@@ -7,6 +7,7 @@ export type TemplateListRow = {
   version: number;
   updatedAt: Date;
   fieldCount: number;
+  documents: number;
 };
 
 type ServerRow = {
@@ -19,7 +20,7 @@ type ServerRow = {
   placeholders: unknown;
 };
 
-export function templateRows(rows: readonly ServerRow[]): TemplateListRow[] {
+export function templateRows(rows: readonly ServerRow[], documents: ReadonlyMap<string, number> = new Map()): TemplateListRow[] {
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -27,6 +28,7 @@ export function templateRows(rows: readonly ServerRow[]): TemplateListRow[] {
     isActive: row.isActive,
     version: row.version,
     updatedAt: row.updatedAt,
+    documents: documents.get(row.id) ?? 0,
     fieldCount: Array.isArray(row.placeholders) ? row.placeholders.filter((ref) => (ref as { type?: unknown }).type === "field").length : 0,
   }));
 }

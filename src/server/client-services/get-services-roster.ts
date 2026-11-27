@@ -8,6 +8,9 @@ import { serviceStatusWhere } from "./service-status-where";
 import { matchesServiceSearch } from "./matches-service-search";
 import { groupServicesByFamily } from "./group-services-by-family";
 import { loadRosterSignals } from "./load-roster-signals";
+import { countServicesByStatus } from "./count-services-by-status";
+import { loadNextDeadlineDays } from "./load-next-deadline-days";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 // Services page. The roster has one row per company and one column per active service family, each cell the company's
 // service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
@@ -27,7 +30,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
     }),
     scoped.clientService.findMany({
       where: serviceStatusWhere(args.status),
-      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true, billingDisposition: true },
+      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true, billingDisposition: true, serviceCadence: true, customCadenceLabel: true, startDate: true },
     }),
   ]);
   const company = new Map(allCompanies.map((c) => [c.id, c]));
@@ -62,5 +65,27 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
       .filter((s) => shown.has(s.companyId))
       .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
   );
-  return { families, rows, byFamily, showBilling: signals.showBilling };
+  const shownServices = services.filter((s) => shown.has(s.companyId));
+  const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx)]);
+  // One row per service for the Services table; warnings and billing are the company's.
+  const serviceRows = shownServices
+    .map((s) => {
+      const signal = signals.byCompany.get(s.companyId);
+      return {
+        id: s.id,
+        companyId: s.companyId,
+        companyName: company.get(s.companyId)!.name,
+        familyName: s.familyName,
+        serviceName: s.serviceName,
+        status: s.status,
+        cadence: s.serviceCadence,
+        customCadenceLabel: s.customCadenceLabel,
+        startDay: storedDayKey(s.startDate),
+        nextDeadlineDay: nextDays.get(s.id) ?? null,
+        warnings: signal?.warnings ?? [],
+        billing: signal?.billing ?? null,
+      };
+    })
+    .sort((a, b) => a.companyName.localeCompare(b.companyName) || a.serviceName.localeCompare(b.serviceName));
+  return { families, rows, byFamily, serviceRows, statusCounts, showBilling: signals.showBilling };
 }

@@ -1,13 +1,16 @@
 import { EmptyState, Pill } from "@/components/ui";
 import type { BoardColumn } from "../_lib/group-tasks-for-board";
+import { taskDrawerHref } from "../_lib/task-drawer-href";
 import { TaskBoardCard } from "./TaskBoardCard";
 
 export interface TaskBoardProps {
   columns: BoardColumn[];
+  /** The /tasks link with the current filters; a card adds ?task= to it. */
+  hrefBase: string;
 }
 
 // Board view: one column per stage, with a card per task.
-export function TaskBoard({ columns }: TaskBoardProps) {
+export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
   if (columns.length === 0) {
     return <EmptyState title="No tasks match" description="Try another filter, or create a task." />;
   }
@@ -20,7 +23,7 @@ export function TaskBoard({ columns }: TaskBoardProps) {
             <Pill tone="grey">{column.tasks.length}</Pill>
           </div>
           {column.tasks.map((task) => (
-            <TaskBoardCard key={task.id} task={task} />
+            <TaskBoardCard key={task.id} task={task} href={taskDrawerHref(hrefBase, task.id)} />
           ))}
         </section>
       ))}

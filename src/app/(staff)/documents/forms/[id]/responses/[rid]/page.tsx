@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { ButtonLink, Card, Icon, KeyValue, PageHead, Pill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
@@ -46,6 +46,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         actions={
           <>
             <a className={buttonClasses({})} href={"/documents/forms/" + id + "/responses/" + rid + "/pdf"} download>
+              <Icon name="docs" size={16} />
               Download PDF
             </a>
             <MarkReviewedButton formId={id} submissionId={rid} reviewed={reviewed} />
@@ -54,7 +55,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         }
       />
       <div className="row">
-        <div className="grow" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div className="grow esg-col">
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">

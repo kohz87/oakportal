@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { Button, Field, Icon, SelectInput, TextArea } from "@/components/ui";
+import { Button, Field, Icon, SelectInput } from "@/components/ui";
 import { uploadBizfileAction } from "../actions/upload-bizfile-action";
 import { IDLE_BIZFILE_STATE } from "../_lib/bizfile-upload-state";
 
@@ -15,7 +15,7 @@ export function BizfileUploadForm({ companies }: BizfileUploadFormProps) {
   const [state, formAction, pending] = useActionState(uploadBizfileAction, IDLE_BIZFILE_STATE);
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="stack">
+    <form id="bizfile-form" action={formAction} className="stack">
       <label className="drop">
         <Icon name="upload" size={26} />
         <b>Drop a BizFile here, or choose a file</b>
@@ -30,9 +30,6 @@ export function BizfileUploadForm({ companies }: BizfileUploadFormProps) {
         />
       </Field>
       {fieldErrors.companyId ? <span role="alert" className="foot-note">{fieldErrors.companyId.join(" ")}</span> : null}
-      <Field label="Additional context (optional)">
-        <TextArea name="additionalContext" rows={3} maxLength={500} placeholder="For example: focus on the registered address" />
-      </Field>
       <div className="acts">
         <Button type="submit" variant="primary" icon="upload" disabled={pending}>
           {pending ? "Reading the file" : "Upload and read"}

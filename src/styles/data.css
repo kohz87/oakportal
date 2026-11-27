@@ -24,7 +24,8 @@
 .stat .v.red{color:var(--red)}
 .stat.on{box-shadow:0 0 0 2px var(--ink)}
 .stat.hero{box-shadow:var(--shadow),inset 0 0 0 1.5px light-dark(#18181B,#F4F4F5)}
-.stat .v.blue{color:var(--blue)}
+.stat .v.blue{color:var(--blue)}.stat .v.amber{color:var(--amber)}.stat .v.violet{color:var(--violet)}
+.cell-stack{display:flex;flex-direction:column;min-width:0}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t th{text-align:left;font-size:12.5px;font-weight:500;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--hair);white-space:nowrap}
 .t td{padding:13px 12px;border-bottom:1px solid light-dark(#F1F1F3,#222227);vertical-align:middle;overflow-wrap:break-word}

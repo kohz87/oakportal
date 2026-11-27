@@ -6,6 +6,8 @@ import { verifyPassword } from "@/lib/auth/password/verify-password";
 import { db } from "@/lib/db/client";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertPasswordNotReused } from "./assert-password-not-reused";
+import { recordPasswordHistory } from "./record-password-history";
 import { changePasswordSchema } from "./schemas";
 
 // For the signed-in person changing their own password. Requires the current password.
@@ -28,12 +30,14 @@ export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token:
       newPassword: ["Use a password that is not your current one."],
     });
   }
+  await assertPasswordNotReused(userId, newPassword, "newPassword");
   const passwordHash = await hashPassword(newPassword);
   return db.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: userId },
       data: { passwordHash, mustChangePassword: false },
     });
+    await recordPasswordHistory(tx, userId, passwordHash);
     await tx.session.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },

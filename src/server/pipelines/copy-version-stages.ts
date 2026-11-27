@@ -8,7 +8,7 @@ export async function copyVersionStages(tx: ScopedTx, workspaceId: string, fromV
   const source = await tx.taskPipelineStage.findMany({
     where: { versionId: fromVersionId },
     orderBy: { position: "asc" },
-    select: { id: true, name: true, description: true, position: true, actionType: true, icon: true, isRequired: true, actionConfig: true },
+    select: { id: true, name: true, description: true, position: true, actionType: true, icon: true, isRequired: true, limitDays: true, actionConfig: true },
   });
   const idMap = new Map<string, string>();
   for (const stage of source) {
@@ -23,6 +23,7 @@ export async function copyVersionStages(tx: ScopedTx, workspaceId: string, fromV
         actionType: stage.actionType,
         icon: stage.icon,
         isRequired: stage.isRequired,
+        limitDays: stage.limitDays,
         actionConfig: jsonObject({ ...config, branches: [] }),
       },
       select: { id: true },

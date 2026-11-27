@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { Card, EmptyState, PageHead, Stat, StatRow } from "@/components/ui";
+import { Card, EmptyState, PageHead, Stat } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { countAuditStats } from "@/server/audit-log/count-audit-stats";
 import { getScoreConnection } from "@/server/mcp/get-score-connection";
 import { listAgentTokens } from "@/server/mcp/list-agent-tokens";
 import { listToolSettings } from "@/server/mcp/list-tool-settings";
 import { listScoreTriggers } from "@/server/score/list-score-triggers";
-import { AgentTokensTable } from "./_components/AgentTokensTable";
+import { loadTabCounts } from "../../_shared/load-tab-counts";
+import { ConnectedAgentsCard } from "./_components/ConnectedAgentsCard";
+import { McpServerHero } from "./_components/McpServerHero";
 import { NewAgentTokenButton } from "./_components/NewAgentTokenButton";
-import { ScoreConnectionPanel } from "./_components/ScoreConnectionPanel";
+import { ScoreHeadControl } from "./_components/ScoreHeadControl";
 import { ScoreTriggersCard } from "./_components/ScoreTriggersCard";
 import { ToolToggleList } from "./_components/ToolToggleList";
-import { GRID_MIN_420 } from "./_lib/grid-min-style";
 import { tokenRows } from "./_lib/token-rows";
 
 export const metadata: Metadata = { title: "MCP and agents · Oakportal" };
 
-// MCP tools agents may use, agent tokens, and the Score connection.
+// MCP and agents: the server address, today's calls and approvals waiting, the connected agents, the tools agents
+// may use, and the Score triggers.
 export default async function Page() {
   const ctx = await requireCtx();
   let tools: Awaited<ReturnType<typeof listToolSettings>>;
@@ -36,42 +40,54 @@ export default async function Page() {
   }
   const now = new Date();
   const rows = tokenRows(tokens, now);
+  const activeAgents = rows.filter((row) => row.canRevoke).length;
   const enabledTools = tools.filter((tool) => tool.enabled).map((tool) => ({ name: tool.name, title: tool.title }));
   const connected = connection?.status === "CONNECTED";
+  const todayStart = new Date(singaporeDayKey(now) + "T00:00:00+08:00");
+  const [stats, counts] = await Promise.all([
+    countAuditStats(ctx, todayStart).catch(() => ({ mcp: 0 })),
+    loadTabCounts(ctx),
+  ]);
   return (
     <>
       <PageHead
-        breadcrumb="Setup · System"
         title="MCP and agents"
         subtitle="AI agents read and work with Oakportal data through the Model Context Protocol, with the permissions of the person who connects them"
-        actions={<NewAgentTokenButton tools={enabledTools} />}
+        actions={
+          <>
+            <ScoreHeadControl
+              connected={connected}
+              baseUrl={connection?.baseUrl ?? null}
+              connectedAt={connection?.connectedAt ?? null}
+              tokenPrefix={connection?.token?.tokenPrefix ?? null}
+            />
+            <NewAgentTokenButton tools={enabledTools} />
+          </>
+        }
       />
-      <StatRow min={200}>
-        <Stat label="Tools switched on" value={enabledTools.length + " of " + tools.length} sub="Agents can only call these" />
-        <Stat label="Active agent tokens" value={rows.filter((row) => row.canRevoke).length} sub="Revoke any you no longer use" />
+      <div className="row">
+        <McpServerHero />
         <Stat
-          label="Score"
-          value={connected ? "Connected" : "Not connected"}
-          sub={connected ? "Its token lists the tools that are on" : "Connect it below"}
+          label="Tool calls today"
+          value={stats.mcp}
+          sub={"Across " + activeAgents + (activeAgents === 1 ? " agent" : " agents")}
+          href="/setup/audit?channel=MCP"
         />
-      </StatRow>
-      <div className="grid" style={GRID_MIN_420}>
+        <Stat
+          label="Waiting for approval"
+          value={counts.mcp}
+          tone="violet"
+          sub="In the intake inbox"
+          href="/documents/intake"
+        />
+      </div>
+      <ConnectedAgentsCard rows={rows} />
+      <div className="grid min-420">
         <Card title="Tools agents can use" subtitle="Write tools always wait for a person to approve">
           <ToolToggleList tools={tools} />
         </Card>
-        <Card title="Score connection" subtitle="One Score team per workspace">
-          <ScoreConnectionPanel
-            connected={connected}
-            baseUrl={connection?.baseUrl ?? null}
-            connectedAt={connection?.connectedAt ?? null}
-            tokenPrefix={connection?.token?.tokenPrefix ?? null}
-          />
-        </Card>
+        <ScoreTriggersCard triggers={triggers} />
       </div>
-      <ScoreTriggersCard triggers={triggers} />
-      <Card title="Agent tokens" subtitle="A token is shown once, when it is made. Only its prefix stays visible.">
-        <AgentTokensTable rows={rows} />
-      </Card>
     </>
   );
 }

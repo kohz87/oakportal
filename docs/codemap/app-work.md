@@ -5,6 +5,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 ## src/app/(staff)/_home
 src/app/(staff)/_home/DueThisWeekCard.tsx — "Due this week" card
 src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
+src/app/(staff)/_home/HomeAskScoreButton.tsx — Button that opens the Ask Score window through openAskScore
 src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
 src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
 src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
@@ -16,6 +17,7 @@ src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billin
 src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
 src/app/(staff)/_home/given-name-of.test.ts — unit test for it
 src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
+src/app/(staff)/_home/split-hero-title.ts — Splits \"Company · Filing\" into name and detail for the hero
 
 ## src/app/(staff)/_home/actions
 src/app/(staff)/_home/actions/approve-start-here-action.ts — Approve and send: approves Score's draft through the intake approval, refreshes Home
@@ -53,11 +55,19 @@ src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 o
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — "Through" cell with a violet "via MCP" pill
 src/app/(staff)/companies/[id]/_components/BillingTab.tsx — company Billing tab (`{ companyId }`)
+src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — profile "Compliance and capital" card
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
+src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
+src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — overview Compliance card
+src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
+src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
+src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — overview Services card
+src/app/(staff)/companies/[id]/_components/load-overview-data.ts — permission-guarded loader for the overview
 
 ## src/app/(staff)/companies/[id]/_components/fee-lines
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineDialog.tsx — Add fee or Change button and dialog around the fee line form.
@@ -80,12 +90,14 @@ src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choi
 src/app/(staff)/deadlines/page.tsx — Deadlines: matrix, table, calendar and workload views with filters, stat tiles and a detail drawer
 
 ## src/app/(staff)/deadlines/_components
+src/app/(staff)/deadlines/_components/CalendarChip.tsx — one filing chip in a calendar day
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
 src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions
 src/app/(staff)/deadlines/_components/DeadlineDrawerBody.tsx — Loads one deadline for the drawer
 src/app/(staff)/deadlines/_components/DeadlineDrawerFrame.tsx — The deadline drawer
+src/app/(staff)/deadlines/_components/DeadlineFilingChips.tsx — ECI, Form C, AGM and AR toggle chips
 src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The selects inside the deadlines Filters popover; each applies as soon as it changes
 src/app/(staff)/deadlines/_components/DeadlineFilterForm.tsx — Filter form for the deadlines screen (status, range, company, owner)
 src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: one row per company and one column per deadline type
@@ -104,6 +116,8 @@ src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
 
 ## src/app/(staff)/deadlines/_lib
+src/app/(staff)/deadlines/_lib/calendar-chip-tone.test.ts — test
+src/app/(staff)/deadlines/_lib/calendar-chip-tone.ts — filed, overdue, pending or to-be-confirmed tone
 src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
 src/app/(staff)/deadlines/_lib/day-range.ts — Type for an inclusive from/to range of day keys
 src/app/(staff)/deadlines/_lib/deadline-href.test.ts — Tests for deadlineHref
@@ -112,8 +126,12 @@ src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts — Tests for deadli
 src/app/(staff)/deadlines/_lib/deadline-status-view.ts — The word and colour a deadline row shows
 src/app/(staff)/deadlines/_lib/deadline-window.test.ts — Tests for deadline window
 src/app/(staff)/deadlines/_lib/default-window.ts — Three calendar months from the month of today (a "YYYY-MM-DD" Singapore day key), inclusive
+src/app/(staff)/deadlines/_lib/filing-chips.ts — the four filing codes and labels
+src/app/(staff)/deadlines/_lib/filing-order.ts — sort position of a filing type
 src/app/(staff)/deadlines/_lib/first-search-value.ts — The first value of a search param, cut to 64 characters; undefined when blank
 src/app/(staff)/deadlines/_lib/last-day-key.ts — The last day of a month (month index 0 to 11, may overflow into the next year) as "YYYY-MM-DD"
+src/app/(staff)/deadlines/_lib/load-holiday-names.ts — holiday names for the calendar
+src/app/(staff)/deadlines/_lib/matrix-cell-view.ts — matrix cell label and tone
 src/app/(staff)/deadlines/_lib/month-bounds.ts — First and last day of one "YYYY-MM" month
 src/app/(staff)/deadlines/_lib/month-grid.test.ts — Tests for monthGrid
 src/app/(staff)/deadlines/_lib/month-grid.ts — Weeks start on Monday
@@ -121,8 +139,13 @@ src/app/(staff)/deadlines/_lib/month-keys-in.ts — The "YYYY-MM" keys a range t
 src/app/(staff)/deadlines/_lib/month-label.ts — "Nov 2026"
 src/app/(staff)/deadlines/_lib/parse-deadline-search.test.ts — Tests for parseDeadlineSearch
 src/app/(staff)/deadlines/_lib/parse-deadline-search.ts — Parses the deadlines URL search params into a view, status and filters
+src/app/(staff)/deadlines/_lib/period-label.test.ts — test
+src/app/(staff)/deadlines/_lib/period-label.ts — "YA 2026" and "FY 2026" periods
 src/app/(staff)/deadlines/_lib/read-day-key.ts — A "YYYY-MM-DD" search param, or undefined when it is missing or malformed
+src/app/(staff)/deadlines/_lib/read-rules.ts — reads the filing codes in the URL
 src/app/(staff)/deadlines/_lib/responsibility-label.ts — The label for who files a deadline
+src/app/(staff)/deadlines/_lib/short-filing-label.test.ts — test
+src/app/(staff)/deadlines/_lib/short-filing-label.ts — rule code to short name
 src/app/(staff)/deadlines/_lib/split-month.ts — "2026-11" to [2026, 11]
 src/app/(staff)/deadlines/_lib/to-table-row.ts — The fields a deadline list row needs, as the list service returns them
 
@@ -164,6 +187,7 @@ src/app/(staff)/pipelines/_components/NewPipelineButton.tsx — The Create pipel
 src/app/(staff)/pipelines/_components/NewPipelineForm.tsx — Creates a pipeline, then opens its builder
 src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
 src/app/(staff)/pipelines/_components/PipelineCard.tsx — One pipeline on the list: its live version, its stages and how long each stage takes
+src/app/(staff)/pipelines/_components/PipelineChartCard.tsx — "Where tasks pile up" card
 src/app/(staff)/pipelines/_components/PipelineStageChart.tsx — One bar per stage: the average days a task spent there in the last 90 days, against the slowest stage
 src/app/(staff)/pipelines/_components/PipelinesViewSwitch.tsx — Live or Archived switch for the pipelines list (link in the URL)
 
@@ -212,14 +236,15 @@ src/app/(staff)/services/_components/ServiceDrawerBody.tsx — Body of the servi
 src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service drawer
 src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
-src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
-src/app/(staff)/services/_components/ServicesRoster.tsx — Roster table: companies by service variant with status cells
+src/app/(staff)/services/_components/ServicesFamilyChips.tsx — family filter chips
 src/app/(staff)/services/_components/ServicesSearchActive.tsx — The active client search on the services page as a removable chip
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch
+src/app/(staff)/services/_components/ServicesTable.tsx — one-row-per-service table with chooser and Edit
 
 ## src/app/(staff)/services/_lib
 src/app/(staff)/services/_lib/applicability-view.ts — The word and colour for a rule's applicability on one service
 src/app/(staff)/services/_lib/cadence-label.ts — Label for a service cadence (annual, monthly and so on)
+src/app/(staff)/services/_lib/day-date.ts — day key to UTC date
 src/app/(staff)/services/_lib/enum-options.ts — The ENUM choices of a parameter live in its validation JSON as { options: [...] }
 src/app/(staff)/services/_lib/first-search-text.ts — The first value of a search param, trimmed and cut to max characters; undefined when blank
 src/app/(staff)/services/_lib/group-service-cycles.test.ts — Tests for groupServiceCycles
@@ -232,13 +257,17 @@ src/app/(staff)/services/_lib/services-search.ts — Reads the services address
 src/app/(staff)/services/_lib/status-view.ts — Type for a status label and pill tone
 src/app/(staff)/services/_lib/to-field-definitions.test.ts — Tests for toFieldDefinitions
 src/app/(staff)/services/_lib/to-field-definitions.ts — The parameter fields a form needs, from the rule's definitions
+src/app/(staff)/services/_lib/to-service-table-row.test.ts — test
+src/app/(staff)/services/_lib/to-service-table-row.ts — formats a service row
 
 ## src/app/(staff)/services/actions
 src/app/(staff)/services/actions/assign-service-action.ts — Starts a service from a variant, then generates its cycles and deadlines
 src/app/(staff)/services/actions/convert-parameter-value.ts — Reads one trimmed form value as its parameter type; undefined when it cannot be read
 src/app/(staff)/services/actions/end-service-action.ts — Ends a service on a date
+src/app/(staff)/services/actions/pause-service-action.ts — pause a service
 src/app/(staff)/services/actions/read-parameter-values.test.ts — Tests for readParameterValues
 src/app/(staff)/services/actions/read-parameter-values.ts — Converts the "param:<key>" fields of the parameter form to typed values
+src/app/(staff)/services/actions/resume-service-action.ts — resume a service
 src/app/(staff)/services/actions/update-service-parameters-action.ts — Saves the filled-in parameters of one rule, then regenerates cycles so a rule that became applicable adds its deadlines
 
 ## src/app/(staff)/setup/calendar
@@ -302,6 +331,8 @@ src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog list
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
 src/app/(staff)/setup/catalog/_lib/cadence-label.ts — Cadence as the catalog shows it
+src/app/(staff)/setup/catalog/_lib/default-fee-text.test.ts — test
+src/app/(staff)/setup/catalog/_lib/default-fee-text.ts — default fee text for a variant
 src/app/(staff)/setup/catalog/_lib/describe-rule-defaults.test.ts — Tests for describeRuleDefaults
 src/app/(staff)/setup/catalog/_lib/describe-rule-defaults.ts — One line for a rule link: whether it starts enabled, and its parameter defaults
 src/app/(staff)/setup/catalog/_lib/enum-options.test.ts — Tests for enumOptions
@@ -352,9 +383,10 @@ src/app/(staff)/setup/rules/_components/PreviewDatesCard.tsx — Card that previ
 src/app/(staff)/setup/rules/_components/PreviewResults.tsx — The dates the preview produced, one block per cycle
 src/app/(staff)/setup/rules/_components/PublishRuleButton.tsx — Button that publishes a rule draft
 src/app/(staff)/setup/rules/_components/RecurrenceFields.tsx — How often the rule repeats
+src/app/(staff)/setup/rules/_components/RuleDetail.tsx — right rule detail
+src/app/(staff)/setup/rules/_components/RuleList.tsx — left rule list
 src/app/(staff)/setup/rules/_components/RulePageBody.tsx — Body of the rule page: published version, draft and history
 src/app/(staff)/setup/rules/_components/RuleSummaryCard.tsx — The facts about a rule that do not change with each draft
-src/app/(staff)/setup/rules/_components/RulesTable.tsx — The deadline rules list
 src/app/(staff)/setup/rules/_components/StartDraftButton.tsx — Opens a draft of the published version so it can be edited
 src/app/(staff)/setup/rules/_components/VersionHistoryCard.tsx — Every version of the rule, newest first
 
@@ -402,7 +434,6 @@ src/app/(staff)/setup/rules/_lib/recurrence-draft-of.ts — The editor draft for
 src/app/(staff)/setup/rules/_lib/recurrence-draft.ts — Types and kind options for a recurrence draft
 src/app/(staff)/setup/rules/_lib/rule-authority.test.ts — Tests for ruleAuthority
 src/app/(staff)/setup/rules/_lib/rule-authority.ts — The authority of a rule, from its reviewed preset
-src/app/(staff)/setup/rules/_lib/rule-column-options.ts — The columns the rules table can show
 src/app/(staff)/setup/rules/_lib/rule-list-row.ts — One row of the deadline rules list, as plain data for the client table
 src/app/(staff)/setup/rules/_lib/simple-expression-draft.ts — Text as typed
 src/app/(staff)/setup/rules/_lib/simple-expression-from.test.ts — Tests for simpleExpressionFrom
@@ -432,6 +463,10 @@ src/app/(staff)/setup/rules/actions/rule-id-from-result.ts — The rule id from 
 src/app/(staff)/setup/rules/actions/start-draft-action.ts — Opens a draft of a rule by copying its published version
 src/app/(staff)/setup/rules/actions/update-draft-action.ts — Saves the open draft
 
+## src/app/(staff)/setup/_components
+src/app/(staff)/setup/_components/MoreMenu.tsx — three-dots popover menu
+src/app/(staff)/setup/_components/TableTools.tsx — toolbar with left slot and Columns chooser
+
 ## src/app/(staff)/tasks
 src/app/(staff)/tasks/page.tsx — Tasks: table and board views, filters, quick chips, the detail drawer and new task
 
@@ -443,8 +478,10 @@ src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx — One checklist item 
 src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx — Form that completes a task stage with its outcome
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.tsx — The stage the task is on now: its checklist and the form that completes it
 src/app/(staff)/tasks/[id]/_components/EditTaskForm.tsx — Form to edit task title, owner, due date and priority
+src/app/(staff)/tasks/[id]/_components/MarkFailedForm.tsx — Mark failed button and small form that asks for the reason
 src/app/(staff)/tasks/[id]/_components/StageList.tsx — Every stage of the task in order
 src/app/(staff)/tasks/[id]/_components/StageRow.tsx — One stage in the stage list: its place, type, checklist progress and status
+src/app/(staff)/tasks/[id]/_components/TaskFailureNote.tsx — Failure reason on a failed task, with Retry
 src/app/(staff)/tasks/[id]/_components/TaskStatusActions.tsx — Buttons to pause, resume, cancel or reopen a task
 
 ## src/app/(staff)/tasks/[id]/_lib
@@ -467,9 +504,12 @@ src/app/(staff)/tasks/_components/NewTaskForm.tsx — Form to create a task from
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for the active task filters, shown after the Filters button
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
+src/app/(staff)/tasks/_components/TaskDrawerBody.tsx — loads a task into the drawer
+src/app/(staff)/tasks/_components/TaskDrawerFrame.tsx — task drawer shell with Close
 src/app/(staff)/tasks/_components/TaskFilterBar.tsx — Filter bar for the task list
 src/app/(staff)/tasks/_components/TaskFilterFields.tsx — The selects inside the tasks Filters popover; each applies as soon as it changes
 src/app/(staff)/tasks/_components/TaskQuickChips.tsx — Quick filter chips (mine, overdue and so on) for the task list
+src/app/(staff)/tasks/_components/TaskStageSegs.tsx — four-segment stage progress bar
 src/app/(staff)/tasks/_components/TaskTable.tsx — Table of tasks
 src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the table and the board, keeping every other filter in the URL
 
@@ -479,23 +519,45 @@ src/app/(staff)/tasks/_lib/build-stage-outcome.ts — Turns the outcome type and
 src/app/(staff)/tasks/_lib/clean-id.ts — A trimmed id from the URL, or undefined when it is blank
 src/app/(staff)/tasks/_lib/group-tasks-for-board.test.ts — Tests for groupTasksForBoard
 src/app/(staff)/tasks/_lib/group-tasks-for-board.ts — Open tasks sit in columns named after their current stage, in pipeline order
+src/app/(staff)/tasks/_lib/latest-note.test.ts — Tests for latest-note
+src/app/(staff)/tasks/_lib/latest-note.ts — The one-line note under a task: failure reason, stage or created text
 src/app/(staff)/tasks/_lib/one-of.ts — The value when it is one of the allowed values, otherwise undefined
 src/app/(staff)/tasks/_lib/read-task-list-filters.test.ts — Tests for readTaskListFilters
 src/app/(staff)/tasks/_lib/read-task-list-filters.ts — Reads task list filters from URL search params
 src/app/(staff)/tasks/_lib/stage-status-view.test.ts — Tests for stageStatusView
 src/app/(staff)/tasks/_lib/stage-status-view.ts — Label and pill tone for a stage status (NOT_STARTED, WAITING, ...)
+src/app/(staff)/tasks/_lib/task-drawer-href.ts — builds the `?task=` link
 src/app/(staff)/tasks/_lib/task-filter-href.test.ts — Tests for buildTaskListHref
 src/app/(staff)/tasks/_lib/task-filter-href.ts — The /tasks link for a set of filters
 src/app/(staff)/tasks/_lib/task-status-view.test.ts — Tests for taskStatusView
 src/app/(staff)/tasks/_lib/task-status-view.ts — Label and pill tone for a task status (NOT_STARTED, IN_PROGRESS, ...)
 src/app/(staff)/tasks/_lib/to-task-view.test.ts — Tests for toTaskView
 src/app/(staff)/tasks/_lib/to-task-view.ts — What the task table and board show for one task
+src/app/(staff)/tasks/_lib/weekday-due-label.test.ts — Tests for weekday-due-label
+src/app/(staff)/tasks/_lib/weekday-due-label.ts — Due date with its weekday, such as Thu 26 Nov 2026
 
 ## src/app/(staff)/tasks/actions
 src/app/(staff)/tasks/actions/complete-task-stage-action.ts — Completes one stage with its outcome (when the stage type has one) and any notes
 src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the New task dialog
 src/app/(staff)/tasks/actions/is-status-change.ts — Type guard for a valid task status change name
+src/app/(staff)/tasks/actions/mark-task-failed-action.ts — Server action that marks a task failed with a reason
 src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, cancels or completes a task
 src/app/(staff)/tasks/actions/task-status-changes.ts — Map of task status change names to their service calls
 src/app/(staff)/tasks/actions/tick-checklist-action.ts — Ticks or unticks one checklist item of a stage
 src/app/(staff)/tasks/actions/update-task-action.ts — Saves the details form of a task
+
+## src/app/(staff)/preview
+src/app/(staff)/preview/page.tsx — Preview a client link: company picker and phone frame
+src/app/(staff)/pipelines/_components/AddStageChips.tsx — The "Add a stage" chips on the pipelines list page
+src/app/(staff)/pipelines/_components/PipelineBuilder.tsx — Builder card plus stage chips on the pipelines list page
+src/app/(staff)/pipelines/_lib/parse-limit-days.ts — Reads and validates a stage's time limit in days
+src/app/(staff)/pipelines/_lib/parse-limit-days.test.ts — Tests for the stage time limit parser
+src/app/(staff)/pipelines/_lib/stage-chart-line.ts — Chart line text: average days and the stage limit
+src/app/(staff)/pipelines/_lib/stage-chart-line.test.ts — Tests for the chart line text
+src/app/(staff)/pipelines/actions/add-stage-chip-action.ts — Adds a stage from a chip, opening a draft first when none exists
+src/app/(staff)/setup/catalog/_components/VariantMoreMenu.tsx — More menu on a catalog variant row (rules, fee templates, archive)
+src/app/(staff)/setup/rules/_components/PreviewImpactButton.tsx — Preview impact modal listing open deadlines a rule change would recalculate
+src/app/(staff)/setup/rules/_lib/to-impact-rows.ts — Text for the rule impact rows
+src/app/(staff)/setup/rules/_lib/to-impact-rows.test.ts — Tests for the impact rows
+src/app/(staff)/tasks/[id]/_lib/can-mark-failed.ts — Whether a task can be marked failed
+src/app/(staff)/tasks/_lib/board-column-label.ts — Label of a task board column (stage name when shared, else "Stage n")

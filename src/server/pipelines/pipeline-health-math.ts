@@ -1,5 +1,6 @@
 import type { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { MS_PER_DAY } from "@/lib/time/format-constants";
+import { stageLimitKey } from "./stage-limit-key";
 import { toStoredDate } from "@/lib/deadlines/to-stored-date";
 
 export type HealthTask = { id: string; status: TaskStatus; dueDate: Date | null };
@@ -17,6 +18,9 @@ export type PipelineHealthStage = {
   openTasks: number;
   completedInWindow: number;
   averageDays: number | null;
+  // The time limit set on this stage in the live version, and whether the average is over it.
+  limitDays: number | null;
+  overLimit: boolean;
 };
 export type PipelineHealth = { openTasks: number; overdueTasks: number; stages: PipelineHealthStage[] };
 
@@ -30,6 +34,8 @@ export function computePipelineHealth(input: {
   stages: readonly HealthStage[];
   now: Date;
   windowDays?: number;
+  // Stage time limits of the live version, keyed "position:name" (see stageLimitKey).
+  limits?: ReadonlyMap<string, number>;
 }): PipelineHealth {
   const windowStart = input.now.getTime() - (input.windowDays ?? 90) * MS_PER_DAY;
   const today = toStoredDate(input.now).getTime();
@@ -37,7 +43,7 @@ export function computePipelineHealth(input: {
   const overdueTasks = [...open.values()].filter((task) => task.dueDate !== null && task.dueDate.getTime() < today).length;
   const groups = new Map<string, { name: string; position: number; taskIds: Set<string>; durations: number[] }>();
   for (const stage of input.stages) {
-    const key = stage.position + ":" + stage.name;
+    const key = stageLimitKey(stage.position, stage.name);
     let group = groups.get(key);
     if (!group) {
       group = { name: stage.name, position: stage.position, taskIds: new Set<string>(), durations: [] };
@@ -51,14 +57,20 @@ export function computePipelineHealth(input: {
   }
   const stages = [...groups.values()]
     .sort((a, b) => a.position - b.position)
-    .map((group) => ({
-      name: group.name,
-      position: group.position,
-      openTasks: group.taskIds.size,
-      completedInWindow: group.durations.length,
-      averageDays: group.durations.length === 0
+    .map((group) => {
+      const averageDays = group.durations.length === 0
         ? null
-        : Math.round((group.durations.reduce((sum, value) => sum + value, 0) / group.durations.length) * 10) / 10,
-    }));
+        : Math.round((group.durations.reduce((sum, value) => sum + value, 0) / group.durations.length) * 10) / 10;
+      const limitDays = input.limits?.get(stageLimitKey(group.position, group.name)) ?? null;
+      return {
+        name: group.name,
+        position: group.position,
+        openTasks: group.taskIds.size,
+        completedInWindow: group.durations.length,
+        averageDays,
+        limitDays,
+        overLimit: limitDays !== null && averageDays !== null && averageDays > limitDays,
+      };
+    });
   return { openTasks: open.size, overdueTasks, stages };
 }

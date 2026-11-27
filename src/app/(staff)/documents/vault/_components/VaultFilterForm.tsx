@@ -18,10 +18,10 @@ export interface VaultFilterFormProps {
   categories: SelectOption[];
 }
 
-// The vault filter row: inline search, the Filters pill with its popover, and one removable chip per active filter.
+// The left side of the vault table toolbar: inline search, the Filters pill with its popover, and one removable chip per active filter.
 // Without JavaScript the noscript form does the same with a plain GET.
 export function VaultFilterForm({ params, companies, categories }: VaultFilterFormProps) {
-  const placeholder = params.view === "search" ? "Search inside documents" : "Search file name or text";
+  const placeholder = params.view === "search" ? "Search inside documents" : "Search file name, vendor, document number";
   const items: ActiveFilterItem[] = [];
   if (params.q) items.push({ key: "q", label: "Search: " + params.q, href: buildVaultHref(params, { q: "" }) });
   if (params.category) {
@@ -32,8 +32,7 @@ export function VaultFilterForm({ params, companies, categories }: VaultFilterFo
   }
   const activeCount = [params.category, params.companyId].filter(Boolean).length;
   return (
-    <div className="tools">
-      <div className="tools-l">
+    <div className="tools-l">
         <Suspense fallback={null}>
           <InlineSearch placeholder={placeholder} />
         </Suspense>
@@ -52,7 +51,6 @@ export function VaultFilterForm({ params, companies, categories }: VaultFilterFo
             <Button type="submit">Apply filters</Button>
           </form>
         </noscript>
-      </div>
     </div>
   );
 }

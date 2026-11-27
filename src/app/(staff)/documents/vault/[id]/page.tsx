@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button, ButtonLink, Card, PageHead, Pill, SearchBox } from "@/components/ui";
+import { ButtonLink, Card, DeferredControl, PageHead, Pill } from "@/components/ui";
+import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -18,6 +19,7 @@ import { VaultBinButton } from "./_components/VaultBinButton";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
 import { VaultDetailsForm } from "./_components/VaultDetailsForm";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
+import { VaultExtractedPanel } from "./_components/VaultExtractedPanel";
 import { VaultFacts } from "./_components/VaultFacts";
 import { VaultHistoryList } from "./_components/VaultHistoryList";
 import { VaultLinksPanel } from "./_components/VaultLinksPanel";
@@ -76,9 +78,18 @@ export default async function Page({ params, searchParams }: PageProps) {
           <>
             <Pill tone={queueStatusTone(statusLabel)}>{statusLabel}</Pill>
             {doc.deletedAt ? null : (
-              <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
-                Send for signing
-              </ButtonLink>
+              <>
+                <DeferredControl label="Split" />
+                <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
+                  Send for signing
+                </ButtonLink>
+                <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />
+                {view && view.reviewStatus !== "APPROVED" ? (
+                  <ButtonLink href="#financial" variant="primary">
+                    Review and approve
+                  </ButtonLink>
+                ) : null}
+              </>
             )}
             <VaultBinButton documentId={doc.id} deleted={Boolean(doc.deletedAt)} />
           </>
@@ -99,23 +110,20 @@ export default async function Page({ params, searchParams }: PageProps) {
       ) : null}
       <div className="row">
         <section className="card grow vault-stage">
-          <form method="get" className="acts vault-find">
-            <SearchBox type="search" name="q" placeholder="Find in this document" defaultValue={term} autoComplete="off" />
-            <Button type="submit">Find</Button>
-          </form>
           <VaultViewer
             kind={doc.documentType}
             fileName={doc.fileName}
             fileUrl={"/documents/vault/" + doc.id + "/file"}
             pages={detail.pages.map((page) => ({ pageNumber: page.pageNumber, text: page.text }))}
             highlight={term}
+            aiTerms={[view?.vendorName, view?.documentNumber].filter((value): value is string => Boolean(value))}
           />
         </section>
         <aside className="side-col">
           <section className="card">
             <VaultDetailTabs
               items={[
-                { value: "details", label: "Details" },
+                { value: "details", label: "Extracted" },
                 { value: "tags", label: "Tags" },
                 { value: "links", label: "Linked" },
                 { value: "history", label: "History" },
@@ -123,12 +131,9 @@ export default async function Page({ params, searchParams }: PageProps) {
               panels={{
                 details: (
                   <div className="stack vault-panel">
+                    <VaultExtractedPanel category={doc.category} subCategory={doc.subCategory} companyName={detail.companyName} reading={view} />
                     <VaultFacts
                       documentType={doc.documentType}
-                      category={doc.category}
-                      subCategory={doc.subCategory}
-                      companyId={doc.companyId}
-                      companyName={detail.companyName}
                       pageCount={processing.pageCount}
                       uploadedByName={doc.uploadedByName}
                       createdAt={doc.createdAt}
@@ -146,8 +151,17 @@ export default async function Page({ params, searchParams }: PageProps) {
                     />
                   </div>
                 ),
-                tags: <VaultTagsPanel documentId={doc.id} tags={detail.tags} />,
-                links: <VaultLinksPanel documentId={doc.id} links={detail.links} others={linkCandidates} />,
+                tags: <VaultTagsPanel documentId={doc.id} category={doc.category} tags={detail.tags} />,
+                links: (
+                  <VaultLinksPanel
+                    documentId={doc.id}
+                    links={detail.links}
+                    others={linkCandidates}
+                    companyId={doc.companyId}
+                    companyName={detail.companyName}
+                    contacts={detail.contacts}
+                  />
+                ),
                 history: <VaultHistoryList history={detail.history} />,
               }}
             />
@@ -155,6 +169,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         </aside>
       </div>
       {financialMode === "none" ? null : (
+        <div id="financial">
         <FinancialSection
           documentId={doc.id}
           mode={financialMode}
@@ -162,6 +177,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           aiAvailable={(models?.models.length ?? 0) > 0}
           byHandHref={"/documents/vault/" + doc.id + "?financial=1"}
         />
+        </div>
       )}
     </>
   );

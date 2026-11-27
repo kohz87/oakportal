@@ -1,25 +1,34 @@
 import { StatRow } from "@/components/ui";
+import type { Ctx } from "@/lib/ctx/types";
 import type { CompanyView } from "./company-view";
+import { loadOverviewData } from "./load-overview-data";
 import { OverviewStats } from "./OverviewStats";
-import { SummaryContactsCard } from "./SummaryContactsCard";
-import { SummaryOfficersCard } from "./SummaryOfficersCard";
+import { SummaryActivityCard } from "./SummaryActivityCard";
+import { SummaryComplianceCard } from "./SummaryComplianceCard";
+import { SummaryDocumentsCard } from "./SummaryDocumentsCard";
+import { SummaryPeopleCard } from "./SummaryPeopleCard";
 import { SummaryProfileCard } from "./SummaryProfileCard";
-import { SummaryShareholdersCard } from "./SummaryShareholdersCard";
+import { SummaryServicesCard } from "./SummaryServicesCard";
 
 export interface OverviewTabProps {
   companyId: string;
   view: CompanyView;
+  ctx: Ctx;
 }
 
-export function OverviewTab({ companyId, view }: OverviewTabProps) {
+// The overview as in the mockup: four figures, then six cards three across.
+export async function OverviewTab({ companyId, view, ctx }: OverviewTabProps) {
+  const data = await loadOverviewData(ctx, companyId);
   return (
     <>
-      <OverviewStats companyId={companyId} view={view} />
-      <StatRow min={300}>
+      <OverviewStats companyId={companyId} data={data} />
+      <StatRow min={340}>
         <SummaryProfileCard companyId={companyId} view={view} />
-        <SummaryOfficersCard companyId={companyId} view={view} />
-        <SummaryShareholdersCard companyId={companyId} view={view} />
-        <SummaryContactsCard companyId={companyId} view={view} />
+        <SummaryPeopleCard companyId={companyId} view={view} />
+        <SummaryComplianceCard view={view} data={data} />
+        <SummaryServicesCard data={data} />
+        <SummaryDocumentsCard data={data} />
+        <SummaryActivityCard data={data} />
       </StatRow>
     </>
   );

@@ -2,7 +2,7 @@ import { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { ValidationError } from "@/lib/errors";
 import { deriveTaskStatus } from "./status";
 
-export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete";
+export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete" | "waitClient" | "fail" | "retry";
 export type TransitionStage = { status: TaskStageStatus; isRequired: boolean };
 
 // Returns the status a task moves to, or throws ValidationError when the move is not allowed.
@@ -17,8 +17,26 @@ export function nextTaskStatus(
     }
     return TaskStatus.PAUSED;
   }
+  if (action === "waitClient") {
+    if (current !== TaskStatus.NOT_STARTED && current !== TaskStatus.IN_PROGRESS) {
+      throw new ValidationError("Cannot mark a " + current + " task as waiting on the client.");
+    }
+    return TaskStatus.WAITING_ON_CLIENT;
+  }
+  if (action === "fail") {
+    if (current !== TaskStatus.NOT_STARTED && current !== TaskStatus.IN_PROGRESS && current !== TaskStatus.WAITING_ON_CLIENT) {
+      throw new ValidationError("Cannot mark a " + current + " task as failed.");
+    }
+    return TaskStatus.FAILED;
+  }
+  if (action === "retry") {
+    if (current !== TaskStatus.FAILED) throw new ValidationError("Only failed tasks can be retried.");
+    return TaskStatus.IN_PROGRESS;
+  }
   if (action === "resume") {
-    if (current !== TaskStatus.PAUSED) throw new ValidationError("Only paused tasks can be resumed.");
+    if (current !== TaskStatus.PAUSED && current !== TaskStatus.WAITING_ON_CLIENT) {
+      throw new ValidationError("Only paused tasks, or tasks waiting on the client, can be resumed.");
+    }
     return deriveTaskStatus(stages);
   }
   if (action === "cancel") {

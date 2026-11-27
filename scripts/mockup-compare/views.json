@@ -691,13 +691,13 @@
     "kind": "page",
     "mock": "#assistant",
     "mockSteps": [],
-    "app": null,
+    "app": "/profile/assistant",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "No Business Assistant page in the app routes."
+    "note": ""
   },
   {
     "id": "clientlink",
@@ -705,13 +705,13 @@
     "kind": "page",
     "mock": "#clientlink",
     "mockSteps": [],
-    "app": "/s/[token]",
+    "app": "/preview",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
-    "public": true,
+    "public": false,
     "theme": "light",
-    "note": "Public signing page, needs PUBLIC_URL."
+    "note": ""
   },
   {
     "id": "compare",
@@ -739,7 +739,7 @@
     "signedOut": false,
     "public": true,
     "theme": "light",
-    "note": "Public certificate check, needs PUBLIC_URL."
+    "note": "Public certificate check. Uses PUBLIC_URL, or the staff origin when the public surface is not running."
   },
   {
     "id": "login",
@@ -979,13 +979,13 @@
     "kind": "drawer",
     "mock": "#tasks--t1",
     "mockSteps": [],
-    "app": "/tasks/[id]",
+    "app": "/tasks?task=[task]",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "Mockup opens a drawer; Oakportal opens the task page."
+    "note": "Opens the task drawer on the first task found at run time."
   },
   {
     "id": "tasks-create",
@@ -1137,13 +1137,13 @@
         "click": "button:has-text(\"All\")"
       }
     ],
-    "app": null,
+    "app": "/services?status=all",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "No All tab in the app services list."
+    "note": ""
   },
   {
     "id": "vault-queue",
@@ -1187,13 +1187,13 @@
         "click": "button:has-text(\"Client folders\")"
       }
     ],
-    "app": null,
+    "app": "/documents/vault?view=folders",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "No client folders view in the app vault."
+    "note": ""
   },
   {
     "id": "generated-all",

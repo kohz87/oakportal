@@ -1,18 +1,19 @@
-import { splitHighlight } from "../_lib/split-highlight";
+import { splitHighlightMany } from "../_lib/split-highlight-many";
 
 export interface VaultPageTextProps {
   text: string | null;
-  term: string;
+  /** The words to mark: the search term, or the values the AI read. */
+  terms: readonly string[];
   marks: boolean;
   pageNumber: number;
 }
 
-// The text the reader found on one page. With marks on, each match of the search term is highlighted.
-export function VaultPageText({ text, term, marks, pageNumber }: VaultPageTextProps) {
+// The text the reader found on one page. With marks on, each match of a term is highlighted.
+export function VaultPageText({ text, terms, marks, pageNumber }: VaultPageTextProps) {
   if (!text) {
     return <p className="mut">No text was found on page {pageNumber}.</p>;
   }
-  const pieces = marks ? splitHighlight(text, term) : [{ text, highlight: false }];
+  const pieces = marks ? splitHighlightMany(text, terms) : [{ text, highlight: false }];
   return (
     <section className="card vpage-text-card" aria-label={"Text on page " + pageNumber}>
       <p className="vpage-text">

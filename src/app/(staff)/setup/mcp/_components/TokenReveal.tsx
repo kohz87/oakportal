@@ -22,7 +22,7 @@ export function TokenReveal({ token, message }: TokenRevealProps) {
   return (
     <div className="stack">
       <p className="notice" role="status">{message} Copy it now. It is not shown again.</p>
-      <code style={{ overflowWrap: "anywhere" }}>{token}</code>
+      <code className="wrap">{token}</code>
       <div className="acts">
         <Button variant="primary" icon="copy" onClick={copy}>
           {copied ? "Copied" : "Copy token"}

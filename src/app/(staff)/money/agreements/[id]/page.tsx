@@ -48,12 +48,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         title="Service agreement"
         subtitle={view.documentTitle}
       />
-      <div className="grid money-min-340">
+      <div className="grid min-340">
         <AgreementSummaryCard view={view} />
         <AgreementActivationCard view={view} />
       </div>
       {view.status === "DRAFT" ? <AgreementDraftEditor view={view} /> : <AgreementItemsCard view={view} />}
-      <div className="grid money-min-340">
+      <div className="grid min-340">
         <AgreementLetterCard view={view} />
         <AgreementSigningCard view={view} envelope={envelope} />
       </div>

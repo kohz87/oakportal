@@ -5,7 +5,17 @@ import { Button } from "@/components/ui";
 import { getRecipientLinkAction } from "../actions/get-recipient-link-action";
 
 // Fetches one signer's link and copies it. The link itself is never shown on the page.
-export function CopyLinkButton({ envelopeId, recipientId }: { envelopeId: string; recipientId: string }) {
+export function CopyLinkButton({
+  envelopeId,
+  recipientId,
+  label = "Copy",
+  size = "sm",
+}: {
+  envelopeId: string;
+  recipientId: string;
+  label?: string;
+  size?: "sm" | "md";
+}) {
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const copy = () => {
@@ -25,8 +35,8 @@ export function CopyLinkButton({ envelopeId, recipientId }: { envelopeId: string
   };
   return (
     <span className="stack">
-      <Button type="button" size="sm" icon="copy" onClick={copy} disabled={pending}>
-        Copy
+      <Button type="button" size={size} icon="copy" onClick={copy} disabled={pending}>
+        {label}
       </Button>
       {message ? <span className="foot-note">{message}</span> : null}
     </span>

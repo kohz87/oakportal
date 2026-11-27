@@ -1,0 +1,79 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ColumnsChooser, DataTable, EditRowLink, Pill, type DataColumn } from "@/components/ui";
+import type { ColumnOption } from "@/components/ui/resolve-visible-columns";
+import { resolveVisibleColumns } from "@/components/ui/resolve-visible-columns";
+import { serviceStatusView } from "../_lib/service-status";
+import type { ServiceTableRow } from "../_lib/to-service-table-row";
+import { RosterBillingCell } from "./RosterBillingCell";
+import { RosterWarningsCell } from "./RosterWarningsCell";
+
+const OPTIONS: ColumnOption[] = [
+  { key: "company", label: "Company", required: true },
+  { key: "family", label: "Family" },
+  { key: "service", label: "Service" },
+  { key: "status", label: "Status", required: true },
+  { key: "cadence", label: "Cadence" },
+  { key: "next", label: "Next deadline" },
+  { key: "start", label: "Start" },
+  { key: "warnings", label: "Warnings" },
+  { key: "billing", label: "Billing" },
+];
+
+// Service and Start are optional; the rest show by default (the mockup's "Columns 7/9").
+const DEFAULT_KEYS = ["company", "family", "status", "cadence", "next", "warnings", "billing"];
+
+const COLUMNS: DataColumn<ServiceTableRow>[] = [
+  { key: "company", label: "Company", render: (row) => <b>{row.company}</b> },
+  { key: "family", label: "Family" },
+  { key: "service", label: "Service" },
+  {
+    key: "status",
+    label: "Status",
+    render: (row) => {
+      const view = serviceStatusView(row.status);
+      return <Pill tone={view.tone}>{view.label}</Pill>;
+    },
+  },
+  { key: "cadence", label: "Cadence" },
+  { key: "next", label: "Next deadline", width: "nowrap" },
+  { key: "start", label: "Start", width: "nowrap" },
+  { key: "warnings", label: "Warnings", render: (row) => <RosterWarningsCell warnings={row.warnings} /> },
+  { key: "billing", label: "Billing", width: "nowrap", render: (row) => <RosterBillingCell billing={row.billing} /> },
+];
+
+export interface ServicesTableProps {
+  rows: ServiceTableRow[];
+  /** The search box, left of the tools row inside the card. */
+  search: ReactNode;
+  /** False when the person cannot read billing: the Billing column is left out. */
+  showBilling: boolean;
+}
+
+// One row per client service (mockup table("services")): the row opens the client, Edit opens the service drawer.
+export function ServicesTable({ rows, search, showBilling }: ServicesTableProps) {
+  const options = showBilling ? OPTIONS : OPTIONS.filter((option) => option.key !== "billing");
+  const [chosen, setChosen] = useState<string[]>(DEFAULT_KEYS);
+  const shown = resolveVisibleColumns(options, chosen);
+  const columns = COLUMNS.filter((column) => shown.includes(column.key));
+  return (
+    <>
+      <div className="tools">
+        {search}
+        <div className="tools-r">
+          <ColumnsChooser tableId="services" columns={options} value={chosen} onChange={setChosen} />
+        </div>
+      </div>
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowHref={(row) => row.companyHref}
+        rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}
+        emptyText="No services in this view"
+        emptyHint="Try another status or family, or clear the search."
+      />
+    </>
+  );
+}

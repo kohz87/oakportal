@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Field, SelectInput } from "@/components/ui";
+import { Button, Card, Field, SelectInput } from "@/components/ui";
 import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
 import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
 import { runUploadQueue } from "../_lib/run-upload-queue";
 import { toPickedFile, type PickedFile } from "../_lib/add-picked-file";
 import { waitingBytes } from "../_lib/waiting-bytes";
 import { MAX_MERGE_BATCH_BYTES } from "@/server/vault/financial/financial-constants";
+import { UploadChoiceChips } from "./UploadChoiceChips";
 import { VaultDropZone } from "./VaultDropZone";
 import { VaultFileRow } from "./VaultFileRow";
 
@@ -48,8 +49,11 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
 
   const waiting = files.filter((item) => item.status === "waiting").length;
   const mergeTooBig = options.merge && waiting > 1 && waitingBytes(files) > MAX_MERGE_BATCH_BYTES;
+  const change = (patch: Partial<UploadOptionsValue>) => setOptions((current) => ({ ...current, ...patch }));
   return (
-    <div className="stack vault-panel">
+    <div className="row">
+    <section className="card grow">
+      <div className="stack vault-panel">
       <Field label="Company">
         <SelectInput
           value={companyId}
@@ -64,13 +68,8 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
           options={[{ value: "", label: "Not set" }, ...categories]}
         />
       </Field>
-      <FinancialUploadOptionsPanel
-        models={models}
-        value={options}
-        disabled={running}
-        onChange={(change) => setOptions((current) => ({ ...current, ...change }))}
-      />
       <VaultDropZone onFiles={addFiles} disabled={running} />
+      <UploadChoiceChips value={options} disabled={running} onChange={change} />
       {files.length > 0 ? (
         <div className="list">
           {files.map((item) => (
@@ -91,6 +90,13 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
           {running ? "Uploading…" : "Start upload"}
         </Button>
       </div>
+      </div>
+    </section>
+    <aside className="side-col">
+      <Card title="Extraction">
+        <FinancialUploadOptionsPanel models={models} value={options} disabled={running} onChange={change} />
+      </Card>
+    </aside>
     </div>
   );
 }

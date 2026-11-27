@@ -6,7 +6,8 @@ const OPTIONS = [
   { value: "MAS_DAILY", label: "MAS daily rate", detail: "More precise for specific dates" },
 ] as const;
 
-// Shows the default rate source. It is a fixed setting until workspace settings can hold it, so it is read-only.
+// The default rate source, as the mockup's two bordered choices. It is a fixed setting until workspace settings can
+// hold it (no column yet), so the choices cannot be changed here.
 export function DefaultSourceCard() {
   return (
     <Card title="Default rate source" subtitle="Used when a document needs conversion">
@@ -14,7 +15,7 @@ export function DefaultSourceCard() {
         {OPTIONS.map((option) => {
           const selected = option.value === DEFAULT_RATE_PREFERENCE;
           return (
-            <div key={option.value} className={selected ? "li money-source money-source-on" : "li money-source"}>
+            <div key={option.value} className={selected ? "li boxed money-source money-source-on" : "li boxed money-source"}>
               <span className="a">
                 <b>{option.label}</b>
                 <span>{option.detail}</span>

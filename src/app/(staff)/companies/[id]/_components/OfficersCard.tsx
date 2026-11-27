@@ -1,4 +1,4 @@
-import { Card, DataTable, Pill, type DataColumn, type SelectOption } from "@/components/ui";
+import { Card, DataTable, type DataColumn, type SelectOption } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { AddOfficerButton } from "./AddOfficerButton";
 import { dateText } from "@/lib/labels/date-text";
@@ -10,9 +10,7 @@ type OfficerRow = {
   name: string;
   role: string;
   appointed: string;
-  status: string;
   isCurrent: boolean;
-  actions: string;
 };
 
 export interface OfficersCardProps {
@@ -27,36 +25,26 @@ export function OfficersCard({ companyId, view, contactOptions }: OfficersCardPr
     id: officer.id,
     name: officer.name,
     role: humanizeEnum(officer.role),
-    appointed: dateText(officer.appointmentDate),
-    status: officer.isCurrent ? "Current" : "Ended " + dateText(officer.cessationDate),
+    appointed: dateText(officer.appointmentDate) + (officer.isCurrent ? "" : " · ended " + dateText(officer.cessationDate)),
     isCurrent: officer.isCurrent,
-    actions: "",
   }));
   const columns: DataColumn<OfficerRow>[] = [
-    { key: "name", label: "Name" },
+    { key: "name", label: "Name", render: (row) => <b>{row.name}</b> },
     { key: "role", label: "Role" },
     { key: "appointed", label: "Appointed" },
-    {
-      key: "status",
-      label: "Status",
-      render: (row) => <Pill tone={row.isCurrent ? "green" : "grey"}>{row.status}</Pill>,
-    },
-    {
-      key: "actions",
-      label: "",
-      render: (row) =>
-        row.isCurrent ? (
-          <EndOfficerButton companyId={companyId} officerId={row.id} name={row.name} />
-        ) : null,
-    },
   ];
   return (
     <Card
       title="Officers"
-      subtitle="Current and past appointments"
       actions={<AddOfficerButton companyId={companyId} contacts={contactOptions} />}
     >
-      <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} emptyText="No officers recorded" />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowActions={(row) => (row.isCurrent ? <EndOfficerButton companyId={companyId} officerId={row.id} name={row.name} /> : null)}
+        emptyText="No officers recorded"
+      />
     </Card>
   );
 }

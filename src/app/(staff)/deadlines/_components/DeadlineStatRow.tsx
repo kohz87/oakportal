@@ -2,23 +2,28 @@ import { Stat, StatRow } from "@/components/ui";
 import { sgToday } from "@/lib/deadlines/sg-today";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { deadlineHref } from "../_lib/deadline-href";
-import type { DeadlineSearch, DeadlineStatus } from "../_lib/parse-deadline-search";
+import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
-export type DeadlineStats = { overdue: number; open: number; completed: number };
+export type DeadlineStats = { overdue: number; open: number; completed: number; unconfirmed: number };
 
-// Three counts across all deadlines. Each tile opens the table view with the matching filter:
-// Overdue is open and past due, Pending filing is open and due today or later, Filed is closed.
+// Four counts across all deadlines (mockup: Overdue, Pending filing, To be confirmed, Filed). Each tile opens the table view
+// with the matching filter and shows as selected while that filter is on; the same tile again clears it.
 export function DeadlineStatRow({ stats, search }: { stats: DeadlineStats; search: DeadlineSearch }) {
-  const pending = Math.max(0, stats.open - stats.overdue);
-  const reset = { view: "table", page: 1, deadline: undefined, from: undefined, to: undefined, overdue: undefined } as const;
-  const tableFor = (status: DeadlineStatus) => deadlineHref(search, { ...reset, status });
-  const overdueHref = deadlineHref(search, { ...reset, status: "OPEN", overdue: true });
-  const pendingHref = deadlineHref(search, { ...reset, status: "OPEN", from: storedDayKey(sgToday()) });
+  const pending = Math.max(0, stats.open - stats.overdue - stats.unconfirmed);
+  const today = storedDayKey(sgToday());
+  const reset = { view: "table", page: 1, deadline: undefined, from: undefined, to: undefined, overdue: undefined, unconfirmed: undefined, status: undefined } as const;
+  const overdueOn = search.overdue === true;
+  const pendingOn = search.status === "OPEN" && search.from === today && !search.overdue && !search.unconfirmed;
+  const tbcOn = search.unconfirmed === true;
+  const filedOn = search.status === "COMPLETED";
+  const hrefFor = (on: boolean, changes: Parameters<typeof deadlineHref>[1]) =>
+    deadlineHref(search, on ? reset : { ...reset, ...changes });
   return (
     <StatRow min={200}>
-      <Stat label="Overdue" value={stats.overdue} sub="Open and past due" tone="red" href={overdueHref} />
-      <Stat label="Pending filing" value={pending} sub="Open, due later" href={pendingHref} />
-      <Stat label="Filed" value={stats.completed} sub="Closed with proof" href={tableFor("COMPLETED")} />
+      <Stat label="Overdue" value={stats.overdue} sub="Open and past due" tone="red" on={overdueOn} href={hrefFor(overdueOn, { status: "OPEN", overdue: true })} />
+      <Stat label="Pending filing" value={pending} sub="Open, due later" hero on={pendingOn} href={hrefFor(pendingOn, { status: "OPEN", from: today })} />
+      <Stat label="To be confirmed" value={stats.unconfirmed} sub="Filing status unknown" tone="blue" on={tbcOn} href={hrefFor(tbcOn, { unconfirmed: true })} />
+      <Stat label="Filed" value={stats.completed} sub="Closed with proof" on={filedOn} href={hrefFor(filedOn, { status: "COMPLETED" })} />
     </StatRow>
   );
 }

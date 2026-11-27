@@ -13,6 +13,8 @@ export function deadlineHref(current: DeadlineSearch, changes: DeadlineHrefChang
     ["from", next.from],
     ["to", next.to],
     ["overdue", next.overdue ? "1" : undefined],
+    ["unconfirmed", next.unconfirmed ? "1" : undefined],
+    ["rules", next.rules && next.rules.length > 0 ? next.rules.join(",") : undefined],
     ["page", next.page > 1 ? String(next.page) : undefined],
     ["deadline", next.deadline],
   ];

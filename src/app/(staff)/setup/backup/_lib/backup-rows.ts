@@ -28,6 +28,8 @@ export interface BackupDisplayRow {
   errorMessage: string | null;
   completed: boolean;
   locked: boolean;
+  // Copying to SharePoint comes after launch, so every row reads "—" for now.
+  sharepoint: string;
 }
 
 const STATUS_DISPLAY: Record<string, { label: string; tone: "green" | "blue" | "red" }> = {
@@ -54,6 +56,7 @@ export function backupRows(rows: readonly BackupSourceRow[]): BackupDisplayRow[]
       errorMessage: row.errorMessage,
       completed: row.status === "COMPLETED",
       locked: isLockedMimeType(row.storedFile?.mimeType ?? null),
+      sharepoint: "—",
     };
   });
 }

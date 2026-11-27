@@ -1,6 +1,6 @@
 import type { TaskListFilters } from "./read-task-list-filters";
 
-export type TaskFilterChange = Partial<TaskListFilters>;
+export type TaskFilterChange = Partial<TaskListFilters> & { taskId?: string };
 
 // The /tasks link for a set of filters. Empty filters are left out of the query.
 export function buildTaskListHref(filters: TaskFilterChange): string {
@@ -11,6 +11,7 @@ export function buildTaskListHref(filters: TaskFilterChange): string {
   if (filters.companyId) params.set("company", filters.companyId);
   if (filters.ownerId) params.set("owner", filters.ownerId);
   if (filters.q) params.set("q", filters.q);
+  if (filters.taskId) params.set("task", filters.taskId);
   const query = params.toString();
   return query === "" ? "/tasks" : "/tasks?" + query;
 }

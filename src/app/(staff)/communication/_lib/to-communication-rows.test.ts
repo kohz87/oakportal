@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { toCommunicationRows, type CommunicationSource } from "./to-communication-rows";
+
+const NOW = new Date("2026-11-27T05:00:00+08:00");
+
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+});
+
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const base: CommunicationSource = {
   id: "c1",
@@ -13,15 +24,16 @@ const base: CommunicationSource = {
 };
 
 describe("toCommunicationRows", () => {
-  it("maps labels, the company name and the Singapore date", () => {
+  it("maps labels, the company name and the Singapore day", () => {
     const [row] = toCommunicationRows([base], new Map([["co1", "Kopi Lane Holdings"]]));
     expect(row).toEqual({
       id: "c1",
       companyId: "co1",
       companyName: "Kopi Lane Holdings",
-      when: "27 Nov 2026, 10:30",
+      when: "Today 10:30",
       channel: "Call",
       direction: "Outbound",
+      from: "Oaktree",
       outbound: true,
       subject: "Bank statements",
       summary: "Called about the October statements.",
@@ -30,7 +42,7 @@ describe("toCommunicationRows", () => {
 
   it("falls back to createdAt and an unknown company name", () => {
     const [row] = toCommunicationRows([{ ...base, sentAt: null }], new Map());
-    expect(row?.when).toBe("20 Nov 2026, 09:00");
+    expect(row?.when).toBe("Fri 20 Nov 09:00");
     expect(row?.companyName).toBe("Unknown company");
   });
 

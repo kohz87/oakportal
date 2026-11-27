@@ -1,4 +1,8 @@
-import { Button, Field, SelectInput, type SelectOption } from "@/components/ui";
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Field, Icon, SelectInput, type SelectOption } from "@/components/ui";
 import { COMMUNICATION_CHANNELS, COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
@@ -20,23 +24,62 @@ const DIRECTION_OPTIONS: SelectOption[] = [
   ...COMMUNICATION_DIRECTIONS.map((direction) => ({ value: direction, label: directionLabel(direction) })),
 ];
 
-// Plain GET form: the choices live in the URL, so the list works without client JavaScript.
+// "Filter" menu in the card header (same popover as Columns). The choices live in the URL (?company, ?channel,
+// ?direction) and apply as soon as one changes, so there is no Apply button.
 export function CommunicationFilters({ companies, filters }: CommunicationFiltersProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const active = [filters.companyId, filters.channel, filters.direction].filter(Boolean).length;
   const companyOptions: SelectOption[] | null = companies ? [{ value: "", label: "All companies" }, ...companies] : null;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const change = (name: string) => (event: ChangeEvent<HTMLSelectElement>) => {
+    const next = new URLSearchParams(params.toString());
+    if (event.target.value) next.set(name, event.target.value);
+    else next.delete(name);
+    const query = next.toString();
+    router.replace(query ? pathname + "?" + query : pathname, { scroll: false });
+  };
+
   return (
-    <form method="get" className="tools" aria-label="Filter communications">
-      {companyOptions ? (
-        <Field label="Company">
-          <SelectInput name="company" options={companyOptions} defaultValue={filters.companyId ?? ""} />
-        </Field>
+    <div className="colsel co-more" ref={rootRef}>
+      <button type="button" className="btn sm" aria-expanded={open} aria-controls="comm-filter-pop" onClick={() => setOpen((v) => !v)}>
+        <Icon name="filter" size={15} />
+        {active > 0 ? "Filter " + active : "Filter"}
+      </button>
+      {open ? (
+        <div className="pop co-more-pop" id="comm-filter-pop" role="group" aria-label="Filter communications">
+          {companyOptions ? (
+            <Field label="Company">
+              <SelectInput name="company" options={companyOptions} value={filters.companyId ?? ""} onChange={change("company")} />
+            </Field>
+          ) : null}
+          <Field label="Channel">
+            <SelectInput name="channel" options={CHANNEL_OPTIONS} value={filters.channel ?? ""} onChange={change("channel")} />
+          </Field>
+          <Field label="Direction">
+            <SelectInput name="direction" options={DIRECTION_OPTIONS} value={filters.direction ?? ""} onChange={change("direction")} />
+          </Field>
+        </div>
       ) : null}
-      <Field label="Channel">
-        <SelectInput name="channel" options={CHANNEL_OPTIONS} defaultValue={filters.channel ?? ""} />
-      </Field>
-      <Field label="Direction">
-        <SelectInput name="direction" options={DIRECTION_OPTIONS} defaultValue={filters.direction ?? ""} />
-      </Field>
-      <Button type="submit" variant="primary">Apply</Button>
-    </form>
+    </div>
   );
 }

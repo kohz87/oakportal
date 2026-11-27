@@ -33,7 +33,6 @@ export default async function Page(props: { searchParams: Promise<{ role?: strin
     const selectedId = roles.find((role) => role.id === requestedRole)?.id ?? roles[0]?.id;
     const head = (
       <PageHead
-        breadcrumb="Setup · People"
         title="Roles and permissions"
         subtitle="System roles are fixed; your own roles can be edited"
         actions={canCreate ? <CreateRoleDialog /> : null}
@@ -57,7 +56,7 @@ export default async function Page(props: { searchParams: Promise<{ role?: strin
             <RoleList roles={roles} selectedId={selectedId} />
           </section>
           <section className="card grow">
-            <RoleCardHeader key={"h-" + view.role.id} role={view.role} canRename={editable} canDelete={canDelete} />
+            <RoleCardHeader key={"h-" + view.role.id} role={view.role} canRename={editable} canDelete={canDelete} canSave={editable} />
             <RolePermissionEditor key={view.role.id} roleId={view.role.id} matrix={view.matrix} canEdit={editable} />
           </section>
         </div>
@@ -67,7 +66,7 @@ export default async function Page(props: { searchParams: Promise<{ role?: strin
     if (err instanceof PermissionError) {
       return (
         <>
-          <PageHead breadcrumb="Setup · People" title="Roles and permissions" />
+          <PageHead title="Roles and permissions" />
           <EmptyState title="You cannot view roles." />
         </>
       );

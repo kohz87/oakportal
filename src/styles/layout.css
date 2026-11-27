@@ -13,4 +13,4 @@
 .grow{flex:999 1 560px}.side-col{flex:1 1 340px;display:flex;flex-direction:column;gap:20px}
 .wiz-side{flex:0 1 380px;position:sticky;top:16px;align-self:flex-start}
 .tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.grid.min-120{--min:120px}.grid.min-160{--min:160px}.grid.min-230{--min:230px}.grid.min-280{--min:280px}.grid.min-300{--min:300px}.grid.min-420{--min:420px}
+.grid.min-120{--min:120px}.grid.min-200{--min:200px}.grid.min-260{--min:260px}.grid.min-340{--min:340px}.grid.min-160{--min:160px}.grid.min-230{--min:230px}.grid.min-280{--min:280px}.grid.min-300{--min:300px}.grid.min-420{--min:420px}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EmptyState, Pill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { formatDateTime } from "@/lib/time/format-date-time";
+import { formatRelativeDateTime } from "@/lib/time/format-relative-date-time";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
 import { intakeKindTone } from "@/server/intake/intake-kind-tone";
 import type { IntakeListItem } from "@/server/intake/list-intake-items";
@@ -35,7 +35,7 @@ export function IntakeList({ items, selectedId, source }: IntakeListProps) {
           >
             <span className="intake-row-top">
               <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
-              <span className="s">{formatDateTime(item.createdAt)}</span>
+              <span className="s">{formatRelativeDateTime(item.createdAt)}</span>
             </span>
             <b>{item.title}</b>
             <span className="s">

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { SCORE_TRIGGER_KINDS } from "@/lib/score/trigger-kinds";
 
-export const HAND_KINDS = ["HAND_COMPANY", "OVERDUE_DEADLINES", "DECLINED_ENVELOPE", "INTAKE_ITEM", "PIPELINE_STEP"] as const;
-export const SCORE_RESOURCES = ["companies", "deadlines", "esigning", "intake", "tasks", "ask"] as const;
+export const HAND_KINDS = ["HAND_COMPANY", "OVERDUE_DEADLINES", "DECLINED_ENVELOPE", "INTAKE_ITEM", "PIPELINE_STEP", "VAULT_DOCUMENT"] as const;
+export const SCORE_RESOURCES = ["companies", "deadlines", "esigning", "intake", "tasks", "vault", "ask"] as const;
 
 const idText = z.string().trim().min(1).max(64);
 

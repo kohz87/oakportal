@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Fragment } from "react";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -8,13 +10,17 @@ import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { ArchivedPipelineList } from "./_components/ArchivedPipelineList";
 import { NewPipelineButton } from "./_components/NewPipelineButton";
+import { PipelineBuilder } from "./_components/PipelineBuilder";
 import { PipelineCard } from "./_components/PipelineCard";
+import { PipelineChartCard } from "./_components/PipelineChartCard";
 import { PipelinesViewSwitch } from "./_components/PipelinesViewSwitch";
 
 export const metadata: Metadata = { title: "Pipelines · Oakportal" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const archived = firstParam((await searchParams).show) === "archived";
+  const query = await searchParams;
+  const archived = firstParam(query.show) === "archived";
+  const picked = firstParam(query.pipeline);
   const ctx = await requireCtx();
   const [pipelines, canCreate, canUpdate] = await Promise.all([
     listPipelines(ctx, { archived }),
@@ -24,7 +30,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const header = (
     <>
       <PageHead
-        breadcrumb="Work"
         title="Pipelines"
         subtitle="Reusable stage templates. Published versions never change; edits apply to new tasks only."
         actions={<NewPipelineButton />}
@@ -42,6 +47,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </>
     );
   }
+  const canBuild = canUpdate && pipelines.length > 0;
+  const builderId = pipelines.find((pipeline) => pipeline.id === picked)?.id ?? pipelines[0]?.id;
+  const builder = canBuild && builderId ? await getPipeline(ctx, { pipelineId: builderId }) : null;
   const details = await Promise.all(
     pipelines.map(async (pipeline) => {
       const [detail, health] = await Promise.all([
@@ -66,19 +74,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ) : (
         <div className="grid min-280">
           {details.map((item) => (
-            <PipelineCard
-              key={item.id}
-              id={item.id}
-              name={item.name}
-              liveVersion={item.liveVersion}
-              liveStages={item.liveStages}
-              health={item.health}
-              canCreate={canCreate}
-              canUpdate={canUpdate}
-            />
+            <Fragment key={item.id}>
+              <PipelineCard
+                id={item.id}
+                name={item.name}
+                liveVersion={item.liveVersion}
+                liveStages={item.liveStages}
+                openTasks={item.health.openTasks}
+                canCreate={canCreate}
+                canUpdate={canUpdate}
+              />
+              <PipelineChartCard name={item.name} health={item.health} />
+            </Fragment>
           ))}
         </div>
       )}
+      {builder ? (
+        <>
+          {pipelines.length > 1 ? (
+            <div className="chips" role="group" aria-label="Pipeline to edit">
+              {pipelines.map((pipeline) => (
+                <Link key={pipeline.id} href={"/pipelines?pipeline=" + pipeline.id} className={pipeline.id === builder.id ? "chip on" : "chip"}>
+                  {pipeline.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+          <PipelineBuilder pipeline={builder} />
+        </>
+      ) : null}
     </>
   );
 }

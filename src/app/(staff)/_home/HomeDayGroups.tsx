@@ -6,17 +6,13 @@ export interface HomeDayGroupsProps {
   connected: boolean;
 }
 
-// Due-this-week rows under a heading per day, earliest day first.
+// The mockup shows a flat list of at most three rows, earliest day first; the card count still covers the whole week.
 export function HomeDayGroups({ groups, connected }: HomeDayGroupsProps) {
+  const items = groups.flatMap((group) => group.items).slice(0, 3);
   return (
     <>
-      {groups.map((group) => (
-        <div key={group.dayKey} className="home-day">
-          <p className="home-day-label">{group.label}</p>
-          {group.items.map((item) => (
-            <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Open" />
-          ))}
-        </div>
+      {items.map((item) => (
+        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Open" />
       ))}
     </>
   );

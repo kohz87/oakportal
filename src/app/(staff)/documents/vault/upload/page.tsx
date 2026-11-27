@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, PageHead } from "@/components/ui";
+import { PageHead } from "@/components/ui";
 import { DocumentCategory } from "@/generated/prisma/enums";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -21,26 +21,11 @@ export default async function Page() {
         title="Upload for processing"
         subtitle="Invoices, receipts, bank statements, BizFiles and contracts"
       />
-      <div className="row">
-        <section className="card grow">
-          <VaultUploadPanel
-            companies={companies.map((company) => ({ id: company.id, name: company.name }))}
-            categories={Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }))}
-            models={models}
-          />
-        </section>
-        <aside className="side-col">
-          <Card title="What happens next" subtitle="Checked as each file arrives">
-            <ul className="mut stack vault-steps">
-              <li>The real file type is checked from its contents.</li>
-              <li>Copies of a file already in the vault are flagged for a decision.</li>
-              <li>PDF pages and their text are read so you can search inside.</li>
-              <li>With AI on, invoices and receipts are read for you to check and approve. Nothing is approved by itself.</li>
-              <li>Choose Upload without AI to keep the file only and enter any details by hand.</li>
-            </ul>
-          </Card>
-        </aside>
-      </div>
+      <VaultUploadPanel
+        companies={companies.map((company) => ({ id: company.id, name: company.name }))}
+        categories={Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }))}
+        models={models}
+      />
     </>
   );
 }

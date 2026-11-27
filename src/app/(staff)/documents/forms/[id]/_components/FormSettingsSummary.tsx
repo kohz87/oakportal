@@ -1,4 +1,4 @@
-import { KeyValue } from "@/components/ui";
+import { KeyValue, Pill } from "@/components/ui";
 import type { FormStatus } from "@/generated/prisma/enums";
 import { FORM_STATUS_LABEL } from "../../_lib/form-status-tone";
 
@@ -13,11 +13,12 @@ export function FormSettingsSummary({ status, link, tags }: FormSettingsSummaryP
   return (
     <KeyValue
       pairs={[
-        ["Status", FORM_STATUS_LABEL[status]],
+        ["Status", <Pill key="status" tone={status === "PUBLISHED" ? "green" : "grey"}>{FORM_STATUS_LABEL[status]}</Pill>],
         ["Link", link],
         ["Access", "Public link with email check"],
         ["Save and continue later", "On · drafts kept 30 days"],
         ["File uploads", "PDF, PNG, JPEG, DOCX and XLSX, up to 25 MB"],
+        ["Send to intake inbox", "On"],
         ["Tags", tags.length > 0 ? tags.join(", ") : "None"],
       ]}
     />

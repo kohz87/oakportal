@@ -5,30 +5,37 @@ import { deadlineHref } from "../_lib/deadline-href";
 import { monthGrid } from "../_lib/month-grid";
 import { monthLabel } from "../_lib/month-label";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
+import { CalendarChip } from "./CalendarChip";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const CHIPS_PER_DAY = 2;
 
 export interface DeadlineCalendarViewProps {
   data: { days: CalendarDay[]; truncated: boolean };
   months: string[];
   search: DeadlineSearch;
+  /** Public holidays of the business calendar, by day key. */
+  holidays: ReadonlyMap<string, string>;
+  todayKey: string;
 }
 
-// One month card per month. A day with one deadline opens its drawer; a day with more opens the table for that day.
-export function DeadlineCalendarView({ data, months, search }: DeadlineCalendarViewProps) {
+// One month card per month. A day shows up to two filing chips and "+N more"; a day with one deadline opens its drawer,
+// a day with more opens the table for that day. Holidays are shaded and named.
+export function DeadlineCalendarView({ data, months, search, holidays, todayKey }: DeadlineCalendarViewProps) {
   const byDay = new Map(data.days.map((entry) => [entry.day, entry]));
   return (
     <div className="grid min-420">
-      {data.truncated ? <p className="mut">Only the first 5,000 deadlines in this range are counted.</p> : null}
+      {data.truncated ? <p className="foot-note">Only the first 5,000 deadlines in this range are counted.</p> : null}
       {months.map((month) => (
-        <Card key={month} title={monthLabel(month)} subtitle="Due dates, Singapore business calendar">
+        <Card key={month} title={monthLabel(month)} subtitle="Singapore business calendar">
           <div className="cal-grid">
             {WEEKDAYS.map((weekday) => (
-              <span key={weekday} className="mut">{weekday}</span>
+              <span key={weekday} className="cal-wd">{weekday}</span>
             ))}
             {monthGrid(month).map((cell, index) => {
               if (!cell) return <span key={"pad-" + month + "-" + String(index)} />;
               const entry = byDay.get(cell.day);
+              const holiday = holidays.get(cell.day);
               const href = entry
                 ? entry.ids.length === 1
                   ? deadlineHref(search, { view: "calendar", deadline: entry.ids[0] })
@@ -37,14 +44,16 @@ export function DeadlineCalendarView({ data, months, search }: DeadlineCalendarV
               const body = (
                 <>
                   <span className="cal-n">{Number(cell.day.slice(8, 10))}</span>
-                  {entry ? (
-                    <span className="cal-s">
-                      {entry.total} due, {entry.open} open
-                    </span>
+                  {holiday ? <span className="cal-hol">{holiday}</span> : null}
+                  {entry?.items.slice(0, CHIPS_PER_DAY).map((item) => (
+                    <CalendarChip key={item.id} item={item} day={cell.day} todayKey={todayKey} />
+                  ))}
+                  {entry && entry.items.length > CHIPS_PER_DAY ? (
+                    <span className="cal-more">+{entry.items.length - CHIPS_PER_DAY} more</span>
                   ) : null}
                 </>
               );
-              const dayClass = entry && entry.open > 0 ? "cal-day open" : "cal-day";
+              const dayClass = holiday ? "cal-day hol" : "cal-day";
               return href ? (
                 <Link key={cell.day} href={href} scroll={false} className={dayClass}>{body}</Link>
               ) : (

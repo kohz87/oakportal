@@ -1,7 +1,5 @@
 /* Money screens: layout helpers for exchange rates, the chart of accounts and service agreements. */
-.money-min-200 { --min: 200px; }
 .money-min-240 { --min: 240px; gap: 10px; }
-.money-min-340 { --min: 340px; }
 .money-form { display: flex; flex-direction: column; gap: 14px; }
 .money-form-sm { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .money-flat { margin: 0; }
@@ -11,12 +9,13 @@
 .money-badges { display: flex; gap: 8px; margin-bottom: 12px; }
 .money-after { margin-top: 12px; }
 .money-line { display: block; }
-.money-source { border: 1.5px solid var(--hair); }
-.money-source-on { border-color: var(--oak); }
+.li.money-source { border: 1.5px solid var(--hair); background: var(--card); }
+.li.money-source-on { border-color: var(--oak); }
 .coa-group { display: flex; flex-direction: column; gap: 4px; }
-.coa-head { border: 0; cursor: pointer; text-align: left; }
-.coa-head-main { display: flex; align-items: center; gap: 12px; }
-.coa-node { background: var(--card); border: 1px solid var(--hair); }
+.coa-row { flex-wrap: wrap; }
+.coa-head { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.pills { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.li.coa-node { background: var(--card); border: 1px solid var(--hair); }
 .coa-depth-0 { margin-left: 34px; }
 .coa-depth-1 { margin-left: 58px; }
 .coa-depth-2 { margin-left: 82px; }

@@ -3,6 +3,7 @@ import { firstRecordId } from "./first-record-id.mjs";
 import { readSeedValue } from "./read-seed-value.mjs";
 import { resolvedIds } from "./resolved-ids.mjs";
 
+// Task rows open a drawer (/tasks?task=<id>), so the task id is read from that link form.
 // After sign-in, finds one real id per record kind by opening the list pages. The first seeded company is found by
 // its UEN and a seeded contact by email. Anything not found falls back to CHECK_*_ID, then to "sample".
 export async function resolveIds(page) {
@@ -11,7 +12,7 @@ export async function resolveIds(page) {
   const lists = {
     company: [uen ? "/companies?q=" + encodeURIComponent(uen) : "/companies", "/companies/"],
     contact: [email ? "/contacts?q=" + encodeURIComponent(email) : "/contacts", "/contacts/"],
-    task: ["/tasks", "/tasks/"],
+    task: ["/tasks", "/tasks?task="],
     pipeline: ["/pipelines", "/pipelines/"],
     rule: ["/setup/rules", "/setup/rules/"],
     vault: ["/documents/vault", "/documents/vault/"],

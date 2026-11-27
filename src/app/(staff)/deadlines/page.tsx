@@ -16,6 +16,7 @@ import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/pars
 import { DeadlineActiveFilters } from "./_components/DeadlineActiveFilters";
 import { DeadlineDrawerBody } from "./_components/DeadlineDrawerBody";
 import { DeadlineDrawerFrame } from "./_components/DeadlineDrawerFrame";
+import { DeadlineFilingChips } from "./_components/DeadlineFilingChips";
 import { DeadlineFilterForm } from "./_components/DeadlineFilterForm";
 import { DeadlineStatRow, type DeadlineStats } from "./_components/DeadlineStatRow";
 import { DeadlineViewBody } from "./_components/DeadlineViewBody";
@@ -33,14 +34,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     throw err;
   }
   const search = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
-  const [overdue, open, completed, companies, members] = await Promise.all([
+  const [overdue, open, completed, unconfirmed, companies, members] = await Promise.all([
     countOverdueDeadlines(ctx),
     listDeadlines(ctx, { status: ["OPEN"], limit: 1 }),
     listDeadlines(ctx, { status: ["COMPLETED"], limit: 1 }),
+    listDeadlines(ctx, { unconfirmed: true, limit: 1 }),
     listCompanies(ctx, { limit: 500 }),
     listWorkspaceMembers(ctx),
   ]);
-  const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total };
+  const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total, unconfirmed: unconfirmed.total };
   const viewHrefs = Object.fromEntries(
     DEADLINE_VIEWS.map((view) => [view, deadlineHref(search, { view, page: 1, deadline: undefined })]),
   );
@@ -50,7 +52,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     <>
       <PageHead
         title="Deadlines"
-        subtitle="Filing deadlines for every client, from the deadline rules"
+        subtitle="ECI, Form C, AGM and Annual Return for every client, from the deadline rules"
         actions={
           <>
             <HandToScoreSlot kind="OVERDUE_DEADLINES" resource="deadlines" resourceId={null} />
@@ -62,6 +64,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       <DeadlineStatRow stats={stats} search={search} />
       <div className="tools">
         <div className="tools-l">
+          <DeadlineFilingChips search={search} />
+          {search.status || search.overdue || search.unconfirmed ? (
+            <ButtonLink size="sm" href={deadlineHref(search, { status: undefined, overdue: undefined, unconfirmed: undefined, from: undefined, to: undefined, page: 1, deadline: undefined })}>
+              Clear status filter
+            </ButtonLink>
+          ) : null}
           <Suspense fallback={null}>
             <DeadlineFilterForm search={search} companies={companyOptions} owners={ownerOptions} />
           </Suspense>

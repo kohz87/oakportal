@@ -13,6 +13,7 @@ model User {
   memberships                      Membership[]
   sessions                         Session[]
   passwordResetTokens              PasswordResetToken[]
+  passwordHistory                  UserPasswordHistory[]
   ownedCompanies                   Company[]                   @relation("CompanyOwner")
   verifiedSharePointFolders        CompanySharePointFolder[]   @relation("CompanySharePointFolderVerifier")
   companyAssignments               UserCompanyAssignment[]
@@ -148,6 +149,17 @@ model PasswordResetToken {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// The last five password hashes a person used, so a change or reset can refuse reuse. Hashes only, never a password.
+model UserPasswordHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  hash      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model AuthAttempt {

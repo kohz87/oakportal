@@ -8,6 +8,8 @@ export const TASK_ROW_SELECT = {
   status: true,
   priority: true,
   dueDate: true,
+  failureReason: true,
+  failedAt: true,
   companyId: true,
   ownerId: true,
   deadlineOccurrenceId: true,

@@ -12,7 +12,13 @@ export interface HomeItemRowProps {
 export function HomeItemRow({ item, connected, actionLabel = "Open" }: HomeItemRowProps) {
   return (
     <div className="irow">
-      <CompanyMark id={item.companyId ?? item.id} name={item.companyName ?? item.title} />
+      {item.companyId ? (
+        <CompanyMark id={item.companyId} name={item.companyName ?? item.title} />
+      ) : (
+        <span className="cmk home-mark-none" aria-hidden="true">
+          +
+        </span>
+      )}
       <div className="tx">
         <b>{item.title}</b>
         <span>

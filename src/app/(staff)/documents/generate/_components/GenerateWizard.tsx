@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, EmptyState, Stepper, type StepperStep } from "@/components/ui";
+import { Card, Stepper, type StepperStep } from "@/components/ui";
 import { masterFieldKeys } from "../_lib/master-field-keys";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
@@ -64,10 +64,10 @@ export function GenerateWizard({ templates, presets, companies }: GenerateWizard
     else setError(outcome.error);
   }
 
-  const body = (() => {
+  const { main, nav } = (() => {
     if (state.step === 1) {
-      return (
-        <>
+      return {
+        main: (
           <WizardTemplateStep
             templates={templates}
             presets={presets}
@@ -79,13 +79,13 @@ export function GenerateWizard({ templates, presets, companies }: GenerateWizard
             onCategory={(category) => update({ category })}
             onQuery={(query) => update({ query })}
           />
-          <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} />
-        </>
-      );
+        ),
+        nav: <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} />,
+      };
     }
     if (state.step === 2) {
-      return (
-        <>
+      return {
+        main: (
           <WizardCompanyStep
             companies={companies}
             selectedIds={state.companyIds}
@@ -93,30 +93,32 @@ export function GenerateWizard({ templates, presets, companies }: GenerateWizard
             onToggle={(id) => update({ companyIds: toggleId(state.companyIds, id) })}
             onQuery={(query) => update({ query })}
           />
+        ),
+        nav: (
           <WizardNav
             onBack={() => update({ step: 1 })}
             onNext={() => update({ step: 3 })}
             nextLabel="Next: configure"
             nextDisabled={state.companyIds.length === 0}
           />
-        </>
-      );
+        ),
+      };
     }
     if (state.step === 3) {
-      return (
-        <>
+      return {
+        main: (
           <WizardMasterStep
             keys={keys}
             values={state.masterValues}
             missing={missing}
             onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
           />
-          <WizardNav onBack={() => update({ step: 2 })} onNext={() => update({ step: 4 })} nextLabel="Next: review" />
-        </>
-      );
+        ),
+        nav: <WizardNav onBack={() => update({ step: 2 })} onNext={() => update({ step: 4 })} nextLabel="Next: review" />,
+      };
     }
-    return (
-      <>
+    return {
+      main: (
         <WizardReviewStep
           rows={drafts}
           missingCount={missing.length}
@@ -125,38 +127,37 @@ export function GenerateWizard({ templates, presets, companies }: GenerateWizard
           error={error}
           onGenerate={generate}
         />
-        <WizardNav onBack={running ? undefined : () => update({ step: 3 })} />
-      </>
-    );
+      ),
+      nav: <WizardNav onBack={running ? undefined : () => update({ step: 3 })} />,
+    };
   })();
 
   return (
-    <div className="row">
-      <section className="grow" aria-label="Batch steps">
-        <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
-        {body}
-      </section>
-      <aside className="side-col" aria-label="This batch">
-        <Card
-          title="This batch"
-          subtitle={chosenTemplates.length * chosenCompanies.length + " documents"}
-        >
-          {chosenTemplates.length === 0 ? (
-            <EmptyState title="Nothing picked yet" description="Pick templates to start a batch." />
-          ) : (
-            <div className="list">
-              {chosenTemplates.map((template) => (
-                <div key={template.id} className="li">
-                  <span className="a">
-                    <b>{template.name}</b>
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-      </aside>
-    </div>
+    <>
+      <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
+      <div className="row">
+        <section className="grow" aria-label="Batch steps">
+          {main}
+        </section>
+        <aside className="side-col gen-side" aria-label="This batch">
+          <Card title="This batch" subtitle={chosenTemplates.length * chosenCompanies.length + " documents"}>
+            {chosenTemplates.length === 0 ? (
+              <div className="empty">Add documents from the left</div>
+            ) : (
+              <div className="list">
+                {chosenTemplates.map((template) => (
+                  <div key={template.id} className="li">
+                    <span className="a">
+                      <b>{template.name}</b>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+          {nav}
+        </aside>
+      </div>
+    </>
   );
 }
-

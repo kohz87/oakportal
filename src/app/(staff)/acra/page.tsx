@@ -1,30 +1,38 @@
 import type { Metadata } from "next";
-import { Button, ButtonLink, Card, DataTable, PageHead, SearchBox, StatusPill, type DataColumn } from "@/components/ui";
+import { ButtonLink, DeferredControl, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
 import { getAcraSyncState } from "@/server/acra/get-acra-sync-state";
 import { searchAcraEntities } from "@/server/acra/search-acra-entities";
+import { AcraTable, type AcraRow } from "./_components/AcraTable";
 import { AddAsProspectButton } from "./_components/AddAsProspectButton";
 import { describeAcraSync } from "./_lib/describe-acra-sync";
-import { formatAcraDate } from "./_lib/format-acra-date";
 
 export const metadata: Metadata = { title: "ACRA records · Oakportal" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-type AcraRow = Awaited<ReturnType<typeof searchAcraEntities>>[number] & { id: string; clientCompanyId: string | null };
 
-const COLUMNS: readonly DataColumn<AcraRow>[] = [
-  { key: "uen", label: "UEN" },
-  { key: "entityName", label: "Entity name", render: (row) => <b>{row.entityName}</b> },
-  { key: "entityType", label: "Type" },
-  { key: "entityStatus", label: "Status", render: (row) => <StatusPill status={row.entityStatus} /> },
-  { key: "registrationIncorporateDate", label: "Incorporated", render: (row) => formatAcraDate(row.registrationIncorporateDate) || "—" },
-  {
-    key: "id",
-    label: "",
-    render: (row) =>
-      row.clientCompanyId ? (
-        <ButtonLink href={"/companies/" + row.clientCompanyId} size="sm">
+export default async function Page({ searchParams }: { searchParams: SearchParams }) {
+  const raw = await searchParams;
+  const queryValue = Array.isArray(raw.q) ? raw.q[0] : raw.q;
+  const typed = (queryValue ?? "").trim().slice(0, 100);
+  // One character is too short to search on, so it shows the unfiltered list.
+  const query = typed.length >= 2 ? typed : "";
+  const ctx = await requireCtx();
+  const syncState = await getAcraSyncState(ctx);
+  const found = await searchAcraEntities(ctx, { query });
+  const clientIds = await findClientCompanyIds(ctx, found.map((row) => row.uen));
+  const rows: AcraRow[] = found.map((row) => {
+    const clientId = clientIds.get(row.uen) ?? null;
+    return {
+      uen: row.uen,
+      entityName: row.entityName,
+      entityType: row.entityType,
+      entityStatus: row.entityStatus,
+      registrationIncorporateDate: row.registrationIncorporateDate,
+      primarySsic: [row.primarySsicCode, row.primarySsicDescription].filter(Boolean).join(" "),
+      action: clientId ? (
+        <ButtonLink href={"/companies/" + clientId} size="sm">
           Open client
         </ButtonLink>
       ) : (
@@ -35,46 +43,29 @@ const COLUMNS: readonly DataColumn<AcraRow>[] = [
           companyTypeDescription={row.companyTypeDescription}
         />
       ),
-  },
-];
-
-export default async function Page({ searchParams }: { searchParams: SearchParams }) {
-  const raw = await searchParams;
-  const queryValue = Array.isArray(raw.q) ? raw.q[0] : raw.q;
-  const query = (queryValue ?? "").trim();
-  const searching = query.length >= 2 && query.length <= 100;
-  const ctx = await requireCtx();
-  const syncState = await getAcraSyncState(ctx);
-  const found = searching ? await searchAcraEntities(ctx, { query }) : [];
-  const clientIds = await findClientCompanyIds(ctx, found.map((row) => row.uen));
-  const rows: AcraRow[] = found.map((row) => ({ ...row, id: row.uen, clientCompanyId: clientIds.get(row.uen) ?? null }));
-
+    };
+  });
+  const sync = describeAcraSync(syncState);
   return (
     <>
       <PageHead
-        breadcrumb="Clients"
         title="ACRA records"
-        subtitle={describeAcraSync(syncState)}
+        subtitle={"A local copy of ACRA entity data, used by the company name check and BizFile review · " + sync.charAt(0).toLowerCase() + sync.slice(1)}
         actions={
-          <span className="foot-note">Needs the ACRA connector, set up in Setup › Connectors.</span>
+          <>
+            <DeferredControl label="Sync now" connector="ACRA" />
+            <DeferredControl label="Export CSV" />
+          </>
         }
       />
-      <Card
-        title="Entities"
-        subtitle={searching ? String(rows.length) + " matches" : undefined}
-      >
-        <form method="get" className="tools" role="search">
-          <SearchBox name="q" placeholder="Search entity name or UEN" defaultValue={query} />
-          <Button type="submit">Search</Button>
-        </form>
-        <DataTable
-          columns={COLUMNS}
+      <section className="card">
+        <AcraTable
           rows={rows}
-          rowKey={(row) => row.uen}
-          emptyText={searching ? "No ACRA entities match" : "Search to see ACRA entities"}
-          emptyHint={searching ? "Try part of the name or the first digits of the UEN." : "Type at least 2 characters."}
+          search={<InlineSearch placeholder="Search entity name or UEN" />}
+          emptyText={query ? "No ACRA entities match" : "No ACRA entities yet"}
+          emptyHint={query ? "Try part of the name or the first digits of the UEN." : "They appear here once the ACRA collection has been synced."}
         />
-      </Card>
+      </section>
     </>
   );
 }

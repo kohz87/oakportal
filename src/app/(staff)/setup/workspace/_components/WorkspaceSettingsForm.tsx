@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import { RemoveLogoButton } from "./RemoveLogoButton";
 import type { ActionState } from "../../../_shared/action-result";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import { saveWorkspaceAction } from "../actions/save-workspace-action";
@@ -19,7 +20,7 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveWorkspaceAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="card svc-form" style={{ maxWidth: 720 }}>
+    <form action={formAction} className="card ws-form">
       <Field label="Workspace name">
         <TextInput name="name" defaultValue={name} required maxLength={120} />
       </Field>
@@ -39,16 +40,17 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
         <TextInput type="file" name="logo" accept="image/png,image/jpeg" />
       </Field>
       <FieldMessages messages={errors.logo} />
-      <div className="li" style={{ justifyContent: "center", minHeight: 90 }}>
+      <div className="li logo-prev">
         {logoFileId ? (
           // eslint-disable-next-line @next/next/no-img-element -- a stored file served by our own route
-          <img src={"/setup/workspace/logo?v=" + logoFileId} alt="Logo preview" style={{ maxHeight: 70 }} />
+          <img src={"/setup/workspace/logo?v=" + logoFileId} alt="Logo preview" />
         ) : (
-          <span className="sub">Logo preview</span>
+          <span className="mut">Logo preview</span>
         )}
       </div>
       <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
       <div className="acts">
+        <RemoveLogoButton disabled={!logoFileId} />
         <Button type="submit" variant="primary" disabled={pending}>
           Save changes
         </Button>

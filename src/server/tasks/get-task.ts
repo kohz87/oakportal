@@ -28,6 +28,8 @@ export async function getTask(ctx: Ctx, input: unknown) {
       priority: task.priority,
       dueDate: task.dueDate,
       deadlineOccurrenceId: task.deadlineOccurrenceId,
+      failureReason: task.failureReason,
+      failedAt: task.failedAt,
       snapshotLockedAt: task.snapshotLockedAt,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,

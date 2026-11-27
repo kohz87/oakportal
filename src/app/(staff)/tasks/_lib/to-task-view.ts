@@ -1,7 +1,8 @@
 import type { PillTone } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
 import type { listTasks } from "@/server/tasks/list-tasks";
+import { latestNote } from "./latest-note";
 import { taskStatusView } from "./task-status-view";
+import { weekdayDueLabel } from "./weekday-due-label";
 
 export type TaskListRow = Awaited<ReturnType<typeof listTasks>>["rows"][number];
 
@@ -20,6 +21,7 @@ export type TaskRowView = {
   ownerName: string;
   dueDate: Date | null;
   dueLabel: string;
+  latest: string;
 };
 
 // Turns a list row from the service into display text.
@@ -42,6 +44,13 @@ export function toTaskView(row: TaskListRow): TaskRowView {
     stageLabel,
     ownerName: row.owner?.name ?? "Unassigned",
     dueDate: row.dueDate,
-    dueLabel: row.dueDate ? formatDate(row.dueDate) : "No date",
+    dueLabel: row.dueDate ? weekdayDueLabel(row.dueDate) : "No date",
+    latest: latestNote({
+      status: row.status,
+      failureReason: row.failureReason,
+      stageName: stage ? stage.name : null,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    }),
   };
 }

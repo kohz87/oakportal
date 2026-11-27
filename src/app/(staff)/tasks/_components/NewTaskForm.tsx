@@ -28,7 +28,7 @@ export function NewTaskForm({ companies, owners, pipelines, onDone, onCancel }: 
   }, [state, onDone]);
   const messages = failureMessages(state);
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="svc-form">
       <Field label="Title">
         <TextInput name="title" required maxLength={300} />
       </Field>
@@ -54,7 +54,7 @@ export function NewTaskForm({ companies, owners, pipelines, onDone, onCancel }: 
           {message}
         </p>
       ))}
-      <div className="acts">
+      <div className="svc-actions">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Create task

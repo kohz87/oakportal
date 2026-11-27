@@ -9,17 +9,20 @@ export type AcraSearchInput = z.input<typeof acraSearchSchema>;
 
 export const ACRA_SEARCH_LIMIT = 50;
 
-// Matches entity names (contains, any case) and UEN prefixes. Returns at most 50 rows.
+// Matches entity names (contains, any case) and UEN prefixes. An empty query lists the first entities by name.
+// Returns at most 50 rows.
 export async function searchAcraEntities(ctx: Ctx, input: AcraSearchInput) {
   const { query } = parseOrThrow(acraSearchSchema, input);
   await requirePermission(ctx, "acra", "read");
   return getScopedDb(ctx).acraEntity.findMany({
-    where: {
-      OR: [
-        { entityName: { contains: query, mode: "insensitive" } },
-        { uen: { startsWith: query.toUpperCase() } },
-      ],
-    },
+    where: query
+      ? {
+          OR: [
+            { entityName: { contains: query, mode: "insensitive" } },
+            { uen: { startsWith: query.toUpperCase() } },
+          ],
+        }
+      : {},
     orderBy: { entityName: "asc" },
     take: ACRA_SEARCH_LIMIT,
     select: {

@@ -3,8 +3,11 @@ import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { firstParam } from "@/lib/url/first-param";
 import { contactTypeSchema } from "@/server/contacts/schemas";
+import { countContacts } from "@/server/contacts/count-contacts";
+import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
 import { listContacts } from "@/server/contacts/list-contacts";
-import { ContactSearchForm } from "./_components/ContactSearchForm";
+import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
+import { ContactSearch } from "./_components/ContactSearch";
 import { ContactTypeChips } from "./_components/ContactTypeChips";
 import { ContactsTable, type ContactListRow } from "./_components/ContactsTable";
 
@@ -18,29 +21,32 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   const search = (firstParam(params.q) ?? "").trim().slice(0, 100);
   const typeParsed = contactTypeSchema.safeParse(firstParam(params.type));
   const contactType = typeParsed.success ? typeParsed.data : undefined;
-  const found = await listContacts(ctx, { search: search || undefined, contactType, limit: LIST_LIMIT });
+  const [found, total, duplicates] = await Promise.all([
+    listContacts(ctx, { search: search || undefined, contactType, limit: LIST_LIMIT }),
+    countContacts(ctx),
+    loadIfPermitted(() => listDuplicatePairs(ctx)),
+  ]);
   const rows: ContactListRow[] = found.map((row) => ({
     id: row.id,
     fullName: row.fullName,
     contactType: row.contactType,
-    idNumberMasked: row.idNumberMasked,
+    idNumber: row.idNumberMasked ? (row.identificationType ? row.identificationType + " " : "") + row.idNumberMasked : null,
     nationality: row.nationality,
+    email: row.email,
+    phone: row.phone,
     companies: row.companies.map((company) => company.name),
   }));
-  const subtitle =
-    rows.length === LIST_LIMIT
-      ? "Showing the first " + LIST_LIMIT + " contacts. Narrow the search to see more."
-      : rows.length + (rows.length === 1 ? " contact" : " contacts");
+  const subtitle = total + " individual and corporate contacts";
+  const dupCount = duplicates?.length ?? 0;
 
   return (
     <>
       <PageHead
-        breadcrumb="Clients"
         title="Contacts"
         subtitle={subtitle}
         actions={
           <>
-            <ButtonLink href="/contacts/duplicates">Review duplicates</ButtonLink>
+            <ButtonLink href="/contacts/duplicates">{"Review duplicates" + (dupCount > 0 ? " · " + dupCount : "")}</ButtonLink>
             <ButtonLink href="/contacts/new" variant="primary" icon="plus">
               Add contact
             </ButtonLink>
@@ -48,11 +54,15 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
         }
       />
       <section className="card">
-        <div className="contact-inline contact-toolbar">
-          <ContactSearchForm search={search} contactType={contactType} />
-          <ContactTypeChips search={search} contactType={contactType} />
-        </div>
-        <ContactsTable rows={rows} />
+        <ContactsTable
+          rows={rows}
+          search={<ContactSearch search={search} contactType={contactType} />}
+          typeFilter={<ContactTypeChips search={search} contactType={contactType} />}
+          typeActive={Boolean(contactType)}
+        />
+        {rows.length === LIST_LIMIT ? (
+          <p className="foot-note">Showing the first {LIST_LIMIT} contacts. Narrow the search to see more.</p>
+        ) : null}
       </section>
     </>
   );

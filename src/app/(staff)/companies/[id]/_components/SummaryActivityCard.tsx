@@ -1,0 +1,32 @@
+import { Card, ListRow, StatusPill } from "@/components/ui";
+import { formatDate } from "@/lib/time/format-date";
+import { formatRelativeDateTime } from "@/lib/time/format";
+import type { OverviewData } from "./load-overview-data";
+
+export interface SummaryActivityCardProps {
+  data: OverviewData;
+}
+
+// "Activity" (mockup): the latest signing envelope and the latest changes from the audit trail.
+export function SummaryActivityCard({ data }: SummaryActivityCardProps) {
+  const envelope = data.envelopes?.rows[0];
+  const audit = data.audit ?? [];
+  return (
+    <Card title="Activity" subtitle="Signing links, agents and staff">
+      <div className="list">
+        {envelope ? (
+          <ListRow
+            href={"/documents/esigning/" + envelope.id}
+            title={envelope.title}
+            subtitle={(envelope.sentAt ? "Sent " + formatDate(envelope.sentAt) : "Not sent yet")}
+            right={<StatusPill status={envelope.status} />}
+          />
+        ) : null}
+        {audit.map((a) => (
+          <ListRow key={a.id} title={a.summary} subtitle={a.actorName + " · " + formatRelativeDateTime(a.at)} />
+        ))}
+        {!envelope && audit.length === 0 ? <div className="empty">No activity yet</div> : null}
+      </div>
+    </Card>
+  );
+}

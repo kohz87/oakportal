@@ -9,8 +9,9 @@ export type CompanyFilters = {
   includeDeleted?: boolean;
 };
 
-// Builds the where clause for company lists. Search matches name, UEN, the current former-name field and
-// every former name in CompanyFormerName. Former names are looked up first, then matched by id.
+// Builds the where clause for company lists. Search matches name, UEN, the current former-name field, every former
+// name in CompanyFormerName, the name of any officer and the current registered address. Related rows are looked up
+// first, then matched by id.
 export async function buildCompanyWhere(ctx: Ctx, filters: CompanyFilters): Promise<Prisma.CompanyWhereInput> {
   const where: Prisma.CompanyWhereInput = {};
   if (!filters.includeDeleted) where.deletedAt = null;
@@ -23,11 +24,18 @@ export async function buildCompanyWhere(ctx: Ctx, filters: CompanyFilters): Prom
       where: { formerName: { contains: term, mode: "insensitive" } },
       select: { companyId: true },
     });
+    const [officerRows, addressRows] = await Promise.all([
+      scoped.companyOfficer.findMany({ where: { name: { contains: term, mode: "insensitive" } }, select: { companyId: true } }),
+      scoped.companyAddress.findMany({
+        where: { isCurrent: true, fullAddress: { contains: term, mode: "insensitive" } },
+        select: { companyId: true },
+      }),
+    ]);
     where.OR = [
       { name: { contains: term, mode: "insensitive" } },
       { uen: { contains: term, mode: "insensitive" } },
       { formerName: { contains: term, mode: "insensitive" } },
-      { id: { in: formerRows.map((row) => row.companyId) } },
+      { id: { in: [...formerRows, ...officerRows, ...addressRows].map((row) => row.companyId) } },
     ];
   }
   return where;

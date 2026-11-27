@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { Button, type SelectOption } from "@/components/ui";
-import { FormActionButton } from "../../../_shared/FormActionButton";
 import type { MemberRow } from "../_lib/to-member-rows";
-import { setMemberActiveAction } from "../actions/set-member-active-action";
-import { ChangeRoleDialog } from "./ChangeRoleDialog";
+import { EditMemberDialog } from "./EditMemberDialog";
 import { RemoveMemberDialog } from "./RemoveMemberDialog";
 
 export interface MemberRowActionsProps {
@@ -15,28 +13,26 @@ export interface MemberRowActionsProps {
   canRemove: boolean;
 }
 
-// Row buttons. Nobody suspends or removes their own account here; the server refuses it too.
+// One Edit (pen) button per row, as in the mockup; the Edit user dialog holds the role, suspend and remove.
 export function MemberRowActions({ member, roles, canUpdate, canRemove }: MemberRowActionsProps) {
-  const [dialog, setDialog] = useState<"role" | "remove" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "remove" | null>(null);
   const close = () => setDialog(null);
-  const suspended = member.status === "SUSPENDED";
   return (
-    <span className="acts">
-      {canUpdate && roles.length > 0 ? (
-        <Button size="sm" onClick={() => setDialog("role")}>Change role</Button>
-      ) : null}
-      {canUpdate && !member.isSelf ? (
-        <FormActionButton
-          label={suspended ? "Reactivate" : "Suspend"}
-          action={setMemberActiveAction}
-          fields={{ userId: member.userId, active: suspended ? "true" : "false" }}
+    <>
+      <Button size="sm" icon="pen" aria-label={"Edit " + member.name} onClick={() => setDialog("edit")}>
+        <span className="lbl">Edit</span>
+      </Button>
+      {dialog === "edit" ? (
+        <EditMemberDialog
+          member={member}
+          roles={roles}
+          canUpdate={canUpdate}
+          canRemove={canRemove}
+          onClose={close}
+          onRemove={() => setDialog("remove")}
         />
       ) : null}
-      {canRemove && !member.isSelf ? (
-        <Button size="sm" variant="danger" onClick={() => setDialog("remove")}>Remove</Button>
-      ) : null}
-      {dialog === "role" ? <ChangeRoleDialog member={member} roles={roles} onClose={close} /> : null}
       {dialog === "remove" ? <RemoveMemberDialog member={member} onClose={close} /> : null}
-    </span>
+    </>
   );
 }

@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { Pill } from "@/components/ui";
+import type { RuleListRow } from "../_lib/rule-list-row";
+
+// The left card of Deadline rules (mockup): one button-row per rule with its authority and due rule, and a pill for
+// its published version. The picked rule is shaded and shows on the right.
+export function RuleList({ rows, selectedId }: { rows: RuleListRow[]; selectedId: string }) {
+  return (
+    <section className="card flush rule-list" aria-label="Deadline rules">
+      {rows.map((row) => (
+        <Link
+          key={row.id}
+          href={"/setup/rules?rule=" + row.id}
+          scroll={false}
+          className={row.id === selectedId ? "li rule-pick on" : "li rule-pick"}
+          aria-current={row.id === selectedId ? "true" : undefined}
+        >
+          <b>{row.name}</b>
+          <span className="rule-sub">{row.authority + " · " + row.plainRule}</span>
+          {row.currentVersion === null ? <Pill tone="grey">Not published</Pill> : <Pill tone="green">{"Published v" + row.currentVersion}</Pill>}
+        </Link>
+      ))}
+    </section>
+  );
+}

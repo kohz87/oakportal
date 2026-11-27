@@ -14,6 +14,8 @@ const STATUS_OPTIONS: SelectOption[] = [
   { value: "NOT_STARTED", label: "Not started" },
   { value: "IN_PROGRESS", label: "In progress" },
   { value: "PAUSED", label: "Paused" },
+  { value: "WAITING_ON_CLIENT", label: "Waiting on client" },
+  { value: "FAILED", label: "Failed" },
   { value: "COMPLETED", label: "Completed" },
   { value: "CANCELLED", label: "Cancelled" },
 ];

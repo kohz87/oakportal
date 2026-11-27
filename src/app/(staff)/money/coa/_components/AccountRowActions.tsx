@@ -15,24 +15,15 @@ export interface AccountRowActionsProps {
   companies: readonly CompanyOption[];
 }
 
-// Edit for any account; Delete only for accounts that are not system accounts.
+// One Edit (pen) button per account; Delete sits inside the edit dialog, and only for accounts that are not system accounts.
 export function AccountRowActions({ account, accounts, companies }: AccountRowActionsProps) {
   const [editing, setEditing] = useState(false);
   const [archiveState, archiveAction, archiving] = useActionState(archiveAccountAction, null);
   return (
-    <div className="tools">
-      <Button size="sm" icon="pen" onClick={() => setEditing(true)}>
-        Edit
+    <>
+      <Button size="sm" icon="pen" aria-label={"Edit " + account.code} onClick={() => setEditing(true)}>
+        <span className="lbl">Edit</span>
       </Button>
-      {account.isSystem ? null : (
-        <form action={archiveAction}>
-          <input type="hidden" name="accountId" value={account.id} />
-          <Button size="sm" type="submit" disabled={archiving}>
-            Delete
-          </Button>
-        </form>
-      )}
-      <FormError state={archiveState} />
       <Dialog open={editing} onClose={() => setEditing(false)} label="Edit account">
         <h2>Edit {account.code}</h2>
         <AccountForm
@@ -43,7 +34,14 @@ export function AccountRowActions({ account, accounts, companies }: AccountRowAc
           onDone={() => setEditing(false)}
           onCancel={() => setEditing(false)}
         />
+        {account.isSystem ? null : (
+          <form action={archiveAction} className="acts">
+            <input type="hidden" name="accountId" value={account.id} />
+            <Button size="sm" type="submit" variant="danger" disabled={archiving}>Delete this account</Button>
+            <FormError state={archiveState} />
+          </form>
+        )}
       </Dialog>
-    </div>
+    </>
   );
 }

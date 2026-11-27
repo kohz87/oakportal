@@ -1,5 +1,9 @@
-/* Billing screens: the coverage banner's tints. The row layout comes from .li. */
+/* Billing screens: the coverage banner's tints (the box comes from .li.boxed) and the row actions. */
 .billing-banner { background: var(--amberBg); }
 .billing-banner-ok { background: var(--oakSoft); }
-.billing-bulk { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.billing-bulk > * { min-width: 0; }
+.row-acts { flex-wrap: nowrap; justify-content: flex-end; }
+.row-acts form { display: contents; }
+.row-acts { gap: 6px; }
+.row-acts .colsel .btn { padding: 0 10px; }
+/* The table card keeps 925px, enough for the default columns, so the side cards wrap under it on narrower screens. */
+.billing-main { flex: 1 1 925px; min-width: 0; }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, type CSSProperties } from "react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { useActionState, useRef } from "react";
+import { Field, SelectInput, TextInput } from "@/components/ui";
 import { saveBackupScheduleAction } from "../actions/save-backup-schedule-action";
 import type { BackupActionState } from "../_lib/backup-action-state";
 import type { ScheduleFormValues } from "../_lib/schedule-form-values";
@@ -12,36 +12,34 @@ const FREQUENCY_OPTIONS = [
   { value: "WEEKLY", label: "Every week (Sundays)" },
 ];
 
-// The schedule form: on or off, how often, the time in Singapore, and how many backups to keep.
+// The schedule fields as in the mockup: how often, the time (24 hours, Singapore) and how many to keep, with a switch
+// for the schedule. There is no Save button: a change is saved at once.
 export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
-  const [state, formAction, pending] = useActionState(saveBackupScheduleAction, INITIAL);
+  const [state, formAction] = useActionState(saveBackupScheduleAction, INITIAL);
+  const formRef = useRef<HTMLFormElement>(null);
+  const save = () => formRef.current?.requestSubmit();
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
-    <form action={formAction} className="stack">
-      <label className="row">
-        <input type="checkbox" name="enabled" defaultChecked={initial.enabled} />
+    <form action={formAction} ref={formRef} className="stack">
+      <label className="row-center">
+        <input type="checkbox" name="enabled" defaultChecked={initial.enabled} onChange={save} />
         <span>Back up on a schedule</span>
       </label>
-      <div className="grid" style={{ "--min": "120px" } as CSSProperties}>
+      <div className="grid min-120 sched-grid">
         <Field label="How often">
-          <SelectInput name="frequency" defaultValue={initial.frequency} options={FREQUENCY_OPTIONS} />
+          <SelectInput name="frequency" defaultValue={initial.frequency} options={FREQUENCY_OPTIONS} onChange={save} />
         </Field>
-        <Field label="At (Singapore time)">
-          <TextInput name="time" type="time" defaultValue={initial.time} required />
+        <Field label="At">
+          <TextInput name="time" defaultValue={initial.time} placeholder="00:00" pattern="[0-2][0-9]:[0-5][0-9]" required onBlur={save} />
         </Field>
         <Field label="Keep the newest">
-          <TextInput name="keep" type="number" min={1} max={60} defaultValue={initial.keep} required />
+          <TextInput name="keep" type="number" min={1} max={60} defaultValue={initial.keep} required onBlur={save} />
         </Field>
       </div>
-      <div className="acts">
-        <Button type="submit" variant="primary" disabled={pending}>
-          Save schedule
-        </Button>
-        {state.message ? <span className="s" role="status">{state.message}</span> : null}
-      </div>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {state.message ? <span className="foot-note" role="status">{state.message}</span> : null}
+      {state.error ? <p role="alert" className="form-error">{state.error}</p> : null}
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="notice">{message}</p>
+        <p key={index} role="alert" className="form-error">{message}</p>
       ))}
     </form>
   );

@@ -15,6 +15,8 @@ import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { DocumentsCard } from "./_components/DocumentsCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
 import { IssuedArtifactsCard } from "./_components/IssuedArtifactsCard";
+import { CopyLinkButton } from "./_components/CopyLinkButton";
+import { SendReminderButton } from "./_components/SendReminderButton";
 import { SendEnvelopeButton } from "./_components/SendEnvelopeButton";
 import { SignerPreviewCard } from "./_components/SignerPreviewCard";
 import { SignersCard } from "./_components/SignersCard";
@@ -42,6 +44,12 @@ export default async function Page({ params, searchParams }: PageProps) {
     throw err;
   }
   const live = LIVE_STATUSES.includes(envelope.status);
+  const firstWaiting = envelope.recipients.find(
+    (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
+  );
+  const signedPdf = envelope.artifacts.find((a) => a.kind === "SIGNED_DOCUMENT" || a.kind === "DOCUMENT_WITH_CERTIFICATE" || a.kind === "PACKAGE_DOCUMENTS" || a.kind === "PACKAGE_DOCUMENTS_WITH_CERTIFICATE");
+  const certificate = envelope.artifacts.find((a) => a.kind === "CERTIFICATE");
+  const artifactHref = (id: string) => "/documents/esigning/" + envelope.id + "/artifacts/" + id + "/file";
   const subtitle = [
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
@@ -59,13 +67,27 @@ export default async function Page({ params, searchParams }: PageProps) {
         actions={
           <>
             <StatusPill status={envelope.status} />
-            {envelope.recipients.some((recipient) => recipient.type === "SIGNER") ? (
-              <ButtonLink href={"/preview/envelope/" + envelope.id} icon="eye">
-                Preview as client
+            {envelope.status === "DRAFT" ? <SendEnvelopeButton envelopeId={envelope.id} /> : null}
+            {live ? <SendReminderButton envelopeId={envelope.id} /> : null}
+            {live && firstWaiting ? (
+              <CopyLinkButton envelopeId={envelope.id} recipientId={firstWaiting.id} label="Copy signer link" size="md" />
+            ) : null}
+            {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
+            {envelope.status === "DECLINED" ? (
+              <ButtonLink href="#signers" variant="primary">
+                Fix and resend
               </ButtonLink>
             ) : null}
-            {envelope.status === "DRAFT" ? <SendEnvelopeButton envelopeId={envelope.id} /> : null}
-            {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
+            {envelope.status === "COMPLETED" && signedPdf ? (
+              <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary" icon="docs">
+                Download signed PDF
+              </ButtonLink>
+            ) : null}
+            {envelope.status === "COMPLETED" && certificate ? (
+              <ButtonLink href={artifactHref(certificate.id)} prefetch={false}>
+                Open certificate
+              </ButtonLink>
+            ) : null}
             {envelope.status === "DECLINED" ? (
               <HandToScoreSlot kind="DECLINED_ENVELOPE" resource="esigning" resourceId={envelope.id} />
             ) : null}
@@ -76,7 +98,9 @@ export default async function Page({ params, searchParams }: PageProps) {
       <EmailFailedNotice names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)} />
       <div className="row">
         <div className="grow esg-col esg-col-top">
-          <SignersCard envelope={envelope} />
+          <div id="signers" className="esg-col">
+            <SignersCard envelope={envelope} />
+          </div>
           <DeliveryRulesCard envelope={envelope} />
           <DocumentsCard envelope={envelope} />
         </div>

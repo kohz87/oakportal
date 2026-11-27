@@ -15,7 +15,7 @@ export type TaskListFilters = {
   dueTo?: Date;
 };
 
-const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED"];
+const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"];
 
 // Builds the where clause for task lists and counts. Live tasks only. The scoped client adds workspaceId.
 export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: string | null): Prisma.TaskWhereInput {
@@ -48,7 +48,7 @@ export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: stri
   } else if (filters.quick === "dueThisWeek") {
     and.push({ dueDate: dueThisWeekRange(now) });
   } else if (filters.quick === "waitingOnClient") {
-    and.push({ stages: { some: { status: "WAITING" } } });
+    and.push({ OR: [{ status: "WAITING_ON_CLIENT" }, { stages: { some: { status: "WAITING" } } }] });
   } else if (filters.quick === "overdue") {
     and.push({ dueDate: { lt: overdueBefore(now) }, status: { in: OPEN_TASK_STATUSES } });
   }

@@ -1,3 +1,5 @@
+import { Pill } from "@/components/ui";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { tagTone } from "../../_lib/tag-tone";
 import type { VaultTagView } from "@/server/vault/load-vault-tags";
 import { VaultTagChip } from "./VaultTagChip";
@@ -5,15 +7,16 @@ import { VaultTagForm } from "./VaultTagForm";
 
 export interface VaultTagsPanelProps {
   documentId: string;
+  category: string | null;
   tags: VaultTagView[];
 }
 
-// Tags on the document and the form to add one.
-export function VaultTagsPanel({ documentId, tags }: VaultTagsPanelProps) {
+// The category and tags of the document as one row of chips, and the form to add a tag.
+export function VaultTagsPanel({ documentId, category, tags }: VaultTagsPanelProps) {
   return (
     <div className="stack vault-panel">
-      {tags.length === 0 ? <p className="mut">No tags yet.</p> : null}
-      <div className="acts">
+      <div className="chips">
+        {category ? <Pill tone="blue">{humanizeEnum(category)}</Pill> : null}
         {tags.map((tag) => (
           <VaultTagChip key={tag.tagId} documentId={documentId} tagId={tag.tagId} name={tag.name} tone={tagTone(tag.color)} />
         ))}
