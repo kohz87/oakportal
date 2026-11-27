@@ -701,3 +701,4 @@ tests/integration/forms-views-fixes.test.ts — Tests padded public ids, prefetc
 tests/integration/stage-fixes.test.ts — Tests the Create service race, claims, approval races, publish checks and the manager override
 tests/integration/stage-hooks-fixes.test.ts — Tests the draft link and mark-received hooks and the single send of a form
 tests/integration/vault-folder-counts.test.ts — Tests vault folder counts past 500 documents and the folder listing
+scripts/e2e/lib/check-copy-link.mjs — E2E step: on the LAN address (insecure context) clicks Copy link and checks the toast

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME_PLAIN, SESSION_COOKIE_NAME_SECURE } from "@/lib/auth/cookie-secure";
 import { isAuthPath, isPublicPath } from "@/lib/surface/path-rules";
+import { sameHostRedirect } from "@/lib/http/same-host-redirect";
 import { isServerActionRequest } from "@/lib/surface/is-server-action-request";
 
 // Public surface: only the public paths exist, everything else is a 404. Server action and RSC calls get a 403.
@@ -18,11 +19,8 @@ export function middleware(request: NextRequest): NextResponse {
   if (pathname === "/mcp") return NextResponse.next();
   if (request.cookies.has(SESSION_COOKIE_NAME_SECURE) || request.cookies.has(SESSION_COOKIE_NAME_PLAIN)) return NextResponse.next();
 
-  const url = request.nextUrl.clone();
-  url.pathname = "/login";
-  url.search = "";
-  url.searchParams.set("next", pathname + search);
-  return NextResponse.redirect(url);
+  // On the host the visitor used, so a LAN address (http://10.1.1.199:3100) is not turned into localhost.
+  return sameHostRedirect(request, "/login?next=" + encodeURIComponent(pathname + search));
 }
 
 // The upload routes (the staff Oakcloud backup upload, request upload, certificate PDF check, form save-draft, upload and submit) are excluded: while middleware matches, Next buffers a copy of the request body (up to

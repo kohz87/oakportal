@@ -6,6 +6,12 @@
   gap: 2px;
 }
 
+/* A form laid out as a stack spaces its fields and buttons like the mockup's forms (gap 14px), not like a list. */
+form.stack,
+.stack.form-gap {
+  gap: 14px;
+}
+
 /* Tools row above a table: the mockup puts 8px between the toolbar and the header row. */
 .stack > .tools {
   margin-bottom: 6px;

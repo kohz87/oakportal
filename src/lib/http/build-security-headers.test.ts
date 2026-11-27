@@ -24,9 +24,14 @@ describe("buildSecurityHeaders", () => {
     expect(names({ APP_URL: "http://localhost:3100" })).not.toContain("Strict-Transport-Security");
   });
 
-  it("sends COOP on both surfaces and CORP same-origin on the public one only", () => {
-    expect(valueOf({}, "Cross-Origin-Opener-Policy")).toBe("same-origin");
-    expect(valueOf({ APP_SURFACE: "public" }, "Cross-Origin-Opener-Policy")).toBe("same-origin");
+  it("sends COOP only when the deployment is secure: browsers ignore it on plain HTTP and log a console error", () => {
+    expect(valueOf({}, "Cross-Origin-Opener-Policy")).toBeUndefined();
+    expect(valueOf({ APP_URL: "http://10.1.1.199:3100" }, "Cross-Origin-Opener-Policy")).toBeUndefined();
+    expect(valueOf({ APP_URL: "https://portal.example.test" }, "Cross-Origin-Opener-Policy")).toBe("same-origin");
+    expect(valueOf({ APP_SURFACE: "public", COOKIE_SECURE: "true" }, "Cross-Origin-Opener-Policy")).toBe("same-origin");
+  });
+
+  it("sends CORP same-origin on the public surface only", () => {
     expect(valueOf({ APP_SURFACE: "public" }, "Cross-Origin-Resource-Policy")).toBe("same-origin");
     expect(valueOf({}, "Cross-Origin-Resource-Policy")).toBeUndefined();
   });

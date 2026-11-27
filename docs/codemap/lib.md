@@ -677,3 +677,8 @@ src/lib/http/is-prefetch-request.ts — True for a prefetch, prerender or Next r
 src/lib/http/secure-from-env.ts — One rule for \"served over HTTPS\" (COOKIE_SECURE, else an https APP_URL) shared by cookies and HSTS
 src/lib/permissions/member-has-permission.ts — Whether an active member holds one permission through their role
 src/lib/permissions/role-has-permission.ts — Whether a workspace role holds one permission
+src/lib/browser/copy-text.ts — Copies text with the Clipboard API, falling back to a textarea on plain HTTP
+src/lib/browser/copy-text.test.ts — Tests for the clipboard and textarea fallback paths
+src/lib/browser/copy-with-textarea.ts — The execCommand("copy") fallback using an off-screen textarea
+src/lib/http/same-host-redirect.ts — Redirect that keeps the visitor's own host instead of localhost
+src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect

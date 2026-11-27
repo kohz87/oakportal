@@ -10,4 +10,5 @@ export const IMPORT_AUDIT = {
   importFinished: "OAKCLOUD_IMPORT_IMPORT_FINISHED",
   importFailed: "OAKCLOUD_IMPORT_IMPORT_FAILED",
   fileRemoved: "OAKCLOUD_IMPORT_FILE_REMOVED",
+  entryDeleted: "OAKCLOUD_IMPORT_ENTRY_DELETED",
 } as const;

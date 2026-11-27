@@ -8,6 +8,7 @@ import { ImportNowForm } from "./ImportNowForm";
 import { PreviewForm } from "./PreviewForm";
 import { RefreshWhileRunning } from "./RefreshWhileRunning";
 import { RemoveFileButton } from "./RemoveFileButton";
+import { DeleteEntryButton } from "./DeleteEntryButton";
 
 // The latest import: its file, what is running, the forms that move it on, and the notice for a failure.
 export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
@@ -19,7 +20,7 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
       subtitle={view.sizeText + " · uploaded " + formatDateTime(new Date(view.createdAt)) + " · sha256 " + view.sha256Short + "…"}
       actions={<ImportStatusPill status={view.status} />}
     >
-      <div className="stack">
+      <div className="stack form-gap">
         <RefreshWhileRunning active={running} />
         {running ? <ImportProgressPanel progress={view.progress} /> : null}
         {errorText ? <p role="alert" className="notice">{errorText}</p> : null}
@@ -29,7 +30,12 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
         {view.hasFile && view.dryRunReport !== null ? (
           <ImportNowForm importId={view.id} blockedReason={running ? "An import or preview is running." : view.importBlockedReason} />
         ) : null}
-        {view.hasFile && !running ? <RemoveFileButton importId={view.id} /> : null}
+        {!running ? (
+          <div className="acts">
+            {view.hasFile ? <RemoveFileButton importId={view.id} /> : null}
+            <DeleteEntryButton importId={view.id} fileName={view.fileName} />
+          </div>
+        ) : null}
       </div>
     </Card>
   );

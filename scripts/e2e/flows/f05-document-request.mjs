@@ -1,4 +1,5 @@
 import { check } from "../lib/check.mjs";
+import { checkCopyLink } from "../lib/check-copy-link.mjs";
 import { addLinkedContact } from "../lib/add-linked-contact.mjs";
 import { dialog } from "../lib/dialog.mjs";
 import { openDialog } from "../lib/open-dialog.mjs";
@@ -20,6 +21,7 @@ export async function f05DocumentRequest(page) {
   await page.getByText("Requests to the client").waitFor();
   const text = await page.locator("main").innerText();
   check(text.includes(state.contactName) && /due 31 Dec 2026/.test(text), "the open request names the contact and due date");
+  await checkCopyLink(page);
   await page.getByRole("link", { name: "Preview as client" }).click();
   await page.waitForURL(/\/preview\/request\//);
   const body = await page.locator("body").innerText();

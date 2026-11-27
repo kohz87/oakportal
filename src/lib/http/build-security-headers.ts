@@ -28,10 +28,15 @@ export function buildSecurityHeaders(env: Record<string, string | undefined>, is
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
-    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     // Public pages and files are never read by another site; the staff surface serves its own files to its own pages too.
     ...(isPublic ? [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }] : []),
-    // Same rule as the Secure flag on cookies (COOKIE_SECURE, or an https APP_URL).
-    ...(secureFromEnv(env) ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
+    // Same rule as the Secure flag on cookies (COOKIE_SECURE, or an https APP_URL). Browsers ignore COOP on a plain-HTTP origin
+    // (an insecure context) and log a console error on every page, so it is sent only when the deployment is secure.
+    ...(secureFromEnv(env)
+      ? [
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+        ]
+      : []),
   ];
 }

@@ -1462,3 +1462,4 @@ src/server/tasks/stages/with-stage-claim.ts — Claims a stage with a conditiona
 src/server/vault/folder-match-of.ts — The category and type pairs that file into one vault folder
 src/server/vault/load-vault-folder-groups.ts — Counts one client's documents by category and type in a grouped query
 src/server/migration-import/upload/is-same-origin-request.test.ts — Tests the same-origin check, including plain-HTTP local addresses without Sec-Fetch-Site
+src/server/migration-import/remove/delete-oakcloud-import.ts — Deletes an import entry with its file and reports; refused while a run is going; imported data stays

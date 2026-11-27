@@ -22,8 +22,8 @@
 @media(max-width:600px){.vthumbs{position:static}}
 .vault-stage{background:var(--soft)}
 .vault-panel{gap:12px}
-.vault-form{gap:10px}
-.vault-form-tight{gap:8px}
+.stack.vault-form{gap:10px}
+.stack.vault-form-tight{gap:8px}
 .vault-viewer{gap:14px}
 .vault-tab-body{padding-top:14px}
 .vpage img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF}
