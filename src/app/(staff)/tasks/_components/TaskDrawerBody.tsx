@@ -7,6 +7,7 @@ import { taskStatusView } from "../_lib/task-status-view";
 import { TaskFailureNote } from "../[id]/_components/TaskFailureNote";
 import { StageList } from "../[id]/_components/StageList";
 import { findCurrentStage } from "../[id]/_lib/find-current-stage";
+import { isLastRequiredStage } from "../[id]/_lib/is-last-required-stage";
 import type { TaskDetail } from "../[id]/_lib/task-detail-types";
 import { TaskDrawerActions } from "./TaskDrawerActions";
 import { TaskDrawerClose } from "./TaskDrawerClose";
@@ -46,7 +47,7 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
         <TaskDrawerClose href={closeHref} />
       </div>
       <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} taskStatus={status} />
-      <TaskDrawerActions taskId={task.id} status={task.status} current={current ?? null} stageCount={stages.length} />
+      <TaskDrawerActions taskId={task.id} status={task.status} current={current ?? null} isLast={current ? isLastRequiredStage(stages, current) : false} />
       <TaskFailureNote taskId={task.id} status={task.status} reason={task.failureReason} />
     </>
   );

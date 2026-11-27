@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import { initials } from "@/components/ui/initials";
 import { useDismiss } from "./useDismiss";
 import { useTheme } from "./use-theme";
@@ -58,7 +59,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
           <Link href={CHANGE_PASSWORD_HREF} onClick={close}>
             Change password
           </Link>
-          <form action={signOut}>
+          <form action={signOut} onSubmit={clearPendingUpload}>
             <button type="submit" className="pop-out">
               Log out
             </button>

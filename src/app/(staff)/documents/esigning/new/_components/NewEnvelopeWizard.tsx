@@ -27,11 +27,12 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
   const ctl = useWizardControls({ initial, pickers, prefill });
   const started = useRef(false);
   useEffect(() => {
+    // Always take (and so clear) a held drop on mount, even when it will not be used: a file must never wait for a later wizard.
+    const dropped = exchangePendingUpload(null);
     if (started.current || initial.envelopeId) return;
     started.current = true;
     if (!prefill) {
-      // A PDF dropped on the e-signing list starts the envelope with that file.
-      const dropped = exchangePendingUpload(null);
+      // A PDF dropped on the e-signing list, a moment ago, starts the envelope with that file.
       if (dropped) void ctl.uploadFile(dropped);
       return;
     }

@@ -3,7 +3,9 @@ export function appLink(path: string): string | undefined {
   const base = process.env.APP_URL;
   if (!base) return undefined;
   try {
-    return new URL(path, base).toString();
+    const url = new URL(path, base);
+    // Only a link back into this app, never another host.
+    return url.origin === new URL(base).origin ? url.toString() : undefined;
   } catch {
     return undefined;
   }

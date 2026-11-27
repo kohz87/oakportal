@@ -40,6 +40,8 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
           email: data.email,
           accessCodeHash: null,
           accessCodeExpiresAt: null,
+          // The new address has not been sent anything yet, so the hourly resend limit starts again.
+          lastReminderAt: null,
           sessionVersion: { increment: 1 },
           ...(minted ? { accessTokenHash: minted.hash, accessTokenEncrypted: minted.encrypted } : {}),
         },

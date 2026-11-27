@@ -662,3 +662,5 @@ scripts/mockup-compare/lib/format-index-md.mjs — index.md text
 tests/mockup-compare/compare.test.ts — vitest for the pure helpers above
 tests/integration/pipeline-stage-limits.test.ts — Integration: stage time limits, copied into drafts, over-limit health
 tests/integration/rule-impact.test.ts — Integration: the open deadlines a rule change affects
+tests/integration/audit-history-kinds.test.ts — tests that every history kind filter stays inside the company or resource asked for
+tests/integration/helpers/accept-all-fields.ts — test helper: accepts every undecided field one by one, as a person would

@@ -18,9 +18,7 @@ export async function listAuditForResource(ctx: Ctx, input: ListAuditForResource
   if (!allowed) throw new PermissionError("You do not have permission to read the history of " + data.resource + ".");
   const rows = await getScopedDb(ctx).auditLog.findMany({
     where: {
-      resource: data.resource,
-      resourceId: data.resourceId,
-      ...(data.kind ? auditKindWhere(data.kind) : {}),
+      AND: [{ resource: data.resource, resourceId: data.resourceId }, ...(data.kind ? [auditKindWhere(data.kind)] : [])],
     },
     orderBy: [{ at: "desc" }, { id: "desc" }],
     take: data.limit,

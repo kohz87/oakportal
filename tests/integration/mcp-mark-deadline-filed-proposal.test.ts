@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
-import { acceptAllFields } from "@/server/intake/accept-all-fields";
+import { acceptAllFields } from "./helpers/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";

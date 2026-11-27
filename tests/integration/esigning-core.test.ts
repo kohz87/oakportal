@@ -224,28 +224,36 @@ describe("e-signing draft edits, resend and listing", () => {
 
       const resent = await resendToRecipient(ctx, { envelopeId, recipientId: mei!.id });
       expect(resent.emailed).toBe(true);
+      // The signer's existing link is kept, not replaced.
       const after = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
-      expect(after.accessTokenHash).not.toBe(oldHash);
+      expect(after.accessTokenHash).toBe(oldHash);
       expect(after.accessTokenHash).toBe(hashSigningToken(tokenFrom(resent.url)));
       expect(decryptText(after.accessTokenEncrypted!)).toBe(tokenFrom(resent.url));
+      expect(after.lastReminderAt).not.toBeNull();
+      // A second resend inside the hour is refused, and no second mail goes out.
+      const mailsBefore = await db.outboxEmail.count({ where: { workspaceId: staff.workspaceId, to: { has: "mei.ling@kopi.example" } } });
+      await expect(resendToRecipient(ctx, { envelopeId, recipientId: mei!.id })).rejects.toBeInstanceOf(ConflictError);
+      expect(await db.outboxEmail.count({ where: { workspaceId: staff.workspaceId, to: { has: "mei.ling@kopi.example" } } })).toBe(mailsBefore);
       await expect(resendToRecipient(ctx, { envelopeId, recipientId: "missing-recipient" })).rejects.toBeInstanceOf(NotFoundError);
 
-      // Five wrong codes lock the signer out of new codes; a staff resend lifts the lock.
+      // Five wrong codes lock the signer out of new codes; a staff resend does not lift the lock.
       await db.esigningEnvelopeRecipient.update({
         where: { id: mei!.id },
-        data: { requiresAccessCode: true, accessCodeAttempts: 5, accessCodeHash: "stale-hash", accessCodeExpiresAt: new Date(Date.now() + 600_000) },
+        data: { requiresAccessCode: true, accessCodeAttempts: 5, accessCodeHash: "stale-hash", accessCodeExpiresAt: new Date(Date.now() + 600_000), lastReminderAt: null },
       });
       const publicCtx = publicSigningCtx(staff.workspaceId, "Mei Ling Tan", mei!.id);
       await expect(requestAccessCode(publicCtx, { recipientId: mei!.id, ip: null })).rejects.toBeInstanceOf(ConflictError);
       const lockedVersion = (await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } })).sessionVersion;
       await resendToRecipient(ctx, { envelopeId, recipientId: mei!.id });
-      const unlocked = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
-      expect(unlocked.accessCodeAttempts).toBe(0);
-      expect(unlocked.accessCodeHash).toBeNull();
-      expect(unlocked.accessCodeExpiresAt).toBeNull();
-      expect(unlocked.sessionVersion).toBe(lockedVersion + 1);
-      await expect(requestAccessCode(publicCtx, { recipientId: mei!.id, ip: null })).resolves.toEqual({ sentTo: "mei.ling@kopi.example" });
-      await db.esigningEnvelopeRecipient.update({ where: { id: mei!.id }, data: { requiresAccessCode: false, accessCodeHash: null, accessCodeExpiresAt: null } });
+      const stillLocked = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: mei!.id } });
+      expect(stillLocked.accessCodeAttempts).toBe(5);
+      expect(stillLocked.accessCodeHash).toBe("stale-hash");
+      expect(stillLocked.sessionVersion).toBe(lockedVersion);
+      await expect(requestAccessCode(publicCtx, { recipientId: mei!.id, ip: null })).rejects.toBeInstanceOf(ConflictError);
+      await db.esigningEnvelopeRecipient.update({
+        where: { id: mei!.id },
+        data: { requiresAccessCode: false, accessCodeAttempts: 0, accessCodeHash: null, accessCodeExpiresAt: null },
+      });
 
       await db.esigningEnvelopeRecipient.update({
         where: { id: mei!.id },
@@ -260,6 +268,9 @@ describe("e-signing draft edits, resend and listing", () => {
       expect(fixed.accessCodeHash).toBeNull();
       expect(fixed.accessCodeExpiresAt).toBeNull();
       expect(fixed.sessionVersion).toBe(beforeFix.sessionVersion + 1);
+      // The new address has had nothing yet, so it can be sent the link straight away.
+      expect(fixed.lastReminderAt).toBeNull();
+      await resendToRecipient(ctx, { envelopeId, recipientId: mei!.id });
 
       // A read-only member and an agent cannot copy a working signing link.
       const role = await makeRole(staff.workspaceId, [["esigning", "READ"]]);

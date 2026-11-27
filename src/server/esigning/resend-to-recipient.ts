@@ -1,3 +1,4 @@
+import { decryptText } from "@/lib/crypto/decrypt-text";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -14,8 +15,12 @@ import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 import { sendSigningEmail } from "./send-signing-email";
 
-// Sends a signer a new link (the old one stops working). Only a signer who is waiting to sign can get one.
-// A resend also unlocks the signer's access code. The new link is returned for staff to copy; with email delivery the signer is also emailed.
+const RESEND_WINDOW_MS = 60 * 60 * 1000;
+
+// Sends one waiting signer their signing link again, at most once an hour per signer (a reminder to that signer counts too). The
+// signer's existing link is kept while it is still valid; a link is minted only for a signer who has none. A resend never lifts
+// an access-code lock. The link is returned for staff to copy; with email delivery the signer is also emailed, and the hour is
+// used up only when that mail went out (or for a link-only envelope, when the link was handed to staff).
 export async function resendToRecipient(
   ctx: Ctx,
   input: unknown,
@@ -26,34 +31,35 @@ export async function resendToRecipient(
   const base = signingBaseUrl();
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can resend links.");
-  const scoped = getScopedDb(ctx);
-  const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
-    where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
-    select: { id: true, name: true, email: true, type: true, status: true },
-  });
-  if (!recipient) throw new NotFoundError("Signer not found.");
-  if (recipient.type !== "SIGNER") throw new ConflictError("Only signers get signing links.");
-  if (recipient.status !== "NOTIFIED" && recipient.status !== "VIEWED") {
-    throw new ConflictError("This signer is not waiting to sign, so no new link is needed.");
-  }
-  const token = await scoped.$transaction(async (tx) => {
-    // Minting bumps the session version. A resend also lifts any access-code lock and drops a pending code.
-    const minted = await activateRecipient(tx, ctx, envelope.id, recipient);
-    await tx.esigningEnvelopeRecipient.update({
-      where: { id: recipient.id },
-      data: { accessCodeAttempts: 0, accessCodeHash: null, accessCodeExpiresAt: null },
-    });
-    await writeAudit(tx, ctx, {
-      action: "ESIGNING_LINK_RESENT",
-      resource: "esigning",
-      resourceId: envelope.id,
-      summary: "Sent a new signing link to " + recipient.name,
-    });
-    return minted;
-  });
-  const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
-  if (emailed && recipient.email) {
-    await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, buildSigningLink(base, token));
-  }
-  return { url: buildSigningLink(base, token), emailed };
+  return getScopedDb(ctx).$transaction(
+    async (tx) => {
+      // One resend at a time per signer, so parallel clicks cannot all pass the hourly check.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"resend-signer:" + data.recipientId}))`;
+      const recipient = await tx.esigningEnvelopeRecipient.findFirst({
+        where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
+        select: { id: true, name: true, email: true, type: true, status: true, accessTokenEncrypted: true, lastReminderAt: true },
+      });
+      if (!recipient) throw new NotFoundError("Signer not found.");
+      if (recipient.type !== "SIGNER") throw new ConflictError("Only signers get signing links.");
+      if (recipient.status !== "NOTIFIED" && recipient.status !== "VIEWED") {
+        throw new ConflictError("This signer is not waiting to sign, so no new link is needed.");
+      }
+      if (recipient.lastReminderAt && recipient.lastReminderAt.getTime() > Date.now() - RESEND_WINDOW_MS) {
+        throw new ConflictError("This signer was already sent their link in the last hour.");
+      }
+      const token = recipient.accessTokenEncrypted ? decryptText(recipient.accessTokenEncrypted) : await activateRecipient(tx, ctx, envelope.id, recipient);
+      const link = buildSigningLink(base, token);
+      const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
+      if (emailed && recipient.email) await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
+      await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { lastReminderAt: new Date() } });
+      await writeAudit(tx, ctx, {
+        action: "ESIGNING_LINK_RESENT",
+        resource: "esigning",
+        resourceId: envelope.id,
+        summary: "Sent the signing link again to " + recipient.name,
+      });
+      return { url: link, emailed };
+    },
+    { timeout: 30_000, maxWait: 10_000 },
+  );
 }

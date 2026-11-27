@@ -16,6 +16,8 @@ import { FormPublicLinkCard } from "./_components/FormPublicLinkCard";
 import { FormResponsesTable } from "./_components/FormResponsesTable";
 import { FormDraftsTable } from "./_components/FormDraftsTable";
 import { FormSettingsSection } from "./_components/FormSettingsSection";
+import { withDraftTimes } from "./_lib/with-draft-times";
+import { withSubmissionTimes } from "./_lib/with-submission-times";
 import { FormTabNav } from "../_components/FormTabNav";
 import { FORM_STATUS_LABEL } from "../_lib/form-status-tone";
 import { readTab } from "../_lib/read-tab";
@@ -37,10 +39,12 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     throw err;
   }
   const tab = readTab(params.tab, TABS);
-  const [responses, drafts] = await Promise.all([
+  const [submissions, draftRows] = await Promise.all([
     listSubmissions(ctx, { formId: id, filter: "all" }),
     listDrafts(ctx, id),
   ]);
+  const responses = withSubmissionTimes(submissions);
+  const drafts = withDraftTimes(draftRows);
   const url = buildFormPublicUrl(form.publicId);
   const tabs = TABS.map((value) => ({
     value,

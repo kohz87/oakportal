@@ -95,6 +95,28 @@ describe("accept and apply in one step", () => {
     await expect(acceptAndApplyProposal(approver, { proposalId: proposal.id, fieldIds: [ids[0]!] })).rejects.toBeInstanceOf(ValidationError);
   });
 
+  it("undoes the claim and the accepts when no applier could change anything, and never settles", async () => {
+    const company = await db.company.create({ data: { workspaceId, uen: "201812345K", name: "Kopi Lane Holdings Pte. Ltd." } });
+    const proposal = await db.proposal.create({
+      data: { workspaceId, source: "FORM", sourceName: "Kopi Lane form", resource: "companies", title: "Profile update", companyId: company.id, changes: {} },
+    });
+    await db.proposalField.createMany({
+      data: [
+        { workspaceId, proposalId: proposal.id, fieldKey: "company.name", label: "Name", incomingValue: "Kopi Lane Holdings Limited" },
+        { workspaceId, proposalId: proposal.id, fieldKey: "company.displayAlias", label: "Alias", incomingValue: "KLH" },
+      ],
+    });
+    const [first, second] = await fieldsOf(proposal.id);
+    await decideProposalField(approver, { fieldId: first!.id, decision: "ACCEPTED" });
+    // The approver has no companies:update, so the applier refuses and nothing is written.
+    await expect(acceptAndApplyProposal(approver, { proposalId: proposal.id, fieldIds: [first!.id, second!.id] })).rejects.toThrow();
+    expect((await fieldsOf(proposal.id)).map((field) => field.decision)).toEqual(["ACCEPTED", "PENDING"]);
+    expect((await db.proposal.findUniqueOrThrow({ where: { id: proposal.id } })).status).toBe("PENDING");
+    expect(await db.auditLog.count({ where: { workspaceId, proposalId: proposal.id, action: "INTAKE_ACCEPT_UNDONE" } })).toBe(1);
+    expect(await db.auditLog.count({ where: { workspaceId, proposalId: proposal.id, action: "INTAKE_APPLIED" } })).toBe(0);
+    expect((await db.company.findUniqueOrThrow({ where: { id: company.id } })).name).toBe("Kopi Lane Holdings Pte. Ltd.");
+  });
+
   it("shows the failure reason as its own change and applies the accepted one", async () => {
     await createTask(approver, { title: "Lodge the charge", companyId: undefined });
     const task = await db.task.findFirstOrThrow({ where: { workspaceId, title: "Lodge the charge" } });

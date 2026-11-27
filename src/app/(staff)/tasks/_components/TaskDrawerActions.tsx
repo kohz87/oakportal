@@ -15,17 +15,17 @@ export interface TaskDrawerActionsProps {
   taskId: string;
   status: string;
   current: TaskDetailStage | null;
-  stageCount: number;
+  /** True when finishing the current stage finishes the task (see isLastRequiredStage). */
+  isLast: boolean;
 }
 
 // The drawer's action row (mockup): one primary action, Mark waiting on client and Hand to Score. Pause, Cancel, Mark failed
 // and the full page sit under More. A stage that needs an outcome is completed on the full page, which asks for it.
-export function TaskDrawerActions({ taskId, status, current, stageCount }: TaskDrawerActionsProps) {
+export function TaskDrawerActions({ taskId, status, current, isLast }: TaskDrawerActionsProps) {
   const actions = allowedTaskActions(status);
   const working = status === "NOT_STARTED" || status === "IN_PROGRESS";
   const resume = actions.includes("resume");
-  const last = current !== null && current.position >= stageCount;
-  const completeLabel = last ? "Complete task" : "Complete this stage";
+  const completeLabel = isLast ? "Complete task" : "Complete this stage";
   const needsOutcome = current !== null && outcomeForActionType(current.actionType) !== null;
   return (
     <div className="acts">

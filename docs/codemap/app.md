@@ -1623,3 +1623,8 @@ src/app/(staff)/preview/_components/PreviewCompanySearch.tsx — company search 
 src/app/(staff)/preview/_lib/load-preview-company.ts — loads the previewed company by id (permission checked); null when missing, never another company
 src/app/(staff)/documents/esigning/_lib/dropped-pdf.ts — returns the first PDF in a drop or file pick, or null
 src/app/(staff)/documents/esigning/_lib/pending-upload.ts — holds a PDF dropped on the e-signing list until the New envelope wizard takes it
+src/app/(staff)/documents/esigning/_lib/pending-upload.test.ts — tests that a dropped PDF is handed over once, expires after 30 seconds and is cleared
+src/app/(staff)/documents/esigning/_lib/pending-upload-slot.ts — the in-memory slot that holds a dropped PDF in this tab
+src/app/(staff)/documents/esigning/_lib/clear-pending-upload.ts — forgets a held PDF (sign-out and workspace switch)
+src/app/(staff)/documents/forms/[id]/_lib/with-draft-times.ts — adds server-formatted date text to saved draft rows
+src/app/(staff)/documents/forms/[id]/_lib/with-submission-times.ts — adds server-formatted date text to form response rows

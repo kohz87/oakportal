@@ -22,7 +22,8 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskS
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   function pick(question: string) {
-    if (!textRef.current) return;
+    // A send still in flight (the form marks itself) ignores another chip tap, so one tap asks one question.
+    if (!textRef.current || formRef.current?.dataset.pending === "true") return;
     textRef.current.value = question;
     formRef.current?.requestSubmit();
   }

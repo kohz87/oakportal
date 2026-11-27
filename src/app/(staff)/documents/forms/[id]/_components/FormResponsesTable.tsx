@@ -2,11 +2,10 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { formatRelativeDateTime } from "@/lib/time/format";
 import { responseStatusTone } from "../../_lib/response-status-tone";
-import type { SubmissionRow } from "@/server/forms/list-submissions";
+import type { SubmissionTableRow } from "../_lib/with-submission-times";
 
-const COLUMNS: DataColumn<SubmissionRow>[] = [
+const COLUMNS: DataColumn<SubmissionTableRow>[] = [
   {
     key: "respondentName",
     label: "Respondent",
@@ -14,7 +13,7 @@ const COLUMNS: DataColumn<SubmissionRow>[] = [
     sub: (row) => row.respondentEmail,
   },
   { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : "New company") },
-  { key: "submittedAt", label: "Submitted", width: "nowrap", render: (row) => formatRelativeDateTime(row.submittedAt) },
+  { key: "submittedText", label: "Submitted", width: "nowrap", render: (row) => row.submittedText },
   { key: "status", label: "Status", render: (row) => <Pill tone={responseStatusTone(row.status)}>{row.status}</Pill> },
   {
     key: "flagged",
@@ -29,7 +28,7 @@ const DEFAULT_KEYS = OPTIONS.map((option) => option.key);
 
 export interface FormResponsesTableProps {
   formId: string;
-  rows: SubmissionRow[];
+  rows: SubmissionTableRow[];
 }
 
 // Responses to a form, newest first, with a Columns chooser. A row opens the response.

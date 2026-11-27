@@ -35,7 +35,7 @@ export function AskScoreQuestionForm({ path, title, companyId, placeholder, form
 
   return (
     <div className="ask-form">
-      <form action={formAction} ref={formRef}>
+      <form action={formAction} ref={formRef} data-pending={pending ? "true" : undefined}>
         <input type="hidden" name="path" value={path} />
         <input type="hidden" name="title" value={title} />
         <input type="hidden" name="companyId" value={companyId ?? ""} />

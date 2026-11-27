@@ -14,6 +14,7 @@ export type ListCompanyHistoryInput = z.input<typeof listCompanyHistorySchema>;
 
 // A company's full history, newest first, one page at a time: its own audit rows, plus the audit rows of its vault
 // documents and e-signing envelopes (matched by resource id), merged by time. Needs audit read or companies read.
+// The kind filter is ANDed with the sources: spreading it beside OR would let a kind's own OR replace the company filter.
 export async function listCompanyHistory(ctx: Ctx, input: ListCompanyHistoryInput) {
   const data = parseOrThrow(listCompanyHistorySchema, input);
   const allowed = (await hasPermission(ctx, "audit", "read")) || (await hasPermission(ctx, "companies", "read"));
@@ -23,7 +24,7 @@ export async function listCompanyHistory(ctx: Ctx, input: ListCompanyHistoryInpu
   if (documentIds.length > 0) sources.push({ resource: "vault", resourceId: { in: documentIds } });
   if (envelopeIds.length > 0) sources.push({ resource: "esigning", resourceId: { in: envelopeIds } });
   const rows = await getScopedDb(ctx).auditLog.findMany({
-    where: { OR: sources, ...(data.kind ? auditKindWhere(data.kind) : {}) },
+    where: { AND: [{ OR: sources }, ...(data.kind ? [auditKindWhere(data.kind)] : [])] },
     orderBy: [{ at: "desc" }, { id: "desc" }],
     skip: (data.page - 1) * data.limit,
     take: data.limit + 1,

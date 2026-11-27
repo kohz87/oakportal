@@ -11,6 +11,7 @@ import { updateDraftCompanyAction } from "../actions/update-draft-company-action
 import { saveFieldsAction } from "../actions/save-fields-action";
 import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import type { SendProblem } from "../actions/send-problem";
+import { MAX_UPLOAD_BYTES } from "../actions/upload-limits";
 import { uploadDocumentAction } from "../actions/upload-document-action";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { applySavedRecipientIds } from "../_lib/apply-saved-recipient-ids";
@@ -99,13 +100,25 @@ export function useWizardControls({ initial, pickers, prefill }: WizardControlsI
   }
 
   async function uploadFile(file: File): Promise<boolean> {
-    setBusy("upload");
     setError(null);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("That file is over 25 MB. Choose a smaller PDF.");
+      return false;
+    }
+    setBusy("upload");
     const form = new FormData();
     form.set("file", file);
     form.set("envelopeId", state.envelopeId ?? "");
     form.set("companyId", state.companyId ?? "");
-    const result = await uploadDocumentAction(form);
+    let result: Awaited<ReturnType<typeof uploadDocumentAction>>;
+    try {
+      result = await uploadDocumentAction(form);
+    } catch {
+      // The server refused the request outright (for example it was over the body limit); busy must not stay on.
+      setBusy(null);
+      setError("The file could not be uploaded. Check that it is a PDF under 25 MB and try again.");
+      return false;
+    }
     setBusy(null);
     if (!result.ok) {
       setError(result.error);

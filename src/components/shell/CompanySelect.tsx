@@ -30,7 +30,7 @@ export function CompanySelect({ companies, value }: CompanySelectProps) {
     <select className="cosel" aria-label="Show one company" value={value} onChange={handleChange}>
       <option value={ALL_COMPANIES}>All companies</option>
       {companies.map((company) => (
-        <option key={company.id} value={company.id}>
+        <option key={company.id} value={company.id} title={company.name}>
           {shortCompanyName(company.name)}
         </option>
       ))}

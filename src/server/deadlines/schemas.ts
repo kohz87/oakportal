@@ -52,7 +52,7 @@ export const deadlineMatrixSchema = z.object({
   ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
   overdue: z.boolean().optional(),
   unconfirmed: z.boolean().optional(),
-  status: z.array(z.enum(DEADLINE_STATUSES)).optional(),
+  status: z.array(z.enum(DEADLINE_STATUSES)).max(4).optional(),
 });
 export const deadlineWorkloadSchema = deadlineMatrixSchema;
 

@@ -2,10 +2,9 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ColumnsChooser, DataTable, ProgressBar, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { formatRelativeDateTime } from "@/lib/time/format";
-import type { DraftRow } from "@/server/forms/list-drafts";
+import type { DraftTableRow } from "../_lib/with-draft-times";
 
-const COLUMNS: DataColumn<DraftRow>[] = [
+const COLUMNS: DataColumn<DraftTableRow>[] = [
   {
     key: "respondentEmail",
     label: "Respondent",
@@ -19,8 +18,8 @@ const COLUMNS: DataColumn<DraftRow>[] = [
       </span>
     ),
   },
-  { key: "lastSavedAt", label: "Last saved", width: "nowrap", render: (row) => formatRelativeDateTime(row.lastSavedAt) },
-  { key: "expiresAt", label: "Link expires", width: "nowrap", render: (row) => formatRelativeDateTime(row.expiresAt) },
+  { key: "lastSavedText", label: "Last saved", width: "nowrap", render: (row) => row.lastSavedText },
+  { key: "expiresText", label: "Link expires", width: "nowrap", render: (row) => row.expiresText },
 ];
 
 const TABLE_ID = "form-drafts";
@@ -29,7 +28,7 @@ const DEFAULT_KEYS = OPTIONS.map((option) => option.key);
 
 export interface FormDraftsTableProps {
   formId: string;
-  rows: DraftRow[];
+  rows: DraftTableRow[];
 }
 
 // Saved drafts that are still in date, with a Columns chooser. A row opens the draft.

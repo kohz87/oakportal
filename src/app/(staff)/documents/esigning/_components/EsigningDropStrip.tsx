@@ -5,6 +5,7 @@ import { useState, type DragEvent } from "react";
 import { Icon } from "@/components/ui";
 import { droppedPdf } from "../_lib/dropped-pdf";
 import { exchangePendingUpload } from "../_lib/pending-upload";
+import { MAX_UPLOAD_BYTES } from "../new/actions/upload-limits";
 
 // The drop strip above the tabs: dropping or choosing a PDF opens the New envelope wizard with that file already added.
 export function EsigningDropStrip() {
@@ -17,6 +18,11 @@ export function EsigningDropStrip() {
       setNotice("Only PDF files can be signed. Convert Word files to PDF first.");
       return;
     }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setNotice("That file is over 25 MB. Choose a smaller PDF.");
+      return;
+    }
+    setNotice("");
     exchangePendingUpload(file);
     router.push("/documents/esigning/new");
   }

@@ -389,7 +389,7 @@ src/server/esigning/person-user-id.ts — Writes that change envelopes need a si
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
-src/server/esigning/resend-to-recipient.ts — Sends a signer a new link (the old one stops working)
+src/server/esigning/resend-to-recipient.ts — Sends a waiting signer their existing link again, once an hour per signer; never lifts an access-code lock
 src/server/esigning/resolve-generated-source.ts — requires a finalised generated document.
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
@@ -678,7 +678,6 @@ src/server/forms/write-field-positions.ts — Type of the scoped transaction cli
 src/server/forms/assert-condition-order.test.ts — tests for the condition-order check.
 src/server/forms/assert-condition-order.ts — refuses form conditions that point at a missing or later question.
 src/server/forms/discard-form-upload.ts — Removes a form upload row and its stored bytes.
-src/server/intake/accept-all-fields.ts — Accept every field of an item
 src/server/intake/appliers/applier-registry.ts — List of appliers
 src/server/intake/appliers/build-company-profile-patch.ts — Builds company patch
 src/server/intake/appliers/build-contact-patch.test.ts — Tests for contact patch
@@ -1409,7 +1408,7 @@ src/server/auth/burn-reset-token.ts — uses up a password reset link so it can 
 src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
 src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
 src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
-src/server/intake/accept-and-apply-proposal.ts — accepts the shown undecided changes and applies the item in one transaction
+src/server/intake/accept-and-apply-proposal.ts — three-phase Apply accepted changes: claim and accept, run appliers with no transaction open, settle (undo if nothing applied)
 src/server/intake/format-agent-write-value.test.ts — tests the readable text of merge, owner and status values in intake
 src/server/intake/format-agent-write-value.ts — readable text for merge and owner values of agent proposals
 src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words
@@ -1423,3 +1422,7 @@ tests/integration/forms-remind-draft.test.ts — tests draft reminder throttles,
 tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in one step, agent changes needing their own Accept, and the failure reason field
 tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password
 tests/integration/read-guards.test.ts — tests permission guards on service counts and template document counts
+src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
+src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
+src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
+src/server/intake/settle-after-apply.ts — phase 3 of accept-and-apply: settles the item with retries and never releases it after changes were applied

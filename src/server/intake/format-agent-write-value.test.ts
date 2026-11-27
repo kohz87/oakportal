@@ -28,9 +28,9 @@ describe("agent change values", () => {
   });
 
   it("marks only agent write fields", () => {
-    for (const key of ["task.status", "task.owner", "task.failureReason", "merge.contacts", "officer.role", "deadline.status"]) {
+    for (const key of ["task.status", "task.owner", "task.failureReason", "merge.contacts", "officer.role", "deadline.status", "vault.request.items", "vault.request.recipients", "vault.request.message", "vault.request.dueDate"]) {
       expect(isAgentWriteField(key)).toBe(true);
     }
-    for (const key of ["company.name", "contact.fullName", "vault.request.items"]) expect(isAgentWriteField(key)).toBe(false);
+    for (const key of ["company.name", "contact.fullName", "vault.document.name"]) expect(isAgentWriteField(key)).toBe(false);
   });
 });

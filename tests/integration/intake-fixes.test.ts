@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { complete } from "@/lib/ai/complete";
 import { db } from "@/lib/db/client";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { acceptAllFields } from "@/server/intake/accept-all-fields";
+import { acceptAllFields } from "./helpers/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { buildIdNumberValue } from "@/server/intake/build-id-number-value";
 import { decideProposalField } from "@/server/intake/decide-proposal-field";
@@ -148,7 +148,6 @@ describe("accept all and decisions (SF5, SF6)", () => {
     await decideProposalField(user.ctx, { fieldId: rows[1]!.id, decision: "REJECTED" });
     await applyProposal(user.ctx, { proposalId });
     await expect(decideProposalField(user.ctx, { fieldId: rows[1]!.id, decision: "ACCEPTED" })).rejects.toThrow(ConflictError);
-    await expect(acceptAllFields(user.ctx, { proposalId })).rejects.toThrow(ConflictError);
   });
 
   it("reads the decisions after claiming, so an apply that finds an open field releases the claim", async () => {

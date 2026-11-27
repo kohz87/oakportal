@@ -72,6 +72,20 @@ describe("remind a form draft", () => {
     expect(await db.outboxEmail.count({ where: { workspaceId: staff.workspaceId, subject: { contains: form.title }, to: { has: "mei.ling@example.test" } } })).toBeGreaterThan(0);
   });
 
+  it("does not block the draft or the form when the mail could not be sent", async () => {
+    const form = await makeForm();
+    const draft = await makeDraft(form.id);
+    process.env.MAIL_MODE = "smtp";
+    try {
+      await expect(remindDraft(staff.ctx, { formId: form.id, draftId: draft.id })).rejects.toThrow();
+    } finally {
+      process.env.MAIL_MODE = "outbox";
+    }
+    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "FORM_DRAFT_REMINDED", resourceId: draft.id } })).toBe(0);
+    await remindDraft(staff.ctx, { formId: form.id, draftId: draft.id });
+    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "FORM_DRAFT_REMINDED", resourceId: draft.id } })).toBe(1);
+  });
+
   it("allows five reminders per form per hour", async () => {
     const form = await makeForm();
     for (let n = 0; n < 5; n += 1) {

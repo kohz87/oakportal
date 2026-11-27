@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition, type ChangeEvent } from "react";
+import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import type { WorkspaceOption } from "./types";
 
 export interface WorkspaceSwitcherProps {
@@ -17,6 +18,7 @@ export function WorkspaceSwitcher({ workspaces, currentId, onSwitch }: Workspace
 
   function handleChange(event: ChangeEvent<HTMLSelectElement>) {
     const next = event.target.value;
+    clearPendingUpload();
     startTransition(async () => {
       await onSwitch(next);
       router.refresh();

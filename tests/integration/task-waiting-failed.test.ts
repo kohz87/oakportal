@@ -4,7 +4,7 @@ import type { PermissionAction } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
-import { acceptAllFields } from "@/server/intake/accept-all-fields";
+import { acceptAllFields } from "./helpers/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { taskStatusProposalTool } from "@/server/mcp/tools/task-status-proposal";
 import { createTask } from "@/server/tasks/create-task";

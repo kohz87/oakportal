@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
-import { PermissionError } from "@/lib/errors";
+import { PermissionError, ValidationError } from "@/lib/errors";
+import { DOCUMENT_REQUEST_SENT_ACTION, documentRequestApplier } from "@/server/intake/appliers/document-request-applier";
+import { acceptAndApplyProposal } from "@/server/intake/accept-and-apply-proposal";
 import { decideProposalField } from "@/server/intake/decide-proposal-field";
-import { acceptAllFields } from "@/server/intake/accept-all-fields";
+import { acceptAllFields } from "./helpers/accept-all-fields";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { approveAgentProposal } from "@/server/intake/approve-agent-proposal";
 import { listPrimaryRequestContacts } from "@/server/intake/appliers/list-primary-request-contacts";
@@ -225,6 +227,28 @@ describe("approving an agent's document request proposal", () => {
     });
     await acceptAllFields(approver, { proposalId: legacy.proposalId });
     await expect(applyProposal(approver, { proposalId: legacy.proposalId })).rejects.toThrow(/not the one shown/);
+  });
+
+  it("never accepts a document request in bulk: each field needs its own Accept, and nothing is sent without it", async () => {
+    const { proposalId } = await propose({ items: ["Trial balance"], message: "Please send by Friday." });
+    const ids = (await db.proposalField.findMany({ where: { proposalId }, orderBy: { id: "asc" } })).map((f) => f.id);
+    await expect(acceptAndApplyProposal(approver, { proposalId, fieldIds: ids })).rejects.toBeInstanceOf(ValidationError);
+    expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
+    expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId, message: "Please send by Friday." } })).toBe(0);
+    for (const fieldId of ids) await decideProposalField(approver, { fieldId, decision: "ACCEPTED" });
+    expect((await acceptAndApplyProposal(approver, { proposalId, fieldIds: ids })).outcome).toBe("APPLIED");
+    expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId, message: "Please send by Friday." } })).toBe(1);
+  });
+
+  it("sends once per proposal: running the applier again does not mail the client again", async () => {
+    const { proposalId } = await propose({ items: ["Fixed asset register"], message: "Once only." });
+    await acceptAllFields(approver, { proposalId });
+    await applyProposal(approver, { proposalId });
+    const proposal = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
+    const fields = await db.proposalField.findMany({ where: { proposalId } });
+    await documentRequestApplier.apply(approver, proposal, fields);
+    expect(await db.clientRequest.count({ where: { workspaceId: staff.workspaceId, message: "Once only." } })).toBe(1);
+    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, proposalId, action: DOCUMENT_REQUEST_SENT_ACTION } })).toBe(1);
   });
 
   it("shows names and emails only to a viewer with contacts:read, and a count to everyone else", async () => {

@@ -569,3 +569,7 @@ src/app/(staff)/tasks/[id]/_lib/task-action-label.ts — Button wording of each 
 src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: one primary, Mark waiting, Hand to Score, More
 src/app/(staff)/tasks/_components/TaskDrawerClose.tsx — Close button in the drawer header
 src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer
+src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table
+src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps
+src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.ts — true when finishing the current stage finishes the task (optional and skipped stages ignored)
+src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.test.ts — tests isLastRequiredStage
