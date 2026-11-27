@@ -17,7 +17,8 @@ const port = Number(process.env.PORT || 3100);
 const hostname = process.env.BIND_HOST || "0.0.0.0";
 const trustProxy = process.env.TRUST_PROXY === "true";
 
-const app = next({ dev: false, dir: "." });
+// Next needs the real port and host: it fetches redirect targets of server actions from itself (default port 3000 otherwise).
+const app = next({ dev: false, dir: ".", hostname: hostname === "0.0.0.0" ? "127.0.0.1" : hostname, port });
 const handle = app.getRequestHandler();
 
 function setTrustedHeaders(req) {

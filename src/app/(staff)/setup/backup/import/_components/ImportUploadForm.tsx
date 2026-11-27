@@ -34,7 +34,7 @@ export function ImportUploadForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="stack">
+    <form onSubmit={onSubmit} className="stack import-upload">
       <Field label="Backup file (.oakbackup)">
         <input name="backup" type="file" accept=".oakbackup" required className="input" disabled={progress !== null} />
       </Field>

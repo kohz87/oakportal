@@ -71,3 +71,5 @@ code.wrap{overflow-wrap:anywhere}
 .deferred-block .deferred{display:flex;width:100%}.deferred-block .deferred .btn{flex:1;justify-content:flex-start}
 .mcp-trigger button.cell-link{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
 .mcp-trigger button.cell-link b{color:var(--ink)}.mcp-trigger button.cell-link span{color:var(--muted);font-size:13px}
+/* Oakcloud import upload: room between the file box, the button and the messages. */
+.import-upload{gap:12px}
