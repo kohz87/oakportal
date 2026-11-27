@@ -1,7 +1,7 @@
 /* Oakportal Score: Ask Score window and pill, start-here card, rows, jobs, rings */
 /* Score */
 .smk{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#8B5CF6,#4F46E5);color:#fff;display:inline-grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
-.smk.off{background:light-dark(#D4D4D8,#3F3F46)}
+.smk.off{background:light-dark(#D4D4D8,#3F3F46);color:light-dark(#3F3F46,#E4E4E7)}
 .stag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 3px;border-radius:999px;background:var(--violetBg);color:var(--violet);font-size:12px;font-weight:600;white-space:nowrap}
 .stag .smk{width:16px;height:16px;border-radius:5px;font-size:9px}
 .greet{text-align:center;padding:14px 0 6px}

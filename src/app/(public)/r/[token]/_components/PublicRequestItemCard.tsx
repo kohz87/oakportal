@@ -32,7 +32,7 @@ export function PublicRequestItemCard({ token, item }: PublicRequestItemCardProp
           <TextInput name="uploaderName" required maxLength={100} autoComplete="name" />
         </Field>
         <Field label="File">
-          <input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" />
+          <input type="file" name="file" className="input" required accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" />
         </Field>
         <p className="foot-note">PDF, PNG, JPEG, DOCX or XLSX, up to 25 MB. A phone photo works.</p>
         <Button type="submit" variant="primary">

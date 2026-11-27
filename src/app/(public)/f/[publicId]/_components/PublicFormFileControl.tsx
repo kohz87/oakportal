@@ -22,12 +22,13 @@ export function PublicFormFileControl({ field, storedName, uploadUrl }: PublicFo
       ) : null}
       <input
         type="file"
+        className="input"
         name={fileInputName(field.key)}
         accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx"
         required={field.isRequired && storedName === null}
       />
       <p className="foot-note">PDF, PNG, JPEG, DOCX or XLSX, up to 25 MB. A phone photo works.</p>
-      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} formNoValidate size="sm" icon="upload">
+      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} formNoValidate size="sm" icon="upload" style={{ alignSelf: "flex-start" }}>
         Upload this file
       </Button>
     </div>

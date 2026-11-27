@@ -17,7 +17,7 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl }: Publ
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {field.hideLabel || !field.label ? null : (
-        <span className="field" style={{ fontWeight: 600 }}>
+        <span className="field" style={{ fontWeight: 600, display: "block" }}>
           {field.label}
           {field.isRequired ? <span aria-hidden="true"> *</span> : null}
         </span>

@@ -30,7 +30,10 @@
 .co-tools-r { display: flex; gap: 8px; align-items: center; margin-left: auto; }
 .co-more-pop { min-width: 260px; max-width: calc(100vw - 32px); }
 @media (max-width: 600px) {
-  .co-more-pop { right: auto; left: 0; min-width: 0; width: min(240px, calc(100vw - 96px)); }
+  /* Anchor to the right-hand tool group (not the narrow Views button) so the menu stays inside the card. */
+  .co-tools-r { position: relative; }
+  .co-tools-r > .co-more { position: static; }
+  .co-more-pop { right: 0; left: auto; min-width: 0; width: min(280px, calc(100vw - 64px)); }
 }
 .co-views { display: flex; flex-direction: column; gap: 10px; }
 .co-bulk { margin-bottom: 8px; gap: 10px; }

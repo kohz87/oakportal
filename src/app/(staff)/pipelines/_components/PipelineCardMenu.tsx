@@ -23,8 +23,8 @@ export function PipelineCardMenu({ id, name, canCreate, canUpdate }: PipelineCar
           <Link href={"/pipelines/" + id} onClick={close}>
             Open
           </Link>
-          {canCreate ? <PipelineActionButton action={duplicatePipelineAction} pipelineId={id} label="Duplicate" /> : null}
-          {canUpdate ? <PipelineActionButton action={archivePipelineAction} pipelineId={id} label="Archive" /> : null}
+          {canCreate ? <PipelineActionButton action={duplicatePipelineAction} pipelineId={id} label="Duplicate" size="menu" /> : null}
+          {canUpdate ? <PipelineActionButton action={archivePipelineAction} pipelineId={id} label="Archive" size="menu" /> : null}
           <Link href="/pipelines?show=archived" onClick={close}>
             Show archived pipelines
           </Link>

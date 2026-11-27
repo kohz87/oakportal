@@ -6,12 +6,13 @@ export async function renderPdfPages(src: string, host: HTMLElement): Promise<nu
   if (!response.ok) throw new Error("The PDF could not be downloaded.");
   const data = new Uint8Array(await response.arrayBuffer());
   const pdf = await pdfjs.getDocument({ data }).promise;
-  // Never narrower than 600px, so the text stays readable on a phone; the host scrolls sideways there.
-  const width = Math.min(Math.max(host.clientWidth || 760, 600), 900);
+  // Fits the host width (at most 900px) so nothing scrolls sideways on a phone; drawn at device resolution to stay sharp.
+  const width = Math.min(host.clientWidth || 760, 900);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for (let number = 1; number <= pdf.numPages; number += 1) {
     const page = await pdf.getPage(number);
     const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: width / base.width });
+    const viewport = page.getViewport({ scale: (width / base.width) * dpr });
     const canvas = document.createElement("canvas");
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
@@ -24,7 +25,6 @@ export async function renderPdfPages(src: string, host: HTMLElement): Promise<nu
     const wrapper = document.createElement("div");
     wrapper.className = "pdf";
     wrapper.style.padding = "0";
-    wrapper.style.minWidth = width + "px";
     wrapper.appendChild(canvas);
     host.appendChild(wrapper);
     await page.render({ canvasContext: context, canvas, viewport }).promise;

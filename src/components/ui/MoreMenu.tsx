@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "@/components/shell/useDismiss";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
@@ -14,14 +14,28 @@ export interface MoreMenuProps {
 export function MoreMenu({ label, children }: MoreMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
+  // The menu hangs from its button's right edge; when the button sits near the left of a narrow screen it would run off
+  // the left side, so slide it back in (8px margin).
+  useLayoutEffect(() => {
+    const pop = popRef.current;
+    if (!open || !pop) return;
+    pop.style.right = "";
+    const left = pop.getBoundingClientRect().left;
+    if (left < 8) pop.style.right = String(left - 8) + "px";
+  }, [open]);
   return (
     <span className="colsel" ref={ref}>
       <Button size="sm" aria-label={label} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <Icon name="more" size={16} />
       </Button>
-      {open ? <div className="pop">{children(close)}</div> : null}
+      {open ? (
+        <div className="pop" ref={popRef}>
+          {children(close)}
+        </div>
+      ) : null}
     </span>
   );
 }

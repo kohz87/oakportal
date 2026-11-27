@@ -5,7 +5,8 @@ export async function renderTypedSignature(text: string, family: string): Promis
   canvas.height = 180;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("The signature could not be drawn.");
-  await document.fonts.load("90px " + family, text);
+  // A face in the family list that cannot load (the size-adjusted fallback) rejects the whole call; draw with whatever is ready.
+  await document.fonts.load("90px " + family, text).catch(() => []);
   context.font = "90px " + family;
   context.fillStyle = "#1E2A5A";
   context.textAlign = "center";

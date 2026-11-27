@@ -15,10 +15,7 @@ export function UnlockButton({ documentId }: { documentId: string }) {
       <Dialog open={open} onClose={() => setOpen(false)} label="Unlock this document">
         <h2>Unlock to edit?</h2>
         <p className="mut">Puts the document back to draft. The reason is kept in the audit log.</p>
-        <UnlockForm documentId={documentId} />
-        <div className="acts">
-          <Button onClick={() => setOpen(false)}>Keep it locked</Button>
-        </div>
+        <UnlockForm documentId={documentId} onCancel={() => setOpen(false)} />
       </Dialog>
     </>
   );

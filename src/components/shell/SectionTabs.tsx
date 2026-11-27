@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/cx";
 import { normalizePath, pageForPath, pagesInSection } from "@/lib/nav/routes";
@@ -16,6 +17,14 @@ export interface SectionTabsProps {
 /** Underline tabs for the current section's visible pages. Renders nothing on Home and the profile pages. */
 export function SectionTabs({ badges = {} }: SectionTabsProps) {
   const pathname = usePathname();
+  const strip = useRef<HTMLDivElement>(null);
+  // On a narrow screen the strip scrolls sideways: bring the active tab into view without moving the page.
+  useEffect(() => {
+    const el = strip.current;
+    const on = el?.querySelector<HTMLElement>(".sn.on");
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return;
+    el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [pathname]);
   if (normalizePath(pathname) === "/") return null;
   const current = currentTabPage(pathname);
   // The client-link preview sits in Clients (its tabs show) but, as in the mockup, none of them is the active one.
@@ -25,7 +34,7 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
 
   return (
     <nav className="subnav" aria-label="Section pages">
-      <div className="sn-tabs">
+      <div className="sn-tabs" ref={strip}>
         {pagesInSection(current.section).map((page) => {
           const on = !noneOn && page.id === current.id;
           const badge = pageBadge(page, badges);

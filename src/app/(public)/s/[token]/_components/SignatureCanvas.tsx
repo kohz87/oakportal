@@ -93,6 +93,7 @@ export function SignatureCanvas() {
       ) : (
         <input
           type="text"
+          className="input"
           value={typed}
           onChange={(event) => renderTyped(event.target.value)}
           placeholder="Type your full name"
