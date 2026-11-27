@@ -46,6 +46,11 @@ describe("toCommunicationRows", () => {
     expect(row?.companyName).toBe("Unknown company");
   });
 
+  it("shows the sender address as From when the email has one", () => {
+    const [row] = toCommunicationRows([{ ...base, channel: "EMAIL_CHANNEL", direction: "INBOUND", fromEmail: "mei.ling@kopilane.example" }], new Map());
+    expect(row?.from).toBe("mei.ling@kopilane.example");
+  });
+
   it("shortens long bodies", () => {
     const [row] = toCommunicationRows([{ ...base, body: "word ".repeat(100) }], new Map());
     expect(row?.summary.length).toBe(140);

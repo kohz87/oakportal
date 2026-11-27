@@ -14,6 +14,8 @@ model Communication {
   fromUserId        String?
   // links to client portal users come in Phase 3
   fromClientUserId  String?
+  // Sender address of an email, when known (logged by hand or imported). Manual calls and notes have none.
+  fromEmail         String?                @db.VarChar(254)
   toEmails          String[]
   externalMessageId String?
   threadId          String?

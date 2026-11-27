@@ -1,4 +1,5 @@
 import { DocumentCategory } from "@/generated/prisma/enums";
+import { VAULT_FOLDERS, VAULT_OTHER_FOLDER } from "@/server/vault/vault-folder-map";
 import { firstParam } from "@/lib/url/first-param";
 import { STATUS_FILTER_KEYS, type StatusFilterKey } from "@/server/vault/vault-status-groups";
 
@@ -10,7 +11,7 @@ export interface VaultListParams {
   category: string;
   companyId: string;
   q: string;
-  /** The folder (a document category) open in the Client folders view. */
+  /** The folder (one of the mockup's seven, or Other) open in the Client folders view. */
   folder: string;
 }
 
@@ -21,7 +22,7 @@ export function readVaultListParams(params: SearchParams): VaultListParams {
   const viewText = firstParam(params.view);
   const view: VaultView = viewText === "search" || viewText === "folders" ? viewText : "queue";
   const folderText = firstParam(params.folder);
-  const folder = (Object.values(DocumentCategory) as string[]).find((value) => value === folderText) ?? "";
+  const folder = ([...VAULT_FOLDERS, VAULT_OTHER_FOLDER] as string[]).find((value) => value === folderText) ?? "";
   const statusText = firstParam(params.status);
   const status = STATUS_FILTER_KEYS.find((key) => key === statusText) ?? "all";
   const categoryText = firstParam(params.category);

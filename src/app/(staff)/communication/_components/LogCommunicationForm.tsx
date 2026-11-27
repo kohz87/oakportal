@@ -62,6 +62,9 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
       <Field label="Subject (optional)">
         <TextInput name="subject" maxLength={200} />
       </Field>
+      <Field label="From email (optional)">
+        <TextInput name="fromEmail" type="email" maxLength={254} />
+      </Field>
       <Field label="Notes">
         <TextArea name="body" rows={4} maxLength={20000} required />
       </Field>

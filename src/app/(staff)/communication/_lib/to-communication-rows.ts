@@ -12,6 +12,8 @@ export interface CommunicationSource {
   sentAt: Date | null;
   createdAt: Date;
   fromUserId?: string | null;
+  /** The sender address, when the email has one. */
+  fromEmail?: string | null;
 }
 
 export interface CommunicationRow {
@@ -22,7 +24,7 @@ export interface CommunicationRow {
   channel: string;
   direction: string;
   outbound: boolean;
-  /** Who sent it: the staff member for an outbound message, otherwise the client side. */
+  /** Who sent it: the sender address when there is one, else the staff member for an outbound message, otherwise the client side. */
   from: string;
   subject: string | null;
   summary: string;
@@ -46,7 +48,7 @@ export function toCommunicationRows(
       channel: channelLabel(item.channel),
       direction: directionLabel(item.direction),
       outbound: item.direction === "OUTBOUND",
-      from: (item.fromUserId ? senderNames.get(item.fromUserId) : undefined) ?? (item.direction === "OUTBOUND" ? "Oaktree" : "Client"),
+      from: item.fromEmail || ((item.fromUserId ? senderNames.get(item.fromUserId) : undefined) ?? (item.direction === "OUTBOUND" ? "Oaktree" : "Client")),
       subject: item.subject,
       summary: text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH - 1) + "…" : text,
     };

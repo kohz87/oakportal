@@ -8,14 +8,14 @@ import type { SubmissionRow } from "@/server/forms/list-submissions";
 export interface BuilderResponsesPanelProps {
   formId: string;
   rows: SubmissionRow[];
-  dropoff: { submitted: number; drafts: number; rows: DropoffRow[] };
+  dropoff: { views: number; submitted: number; drafts: number; rows: DropoffRow[] };
 }
 
 // The responses tab of the builder: where people stop (main) and the latest responses (side).
 export function BuilderResponsesPanel({ formId, rows, dropoff }: BuilderResponsesPanelProps) {
   return (
     <div className="row">
-      <FormDropoffCard rows={dropoff.rows} />
+      <FormDropoffCard rows={dropoff.rows} views={dropoff.views} />
       <aside className="side-col">
         <Card title="Recent responses" subtitle="Link each person to a contact">
           <div className="list">

@@ -1437,3 +1437,17 @@ src/server/intake/extraction/bizfile-model-choice.ts — The BizFile AI model ch
 src/server/intake/extraction/pick-configured-model.test.ts — Its test
 src/server/intake/extraction/pick-configured-model.ts — Picks the connector model that names the chosen family
 src/server/intake/extraction/resolve-bizfile-model.ts — Checks the chosen BizFile AI model against the AI connector and returns its model id
+src/server/forms/public/build-form-view-cookie.ts — Builds the session cookie that marks a browser as already counted for a form.
+src/server/forms/public/check-form-view-rate.ts — Per-address (salted hash) and per-form limit for counted form views.
+src/server/forms/public/form-view-cookie-name.ts — The name of the per-form view cookie.
+src/server/forms/public/form-view-cookie.test.ts — Tests for the view cookie, the pixel and the salted address hash.
+src/server/forms/public/form-view-pixel.ts — The one-pixel GIF answer for a form view, with an optional cookie.
+src/server/forms/public/form-view-rate-rules.ts — Rate rules for counted form views.
+src/server/forms/public/handle-form-view.ts — Handles GET /f/<publicId>/seen: resolve, cookie, access, rate limit, then count one view.
+src/server/forms/public/has-form-view-cookie.ts — Whether a Cookie header carries the form's view cookie.
+src/server/forms/public/hash-view-address.ts — Daily salted HMAC of a visitor address, used only as a rate-limit key.
+src/server/forms/public/record-form-view.ts — Adds one to Form.viewsCount without touching updatedAt.
+src/server/vault/count-vault-folders.ts — Counts documents per mockup folder, in the mockup's order.
+src/server/vault/vault-folder-map.ts — The seven mockup vault folders and the table mapping the eleven categories onto them.
+src/server/vault/vault-folder-of.test.ts — Tests for the vault folder mapping and counts.
+src/server/vault/vault-folder-of.ts — The folder a vault document shows in (signed and screening by type, the rest by category).

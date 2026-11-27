@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Icon, Pill } from "@/components/ui";
-import { DocumentCategory } from "@/generated/prisma/enums";
 import type { Ctx } from "@/lib/ctx/types";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { formatDate } from "@/lib/time/format";
+import { countVaultFolders } from "@/server/vault/count-vault-folders";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { vaultFolderOf } from "@/server/vault/vault-folder-of";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { buildVaultHref } from "../_lib/vault-href";
@@ -19,15 +19,14 @@ export interface VaultFoldersViewProps {
   companies: { value: string; label: string }[];
 }
 
-// Client folders: one client's documents, grouped into a folder per category.
+// Client folders: one client's documents, grouped into the mockup's seven folders (the eleven categories are mapped onto them).
 export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersViewProps) {
   // The client comes from the company picked in the top bar (or ?companyId=); with none picked, the first client.
   const companyId = params.companyId || (await readCompanyScope(ctx)) || companies[0]?.value || "";
   const list = companyId ? await listVaultDocuments(ctx, { companyId, limit: 500 }) : { rows: [] };
-  const countOf = (category: string) => list.rows.filter((row) => row.category === category).length;
-  const categories = Object.values(DocumentCategory);
-  const open = params.folder || categories.find((category) => countOf(category) > 0) || categories[0];
-  const docs = list.rows.filter((row) => row.category === open);
+  const folders = countVaultFolders(list.rows);
+  const open = params.folder || folders.find((entry) => entry.count > 0)?.folder || folders[0].folder;
+  const docs = list.rows.filter((row) => vaultFolderOf(row) === open);
   const companyName = shortCompanyName(companies.find((company) => company.value === companyId)?.label ?? "Client");
   return (
     <div className="row">
@@ -35,24 +34,24 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
         <span className="vault-folders-h" title="SharePoint mirroring comes after launch">
           {companyName} folders
         </span>
-        {categories.map((category) => (
+        {folders.map(({ folder, count }) => (
           <Link
-            key={category}
-            href={buildVaultHref({ ...params, companyId }, { folder: category })}
-            className={"nav-sub" + (category === open ? " on" : "")}
-            aria-current={category === open ? "page" : undefined}
+            key={folder}
+            href={buildVaultHref({ ...params, companyId }, { folder })}
+            className={"nav-sub" + (folder === open ? " on" : "")}
+            aria-current={folder === open ? "page" : undefined}
           >
             <span className="row-center">
               <Icon name="folder" size={16} />
-              {humanizeEnum(category)}
+              {folder}
             </span>
-            <span className="mut">{countOf(category) || ""}</span>
+            <span className="mut">{count || ""}</span>
           </Link>
         ))}
         <span className="vault-folders-note">Pick another client with the company selector.</span>
       </nav>
       <section className="card grow">
-        <h2>{humanizeEnum(open)}</h2>
+        <h2>{open}</h2>
         <div className="grid min-230">
           {docs.map((doc) => {
             const label = queueStatusLabel(doc.pipelineStatus as PipelineStatus);

@@ -71,7 +71,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       <FormTabNav items={tabs} active={tab} />
       {tab === "overview" ? (
         <>
-          <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length)} drafts={drafts.length} formId={id} />
+          <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length)} drafts={drafts.length} views={form.viewsCount} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
               <FormResponsesTable formId={id} rows={responses.slice(0, 8)} />

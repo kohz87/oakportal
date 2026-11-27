@@ -23,6 +23,13 @@ describe("formToLogInput", () => {
     });
   });
 
+  it("reads the optional sender address", () => {
+    const filled = formToLogInput(form({ companyId: "co1", channel: "EMAIL_CHANNEL", direction: "INBOUND", body: "Hello", fromEmail: " mei.ling@kopilane.example " }));
+    expect(filled.fromEmail).toBe("mei.ling@kopilane.example");
+    const blank = formToLogInput(form({ companyId: "co1", channel: "NOTE", direction: "OUTBOUND", body: "Note", fromEmail: "" }));
+    expect(blank.fromEmail).toBeUndefined();
+  });
+
   it("turns empty optional fields into undefined", () => {
     const input = formToLogInput(form({ companyId: "co1", channel: "NOTE", direction: "OUTBOUND", subject: "  ", body: "Note", sentAt: "" }));
     expect(input.subject).toBeUndefined();

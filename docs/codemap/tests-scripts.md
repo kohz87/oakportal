@@ -667,3 +667,5 @@ tests/integration/audit-history-kinds.test.ts — tests that every history kind 
 tests/integration/helpers/accept-all-fields.ts — test helper: accepts every undecided field one by one, as a person would
 tests/integration/task-title.test.ts — Task title integration test
 tests/integration/vault-extracted-save.test.ts — Two-user stale save, BizFile refusal and partial update tests
+tests/integration/communication-from-email.test.ts — Integration tests for the optional sender address on a logged communication.
+tests/integration/forms-views.test.ts — Integration tests for counting form link views (cookie, rate limit, hashed address).

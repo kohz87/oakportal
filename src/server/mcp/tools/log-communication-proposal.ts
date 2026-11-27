@@ -12,6 +12,7 @@ export const logCommunicationProposalTool = defineMcpTool({
     direction: z.enum(COMMUNICATION_DIRECTIONS),
     subject: z.string().trim().min(1).max(200).optional(),
     body: z.string().trim().min(1).max(20000),
+    fromEmail: z.email().max(254).optional(),
     toEmails: z.array(z.email().max(254)).max(50).optional(),
     sentAt: z.iso.datetime().optional(),
   },

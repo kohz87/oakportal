@@ -21,6 +21,11 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
   const storedByKey = new Map(form.storedFiles.map((file) => [file.fieldKey, file.name]));
   const body = (
     <>
+      {/* A one-pixel image counts the view once per browser session; the server sets the cookie. Not in the staff preview. */}
+      {preview ? null : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={base + "/seen"} alt="" width={1} height={1} aria-hidden="true" style={{ position: "absolute", opacity: 0 }} />
+      )}
       {form.notice ? <PublicFormNotice code={form.notice} /> : null}
       {form.resumeUrl ? <PublicFormResumeLink url={form.resumeUrl} /> : null}
       <form method="post" encType="multipart/form-data" action={submitUrl} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
