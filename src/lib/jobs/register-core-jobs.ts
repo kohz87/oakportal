@@ -6,6 +6,7 @@ import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { esigningExpiryJob } from "./jobs/esigning-expiry";
 import { esigningRemindersJob } from "./jobs/esigning-reminders";
 import { formsCleanupJob } from "./jobs/forms-cleanup";
+import { taskStagesAdvanceJob } from "./jobs/task-stages-advance";
 import { workspaceBackupsJob } from "./jobs/workspace-backups";
 import { getJob, registerJob } from "./registry";
 
@@ -25,6 +26,8 @@ export function registerCoreJobs(): void {
   if (!getJob("forms-cleanup")) registerJob("forms-cleanup", "47 3 * * *", formsCleanupJob);
   // 04:27 Singapore time: removes bin records deleted more than 30 days ago.
   if (!getJob("bin-purge")) registerJob("bin-purge", "27 4 * * *", binPurgeJob);
+  // Hourly at :11: completes due Wait until a date stages and answered Form and Document request stages.
+  if (!getJob("task-stages-advance")) registerJob("task-stages-advance", "11 * * * *", taskStagesAdvanceJob);
   // Every 15 minutes: runs any workspace backup schedule that is due.
   if (!getJob("workspace-backups")) registerJob("workspace-backups", "*/15 * * * *", workspaceBackupsJob);
 }

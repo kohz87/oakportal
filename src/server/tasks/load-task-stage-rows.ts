@@ -21,6 +21,11 @@ export async function loadTaskStageRows(ctx: Ctx, taskId: string) {
       startedAt: true,
       completedAt: true,
       assigneeId: true,
+      linkedRecordId: true,
+      decision: true,
+      decidedByName: true,
+      decidedAt: true,
+      decisionNote: true,
     },
   });
   const ids = stages.map((stage) => stage.id);

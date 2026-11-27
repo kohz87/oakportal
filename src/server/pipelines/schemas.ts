@@ -1,6 +1,17 @@
 import { z } from "zod";
 
-export const ACTION_TYPES = ["MANUAL", "COMPANY_PROFILE", "DOCUMENT_GENERATION", "ESIGNING"] as const;
+export const ACTION_TYPES = [
+  "MANUAL",
+  "COMPANY_PROFILE",
+  "FORM_REQUEST",
+  "DOCUMENT_REQUEST",
+  "APPROVAL",
+  "DOCUMENT_GENERATION",
+  "ESIGNING",
+  "CREATE_SERVICE",
+  "WAIT_UNTIL",
+  "AGENT_STEP",
+] as const;
 export const OUTCOME_TYPES = ["COMPANY", "GENERATED_DOCUMENT", "ESIGNING_ENVELOPE"] as const;
 
 export const idSchema = z.string().trim().min(1).max(64);
@@ -14,7 +25,11 @@ const baseConfigShape = {
   branches: z.array(branchSchema).max(10).optional(),
 };
 
-// Settings allowed per stage action type. Anything else is rejected.
+const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date as YYYY-MM-DD.");
+
+// Settings allowed per stage action type. Anything else is rejected. Every setting is optional so a bare stage (one
+// added by a chip) saves; publishing checks that the settings a type needs are filled in and exist.
+// Wait until a date: a fixed date, or the due date of the task (or its deadline) moved by offsetDays.
 export const stageConfigSchemas = {
   MANUAL: z.object(baseConfigShape).strict(),
   COMPANY_PROFILE: z.object({ ...baseConfigShape, allowCreate: z.boolean().optional() }).strict(),
@@ -24,6 +39,21 @@ export const stageConfigSchemas = {
     signingOrder: z.enum(["PARALLEL", "SEQUENTIAL", "MIXED"]).optional(),
     expiresInDays: z.number().int().positive().max(365).optional(),
   }).strict(),
+  FORM_REQUEST: z.object({ ...baseConfigShape, formId: idSchema.optional() }).strict(),
+  DOCUMENT_REQUEST: z.object({
+    ...baseConfigShape,
+    items: z.array(z.string().trim().min(1).max(200)).max(30).optional(),
+    message: z.string().trim().max(2000).optional(),
+  }).strict(),
+  APPROVAL: z.object({ ...baseConfigShape, approverUserId: idSchema.optional(), approverRoleId: idSchema.optional() }).strict(),
+  CREATE_SERVICE: z.object({ ...baseConfigShape, serviceVariantId: idSchema.optional() }).strict(),
+  WAIT_UNTIL: z.object({
+    ...baseConfigShape,
+    mode: z.enum(["DATE", "DUE_DATE"]).optional(),
+    date: dayKeySchema.optional(),
+    offsetDays: z.number().int().min(-365).max(365).optional(),
+  }).strict(),
+  AGENT_STEP: z.object({ ...baseConfigShape, instruction: z.string().trim().max(500).optional() }).strict(),
 };
 
 export const stageInputSchema = z.object({

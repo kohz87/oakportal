@@ -9,6 +9,7 @@ import { formText } from "../../_shared/form-text";
 import { mapActionError } from "../../_shared/map-action-error";
 import { buildStageInput } from "../_lib/build-stage-input";
 import { parseLimitDays } from "../_lib/parse-limit-days";
+import { readFormSettings } from "../_lib/read-form-settings";
 import { keptSettingsFor } from "../_lib/kept-settings-for";
 
 // Adds a stage to the draft, or saves changes to an existing draft stage.
@@ -24,6 +25,7 @@ export async function saveStageAction(_previous: ActionState, formData: FormData
       limitDays: parseLimitDays(formText(formData, "limitDays")),
       branchTargetId: formText(formData, "branchTargetId"),
       checklist: String(formData.get("checklist") ?? ""),
+      settings: readFormSettings(formData, actionType),
       keptSettings: keptSettingsFor(formText(formData, "originalActionType"), actionType, formText(formData, "keptSettings")),
     });
     const stageId = formText(formData, "stageId");

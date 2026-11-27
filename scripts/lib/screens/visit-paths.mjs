@@ -44,7 +44,7 @@ export async function visit(browser, width, paths, failures, withSignIn) {
   }
 
   let checks = 0;
-  for (const { path, public: onPublic } of paths) {
+  for (const { path, public: onPublic, expectStatus } of paths) {
     if (skipUnresolvedPath(path, withSignIn)) continue;
     consoleErrors = [];
     pageErrors = [];
@@ -53,7 +53,7 @@ export async function visit(browser, width, paths, failures, withSignIn) {
     try {
       const response = await page.goto((onPublic ? PUBLIC_URL : BASE_URL) + concretePath(path), { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
       if (!response) problems.push("no response");
-      else if (response.status() >= 400) problems.push("HTTP " + response.status());
+      else if (response.status() >= 400 && response.status() !== expectStatus) problems.push("HTTP " + response.status());
       const info = await page.evaluate(inspectPage);
       problems.push(...problemsFor(info, withSignIn));
       const file = screenshotFile(width, path);
@@ -63,7 +63,11 @@ export async function visit(browser, width, paths, failures, withSignIn) {
       problems.push("navigation failed: " + firstLine(err));
     }
     for (const text of serverErrors) problems.push(text);
-    for (const text of consoleErrors) problems.push("console error: " + text);
+    // A page that is meant to answer with an error status (expectStatus) logs that status as a console error; skip just that one.
+    for (const text of consoleErrors) {
+      if (expectStatus && text.includes("status of " + expectStatus)) continue;
+      problems.push("console error: " + text);
+    }
     for (const text of pageErrors) problems.push("page error: " + text);
     if (problems.length > 0) failures.push({ width, path, problems });
     checks++;

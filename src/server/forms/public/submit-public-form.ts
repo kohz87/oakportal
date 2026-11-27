@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { completeStagesLinkedTo } from "@/server/tasks/stages/complete-stages-linked-to";
 import { NotFoundError } from "@/lib/errors";
 import { discardFormUpload } from "@/server/forms/discard-form-upload";
 import { loadPublishedForm } from "@/server/forms/load-published-form";
@@ -58,6 +59,7 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
       draftId: input.draftId,
       contactLinkId: input.contactLinkId,
     });
+    if (input.contactLinkId) await completeStagesLinkedTo(ctx.workspaceId, "FORM_REQUEST", input.contactLinkId, "Form response");
     return { submissionId: result.submissionId };
   } catch (err) {
     for (const upload of kept) await discardFormUpload(ctx, upload);

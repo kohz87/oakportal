@@ -26,7 +26,8 @@ export function TaskDrawerActions({ taskId, status, current, isLast }: TaskDrawe
   const working = status === "NOT_STARTED" || status === "IN_PROGRESS";
   const resume = actions.includes("resume");
   const completeLabel = isLast ? "Complete task" : "Complete this stage";
-  const needsOutcome = current !== null && outcomeForActionType(current.actionType) !== null;
+  // An approval is decided on the full page, which has the approver's buttons and note.
+  const needsOutcome = current !== null && (outcomeForActionType(current.actionType) !== null || current.actionType === "APPROVAL");
   return (
     <div className="acts">
       {working && current ? (

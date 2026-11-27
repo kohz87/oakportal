@@ -1,9 +1,10 @@
-import type { SelectOption } from "@/components/ui";
+import type { PillTone, SelectOption } from "@/components/ui";
 import { readStoredConfig } from "@/server/pipelines/read-stored-config";
 import { branchLabel } from "../../_lib/branch-label";
 import { keptSettingsOf } from "../../_lib/kept-settings-of";
 import { laterStageOptions } from "../../_lib/later-stage-options";
 import { stageTypeLabel } from "../../_lib/stage-type-labels";
+import { stageTypeTone } from "../../_lib/stage-type-tone";
 
 export type DraftSourceStage = {
   id: string;
@@ -24,6 +25,7 @@ export type DraftRow = {
   description: string;
   actionType: string;
   typeLabel: string;
+  typeTone: PillTone;
   isRequired: boolean;
   limitDays: number | null;
   branchTargetId: string;
@@ -45,6 +47,7 @@ export function toDraftRows(stages: readonly DraftSourceStage[]): DraftRow[] {
       description: stage.description ?? "",
       actionType: stage.actionType,
       typeLabel: stageTypeLabel(stage.actionType),
+      typeTone: stageTypeTone(stage.actionType),
       isRequired: stage.isRequired,
       limitDays: stage.limitDays ?? null,
       branchTargetId: config.branches[0]?.goToStageId ?? "",

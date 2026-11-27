@@ -5,14 +5,16 @@ import type { TaskDetailStage } from "../_lib/task-detail-types";
 import { outcomeForActionType } from "../_lib/outcome-for-action-type";
 import { ChecklistTick } from "./ChecklistTick";
 import { CompleteStageForm } from "./CompleteStageForm";
+import { StageActionPanel } from "./StageActionPanel";
 
 export interface CurrentStageCardProps {
   stage: TaskDetailStage;
   companies: SelectOption[] | null;
+  scoreOn?: boolean;
 }
 
 // The stage the task is on now: its checklist and the form that completes it.
-export function CurrentStageCard({ stage, companies }: CurrentStageCardProps) {
+export function CurrentStageCard({ stage, companies, scoreOn = false }: CurrentStageCardProps) {
   const view = stageStatusView(stage.status);
   const outcome = outcomeForActionType(stage.actionType);
   return (
@@ -27,7 +29,8 @@ export function CurrentStageCard({ stage, companies }: CurrentStageCardProps) {
           <ChecklistTick key={item.id} id={item.id} label={item.label} done={item.isCompleted} />
         ))}
       </div>
-      <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} />
+      <StageActionPanel stage={stage} scoreOn={scoreOn} />
+      {stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} />}
     </Card>
   );
 }

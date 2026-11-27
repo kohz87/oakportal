@@ -661,3 +661,5 @@ src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records 
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
 src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
+src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
+src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace

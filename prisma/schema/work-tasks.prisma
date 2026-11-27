@@ -116,6 +116,14 @@ model TaskStage {
   skipReason     String?
   startedAt      DateTime?
   completedAt    DateTime?
+  // The record a stage type started: form link id, document request id, client service id, or the Score job or queue id.
+  linkedRecordId String?
+  // Approval stages: who decided, when, how and the note they gave.
+  decision       TaskStageDecision?
+  decidedById    String?
+  decidedByName  String?                  @db.VarChar(200)
+  decidedAt      DateTime?
+  decisionNote   String?                  @db.VarChar(1000)
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
   workspace      Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
@@ -128,6 +136,8 @@ model TaskStage {
   @@unique([taskId, position])
   @@unique([workspaceId, id])
   @@index([workspaceId])
+  @@index([workspaceId, linkedRecordId])
+  @@index([workspaceId, actionType, status])
   @@index([workspaceId, taskId, status])
   @@index([workspaceId, assigneeId])
 }

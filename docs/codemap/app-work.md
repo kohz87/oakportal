@@ -573,3 +573,21 @@ src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens 
 src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps
 src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.ts — true when finishing the current stage finishes the task (optional and skipped stages ignored)
 src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.test.ts — tests isLastRequiredStage
+src/app/(staff)/pipelines/[id]/_components/StageSettingsFields.tsx — the builder's settings fields for the new stage types (form, documents, approver, service, date, instruction)
+src/app/(staff)/pipelines/_lib/pick-options.ts — select options from id and label pairs with a first "choose" entry
+src/app/(staff)/pipelines/_lib/read-form-settings.test.ts — tests readFormSettings and that saving replaces a type's old settings
+src/app/(staff)/pipelines/_lib/read-form-settings.ts — reads the type-specific cfg_* fields of the stage form into stored settings
+src/app/(staff)/pipelines/_lib/setting-text.ts — a saved setting as text for a form field
+src/app/(staff)/pipelines/_lib/stage-setting-keys.ts — the settings each new stage type owns, so clearing a field removes the setting
+src/app/(staff)/pipelines/_lib/stage-type-tone.ts — the mockup colour (pill tone) for a stage type
+src/app/(staff)/pipelines/_lib/without-own-settings.ts — kept settings of a stage minus the ones its type owns
+src/app/(staff)/pipelines/actions/load-stage-options-action.ts — server action: the forms, services, members and roles the stage builder can pick
+src/app/(staff)/tasks/[id]/_components/ApprovalForm.tsx — the approver's Approve and Reject buttons with a note
+src/app/(staff)/tasks/[id]/_components/StageActionPanel.tsx — the progress note and one action of a request, approval, service or agent stage
+src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.ts — the line a stage card shows about what the stage has done so far
+src/app/(staff)/tasks/actions/create-stage-service-action.ts — server action: Create service stage creates the client service
+src/app/(staff)/tasks/actions/decide-stage-approval-action.ts — server action: the approver approves or rejects an Approval stage
+src/app/(staff)/tasks/actions/hand-stage-to-score-action.ts — server action: Agent step stage hands the task to Score
+src/app/(staff)/tasks/actions/send-stage-form-action.ts — server action: Form request stage sends the form link
+src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Document request stage sends the request
+src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage

@@ -4,7 +4,7 @@
 // Env: BASE_URL (default http://localhost:3100), OAK_CHROME (optional chromium binary),
 //      CHECK_EMAIL and CHECK_PASSWORD (optional sign-in before the visits),
 //      PUBLIC_URL (public process; without it the public paths are skipped).
-// screen-paths.json entries: "/path" or { "path", "signedOut": true, "public": true }.
+// screen-paths.json entries: "/path" or { "path", "signedOut": true, "public": true, "expectStatus": 404 }.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright";

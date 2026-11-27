@@ -103,6 +103,18 @@ enum TaskStageActionType {
   COMPANY_PROFILE
   DOCUMENT_GENERATION
   ESIGNING
+  FORM_REQUEST
+  DOCUMENT_REQUEST
+  APPROVAL
+  CREATE_SERVICE
+  WAIT_UNTIL
+  AGENT_STEP
+}
+
+// An approver's decision on an Approval stage.
+enum TaskStageDecision {
+  APPROVED
+  REJECTED
 }
 
 enum TaskStageOutcomeType {

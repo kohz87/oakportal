@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
 import { saveStageAction } from "../../actions/save-stage-action";
 import { STAGE_TYPE_OPTIONS } from "../../_lib/stage-type-labels";
 import type { DraftRow } from "../_lib/to-draft-rows";
+import { parseKeptSettings } from "../../_lib/parse-kept-settings";
+import { StageSettingsFields } from "./StageSettingsFields";
 
 export interface StageFormProps {
   versionId: string;
@@ -22,6 +24,7 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
+  const [actionType, setActionType] = useState(stage?.actionType ?? "MANUAL");
   const messages = failureMessages(state);
   const branchChoices: SelectOption[] = [{ value: "", label: "No branch" }, ...branchOptions];
   return (
@@ -39,8 +42,9 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
         <TextInput name="name" required maxLength={200} defaultValue={stage?.name ?? ""} />
       </Field>
       <Field label="Type">
-        <SelectInput name="actionType" options={STAGE_TYPE_OPTIONS} defaultValue={stage?.actionType ?? "MANUAL"} />
+        <SelectInput name="actionType" options={STAGE_TYPE_OPTIONS} value={actionType} onChange={(event) => setActionType(event.target.value)} />
       </Field>
+      <StageSettingsFields key={actionType} actionType={actionType} saved={stage && stage.actionType === actionType ? parseKeptSettings(stage.keptSettings) : {}} />
       <Field label="Description (optional)">
         <TextInput name="description" maxLength={2000} defaultValue={stage?.description ?? ""} />
       </Field>

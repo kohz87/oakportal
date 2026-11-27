@@ -5,6 +5,7 @@ import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertBranchesValid } from "./assert-branches-valid";
+import { assertStageSettingsReady } from "./assert-stage-settings-ready";
 import { requireDraftVersion } from "./require-draft-version";
 import { versionIdSchema } from "./schemas";
 import { proposePipelineChange } from "./propose-pipeline-change";
@@ -22,6 +23,7 @@ export async function publishPipelineVersion(ctx: Ctx, input: unknown) {
       throw new ValidationError("Add at least one stage before publishing.", { stages: ["No stages."] });
     }
     assertBranchesValid(version.stages);
+    await assertStageSettingsReady(ctx, tx, version.stages);
     const published = await tx.taskPipelineVersion.update({
       where: { id: versionId },
       data: { publishedAt: new Date() },

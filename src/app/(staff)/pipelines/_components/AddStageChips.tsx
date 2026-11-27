@@ -23,7 +23,7 @@ export function AddStageChips({ pipelineId }: { pipelineId: string }) {
     <>
       <div className="chips">
         {STAGE_TYPE_OPTIONS.map((option) => (
-          <button key={option.value} type="button" className="chip" disabled={pending} onClick={() => add(option.value)}>
+          <button key={option.value} type="button" className="chip chip-tone" data-tone={option.tone} disabled={pending} onClick={() => add(option.value)}>
             {option.label}
           </button>
         ))}

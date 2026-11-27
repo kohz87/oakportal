@@ -102,3 +102,9 @@
 .hol-remove{position:absolute;top:50%;right:8px;transform:translateY(-50%);opacity:0;background:var(--card);border-radius:999px}
 .hol-row:hover .hol-remove,.hol-row:focus-within .hol-remove{opacity:1}
 @media (hover:none){.hol-remove{position:static;transform:none;opacity:1}}
+/* "Add a stage" chips: a dot in the stage type's colour */
+.chip-tone::before{content:"";width:6px;height:6px;border-radius:50%;margin-right:8px;flex:0 0 auto;background:var(--grey)}
+.chip-tone[data-tone="blue"]::before{background:var(--blue)}
+.chip-tone[data-tone="green"]::before{background:var(--green)}
+.chip-tone[data-tone="violet"]::before{background:var(--violet)}
+.chip-tone[data-tone="amber"]::before{background:var(--amber)}

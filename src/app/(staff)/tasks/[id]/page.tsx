@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/time/format";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { listCompanies } from "@/server/companies/list-companies";
+import { canHandToScore } from "@/server/score/can-hand-to-score";
 import { getTask } from "@/server/tasks/get-task";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { taskStatusView } from "../_lib/task-status-view";
@@ -44,6 +45,7 @@ export default async function Page({ params }: PageProps) {
   const [canCompanies, members] = await Promise.all([hasPermission(ctx, "companies", "read"), listWorkspaceMembers(ctx)]);
   const companies = canCompanies ? await listCompanies(ctx, { limit: 500 }) : null;
   const { task, stages } = detail;
+  const scoreOn = await canHandToScore(ctx, "PIPELINE_STEP");
   const status = taskStatusView(task.status);
   const current = findCurrentStage(stages);
   const companyList = companies ? companies.rows.map((row) => ({ value: row.id, label: row.name })) : null;
@@ -74,7 +76,7 @@ export default async function Page({ params }: PageProps) {
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (
-            <CurrentStageCard stage={current} companies={companyOptions} />
+            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} />
           ) : null}
           <Card title="Task details">
             <KeyValue

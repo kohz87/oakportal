@@ -122,7 +122,8 @@
   {
     "path": "/f/abc",
     "signedOut": true,
-    "public": true
+    "public": true,
+    "expectStatus": 404
   },
   {
     "path": "/r/abc",

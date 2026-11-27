@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError, PermissionError } from "@/lib/errors";
 import type { UploadFile } from "@/lib/uploads/upload-file";
 import { discardOrphanVaultDocument } from "@/server/vault/discard-orphan-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
+import { completeStagesLinkedTo } from "@/server/tasks/stages/complete-stages-linked-to";
 import { isRequestExpired } from "./is-request-expired";
 import { itemIdSchema, uploaderNameSchema } from "./schemas";
 import { REQUEST_RESOURCE } from "./request-resource";
@@ -76,5 +77,6 @@ export async function clientUploadForItem(ctx: Ctx, input: ClientUploadInput): P
     await discardOrphanVaultDocument(ctx, uploaded.documentId, "Upload could not be linked to its request item");
     throw err;
   }
+  await completeStagesLinkedTo(ctx.workspaceId, "DOCUMENT_REQUEST", requestId, "Document request");
   return { documentId: uploaded.documentId, duplicateOfId: uploaded.duplicateOfId ?? null };
 }

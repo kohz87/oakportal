@@ -1,6 +1,7 @@
 import { ValidationError } from "@/lib/errors";
 import { STAGE_OUTCOME_TYPE, type StageActionType } from "@/server/pipelines/stage-action-config";
 import { STAGE_TYPE_OPTIONS } from "./stage-type-labels";
+import { withoutOwnSettings } from "./without-own-settings";
 
 export type StageFormValues = {
   name: string;
@@ -11,6 +12,8 @@ export type StageFormValues = {
   branchTargetId: string | undefined;
   checklist: string;
   keptSettings: Record<string, unknown>;
+  // The type-specific settings from the form (see readFormSettings); they replace the type's kept settings.
+  settings?: Record<string, unknown>;
 };
 
 export type StageInput = {
@@ -43,6 +46,6 @@ export function buildStageInput(values: StageFormValues): StageInput {
     actionType,
     isRequired: values.isRequired,
     limitDays: values.limitDays,
-    actionConfig: { ...values.keptSettings, checklistItems, branches },
+    actionConfig: { ...withoutOwnSettings(values.keptSettings, actionType), ...(values.settings ?? {}), checklistItems, branches },
   };
 }

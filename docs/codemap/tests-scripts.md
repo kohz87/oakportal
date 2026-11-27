@@ -669,3 +669,10 @@ tests/integration/task-title.test.ts — Task title integration test
 tests/integration/vault-extracted-save.test.ts — Two-user stale save, BizFile refusal and partial update tests
 tests/integration/communication-from-email.test.ts — Integration tests for the optional sender address on a logged communication.
 tests/integration/forms-views.test.ts — Integration tests for counting form link views (cookie, rate limit, hashed address).
+tests/integration/helpers/make-stage-task.ts — publishes a one-stage pipeline and starts a task on it
+tests/integration/helpers/make-stage-workspace.ts — a workspace with a member, a company and a primary contact for the stage tests
+tests/integration/helpers/stage-test-grants.ts — the read, create and update grants the stage tests use
+tests/integration/helpers/stage-workspace-type.ts — the type of makeStageWorkspace's result
+tests/integration/stage-types-approval-service.test.ts — integration tests for the Approval and Create service stage types
+tests/integration/stage-types-requests.test.ts — integration tests for the Form request and Document request stage types
+tests/integration/stage-types-wait-agent.test.ts — integration tests for the Wait until a date and Agent step stage types, publishing checks and immutability

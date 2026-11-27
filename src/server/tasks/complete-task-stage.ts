@@ -1,7 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError, NotFoundError } from "@/lib/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { deriveTaskStatus } from "./status";
@@ -26,9 +26,13 @@ export async function completeTaskStage(ctx: Ctx, input: unknown) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const stage = await tx.taskStage.findFirst({
       where: { id: data.stageId },
-      select: { id: true, taskId: true, name: true, position: true, actionType: true, status: true, actionConfig: true, startedAt: true },
+      select: { id: true, taskId: true, name: true, position: true, actionType: true, status: true, actionConfig: true, startedAt: true, decision: true },
     });
     if (!stage) throw new NotFoundError("Stage not found.");
+    // An Approval stage is closed only by its approver's approval (decideStageApproval), never by the one-click complete.
+    if (stage.actionType === "APPROVAL" && stage.decision !== "APPROVED") {
+      throw new ValidationError("This stage needs its approver to approve it.");
+    }
     const task = await requireTaskRow(tx, stage.taskId);
     assertTaskAcceptsStageChange(task.status);
     if (stage.status === "COMPLETED" || stage.status === "SKIPPED") {

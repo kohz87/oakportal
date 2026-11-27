@@ -486,3 +486,29 @@ src/server/rules/list-rule-impact.ts — Open deadlines a rule change would reca
 src/server/tasks/build-task-status-proposal.ts — the one agent task-status proposal shape, shared by the MCP tool and changeTaskStatus
 src/server/client-services/billing-schedule.test.ts — Its test
 src/server/client-services/billing-schedule.ts — Whether a service has a billing schedule (Scheduled, none, not required) for the roster Billing cell
+src/server/pipelines/assert-stage-settings-ready.ts — publish check: new stage types have their settings and the named form, service, member and role exist
+src/server/pipelines/find-missing-stage-settings.test.ts — tests findMissingStageSettings
+src/server/pipelines/find-missing-stage-settings.ts — what a form, request, approval, service or wait stage still needs before publishing
+src/server/pipelines/load-stage-setting-options.ts — the forms, services, members and roles the stage builder can pick
+src/server/pipelines/read-stage-setting.ts — one text setting of a stage (for example formId), or null
+src/server/tasks/stages/advance-task-stages.ts — one pass of the stage job for a workspace
+src/server/tasks/stages/advance-wait-until-stages.ts — completes Wait until a date stages whose Singapore day has come
+src/server/tasks/stages/assert-stage-run-person.ts — only a signed-in person starts a stage action; agents are refused
+src/server/tasks/stages/auto-complete-stage.ts — completes a stage for an outside event under a tasks:update system ctx; never throws
+src/server/tasks/stages/complete-stages-linked-to.ts — completes the stages that started an answered form link or document request; never throws
+src/server/tasks/stages/compute-wait-target.test.ts — tests computeWaitTarget
+src/server/tasks/stages/compute-wait-target.ts — the day a Wait until a date stage ends (set date, or deadline due date plus offset)
+src/server/tasks/stages/create-stage-service.ts — Create service stage: assigns the catalog variant to the task's company and completes the stage
+src/server/tasks/stages/decide-stage-approval.ts — Approval stage: the named approver approves or rejects with a note
+src/server/tasks/stages/hand-stage-to-score.ts — Agent step stage: hands the task to Score with the PIPELINE_STEP trigger
+src/server/tasks/stages/is-linked-record-answered.ts — whether a form link has a submission or a document request is resolved
+src/server/tasks/stages/is-stage-approver.ts — whether a person is the stage's named approver (YES, NO or UNNAMED)
+src/server/tasks/stages/load-runnable-stage.ts — loads a stage of a type that is the task's current open stage, with its task
+src/server/tasks/stages/record-stage-link.ts — saves the record a stage started on the stage, with an audit row
+src/server/tasks/stages/require-task-company.ts — the task must have a company for the form, request and service stages
+src/server/tasks/stages/send-stage-document-request.ts — Document request stage: creates and sends the request with the stage's items
+src/server/tasks/stages/send-stage-form.ts — Form request stage: mails the form link to the company's primary contact
+src/server/tasks/stages/stage-run-schemas.ts — zod schemas for starting a stage action and deciding an approval
+src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and document request stages whose record was answered
+src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
+src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited

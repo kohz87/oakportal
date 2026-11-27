@@ -37,6 +37,6 @@ describe("buildStageInput", () => {
   });
 
   it("rejects an unknown stage type", () => {
-    expect(() => buildStageInput({ ...base, actionType: "APPROVAL" })).toThrow("Choose a stage type.");
+    expect(() => buildStageInput({ ...base, actionType: "TELEPORT" })).toThrow("Choose a stage type.");
   });
 });

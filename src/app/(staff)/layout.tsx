@@ -15,6 +15,9 @@ import { searchPaletteAction } from "./actions/search-palette-action";
 import { signOutAction } from "./actions/sign-out-action";
 import { switchWorkspaceAction } from "./actions/switch-workspace-action";
 
+// Every staff page depends on the signed-in person, so none is pre-rendered at build time (the public build has no session).
+export const dynamic = "force-dynamic";
+
 export default async function StaffLayout({ children }: Readonly<{ children: ReactNode }>) {
   let ctx: Awaited<ReturnType<typeof requireCtx>>;
   try {

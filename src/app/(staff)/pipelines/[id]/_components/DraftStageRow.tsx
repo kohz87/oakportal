@@ -62,7 +62,7 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
           </span>
         </span>
         <span className="acts stage-acts">
-          <Pill tone="blue">{row.typeLabel}</Pill>
+          <Pill tone={row.typeTone}>{row.typeLabel}</Pill>
           <Button size="sm" disabled={pending || index === 0} onClick={() => move(-1)}>
             Up
           </Button>
