@@ -29,6 +29,7 @@ export function CompanyTabs({ companyId, value }: CompanyTabsProps) {
               replace
               scroll={false}
               role={inMenu ? "menuitem" : "tab"}
+              data-text={inMenu ? undefined : tab.label}
               className={cx(on && !inMenu && "on")}
               aria-selected={inMenu ? undefined : on}
             >

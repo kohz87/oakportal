@@ -37,8 +37,7 @@
 .segs i.c.f{background:var(--red)}
 .drawer-head{align-items:flex-start}
 .drawer-head h2{font-size:20px}
-.drawer-x{position:absolute;top:22px;right:22px;z-index:1}
-.drawer-x + .stack{padding-right:76px}
+.drawer-x{position:sticky;top:0;order:-1;align-self:flex-end;z-index:1;background:var(--card);padding-bottom:2px}
 /* Pipelines */
 .stage-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px}
 .stage-days{color:var(--muted);margin-left:auto;text-align:right}

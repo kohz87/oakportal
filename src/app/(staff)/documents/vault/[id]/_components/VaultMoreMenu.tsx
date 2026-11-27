@@ -39,7 +39,7 @@ export function VaultMoreMenu({ documentId, term, showText, others, details, fac
             </Link>
             <button type="button" onClick={() => { closeMenu(); setOpen("link"); }}>Link document</button>
             <button type="button" onClick={() => { closeMenu(); setOpen("details"); }}>File details</button>
-            <VaultBinButton documentId={documentId} deleted={false} inMenu />
+            <VaultBinButton documentId={documentId} deleted={false} inMenu onDone={closeMenu} />
           </>
         )}
       </MoreMenu>

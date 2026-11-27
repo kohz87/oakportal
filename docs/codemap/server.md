@@ -1428,7 +1428,7 @@ src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and it
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
 src/server/intake/settle-after-apply.ts — phase 3 of accept-and-apply: settles the item with retries and never releases it after changes were applied
-src/server/esigning/event-change.ts — Reads the \"change\" note from event metadata
+src/server/esigning/event-change.ts — Reads the "change" note from event metadata
 src/server/esigning/public/access-code-locked-message.ts — The signer-facing locked text
 src/server/esigning/public/certificate-event-label.test.ts — Certificate wording test
 src/server/esigning/public/lock-access-code.ts — Guarded lock write that an unlock cannot be undone by
@@ -1515,10 +1515,10 @@ src/server/vault/financial/restore-masked-id-numbers.ts — Swaps masked tokens 
 src/server/vault/financial/write-financial-lines.ts — Rewrites a reading's lines, keeping the ids of lines it already had
 src/server/vault/split/assert-valid-ranges.ts — Checks ranges are in bounds and do not overlap
 src/server/vault/split/build-part-pdf.ts — Builds one part's PDF with pdf-lib
-src/server/vault/split/build-split-part-name.ts — Names a part file \"Name (pages 1-2).pdf\"
-src/server/vault/split/format-page-range.ts — Formats a range as \"3\" or \"1-2\"
+src/server/vault/split/build-split-part-name.ts — Names a part file "Name (pages 1-2).pdf"
+src/server/vault/split/format-page-range.ts — Formats a range as "3" or "1-2"
 src/server/vault/split/load-split-source.ts — Opens the original PDF or refuses with a clear message
-src/server/vault/split/parse-page-ranges.ts — Reads \"1-2,3\" into ranges
+src/server/vault/split/parse-page-ranges.ts — Reads "1-2,3" into ranges
 src/server/vault/split/ranges-from-split-points.test.ts — Unit tests for the range helpers
 src/server/vault/split/ranges-from-split-points.ts — Turns cut points into ranges
 src/server/vault/split/split-schema.ts — Zod schema for the split input (2 to 50 ranges)
@@ -1540,17 +1540,17 @@ src/server/catalog/list-scope-partials.ts — Live partials plus archived ones s
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.
 src/server/esigning/effective-envelope-status.ts — Status staff see: an overdue sent or in-progress envelope reads EXPIRED.
 src/server/esigning/effective-status-where.test.ts — Tests for the status helper and filter.
-src/server/esigning/effective-status-where.ts — Database filter for \"effective status is one of these\".
+src/server/esigning/effective-status-where.ts — Database filter for "effective status is one of these".
 src/server/esigning/lapsed-where.ts — Filter for live envelopes already past expiry.
 src/server/esigning/public/collapse-certificate-events.test.ts — Tests for the collapse.
-src/server/esigning/public/collapse-certificate-events.ts — Folds runs of consecutive \"Corrected\" certificate lines into one line with a count.
+src/server/esigning/public/collapse-certificate-events.ts — Folds runs of consecutive "Corrected" certificate lines into one line with a count.
 src/server/templates/create-partial-from-name.ts — Creates a partial with a free `-2`, `-3` suffix.
 src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
 src/server/templates/scope-users-message.test.ts — Tests for it.
-src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus \"and N more\").
+src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
-src/server/esigning/public/certificate-event-text.ts — Formats one audit line: \"to <signer>\", \"staff IP\", time span
+src/server/esigning/public/certificate-event-text.ts — Formats one audit line: "to <signer>", "staff IP", time span
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`

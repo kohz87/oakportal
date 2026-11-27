@@ -6,8 +6,13 @@ import { accessModeLabel } from "./access-mode-label";
 import { collapseCertificateEvents } from "./collapse-certificate-events";
 import type { CertificateInput } from "./build-certificate-pdf";
 
-// Events staff start: their IP is the staff member's, and the named signer is who it was done to.
-const STAFF_ACTIONS = new Set(["CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT"]);
+// Events staff start: their IP is the staff member's, and the named signer is who it was done to. Every action written through
+// writeEnvelopeEvent (staff) is listed; the signer's own actions go through writeSigningEvent (consent, sign, decline, access
+// code, lock, PDF failure) and the system's (automatic reminder, expiry, completion) carry no IP.
+const STAFF_ACTIONS = new Set(["CREATED", "SENT", "CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT", "VOIDED"]);
+// Events done to a signer without them acting: "to <signer>" even when no staff IP is shown.
+const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT"]);
+// A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
 
 export interface DocumentFingerprint {
   documentId: string;
@@ -21,6 +26,8 @@ export function buildCertificateInput(
   completedAt: Date,
 ): CertificateInput {
   const env = bundle.envelope;
+  const notEmailedByDefault = (id: string | null) =>
+    env.deliveryMethod !== "EMAIL" || !bundle.recipients.find((r) => r.id === id)?.email;
   const recipientName = (id: string | null) =>
     bundle.recipients.find((r) => r.id === id)?.name ?? null;
   return {
@@ -61,14 +68,16 @@ export function buildCertificateInput(
             ),
         )
         // A resend that only handed the link to staff sent nothing, so the certificate does not mention it.
-        .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata)))
+        .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata, notEmailedByDefault(e.recipientId))))
         .map((e) => ({
           at: e.createdAt,
           label: certificateEventLabel(e.action, eventChange(e.metadata)),
           who: recipientName(e.recipientId),
           ip: e.ipAddress,
           staff: STAFF_ACTIONS.has(e.action),
-          correction: e.action === "CORRECTED" && eventChange(e.metadata) === null,
+          to: TO_SIGNER_ACTIONS.has(e.action),
+          // Every draft correction folds; an unlock or email fix is its own line.
+          correction: e.action === "CORRECTED" && !["unlocked", "email"].includes(eventChange(e.metadata) ?? ""),
         })),
     ),
   };

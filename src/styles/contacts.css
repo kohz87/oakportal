@@ -3,6 +3,10 @@
 .contact-pad { padding: 8px 0; }
 .contact-id { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .contact-link-ink { color: inherit; }
+/* Tables given columnWidths (DataTable): fixed layout above the 900px stacked-row breakpoint, widths from each <col>. */
+@media (min-width: 901px) { table.t.cols-fixed { table-layout: fixed; } .t.cols-fixed col { width: var(--w); } }
+.contact-type-card { align-self: flex-start; }
+.contact-type-hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
 .contact-fields { --min: 200px; gap: 12px; }
 .contact-chip-check { gap: 6px; cursor: pointer; }
 .contact-chip-check input { accent-color: var(--ink); }

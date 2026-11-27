@@ -1,13 +1,21 @@
-import { Button } from "@/components/ui";
-import { createUntitledFormAction } from "../actions/create-untitled-form-action";
+"use client";
 
-// Header "New form": creates an untitled draft and opens its builder.
+import { useState } from "react";
+import { Button, Dialog } from "@/components/ui";
+import { NewFormForm } from "./NewFormForm";
+
+// Header "New form" and its name dialog. Cancelling creates nothing.
 export function NewFormButton() {
+  const [open, setOpen] = useState(false);
   return (
-    <form action={createUntitledFormAction}>
-      <Button type="submit" variant="primary" icon="plus">
+    <>
+      <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
         New form
       </Button>
-    </form>
+      <Dialog open={open} onClose={() => setOpen(false)} label="New form">
+        <h2>New form</h2>
+        <NewFormForm onCancel={() => setOpen(false)} />
+      </Dialog>
+    </>
   );
 }

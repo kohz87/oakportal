@@ -13,7 +13,7 @@ const TILES: { key: StatusFilterKey; label: string; sub: string; tone?: "red" | 
   { key: "all", label: "Total", sub: "Documents" },
   { key: "queued", label: "Queued", sub: "AI extraction" },
   { key: "processing", label: "Processing", sub: "AI extraction" },
-  { key: "review", label: "Pending review", sub: "Check the extraction", tone: "amber" },
+  { key: "review", label: "Pending review", sub: "Check extraction", tone: "amber" },
   { key: "approved", label: "Approved", sub: "AI extraction" },
   { key: "failed", label: "Failed", sub: "Could not read", tone: "red" },
   { key: "duplicates", label: "Duplicates", sub: "Possible copies", tone: "violet" },

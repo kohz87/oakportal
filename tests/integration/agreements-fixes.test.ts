@@ -7,6 +7,7 @@ import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { createCompany } from "@/server/companies/create-company";
 import { activateAgreement } from "@/server/agreements/activate-agreement";
+import { assertNoSigningInProgress } from "@/server/agreements/assert-no-signing-in-progress";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
 import { loadAgreement } from "@/server/agreements/load-agreement";
@@ -178,11 +179,14 @@ describe("agreement fixes", () => {
       const first = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
       await db.esigningEnvelope.update({ where: { id: first.envelopeId }, data: { status: "SENT", expiresAt: new Date(Date.now() + 3_600_000) } });
       await expect(updateAgreementDraft(t.ctx, await t.bodyOf())).rejects.toThrow(/out for signing/);
+      await expect(assertNoSigningInProgress(t.ctx, t.draft.generatedDocumentId)).rejects.toBeInstanceOf(ConflictError);
       expect((await loadAgreementEnvelope(t.ctx, t.draft.generatedDocumentId))?.status).toBe("SENT");
       // The stored status is still SENT, but the expiry has passed (the expiry job has not run yet).
       await db.esigningEnvelope.update({ where: { id: first.envelopeId }, data: { expiresAt: new Date(Date.now() - 60_000) } });
       expect((await loadAgreementEnvelope(t.ctx, t.draft.generatedDocumentId))?.status).toBe("EXPIRED");
       await updateAgreementDraft(t.ctx, await t.bodyOf());
+      // By-hand activation agrees: a lapsed envelope no longer counts as signing in progress.
+      await expect(assertNoSigningInProgress(t.ctx, t.draft.generatedDocumentId)).resolves.toBeUndefined();
       const second = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
       expect(second.envelopeId).not.toBe(first.envelopeId);
     } finally {

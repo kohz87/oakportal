@@ -8,6 +8,9 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildSigningLink } from "./build-signing-link";
 import { signingBaseUrl } from "./signing-base-url";
 import { loadEnvelope } from "./load-envelope";
+import { assertEnvelopeState } from "./assert-envelope-state";
+import { assertNotLapsed } from "./assert-not-lapsed";
+import { LIVE_STATUSES } from "./live-statuses";
 import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 
@@ -18,6 +21,8 @@ export async function getRecipientLink(ctx: Ctx, input: unknown): Promise<{ url:
   personUserId(ctx, "copy signing links");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
+  assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope has live signing links.");
+  assertNotLapsed(envelope);
   const scoped = getScopedDb(ctx);
   const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
     where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },

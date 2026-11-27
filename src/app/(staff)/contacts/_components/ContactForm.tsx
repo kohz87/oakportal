@@ -39,8 +39,14 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
       {initial ? <input type="hidden" name="contactId" value={initial.contactId} /> : null}
       <input type="hidden" name="contactType" value={contactType} />
       <StatRow min={340}>
-        <Card title="Contact type">
+        <Card title="Contact type" className="contact-type-card">
           <ChipGroup options={TYPE_OPTIONS} value={contactType} onChange={setContactType} label="Contact type" />
+          <p className="mut contact-type-hint">
+            {corporate
+              ? "A company or organisation, such as a corporate shareholder."
+              : "A person, such as a director or shareholder."}{" "}
+            {mode === "edit" ? "Changing the type resets nationality and ID type." : "The fields below follow your choice."}
+          </p>
         </Card>
         <Card title={corporate ? "Organisation" : "Personal information"}>
           <ContactIdentityFields contactType={contactType} initial={initial} errors={errors} />

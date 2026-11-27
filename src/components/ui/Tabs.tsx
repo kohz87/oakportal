@@ -31,6 +31,7 @@ export function Tabs({ items, value, onChange, label }: TabsProps) {
               type="button"
               role={inMenu ? "menuitem" : "tab"}
               aria-selected={inMenu ? undefined : on}
+              data-text={inMenu ? undefined : item.label}
               className={on && !inMenu ? "on" : undefined}
               onClick={() => onChange(item.value)}
             >

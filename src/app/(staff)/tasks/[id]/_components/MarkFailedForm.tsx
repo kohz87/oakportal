@@ -14,7 +14,10 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   // The menu stays open while the form is filled in (so an error shows); once the task is marked failed it closes.
   useEffect(() => {
-    if (state?.ok) formRef.current?.closest("details")?.removeAttribute("open");
+    if (!state?.ok) return;
+    formRef.current?.closest("details")?.removeAttribute("open");
+    // Reopening the menu shows the "Mark failed" opener again, not the filled-in form.
+    setOpen(false);
   }, [state]);
   if (!open) {
     return (

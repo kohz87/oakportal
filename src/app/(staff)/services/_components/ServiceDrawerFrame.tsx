@@ -15,8 +15,8 @@ export function ServiceDrawerFrame({ closeHref, children }: ServiceDrawerFramePr
   const router = useRouter();
   return (
     <Drawer open label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
-      <DrawerClose href={closeHref} />
       {children}
+      <DrawerClose href={closeHref} label="Close service panel" />
     </Drawer>
   );
 }

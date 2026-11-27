@@ -61,7 +61,7 @@
 .mcp-tool{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
 .mcp-tool.wait{cursor:wait}
 .mcp-tool code{overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
-@media(max-width:560px){.mcp-tool{flex-wrap:wrap}.mcp-tool code{flex:1 1 calc(100% - 26px)}.mcp-tool>.pill{margin-left:24px}}
+@media(max-width:560px){.mcp-tool{flex-wrap:wrap}.mcp-tool code{flex:1 1 calc(100% - 40px)}.mcp-tool>.pill{margin-left:28px}}
 .mcp-trigger{cursor:pointer}
 code.wrap{overflow-wrap:anywhere}
 /* Backup and restore: the full-width card button and the schedule grid. */

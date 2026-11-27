@@ -674,7 +674,7 @@ src/lib/http/is-cross-site-embed.test.ts — Tests cross-site embed detection
 src/lib/http/is-cross-site-embed.ts — True when an image is loaded by another site or opened as a page (Sec-Fetch headers)
 src/lib/http/is-prefetch-request.test.ts — Tests prefetch detection
 src/lib/http/is-prefetch-request.ts — True for a prefetch, prerender or Next router prefetch request
-src/lib/http/secure-from-env.ts — One rule for \"served over HTTPS\" (COOKIE_SECURE, else an https APP_URL) shared by cookies and HSTS
+src/lib/http/secure-from-env.ts — One rule for "served over HTTPS" (COOKIE_SECURE, else an https APP_URL) shared by cookies and HSTS
 src/lib/permissions/member-has-permission.ts — Whether an active member holds one permission through their role
 src/lib/permissions/role-has-permission.ts — Whether a workspace role holds one permission
 src/lib/browser/copy-text.ts — Copies text with the Clipboard API, falling back to a textarea on plain HTTP

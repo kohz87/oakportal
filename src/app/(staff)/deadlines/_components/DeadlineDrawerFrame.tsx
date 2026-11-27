@@ -15,8 +15,8 @@ export function DeadlineDrawerFrame({ closeHref, children }: DeadlineDrawerFrame
   const router = useRouter();
   return (
     <Drawer open label="Deadline" onClose={() => router.push(closeHref, { scroll: false })}>
-      <DrawerClose href={closeHref} />
       {children}
+      <DrawerClose href={closeHref} label="Close deadline panel" />
     </Drawer>
   );
 }

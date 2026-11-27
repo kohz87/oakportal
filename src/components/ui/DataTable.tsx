@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
+import { ColumnWidths } from "./ColumnWidths";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
 import { pickVisibleColumns } from "./pick-visible-columns";
@@ -25,6 +26,8 @@ export interface DataTableProps<T> {
   emptyHint?: string;
   /** false keeps the page scroll position when a row link opens a drawer (Link scroll={false}). */
   scroll?: boolean;
+  /** Relative widths by column key. The columns share the table in that proportion (fixed layout), so they keep their place when the rows change or run out. */
+  columnWidths?: Readonly<Record<string, number>>;
 }
 
 export function DataTable<T>({
@@ -37,11 +40,13 @@ export function DataTable<T>({
   emptyText = "Nothing here",
   emptyHint,
   scroll = true,
+  columnWidths,
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
   const span = columns.length + (rowActions ? 1 : 0);
   return (
-    <table className="t">
+    <table className={cx("t", columnWidths && "cols-fixed")}>
+      {columnWidths ? <ColumnWidths columns={columns} weights={columnWidths} actions={rowActions !== undefined} /> : null}
       <thead>
         <tr>
           {columns.map((column) => (

@@ -36,6 +36,9 @@ const columns: DataColumn<ContactListRow>[] = [
   },
 ];
 
+// Relative column widths: they keep their place when a search leaves no rows.
+const COLUMN_WIDTHS = { fullName: 18, contactType: 16, idNumber: 14, nationality: 12, email: 17, phone: 11, companies: 15 };
+
 const TABLE_ID = "contacts-v2";
 const OPTIONS = columns.map((column) => ({ key: column.key, label: column.label, required: column.key === "fullName" }));
 const DEFAULT_KEYS = ["fullName", "contactType", "idNumber", "nationality", "companies"];
@@ -67,6 +70,7 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
       <DataTable
         columns={columns}
         visibleKeys={visible}
+        columnWidths={COLUMN_WIDTHS}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/contacts/" + row.id}

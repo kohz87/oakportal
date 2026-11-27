@@ -27,7 +27,8 @@ export function TaskMoreMenu({ children }: { children: ReactNode }) {
           const target = event.target as HTMLElement;
           // The Mark failed opener and its form are marked data-keep-open, so the menu stays while the form is filled in and any
           // error from the server shows inside it.
-          if (target.closest("[data-keep-open]")) return;
+          const keep = target.closest("[data-keep-open]");
+          if (keep && event.currentTarget.contains(keep)) return;
           if (target.closest("button, a")) ref.current?.removeAttribute("open");
         }}
       >

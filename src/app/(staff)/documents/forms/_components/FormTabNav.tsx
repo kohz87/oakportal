@@ -25,6 +25,7 @@ export function FormTabNav({ items, active }: { items: readonly FormTabNavItem[]
             type="button"
             role={inMenu ? "menuitem" : "tab"}
             aria-selected={inMenu ? undefined : active === item.value}
+            data-text={inMenu ? undefined : item.label}
             className={active === item.value && !inMenu ? "on" : undefined}
             onClick={() => router.push(item.href)}
           >

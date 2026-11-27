@@ -37,7 +37,7 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
             active: on,
             render: (inMenu: boolean) => (
               <Link href={page.path} className={inMenu ? undefined : cx("sn", on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
-                {page.label}
+                {inMenu ? page.label : <span className="sn-l" data-text={page.label}>{page.label}</span>}
                 {badge ? <span className={cx("n", badge.tone === "red" && "red")}>{badge.count}</span> : null}
               </Link>
             ),

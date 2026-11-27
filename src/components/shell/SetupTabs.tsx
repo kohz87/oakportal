@@ -33,7 +33,7 @@ export function SetupTabs({ current, badges }: SetupTabsProps) {
                 role={inMenu ? "menuitem" : undefined}
                 aria-current={info.group === activeGroup ? "page" : undefined}
               >
-                {info.group}
+                {inMenu ? info.group : <span className="sn-l" data-text={info.group}>{info.group}</span>}
               </Link>
             ),
           }))}

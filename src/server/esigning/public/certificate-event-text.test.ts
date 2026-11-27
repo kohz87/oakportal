@@ -8,12 +8,12 @@ const event = (action: string, minute: number, extra: Record<string, unknown> = 
   action, createdAt: at(minute), recipientId: "r1", ipAddress: "203.0.113.7", metadata: null, ...extra,
 });
 
-function input(events: unknown[]) {
+function input(events: unknown[], env: Record<string, unknown> = {}, recipient: Record<string, unknown> = {}) {
   const bundle = {
-    envelope: { title: "Share transfer", certificateId: "CERT" },
+    envelope: { title: "Share transfer", certificateId: "CERT", deliveryMethod: "EMAIL", ...env },
     companyName: "Kopi Lane Holdings",
     documents: [],
-    recipients: [{ id: "r1", name: "Mei Ling Tan", removedAt: null }],
+    recipients: [{ id: "r1", name: "Mei Ling Tan", email: "mei.ling.tan@kopi.example", removedAt: null, ...recipient }],
     events,
   } as unknown as CompletionBundle;
   return buildCertificateInput(bundle, [], at(30));
@@ -38,6 +38,45 @@ describe("certificate lines for staff events", () => {
     const { events } = input([event("LINK_RESENT", 1, { metadata: { emailed: false } }), event("LINK_RESENT", 2, { metadata: { emailed: true } })]);
     expect(events).toHaveLength(1);
     expect(events[0]!.label).toBe("Signing link sent again");
+  });
+  it("labels a per-signer SENT and the staff-written CREATED and VOIDED as staff IP", () => {
+    const { events } = input([
+      event("CREATED", 0, { recipientId: null }),
+      event("SENT", 1),
+      event("VOIDED", 2, { recipientId: null, metadata: { reason: "Wrong signer" } }),
+    ]);
+    expect(certificateEventText(events[1]!)).toContain("to Mei Ling Tan · staff IP 203.0.113.7");
+    expect(certificateEventText(events[0]!)).toContain("staff IP 203.0.113.7");
+    expect(certificateEventText(events[2]!)).toContain("staff IP 203.0.113.7");
+  });
+  it("keeps a sequential-activation SENT with no IP reading as sent to the signer", () => {
+    const { events } = input([event("SENT", 1, { ipAddress: null })]);
+    expect(certificateEventText(events[0]!)).toMatch(/Sent for signature · to Mei Ling Tan$/);
+  });
+  it("reads an automatic reminder as sent to the signer, with no staff IP", () => {
+    const { events } = input([event("REMINDER_SENT", 1, { ipAddress: null })]);
+    expect(certificateEventText(events[0]!)).toMatch(/· to Mei Ling Tan$/);
+    expect(certificateEventText(events[0]!)).not.toContain("IP");
+  });
+  it("leaves out an older LINK_RESENT row (no metadata) on a share-link envelope or a signer without email", () => {
+    expect(input([event("LINK_RESENT", 1)], { deliveryMethod: "SHARE_LINK" }).events).toHaveLength(0);
+    expect(input([event("LINK_RESENT", 1)], {}, { email: null }).events).toHaveLength(0);
+    expect(input([event("LINK_RESENT", 1)]).events).toHaveLength(1);
+  });
+  it("folds real draft corrections (each carries a change note) but not an unlock or email fix", () => {
+    const { events } = input([
+      event("CORRECTED", 1, { recipientId: null, metadata: { change: "fields" } }),
+      event("CORRECTED", 2, { recipientId: null, metadata: { change: "draft" } }),
+      event("CORRECTED", 3, { recipientId: null, metadata: { change: "recipients" } }),
+      event("CORRECTED", 4, { metadata: { change: "unlocked" } }),
+      event("CORRECTED", 5, { metadata: { change: "email" } }),
+    ]);
+    expect(events.map((e) => e.label)).toEqual(["Corrected (3 changes)", "Signer unlocked", "Signer email corrected"]);
+  });
+  it("shows both dates when a folded run crosses midnight", () => {
+    const late = (minute: number) => new Date(Date.UTC(2026, 10, 1, 15, 58 + minute));
+    const { events } = input([event("CORRECTED", 0, { createdAt: late(0) }), event("CORRECTED", 0, { createdAt: late(5) })]);
+    expect(certificateEventText(events[0]!)).toMatch(/23:58-\d{1,2} \w+ 2026 00:03 {2}Corrected/);
   });
   it("shows the time span of a folded run", () => {
     const { events } = input([event("CORRECTED", 1), event("CORRECTED", 5)]);

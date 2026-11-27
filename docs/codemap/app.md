@@ -140,7 +140,7 @@ src/app/(public)/verify/[id]/page.tsx — rate-limited, shows not-found for non-
 ## src/app/(public)/verify/[id]/_components
 src/app/(public)/verify/[id]/_components/CertificateCheckMenu.tsx — the certificate's single "…" menu that holds the PDF check
 src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a PDF to compare its fingerprint with the signed copies (shown inside the "…" menu)
-src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled \"Download certificate (PDF)\" with a note
+src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled "Download certificate (PDF)" with a note
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
 src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
 src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Component: check result notice
@@ -870,7 +870,6 @@ src/app/(staff)/documents/forms/_lib/format-updated-ago.test.ts — Tests for th
 
 ## src/app/(staff)/documents/forms/actions
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
-src/app/(staff)/documents/forms/actions/create-untitled-form-action.ts — creates the untitled draft and redirects to the builder
 
 ## src/app/(staff)/documents/generate
 src/app/(staff)/documents/generate/page.tsx — reads `?template=` to preselect a template
@@ -1176,7 +1175,7 @@ src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs 
 src/app/(staff)/money/billing/_components/BillingTable.tsx — every row gets a checkbox (disabled unless open), "Select" label, company cell uses `BillingRowCell`.
 src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog and form
 src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
-src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head \"Mark N as billed\" button with confirm dialog
+src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head "Mark N as billed" button with confirm dialog
 src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card
 src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
 src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
@@ -1354,7 +1353,7 @@ src/app/(staff)/setup/backup/_components/ScheduleForm.tsx — "Off" option in Ho
 
 ## src/app/(staff)/setup/backup/_components/lock
 src/app/(staff)/setup/backup/_components/lock/BackupLockCard.tsx — the password card on Setup › Backup
-src/app/(staff)/setup/backup/_components/lock/BackupLockDialog.tsx — \"Change password\" button and its dialog
+src/app/(staff)/setup/backup/_components/lock/BackupLockDialog.tsx — "Change password" button and its dialog
 src/app/(staff)/setup/backup/_components/lock/ChangeBackupLockForm.tsx — change form (states old files keep the old password)
 src/app/(staff)/setup/backup/_components/lock/LockedDownloadForm.tsx — password form that posts to the download route
 src/app/(staff)/setup/backup/_components/lock/RemoveBackupLockForm.tsx — remove form
@@ -1491,7 +1490,7 @@ src/app/(staff)/setup/mcp/page.tsx — MCP tools, agent tokens, Score connection
 src/app/(staff)/setup/mcp/_components/AgentTile.tsx — connected agent tile with Revoke
 src/app/(staff)/setup/mcp/_components/ConnectedAgentsCard.tsx — no subtitle.
 src/app/(staff)/setup/mcp/_components/DisconnectScoreButton.tsx — disconnect Score button
-src/app/(staff)/setup/mcp/_components/McpServerHero.tsx — \"MCP server online\" tile
+src/app/(staff)/setup/mcp/_components/McpServerHero.tsx — "MCP server online" tile
 src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
 src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx — agent token form
 src/app/(staff)/setup/mcp/_components/RevokeTokenButton.tsx — revoke token button
@@ -1685,7 +1684,7 @@ src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts —
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
 src/app/(staff)/_shared/use-copy-text.ts — Hook that copies text and shows a success or "press Ctrl C" toast
 src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps for a firm with no clients yet
-src/app/(staff)/setup/backup/import/_components/report/SkipReasons.tsx — \"Why skipped\" fold on the import page.
+src/app/(staff)/setup/backup/import/_components/report/SkipReasons.tsx — "Why skipped" fold on the import page.
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/reveal-response-id-numbers-action.ts — Server action: reveal the ID numbers kept in one response (audited)
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/RevealResponseIdsButton.tsx — Reveal button and card for ID numbers kept in a response; hides after 30 seconds
 src/app/(staff)/actions/workspace-id-schema.ts — Zod schema for a workspace id (cuid or UUID).
@@ -1726,7 +1725,7 @@ src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
 src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
 src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
-src/app/(public)/not-found.tsx — Public \"link not valid\" page.
+src/app/(public)/not-found.tsx — Public "link not valid" page.
 src/app/(public)/s/[token]/_lib/sign-field-label.test.ts — Tests for the above.
 src/app/(public)/s/[token]/_lib/sign-field-label.ts — Default names for unlabelled signing fields.
 src/app/(staff)/not-found.tsx — Staff not-found inside the shell.
@@ -1741,3 +1740,6 @@ src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form in
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
+src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
+src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
+src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signature font.

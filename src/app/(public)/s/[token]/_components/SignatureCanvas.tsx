@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { fitFontSize } from "../_lib/fit-font-size";
+import { signatureFontLoaded } from "@/app/(staff)/profile/signature/_lib/signature-font-loaded";
 
 // Draw a signature on a canvas, or type a name and render it in a script font. Either way the PNG goes into the hidden
 // "signature" field as a data URL. No network call: the form posts normally.
@@ -10,7 +11,10 @@ export function SignatureCanvas() {
   const [mode, setMode] = useState<"draw" | "type">("draw");
   const [typed, setTyped] = useState("");
   const [dataUrl, setDataUrl] = useState("");
+  const [fontError, setFontError] = useState("");
   const drawing = useRef(false);
+  const fontProbe = useRef<HTMLSpanElement>(null);
+  const latestTyped = useRef("");
 
   function point(event: ReactPointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -56,6 +60,7 @@ export function SignatureCanvas() {
     setMode(next);
     setTyped("");
     setDataUrl("");
+    setFontError("");
   }
 
   function clear() {
@@ -63,25 +68,43 @@ export function SignatureCanvas() {
     canvas?.getContext("2d")?.clearRect(0, 0, 600, 180);
     setDataUrl("");
     setTyped("");
+    setFontError("");
   }
 
-  function renderTyped(value: string) {
+  // The typed name is drawn in the same self-hosted script face as the staff signature. It waits for the real font, so a
+  // signature is never stored in a fallback typeface; a newer keystroke makes an older render give way.
+  async function renderTyped(value: string) {
     setTyped(value);
+    latestTyped.current = value;
+    if (!value.trim()) {
+      setDataUrl("");
+      return;
+    }
+    const family = fontProbe.current ? getComputedStyle(fontProbe.current).fontFamily : "cursive";
+    const loaded = await signatureFontLoaded(family);
+    if (latestTyped.current !== value) return;
+    if (!loaded) {
+      setDataUrl("");
+      setFontError("The signature font did not load; try again, or draw your signature instead.");
+      return;
+    }
+    setFontError("");
     const canvas = document.createElement("canvas");
     canvas.width = 600;
     canvas.height = 180;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#18181b";
+    ctx.fillStyle = "#1E2A5A";
     // Shrink long names so the whole name stays inside the 600 px bitmap, with a 24 px margin each side.
     const size = fitFontSize((px) => {
-      ctx.font = "italic " + px + "px cursive";
+      ctx.font = px + "px " + family;
       return ctx.measureText(value).width;
-    }, canvas.width - 48, 64, 16);
-    ctx.font = "italic " + size + "px cursive";
+    }, canvas.width - 48, 90, 24);
+    ctx.font = size + "px " + family;
     ctx.textBaseline = "middle";
-    ctx.fillText(value, 24, 90);
-    setDataUrl(value.trim() ? canvas.toDataURL("image/png") : "");
+    ctx.textAlign = "center";
+    ctx.fillText(value, canvas.width / 2, 90);
+    setDataUrl(canvas.toDataURL("image/png"));
   }
 
   return (
@@ -117,6 +140,8 @@ export function SignatureCanvas() {
             aria-label="Type your full name"
             autoComplete="name"
           />
+          <span ref={fontProbe} className="sig" hidden aria-hidden="true" />
+          {fontError ? <p className="form-error full" role="alert">{fontError}</p> : null}
           <span className="esg-sig-typed" aria-hidden="true">
             {/* The preview is the stored image itself, so what is shown is what is signed. */}
             {dataUrl ? (

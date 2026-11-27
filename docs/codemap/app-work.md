@@ -18,7 +18,7 @@ src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billin
 src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
 src/app/(staff)/_home/given-name-of.test.ts — unit test for it
 src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
-src/app/(staff)/_home/split-hero-title.ts — Splits \"Company · Filing\" into name and detail for the hero
+src/app/(staff)/_home/split-hero-title.ts — Splits "Company · Filing" into name and detail for the hero
 
 ## src/app/(staff)/_home/actions
 src/app/(staff)/_home/actions/approve-start-here-action.ts — Approve and send: approves Score's draft through the intake approval, refreshes Home
@@ -596,6 +596,6 @@ src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove butt
 src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field (undefined, null or id)
-src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an \"(archived)\" mark
+src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(archived)" mark
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial

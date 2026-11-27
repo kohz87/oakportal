@@ -10,6 +10,7 @@ import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { getRecipientLink } from "@/server/esigning/get-recipient-link";
 import { fixRecipientEmail } from "@/server/esigning/fix-recipient-email";
 import { unlockRecipient } from "@/server/esigning/unlock-recipient";
 import { resendToRecipient } from "@/server/esigning/resend-to-recipient";
@@ -82,6 +83,8 @@ describe("resending a link and expired envelopes", () => {
     await expect(resendToRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toThrow(/expired/);
     await expect(fixRecipientEmail(staff.ctx, { envelopeId, recipientId, email: "mei.ling.tan@kopi.example" })).rejects.toThrow(/expired/);
     await expect(unlockRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toThrow(/expired/);
+    await expect(getRecipientLink(staff.ctx, { envelopeId, recipientId })).rejects.toThrow(/expired/);
+    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_LINK_COPIED" } })).toBe(0);
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "CORRECTED" } })).toBe(corrected);
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "LINK_RESENT" } })).toBe(0);
   });

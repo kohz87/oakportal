@@ -5,6 +5,8 @@ export interface CertificateEventLine {
   ip: string | null;
   // True when staff did it (reminder, resend, email fix, unlock, draft edit): who is then the signer it was done to, and ip is the staff member's.
   staff?: boolean;
+  // True when the event was done to the named signer by the system (automatic reminder): reads "to <signer>" with no staff IP.
+  to?: boolean;
   // True for a plain draft correction, the only kind that folds into a run.
   correction?: boolean;
   // Set on a folded run: the time of the last change (at is the first).
