@@ -14,7 +14,7 @@ export async function exportAcraEntities(ctx: Ctx, input: unknown) {
   return getScopedDb(ctx).$transaction(async (tx) => {
     const found = await tx.acraEntity.findMany({
       where: query
-        ? { OR: [{ entityName: { contains: escapeLike(query), mode: "insensitive" } }, { uen: { startsWith: query.toUpperCase() } }] }
+        ? { OR: [{ entityName: { contains: escapeLike(query), mode: "insensitive" } }, { uen: { startsWith: escapeLike(query.toUpperCase()) } }] }
         : {},
       orderBy: [{ entityName: "asc" }, { uen: "asc" }],
       take: ACRA_EXPORT_CAP + 1,

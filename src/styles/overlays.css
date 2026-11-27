@@ -4,6 +4,7 @@
 @media(max-width:900px){.toast-wrap{bottom:calc(var(--dock-h) + var(--fab-h) + 6px + env(safe-area-inset-bottom,0px))}}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(15,15,20,.35);backdrop-filter:blur(2px);display:flex;justify-content:center;align-items:flex-start;padding:max(60px,8vh) 16px 16px;overflow-y:auto}
 .modal{width:min(640px,100%);margin-bottom:auto;background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.modal>p,.drawer>p{margin:0}
 /* One button row in every dialog and drawer: Cancel or Close first, the primary last, pushed right as in the mockup. */
 .modal>.acts,.modal form>.acts,.drawer>.acts,.drawer form>.acts{justify-content:flex-end}
 .drawer{position:fixed;top:10px;right:10px;bottom:10px;z-index:55;width:min(520px,calc(100% - 20px));background:var(--card);border-radius:24px;padding:22px max(22px,env(safe-area-inset-right,0px)) 22px 22px;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}

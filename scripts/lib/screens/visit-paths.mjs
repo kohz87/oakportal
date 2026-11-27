@@ -9,9 +9,10 @@ import { screenshotFile } from "./screenshot-file.mjs";
 import { resolveIds } from "./resolve-ids.mjs";
 import { skipUnresolvedPath } from "./skip-unresolved-path.mjs";
 import { signIn } from "./sign-in.mjs";
+import { runAxe } from "./run-axe.mjs";
 
 // Visits the entries at one width in a fresh browser context, optionally signing in first. Returns the checks made.
-export async function visit(browser, width, paths, failures, withSignIn) {
+export async function visit(browser, width, paths, failures, withSignIn, warnings = []) {
   const context = await browser.newContext({ viewport: { width, height: VIEWPORT_HEIGHT } });
   const page = await context.newPage();
   let consoleErrors = [];
@@ -59,6 +60,9 @@ export async function visit(browser, width, paths, failures, withSignIn) {
       const file = screenshotFile(width, path);
       await mkdir(dirname(file), { recursive: true });
       await page.screenshot({ path: file });
+      const axe = await runAxe(page);
+      problems.push(...axe.failures);
+      if (axe.warnings.length > 0) warnings.push({ width, path, warnings: axe.warnings });
     } catch (err) {
       problems.push("navigation failed: " + firstLine(err));
     }

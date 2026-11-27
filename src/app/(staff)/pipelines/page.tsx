@@ -83,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <PipelinesViewSwitch archived={false} />
         </>
       ) : (
-        <div className="grid min-280">
+        <div className="grid min-340 pipe-grid">
           {details.map((item) => (
             <Fragment key={item.id}>
               <PipelineCard

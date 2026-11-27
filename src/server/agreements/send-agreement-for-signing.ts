@@ -10,6 +10,7 @@ import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients
 import { viewProblems } from "./agreement-problems";
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { generateEngagementLetter } from "./generate-engagement-letter";
+import { liveAgreementEnvelopeWhere } from "./live-agreement-envelope-where";
 import { loadAgreement } from "./load-agreement";
 import { resolveRepresentatives } from "./resolve-representatives";
 import { agreementRefSchema } from "./schemas";
@@ -29,7 +30,7 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   const live = await scoped.esigningEnvelopeDocument.findFirst({
     where: {
       generatedDocumentId: view.generatedDocumentId,
-      envelope: { deletedAt: null, status: { notIn: ["VOIDED", "DECLINED", "EXPIRED"] } },
+      envelope: liveAgreementEnvelopeWhere(),
     },
     select: { envelopeId: true },
   });

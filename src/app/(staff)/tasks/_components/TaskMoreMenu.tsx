@@ -24,9 +24,11 @@ export function TaskMoreMenu({ children }: { children: ReactNode }) {
       <div
         className="pop stack"
         onClick={(event) => {
-          const hit = (event.target as HTMLElement).closest("button, a");
-          // A button marked data-keep-open (Mark failed) opens its form inside the menu, so the menu stays.
-          if (hit && !hit.hasAttribute("data-keep-open")) ref.current?.removeAttribute("open");
+          const target = event.target as HTMLElement;
+          // The Mark failed opener and its form are marked data-keep-open, so the menu stays while the form is filled in and any
+          // error from the server shows inside it.
+          if (target.closest("[data-keep-open]")) return;
+          if (target.closest("button, a")) ref.current?.removeAttribute("open");
         }}
       >
         {children}

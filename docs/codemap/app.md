@@ -1740,3 +1740,4 @@ src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form insi
 src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
+src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.

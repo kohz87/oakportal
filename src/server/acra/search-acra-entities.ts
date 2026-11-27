@@ -20,7 +20,7 @@ export async function searchAcraEntities(ctx: Ctx, input: AcraSearchInput) {
       ? {
           OR: [
             { entityName: { contains: escapeLike(query), mode: "insensitive" } },
-            { uen: { startsWith: query.toUpperCase() } },
+            { uen: { startsWith: escapeLike(query.toUpperCase()) } },
           ],
         }
       : {},

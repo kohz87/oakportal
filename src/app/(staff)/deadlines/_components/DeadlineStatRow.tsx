@@ -21,7 +21,7 @@ export function DeadlineStatRow({ stats, search }: { stats: DeadlineStats; searc
   const hrefFor = (on: boolean, tile: StatTile, changes: Parameters<typeof deadlineHref>[1]) =>
     deadlineHref(search, on ? reset : { ...reset, ...changes, view: statTileView(search.view, tile) });
   return (
-    <StatRow min={200}>
+    <StatRow min={160}>
       <Stat label="Overdue" value={stats.overdue} sub="Needs filing now" tone="red" on={overdueOn} href={hrefFor(overdueOn, "overdue", { status: "OPEN", overdue: true })} />
       <Stat label="Pending filing" value={pending} sub="Due within the cycle" hero on={pendingOn} href={hrefFor(pendingOn, "pending", { status: "OPEN", from: today })} />
       <Stat label="To be confirmed" value={stats.unconfirmed} sub="Dates from year end" tone="blue" on={tbcOn} href={hrefFor(tbcOn, "unconfirmed", { unconfirmed: true })} />

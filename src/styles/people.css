@@ -52,6 +52,7 @@
 .mcp-hero .l{display:flex;align-items:center;gap:8px}
 .mcp-url{font-family:ui-monospace,Menlo,monospace;font-size:15px;overflow-wrap:anywhere;padding:8px 12px;border-radius:10px;background:var(--soft)}
 .mcp-tiles{gap:12px}
+.mcp-top>.stat:not(.mcp-hero){flex:1 1 170px}
 .li.mcp-tile{flex-direction:column;align-items:stretch;gap:6px;background:var(--card);border:1px solid var(--hair)}
 .li.mcp-agent{gap:8px}
 .mcp-agent .who{display:flex;gap:10px;align-items:center}
@@ -60,6 +61,7 @@
 .mcp-tool{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
 .mcp-tool.wait{cursor:wait}
 .mcp-tool code{overflow-wrap:anywhere;flex:1 1 auto;min-width:0}
+@media(max-width:560px){.mcp-tool{flex-wrap:wrap}.mcp-tool code{flex:1 1 calc(100% - 26px)}.mcp-tool>.pill{margin-left:24px}}
 .mcp-trigger{cursor:pointer}
 code.wrap{overflow-wrap:anywhere}
 /* Backup and restore: the full-width card button and the schedule grid. */

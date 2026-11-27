@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
 
 export type AgreementEnvelopeView = {
   id: string;
@@ -19,7 +20,7 @@ export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: strin
   if (documents.length === 0) return null;
   const envelopes = await scoped.esigningEnvelope.findMany({
     where: { id: { in: documents.map((doc) => doc.envelopeId) } },
-    select: { id: true, title: true, status: true, completedAt: true, createdAt: true },
+    select: { id: true, title: true, status: true, expiresAt: true, completedAt: true, createdAt: true },
   });
   const envelope = envelopes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
   if (!envelope) return null;
@@ -31,7 +32,7 @@ export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: strin
   return {
     id: envelope.id,
     title: envelope.title,
-    status: envelope.status,
+    status: effectiveEnvelopeStatus(envelope, new Date()),
     completedAt: envelope.completedAt?.toISOString() ?? null,
     signers,
   };

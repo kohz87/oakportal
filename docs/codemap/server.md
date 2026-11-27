@@ -1549,3 +1549,8 @@ src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
 src/server/templates/scope-users-message.test.ts — Tests for it.
 src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus \"and N more\").
+src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
+src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
+src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
+src/server/esigning/public/certificate-event-text.ts — Formats one audit line: \"to <signer>\", \"staff IP\", time span
+src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`

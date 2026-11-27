@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Visits every screen at 1440, 768 and 390 px and reports layout and console problems.
 // Usage: BASE_URL=http://localhost:3100 node scripts/check-screens.mjs [/path ...]
+// Also runs axe-core on every page: serious/critical violations fail, the rest are listed as axeWarnings (CHECK_AXE=0 skips).
 // Env: BASE_URL (default http://localhost:3100), OAK_CHROME (optional chromium binary),
 //      CHECK_EMAIL and CHECK_PASSWORD (optional sign-in before the visits),
 //      PUBLIC_URL (public process; without it the public paths are skipped).
@@ -22,9 +23,10 @@ async function main() {
   const launchOptions = process.env.OAK_CHROME ? { executablePath: process.env.OAK_CHROME } : {};
   const browser = await chromium.launch(launchOptions);
   const failures = [];
+  const warnings = [];
   let checks = 0;
   try {
-    for (const width of WIDTHS) checks += await checkWidth(browser, width, paths, failures);
+    for (const width of WIDTHS) checks += await checkWidth(browser, width, paths, failures, warnings);
   } finally {
     await browser.close();
   }
@@ -36,6 +38,7 @@ async function main() {
     failed: failures.length,
     screenshots: OUT_DIR,
     failures,
+    axeWarnings: warnings,
   };
   console.log(JSON.stringify(summary, null, 2));
   process.exitCode = failures.length > 0 ? 1 : 0;

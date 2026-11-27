@@ -90,7 +90,7 @@ export default async function Page(props: {
         }
       />
       <div className="row">
-        <section className="grow">
+        <section className="grow gen-main">
           <section className="card gen-stage">
             <div className="tools">
               <span className="gen-caption">{doc.hasPdf ? (isFinal ? "Final PDF, locked" : "Draft PDF") : "Not rendered yet"}</span>

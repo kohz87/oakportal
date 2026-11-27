@@ -6,12 +6,13 @@
 @media(max-width:480px){.auth-card .kv{grid-template-columns:minmax(0,1fr);gap:2px}.auth-card .kv dd{margin-bottom:10px}}
 .auth-sub{margin:0 0 8px;color:var(--muted);font-size:15px}
 .auth-f{display:flex;flex-direction:column;gap:14px}
-.auth-f .btn.p{height:46px;justify-content:center;font-size:15px}
+.auth-f .btn.p,.auth-card>.btn.p{height:46px;justify-content:center;font-size:15px}
+.auth-card>h1+.auth-ok{margin-top:8px}
 .auth-card .brand{margin-bottom:6px;order:-1;flex:0 0 auto}.auth-card .brand b{display:inline}
 .auth-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
 .auth-keep{display:flex;align-items:center;gap:8px;font-weight:400}
 .auth-lookup{display:flex;gap:8px}
-.auth-download{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.auth-download{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}
 .auth-download-row{display:flex;flex-wrap:wrap;min-width:0;gap:8px;align-items:center}.auth-download-row>.btn{flex:1 1 auto;justify-content:center}
 .auth-check{display:flex;flex-direction:column;gap:8px;padding:6px;font-size:13.5px;font-weight:600}
 .auth-check .btn{align-self:flex-start}

@@ -59,6 +59,8 @@ Dynamic segments such as [id] are resolved at run time, after sign-in (scripts/l
 
 If a list has no matching link (or the script is not signed in), it falls back to CHECK_COMPANY_ID, CHECK_CONTACT_ID, CHECK_TASK_ID, CHECK_PIPELINE_ID or CHECK_RULE_ID. A segment with no id at all is visited as "sample", so that page reports not found. Other dynamic segments always use "sample". No ids are hard-coded.
 
+Every visit also runs axe-core (injected from node_modules/axe-core/axe.min.js, scripts/lib/screens/run-axe.mjs). Violations with impact serious or critical fail the screen; minor and moderate ones are listed under axeWarnings in the summary and do not change the exit code. Set CHECK_AXE=0 to skip the axe run.
+
 Screenshots are saved to tests/output/screens/<width>/<path>.png.
 
 ## Ports and surfaces

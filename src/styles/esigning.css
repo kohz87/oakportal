@@ -1,6 +1,8 @@
 /* E-signing screens: layout helpers that replace inline styles. Signer colours arrive as the custom property --c. */
 
 .esg-col { display: flex; flex-direction: column; gap: 20px; }
+/* The wizard's side column fills the row when it wraps under the main card (tablet), as the generate wizard's does. */
+.row>.wiz-side { flex-grow: 1; }
 .esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
 .esg-block { display: block; }

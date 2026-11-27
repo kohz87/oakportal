@@ -39,3 +39,15 @@ A build with `HSTS OFF` prints a warning. That is right for a local or LAN-only 
 Build in an environment that has the deploy `.env` (or export the three values), for example in CI: `APP_URL=https://portal.example.com APP_SURFACE=public npm run build`.
 
 `includeSubDomains` is part of the HSTS header: do not serve any plain-HTTP site under the portal host name.
+
+
+## Updating an install
+
+Run these from the install's app folder after new commits land:
+
+1. `git pull --ff-only`
+2. `npm ci` (when package-lock.json changed)
+3. `npx prisma generate` (always; the generated client in src/generated is not committed, and a stale one fails the type check during the build)
+4. `npx prisma migrate deploy`
+5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
+6. Restart the staff and public servers.

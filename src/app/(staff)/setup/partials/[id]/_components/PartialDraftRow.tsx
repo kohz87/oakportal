@@ -1,4 +1,4 @@
-import { ListRow, Pill } from "@/components/ui";
+import { ListRow } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import { discardPartialDraftAction } from "../actions/discard-partial-draft-action";
 
@@ -15,11 +15,10 @@ export function PartialDraftRow({ partialId, updatedAt }: PartialDraftRowProps) 
       subtitle={"Saved " + formatDateTime(updatedAt) + ". Documents still use the published version."}
       right={
         <span className="acts">
-          <Pill tone="grey">Draft</Pill>
           <form action={discardPartialDraftAction}>
             <input type="hidden" name="id" value={partialId} />
             <button type="submit" className="btn sm">
-              Discard draft
+              Discard
             </button>
           </form>
         </span>

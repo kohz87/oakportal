@@ -9,6 +9,7 @@ import { activateRecipient } from "./activate-recipient";
 import { buildSigningLink } from "./build-signing-link";
 import { signingBaseUrl } from "./signing-base-url";
 import { assertEnvelopeState } from "./assert-envelope-state";
+import { assertNotLapsed } from "./assert-not-lapsed";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
@@ -32,6 +33,7 @@ export async function resendToRecipient(
   const base = signingBaseUrl();
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can resend links.");
+  assertNotLapsed(envelope);
   return getScopedDb(ctx).$transaction(
     async (tx) => {
       // One resend at a time per signer, so parallel clicks cannot all pass the hourly check.
@@ -53,13 +55,14 @@ export async function resendToRecipient(
       const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
       if (emailed && recipient.email) await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
       await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { lastReminderAt: new Date() } });
-      // Its own event, so the trail shows the resend while the automatic reminder cap (REMINDER_SENT only) is unchanged.
-      await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id });
+      // Its own event, so the trail shows the resend while the automatic reminder cap (REMINDER_SENT only) is unchanged. Written
+      // only when a mail went out: the certificate must never say a link was sent when staff only copied it.
+      if (emailed) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id, metadata: { emailed: true } });
       await writeAudit(tx, ctx, {
         action: "ESIGNING_LINK_RESENT",
         resource: "esigning",
         resourceId: envelope.id,
-        summary: "Sent the signing link again to " + recipient.name,
+        summary: (emailed ? "Sent the signing link again to " : "Gave staff the signing link again for ") + recipient.name,
       });
       return { url: link, emailed };
     },

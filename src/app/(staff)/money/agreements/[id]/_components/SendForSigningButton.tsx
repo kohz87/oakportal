@@ -10,7 +10,7 @@ import { sendForSigningAction } from "../actions/send-for-signing-action";
 export function SendForSigningButton({ agreementId }: { agreementId: string }) {
   const [state, formAction, pending] = useActionState<ActionState<{ envelopeId: string }>, FormData>(sendForSigningAction, null);
   return (
-    <form action={formAction}>
+    <form action={formAction} className="money-send">
       <input type="hidden" name="agreementId" value={agreementId} />
       <p className="foot-note">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
       <Button type="submit" variant="primary" disabled={pending} icon="pen">

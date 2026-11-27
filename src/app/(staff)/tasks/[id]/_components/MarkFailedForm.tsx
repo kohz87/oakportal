@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
@@ -11,6 +11,11 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(markTaskFailedAction, null);
   const messages = failureMessages(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  // The menu stays open while the form is filled in (so an error shows); once the task is marked failed it closes.
+  useEffect(() => {
+    if (state?.ok) formRef.current?.closest("details")?.removeAttribute("open");
+  }, [state]);
   if (!open) {
     return (
       <Button variant="danger" data-keep-open="" onClick={() => setOpen(true)}>
@@ -19,7 +24,7 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
     );
   }
   return (
-    <form action={formAction} className="stack">
+    <form ref={formRef} action={formAction} className="stack" data-keep-open="">
       <input type="hidden" name="taskId" value={taskId} />
       <Field label="Why did it fail?">
         <TextArea name="reason" rows={2} maxLength={500} required autoFocus />

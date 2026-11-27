@@ -31,7 +31,7 @@
 @media(max-width:600px){.greet h1{font-size:30px}.hero-card{padding:20px}}
 .sbtn{box-shadow:inset 0 0 0 1px light-dark(#DDD6FE,#4C3A80);color:var(--violet)}
 .sbtn .smk{width:20px;height:20px;border-radius:6px;font-size:11px}
-.spanel{position:fixed;z-index:48;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;width:min(400px,calc(100% - 32px));height:min(600px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:26px;background:var(--card);box-shadow:0 0 0 1px light-dark(#E9E3FB,#3A2F5C),0 30px 70px -20px rgba(40,20,90,.4);overflow:hidden}
+.spanel:focus,.spanel:focus-visible{outline:0}.spanel{position:fixed;z-index:48;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;width:min(400px,calc(100% - 32px));height:min(600px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:26px;background:var(--card);box-shadow:0 0 0 1px light-dark(#E9E3FB,#3A2F5C),0 30px 70px -20px rgba(40,20,90,.4);overflow:hidden}
 .sfab{position:fixed;z-index:47;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 8px;border:0;border-radius:999px;background:light-dark(#18181B,#F4F4F5);color:light-dark(#fff,#18181B);font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:0 14px 34px -10px rgba(40,20,90,.45)}
 .sfab .smk{width:36px;height:36px;border-radius:50%;font-size:16px}
 .sfab .k{font-size:12px;font-weight:500;opacity:.75}

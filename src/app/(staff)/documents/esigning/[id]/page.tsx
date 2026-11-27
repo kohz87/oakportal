@@ -74,8 +74,8 @@ export default async function Page({ params, searchParams }: PageProps) {
               <CopyLinkButton envelopeId={envelope.id} recipientId={firstWaiting.id} label="Copy signer link" size="md" />
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
-            {envelope.status === "DECLINED" ? (
-              // A declined envelope is closed for good (its links are gone), so the way on is a new envelope.
+            {envelope.status === "DECLINED" || envelope.status === "EXPIRED" ? (
+              // A declined or expired envelope is closed for good (its links no longer work), so the way on is a new envelope.
               <ButtonLink href="/documents/esigning/new" variant="primary">
                 Start a new envelope
               </ButtonLink>

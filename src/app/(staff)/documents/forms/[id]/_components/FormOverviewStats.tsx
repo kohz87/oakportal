@@ -12,7 +12,7 @@ export interface FormOverviewStatsProps {
 // The numbers at the top of the overview. Responses and drafts link to their tabs. Average time is not recorded yet.
 export function FormOverviewStats({ responses, completion, drafts, views, formId }: FormOverviewStatsProps) {
   return (
-    <StatRow min={200}>
+    <StatRow min={150}>
       <Stat label="Link views" value={views} sub="People who opened the link" />
       <Stat label="Responses" value={responses} sub="All time" href={"/documents/forms/" + formId + "?tab=responses"} />
       <Stat label="Completion" value={completion === null ? "–" : completion + "%"} sub="Started and finished" />

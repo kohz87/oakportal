@@ -2,6 +2,7 @@ import { Card, KeyValue, Pill, type SelectOption } from "@/components/ui";
 import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
 import { deadlineStatusView } from "../_lib/deadline-status-view";
+import { periodLabel } from "../_lib/period-label";
 import { responsibilityLabel } from "../_lib/responsibility-label";
 import { CloseDeadlineForm } from "./CloseDeadlineForm";
 import { DeadlineOwnerForm } from "./DeadlineOwnerForm";
@@ -23,7 +24,7 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
     <>
       <div className="stack">
         <span className="crumb">{detail.companyName ?? "Unknown client"}</span>
-        <h2>{detail.milestoneKey}</h2>
+        <h2>{detail.ruleName ?? detail.milestoneKey}</h2>
         <span>
           <Pill tone={view.tone}>{view.label}</Pill>
         </span>
@@ -31,7 +32,7 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
       <KeyValue
         pairs={[
           ["Service", detail.serviceName ?? "No service"],
-          ["Period", detail.periodKey ?? "—"],
+          ["Period", periodLabel(detail.periodKey, detail.yearOfAssessment, detail.ruleCode ?? null)],
           ["Due", formatDate(new Date(detail.dueDay + "T00:00:00.000Z"))],
           ["Owner", detail.ownerName ?? "Unassigned"],
           ["Filed by", detail.filingProviderName ? responsibility + " · " + detail.filingProviderName : responsibility],

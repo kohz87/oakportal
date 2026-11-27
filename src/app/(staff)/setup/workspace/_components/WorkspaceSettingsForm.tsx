@@ -56,6 +56,10 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
       </div>
       <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
       <div className="acts">
+        <RemoveLogoButton disabled={!logoFileId} />
+        <Button type="submit" variant="primary" disabled={pending}>
+          Save changes
+        </Button>
         <MoreMenu label="More workspace settings">
           {(close) => (
             <button
@@ -69,10 +73,6 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
             </button>
           )}
         </MoreMenu>
-        <RemoveLogoButton disabled={!logoFileId} />
-        <Button type="submit" variant="primary" disabled={pending}>
-          Save changes
-        </Button>
       </div>
     </form>
   );

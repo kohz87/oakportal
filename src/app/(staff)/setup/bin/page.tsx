@@ -28,7 +28,7 @@ export default async function Page() {
         subtitle="Deleted records wait here; restore them or delete them for good"
         actions={<PurgeAllButton empty={rows.length === 0} />}
       />
-      <StatRow min={200}>
+      <StatRow min={150}>
         {BIN_STAT_ORDER.filter((kind) => list.visible.includes(kind)).map((kind) => (
           <Stat key={kind} label={BIN_STAT_LABEL[kind]} value={list.counts[kind]} sub="Deleted" />
         ))}

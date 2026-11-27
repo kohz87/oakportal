@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Drawer, Field, SelectInput, type SelectOption } from "@/components/ui";
+import { Button, Dialog, Field, SelectInput, type SelectOption } from "@/components/ui";
 
 export interface VaultRequestButtonProps {
   companies: SelectOption[];
@@ -24,21 +24,19 @@ export function VaultRequestButton({ companies, label = "Request from client" }:
       <Button icon="link" onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <Drawer open={open} onClose={() => setOpen(false)} label="Request documents from a client">
-        <div className="co-form">
-          <h2>Request from client</h2>
-          <p className="foot-note">Pick the client. You will set what you need and who gets the link on their Documents tab.</p>
-          <Field label="Client">
-            <SelectInput value={companyId} onChange={(event) => setCompanyId(event.target.value)} options={options} />
-          </Field>
-          <div className="co-actions">
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button variant="primary" icon="send" disabled={!companyId} onClick={go}>
-              Continue
-            </Button>
-          </div>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Request documents from a client">
+        <h2>Request from client</h2>
+        <p className="foot-note">Pick the client. You will set what you need and who gets the link on their Documents tab.</p>
+        <Field label="Client">
+          <SelectInput value={companyId} onChange={(event) => setCompanyId(event.target.value)} options={options} />
+        </Field>
+        <div className="acts">
+          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" icon="send" disabled={!companyId} onClick={go}>
+            Continue
+          </Button>
         </div>
-      </Drawer>
+      </Dialog>
     </>
   );
 }

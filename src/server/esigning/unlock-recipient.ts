@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { assertEnvelopeState } from "./assert-envelope-state";
+import { assertNotLapsed } from "./assert-not-lapsed";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
@@ -20,6 +21,7 @@ export async function unlockRecipient(ctx: Ctx, input: unknown): Promise<{ ok: t
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can have a signer unlocked.");
+  assertNotLapsed(envelope);
   const scoped = getScopedDb(ctx);
   await scoped.$transaction(async (tx) => {
     const recipient = await tx.esigningEnvelopeRecipient.findFirst({

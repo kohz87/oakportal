@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Drawer } from "@/components/ui";
+import { DrawerClose } from "../../_shared/DrawerClose";
 
 export interface DeadlineDrawerFrameProps {
   closeHref: string;
@@ -14,6 +15,7 @@ export function DeadlineDrawerFrame({ closeHref, children }: DeadlineDrawerFrame
   const router = useRouter();
   return (
     <Drawer open label="Deadline" onClose={() => router.push(closeHref, { scroll: false })}>
+      <DrawerClose href={closeHref} />
       {children}
     </Drawer>
   );

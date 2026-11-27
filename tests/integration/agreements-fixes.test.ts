@@ -10,6 +10,7 @@ import { activateAgreement } from "@/server/agreements/activate-agreement";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
 import { loadAgreement } from "@/server/agreements/load-agreement";
+import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-signing";
 import { terminateAgreement } from "@/server/agreements/terminate-agreement";
@@ -165,6 +166,25 @@ describe("agreement fixes", () => {
       expect(second.envelopeId).not.toBe(first.envelopeId);
       expect((await db.generatedDocument.findFirstOrThrow({ where: { id: t.draft.generatedDocumentId } })).status).toBe("FINALIZED");
       expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: t.draft.agreementId } })).signingEnvelopeId).toBe(second.envelopeId);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("treats an envelope past its expiry as expired: it no longer blocks editing and reads Expired", async () => {
+    const t = await setup("agreements-fix-lapsed");
+    try {
+      await generateEngagementLetter(t.ctx, { agreementId: t.draft.agreementId });
+      const first = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
+      await db.esigningEnvelope.update({ where: { id: first.envelopeId }, data: { status: "SENT", expiresAt: new Date(Date.now() + 3_600_000) } });
+      await expect(updateAgreementDraft(t.ctx, await t.bodyOf())).rejects.toThrow(/out for signing/);
+      expect((await loadAgreementEnvelope(t.ctx, t.draft.generatedDocumentId))?.status).toBe("SENT");
+      // The stored status is still SENT, but the expiry has passed (the expiry job has not run yet).
+      await db.esigningEnvelope.update({ where: { id: first.envelopeId }, data: { expiresAt: new Date(Date.now() - 60_000) } });
+      expect((await loadAgreementEnvelope(t.ctx, t.draft.generatedDocumentId))?.status).toBe("EXPIRED");
+      await updateAgreementDraft(t.ctx, await t.bodyOf());
+      const second = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
+      expect(second.envelopeId).not.toBe(first.envelopeId);
     } finally {
       await deleteTestWorkspace(db, t.ws.id);
     }

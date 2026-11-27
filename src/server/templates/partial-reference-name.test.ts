@@ -16,6 +16,11 @@ describe("partialReferenceName", () => {
     expect(partialReferenceName("年度申报")).toMatch(/^partial-[0-9a-f]{6}$/);
   });
   it("keeps room for a numeric suffix", () => {
-    expect(partialReferenceName("a".repeat(150)).length).toBe(90);
+    expect(partialReferenceName("a".repeat(150)).length).toBe(92);
+  });
+  it("keeps a digit-first long name within the limit with the prefix and a suffix", () => {
+    const name = partialReferenceName("1".repeat(150));
+    expect(name.startsWith("partial-1")).toBe(true);
+    expect((name + "-999").length).toBeLessThanOrEqual(100);
   });
 });

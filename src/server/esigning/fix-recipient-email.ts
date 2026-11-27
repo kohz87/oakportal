@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertEnvelopeState } from "./assert-envelope-state";
+import { assertNotLapsed } from "./assert-not-lapsed";
 import { LIVE_STATUSES } from "./live-statuses";
 import { mintRecipientToken } from "./mint-recipient-token";
 import { loadEnvelope } from "./load-envelope";
@@ -20,6 +21,7 @@ export async function fixRecipientEmail(ctx: Ctx, input: unknown): Promise<{ ok:
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can have a signer email corrected.");
+  assertNotLapsed(envelope);
   const scoped = getScopedDb(ctx);
   const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
     where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },

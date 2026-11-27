@@ -65,7 +65,7 @@ export default async function Page() {
           </>
         }
       />
-      <div className="row">
+      <div className="row mcp-top">
         <McpServerHero />
         <Stat
           label="Tool calls today"

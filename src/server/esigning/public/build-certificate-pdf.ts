@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { formatDate, formatDateTime } from "@/lib/time/format";
+import { formatDateTime } from "@/lib/time/format";
+import { certificateEventText } from "./certificate-event-text";
+import type { CertificateEventLine } from "./collapse-certificate-events";
 import { A4, MARGIN, type Cursor } from "./certificate-cursor";
 import { drawLine as line } from "./draw-line";
 
@@ -21,7 +23,7 @@ export interface CertificateInput {
     ip: string | null;
     userAgent: string | null;
   }[];
-  events: { at: Date; label: string; who: string | null; ip: string | null }[];
+  events: CertificateEventLine[];
 }
 
 // The completion certificate: envelope facts, document fingerprints, signers with timestamps, and the audit trail.
@@ -63,9 +65,7 @@ export async function buildCertificatePdf(input: CertificateInput): Promise<Uint
   c.y -= 8;
   line(c, "Audit trail", { bold: true, size: 12 });
   for (const e of input.events) {
-    const who = e.who ? " · " + e.who : "";
-    const ip = e.ip ? " · IP " + e.ip : "";
-    line(c, formatDate(e.at) + " " + formatDateTime(e.at).slice(-5) + "  " + e.label + who + ip);
+    line(c, certificateEventText(e));
   }
   c.y -= 8;
   line(c, "Check this certificate at the verification page with the certificate ID above.", { size: 9 });

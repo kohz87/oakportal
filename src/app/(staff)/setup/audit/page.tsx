@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: PageProps) {
           entries. Narrow the dates or filters to export the rest.
         </p>
       ) : null}
-      <StatRow min={200}>
+      <StatRow min={150}>
         <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditHref("/setup/audit", filter, { channel: null })} />
         <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditHref("/setup/audit", filter, { channel: "MCP" })} />
         <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditHref("/setup/audit", filter, { channel: "CLIENT_LINK" })} />

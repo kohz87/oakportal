@@ -10,6 +10,8 @@ import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { fixRecipientEmail } from "@/server/esigning/fix-recipient-email";
+import { unlockRecipient } from "@/server/esigning/unlock-recipient";
 import { resendToRecipient } from "@/server/esigning/resend-to-recipient";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
@@ -40,7 +42,7 @@ afterAll(async () => {
   delete process.env.APP_PUBLIC_URL;
 });
 
-async function sentEnvelope() {
+async function sentEnvelope(deliveryMethod: "EMAIL" | "SHARE_LINK" = "EMAIL") {
   const pdf = await PDFDocument.create();
   pdf.addPage([595, 842]);
   const bytes = await pdf.save();
@@ -56,7 +58,7 @@ async function sentEnvelope() {
     fields: [{ envelopeDocumentId: doc.envelopeDocumentId, recipientId: set.recipients[0]!.id, page: 1, x: 0.1, y: 0.8, width: 0.3, height: 0.05, type: "SIGNATURE" }],
   });
   await setEnvelopeDelivery(staff.ctx, {
-    envelopeId, deliveryMethod: "EMAIL", expiresAt: null, remindersEnabled: false, notifySignersOnCompletion: true, copyCcOnCompletion: false, attachCertificate: true, saveToSharePoint: false,
+    envelopeId, deliveryMethod, expiresAt: null, remindersEnabled: false, notifySignersOnCompletion: true, copyCcOnCompletion: false, attachCertificate: true, saveToSharePoint: false,
   } as Parameters<typeof setEnvelopeDelivery>[1]);
   await sendEnvelope(staff.ctx, { envelopeId });
   return { envelopeId, recipientId: set.recipients[0]!.id };
@@ -71,6 +73,31 @@ describe("resending a link and expired envelopes", () => {
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "REMINDER_SENT" } })).toBe(0);
     await expect(resendToRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toBeInstanceOf(ConflictError);
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, recipientId, action: "LINK_RESENT" } })).toBe(1);
+  });
+
+  it("refuses to resend, fix an email or unlock a signer once the envelope is past its expiry", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope();
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { expiresAt: new Date(Date.now() - 60_000) } });
+    const corrected = await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "CORRECTED" } });
+    await expect(resendToRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toThrow(/expired/);
+    await expect(fixRecipientEmail(staff.ctx, { envelopeId, recipientId, email: "mei.ling.tan@kopi.example" })).rejects.toThrow(/expired/);
+    await expect(unlockRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toThrow(/expired/);
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "CORRECTED" } })).toBe(corrected);
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "LINK_RESENT" } })).toBe(0);
+  });
+
+  it("writes no LINK_RESENT event when nothing was emailed (a share-link envelope)", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope("SHARE_LINK");
+    const result = await resendToRecipient(staff.ctx, { envelopeId, recipientId });
+    expect(result.emailed).toBe(false);
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "LINK_RESENT" } })).toBe(0);
+  });
+
+  it("records { emailed: true } on a LINK_RESENT event", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope();
+    await resendToRecipient(staff.ctx, { envelopeId, recipientId });
+    const event = await db.esigningEnvelopeEvent.findFirstOrThrow({ where: { envelopeId, action: "LINK_RESENT" } });
+    expect(event.metadata).toEqual({ emailed: true });
   });
 
   it("shows an envelope past its expiry as Expired in the view, the list and its tabs before the expiry job runs", async () => {

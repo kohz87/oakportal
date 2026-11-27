@@ -18,7 +18,7 @@ export function AgreementSummaryCard({ view }: { view: AgreementView }) {
           ["Effective", view.effectiveDate ? dateText(view.effectiveDate) : "On signing"],
           ["Term", view.termMonths + (view.termMonths === 1 ? " month" : " months")],
           ["Companies covered", view.entities.map((entity) => entity.name).join(", ")],
-          ["Authorised representatives", view.representatives.map((rep) => rep.name + (rep.role ? " (" + rep.role + ")" : "")).join(", ")],
+          ["Authorised representatives", view.representatives.map((rep) => rep.name + (rep.role ? " (" + rep.role.toLowerCase().replace(/_/g, " ") + ")" : "")).join(", ")],
           ["Signers", view.representatives.filter((rep) => signers.has(rep.id)).map((rep) => rep.name).join(", ") || "None"],
         ]}
       />

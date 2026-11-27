@@ -69,7 +69,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                       }
                     />
                   </Field>
-                  <label className="foot-note">
+                  <label className="field money-nocharge">
                     <input
                       type="checkbox"
                       checked={fee.isIncluded}

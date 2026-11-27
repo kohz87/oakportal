@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
+import { escapeLike } from "@/lib/db/escape-like";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -19,12 +20,13 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
   where.status = status === "all" ? { not: "ARCHIVED" } : status;
   const term = q.trim();
   if (term) {
+    const like = escapeLike(term);
     const [companies, templates] = await Promise.all([
-      db.company.findMany({ where: { name: { contains: term, mode: "insensitive" } }, select: { id: true }, take: LIST_LIMIT }),
-      db.documentTemplate.findMany({ where: { name: { contains: term, mode: "insensitive" } }, select: { id: true }, take: LIST_LIMIT }),
+      db.company.findMany({ where: { name: { contains: like, mode: "insensitive" } }, select: { id: true }, take: LIST_LIMIT }),
+      db.documentTemplate.findMany({ where: { name: { contains: like, mode: "insensitive" } }, select: { id: true }, take: LIST_LIMIT }),
     ]);
     where.OR = [ // combined with companyId by AND at the top level
-      { title: { contains: term, mode: "insensitive" } },
+      { title: { contains: like, mode: "insensitive" } },
       { companyId: { in: companies.map((company) => company.id) } },
       { templateId: { in: templates.map((template) => template.id) } },
     ];

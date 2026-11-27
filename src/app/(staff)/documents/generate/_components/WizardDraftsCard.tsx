@@ -46,6 +46,7 @@ export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
           <ListRow
             key={draft.id}
             boxed
+            className="draft-row"
             title={draft.title}
             subtitle={
               "Step " + draft.step + " of 4 · " + draft.templateCount + (draft.templateCount === 1 ? " template" : " templates") +

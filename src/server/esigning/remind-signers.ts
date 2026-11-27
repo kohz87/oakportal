@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { activateRecipient } from "./activate-recipient";
 import { assertEnvelopeState } from "./assert-envelope-state";
+import { assertNotLapsed } from "./assert-not-lapsed";
 import { buildSigningLink } from "./build-signing-link";
 import { buildSigningMail } from "./build-signing-mail";
 import { LIVE_STATUSES } from "./live-statuses";
@@ -37,7 +38,7 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
   const base = signingBaseUrl();
   const envelope = await loadEnvelope(ctx, envelopeId);
   assertEnvelopeState(envelope, LIVE_STATUSES, "Only a sent or in-progress envelope can send reminders.");
-  if (envelope.expiresAt && envelope.expiresAt.getTime() <= Date.now()) throw new ConflictError("This envelope has expired.");
+  assertNotLapsed(envelope);
   if (envelope.deliveryMethod !== "EMAIL") throw new ConflictError("This envelope is not sent by email. Copy a signer's link and send it yourself.");
 
   // The advisory lock stays held until the mail has gone out, so parallel clicks cannot all pass the check below, and the throttle

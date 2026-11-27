@@ -1,9 +1,13 @@
 import type { CompletionBundle } from "./load-completion-bundle";
+import { wasNotEmailed } from "./was-not-emailed";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { accessModeLabel } from "./access-mode-label";
 import { collapseCertificateEvents } from "./collapse-certificate-events";
 import type { CertificateInput } from "./build-certificate-pdf";
+
+// Events staff start: their IP is the staff member's, and the named signer is who it was done to.
+const STAFF_ACTIONS = new Set(["CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT"]);
 
 export interface DocumentFingerprint {
   documentId: string;
@@ -56,11 +60,15 @@ export function buildCertificateInput(
               bundle.events.some((o) => o.action === "SENT" && o.recipientId)
             ),
         )
+        // A resend that only handed the link to staff sent nothing, so the certificate does not mention it.
+        .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata)))
         .map((e) => ({
           at: e.createdAt,
           label: certificateEventLabel(e.action, eventChange(e.metadata)),
           who: recipientName(e.recipientId),
           ip: e.ipAddress,
+          staff: STAFF_ACTIONS.has(e.action),
+          correction: e.action === "CORRECTED" && eventChange(e.metadata) === null,
         })),
     ),
   };

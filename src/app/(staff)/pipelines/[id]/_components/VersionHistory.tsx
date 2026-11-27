@@ -21,7 +21,7 @@ export function VersionHistory({ versions }: VersionHistoryProps) {
     <div className="list">
       {versions.map((version, index) => (
         <details key={version.id} open={index === 0} className="stack">
-          <summary>
+          <summary className="ver-sum">
             Version {version.version}
             {version.publishedAt ? " · published " + formatDate(version.publishedAt) : ""}
           </summary>

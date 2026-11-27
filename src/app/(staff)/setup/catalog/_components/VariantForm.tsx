@@ -72,8 +72,8 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
         </Field>
       ) : null}
       <FieldMessages messages={errors.sowPartialId} />
-      <fieldset className="svc-form fieldset-plain">
-        <legend className="foot-note">Monitoring</legend>
+      <fieldset className="fs fs-checks">
+        <legend>Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (
           <label key={profile} className="svc-check">
             <input type="checkbox" name="monitoringProfiles" value={profile} defaultChecked={variant?.monitoringProfiles.includes(profile)} />

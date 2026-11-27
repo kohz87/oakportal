@@ -169,7 +169,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           {main}
         </section>
         <aside className="side-col gen-side" aria-label="This batch">
-          <Card title="This batch" subtitle={chosenTemplates.length * chosenCompanies.length + " documents"}>
+          <Card title="This batch" subtitle={chosenTemplates.length * chosenCompanies.length + (chosenTemplates.length * chosenCompanies.length === 1 ? " document" : " documents")}>
             {chosenTemplates.length === 0 ? (
               <div className="empty">Pick templates from the catalogue</div>
             ) : (
