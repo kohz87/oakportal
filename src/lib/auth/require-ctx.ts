@@ -1,8 +1,19 @@
 import { cache } from "react";
+import { headers } from "next/headers";
+import { clientIp } from "@/lib/http/client-ip";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { ctxForMembership } from "./ctx-for-membership";
 import { readSession } from "./read-session";
+
+// Outside a request (a script or test) there are no headers, so no address.
+async function requestIp(): Promise<string | undefined> {
+  try {
+    return clientIp(await headers());
+  } catch {
+    return undefined;
+  }
+}
 
 export type RequireCtxOptions = { allowPasswordChange?: boolean };
 
@@ -16,5 +27,7 @@ export const requireCtx = cache(async (options: RequireCtxOptions = {}): Promise
   }
   const ctx = await ctxForMembership(loaded.user.id, loaded.session.workspaceId);
   if (!ctx) throw new PermissionError("You no longer have access to this workspace.");
-  return { ...ctx, sessionId: loaded.session.id, actorName: loaded.user.name };
+  // The address comes from the socket header server.mjs signs for every request (never a client-sent one), so audit rows and
+  // envelope events name where staff acted from.
+  return { ...ctx, sessionId: loaded.session.id, actorName: loaded.user.name, ip: await requestIp() };
 });

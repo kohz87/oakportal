@@ -804,3 +804,4 @@ tests/integration/esigning-link-resent.test.ts — Integration tests for `LINK_R
 tests/integration/partial-from-name.test.ts — Integration tests for partial suffixes, archived collisions and the random fallback.
 scripts/lib/screens/run-axe.mjs — Injects axe-core into the page and returns serious/critical violations as failures and the rest as warnings.
 tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACRA and generated documents
+tests/integration/contacts-update-type-change.test.ts — Integration tests for that behaviour

@@ -14,6 +14,8 @@ model EsigningEnvelopeEvent {
   ipAddress   String?
   userAgent   String?
   metadata    Json?
+  // The staff member who did it (user id), for staff-written events; null for signer and system events. No relation: the trail outlives the user.
+  actorUserId String?
   createdAt   DateTime                    @default(now())
 
   @@index([workspaceId])

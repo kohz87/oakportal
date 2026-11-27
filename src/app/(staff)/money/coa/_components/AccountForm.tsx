@@ -96,7 +96,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
         </Field>
       ) : null}
       <FormError state={state} />
-      <div className="tools">
+      <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {account ? "Save account" : "Add account"}

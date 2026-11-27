@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { ButtonLink, Card, ChipGroup, StatRow } from "@/components/ui";
 import type { FormAction, ActionState } from "../../_shared/action-result";
 import { ContactContactFields } from "./ContactContactFields";
@@ -23,6 +23,7 @@ const TYPE_OPTIONS = [
 export function ContactForm({ mode, action, initial, cancelHref }: ContactFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
   const [contactType, setContactType] = useState<string>(initial?.contactType ?? "INDIVIDUAL");
+  const hintId = useId();
   const errors = state && !state.ok ? state.fieldErrors : {};
   const corporate = contactType === "CORPORATE";
   const actions = (
@@ -40,12 +41,12 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
       <input type="hidden" name="contactType" value={contactType} />
       <StatRow min={340}>
         <Card title="Contact type" className="contact-type-card">
-          <ChipGroup options={TYPE_OPTIONS} value={contactType} onChange={setContactType} label="Contact type" />
-          <p className="mut contact-type-hint">
+          <ChipGroup options={TYPE_OPTIONS} value={contactType} onChange={setContactType} label="Contact type" describedBy={hintId} />
+          <p id={hintId} className="mut contact-type-hint">
             {corporate
               ? "A company or organisation, such as a corporate shareholder."
               : "A person, such as a director or shareholder."}{" "}
-            {mode === "edit" ? "Changing the type resets nationality and ID type." : "The fields below follow your choice."}
+            {mode === "edit" ? "Changing the type resets nationality and ID type and clears the saved ID number; type a new one if you have it." : "The fields below follow your choice."}
           </p>
         </Card>
         <Card title={corporate ? "Organisation" : "Personal information"}>

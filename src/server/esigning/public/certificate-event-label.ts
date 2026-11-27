@@ -18,7 +18,9 @@ const LABELS: Record<string, string> = {
   ACCESS_CODE_LOCKED: "One-time code locked after too many tries",
 };
 
-export function certificateEventLabel(action: string, change?: string | null): string {
+// A draft edit (before the first send) reads "Draft edited"; "Corrected" is kept for a change after the envelope was sent.
+export function certificateEventLabel(action: string, change?: string | null, draft = false): string {
+  if (action === "CORRECTED" && draft) return "Draft edited";
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";
   return LABELS[action] ?? action;

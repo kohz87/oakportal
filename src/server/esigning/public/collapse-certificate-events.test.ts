@@ -6,7 +6,7 @@ const line = (label: string, minute: number, extra: Partial<CertificateEventLine
   label,
   who: null,
   ip: null,
-  correction: label === "Corrected",
+  correction: label === "Corrected" || label === "Draft edited",
   ...extra,
 });
 
@@ -33,5 +33,22 @@ describe("collapseCertificateEvents", () => {
       line("Corrected", 4, { ip: "198.51.100.4", who: "Mei Ling Tan" }),
     ]);
     expect(out.map((l) => l.label)).toEqual(["Corrected (2 changes)", "Corrected", "Corrected"]);
+  });
+  it("does not fold edits by different staff members, even from one address", () => {
+    const out = collapseCertificateEvents([
+      line("Draft edited", 1, { ip: "203.0.113.7", actor: "user-1", draft: true }),
+      line("Draft edited", 2, { ip: "203.0.113.7", actor: "user-1", draft: true }),
+      line("Draft edited", 3, { ip: "203.0.113.7", actor: "user-2", draft: true }),
+    ]);
+    expect(out.map((l) => l.label)).toEqual(["Draft edited (2 changes)", "Draft edited"]);
+  });
+  it("keeps draft edits and after-send corrections as separate runs", () => {
+    const out = collapseCertificateEvents([
+      line("Draft edited", 1, { draft: true }),
+      line("Draft edited", 2, { draft: true }),
+      line("Corrected", 3),
+      line("Corrected", 4),
+    ]);
+    expect(out.map((l) => l.label)).toEqual(["Draft edited (2 changes)", "Corrected (2 changes)"]);
   });
 });

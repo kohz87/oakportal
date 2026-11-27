@@ -72,7 +72,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}
-      <div className="tools">
+      <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Save</Button>
       </div>

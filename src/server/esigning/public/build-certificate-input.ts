@@ -4,15 +4,16 @@ import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { accessModeLabel } from "./access-mode-label";
 import { collapseCertificateEvents } from "./collapse-certificate-events";
+import { isDraftEdit } from "./is-draft-edit";
 import type { CertificateInput } from "./build-certificate-pdf";
 
 // Events staff start: their IP is the staff member's, and the named signer is who it was done to. Every action written through
 // writeEnvelopeEvent (staff) is listed; the signer's own actions go through writeSigningEvent (consent, sign, decline, access
-// code, lock, PDF failure) and the system's (automatic reminder, expiry, completion) carry no IP.
+// code, lock, PDF failure) and the system's (automatic reminder, expiry, completion, and the SENT that activates the next
+// signer in a sequence) carry no IP.
 const STAFF_ACTIONS = new Set(["CREATED", "SENT", "CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT", "VOIDED"]);
 // Events done to a signer without them acting: "to <signer>" even when no staff IP is shown.
 const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT"]);
-// A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
 
 export interface DocumentFingerprint {
   documentId: string;
@@ -26,8 +27,13 @@ export function buildCertificateInput(
   completedAt: Date,
 ): CertificateInput {
   const env = bundle.envelope;
+  // A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
+  // (Uses the signer's current email; an email fix cannot add one to a signer who had none when sent by email.)
   const notEmailedByDefault = (id: string | null) =>
     env.deliveryMethod !== "EMAIL" || !bundle.recipients.find((r) => r.id === id)?.email;
+  // Edits before the first send are the envelope being built; "Corrected" is for a change after it was sent.
+  const sentTimes = bundle.events.filter((e) => e.action === "SENT").map((e) => e.createdAt);
+  const firstSentAt = sentTimes.length ? new Date(Math.min(...sentTimes.map((d) => d.getTime()))) : null;
   const recipientName = (id: string | null) =>
     bundle.recipients.find((r) => r.id === id)?.name ?? null;
   return {
@@ -71,13 +77,15 @@ export function buildCertificateInput(
         .filter((e) => !(e.action === "LINK_RESENT" && wasNotEmailed(e.metadata, notEmailedByDefault(e.recipientId))))
         .map((e) => ({
           at: e.createdAt,
-          label: certificateEventLabel(e.action, eventChange(e.metadata)),
+          label: certificateEventLabel(e.action, eventChange(e.metadata), isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt)),
           who: recipientName(e.recipientId),
           ip: e.ipAddress,
           staff: STAFF_ACTIONS.has(e.action),
           to: TO_SIGNER_ACTIONS.has(e.action),
-          // Every draft correction folds; an unlock or email fix is its own line.
+          // Every correction folds; an unlock or email fix is its own line.
           correction: e.action === "CORRECTED" && !["unlocked", "email"].includes(eventChange(e.metadata) ?? ""),
+          draft: isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt),
+          actor: e.actorUserId,
         })),
     ),
   };

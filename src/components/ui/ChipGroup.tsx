@@ -23,13 +23,15 @@ type MultiChipProps = {
 export type ChipGroupProps = {
   options: readonly ChipOption[];
   label?: string;
+  // Id of the element that describes the group (a hint under it).
+  describedBy?: string;
   className?: string;
 } & (SingleChipProps | MultiChipProps);
 
 export function ChipGroup(props: ChipGroupProps) {
-  const { options, label, className } = props;
+  const { options, label, className, describedBy } = props;
   return (
-    <div className={cx("chips", className)} role="group" aria-label={label}>
+    <div className={cx("chips", className)} role="group" aria-label={label} aria-describedby={describedBy}>
       {options.map((option) => {
         if (props.multiple) {
           const selected = props.value.includes(option.value);

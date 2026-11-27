@@ -69,6 +69,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .mut{color:var(--muted)}
 .bar{height:8px;border-radius:4px;background:light-dark(#EFEFF1,#2A2A30);overflow:hidden}.bar>span{display:block;height:100%;background:var(--ink);border-radius:4px}
 .stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
+/* Phones: two even columns; an odd last step spans both so none sits alone on a row. */
+@media(max-width:560px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.stepper>.step:last-child:nth-child(odd){grid-column:1/-1}}
 .step{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:0;box-shadow:var(--shadow);color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
 .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--soft)}
 .step.done{color:var(--ink)}.step.done .n{background:var(--ink);color:var(--onOak)}

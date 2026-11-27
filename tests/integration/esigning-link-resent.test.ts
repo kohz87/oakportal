@@ -96,6 +96,14 @@ describe("resending a link and expired envelopes", () => {
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "LINK_RESENT" } })).toBe(0);
   });
 
+  it("records the acting staff member and their address on staff events", async () => {
+    const ctx = { ...staff.ctx, ip: "203.0.113.7" };
+    const { envelopeId } = await createEnvelopeDraft(ctx, { title: "Share transfer 2026", companyId: staff.company.id });
+    const created = await db.esigningEnvelopeEvent.findFirstOrThrow({ where: { envelopeId, action: "CREATED" } });
+    expect(created.ipAddress).toBe("203.0.113.7");
+    expect(created.actorUserId).toBe(staff.ctx.userId);
+  });
+
   it("records { emailed: true } on a LINK_RESENT event", async () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     await resendToRecipient(staff.ctx, { envelopeId, recipientId });

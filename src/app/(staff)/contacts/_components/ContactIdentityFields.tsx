@@ -9,15 +9,16 @@ export interface ContactIdentityFieldsProps {
   errors: Record<string, string[]>;
 }
 
-// Name, nationality and ID fields. Nationality and ID type reset when the contact type changes.
+// Name, nationality and ID fields. Nationality and ID type reset to the new type's defaults when the contact type changes,
+// and the saved ID number is cleared on save (the server does it), so it is never relabelled under the other kind of ID.
 // Editing starts from the stored values; a new contact starts from the usual defaults.
 export function ContactIdentityFields({ contactType, initial, errors }: ContactIdentityFieldsProps) {
   const corporate = contactType === "CORPORATE";
   const sameType = initial !== undefined && initial.contactType === contactType;
   const edit = initial && sameType ? { storedType: initial.identificationType || null } : null;
   const idTypeDefault = edit ? (edit.storedType ?? "") : corporate ? "UEN" : "NRIC";
-  const nationalityDefault = initial ? initial.nationality : corporate ? "Singapore" : "Singaporean";
-  const idPlaceholder = initial?.idNumberMasked ? "Unchanged (" + initial.idNumberMasked + ")" : "";
+  const nationalityDefault = initial && sameType ? initial.nationality : corporate ? "Singapore" : "Singaporean";
+  const idPlaceholder = !initial?.idNumberMasked ? "" : sameType ? "Unchanged (" + initial.idNumberMasked + ")" : "Saved number is cleared; type a new one";
   return (
     <div className="grid contact-fields">
       <Field label={corporate ? "Name" : "Full name"}>

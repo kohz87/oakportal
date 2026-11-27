@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
 import { listForms } from "@/server/forms/list-forms";
 import { listOptionPresets } from "@/server/forms/list-option-presets";
@@ -21,7 +22,8 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const params = await props.searchParams;
   const ctx = await requireCtx();
   const active = readTab(params.status, TABS);
-  const [forms, completion, recent, presets] = await Promise.all([
+  const [canCreate, forms, completion, recent, presets] = await Promise.all([
+    hasPermission(ctx, "forms", "create"),
     listForms(ctx, { status: "all" }),
     listFormCompletion(ctx),
     listRecentSubmissions(ctx),
@@ -44,7 +46,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
         actions={
           <>
             <PresetListsButton presets={presets.map((p) => ({ id: p.id, name: p.name, optionCount: p.optionCount }))} />
-            <NewFormButton />
+            {canCreate ? <NewFormButton /> : null}
           </>
         }
       />

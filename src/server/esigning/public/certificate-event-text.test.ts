@@ -71,16 +71,31 @@ describe("certificate lines for staff events", () => {
       event("CORRECTED", 4, { metadata: { change: "unlocked" } }),
       event("CORRECTED", 5, { metadata: { change: "email" } }),
     ]);
-    expect(events.map((e) => e.label)).toEqual(["Corrected (3 changes)", "Signer unlocked", "Signer email corrected"]);
+    expect(events.map((e) => e.label)).toEqual(["Draft edited (3 changes)", "Signer unlocked", "Signer email corrected"]);
   });
   it("shows both dates when a folded run crosses midnight", () => {
     const late = (minute: number) => new Date(Date.UTC(2026, 10, 1, 15, 58 + minute));
     const { events } = input([event("CORRECTED", 0, { createdAt: late(0) }), event("CORRECTED", 0, { createdAt: late(5) })]);
-    expect(certificateEventText(events[0]!)).toMatch(/23:58-\d{1,2} \w+ 2026 00:03 {2}Corrected/);
+    expect(certificateEventText(events[0]!)).toMatch(/23:58-\d{1,2} \w+ 2026 00:03 {2}Draft edited/);
   });
   it("shows the time span of a folded run", () => {
     const { events } = input([event("CORRECTED", 1), event("CORRECTED", 5)]);
     expect(events).toHaveLength(1);
-    expect(certificateEventText(events[0]!)).toMatch(/09:01-09:05 {2}Corrected \(2 changes\)/);
+    expect(certificateEventText(events[0]!)).toMatch(/09:01-09:05 {2}Draft edited \(2 changes\)/);
+  });
+  it("reads pre-send edits as Draft edited and keeps Corrected for a change after the first SENT", () => {
+    const { events } = input([
+      event("CORRECTED", 1, { recipientId: null, metadata: { change: "fields" } }),
+      event("CORRECTED", 2, { recipientId: null, metadata: { change: "recipients" } }),
+      event("SENT", 3),
+      event("CORRECTED", 4, { recipientId: null, metadata: { change: "fields" } }),
+    ]);
+    expect(events.map((e) => e.label)).toEqual(["Draft edited (2 changes)", "Sent for signature", "Corrected"]);
+  });
+  it("does not fold draft edits by two staff members from one address", () => {
+    const edit = (minute: number, actorUserId: string) =>
+      event("CORRECTED", minute, { recipientId: null, actorUserId, metadata: { change: "fields" } });
+    const { events } = input([edit(1, "user-1"), edit(2, "user-1"), edit(3, "user-2")]);
+    expect(events.map((e) => e.label)).toEqual(["Draft edited (2 changes)", "Draft edited"]);
   });
 });

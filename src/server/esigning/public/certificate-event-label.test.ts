@@ -8,6 +8,12 @@ describe("certificate event wording", () => {
     expect(certificateEventLabel("CORRECTED", "email")).toBe("Signer email corrected");
   });
 
+  it("reads Draft edited for a pre-send change and keeps Corrected for a change after sending", () => {
+    expect(certificateEventLabel("CORRECTED", "fields", true)).toBe("Draft edited");
+    expect(certificateEventLabel("CORRECTED", "fields", false)).toBe("Corrected");
+    expect(certificateEventLabel("CREATED", null, true)).toBe("Envelope created");
+  });
+
   it("labels a resent signing link", () => {
     expect(certificateEventLabel("LINK_RESENT")).toBe("Signing link sent again");
   });

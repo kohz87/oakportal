@@ -12,6 +12,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { canonicalText } from "./canonical-text";
+import { idTypeApplies } from "./id-type-applies";
 import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
 import { updateContactSchema } from "./schemas";
 
@@ -42,8 +43,21 @@ export async function updateContact(ctx: Ctx, input: unknown) {
     if (patch.fullAddress !== undefined) data.fullAddress = patch.fullAddress || null;
 
     const normalized = patch.idNumber ? normalizeIdNumber(patch.idNumber) : "";
-    const nextType = patch.identificationType ?? before.identificationType;
-    if (patch.identificationType !== undefined) data.identificationType = patch.identificationType;
+    // A changed contact type never relabels the saved number: it is kept (with its own type) only when that type still
+    // applies to the new contact type, otherwise it is cleared unless a new number is typed with the save.
+    const typeChanged = patch.contactType !== undefined && patch.contactType !== before.contactType;
+    const keepSaved = !typeChanged || (!normalized && idTypeApplies(patch.contactType!, before.identificationType));
+    const clearSaved = typeChanged && !normalized && !keepSaved;
+    const typedType = typeChanged && !normalized && keepSaved ? undefined : patch.identificationType;
+    const nextType = clearSaved ? (patch.identificationType ?? null) : (typedType ?? before.identificationType);
+    if (typedType !== undefined || clearSaved) data.identificationType = nextType;
+    if (clearSaved) {
+      data.idNumberEncrypted = null;
+      data.idNumberPrefix = null;
+      data.idNumberLast4 = null;
+      data.idNumberHash = null;
+      data.corporateUen = null;
+    }
     if (normalized) {
       if (!nextType) {
         throw new ValidationError("Some fields are invalid", { identificationType: ["Choose the ID type for this number."] });
@@ -54,9 +68,8 @@ export async function updateContact(ctx: Ctx, input: unknown) {
       data.idNumberLast4 = idNumberLast4(normalized);
       data.idNumberHash = hashIdNumber(normalized);
     }
-    const hash = typeof data.idNumberHash === "string" ? data.idNumberHash : before.idNumberHash;
-    const typeChanged = nextType !== before.identificationType;
-    if (hash && nextType && (normalized || typeChanged)) {
+    const hash = "idNumberHash" in data ? (data.idNumberHash as string | null) : before.idNumberHash;
+    if (hash && nextType && (normalized || nextType !== before.identificationType)) {
       const clash = await tx.contact.findFirst({
         where: { identificationType: nextType, idNumberHash: hash, id: { not: contactId } },
         select: { id: true },

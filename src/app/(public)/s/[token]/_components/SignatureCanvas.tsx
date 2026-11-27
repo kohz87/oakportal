@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { fitFontSize } from "../_lib/fit-font-size";
+import { createRenderTickets } from "../_lib/render-ticket";
 import { signatureFontLoaded } from "@/app/(staff)/profile/signature/_lib/signature-font-loaded";
 
 // Draw a signature on a canvas, or type a name and render it in a script font. Either way the PNG goes into the hidden
@@ -14,7 +15,7 @@ export function SignatureCanvas() {
   const [fontError, setFontError] = useState("");
   const drawing = useRef(false);
   const fontProbe = useRef<HTMLSpanElement>(null);
-  const latestTyped = useRef("");
+  const tickets = useRef(createRenderTickets());
 
   function point(event: ReactPointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -57,6 +58,7 @@ export function SignatureCanvas() {
   // Drawing and typing make different pictures, so changing the way clears the one not shown.
   function switchMode(next: "draw" | "type") {
     if (next === mode) return;
+    tickets.current.cancel();
     setMode(next);
     setTyped("");
     setDataUrl("");
@@ -66,6 +68,7 @@ export function SignatureCanvas() {
   function clear() {
     const canvas = canvasRef.current;
     canvas?.getContext("2d")?.clearRect(0, 0, 600, 180);
+    tickets.current.cancel();
     setDataUrl("");
     setTyped("");
     setFontError("");
@@ -75,17 +78,17 @@ export function SignatureCanvas() {
   // signature is never stored in a fallback typeface; a newer keystroke makes an older render give way.
   async function renderTyped(value: string) {
     setTyped(value);
-    latestTyped.current = value;
+    const ticket = tickets.current.take();
     if (!value.trim()) {
       setDataUrl("");
       return;
     }
     const family = fontProbe.current ? getComputedStyle(fontProbe.current).fontFamily : "cursive";
     const loaded = await signatureFontLoaded(family);
-    if (latestTyped.current !== value) return;
+    if (!tickets.current.isCurrent(ticket)) return;
     if (!loaded) {
       setDataUrl("");
-      setFontError("The signature font did not load; try again, or draw your signature instead.");
+      setFontError("The signature font did not load; reload the page, or draw your signature instead.");
       return;
     }
     setFontError("");
@@ -137,6 +140,7 @@ export function SignatureCanvas() {
             value={typed}
             onChange={(event) => renderTyped(event.target.value)}
             placeholder="Type your full name"
+            maxLength={80}
             aria-label="Type your full name"
             autoComplete="name"
           />

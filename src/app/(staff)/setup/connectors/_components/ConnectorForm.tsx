@@ -49,7 +49,7 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel }: Conn
       </Field>
       <ConnectorFieldsByType type={type} connector={connector} />
       <FormError state={state} />
-      <div className="tools">
+      <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {pending ? "Saving" : "Save connector"}

@@ -1554,3 +1554,7 @@ src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an en
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
 src/server/esigning/public/certificate-event-text.ts — Formats one audit line: "to <signer>", "staff IP", time span
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`
+src/server/contacts/id-type-applies.test.ts — Tests
+src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a contact type
+src/server/esigning/public/is-draft-edit.test.ts — Tests for it
+src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit

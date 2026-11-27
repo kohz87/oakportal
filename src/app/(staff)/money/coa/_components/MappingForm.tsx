@@ -58,7 +58,7 @@ export function MappingForm({ action, mapping, accounts, companies, onDone, onCa
         <TextInput name="externalName" maxLength={200} defaultValue={mapping?.externalName ?? ""} />
       </Field>
       <FormError state={state} />
-      <div className="tools">
+      <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {mapping ? "Save mapping" : "Add mapping"}

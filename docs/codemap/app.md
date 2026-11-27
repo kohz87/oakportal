@@ -1743,3 +1743,5 @@ src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in dra
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
 src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signature font.
+src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
+src/app/(public)/s/[token]/_lib/render-ticket.ts — Render tickets that let a typed signature render give way after Clear or a mode switch
