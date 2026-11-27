@@ -26,7 +26,7 @@ export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOffice
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="officerId" value={officerId} />
-      <p className="co-hint">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
+      <p className="foot-note">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
       <Field label="Cessation date">
         <TextInput name="cessationDate" type="date" required />
       </Field>

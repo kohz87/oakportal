@@ -31,7 +31,7 @@ export function WizardReviewStep({ rows, missingCount, running, finished, error,
       {started ? <p className="mut">{summariseRows(rows)}</p> : null}
       <RequestMissingPanel rows={rows} />
       {error ? (
-        <p role="alert" className="work-error">
+        <p role="alert" className="form-error full">
           {error}
         </p>
       ) : null}

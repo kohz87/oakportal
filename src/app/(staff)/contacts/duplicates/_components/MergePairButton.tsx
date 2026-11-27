@@ -56,14 +56,14 @@ export function MergePairButton({ masterContactId, masterName, sourceContactId, 
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Merge contacts">
         <h2>Merge {sourceName} into {masterName}?</h2>
-        <p className="contact-hint">
+        <p className="foot-note">
           <b>{masterName} stays.</b> {keepReason}
         </p>
-        <p className="contact-hint">
+        <p className="foot-note">
           Company links and contact details move to {masterName}. {sourceName} is archived. The audit log keeps both records.
         </p>
         {error ? (
-          <p className="contact-error" role="alert">
+          <p className="form-error" role="alert">
             {error}
           </p>
         ) : null}

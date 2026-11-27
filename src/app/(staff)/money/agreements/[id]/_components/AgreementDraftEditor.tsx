@@ -68,7 +68,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                       }
                     />
                   </Field>
-                  <label className="co-hint">
+                  <label className="foot-note">
                     <input
                       type="checkbox"
                       checked={fee.isIncluded}
@@ -91,8 +91,8 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
             {pending ? "Saving…" : "Save draft"}
           </Button>
         </div>
-        {"error" in built ? <p className="co-error" role="alert">{built.error}</p> : null}
-        {result?.ok ? <p className="co-hint">Draft saved.</p> : null}
+        {"error" in built ? <p className="form-error full" role="alert">{built.error}</p> : null}
+        {result?.ok ? <p className="foot-note">Draft saved.</p> : null}
         <FormError state={result} />
       </form>
     </Card>

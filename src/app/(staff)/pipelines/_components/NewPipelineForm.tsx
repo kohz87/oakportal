@@ -31,7 +31,7 @@ export function NewPipelineForm({ onCancel }: NewPipelineFormProps) {
         <TextArea name="description" rows={2} maxLength={2000} />
       </Field>
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="work-error">
+        <p key={index} role="alert" className="form-error full">
           {message}
         </p>
       ))}

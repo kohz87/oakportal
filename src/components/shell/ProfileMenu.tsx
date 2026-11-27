@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Icon } from "@/components/ui";
 import { initials } from "@/components/ui/initials";
 import { useDismiss } from "./useDismiss";
+import { useTheme } from "./use-theme";
+import {
+  ASSISTANT_HREF,
+  CHANGE_PASSWORD_HREF,
+  CLIENT_LINK_PREVIEW_HREF,
+  SIGNATURE_HREF,
+} from "./profile-menu-links";
 import type { ShellUser } from "./types";
 
 export interface ProfileMenuProps {
@@ -16,7 +22,9 @@ export interface ProfileMenuProps {
 export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const { theme, toggle } = useTheme();
   useDismiss(ref, open, () => setOpen(false));
+  const close = () => setOpen(false);
 
   return (
     <span ref={ref} className="rel">
@@ -25,19 +33,33 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
       </button>
       {open ? (
         <div className="pop">
-          <div>
+          <div className="pop-head">
             <b>{user.name}</b>
             <span>{user.role}</span>
           </div>
-          <Link href="/profile/signature" onClick={() => setOpen(false)}>
+          <Link href={SIGNATURE_HREF} onClick={close}>
             Signature specimen
           </Link>
-          <Link href="/change-password" onClick={() => setOpen(false)}>
+          <Link href={ASSISTANT_HREF} onClick={close}>
+            Business Assistant (off)
+          </Link>
+          <Link href={CLIENT_LINK_PREVIEW_HREF} onClick={close}>
+            Preview a client link
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              toggle();
+              close();
+            }}
+          >
+            {theme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
+          <Link href={CHANGE_PASSWORD_HREF} onClick={close}>
             Change password
           </Link>
           <form action={signOut}>
-            <button type="submit">
-              <Icon name="logout" size={16} />
+            <button type="submit" className="pop-out">
               Log out
             </button>
           </form>

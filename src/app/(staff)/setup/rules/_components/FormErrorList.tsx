@@ -14,7 +14,7 @@ export function FormErrorList({ state, inlinePrefixes = [] }: FormErrorListProps
   return (
     <>
       {lines.map((line, index) => (
-        <p key={index} className="work-error" role={index === 0 ? "alert" : undefined}>{line}</p>
+        <p key={index} className="form-error full" role={index === 0 ? "alert" : undefined}>{line}</p>
       ))}
     </>
   );

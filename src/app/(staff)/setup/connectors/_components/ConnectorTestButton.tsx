@@ -42,7 +42,7 @@ export function ConnectorTestButton({ connectorId, disabled, offerSendToMe, last
         </Button>
       </div>
       {shown ? (
-        <p role="status" className={shown.ok ? "foot-note" : "work-error"}>
+        <p role="status" className={shown.ok ? "foot-note" : "form-error full"}>
           {shown.message}
         </p>
       ) : null}

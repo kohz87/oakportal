@@ -44,19 +44,19 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       <Field label="Description (optional)">
         <TextInput name="description" maxLength={2000} defaultValue={stage?.description ?? ""} />
       </Field>
-      <label className="work-note">
+      <label className="foot-note row-center">
         <input type="checkbox" name="isRequired" defaultChecked={stage ? stage.isRequired : true} /> Required before the
         task can complete
       </label>
       <Field label="Branch to (optional)">
         <SelectInput name="branchTargetId" options={branchChoices} defaultValue={stage?.branchTargetId ?? ""} />
       </Field>
-      <p className="work-note">A branch runs when the stage produces its outcome. Stages in between are skipped.</p>
+      <p className="foot-note row-center">A branch runs when the stage produces its outcome. Stages in between are skipped.</p>
       <Field label="Checklist (one item per line)">
         <TextArea name="checklist" rows={4} defaultValue={stage?.checklistText ?? ""} />
       </Field>
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="work-error">
+        <p key={index} role="alert" className="form-error full">
           {message}
         </p>
       ))}

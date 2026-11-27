@@ -23,7 +23,7 @@ export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
             ["Last screened", dateText(c.screenedAt)],
           ]}
         />
-        <p className="co-hint">Running a Sentroweb check from here comes after launch.</p>
+        <p className="foot-note">Running a Sentroweb check from here comes after launch.</p>
       </Card>
       <Card title="Set risk rating" subtitle="Recorded in the audit history">
         <SetRiskForm companyId={companyId} riskRating={c.riskRating} />

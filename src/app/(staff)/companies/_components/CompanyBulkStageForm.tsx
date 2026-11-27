@@ -46,7 +46,7 @@ export function CompanyBulkStageForm({ ids, onDone }: CompanyBulkStageFormProps)
       <Button type="submit" disabled={pending || stage === CHOOSE}>
         Set stage
       </Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

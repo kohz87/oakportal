@@ -31,7 +31,7 @@ export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormP
         Not the same person
       </button>
       {message ? (
-        <p className="contact-error" role="alert">
+        <p className="form-error" role="alert">
           {message}
         </p>
       ) : null}

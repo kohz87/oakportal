@@ -46,7 +46,7 @@ export function PdfPageCanvas({ src, pageNumber }: PdfPageCanvasProps) {
 
   return (
     <div ref={wrapRef} className="esg-fill">
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
       <canvas ref={canvasRef} aria-label={"Page " + pageNumber} className="esg-canvas" />
     </div>
   );

@@ -8,18 +8,21 @@ import { cx } from "@/components/ui/cx";
 import { filterPaletteItems } from "./palette-items";
 import { OPEN_SEARCH_EVENT } from "./shell-keys";
 import type { SearchExtraItem } from "./types";
+import { usePaletteSearch } from "./use-palette-search";
 
 export interface SearchPaletteProps {
-  extraItems?: readonly SearchExtraItem[];
+  /** Finds clients and people for the typed text (a server action that checks permissions). */
+  search?: (query: string) => Promise<SearchExtraItem[]>;
 }
 
-/** Ctrl K / Cmd K jump palette over the nav pages and the extra items. */
-export function SearchPalette({ extraItems = [] }: SearchPaletteProps) {
+/** Ctrl K / Cmd K jump palette over the nav pages, clients and people. */
+export function SearchPalette({ search }: SearchPaletteProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const items = useMemo(() => filterPaletteItems(query, extraItems), [query, extraItems]);
+  const found = usePaletteSearch(query, search);
+  const items = useMemo(() => filterPaletteItems(query, found), [query, found]);
   const activeIndex = items.length > 0 ? Math.min(index, items.length - 1) : -1;
 
   useEffect(() => {

@@ -1,0 +1,49 @@
+# UI patterns
+
+The shared classes and components every screen uses. Each one mirrors a class or helper in the approved mockup (prototype-v14/index.html). Use these; do not add a second class for the same job. Shared CSS lives in src/styles/{tokens,base,layout,controls,data,nav,overlays}.css and utilities.css; module CSS files hold only what is specific to one module.
+
+## Tables
+
+- DataTable (src/components/ui/DataTable.tsx) mirrors the mockup's table(). It is a server component: pass plain props, not client hooks.
+  - rowHref makes the whole row clickable (mockup tr.click). The first cell holds a link with class row-link: bold ink text, no underline, and its ::after stretches over the row (tr.click is position:relative). Other links, buttons and inputs in the row sit above it automatically. A table that renders its own first-cell link uses the same class: <a class="row-link"> inside a td of <tr class="click">.
+  - column.sub gives the muted second line under a cell (mockup <span class="mut">UEN</span> under the name, or <div class="mut">source</div> under a document).
+  - rowActions fills the last cell, class "num act". Put EditRowLink there: its label sits in span.lbl, hidden at 761-1180px so only the pen icon shows (mockup .t td.act .lbl).
+  - emptyText and emptyHint: the hint defaults to the mockup's "Change the filters or the company selector to see more."
+- Phone layout: one breakpoint, 900px, in data.css (table.t becomes cards, td::before shows data-l). Never write a second copy in a module file. A colspan empty-state cell is centred automatically.
+- .mut: muted text anywhere (colour only). Inside a table it is also 13px (.t .mut).
+
+## Lists and rows
+
+- ListRow (src/components/ui/ListRow.tsx) mirrors li(): bold ink title, muted subtitle, right slot; with href the whole row is the link. boxed adds the .li.boxed look (padding 12px 14px, radius 14px, no bottom hairline, 8px gap between rows), the class form of the mockup's .li[style*="background"] and .li[style*="border:"] rules. Give a boxed row its own background or border through a module class (the mockup sets them inline). Rows that still carry the mockup's inline-style selectors keep working, but new code uses boxed.
+- CompanyMark (src/components/ui/CompanyMark.tsx) mirrors .cmk: a solid-colour tile with white initials, 28px; inside .irow (the dashboard rows, HomeItemRow) it is 36px with radius 11px. The colour is stable per id.
+
+## Stats, heads, tabs
+
+- Stat: hero (the ringed .stat.hero tile), on (.stat.on), tone "red" or "blue" for the number.
+- PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
+- Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
+- Grids: .grid with --min; the classes .grid.min-120 / 160 / 230 / 280 / 300 / 420 replace inline --min styles. Do not add helper files that return a style object.
+
+## Text
+
+- .form-error: red 13px error text; add .full inside a flex row to make it take its own line. It hides when empty. (Replaces work-error, svc-error, co-error, contact-error.)
+- .foot-note: muted 13px hint text (mockup .foot-note). Replaces work-note, svc-hint, co-hint, contact-hint. For a checkbox label add .row-center.
+- .row-center: flex row, centred, 8px gap, wraps (replaces esg-inline-center).
+- .acts: the page-head and card button row; .fs and .tgl for fieldsets and checkbox rows; .stack for a tight column.
+- Pills are always 24px high and one line (no pill-wrap).
+
+## Deferred features
+
+DECISIONS.md defers ACRA sync, MAS sync, mailbox ingestion, SharePoint, overwrite restore, CSV export, DOCX and Sentroweb. The mockup shows their controls, so keep them where the mockup puts them, disabled, with a quiet note. Use DeferredControl (src/components/ui/DeferredControl.tsx):
+
+    <DeferredControl label="Export CSV" icon="docs" />                   // note: "Comes after launch"
+    <DeferredControl label="Sync from MAS" connector="MAS" size="sm" />  // note: "Needs the MAS connector"
+
+Never leave a silent dead button, and never hide the control.
+
+## Shell (already done; modules rely on it)
+
+- Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. The home and sign-in module must build those two pages (Business Assistant stub; the combined client-link preview start page) and add hidden entries for them in src/lib/nav/pages.ts, until then the two menu items lead to a 404.
+- Search palette (Ctrl K): pages plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
+- Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (draft or declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = envelopeAttention + forms + intake.
+- Theme: useTheme (src/components/shell/use-theme.ts) is the one source for every toggle.

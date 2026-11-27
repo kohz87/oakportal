@@ -23,7 +23,7 @@ export function RemoveShareholderForm({ companyId, shareholderId, name, onDone }
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="shareholderId" value={shareholderId} />
-      <p className="co-hint">{"Remove " + name + " from the shareholders? The details stay in the audit history."}</p>
+      <p className="foot-note">{"Remove " + name + " from the shareholders? The details stay in the audit history."}</p>
       <div className="co-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="danger" disabled={pending}>

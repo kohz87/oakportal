@@ -40,7 +40,7 @@ export function CompleteStageForm({ stageId, outcome, companies }: CompleteStage
         <TextArea name="notes" rows={2} maxLength={5000} />
       </Field>
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="work-error">
+        <p key={index} role="alert" className="form-error full">
           {message}
         </p>
       ))}

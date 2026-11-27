@@ -434,7 +434,7 @@ scripts/migration/fixture/seed/seed-vault-extras.ts — Processing records for t
 scripts/migration/verify/compare/id-finding.ts — The finding for an ID number that does not match
 tests/integration/score-triggers.test.ts — DB-backed tests for save, hand, ask, refusals and redaction, with fetch stubbed.
 
-## scripts/migration (added in Phase 7 close-out)
+## scripts/migration (close-out)
 scripts/migration/migrate/engine/cached-columns.ts — Target table columns, read once per run and cached
 scripts/migration/migrate/engine/claim-unique.ts — Records the unique values of a written row so later duplicates find it
 scripts/migration/migrate/engine/error-code.ts — Prisma error code for a failed row, never the message
@@ -466,7 +466,7 @@ docs/migration/RUNBOOK.md — Demo machine and switch-over runbook: backup, env 
 ## tests/integration
 tests/integration/shell-profile-companies.test.ts — signature specimen, sidebar recent companies, list columns and the bell
 
-## scripts/migration (added in Phase 7 review fixes)
+## scripts/migration (review fixes)
 scripts/migration/fixture/seed/seed-review-cases.ts — Made-up fixture rows for the review fixes: an orphan note tab, NRIC-bearing audit changes, one soft-deleted contact
 scripts/migration/fixture/backup/archive-entry.ts — entry type for the writer
 scripts/migration/fixture/backup/archive-writer.ts — writes an Oakcloud-format archive (test and fixture only)
@@ -632,6 +632,9 @@ tests/integration/oakcloud-import.test.ts — fixture backup into the test datab
 scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and missing/skipped notes
 scripts/mockup-compare/run.mjs — entry point; captures screenshots, styles, tokens and index
 scripts/mockup-compare/lib/constants.mjs — paths, widths, BASE_URL and mockup file defaults
+scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards mode with a base tag and opens one view by its hash
+scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for one app view: signed-in state, theme preference and colour scheme
+scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
 scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
 scripts/mockup-compare/lib/resolve-app-url.mjs — Oakportal URL with record ids resolved as check-screens does

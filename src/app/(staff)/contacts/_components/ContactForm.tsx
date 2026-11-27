@@ -47,7 +47,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
         ) : null}
       </div>
       <div className="acts contact-actions-end contact-section-gap">
-        {state && !state.ok ? <p className="contact-error" role="alert">{state.error}</p> : null}
+        {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
         <ButtonLink href={cancelHref}>Cancel</ButtonLink>
         <button type="submit" className="btn p" disabled={pending}>
           {mode === "create" ? "Create contact" : "Save changes"}

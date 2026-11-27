@@ -12,12 +12,12 @@ export function SendForSigningButton({ agreementId }: { agreementId: string }) {
   return (
     <form action={formAction}>
       <input type="hidden" name="agreementId" value={agreementId} />
-      <p className="co-hint">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
+      <p className="foot-note">Creates a signing envelope with the letter and the signers. Nothing is sent to them yet.</p>
       <Button type="submit" variant="primary" disabled={pending} icon="pen">
         {pending ? "Preparing…" : "Prepare for signing"}
       </Button>
       {state?.ok ? (
-        <p className="co-hint">
+        <p className="foot-note">
           Envelope ready. <Link href={"/documents/esigning?envelope=" + state.envelopeId}>Open it to send</Link>.
         </p>
       ) : null}

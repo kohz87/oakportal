@@ -1,5 +1,6 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { AppError, httpStatusOf } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
+import { httpStatusOf } from "@/lib/http-status-of";
 import { buildAuditCsv } from "@/server/audit-log/build-audit-csv";
 import { exportAuditLog } from "@/server/audit-log/export-audit-log";
 import { readAuditSearch } from "../_lib/read-audit-search";

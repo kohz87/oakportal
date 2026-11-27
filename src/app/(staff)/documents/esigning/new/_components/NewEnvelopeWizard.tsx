@@ -56,7 +56,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
         actions={<ButtonLink href="/documents/esigning" variant="ghost">Cancel</ButtonLink>}
       />
       {ctl.error ? (
-        <p role="alert" className="work-error">
+        <p role="alert" className="form-error full">
           {ctl.error}
         </p>
       ) : null}

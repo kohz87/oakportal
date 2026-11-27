@@ -34,7 +34,7 @@ export function BillingBulkBar({ ids, defaultBilledDate, onDone }: BillingBulkBa
         {"Mark " + ids.length + " as billed"}
       </Button>
       <FieldMessages messages={[...(errors.billedDate ?? []), ...(errors.ids ?? [])]} />
-      {state && !state.ok && !Object.keys(errors).length ? <p className="svc-error" role="alert">{state.error}</p> : null}
+      {state && !state.ok && !Object.keys(errors).length ? <p className="form-error" role="alert">{state.error}</p> : null}
     </form>
   );
 }

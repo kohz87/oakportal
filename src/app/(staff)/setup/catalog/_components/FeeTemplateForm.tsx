@@ -67,7 +67,7 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
       </label>
       {tiered ? (
         <fieldset className="svc-form fieldset-plain">
-          <legend className="svc-hint">Tiers</legend>
+          <legend className="foot-note">Tiers</legend>
           <div className="svc-two">
             <Field label="Pricing">
               <SelectInput name="tierMode" options={MODE_OPTIONS} defaultValue={tiers?.mode ?? "VOLUME"} />
@@ -95,7 +95,7 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
         </fieldset>
       ) : null}
       <FieldMessages messages={allErrors} />
-      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>{template ? "Save default fee" : "Add default fee"}</Button>

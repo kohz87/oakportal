@@ -4,8 +4,6 @@
 .vpage{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-width:0}
 .vpage canvas{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .vpage-empty{font-size:14px;color:var(--muted)}
-.seg a{height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:13.5px;text-decoration:none}
-.seg a.on{background:var(--ink);color:var(--onOak)}
 .vault-dup{color:var(--violet);font-size:12.5px}
 .vault-bin{color:var(--red)}
 @media(max-width:600px){.vthumbs{position:static}}

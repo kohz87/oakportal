@@ -33,7 +33,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
         <TextArea name="description" rows={2} />
       </Field>
       <FieldMessages messages={errors.description} />
-      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

@@ -28,7 +28,7 @@ export function FeeTemplateDialog({ variantId, variantName, templates }: FeeTemp
       <Button size="sm" onClick={() => setOpen(true)}>Default fees</Button>
       <Dialog open={open} onClose={close} label={"Default fees for " + variantName}>
         <h2>Default fees for {variantName}</h2>
-        <p className="svc-hint">Copied onto each new service of this variant. Changing a default later does not change fees already on a client.</p>
+        <p className="foot-note">Copied onto each new service of this variant. Changing a default later does not change fees already on a client.</p>
         <div className="list">
           {templates.length === 0 ? <p className="mut">No default fees yet.</p> : null}
           {templates.map((template) => (

@@ -114,7 +114,7 @@ prisma/migrations/20261127120000_money_fixes/migration.sql — Billing rows must
 prisma/seed-data/docs/agm-notice-doc.ts — Made-up notice of annual general meeting, with a repeat block over the shareholders and typed meeting details
 prisma/seed-data/docs/build-extra-document-html.ts — Plain HTML for one made-up document: the heading on every page, then that page's lines
 prisma/seed-data/docs/confidentiality-partial-doc.ts — Reusable confidentiality paragraph ({{> confidentiality}})
-prisma/seed-data/docs/count-document-rows.ts — Count lines for the Phase 3 rows in one workspace, for the seed summary
+prisma/seed-data/docs/count-document-rows.ts — Count the document rows (templates, generated documents, vault, requests) in one workspace, for the seed summary
 prisma/seed-data/docs/directors-resolution-doc.ts — Made-up written resolution of the directors, with repeat blocks over the officers
 prisma/seed-data/docs/engagement-letter-doc.ts — Made-up engagement letter. Uses the catalogue placeholders, a typed fee ("engagement.fee") and two partials
 prisma/seed-data/docs/extra-document-data.ts — Each entry becomes a page
@@ -125,7 +125,7 @@ prisma/seed-data/docs/seed-docs-letterhead.ts — A text-only letterhead (no ima
 prisma/seed-data/docs/seed-docs-preset.ts — One preset over the seeded templates. Skipped when a preset with that name exists
 prisma/seed-data/docs/seed-docs-request.ts — One open document request for Kopi Lane Holdings, created and sent through the real services
 prisma/seed-data/docs/seed-docs-templates.ts — Creates the seeded partials, then the templates (a template can refer to a partial)
-prisma/seed-data/docs/seed-documents.ts — seeds the Phase 3 sample data (letterhead, templates, generated documents, vault, request)
+prisma/seed-data/docs/seed-documents.ts — seeds the sample documents data (letterhead, templates, generated documents, vault, request)
 prisma/seed-data/docs/sign-off-partial-doc.ts — Reusable closing lines ({{> sign-off}})
 prisma/seed-data/docs/template-seed-data.ts — Made-up templates for the seeded firm. Typed keys (engagement.fee, meeting.*) are asked for in the Generate wizard
 

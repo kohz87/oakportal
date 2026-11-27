@@ -72,7 +72,7 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
           </Button>
         </span>
       </div>
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
     </>
   );
 }

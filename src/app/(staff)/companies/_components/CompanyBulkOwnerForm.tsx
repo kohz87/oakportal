@@ -42,7 +42,7 @@ export function CompanyBulkOwnerForm({ ids, ownerOptions, onDone }: CompanyBulkO
       <Button type="submit" disabled={pending || owner === CHOOSE}>
         Set owner
       </Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

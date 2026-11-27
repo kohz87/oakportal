@@ -26,7 +26,7 @@ export function RemoveHolidayButton({ calendarId, date, name }: RemoveHolidayBut
       <Button type="submit" size="sm" variant="ghost" disabled={pending}>
         Remove
       </Button>
-      {state && !state.ok && state.error ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok && state.error ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

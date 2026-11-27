@@ -135,7 +135,9 @@ src/lib/env/validate-env.ts — Validates required and optional environment vari
 
 ## src/lib
 src/lib/errors.test.ts — Tests for error classes
-src/lib/errors.ts — AppError family and httpStatusOf()
+src/lib/errors.ts — AppError and its four typed errors (not found, permission, validation, conflict), each with a code and HTTP status
+src/lib/http-status-of.test.ts — Tests for httpStatusOf
+src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 
 ## src/lib/http
 src/lib/http/client-ip.ts — client address from the socket header, or the rightmost forwarded entry when `TRUST_PROXY=true`; `undefined` otherwise.
@@ -260,7 +262,6 @@ src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD t
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
 
 ## src/lib/verify
-src/lib/verify/sample-certificate.ts — Sample certificate data for /verify
 
 ## src/lib/workspace
 src/lib/workspace/first-active-ctx.ts — Oldest ACTIVE membership as Ctx
@@ -546,7 +547,7 @@ src/lib/mcp/token/build-agent-token.ts — makes a token, its prefix and hash
 src/lib/mcp/token/expiry-from-days.ts — expiry moment from days
 src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
 src/lib/mcp/token/token-status.ts — active, expired or revoked status
-src/lib/mcp/tool-catalogue.ts — The tools Score will get through the MCP server (Phase 8)
+src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups
 src/lib/mcp/tool-types.ts — tool definition and state types
 src/lib/sharepoint/assert-fragment-size.ts — fragment size rule (320 KiB multiple, under 60 MiB)
 src/lib/sharepoint/build-client-folder-path.ts — Clients/company/subfolders path

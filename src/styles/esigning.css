@@ -7,7 +7,6 @@
 .esg-split { display: flex; justify-content: space-between; gap: 8px; }
 .esg-between { justify-content: space-between; }
 .esg-inline { display: flex; gap: 8px; }
-.esg-inline-center { display: flex; gap: 8px; align-items: center; }
 .esg-wrap { flex-wrap: wrap; }
 .esg-gap-12 { gap: 12px; }
 .esg-form-end { gap: 10px; align-items: end; }
@@ -38,8 +37,6 @@
 .pdf.fpage.esg-cross { cursor: crosshair; }
 .sgn i, .sgn-n { background: var(--c); }
 .chip.on.esg-signer-on { box-shadow: inset 0 0 0 2px var(--c); }
-.fld { left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); }
-.esg-notice { margin: 0; }
 .esg-cards { --min: 280px; }
 .esg-muted { color: var(--muted); }
 .esg-bar > span { width: var(--w); }

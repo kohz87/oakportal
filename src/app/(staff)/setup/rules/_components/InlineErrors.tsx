@@ -4,7 +4,7 @@ export function InlineErrors({ messages }: { messages: string[] }) {
   return (
     <>
       {messages.map((message) => (
-        <p key={message} className="work-error">{message}</p>
+        <p key={message} className="form-error full">{message}</p>
       ))}
     </>
   );

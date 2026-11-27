@@ -2,6 +2,7 @@
 export { ICONS, type IconName } from "./icons";
 export { Icon, type IconProps } from "./Icon";
 export { Button, type ButtonProps } from "./Button";
+export { DeferredControl, type DeferredControlProps } from "./DeferredControl";
 export { ButtonLink, type ButtonLinkProps } from "./ButtonLink";
 export { Pill, type PillProps, type PillTone } from "./Pill";
 export { Badge, type BadgeProps } from "./Badge";

@@ -30,7 +30,7 @@ export function UnlinkCompanyButton({ contactId, companyId, relationship }: Unli
       <Button size="sm" variant="ghost" onClick={unlink} disabled={pending}>
         Unlink
       </Button>
-      {error ? <p className="contact-error" role="alert">{error}</p> : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
     </span>
   );
 }

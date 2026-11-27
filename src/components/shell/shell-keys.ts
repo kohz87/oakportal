@@ -1,6 +1,9 @@
 /** localStorage key for the theme choice. Absent means follow the system. */
 export const THEME_STORAGE_KEY = "op_theme";
 
+/** Window event sent when the theme changes, so every toggle follows (ThemeToggle, the profile menu). */
+export const THEME_EVENT = "op:theme";
+
 /** Cookie holding the selected company id, read by server components. */
 export const COMPANY_COOKIE = "op_company";
 

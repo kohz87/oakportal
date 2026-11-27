@@ -15,9 +15,9 @@ export function GenerateLetterButton({ agreementId, label }: { agreementId: stri
         {pending ? "Rendering…" : label}
       </Button>
       {state?.ok && state.missing.length > 0 ? (
-        <p className="co-hint">Rendered. These letter details are still empty: {state.missing.join(", ")}.</p>
+        <p className="foot-note">Rendered. These letter details are still empty: {state.missing.join(", ")}.</p>
       ) : null}
-      {state?.ok && state.missing.length === 0 ? <p className="co-hint">Rendered from the current draft.</p> : null}
+      {state?.ok && state.missing.length === 0 ? <p className="foot-note">Rendered from the current draft.</p> : null}
       <FormError state={state} />
     </form>
   );

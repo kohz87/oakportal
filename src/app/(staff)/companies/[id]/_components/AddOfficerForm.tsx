@@ -52,7 +52,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <Field label="ID number">
         <TextInput name="idNumber" autoComplete="off" />
       </Field>
-      <p className="co-hint">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
+      <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />
       <Field label="Nationality">
         <TextInput name="nationality" />

@@ -16,7 +16,7 @@ export function ReopenButton({ occurrenceId }: ReopenButtonProps) {
     <form action={formAction} className="acts">
       <input type="hidden" name="id" value={occurrenceId} />
       <Button size="sm" type="submit" disabled={pending}>Reopen</Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

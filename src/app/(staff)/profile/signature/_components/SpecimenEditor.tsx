@@ -99,7 +99,7 @@ export function SpecimenEditor({ kind, width, height, label }: SpecimenEditorPro
           {pending ? "Saving..." : "Save " + label}
         </Button>
       </div>
-      {uploadError ? <p className="work-error" role="alert">{uploadError}</p> : null}
+      {uploadError ? <p className="form-error full" role="alert">{uploadError}</p> : null}
       <FormError state={state} />
       {state?.ok ? <p className="mut" role="status">Saved.</p> : null}
     </form>

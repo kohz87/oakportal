@@ -23,7 +23,7 @@ export function RemoveDetailButton({ contactId, detailId }: { contactId: string;
       <Button size="sm" variant="ghost" onClick={remove} disabled={pending}>
         Remove
       </Button>
-      {error ? <p className="contact-error" role="alert">{error}</p> : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
     </span>
   );
 }

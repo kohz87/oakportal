@@ -4,10 +4,10 @@ import { NAV_TIMEOUT_MS } from "./constants.mjs";
 import { firstLine } from "../../lib/screens/first-line.mjs";
 import { runClicks } from "./run-clicks.mjs";
 
-// Opens one side of a view, runs its clicks, reads styles when asked, saves a full-page screenshot, then runs the undo clicks.
-export async function visitSide(page, url, spec) {
+// Loads one side of a view (spec.load), runs its clicks, reads styles when asked, saves a full-page screenshot, then runs the undo clicks.
+export async function visitSide(page, spec) {
   try {
-    await page.goto(url, { waitUntil: "load", timeout: NAV_TIMEOUT_MS });
+    await spec.load(page);
     await page.waitForLoadState("networkidle", { timeout: NAV_TIMEOUT_MS }).catch(() => {});
     const notFound = await runClicks(page, spec.steps);
     await page.waitForTimeout(300);

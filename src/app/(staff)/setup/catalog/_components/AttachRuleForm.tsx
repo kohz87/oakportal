@@ -18,7 +18,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(attachRuleAction, null);
   const [chosen, setChosen] = useState(rules[0]?.id ?? "");
   if (rules.length === 0) {
-    return <p className="svc-hint">Every active deadline rule is already attached to this variant.</p>;
+    return <p className="foot-note">Every active deadline rule is already attached to this variant.</p>;
   }
   const current = rules.find((rule) => rule.id === chosen) ?? rules[0];
   const errors = state && !state.ok ? state.fieldErrors : {};
@@ -46,10 +46,10 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
           ))}
         </div>
       ) : (
-        <p className="svc-hint">This rule has no parameters.</p>
+        <p className="foot-note">This rule has no parameters.</p>
       )}
       <FieldMessages messages={errors.parameterDefaults} />
-      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
       <div className="svc-actions">
         <Button type="submit" variant="primary" disabled={pending}>
           Attach rule

@@ -19,7 +19,7 @@ export function PipelineActionButton({ action, pipelineId, label }: PipelineActi
       <Button type="submit" disabled={pending}>
         {label}
       </Button>
-      {state && !state.ok ? <p className="svc-error" role="alert">{state.error}</p> : null}
+      {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
     </form>
   );
 }

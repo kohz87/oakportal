@@ -47,7 +47,7 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
           <TextInput name="percentageHeld" inputMode="decimal" placeholder="For example 25.50" />
         </Field>
       </div>
-      <p className="co-hint">Shares are a whole number with no commas.</p>
+      <p className="foot-note">Shares are a whole number with no commas.</p>
       <FieldErrorText errors={errors.numberOfShares} />
       <FieldErrorText errors={errors.percentageHeld} />
       <Field label="Share class">
@@ -68,7 +68,7 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
           <TextInput name="idNumber" autoComplete="off" />
         </Field>
       </div>
-      <p className="co-hint">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
+      <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />
       <Field label="Nationality">
         <TextInput name="nationality" />

@@ -4,7 +4,7 @@ import { ButtonLink } from "./ButtonLink";
 export function EditRowLink({ href, label }: { href: string; label: string }) {
   return (
     <ButtonLink href={href} size="sm" icon="pen" aria-label={label} title={label}>
-      Edit
+      <span className="lbl">Edit</span>
     </ButtonLink>
   );
 }

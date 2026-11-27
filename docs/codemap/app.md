@@ -2,58 +2,179 @@
 
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
-## src/app/(auth)/change-password
-src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change
-
-## src/app/(auth)/change-password/actions
-src/app/(auth)/change-password/actions/change-password-action.ts — Server action: changes own password
-
-## src/app/(auth)/change-password
-src/app/(auth)/change-password/page.tsx — Change-password page (signed in)
-
-## src/app/(auth)/forgot-password
-src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; always shows "sent"
-
-## src/app/(auth)/forgot-password/actions
-src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
-
-## src/app/(auth)/forgot-password
-src/app/(auth)/forgot-password/page.tsx — Forgot-password page
+## src/app
+src/app/favicon.ico — Site icon
+src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
+src/app/layout.tsx — Root layout: html/body, title, globals.css
 
 ## src/app/(auth)
 src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
 
+## src/app/(auth)/change-password
+src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change
+src/app/(auth)/change-password/page.tsx — Change-password page (signed in)
+
+## src/app/(auth)/change-password/actions
+src/app/(auth)/change-password/actions/change-password-action.ts — Server action: changes own password
+
+## src/app/(auth)/forgot-password
+src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; always shows "sent"
+src/app/(auth)/forgot-password/page.tsx — Forgot-password page
+
+## src/app/(auth)/forgot-password/actions
+src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
+
 ## src/app/(auth)/login
 src/app/(auth)/login/LoginForm.tsx — Sign-in form (client) wired to signInAction
+src/app/(auth)/login/page.tsx — Sign-in page; reads ?next
 
 ## src/app/(auth)/login/actions
 src/app/(auth)/login/actions/sign-in-action.ts — Server action: checks credentials, sets session cookie
 
-## src/app/(auth)/login
-src/app/(auth)/login/page.tsx — Sign-in page; reads ?next
-
 ## src/app/(auth)/reset-password
 src/app/(auth)/reset-password/ResetPasswordForm.tsx — New-password form with live rule checklist
+src/app/(auth)/reset-password/page.tsx — Reset page; reads ?token
 
 ## src/app/(auth)/reset-password/actions
 src/app/(auth)/reset-password/actions/reset-password-action.ts — Server action: sets password from emailed token
 
-## src/app/(auth)/reset-password
-src/app/(auth)/reset-password/page.tsx — Reset page; reads ?token
-
-## src/app/(public)/f/[slug]
-
 ## src/app/(public)
 src/app/(public)/layout.tsx — Public frame for client links and certificate checks
 
+## src/app/(public)/f/[publicId]
+src/app/(public)/f/[publicId]/page.tsx — Public form page: state switch (404, closed, thank-you, link invalid, form)
+
+## src/app/(public)/f/[publicId]/_components
+src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — Submit and Save and continue later buttons
+src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices
+src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type
+src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.tsx — Dropdown answer
+src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, help text and control for one question
+src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer with its own upload button
+src/app/(public)/f/[publicId]/_components/PublicFormNotice.tsx — Notice sentence for a code
+src/app/(public)/f/[publicId]/_components/PublicFormResumeLink.tsx — Resume link shown once after saving
+src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards
+src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML or page break text
+src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers
+src/app/(public)/f/[publicId]/_components/PublicFormThanks.tsx — Thank-you card
+src/app/(public)/f/[publicId]/_components/PublicFormView.tsx — The form: one plain POST form with its buttons
+
+## src/app/(public)/f/[publicId]/_lib
+src/app/(public)/f/[publicId]/_lib/form-page-state.ts — Types for the public form page state
+src/app/(public)/f/[publicId]/_lib/load-form-page-state.ts — Decides what the public form page shows
+src/app/(public)/f/[publicId]/_lib/load-page-draft.ts — Loads the draft named in the query
+src/app/(public)/f/[publicId]/_lib/load-page-link.ts — Validates the personal contact link in the query
+
+## src/app/(public)/f/[publicId]/save-draft
+src/app/(public)/f/[publicId]/save-draft/route.ts — POST save and continue later
+
+## src/app/(public)/f/[publicId]/submit
+src/app/(public)/f/[publicId]/submit/route.ts — POST submit
+
+## src/app/(public)/f/[publicId]/upload
+src/app/(public)/f/[publicId]/upload/route.ts — POST upload one file answer
+
 ## src/app/(public)/r/[token]
-src/app/(public)/r/[token]/page.tsx — Document-request link: NotActiveCard (not built; Phase 3)
+src/app/(public)/r/[token]/page.tsx — Document-request link page: the upload view, or a plain state card when the link is closed, expired or unknown
+
+## src/app/(public)/r/[token]/_components
+src/app/(public)/r/[token]/_components/PublicNotice.tsx — notice line
+src/app/(public)/r/[token]/_components/PublicRequestItemCard.tsx — one item and its upload form
+src/app/(public)/r/[token]/_components/PublicRequestView.tsx — checklist layout
+src/app/(public)/r/[token]/_components/PublicStateCard.tsx — inactive and cancelled states
+src/app/(public)/r/[token]/_components/PublicThanksCard.tsx — all-received state
+
+## src/app/(public)/r/[token]/upload
+src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
 
 ## src/app/(public)/s/[token]
-src/app/(public)/s/[token]/page.tsx — Signing link: NotActiveCard (not built; Phase 3)
+src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's documents and steps, or a plain card when the link is not active
+
+## src/app/(public)/s/[token]/_components
+src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
+src/app/(public)/s/[token]/_components/ConsentPanel.tsx — Component: consent panel
+src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Component: decline panel
+src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card; certificate link only when completed.
+src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — Component: sign document fields
+src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes and an Open PDF link.
+src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature and Sign.
+src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type signature, with pointer scaling to bitmap pixels.
+src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
+src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
+src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
+
+## src/app/(public)/s/[token]/_lib
+src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
+src/app/(public)/s/[token]/_lib/access-cookie-name.ts — name of the per-recipient access cookie
+src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate limit for signing-file GETs.
+src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
+src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
+src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
+src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
+src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code only
+src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
+src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
+src/app/(public)/s/[token]/_lib/too-large.ts — The 413 response for a signing request body over the limit
+
+## src/app/(public)/s/[token]/code
+src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email
+
+## src/app/(public)/s/[token]/consent
+src/app/(public)/s/[token]/consent/route.ts — Records the consent
+
+## src/app/(public)/s/[token]/decline
+src/app/(public)/s/[token]/decline/route.ts — Route handler for /s/[token]/decline
+
+## src/app/(public)/s/[token]/documents/[docId]/file
+src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that serves one signer document inline.
+
+## src/app/(public)/s/[token]/sign
+src/app/(public)/s/[token]/sign/route.ts — Route handler for /s/[token]/sign
+
+## src/app/(public)/s/[token]/verify-code
+src/app/(public)/s/[token]/verify-code/route.ts — Route handler for /s/[token]/verify-code
 
 ## src/app/(public)/verify/[id]
 src/app/(public)/verify/[id]/page.tsx — rate-limited, shows not-found for non-completed envelopes.
+
+## src/app/(public)/verify/[id]/_components
+src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a PDF to compare its fingerprint with the signed copies
+src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
+src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
+src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Component: check result notice
+
+## src/app/(public)/verify/[id]/_lib
+src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certificate rate limit for certificate page views.
+
+## src/app/(public)/verify/[id]/check
+src/app/(public)/verify/[id]/check/route.ts — PDF hash check (25 MB cap)
+
+## src/app/(public)/verify/[id]/check/_lib
+src/app/(public)/verify/[id]/check/_lib/allow-check-post.ts — Allow check post
+
+## src/app/(public)/verify/[id]/download
+src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and 404-on-throw.
+src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; 404 if reading it fails.
+
+## src/app/(public)/verify/[id]/download/_lib
+src/app/(public)/verify/[id]/download/_lib/allow-download-get.ts — Per-IP and per-certificate rate limit for signed-copy downloads; no shared unknown bucket.
+src/app/(public)/verify/[id]/download/_lib/download-headers.ts — Headers for the signed PDF download: attachment, nosniff, no cache, no referrer.
+src/app/(public)/verify/[id]/download/_lib/parse-download-query.ts — Parses the a, x and s parameters of a completion link, or null when malformed.
+src/app/(public)/verify/[id]/download/_lib/plain-text.ts — Short no-store plain-text response for the download route's refusals.
+
+## src/app/(public)/verify/lookup
+src/app/(public)/verify/lookup/route.ts — GET redirect from the lookup form
+
+## src/app/(staff)
+src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, builds AppShell
+src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three cards (need a fix, for approval, due this week) with the Score strip
+
+## src/app/(staff)/_score/actions
+src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
+src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
+
+## src/app/(staff)/acra
+src/app/(staff)/acra/page.tsx — ACRA records search page (Open client link for UENs that are already companies)
 
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
@@ -61,20 +182,21 @@ src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an
 ## src/app/(staff)/acra/_lib
 src/app/(staff)/acra/_lib/acra-entity-type.test.ts — Tests for acra-entity-type
 src/app/(staff)/acra/_lib/acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type
-src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
-src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
 src/app/(staff)/acra/_lib/describe-acra-sync.test.ts — Tests for describe-acra-sync
 src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title
+src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
+src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
 
 ## src/app/(staff)/acra/actions
 src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: creates a prospect company from an ACRA entity
 
-## src/app/(staff)/acra
-src/app/(staff)/acra/page.tsx — ACRA records search page (Open client link for UENs that are already companies)
-
 ## src/app/(staff)/actions
+src/app/(staff)/actions/search-palette-action.ts — Server action behind the search palette: clients and people matching the typed text, checked against the person's permissions
 src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing the client ip) and redirects to login
 src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace
+
+## src/app/(staff)/communication
+src/app/(staff)/communication/page.tsx — Communication list page; company filter and log button need companies:read
 
 ## src/app/(staff)/communication/_components
 src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
@@ -94,493 +216,11 @@ src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for fo
 src/app/(staff)/communication/actions/form-to-log-input.ts — Reads the log-communication form into service input
 src/app/(staff)/communication/actions/log-communication-action.ts — Server action: logs a communication for the signed-in person
 
-## src/app/(staff)/communication
-src/app/(staff)/communication/page.tsx — Communication list page; company filter and log button need companies:read
-
-## src/app/(staff)/companies/[id]/audit
-src/app/(staff)/companies/[id]/audit/page.tsx — Placeholder page for /companies/[id]/audit (Phase 1)
-
-## src/app/(staff)/companies/[id]/edit
-src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page
-
-## src/app/(staff)/companies/[id]
-src/app/(staff)/companies/[id]/page.tsx — Placeholder page for /companies/[id] (Phase 1)
-
-## src/app/(staff)/companies/_components
-src/app/(staff)/companies/_components/CompanyForm.tsx — Company form used for create and edit; the add page also shows the officer, shareholder and charge rows
-src/app/(staff)/companies/_components/CompanyFormActivityCard.tsx — Form card for primary activity (SSIC code and description)
-src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address
-src/app/(staff)/companies/_components/CompanyFormCapitalCard.tsx — Form card for paid-up capital (issued shares and amount)
-src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx — Form card for year end and owner
-src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Form card for identity fields (UEN fixed after creation)
-src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles the owner = me filter
-src/app/(staff)/companies/_components/CompanySearch.tsx — Search box that writes ?q= into the URL
-src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
-src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list table with Columns chooser and row Edit
-src/app/(staff)/companies/_components/FieldError.tsx — Error message under a form field
-
-## src/app/(staff)/companies/_lib
-src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: people and addresses shared across clients
-src/app/(staff)/companies/_lib/build-companies-href.test.ts — Tests for build-companies-href
-src/app/(staff)/companies/_lib/build-companies-href.ts — Builds the companies list URL from filters
-src/app/(staff)/companies/_lib/build-owner-options.test.ts — Tests for build-owner-options
-src/app/(staff)/companies/_lib/build-owner-options.ts — Owner choices: Unassigned plus every workspace member
-src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
-src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
-src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cents-to-dollars-input
-src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
-src/app/(staff)/companies/_lib/company-form-defaults.test.ts — Tests for company-form-defaults
-src/app/(staff)/companies/_lib/company-form-defaults.ts — Form default values for an existing company
-src/app/(staff)/companies/_lib/company-form-input.ts — Type of the company form input the services take (incl. address and paid-up capital)
-src/app/(staff)/companies/_lib/describe-shared-person.test.ts — Tests for describeSharedPerson
-src/app/(staff)/companies/_lib/describe-shared-person.ts — One line naming a shared person's roles at their companies
-src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
-src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
-src/app/(staff)/companies/_lib/company-options.ts — Select options for entity type, status and year end
-src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
-src/app/(staff)/companies/_lib/echo-form-values.test.ts — Tests for echo-form-values
-src/app/(staff)/companies/_lib/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
-src/app/(staff)/companies/_lib/first-field-error.test.ts — Tests for first-field-error
-src/app/(staff)/companies/_lib/first-field-error.ts — First error message among given fields
-src/app/(staff)/companies/_lib/fye-option-value.test.ts — Tests for fye-option-value
-src/app/(staff)/companies/_lib/fye-option-value.ts — Builds the "month-day" select value for a year end
-src/app/(staff)/companies/_lib/join-with-and.ts — Joins words as "a, b and c"
-src/app/(staff)/companies/_lib/load-if-permitted.ts — Runs a loader, or returns null when the person lacks permission
-src/app/(staff)/companies/_lib/parse-fye-option-value.test.ts — Tests for parse-fye-option-value
-src/app/(staff)/companies/_lib/parse-fye-option-value.ts — Parses the "month-day" select value
-src/app/(staff)/companies/_lib/parse-stage-param.test.ts — Tests for parse-stage-param
-src/app/(staff)/companies/_lib/parse-stage-param.ts — Reads a company stage from the lower-case URL value
-src/app/(staff)/companies/_lib/read-company-form-extras.ts — Reads the registered address and paid-up capital fields of the company form
-src/app/(staff)/companies/_lib/read-capital-input.ts — Reads the paid-up capital fields of the company form
-src/app/(staff)/companies/_lib/read-company-form-input.test.ts — Tests for read-company-form-input
-src/app/(staff)/companies/_lib/read-company-form-input.ts — Turns the company form data into service input (blank optional fields become null)
-src/app/(staff)/companies/_lib/read-company-list-filters.test.ts — Tests for read-company-list-filters
-src/app/(staff)/companies/_lib/read-company-list-filters.ts — Reads the company list filters (q, stage, owner=me) from the URL
-src/app/(staff)/companies/_lib/to-company-action-state.test.ts — Tests for to-company-action-state
-src/app/(staff)/companies/_lib/to-company-action-state.ts — Maps a thrown error to a company form state
-src/app/(staff)/companies/_lib/to-date-input-value.test.ts — Tests for to-date-input-value
-src/app/(staff)/companies/_lib/to-date-input-value.ts — Formats a date as YYYY-MM-DD in Singapore time for date inputs
-
-## src/app/(staff)/companies/actions
-src/app/(staff)/companies/actions/create-company-action.ts — Server action: creates a company and opens it
-src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
-src/app/(staff)/companies/actions/bulk-archive-action.ts — form action for bulk archive
-src/app/(staff)/companies/actions/bulk-assign-owner-action.ts — form action for the bulk owner change
-src/app/(staff)/companies/actions/bulk-set-stage-action.ts — form action for the bulk stage change
-
-## src/app/(staff)/companies/bizfile
-src/app/(staff)/companies/bizfile/page.tsx — Upload BizFile screen (upload disabled until Phase 3)
-
-## src/app/(staff)/companies/new
-src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
-
 ## src/app/(staff)/companies
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
 
-## src/app/(staff)/contacts/_components
-src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — "Add detail" button that opens the form in a dialog
-src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
-src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Card of linked companies with a "Link company" dialog button
-src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
-src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email, phone and purposes fields of the contact form
-src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Card with ID, nationality and contact details (type as label, purposes as pills) and an "Add detail" button
-src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
-src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
-src/app/(staff)/contacts/_components/ContactSearchForm.tsx — Search box for the contacts list (name, email, ID number)
-src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
-src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
-src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
-src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
-src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
-src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — "Link company" button that opens the form in a dialog
-src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
-src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that merges a duplicate into this contact
-src/app/(staff)/contacts/_components/purpose-pills.test.ts — Tests for purposePills
-src/app/(staff)/contacts/_components/purpose-pills.ts — Purposes and label of a contact detail as pill texts
-src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — Button that removes a contact detail
-src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Button that reveals the full ID number
-src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — Button that ends a company link
-src/app/(staff)/contacts/_components/contact-form-initial.ts — Initial values for the contact form
-src/app/(staff)/contacts/_components/contact-list-href.test.ts — Tests for contactListHref
-src/app/(staff)/contacts/_components/contact-list-href.ts — Builds contacts list links with search and type
-src/app/(staff)/contacts/_components/id-type-select-options.test.ts — Tests for idTypeSelectOptions
-src/app/(staff)/contacts/_components/id-type-select-options.ts — Select options for ID types
-src/app/(staff)/contacts/_components/identification-type-options.test.ts — Tests for identificationTypeOptions
-src/app/(staff)/contacts/_components/identification-type-options.ts — ID type choices for a contact type
-
-## src/app/(staff)/contacts/[id]/audit
-src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit history page
-
-## src/app/(staff)/contacts/[id]/edit
-src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
-
-## src/app/(staff)/contacts/actions
-src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
-src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
-src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
-src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts
-src/app/(staff)/contacts/actions/read-contact-form.test.ts — Tests for readContactForm
-src/app/(staff)/contacts/actions/read-contact-form.ts — Reads the shared contact form fields
-src/app/(staff)/contacts/actions/record-duplicate-decision-action.ts — Server action: record a duplicate decision
-src/app/(staff)/contacts/actions/remove-contact-detail-action.ts — Server action: remove a contact detail
-src/app/(staff)/contacts/actions/reveal-id-number-action.ts — Server action: reveal a full ID number
-src/app/(staff)/contacts/actions/to-create-input.test.ts — Tests for toCreateInput
-src/app/(staff)/contacts/actions/to-create-input.ts — Turns the create form into createContact input
-src/app/(staff)/contacts/actions/to-detail-inputs.test.ts — Tests for toDetailInputs
-src/app/(staff)/contacts/actions/to-detail-inputs.ts — Turns the form email and phone into details for createContact
-src/app/(staff)/contacts/actions/to-update-input.test.ts — Tests for toUpdateInput
-src/app/(staff)/contacts/actions/to-update-input.ts — Turns the edit form into updateContact input
-src/app/(staff)/contacts/actions/unlink-contact-action.ts — Server action: unlink a contact from a company
-src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: update a contact
-
-## src/app/(staff)/contacts/_data
-src/app/(staff)/contacts/_data/load-company-options.ts — Loads company choices for the link-to-company form
-src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contact with details and companies, or 404s
-
-## src/app/(staff)/contacts/[id]
-src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
-
-## src/app/(staff)/contacts/new
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not the same and Merge
-src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button and confirm dialog naming the record that stays
-src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not the same person
-src/app/(staff)/contacts/duplicates/_lib/describe-duplicate-reasons.ts — Readable text for why two contacts look alike
-src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.test.ts — Tests for describeMasterReason
-src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence on why the left record of a duplicate pair stays in a merge
-src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page
-src/app/(staff)/contacts/new/page.tsx — Add contact page
-
-## src/app/(staff)/contacts
-src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button
-
-## src/app/(staff)/deadlines
-src/app/(staff)/deadlines/page.tsx — Placeholder page for /deadlines (Phase 2)
-src/app/(staff)/deadlines/proof/[id]/route.ts — GET route that streams the proof file of a closed deadline as a download; needs deadlines read
-src/app/(staff)/deadlines/proof/[id]/_lib/text-response.ts — Plain-text error response for the proof route with a fixed, safe message
-src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.ts — Download headers for a proof file (attachment, nosniff, safe media type)
-src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.test.ts — Tests for the proof download headers
-
-## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — Envelope page: signers, documents, delivery rules, signing links, audit trail and issued documents
-
-## src/app/(staff)/documents/esigning/new
-src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft
-
-## src/app/(staff)/documents/esigning
-src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging
-
-## src/app/(staff)/documents/forms/[id]/builder
-src/app/(staff)/documents/forms/[id]/builder/page.tsx — Placeholder page for /documents/forms/[id]/builder (Phase 3)
-
-## src/app/(staff)/documents/forms/[id]/drafts/[did]
-src/app/(staff)/documents/forms/[id]/drafts/[did]/page.tsx — Placeholder page for /documents/forms/[id]/drafts/[did] (Phase 3)
-
-## src/app/(staff)/documents/forms/[id]
-src/app/(staff)/documents/forms/[id]/page.tsx — Placeholder page for /documents/forms/[id] (Phase 3)
-
-## src/app/(staff)/documents/forms/[id]/responses/[rid]
-src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — Placeholder page for /documents/forms/[id]/responses/[rid] (Phase 3)
-
-## src/app/(staff)/documents/forms
-src/app/(staff)/documents/forms/page.tsx — Placeholder page for /documents/forms (Phase 3)
-
-## src/app/(staff)/documents/generate
-src/app/(staff)/documents/generate/page.tsx — Placeholder page for /documents/generate (Phase 3)
-
-## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — Placeholder page for /documents/generated/[id] (Phase 3)
-
-## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Placeholder page for /documents/generated (Phase 3)
-
-## src/app/(staff)/documents/intake
-src/app/(staff)/documents/intake/page.tsx — Placeholder page for /documents/intake (Phase 3)
-
-## src/app/(staff)/documents/vault/[id]
-src/app/(staff)/documents/vault/[id]/page.tsx — Placeholder page for /documents/vault/[id] (Phase 3)
-
-## src/app/(staff)/documents/vault
-src/app/(staff)/documents/vault/page.tsx — Placeholder page for /documents/vault (Phase 3)
-
-## src/app/(staff)
-src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, builds AppShell
-
-## src/app/(staff)/money/billing
-src/app/(staff)/money/billing/page.tsx — Placeholder page for /money/billing (Phase 4)
-src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
-src/app/(staff)/money/billing/_components/BillingBulkBar.tsx — billed date, reference and submit for selected rows
-src/app/(staff)/money/billing/_components/BillingCoverageBanner.tsx — coverage banner
-src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search and company filter
-src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts
-src/app/(staff)/money/billing/_components/BillingTable.tsx — table with selection, columns and row actions
-src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog and form
-src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
-src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card
-src/app/(staff)/money/billing/_components/ReopenButton.tsx — reopen button
-src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and form
-src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
-src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
-src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
-src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
-src/app/(staff)/money/billing/_lib/format-day-key.ts — day key to "25 Nov 2026"
-src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
-src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
-src/app/(staff)/money/billing/actions/defer-occurrence-action.ts — defer action
-src/app/(staff)/money/billing/actions/mark-occurrences-billed-action.ts — bulk billed action
-src/app/(staff)/money/billing/actions/reopen-occurrence-action.ts — reopen action
-src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive action
-src/app/(staff)/money/billing/actions/enter-occurrence-quantity-action.ts — server action: enter a tiered occurrence quantity via enterOccurrenceQuantity.
-src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
-
-## src/app/(staff)/money/coa
-src/app/(staff)/money/coa/page.tsx — Placeholder page for /money/coa (Phase 4)
-src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/AccountRowActions.tsx — Account row actions component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/AccountTree.tsx — uses CSS classes and `flattenAccountTree`.
-src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingRowActions.tsx — Mapping row actions component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings panel component of the chart of accounts screen.
-src/app/(staff)/money/coa/_lib/account-type-tone.ts — Account type tone helper for the chart of accounts screen.
-src/app/(staff)/money/coa/_lib/flatten-account-tree.ts — Flatten account tree helper for the chart of accounts screen.
-src/app/(staff)/money/coa/_lib/group-accounts.test.ts — Tests for group accounts (chart of accounts).
-src/app/(staff)/money/coa/_lib/group-accounts.ts — Group accounts helper for the chart of accounts screen.
-src/app/(staff)/money/coa/_lib/read-account-form.ts — Read account form helper for the chart of accounts screen.
-src/app/(staff)/money/coa/_lib/read-mapping-form.ts — Read mapping form helper for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/archive-account-action.ts — Archive account server action for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/create-account-action.ts — Create account server action for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/create-mapping-action.ts — Create mapping server action for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/delete-mapping-action.ts — Delete mapping server action for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/update-account-action.ts — Update account server action for the chart of accounts screen.
-src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
-
-## src/app/(staff)/money/fx
-src/app/(staff)/money/fx/page.tsx — Placeholder page for /money/fx (Phase 4)
-src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests for agreement status view (agreements).
-src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
-src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
-src/app/(staff)/money/agreements/_lib/form-list.ts — Form list helper for the agreements screen.
-src/app/(staff)/money/agreements/_lib/parse-amount-cents.test.ts — Tests for parse amount cents (agreements).
-src/app/(staff)/money/agreements/_lib/parse-amount-cents.ts — Parse amount cents helper for the agreements screen.
-src/app/(staff)/money/agreements/_lib/revalidate-agreement.ts — Revalidate agreement helper for the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — inline styles replaced by classes.
-src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
-src/app/(staff)/money/agreements/[id]/actions/activate-agreement-action.ts — Activate agreement server action for the agreements screen.
-src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.ts — Generate letter server action for the agreements screen.
-src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Send for signing server action for the agreements screen.
-src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
-src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
-src/app/(staff)/money/agreements/[id]/page.tsx — grids use classes.
-src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — inline styles replaced by classes.
-src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/RateFilters.tsx — Rate filters component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/RateRowActions.tsx — Rate row actions component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/SyncButtons.tsx — Quiet note that the MAS rate sync needs the connector (no buttons).
-src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
-src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
-src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
-src/app/(staff)/money/fx/actions/create-manual-rate-action.ts — Create manual rate server action for the exchange rates screen.
-src/app/(staff)/money/fx/actions/delete-manual-rate-action.ts — Delete manual rate server action for the exchange rates screen.
-src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual rate server action for the exchange rates screen.
-
-## src/app/(staff)
-src/app/(staff)/page.tsx — Home placeholder (greeting only)
-
-## src/app/(staff)/pipelines
-src/app/(staff)/pipelines/page.tsx — Placeholder page for /pipelines (Phase 2)
-
-## src/app/(staff)/profile/signature
-src/app/(staff)/profile/signature/page.tsx — Signature specimen page: your saved signature and initials with draw, upload and remove
-
-## src/app/(staff)/services
-src/app/(staff)/services/page.tsx — Placeholder page for /services (Phase 2)
-
-## src/app/(staff)/setup/audit
-src/app/(staff)/setup/audit/page.tsx — Placeholder page for /setup/audit (Phase 5)
-src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
-src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — GET filter form for the audit list
-src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with humanized wrapping action pill, raw name as title
-src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
-src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
-src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
-src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
-src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
-src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
-src/app/(staff)/setup/audit/export/route.ts — CSV download of the filtered audit log
-
-## src/app/(staff)/setup/backup
-src/app/(staff)/setup/backup/page.tsx — Placeholder page for /setup/backup (Phase 5)
-src/app/(staff)/setup/backup/[id]/download/content-disposition.ts — safe attachment header
-src/app/(staff)/setup/backup/[id]/download/route.ts — downloads a completed backup
-src/app/(staff)/setup/backup/_components/BackupRowActions.tsx — download and delete for one backup row
-src/app/(staff)/setup/backup/_components/BackupsTable.tsx — backup list table
-src/app/(staff)/setup/backup/_components/NewBackupButton.tsx — back up now button
-src/app/(staff)/setup/backup/_components/RestorePreviewPanel.tsx — picks a backup and previews restore
-src/app/(staff)/setup/backup/_components/RestorePreviewTable.tsx — restore preview counts table
-src/app/(staff)/setup/backup/_components/ScheduleForm.tsx — backup schedule form
-src/app/(staff)/setup/backup/_lib/backup-action-error.ts — maps backup errors to form state
-src/app/(staff)/setup/backup/_lib/backup-action-state.ts — backup action result type
-src/app/(staff)/setup/backup/_lib/backup-rows.ts — backup list display rows
-src/app/(staff)/setup/backup/_lib/backup-view.test.ts — unit tests for backup screen helpers
-src/app/(staff)/setup/backup/_lib/format-change.ts — signed change text
-src/app/(staff)/setup/backup/_lib/grid-min-style.ts — card grid style for the backup screen
-src/app/(staff)/setup/backup/_lib/human-model-name.ts — readable model name
-src/app/(staff)/setup/backup/_lib/next-run-text.ts — next scheduled run line
-src/app/(staff)/setup/backup/_lib/record-count.ts — row total from a manifest
-src/app/(staff)/setup/backup/_lib/restore-options.ts — completed backups as select options
-src/app/(staff)/setup/backup/_lib/schedule-form-values.ts — schedule form starting values
-src/app/(staff)/setup/backup/actions/create-backup-action.ts — starts a manual backup
-src/app/(staff)/setup/backup/actions/delete-backup-action.ts — deletes a backup
-src/app/(staff)/setup/backup/actions/preview-restore-action.ts — restore preview action
-src/app/(staff)/setup/backup/actions/save-backup-schedule-action.ts — saves the schedule form
-
-## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — Placeholder page for /setup/bin (Phase 5)
-src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
-src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text
-src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
-
-## src/app/(staff)/setup/calendar
-src/app/(staff)/setup/calendar/page.tsx — Placeholder page for /setup/calendar (Phase 5)
-
-## src/app/(staff)/setup/catalog
-src/app/(staff)/setup/catalog/page.tsx — Placeholder page for /setup/catalog (Phase 5)
-
-## src/app/(staff)/setup/connectors
-src/app/(staff)/setup/connectors/page.tsx — Placeholder page for /setup/connectors (Phase 5)
-src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA dataset and key
-src/app/(staff)/setup/connectors/_components/AiFields.tsx — AI provider, key, models
-src/app/(staff)/setup/connectors/_components/ConnectorDefaultButton.tsx — make-default button
-src/app/(staff)/setup/connectors/_components/ConnectorDrawer.tsx — configure and add drawer
-src/app/(staff)/setup/connectors/_components/ConnectorEnabledButton.tsx — switch on or off button
-src/app/(staff)/setup/connectors/_components/ConnectorFieldsByType.tsx — picks fields by type
-src/app/(staff)/setup/connectors/_components/ConnectorForm.tsx — configure form and test section
-src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card with the connector table
-src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
-src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
-src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
-src/app/(staff)/setup/connectors/_components/ConnectorTabs.tsx — connectors and usage tabs
-src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
-src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
-src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
-src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
-src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
-src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
-src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
-src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
-src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
-src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
-src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
-src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
-src/app/(staff)/setup/connectors/_lib/first-param.ts — first value of a repeatable search param
-src/app/(staff)/setup/connectors/_lib/planned-providers.ts — planned accounting providers
-src/app/(staff)/setup/connectors/_lib/purpose-model-text.ts — saved model for a purpose
-src/app/(staff)/setup/connectors/_lib/read-connector-form-values.ts — drawer FormData to service values
-src/app/(staff)/setup/connectors/_lib/read-connector-search.ts — URL state (tab, drawers)
-src/app/(staff)/setup/connectors/actions/save-connector-action.ts — save from the drawer
-src/app/(staff)/setup/connectors/actions/set-connector-default-action.ts — make default
-src/app/(staff)/setup/connectors/actions/set-connector-enabled-action.ts — switch on or off
-src/app/(staff)/setup/connectors/actions/test-connector-action.ts — run a test, optional send to the signed-in user
-
-## src/app/(staff)/setup/mcp
-src/app/(staff)/setup/mcp/page.tsx — MCP tools, agent tokens, Score connection and Score triggers
-src/app/(staff)/setup/mcp/_components/AgentTokensTable.tsx — agent tokens table
-src/app/(staff)/setup/mcp/_components/DisconnectScoreButton.tsx — disconnect Score button
-src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
-src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx — agent token form
-src/app/(staff)/setup/mcp/_components/RevokeTokenButton.tsx — revoke token button
-src/app/(staff)/setup/mcp/_components/ScoreConnectionPanel.tsx — Score status and connect form
-src/app/(staff)/setup/mcp/_components/TokenReveal.tsx — shows a new token once
-src/app/(staff)/setup/mcp/_components/ToolToggleList.tsx — list of tool switches
-src/app/(staff)/setup/mcp/_components/ToolToggleRow.tsx — one tool switch
-src/app/(staff)/setup/mcp/_lib/grid-min-style.ts — card grid style for the MCP screen
-src/app/(staff)/setup/mcp/_lib/mcp-action-error.ts — maps MCP errors to form state
-src/app/(staff)/setup/mcp/_lib/mcp-action-state.ts — MCP action result type
-src/app/(staff)/setup/mcp/_lib/mcp-view.test.ts — unit tests for MCP screen helpers
-src/app/(staff)/setup/mcp/_lib/score-status-text.ts — Score status line
-src/app/(staff)/setup/mcp/_lib/token-rows.ts — token table display rows
-src/app/(staff)/setup/mcp/_lib/token-status-pill.ts — token status label and tone
-src/app/(staff)/setup/mcp/_lib/tool-kind-label.ts — label for each tool kind
-src/app/(staff)/setup/mcp/actions/connect-score-action.ts — connects Score from the form
-src/app/(staff)/setup/mcp/actions/create-agent-token-action.ts — makes an agent token from the form
-src/app/(staff)/setup/mcp/actions/disconnect-score-action.ts — disconnects Score
-src/app/(staff)/setup/mcp/actions/revoke-agent-token-action.ts — revokes an agent token
-src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
-
-## src/app/(staff)/setup/partials/[id]
-src/app/(staff)/setup/partials/[id]/page.tsx — Placeholder page for /setup/partials/[id] (Phase 5)
-
-## src/app/(staff)/setup/partials
-src/app/(staff)/setup/partials/page.tsx — Placeholder page for /setup/partials (Phase 5)
-
-## src/app/(staff)/setup/roles
-src/app/(staff)/setup/roles/page.tsx — Placeholder page for /setup/roles (Phase 5)
-src/app/(staff)/setup/roles/_components/CreateRoleDialog.tsx — opens the create-role form
-src/app/(staff)/setup/roles/_components/CreateRoleForm.tsx — create-role form
-src/app/(staff)/setup/roles/_components/PermissionRow.tsx — one resource's checkboxes
-src/app/(staff)/setup/roles/_components/RenameRoleDialog.tsx — rename dialog
-src/app/(staff)/setup/roles/_components/RenameRoleForm.tsx — rename form
-src/app/(staff)/setup/roles/_components/RoleCardHeader.tsx — role title, rename and delete
-src/app/(staff)/setup/roles/_components/RoleList.tsx — role list links
-src/app/(staff)/setup/roles/_components/RolePermissionEditor.tsx — permission matrix form with Save
-src/app/(staff)/setup/roles/_lib/matrix-columns.ts — the five action columns
-src/app/(staff)/setup/roles/_lib/resource-labels.ts — labels for permission resources
-src/app/(staff)/setup/roles/actions/create-role-action.ts — create role server action
-src/app/(staff)/setup/roles/actions/delete-role-action.ts — delete server action
-src/app/(staff)/setup/roles/actions/rename-role-action.ts — rename server action
-src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and users screens
-src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
-
-## src/app/(staff)/setup/rules
-src/app/(staff)/setup/rules/page.tsx — Placeholder page for /setup/rules (Phase 5)
-
-## src/app/(staff)/setup/templates
-src/app/(staff)/setup/templates/page.tsx — Placeholder page for /setup/templates (Phase 5)
-
-## src/app/(staff)/setup/users
-src/app/(staff)/setup/users/page.tsx — Placeholder page for /setup/users (Phase 5)
-src/app/(staff)/setup/users/_components/ChangeRoleDialog.tsx — dialog for changing a role
-src/app/(staff)/setup/users/_components/ChangeRoleForm.tsx — role select form
-src/app/(staff)/setup/users/_components/InviteUserDialog.tsx — opens the invite form
-src/app/(staff)/setup/users/_components/InviteUserForm.tsx — name, email and role form
-src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell
-src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
-src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
-src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with row actions
-src/app/(staff)/setup/users/_lib/to-member-rows.ts — row view model with labels and tones
-src/app/(staff)/setup/users/actions/invite-user-action.ts — invite server action
-src/app/(staff)/setup/users/actions/remove-member-action.ts — remove server action
-src/app/(staff)/setup/users/actions/revalidate-users.ts — refreshes users and roles screens
-src/app/(staff)/setup/users/actions/set-member-active-action.ts — suspend or reactivate server action
-src/app/(staff)/setup/users/actions/update-member-role-action.ts — role change server action
-
-## src/app/(staff)/setup/workspace
-src/app/(staff)/setup/workspace/page.tsx — Placeholder page for /setup/workspace (Phase 5)
-src/app/(staff)/setup/workspace/_components/RemoveLogoButton.tsx — remove-logo button (client)
-src/app/(staff)/setup/workspace/_components/WorkspaceSettingsForm.tsx — name, time zone and logo form (client)
-src/app/(staff)/setup/workspace/actions/remove-workspace-logo-action.ts — remove-logo server action
-src/app/(staff)/setup/workspace/actions/save-workspace-action.ts — save name and logo server action
-src/app/(staff)/setup/workspace/logo/route.ts — serves the workspace logo for the preview
-
-## src/app/(staff)/tasks
-src/app/(staff)/tasks/page.tsx — Placeholder page for /tasks (Phase 2)
-
-## src/app
-src/app/favicon.ico — Site icon
-src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
-src/app/layout.tsx — Root layout: html/body, title, globals.css
+## src/app/(staff)/companies/[id]
+src/app/(staff)/companies/[id]/page.tsx — Client page: head card and the tab chosen by ?tab (overview, profile, contacts, services, screening, documents, signing, billing, activity)
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab
@@ -596,6 +236,7 @@ src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Head card of the 
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — Client page tabs as links in the section-tab strip (subnav/sn-tabs), one scrolling row
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: linked people with type, email, phone, role and flags
+src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — takes companyName and loads the company's generated documents
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
 src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
@@ -617,6 +258,7 @@ src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab wi
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Form to set the risk rating
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
+src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab: the company's envelopes from the e-signing list with a New envelope action
 src/app/(staff)/companies/[id]/_components/StageChips.tsx — Chips to move the company between lifecycle stages
 src/app/(staff)/companies/[id]/_components/SummaryContactsCard.tsx — Overview card of linked contacts
 src/app/(staff)/companies/[id]/_components/SummaryOfficersCard.tsx — Overview card of officers
@@ -645,248 +287,247 @@ src/app/(staff)/companies/[id]/_components/to-audit-row-view.ts — Turns an aud
 src/app/(staff)/companies/[id]/_components/to-options.ts — Turns enum values into select options
 src/app/(staff)/companies/[id]/_components/with-blank-option.ts — Adds a blank option to a select list
 
-## src/app/(staff)/companies/[id]/actions
-src/app/(staff)/companies/[id]/actions/add-officer-action.ts — Server action: adds an officer
-src/app/(staff)/companies/[id]/actions/add-shareholder-action.ts — Server action: adds a shareholder
-src/app/(staff)/companies/[id]/actions/assign-company-owner-action.ts — Server action: sets the owner to a workspace member or clears it
-src/app/(staff)/companies/[id]/actions/contact-hit.ts — Type of a contact search hit
-src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
-src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
-src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
-src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
-src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
-src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
-src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
-src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
-src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
-
-## Phase 3: documents (vault, requests, templates, generation)
-
-src/app/(public)/r/[token]/_components/PublicNotice.tsx — notice line
-src/app/(public)/r/[token]/_components/PublicRequestItemCard.tsx — one item and its upload form
-src/app/(public)/r/[token]/_components/PublicRequestView.tsx — checklist layout
-src/app/(public)/r/[token]/_components/PublicStateCard.tsx — inactive and cancelled states
-src/app/(public)/r/[token]/_components/PublicThanksCard.tsx — all-received state
-src/app/(public)/r/[token]/upload/route.ts — POST upload, 303 back to the page
-src/app/(staff)/_shared/option-label.ts — label for a picked value in a select option list
-src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
-src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
-src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
+## src/app/(staff)/companies/[id]/_components/documents
 src/app/(staff)/companies/[id]/_components/documents/CopyLinkButton.tsx — copies a request link
 src/app/(staff)/companies/[id]/_components/documents/DocumentDropZone.tsx — drop zone for vault uploads
 src/app/(staff)/companies/[id]/_components/documents/GeneratedDocumentsCard.tsx — shows the generated documents as linked rows
-src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
-src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
 src/app/(staff)/companies/[id]/_components/documents/RequestBlock.tsx — one request and its actions
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx — opens the request drawer
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
-src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — takes companyName and loads the company's generated documents
+src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
+src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
+src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
+src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
+
+## src/app/(staff)/companies/[id]/actions
+src/app/(staff)/companies/[id]/actions/add-officer-action.ts — Server action: adds an officer
+src/app/(staff)/companies/[id]/actions/add-shareholder-action.ts — Server action: adds a shareholder
+src/app/(staff)/companies/[id]/actions/assign-company-owner-action.ts — Server action: sets the owner to a workspace member or clears it
 src/app/(staff)/companies/[id]/actions/cancel-document-request-action.ts — cancel a request
+src/app/(staff)/companies/[id]/actions/contact-hit.ts — Type of a contact search hit
 src/app/(staff)/companies/[id]/actions/copy-request-link-action.ts — returns a request link
-src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — create and send a request
-src/app/(staff)/companies/[id]/actions/mark-item-received-action.ts — mark an item received
-src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
-src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
 src/app/(staff)/companies/[id]/actions/create-agreement-action.ts — Create agreement server action for the agreements screen.
+src/app/(staff)/companies/[id]/actions/create-document-request-action.ts — create and send a request
 src/app/(staff)/companies/[id]/actions/create-fee-line-action.ts — server action: add a fee line via createFeeLine.
+src/app/(staff)/companies/[id]/actions/end-officer-action.ts — Server action: ends an officer appointment
+src/app/(staff)/companies/[id]/actions/form-flag.test.ts — Tests for form-flag
+src/app/(staff)/companies/[id]/actions/form-flag.ts — Reads a checkbox from form data as true or false
+src/app/(staff)/companies/[id]/actions/link-contact-action.ts — Server action: links a contact to the company
+src/app/(staff)/companies/[id]/actions/mark-item-received-action.ts — mark an item received
 src/app/(staff)/companies/[id]/actions/remove-fee-line-action.ts — server action: remove a fee line via removeFeeLine.
+src/app/(staff)/companies/[id]/actions/remove-shareholder-action.ts — Server action: removes a shareholder
+src/app/(staff)/companies/[id]/actions/revalidate-company.ts — Refreshes the client page after a change
+src/app/(staff)/companies/[id]/actions/send-document-request-action.ts — send a draft
+src/app/(staff)/companies/[id]/actions/set-company-risk-action.ts — Server action: sets the risk rating
+src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server action: moves the company to another stage
+src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
 src/app/(staff)/companies/[id]/actions/update-fee-line-action.ts — server action: change a fee line via updateFeeLine.
-src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
-src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — wizard state and step container
-src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
-src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
-src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
-src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
-src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate
-src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
-src/app/(staff)/documents/generate/_lib/field-label.ts — key to label text
-src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
-src/app/(staff)/documents/generate/_lib/item-status-view.ts — pill label and tone per status
-src/app/(staff)/documents/generate/_lib/master-field-keys.ts — keys the batch must fill in
-src/app/(staff)/documents/generate/_lib/missing-master-values.ts — keys with no value
-src/app/(staff)/documents/generate/_lib/review-rows.ts — planned drafts before generation
-src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
-src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
-src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
-src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
-src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
-src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
-src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
-src/app/(staff)/documents/generated/_components/GeneratedSearchForm.tsx — A plain GET form, so search works without JavaScript and the URL holds the filter
-src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
-src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
-src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
-src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters
-src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
-src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status= and ?q= from the URL. Unknown values fall back to showing everything
-src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
-src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
-src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
-src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
-src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — draws PDF pages with pdf.js
-src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
-src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
-src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details card rows
-src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
-src/app/(staff)/documents/generated/[id]/actions/finalise-generated-action.ts — finalise server action
-src/app/(staff)/documents/generated/[id]/actions/set-document-comment-status-action.ts — resolve/reopen server action
-src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — unlock server action
-src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
-src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — A plain GET form, so the filters work without script. Status and view travel as hidden fields
-src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — The queue table. The document name opens the document; the Columns button chooses which columns show
-src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
-src/app/(staff)/documents/vault/_components/VaultStatusTiles.tsx — Status tiles. Each one is a link that sets the status filter and keeps the other filters
-src/app/(staff)/documents/vault/_components/VaultViewTabs.tsx — The two views of the vault: the processing queue, and search inside documents
-src/app/(staff)/documents/vault/_lib/enum-options.ts — Select options for an enum list, with a first "Not set" choice that clears the field
-src/app/(staff)/documents/vault/_lib/form-value.ts — The trimmed text of one form field, or null when it is missing or blank
-src/app/(staff)/documents/vault/_lib/form-values.ts — Every non-blank value of a multiple-select field
-src/app/(staff)/documents/vault/_lib/queue-status-tone.ts — Pill colour for a queue label. Unknown labels are grey
-src/app/(staff)/documents/vault/_lib/read-vault-list-params.ts — Reads the vault list filters from the URL. Unknown values fall back to the defaults
-src/app/(staff)/documents/vault/_lib/revalidate-vault.ts — Refreshes the vault list and one document after a change
-src/app/(staff)/documents/vault/_lib/tag-tone.test.ts — tests for tag tone
-src/app/(staff)/documents/vault/_lib/tag-tone.ts — Pill colour for a tag colour. Grey is the default
-src/app/(staff)/documents/vault/_lib/to-queue-row.test.ts — tests for to queue row
-src/app/(staff)/documents/vault/_lib/to-queue-row.ts — One queue row, with the words and formats the screen shows
-src/app/(staff)/documents/vault/_lib/to-vault-action-state.ts — Maps a thrown error to the form state. Only app errors (whose messages are written for people) are shown
-src/app/(staff)/documents/vault/_lib/vault-action-state.ts — What a vault form gets back from its server action
-src/app/(staff)/documents/vault/_lib/vault-event-label.test.ts — tests for vault event label
-src/app/(staff)/documents/vault/_lib/vault-event-label.ts — The history line for an event type. Unknown types read as plain words
-src/app/(staff)/documents/vault/_lib/vault-href.test.ts — tests for vault href
-src/app/(staff)/documents/vault/_lib/vault-href.ts — The vault list address for these filters, with the defaults left out. Overrides replace single fields
-src/app/(staff)/documents/vault/_lib/financial-error-result.test.ts — Tests for financialErrorResult
-src/app/(staff)/documents/vault/_lib/financial-error-result.ts — A thrown error as the short message the financial screens show
-src/app/(staff)/documents/vault/_lib/financial-write-message.test.ts — Tests for financialWriteMessage
-src/app/(staff)/documents/vault/_lib/financial-write-message.ts — What a person reads after saving or approving: done now, or sent to a person with approval (an agent's call)
-src/app/(staff)/documents/vault/[id]/_components/PageImage.tsx — An image document page. The file is served by our own route, so it is not run through the image optimiser
-src/app/(staff)/documents/vault/[id]/_components/VaultBinButton.tsx — move to bin or restore
-src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx — Edits the name, category, sub-category, company and contact links of a document
-src/app/(staff)/documents/vault/[id]/_components/VaultDetailTabs.tsx — the four panels of the side column
-src/app/(staff)/documents/vault/[id]/_components/VaultDuplicateCard.tsx — possible duplicate and decisions
-src/app/(staff)/documents/vault/[id]/_components/VaultFacts.tsx — The facts about the file, read-only. The editable fields sit under them
-src/app/(staff)/documents/vault/[id]/_components/VaultFormMessage.tsx — result line under a form
-src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.tsx — history list
-src/app/(staff)/documents/vault/[id]/_components/VaultLinkForm.tsx — links this document to another
-src/app/(staff)/documents/vault/[id]/_components/VaultLinksPanel.tsx — linked documents and link form
-src/app/(staff)/documents/vault/[id]/_components/VaultPageText.tsx — The text the reader found on one page. With marks on, each match of the search term is highlighted
-src/app/(staff)/documents/vault/[id]/_components/VaultPdfPage.tsx — Draws one page of a loaded PDF on a canvas. A page change or unmount cancels the draw in progress
-src/app/(staff)/documents/vault/[id]/_components/VaultTagChip.tsx — one tag with remove
-src/app/(staff)/documents/vault/[id]/_components/VaultTagForm.tsx — adds a tag
-src/app/(staff)/documents/vault/[id]/_components/VaultTagsPanel.tsx — tags and add-tag form
-src/app/(staff)/documents/vault/[id]/_components/VaultThumbs.tsx — Page thumbnails. The column stays in place while the page column scrolls (see vault.css)
-src/app/(staff)/documents/vault/[id]/_components/VaultUnlinkButton.tsx — removes one link
-src/app/(staff)/documents/vault/[id]/_components/VaultViewer.tsx — The document viewer: one page at a time with thumbnails, or all pages in a column
-src/app/(staff)/documents/vault/[id]/_components/VaultViewerNav.tsx — Previous and Next, with the page position in between
-src/app/(staff)/documents/vault/[id]/_lib/clamp-page.ts — keeps a page number in range
-src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.test.ts — unit test for the picker merge
-src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.ts — adds current values missing from a picker
-src/app/(staff)/documents/vault/[id]/_lib/split-highlight.test.ts — unit tests for highlight split and page clamp
-src/app/(staff)/documents/vault/[id]/_lib/split-highlight.ts — splits page text around search matches
-src/app/(staff)/documents/vault/[id]/_lib/use-pdf-document.ts — loads a PDF once in the browser
-src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.ts — headers for file responses
-src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.test.ts — unit tests for headers
-src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.ts — safe Content-Disposition with UTF-8 name
-src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed plain-text error responses
-src/app/(staff)/documents/vault/[id]/file/route.ts — streams a vault file (GET)
-src/app/(staff)/documents/vault/actions/add-vault-tag-action.ts — server action: add vault tag
-src/app/(staff)/documents/vault/actions/decide-vault-duplicate-action.ts — server action: decide vault duplicate
-src/app/(staff)/documents/vault/actions/link-vault-document-action.ts — server action: link vault document
-src/app/(staff)/documents/vault/actions/remove-vault-tag-action.ts — server action: remove vault tag
-src/app/(staff)/documents/vault/actions/set-vault-deleted-action.ts — Moves a document to the bin (form field mode "delete") or back out of it (mode "restore")
-src/app/(staff)/documents/vault/actions/unlink-vault-document-action.ts — server action: unlink vault document
-src/app/(staff)/documents/vault/actions/update-vault-document-action.ts — Saves the details form of a vault document. Blank company and category mean "none"
-src/app/(staff)/documents/vault/actions/upload-vault-file-action.ts — Uploads one file from the upload screen. The screen sends the files one at a time, so each has its own result
-src/app/(staff)/documents/vault/actions/approve-financial-action.ts — Approves the financial details of a document
-src/app/(staff)/documents/vault/actions/read-financial-action.ts — Reads one document as an invoice, receipt or bill with the AI connector
-src/app/(staff)/documents/vault/actions/save-financial-action.ts — Saves a person's corrections to the financial details of a document
-src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
-src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
-src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — company, category, files and start button
-src/app/(staff)/documents/vault/upload/_lib/add-picked-file.ts — picked file row; over 25 MB fails at once
-src/app/(staff)/documents/vault/upload/_lib/run-upload-queue.ts — sends files one at a time
-src/app/(staff)/documents/vault/upload/_lib/upload-helpers.test.ts — unit tests for picked files and progress
-src/app/(staff)/documents/vault/upload/_lib/upload-progress.ts — progress width per file state
-src/app/(staff)/documents/vault/upload/_lib/build-upload-form.test.ts — Tests for buildUploadForm
-src/app/(staff)/documents/vault/upload/_lib/build-upload-form.ts — The form data for one upload call: the files and every option, under the names the upload action reads
-src/app/(staff)/documents/vault/upload/_lib/upload-options.ts — The choices made on the upload screen, sent with each file
-src/app/(staff)/documents/vault/upload/page.tsx — upload screen
-src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
-src/app/(staff)/setup/_lib/echo-form-values.ts — echoes submitted text fields after an error
-src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
-src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
-src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
-src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
-src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
-src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — partial form with the editor and Save
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial
-src/app/(staff)/setup/partials/actions/create-partial-action.ts — server action: create a partial
-src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
-src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor and Save
-src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page (replaces nothing; new route)
-src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
-src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template
+src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
 
-## src/app/(public)/s/[token]/_components
-src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
-src/app/(public)/s/[token]/_components/ConsentPanel.tsx — Component: consent panel
-src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Component: decline panel
-src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card; certificate link only when completed.
-src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — Component: sign document fields
-src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature and Sign.
-src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type signature, with pointer scaling to bitmap pixels.
-src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
-src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
-src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
-src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes and an Open PDF link.
+## src/app/(staff)/companies/[id]/audit
+src/app/(staff)/companies/[id]/audit/page.tsx — Company audit history: every change with who made it, filtered by kind; a message when the person may not read it
 
-## src/app/(public)/s/[token]/_lib
-src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
-src/app/(public)/s/[token]/_lib/access-cookie-name.ts — name of the per-recipient access cookie
-src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST limit for signing links.
-src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
-src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
-src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
-src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code only
-src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
-src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
-src/app/(public)/s/[token]/_lib/too-large.ts — only the 413 response now
-src/app/(public)/s/[token]/_lib/allow-link-get.ts — per-token and per-IP rate limit for signing-file GETs.
+## src/app/(staff)/companies/[id]/edit
+src/app/(staff)/companies/[id]/edit/page.tsx — Edit company page
 
-## src/app/(public)/s/[token]/code
-src/app/(public)/s/[token]/code/route.ts — Sends a one-time code to the signer's email
+## src/app/(staff)/companies/_components
+src/app/(staff)/companies/_components/ChargeRow.tsx — One charge row of the add-company form
+src/app/(staff)/companies/_components/CompanyBulkArchive.tsx — archive button with a confirm dialog
+src/app/(staff)/companies/_components/CompanyBulkBar.tsx — bar shown when companies are ticked
+src/app/(staff)/companies/_components/CompanyBulkOwnerForm.tsx — bulk owner picker and apply button
+src/app/(staff)/companies/_components/CompanyBulkStageForm.tsx — bulk stage picker and apply button
+src/app/(staff)/companies/_components/CompanyForm.tsx — Company form used for create and edit; the add page also shows the officer, shareholder and charge rows
+src/app/(staff)/companies/_components/CompanyFormActivityCard.tsx — Form card for primary activity (SSIC code and description)
+src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address
+src/app/(staff)/companies/_components/CompanyFormCapitalCard.tsx — Form card for paid-up capital (issued shares and amount)
+src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx — Form card for year end and owner
+src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Form card for identity fields (UEN fixed after creation)
+src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional officer, shareholder and charge sections of the add-company form
+src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles the owner = me filter
+src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
+src/app/(staff)/companies/_components/CompanySearch.tsx — Search box that writes ?q= into the URL
+src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
+src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list table with Columns chooser and row Edit
+src/app/(staff)/companies/_components/FieldError.tsx — Error message under a form field
+src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
+src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: people and addresses shared across clients
+src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
+src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
 
-## src/app/(public)/s/[token]/consent
-src/app/(public)/s/[token]/consent/route.ts — Records the consent
+## src/app/(staff)/companies/_lib
+src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
+src/app/(staff)/companies/_lib/build-companies-href.test.ts — Tests for build-companies-href
+src/app/(staff)/companies/_lib/build-companies-href.ts — Builds the companies list URL from filters
+src/app/(staff)/companies/_lib/build-owner-options.test.ts — Tests for build-owner-options
+src/app/(staff)/companies/_lib/build-owner-options.ts — Owner choices: Unassigned plus every workspace member
+src/app/(staff)/companies/_lib/bulk-done-text.test.ts — tests for the toast text
+src/app/(staff)/companies/_lib/bulk-done-text.ts — toast text after a bulk change
+src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cents-to-dollars-input
+src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
+src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
+src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
+src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
+src/app/(staff)/companies/_lib/company-form-defaults.test.ts — Tests for company-form-defaults
+src/app/(staff)/companies/_lib/company-form-defaults.ts — Form default values for an existing company
+src/app/(staff)/companies/_lib/company-form-input.ts — Type of the company form input the services take (incl. address and paid-up capital)
+src/app/(staff)/companies/_lib/company-options.ts — Select options for entity type, status and year end
+src/app/(staff)/companies/_lib/company-saved-view-schema.ts — zod schema for a saved companies view
+src/app/(staff)/companies/_lib/company-saved-views-key.ts — browser storage key per workspace and person
+src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved views
+src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
+src/app/(staff)/companies/_lib/describe-shared-person.test.ts — Tests for describeSharedPerson
+src/app/(staff)/companies/_lib/describe-shared-person.ts — One line naming a shared person's roles at their companies
+src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
+src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
+src/app/(staff)/companies/_lib/echo-form-values.test.ts — Tests for echo-form-values
+src/app/(staff)/companies/_lib/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
+src/app/(staff)/companies/_lib/first-field-error.test.ts — Tests for first-field-error
+src/app/(staff)/companies/_lib/first-field-error.ts — First error message among given fields
+src/app/(staff)/companies/_lib/fye-option-value.test.ts — Tests for fye-option-value
+src/app/(staff)/companies/_lib/fye-option-value.ts — Builds the "month-day" select value for a year end
+src/app/(staff)/companies/_lib/join-with-and.ts — Joins words as "a, b and c"
+src/app/(staff)/companies/_lib/load-if-permitted.ts — Runs a loader, or returns null when the person lacks permission
+src/app/(staff)/companies/_lib/parse-fye-option-value.test.ts — Tests for parse-fye-option-value
+src/app/(staff)/companies/_lib/parse-fye-option-value.ts — Parses the "month-day" select value
+src/app/(staff)/companies/_lib/parse-stage-param.test.ts — Tests for parse-stage-param
+src/app/(staff)/companies/_lib/parse-stage-param.ts — Reads a company stage from the lower-case URL value
+src/app/(staff)/companies/_lib/party-fields.ts — Field names and limits of the repeatable party rows
+src/app/(staff)/companies/_lib/party-options.ts — Select options for officer roles, ID types and shareholder types
+src/app/(staff)/companies/_lib/party-row-count.ts — Counts the rows to show again from echoed form values
+src/app/(staff)/companies/_lib/party-row-props.ts — Props shared by the party row components
+src/app/(staff)/companies/_lib/read-bulk-company-ids.test.ts — tests for reading ticked ids
+src/app/(staff)/companies/_lib/read-bulk-company-ids.ts — reads ticked company ids from a form
+src/app/(staff)/companies/_lib/read-capital-input.ts — Reads the paid-up capital fields of the company form
+src/app/(staff)/companies/_lib/read-company-form-extras.ts — Reads the registered address and paid-up capital fields of the company form
+src/app/(staff)/companies/_lib/read-company-form-input.test.ts — Tests for read-company-form-input
+src/app/(staff)/companies/_lib/read-company-form-input.ts — Turns the company form data into service input (blank optional fields become null)
+src/app/(staff)/companies/_lib/read-company-list-filters.test.ts — Tests for read-company-list-filters
+src/app/(staff)/companies/_lib/read-company-list-filters.ts — Reads the company list filters (q, stage, owner=me) from the URL
+src/app/(staff)/companies/_lib/read-company-party-input.ts — Turns the party rows of the form into service input
+src/app/(staff)/companies/_lib/read-company-saved-views.ts — reads saved views from storage, dropping bad entries
+src/app/(staff)/companies/_lib/read-party-rows.ts — Reads the filled-in rows of one repeatable section from the form
+src/app/(staff)/companies/_lib/to-company-action-state.test.ts — Tests for to-company-action-state
+src/app/(staff)/companies/_lib/to-company-action-state.ts — Maps a thrown error to a company form state
+src/app/(staff)/companies/_lib/to-company-row-view.test.ts — tests for the row view
+src/app/(staff)/companies/_lib/to-company-row-view.ts — adds the select placeholder and formatted paid-up capital to a row
+src/app/(staff)/companies/_lib/to-date-input-value.test.ts — Tests for to-date-input-value
+src/app/(staff)/companies/_lib/to-date-input-value.ts — Formats a date as YYYY-MM-DD in Singapore time for date inputs
+src/app/(staff)/companies/_lib/write-company-saved-views.ts — writes saved views to storage
 
-## src/app/(public)/s/[token]/decline
-src/app/(public)/s/[token]/decline/route.ts — Route handler for /s/[token]/decline
+## src/app/(staff)/companies/actions
+src/app/(staff)/companies/actions/bulk-archive-action.ts — form action for bulk archive
+src/app/(staff)/companies/actions/bulk-assign-owner-action.ts — form action for the bulk owner change
+src/app/(staff)/companies/actions/bulk-set-stage-action.ts — form action for the bulk stage change
+src/app/(staff)/companies/actions/create-company-action.ts — Server action: creates a company and opens it
+src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
 
-## src/app/(public)/s/[token]/sign
-src/app/(public)/s/[token]/sign/route.ts — Route handler for /s/[token]/sign
+## src/app/(staff)/companies/bizfile
+src/app/(staff)/companies/bizfile/page.tsx — Upload BizFile: AI reads the PDF and its changes go to the intake inbox for review before anything is saved
 
-## src/app/(public)/s/[token]/verify-code
-src/app/(public)/s/[token]/verify-code/route.ts — Route handler for /s/[token]/verify-code
+## src/app/(staff)/companies/bizfile/_components
+src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — Choose a BizFile and its company
 
-## src/app/(public)/verify/[id]/_components
-src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a PDF to compare its fingerprint with the signed copies
-src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
-src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — inline style replaced by a class
-src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Component: check result notice
+## src/app/(staff)/companies/bizfile/_lib
+src/app/(staff)/companies/bizfile/_lib/bizfile-upload-state.ts — What the BizFile upload form gets back from its server action
+src/app/(staff)/companies/bizfile/_lib/text-form-field.ts — A trimmed text value from a submitted form, or "" when the field is missing or not text
 
-## src/app/(public)/verify/[id]/check/_lib
-src/app/(public)/verify/[id]/check/_lib/allow-check-post.ts — Allow check post
+## src/app/(staff)/companies/bizfile/actions
+src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores the BizFile in the vault as a BizFile sub-category of the company, reads it, and opens the intake item
 
-## src/app/(public)/verify/[id]/check
-src/app/(public)/verify/[id]/check/route.ts — PDF hash check (25 MB cap)
+## src/app/(staff)/companies/new
+src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
 
-## src/app/(public)/verify/lookup
-src/app/(public)/verify/lookup/route.ts — GET redirect from the lookup form
+## src/app/(staff)/contacts
+src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button
+
+## src/app/(staff)/contacts/[id]
+src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
+
+## src/app/(staff)/contacts/[id]/audit
+src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit history page
+
+## src/app/(staff)/contacts/[id]/edit
+src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
+
+## src/app/(staff)/contacts/_components
+src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — "Add detail" button that opens the form in a dialog
+src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
+src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Card of linked companies with a "Link company" dialog button
+src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
+src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email, phone and purposes fields of the contact form
+src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Card with ID, nationality and contact details (type as label, purposes as pills) and an "Add detail" button
+src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
+src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
+src/app/(staff)/contacts/_components/ContactSearchForm.tsx — Search box for the contacts list (name, email, ID number)
+src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
+src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
+src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
+src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
+src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — "Link company" button that opens the form in a dialog
+src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
+src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that merges a duplicate into this contact
+src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — Button that removes a contact detail
+src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Button that reveals the full ID number
+src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — Button that ends a company link
+src/app/(staff)/contacts/_components/contact-form-initial.ts — Initial values for the contact form
+src/app/(staff)/contacts/_components/contact-list-href.test.ts — Tests for contactListHref
+src/app/(staff)/contacts/_components/contact-list-href.ts — Builds contacts list links with search and type
+src/app/(staff)/contacts/_components/id-type-select-options.test.ts — Tests for idTypeSelectOptions
+src/app/(staff)/contacts/_components/id-type-select-options.ts — Select options for ID types
+src/app/(staff)/contacts/_components/identification-type-options.test.ts — Tests for identificationTypeOptions
+src/app/(staff)/contacts/_components/identification-type-options.ts — ID type choices for a contact type
+src/app/(staff)/contacts/_components/purpose-pills.test.ts — Tests for purposePills
+src/app/(staff)/contacts/_components/purpose-pills.ts — Purposes and label of a contact detail as pill texts
+
+## src/app/(staff)/contacts/_data
+src/app/(staff)/contacts/_data/load-company-options.ts — Loads company choices for the link-to-company form
+src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contact with details and companies, or 404s
+
+## src/app/(staff)/contacts/actions
+src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
+src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
+src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
+src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts
+src/app/(staff)/contacts/actions/read-contact-form.test.ts — Tests for readContactForm
+src/app/(staff)/contacts/actions/read-contact-form.ts — Reads the shared contact form fields
+src/app/(staff)/contacts/actions/record-duplicate-decision-action.ts — Server action: record a duplicate decision
+src/app/(staff)/contacts/actions/remove-contact-detail-action.ts — Server action: remove a contact detail
+src/app/(staff)/contacts/actions/reveal-id-number-action.ts — Server action: reveal a full ID number
+src/app/(staff)/contacts/actions/to-create-input.test.ts — Tests for toCreateInput
+src/app/(staff)/contacts/actions/to-create-input.ts — Turns the create form into createContact input
+src/app/(staff)/contacts/actions/to-detail-inputs.test.ts — Tests for toDetailInputs
+src/app/(staff)/contacts/actions/to-detail-inputs.ts — Turns the form email and phone into details for createContact
+src/app/(staff)/contacts/actions/to-update-input.test.ts — Tests for toUpdateInput
+src/app/(staff)/contacts/actions/to-update-input.ts — Turns the edit form into updateContact input
+src/app/(staff)/contacts/actions/unlink-contact-action.ts — Server action: unlink a contact from a company
+src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: update a contact
+
+## src/app/(staff)/contacts/duplicates
+src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page
+
+## src/app/(staff)/contacts/duplicates/_components
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not the same and Merge
+src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button and confirm dialog naming the record that stays
+src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not the same person
+
+## src/app/(staff)/contacts/duplicates/_lib
+src/app/(staff)/contacts/duplicates/_lib/describe-duplicate-reasons.ts — Readable text for why two contacts look alike
+src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.test.ts — Tests for describeMasterReason
+src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence on why the left record of a duplicate pair stays in a merge
+
+## src/app/(staff)/contacts/new
+src/app/(staff)/contacts/new/page.tsx — Add contact page
+
+## src/app/(staff)/documents/esigning
+src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging
+
+## src/app/(staff)/documents/esigning/[id]
+src/app/(staff)/documents/esigning/[id]/page.tsx — Envelope page: signers, documents, delivery rules, signing links, audit trail and issued documents
 
 ## src/app/(staff)/documents/esigning/[id]/_components
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns
@@ -929,9 +570,10 @@ src/app/(staff)/documents/esigning/[id]/artifacts/[artifactId]/file/route.ts —
 src/app/(staff)/documents/esigning/[id]/documents/[docId]/file/route.ts — Route handler for /documents/esigning/[id]/documents/[docId]/file
 
 ## src/app/(staff)/documents/esigning/_components
-src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — inline styles replaced; progress width via --w
+src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes with a progress bar (width set through --w)
 src/app/(staff)/documents/esigning/_components/EsigningPager.tsx — Component: esigning pager
 src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — Component: esigning queue table
+src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
 src/app/(staff)/documents/esigning/_components/EsigningTabs.tsx — Component: esigning tabs
 src/app/(staff)/documents/esigning/_components/EsigningViewToggle.tsx — Switches the list between the table and the cards
 src/app/(staff)/documents/esigning/_components/envelope-list-row.ts — Envelope list row
@@ -943,15 +585,22 @@ src/app/(staff)/documents/esigning/_lib/file-response.ts — File response
 src/app/(staff)/documents/esigning/_lib/first-search-value.ts — First search value
 src/app/(staff)/documents/esigning/_lib/read-envelope-list-params.test.ts — Tests for read envelope list params
 src/app/(staff)/documents/esigning/_lib/read-envelope-list-params.ts — Read envelope list params
+src/app/(staff)/documents/esigning/_lib/read-saved-views.ts — Reads the saved envelope-list views from browser storage
+src/app/(staff)/documents/esigning/_lib/saved-view-schema.ts — Zod shape and limits of a saved envelope-list view
+src/app/(staff)/documents/esigning/_lib/saved-views-key.ts — Browser storage key of one person's saved views
+src/app/(staff)/documents/esigning/_lib/write-saved-views.ts — Writes the saved envelope-list views to browser storage
+
+## src/app/(staff)/documents/esigning/new
+src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft
 
 ## src/app/(staff)/documents/esigning/new/_components
 src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.tsx — Component: access expiry card
-src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — no longer locked; disabled only while busy
+src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; the company can be changed until the envelope is sent
 src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — Component: completion card
 src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Component: contact search card
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — Component: copy to card
 src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — Component: delivery method card
-src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — copy select now works and saves
+src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — Who signs which document: a tick per signer and document, and who gets a copy of each
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — Component: document source panel
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
@@ -990,9 +639,9 @@ src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — ad
 src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany and setVisibility
 
 ## src/app/(staff)/documents/esigning/new/_data
-src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live) so the wizard opens with it filled in
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
+src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live) so the wizard opens with it filled in
 
 ## src/app/(staff)/documents/esigning/new/_lib
 src/app/(staff)/documents/esigning/new/_lib/access-code.ts — whether signers need a one-time code
@@ -1005,6 +654,7 @@ src/app/(staff)/documents/esigning/new/_lib/clamp-rect.ts — keeps a box on the
 src/app/(staff)/documents/esigning/new/_lib/default-title.test.ts — Tests for default title
 src/app/(staff)/documents/esigning/new/_lib/default-title.ts — envelope title from the first document
 src/app/(staff)/documents/esigning/new/_lib/default-wording.ts — default email subject and message
+src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.test.ts — regression test that the delivery payload passes the service schema
 src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.ts — delivery as the service takes it
 src/app/(staff)/documents/esigning/new/_lib/documents-covered.ts — every document has a signer
 src/app/(staff)/documents/esigning/new/_lib/envelope-file-url.ts — URL of a document's original PDF
@@ -1062,7 +712,6 @@ src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.test.ts — T
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.ts — ticks a signer onto a document
 src/app/(staff)/documents/esigning/new/_lib/wizard-schemas.ts — zod schemas for action inputs
 src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state shapes
-src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.test.ts — regression test that the delivery payload passes the service schema
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
@@ -1085,37 +734,15 @@ src/app/(staff)/documents/esigning/new/actions/set-document-visibility-action.ts
 src/app/(staff)/documents/esigning/new/actions/update-draft-company-action.ts — server action changing a draft's company
 src/app/(staff)/documents/esigning/new/actions/upload-document-action.ts — Upload document action
 src/app/(staff)/documents/esigning/new/actions/upload-limits.ts — 25 MB limit and allowed upload types
-src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.ts — problems that stop sending now
+src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.ts — Server action that lists the problems that would stop the envelope from being sent
 
-## src/app/(staff)/documents/vault/_components
-src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
+## src/app/(staff)/documents/forms
+src/app/(staff)/documents/forms/page.tsx — Forms list: status tabs, a card per form and the new-form panel
 
-## Forms and intake (added with the forms and intake build)
-src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — Submit and Save and continue later buttons
-src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices
-src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type
-src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.tsx — Dropdown answer
-src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, help text and control for one question
-src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer with its own upload button
-src/app/(public)/f/[publicId]/_components/PublicFormNotice.tsx — Notice sentence for a code
-src/app/(public)/f/[publicId]/_components/PublicFormResumeLink.tsx — Resume link shown once after saving
-src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards
-src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML or page break text
-src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers
-src/app/(public)/f/[publicId]/_components/PublicFormThanks.tsx — Thank-you card
-src/app/(public)/f/[publicId]/_components/PublicFormView.tsx — The form: one plain POST form with its buttons
-src/app/(public)/f/[publicId]/_lib/form-page-state.ts — Types for the public form page state
-src/app/(public)/f/[publicId]/_lib/load-form-page-state.ts — Decides what the public form page shows
-src/app/(public)/f/[publicId]/_lib/load-page-draft.ts — Loads the draft named in the query
-src/app/(public)/f/[publicId]/_lib/load-page-link.ts — Validates the personal contact link in the query
-src/app/(public)/f/[publicId]/page.tsx — Public form page: state switch (404, closed, thank-you, link invalid, form)
-src/app/(public)/f/[publicId]/save-draft/route.ts — POST save and continue later
-src/app/(public)/f/[publicId]/submit/route.ts — POST submit
-src/app/(public)/f/[publicId]/upload/route.ts — POST upload one file answer
-src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — Choose a BizFile and its company
-src/app/(staff)/companies/bizfile/_lib/bizfile-upload-state.ts — What the BizFile upload form gets back from its server action
-src/app/(staff)/companies/bizfile/_lib/text-form-field.ts — A trimmed text value from a submitted form, or "" when the field is missing or not text
-src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores the BizFile in the vault as a BizFile sub-category of the company, reads it, and opens the intake item
+## src/app/(staff)/documents/forms/[id]
+src/app/(staff)/documents/forms/[id]/page.tsx — Form detail: overview stats, the public link card, latest responses and saved drafts
+
+## src/app/(staff)/documents/forms/[id]/_components
 src/app/(staff)/documents/forms/[id]/_components/FormDraftsTable.tsx — Saved drafts table
 src/app/(staff)/documents/forms/[id]/_components/FormOverviewStats.tsx — Overview stat row
 src/app/(staff)/documents/forms/[id]/_components/FormPublicLinkCard.tsx — Public link card
@@ -1124,8 +751,15 @@ src/app/(staff)/documents/forms/[id]/_components/FormSettingsForm.tsx — Edits 
 src/app/(staff)/documents/forms/[id]/_components/FormSettingsSection.tsx — Settings tab
 src/app/(staff)/documents/forms/[id]/_components/FormSettingsSummary.tsx — Fixed facts about the form
 src/app/(staff)/documents/forms/[id]/_components/FormStatusButton.tsx — Publish, unpublish or restore actions
+
+## src/app/(staff)/documents/forms/[id]/actions
 src/app/(staff)/documents/forms/[id]/actions/set-form-status-action.ts — Publishes, unpublishes or archives a form
 src/app/(staff)/documents/forms/[id]/actions/update-form-settings-action.ts — Saves the name, description and tags of a form from the settings tab
+
+## src/app/(staff)/documents/forms/[id]/builder
+src/app/(staff)/documents/forms/[id]/builder/page.tsx — Form builder: the question list with add, edit, reorder and conditions, and the publish controls
+
+## src/app/(staff)/documents/forms/[id]/builder/_components
 src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldList.tsx — Ordered question list
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row
@@ -1135,29 +769,59 @@ src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralForm.tsx �
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingForm.tsx — Record mapping form
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetForm.tsx — Option list form
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldRowActions.tsx — Up, down and remove buttons
+src/app/(staff)/documents/forms/[id]/builder/_components/FormDropoffCard.tsx — Where people stop: bars per question from saved drafts
 src/app/(staff)/documents/forms/[id]/builder/_components/FormPreviewCard.tsx — Preview of the form
 src/app/(staff)/documents/forms/[id]/builder/_components/preset-option.ts — Option-list type for the builder
+
+## src/app/(staff)/documents/forms/[id]/builder/_lib
 src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns
+
+## src/app/(staff)/documents/forms/[id]/builder/actions
 src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form from the builder's add panel
 src/app/(staff)/documents/forms/[id]/builder/actions/move-form-field-action.ts — Moves one question up or down by swapping it with its neighbour
 src/app/(staff)/documents/forms/[id]/builder/actions/remove-form-field-action.ts — Removes a question from the form
 src/app/(staff)/documents/forms/[id]/builder/actions/set-field-mapping-action.ts — Maps a question onto a record field, or clears the mapping when none is chosen
 src/app/(staff)/documents/forms/[id]/builder/actions/set-field-preset-action.ts — Sets the option list
 src/app/(staff)/documents/forms/[id]/builder/actions/update-form-field-action.ts — Saves a question
+
+## src/app/(staff)/documents/forms/[id]/drafts/[did]
+src/app/(staff)/documents/forms/[id]/drafts/[did]/page.tsx — One saved draft: progress, the answers so far, and copy link or delete
+
+## src/app/(staff)/documents/forms/[id]/drafts/[did]/_components
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DeleteDraftButton.tsx — Delete draft button
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftAnswersCard.tsx — Answers so far
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftProgressCard.tsx — Progress by question
+
+## src/app/(staff)/documents/forms/[id]/drafts/[did]/actions
 src/app/(staff)/documents/forms/[id]/drafts/[did]/actions/delete-form-draft-action.ts — Deletes a draft and redirects
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]
+src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — One form response: the answers, attachments, the AI review and the reviewed mark
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]/_components
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/MarkReviewedButton.tsx — Mark-reviewed button
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — Intake flags card
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAttachmentsCard.tsx — Files card
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]/actions
 src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/mark-submission-reviewed-action.ts — Marks a response reviewed
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]
+src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.test.ts — Tests for form response file download
+src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.ts — GET: download of a file sent with a response, always as an attachment
+
+## src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf
+src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF of one form response (signed-in, forms read), downloaded not prefetched
+
+## src/app/(staff)/documents/forms/_components
 src/app/(staff)/documents/forms/_components/CopyLinkButton.tsx — Copies a link to the clipboard and says so on the button for a moment
 src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts and when it last changed
 src/app/(staff)/documents/forms/_components/FormStatusTabs.tsx — The All / Draft / Published / Archived switch above the forms list
 src/app/(staff)/documents/forms/_components/FormTabNav.tsx — The tab row on a form page
 src/app/(staff)/documents/forms/_components/NewFormPanel.tsx — The "New form" panel: a name and tags
+
+## src/app/(staff)/documents/forms/_lib
 src/app/(staff)/documents/forms/_lib/answer-display.ts — Answer text for screen (IDs masked)
 src/app/(staff)/documents/forms/_lib/answer-label.ts — Question label for an answer key
 src/app/(staff)/documents/forms/_lib/field-type-label.ts — Type labels and choice-type list
@@ -1170,121 +834,172 @@ src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
 src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
 src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
 src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
+
+## src/app/(staff)/documents/forms/actions
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
+
+## src/app/(staff)/documents/generate
+src/app/(staff)/documents/generate/page.tsx — Generate documents: the batch wizard (pick templates and companies, set up, check the data, generate)
+
+## src/app/(staff)/documents/generate/_components
+src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — wizard state and step container
+src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefilled document request form (uses createDocumentRequestAction)
+src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
+src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
+src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
+src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
+src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
+src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate
+src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
+
+## src/app/(staff)/documents/generate/_lib
+src/app/(staff)/documents/generate/_lib/field-label.ts — key to label text
+src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
+src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
+src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
+src/app/(staff)/documents/generate/_lib/item-status-view.ts — pill label and tone per status
+src/app/(staff)/documents/generate/_lib/master-field-keys.ts — keys the batch must fill in
+src/app/(staff)/documents/generate/_lib/missing-master-values.ts — keys with no value
+src/app/(staff)/documents/generate/_lib/review-rows.ts — planned drafts before generation
+src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
+src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
+src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
+src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
+src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
+
+## src/app/(staff)/documents/generate/actions
+src/app/(staff)/documents/generate/actions/generate-batch-item-action.ts — render-one-item server action
+src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — Server action: contacts with email for a company's request
+src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
+
+## src/app/(staff)/documents/generated
+src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table
+
+## src/app/(staff)/documents/generated/[id]
+src/app/(staff)/documents/generated/[id]/page.tsx — One generated document: preview, finalise or back to draft, rename, archive, comments and its signing envelopes
+
+## src/app/(staff)/documents/generated/[id]/_components
+src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
+src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
+src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
+src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
+src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — E-signing card listing the real envelopes made from the document
+src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
+src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
+src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
+src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form for a generated document
+src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
+src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
+src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — draws PDF pages with pdf.js
+
+## src/app/(staff)/documents/generated/[id]/_lib
+src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details card rows
+
+## src/app/(staff)/documents/generated/[id]/actions
+src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action
+src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
+src/app/(staff)/documents/generated/[id]/actions/finalise-generated-action.ts — finalise server action
+src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
+src/app/(staff)/documents/generated/[id]/actions/save-document-content-action.ts — server action that saves edited content
+src/app/(staff)/documents/generated/[id]/actions/set-document-comment-status-action.ts — resolve/reopen server action
+src/app/(staff)/documents/generated/[id]/actions/unarchive-generated-action.ts — Server action: unarchive a generated document
+src/app/(staff)/documents/generated/[id]/actions/unlock-generated-action.ts — unlock server action
+
+## src/app/(staff)/documents/generated/[id]/edit
+src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a generated document
+
+## src/app/(staff)/documents/generated/[id]/file
+src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
+
+## src/app/(staff)/documents/generated/_components
+src/app/(staff)/documents/generated/_components/GeneratedSearchForm.tsx — A plain GET form, so search works without JavaScript and the URL holds the filter
+src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
+src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
+
+## src/app/(staff)/documents/generated/_lib
+src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
+src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters
+src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
+src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status= and ?q= from the URL. Unknown values fall back to showing everything
+
+## src/app/(staff)/documents/intake
+src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents; open one to accept or reject each change
+
+## src/app/(staff)/documents/intake/_components
 src/app/(staff)/documents/intake/_components/IntakeAgentActions.tsx — Agent items have no field rows
 src/app/(staff)/documents/intake/_components/IntakeDecisionButtons.tsx — Accept and Reject for one field
 src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: where it came from, what it would change, and the decision for each change
 src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value
+src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — company and contact datalist inputs for linking an intake item.
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
 src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Accept all, Reject all and Apply accepted changes for one intake item
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
-src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — company and contact datalist inputs for linking an intake item.
+
+## src/app/(staff)/documents/intake/_lib
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
 src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
 src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
+
+## src/app/(staff)/documents/intake/actions
 src/app/(staff)/documents/intake/actions/accept-all-action.ts — Accepts every pending change of an intake item
 src/app/(staff)/documents/intake/actions/apply-proposal-action.ts — Applies the accepted changes
 src/app/(staff)/documents/intake/actions/approve-agent-action.ts — Approves an agent item that has an applier; the approving person is recorded and the change is applied
 src/app/(staff)/documents/intake/actions/decide-field-action.ts — Accepts or rejects one field
-src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject all, or Reject on an agent item
 src/app/(staff)/documents/intake/actions/link-record-action.ts — server action that links an intake item to a record.
+src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject all, or Reject on an agent item
 
-## src/app/(public)/verify/[id]/download/_lib
-src/app/(public)/verify/[id]/download/_lib/download-headers.ts — Headers for the signed PDF download: attachment, nosniff, no cache, no referrer.
-src/app/(public)/verify/[id]/download/_lib/parse-download-query.ts — Parses the a, x and s parameters of a completion link, or null when malformed.
-src/app/(public)/verify/[id]/download/_lib/plain-text.ts — Short no-store plain-text response for the download route's refusals.
-src/app/(public)/verify/[id]/download/_lib/allow-download-get.ts — Per-IP and per-certificate rate limit for signed-copy downloads; no shared unknown bucket.
+## src/app/(staff)/documents/vault
+src/app/(staff)/documents/vault/page.tsx — Document vault: status tiles, filters, the review queue table and the view tabs
 
-## src/app/(public)/s/[token]/documents/[docId]/file
-src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that serves one signer document inline.
+## src/app/(staff)/documents/vault/[id]
+src/app/(staff)/documents/vault/[id]/page.tsx — One vault document: viewer with details, extracted, tags, linked and history tabs, duplicate handling and the bin
 
-## src/app/(public)/verify/[id]/_lib
-src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certificate rate limit for certificate page views.
+## src/app/(staff)/documents/vault/[id]/_components
+src/app/(staff)/documents/vault/[id]/_components/PageImage.tsx — An image document page. The file is served by our own route, so it is not run through the image optimiser
+src/app/(staff)/documents/vault/[id]/_components/VaultBinButton.tsx — move to bin or restore
+src/app/(staff)/documents/vault/[id]/_components/VaultDetailTabs.tsx — the four panels of the side column
+src/app/(staff)/documents/vault/[id]/_components/VaultDetailsForm.tsx — Edits the name, category, sub-category, company and contact links of a document
+src/app/(staff)/documents/vault/[id]/_components/VaultDuplicateCard.tsx — possible duplicate and decisions
+src/app/(staff)/documents/vault/[id]/_components/VaultFacts.tsx — The facts about the file, read-only. The editable fields sit under them
+src/app/(staff)/documents/vault/[id]/_components/VaultFormMessage.tsx — result line under a form
+src/app/(staff)/documents/vault/[id]/_components/VaultHistoryList.tsx — history list
+src/app/(staff)/documents/vault/[id]/_components/VaultLinkForm.tsx — links this document to another
+src/app/(staff)/documents/vault/[id]/_components/VaultLinksPanel.tsx — linked documents and link form
+src/app/(staff)/documents/vault/[id]/_components/VaultPageText.tsx — The text the reader found on one page. With marks on, each match of the search term is highlighted
+src/app/(staff)/documents/vault/[id]/_components/VaultPdfPage.tsx — Draws one page of a loaded PDF on a canvas. A page change or unmount cancels the draw in progress
+src/app/(staff)/documents/vault/[id]/_components/VaultTagChip.tsx — one tag with remove
+src/app/(staff)/documents/vault/[id]/_components/VaultTagForm.tsx — adds a tag
+src/app/(staff)/documents/vault/[id]/_components/VaultTagsPanel.tsx — tags and add-tag form
+src/app/(staff)/documents/vault/[id]/_components/VaultThumbs.tsx — Page thumbnails. The column stays in place while the page column scrolls (see vault.css)
+src/app/(staff)/documents/vault/[id]/_components/VaultUnlinkButton.tsx — removes one link
+src/app/(staff)/documents/vault/[id]/_components/VaultViewer.tsx — The document viewer: one page at a time with thumbnails, or all pages in a column
+src/app/(staff)/documents/vault/[id]/_components/VaultViewerNav.tsx — Previous and Next, with the page position in between
 
-## src/app/(public)/verify/[id]/download
-src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and 404-on-throw.
-src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; 404 if reading it fails.
+## src/app/(staff)/documents/vault/[id]/_lib
+src/app/(staff)/documents/vault/[id]/_lib/clamp-page.ts — keeps a page number in range
+src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.test.ts — unit test for the picker merge
+src/app/(staff)/documents/vault/[id]/_lib/merge-option-list.ts — adds current values missing from a picker
+src/app/(staff)/documents/vault/[id]/_lib/split-highlight.test.ts — unit tests for highlight split and page clamp
+src/app/(staff)/documents/vault/[id]/_lib/split-highlight.ts — splits page text around search matches
+src/app/(staff)/documents/vault/[id]/_lib/use-pdf-document.ts — loads a PDF once in the browser
 
-## src/app/mcp
-src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server
-src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
-src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
-src/app/(staff)/setup/mcp/_components/ScoreTriggerRow.tsx — One trigger's address, write-only secret and switch.
-src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listing the Score trigger rows.
-src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.
-src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF of one form response (signed-in, forms read), downloaded not prefetched
-src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.ts — GET: download of a file sent with a response, always as an attachment
-src/app/(staff)/documents/forms/[id]/responses/[rid]/files/[uploadId]/route.test.ts — Tests for form response file download
-src/app/(staff)/documents/forms/[id]/builder/_components/FormDropoffCard.tsx — Where people stop: bars per question from saved drafts
-src/app/(staff)/documents/generated/[id]/actions/rename-generated-action.ts — Server action: rename a generated document
-src/app/(staff)/documents/generated/[id]/actions/archive-generated-action.ts — Server action: archive a generated document
-src/app/(staff)/documents/generated/[id]/actions/unarchive-generated-action.ts — Server action: unarchive a generated document
-src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form for a generated document
-src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
-src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — E-signing card listing the real envelopes made from the document
-src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
-src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
-src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — Server action: contacts with email for a company's request
-src/app/(staff)/documents/generate/_components/RequestMissingForm.tsx — Prefilled document request form (uses createDocumentRequestAction)
-src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Request missing items button per company with empty fields
+## src/app/(staff)/documents/vault/[id]/file
+src/app/(staff)/documents/vault/[id]/file/route.ts — streams a vault file (GET)
 
-## src/app/(staff)/profile/signature
-src/app/(staff)/profile/signature/_components/SpecimenCard.tsx — one specimen card: saved image, remove button and the pad to replace it
-src/app/(staff)/profile/signature/_components/SpecimenEditor.tsx — client drawing pad with PNG upload; posts the pad as a PNG data URL
-src/app/(staff)/profile/signature/_components/RemoveSpecimenForm.tsx — form with a button that removes one saved specimen
-src/app/(staff)/profile/signature/_lib/draw-image-on-pad.ts — draws an uploaded PNG onto the pad and returns plain 8-bit RGBA PNG data
-src/app/(staff)/profile/signature/actions/save-specimen-action.ts — server action: save the drawn or uploaded image as signature or initials
-src/app/(staff)/profile/signature/actions/remove-specimen-action.ts — server action: remove the saved signature or initials
+## src/app/(staff)/documents/vault/[id]/file/_lib
+src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.ts — headers for file responses
+src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.test.ts — unit tests for headers
+src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.ts — safe Content-Disposition with UTF-8 name
+src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed plain-text error responses
 
-## src/app/(staff)/companies/[id]/_components
-src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab: the company's envelopes from the e-signing list with a New envelope action
-
-## src/app/(staff)/_shared
-src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
-src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
-src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
-
-## Walkthrough polish: add-company parties, e-signing saved views, preview as client
-src/app/(staff)/companies/_components/ChargeRow.tsx — One charge row of the add-company form
-src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional officer, shareholder and charge sections of the add-company form
-src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
-src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
-src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
-src/app/(staff)/companies/_components/CompanyBulkArchive.tsx — archive button with a confirm dialog
-src/app/(staff)/companies/_components/CompanyBulkBar.tsx — bar shown when companies are ticked
-src/app/(staff)/companies/_components/CompanyBulkOwnerForm.tsx — bulk owner picker and apply button
-src/app/(staff)/companies/_components/CompanyBulkStageForm.tsx — bulk stage picker and apply button
-src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
-src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
-src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
-src/app/(staff)/companies/_lib/party-fields.ts — Field names and limits of the repeatable party rows
-src/app/(staff)/companies/_lib/party-options.ts — Select options for officer roles, ID types and shareholder types
-src/app/(staff)/companies/_lib/party-row-count.ts — Counts the rows to show again from echoed form values
-src/app/(staff)/companies/_lib/party-row-props.ts — Props shared by the party row components
-src/app/(staff)/companies/_lib/read-company-party-input.ts — Turns the party rows of the form into service input
-src/app/(staff)/companies/_lib/read-party-rows.ts — Reads the filled-in rows of one repeatable section from the form
-src/app/(staff)/companies/_lib/bulk-done-text.test.ts — tests for the toast text
-src/app/(staff)/companies/_lib/bulk-done-text.ts — toast text after a bulk change
-src/app/(staff)/companies/_lib/company-saved-view-schema.ts — zod schema for a saved companies view
-src/app/(staff)/companies/_lib/company-saved-views-key.ts — browser storage key per workspace and person
-src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved views
-src/app/(staff)/companies/_lib/read-bulk-company-ids.test.ts — tests for reading ticked ids
-src/app/(staff)/companies/_lib/read-bulk-company-ids.ts — reads ticked company ids from a form
-src/app/(staff)/companies/_lib/read-company-saved-views.ts — reads saved views from storage, dropping bad entries
-src/app/(staff)/companies/_lib/to-company-row-view.test.ts — tests for the row view
-src/app/(staff)/companies/_lib/to-company-row-view.ts — adds the select placeholder and formatted paid-up capital to a row
-src/app/(staff)/companies/_lib/write-company-saved-views.ts — writes saved views to storage
-src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
-src/app/(staff)/documents/esigning/_lib/read-saved-views.ts — Reads the saved envelope-list views from browser storage
-src/app/(staff)/documents/esigning/_lib/saved-view-schema.ts — Zod shape and limits of a saved envelope-list view
-src/app/(staff)/documents/esigning/_lib/saved-views-key.ts — Browser storage key of one person's saved views
-src/app/(staff)/documents/esigning/_lib/write-saved-views.ts — Writes the saved envelope-list views to browser storage
-src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, writing nothing
-src/app/(staff)/preview/_lib/safe-back-href.ts — Accepts only an in-portal path as the preview's Back link
-src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
-src/app/(staff)/preview/form/[id]/page.tsx — Staff preview of the public form
-src/app/(staff)/preview/request/[id]/page.tsx — Staff preview of the client's document request page
+## src/app/(staff)/documents/vault/_components
+src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
+src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — A plain GET form, so the filters work without script. Status and view travel as hidden fields
+src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — The queue table. The document name opens the document; the Columns button chooses which columns show
+src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
+src/app/(staff)/documents/vault/_components/VaultStatusTiles.tsx — Status tiles. Each one is a link that sets the status filter and keeps the other filters
+src/app/(staff)/documents/vault/_components/VaultViewTabs.tsx — The two views of the vault: the processing queue, and search inside documents
 
 ## src/app/(staff)/documents/vault/_components/financial
 src/app/(staff)/documents/vault/_components/financial/FinancialHeaderFields.tsx — The header of a reading: who, which number, the dates, the currency and the three totals
@@ -1312,18 +1027,256 @@ src/app/(staff)/documents/vault/_components/financial/new-draft-line.ts — A bl
 src/app/(staff)/documents/vault/_components/financial/remove-draft-line.ts — The draft without the line with this key
 src/app/(staff)/documents/vault/_components/financial/update-draft-line.ts — The draft with the named fields of one line changed
 
-## src/app/(staff)/documents/generated/[id]/_components
-src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
-src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
+## src/app/(staff)/documents/vault/_lib
+src/app/(staff)/documents/vault/_lib/enum-options.ts — Select options for an enum list, with a first "Not set" choice that clears the field
+src/app/(staff)/documents/vault/_lib/financial-error-result.test.ts — Tests for financialErrorResult
+src/app/(staff)/documents/vault/_lib/financial-error-result.ts — A thrown error as the short message the financial screens show
+src/app/(staff)/documents/vault/_lib/financial-write-message.test.ts — Tests for financialWriteMessage
+src/app/(staff)/documents/vault/_lib/financial-write-message.ts — What a person reads after saving or approving: done now, or sent to a person with approval (an agent's call)
+src/app/(staff)/documents/vault/_lib/form-value.ts — The trimmed text of one form field, or null when it is missing or blank
+src/app/(staff)/documents/vault/_lib/form-values.ts — Every non-blank value of a multiple-select field
+src/app/(staff)/documents/vault/_lib/queue-status-tone.ts — Pill colour for a queue label. Unknown labels are grey
+src/app/(staff)/documents/vault/_lib/read-vault-list-params.ts — Reads the vault list filters from the URL. Unknown values fall back to the defaults
+src/app/(staff)/documents/vault/_lib/revalidate-vault.ts — Refreshes the vault list and one document after a change
+src/app/(staff)/documents/vault/_lib/tag-tone.test.ts — tests for tag tone
+src/app/(staff)/documents/vault/_lib/tag-tone.ts — Pill colour for a tag colour. Grey is the default
+src/app/(staff)/documents/vault/_lib/to-queue-row.test.ts — tests for to queue row
+src/app/(staff)/documents/vault/_lib/to-queue-row.ts — One queue row, with the words and formats the screen shows
+src/app/(staff)/documents/vault/_lib/to-vault-action-state.ts — Maps a thrown error to the form state. Only app errors (whose messages are written for people) are shown
+src/app/(staff)/documents/vault/_lib/vault-action-state.ts — What a vault form gets back from its server action
+src/app/(staff)/documents/vault/_lib/vault-event-label.test.ts — tests for vault event label
+src/app/(staff)/documents/vault/_lib/vault-event-label.ts — The history line for an event type. Unknown types read as plain words
+src/app/(staff)/documents/vault/_lib/vault-href.test.ts — tests for vault href
+src/app/(staff)/documents/vault/_lib/vault-href.ts — The vault list address for these filters, with the defaults left out. Overrides replace single fields
 
-## src/app/(staff)/documents/generated/[id]/actions
-src/app/(staff)/documents/generated/[id]/actions/save-document-content-action.ts — server action that saves edited content
+## src/app/(staff)/documents/vault/actions
+src/app/(staff)/documents/vault/actions/add-vault-tag-action.ts — server action: add vault tag
+src/app/(staff)/documents/vault/actions/approve-financial-action.ts — Approves the financial details of a document
+src/app/(staff)/documents/vault/actions/decide-vault-duplicate-action.ts — server action: decide vault duplicate
+src/app/(staff)/documents/vault/actions/link-vault-document-action.ts — server action: link vault document
+src/app/(staff)/documents/vault/actions/read-financial-action.ts — Reads one document as an invoice, receipt or bill with the AI connector
+src/app/(staff)/documents/vault/actions/remove-vault-tag-action.ts — server action: remove vault tag
+src/app/(staff)/documents/vault/actions/save-financial-action.ts — Saves a person's corrections to the financial details of a document
+src/app/(staff)/documents/vault/actions/set-vault-deleted-action.ts — Moves a document to the bin (form field mode "delete") or back out of it (mode "restore")
+src/app/(staff)/documents/vault/actions/unlink-vault-document-action.ts — server action: unlink vault document
+src/app/(staff)/documents/vault/actions/update-vault-document-action.ts — Saves the details form of a vault document. Blank company and category mean "none"
+src/app/(staff)/documents/vault/actions/upload-vault-file-action.ts — Uploads one file from the upload screen. The screen sends the files one at a time, so each has its own result
 
-## src/app/(staff)/documents/generated/[id]/edit
-src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a generated document
+## src/app/(staff)/documents/vault/upload
+src/app/(staff)/documents/vault/upload/page.tsx — upload screen
+
+## src/app/(staff)/documents/vault/upload/_components
+src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
+src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — company, category, files and start button
+
+## src/app/(staff)/documents/vault/upload/_lib
+src/app/(staff)/documents/vault/upload/_lib/add-picked-file.ts — picked file row; over 25 MB fails at once
+src/app/(staff)/documents/vault/upload/_lib/build-upload-form.test.ts — Tests for buildUploadForm
+src/app/(staff)/documents/vault/upload/_lib/build-upload-form.ts — The form data for one upload call: the files and every option, under the names the upload action reads
+src/app/(staff)/documents/vault/upload/_lib/run-upload-queue.ts — sends files one at a time
+src/app/(staff)/documents/vault/upload/_lib/upload-helpers.test.ts — unit tests for picked files and progress
+src/app/(staff)/documents/vault/upload/_lib/upload-options.ts — The choices made on the upload screen, sent with each file
+src/app/(staff)/documents/vault/upload/_lib/upload-progress.ts — progress width per file state
+src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
+src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
+
+## src/app/(staff)/money/agreements/[id]
+src/app/(staff)/money/agreements/[id]/page.tsx — grids use classes.
+
+## src/app/(staff)/money/agreements/[id]/_components
+src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — Activation card: creates the services once the letter is signed or when activated by hand, and shows the live service count
+src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
+src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — Services card of an agreement: the service items and their fees
+src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — Card for the agreement letter: generate it and see the missing details
+src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — Card to send the agreement letter for signing and follow the envelope
+src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
+src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
+src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Form to terminate an agreement; the reason is kept in the audit log
+
+## src/app/(staff)/money/agreements/[id]/_lib
+src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
+
+## src/app/(staff)/money/agreements/[id]/actions
+src/app/(staff)/money/agreements/[id]/actions/activate-agreement-action.ts — Activate agreement server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/generate-letter-action.ts — Generate letter server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/send-for-signing-action.ts — Send for signing server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — Terminate agreement server action for the agreements screen.
+src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
+
+## src/app/(staff)/money/agreements/_lib
+src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests for agreement status view (agreements).
+src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/form-list.ts — Form list helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/parse-amount-cents.test.ts — Tests for parse amount cents (agreements).
+src/app/(staff)/money/agreements/_lib/parse-amount-cents.ts — Parse amount cents helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/revalidate-agreement.ts — Revalidate agreement helper for the agreements screen.
+
+## src/app/(staff)/money/billing
+src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs, search, bulk actions, the coverage banner and the accounting cards
+
+## src/app/(staff)/money/billing/_components
+src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
+src/app/(staff)/money/billing/_components/BillingBulkBar.tsx — billed date, reference and submit for selected rows
+src/app/(staff)/money/billing/_components/BillingCoverageBanner.tsx — coverage banner
+src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search and company filter
+src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts
+src/app/(staff)/money/billing/_components/BillingTable.tsx — table with selection, columns and row actions
+src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog and form
+src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
+src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card
+src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
+src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
+src/app/(staff)/money/billing/_components/ReopenButton.tsx — reopen button
+src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and form
+src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
+
+## src/app/(staff)/money/billing/_lib
+src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
+src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
+src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
+src/app/(staff)/money/billing/_lib/format-day-key.ts — day key to "25 Nov 2026"
+src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
+src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
+src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
+
+## src/app/(staff)/money/billing/actions
+src/app/(staff)/money/billing/actions/defer-occurrence-action.ts — defer action
+src/app/(staff)/money/billing/actions/enter-occurrence-quantity-action.ts — server action: enter a tiered occurrence quantity via enterOccurrenceQuantity.
+src/app/(staff)/money/billing/actions/mark-occurrences-billed-action.ts — bulk billed action
+src/app/(staff)/money/billing/actions/reopen-occurrence-action.ts — reopen action
+src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive action
+
+## src/app/(staff)/money/billing/export
+src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
+
+## src/app/(staff)/money/coa
+src/app/(staff)/money/coa/page.tsx — Chart of accounts: the account tree, add account and the accounting-system mappings
+
+## src/app/(staff)/money/coa/_components
+src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AccountRowActions.tsx — Account row actions component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AccountTree.tsx — The chart of accounts as a nested tree of boxed rows, built with flattenAccountTree
+src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingRowActions.tsx — Mapping row actions component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings panel component of the chart of accounts screen.
+
+## src/app/(staff)/money/coa/_lib
+src/app/(staff)/money/coa/_lib/account-type-tone.ts — Account type tone helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/flatten-account-tree.ts — Flatten account tree helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/group-accounts.test.ts — Tests for group accounts (chart of accounts).
+src/app/(staff)/money/coa/_lib/group-accounts.ts — Group accounts helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/read-account-form.ts — Read account form helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/read-mapping-form.ts — Read mapping form helper for the chart of accounts screen.
+
+## src/app/(staff)/money/coa/actions
+src/app/(staff)/money/coa/actions/archive-account-action.ts — Archive account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/create-account-action.ts — Create account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/create-mapping-action.ts — Create mapping server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/delete-mapping-action.ts — Delete mapping server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/update-account-action.ts — Update account server action for the chart of accounts screen.
+src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
+
+## src/app/(staff)/money/fx
+src/app/(staff)/money/fx/page.tsx — Exchange rates: filters, the rate table with edit and delete, the default source and the sync controls
+
+## src/app/(staff)/money/fx/_components
+src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — Card to choose the default exchange-rate source, one boxed row per source
+src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/RateFilters.tsx — Rate filters component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/RateRowActions.tsx — Rate row actions component of the exchange rates screen.
+src/app/(staff)/money/fx/_components/SyncButtons.tsx — Quiet note that the MAS rate sync needs the connector (no buttons).
+
+## src/app/(staff)/money/fx/_lib
+src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
+src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
+src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
+
+## src/app/(staff)/money/fx/actions
+src/app/(staff)/money/fx/actions/create-manual-rate-action.ts — Create manual rate server action for the exchange rates screen.
+src/app/(staff)/money/fx/actions/delete-manual-rate-action.ts — Delete manual rate server action for the exchange rates screen.
+src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual rate server action for the exchange rates screen.
+
+## src/app/(staff)/preview/_lib
+src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, writing nothing
+src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal
+src/app/(staff)/preview/_lib/safe-back-href.ts — Accepts only an in-portal path as the preview's Back link
+
+## src/app/(staff)/preview/envelope/[id]
+src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
+
+## src/app/(staff)/preview/form/[id]
+src/app/(staff)/preview/form/[id]/page.tsx — Staff preview of the public form
+
+## src/app/(staff)/preview/request/[id]
+src/app/(staff)/preview/request/[id]/page.tsx — Staff preview of the client's document request page
+
+## src/app/(staff)/profile/signature
+src/app/(staff)/profile/signature/page.tsx — Signature specimen page: your saved signature and initials with draw, upload and remove
+
+## src/app/(staff)/profile/signature/_components
+src/app/(staff)/profile/signature/_components/RemoveSpecimenForm.tsx — form with a button that removes one saved specimen
+src/app/(staff)/profile/signature/_components/SpecimenCard.tsx — one specimen card: saved image, remove button and the pad to replace it
+src/app/(staff)/profile/signature/_components/SpecimenEditor.tsx — client drawing pad with PNG upload; posts the pad as a PNG data URL
+
+## src/app/(staff)/profile/signature/_lib
+src/app/(staff)/profile/signature/_lib/draw-image-on-pad.ts — draws an uploaded PNG onto the pad and returns plain 8-bit RGBA PNG data
+
+## src/app/(staff)/profile/signature/actions
+src/app/(staff)/profile/signature/actions/remove-specimen-action.ts — server action: remove the saved signature or initials
+src/app/(staff)/profile/signature/actions/save-specimen-action.ts — server action: save the drawn or uploaded image as signature or initials
+
+## src/app/(staff)/setup/_lib
+src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
+src/app/(staff)/setup/_lib/echo-form-values.ts — echoes submitted text fields after an error
+src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
+src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
+src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
+src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
+
+## src/app/(staff)/setup/audit
+src/app/(staff)/setup/audit/page.tsx — Audit logs: filter bar, table, pager, detail drawer and CSV export link
+
+## src/app/(staff)/setup/audit/_components
+src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
+src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — GET filter form for the audit list
+src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with humanized wrapping action pill, raw name as title
+
+## src/app/(staff)/setup/audit/_lib
+src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
+src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
+src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
+src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
+src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
+src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
+
+## src/app/(staff)/setup/audit/export
+src/app/(staff)/setup/audit/export/route.ts — CSV download of the filtered audit log
+
+## src/app/(staff)/setup/backup
+src/app/(staff)/setup/backup/page.tsx — Backups: the backup list, schedule, lock card, restore preview and new backup
+
+## src/app/(staff)/setup/backup/[id]/download
+src/app/(staff)/setup/backup/[id]/download/content-disposition.ts — safe attachment header
+src/app/(staff)/setup/backup/[id]/download/route.ts — downloads a completed backup
 
 ## src/app/(staff)/setup/backup/[id]/download-locked
 src/app/(staff)/setup/backup/[id]/download-locked/route.ts — POST download after the password is typed again
+
+## src/app/(staff)/setup/backup/_components
+src/app/(staff)/setup/backup/_components/BackupRowActions.tsx — download and delete for one backup row
+src/app/(staff)/setup/backup/_components/BackupsTable.tsx — backup list table
+src/app/(staff)/setup/backup/_components/NewBackupButton.tsx — back up now button
+src/app/(staff)/setup/backup/_components/RestorePreviewPanel.tsx — picks a backup and previews restore
+src/app/(staff)/setup/backup/_components/RestorePreviewTable.tsx — restore preview counts table
+src/app/(staff)/setup/backup/_components/ScheduleForm.tsx — backup schedule form
 
 ## src/app/(staff)/setup/backup/_components/lock
 src/app/(staff)/setup/backup/_components/lock/BackupLockCard.tsx — the password card on Setup › Backup
@@ -1334,13 +1287,33 @@ src/app/(staff)/setup/backup/_components/lock/RestorePasswordField.tsx — passw
 src/app/(staff)/setup/backup/_components/lock/SetBackupLockForm.tsx — set form
 
 ## src/app/(staff)/setup/backup/_lib
+src/app/(staff)/setup/backup/_lib/backup-action-error.ts — maps backup errors to form state
+src/app/(staff)/setup/backup/_lib/backup-action-state.ts — backup action result type
+src/app/(staff)/setup/backup/_lib/backup-rows.ts — backup list display rows
+src/app/(staff)/setup/backup/_lib/backup-view.test.ts — unit tests for backup screen helpers
 src/app/(staff)/setup/backup/_lib/form-text.ts — reads one text field from FormData
+src/app/(staff)/setup/backup/_lib/format-change.ts — signed change text
 src/app/(staff)/setup/backup/_lib/format-lock-date.ts — Singapore date text for the card
+src/app/(staff)/setup/backup/_lib/grid-min-style.ts — card grid style for the backup screen
+src/app/(staff)/setup/backup/_lib/human-model-name.ts — readable model name
+src/app/(staff)/setup/backup/_lib/next-run-text.ts — next scheduled run line
+src/app/(staff)/setup/backup/_lib/record-count.ts — row total from a manifest
+src/app/(staff)/setup/backup/_lib/restore-options.ts — completed backups as select options
+src/app/(staff)/setup/backup/_lib/schedule-form-values.ts — schedule form starting values
 
 ## src/app/(staff)/setup/backup/actions
 src/app/(staff)/setup/backup/actions/change-backup-lock-action.ts — server action, change
+src/app/(staff)/setup/backup/actions/create-backup-action.ts — starts a manual backup
+src/app/(staff)/setup/backup/actions/delete-backup-action.ts — deletes a backup
+src/app/(staff)/setup/backup/actions/preview-restore-action.ts — restore preview action
 src/app/(staff)/setup/backup/actions/remove-backup-lock-action.ts — server action, remove
+src/app/(staff)/setup/backup/actions/save-backup-schedule-action.ts — saves the schedule form
 src/app/(staff)/setup/backup/actions/set-backup-lock-action.ts — server action, set
+
+## src/app/(staff)/setup/backup/import
+src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
+
+## src/app/(staff)/setup/backup/import/_components
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, IMPORT word and import button.
 src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
 src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
@@ -1351,12 +1324,16 @@ src/app/(staff)/setup/backup/import/_components/PreviewForm.tsx — password and
 src/app/(staff)/setup/backup/import/_components/RefreshWhileRunning.tsx — refreshes while a run is going.
 src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-file button.
 src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
+
+## src/app/(staff)/setup/backup/import/_components/report
 src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state.
 src/app/(staff)/setup/backup/import/_components/report/PreviewReport.tsx — full report card.
 src/app/(staff)/setup/backup/import/_components/report/ReportMessages.tsx — blockers and warnings.
 src/app/(staff)/setup/backup/import/_components/report/ReportSummary.tsx — report facts.
 src/app/(staff)/setup/backup/import/_components/report/ReportWorkspaces.tsx — workspaces with verify result.
 src/app/(staff)/setup/backup/import/_components/report/WorkspaceModulesTable.tsx — per-module counts table.
+
+## src/app/(staff)/setup/backup/import/_lib
 src/app/(staff)/setup/backup/import/_lib/busy-message.ts — busy sentence.
 src/app/(staff)/setup/backup/import/_lib/error-text.ts — error code to sentence.
 src/app/(staff)/setup/backup/import/_lib/format-report-date.ts — report date formatting.
@@ -1366,15 +1343,214 @@ src/app/(staff)/setup/backup/import/_lib/parse-upload-response.ts — reads the 
 src/app/(staff)/setup/backup/import/_lib/progress-view.ts — progress line and percent.
 src/app/(staff)/setup/backup/import/_lib/report-totals.ts — module count totals.
 src/app/(staff)/setup/backup/import/_lib/send-oakcloud-upload.ts — browser XHR upload with progress.
+
+## src/app/(staff)/setup/backup/import/actions
 src/app/(staff)/setup/backup/import/actions/pick-staged-oakbackup-action.ts — pick-file server action.
 src/app/(staff)/setup/backup/import/actions/preview-oakcloud-import-action.ts — preview server action.
 src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action.
 src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — import server action.
-src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
+
+## src/app/(staff)/setup/backup/import/upload
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
-src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
-src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
-src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal
+
+## src/app/(staff)/setup/bin
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: deleted records with restore; they are removed for good after 30 days
+
+## src/app/(staff)/setup/bin/_components
+src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (client)
+
+## src/app/(staff)/setup/bin/_lib
+src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text
+
+## src/app/(staff)/setup/bin/actions
+src/app/(staff)/setup/bin/actions/restore-deleted-item-action.ts — restore server action
+
+## src/app/(staff)/setup/connectors
+src/app/(staff)/setup/connectors/page.tsx — Connectors: AI, storage, email and accounting groups with the setup drawer and usage
+
+## src/app/(staff)/setup/connectors/_components
+src/app/(staff)/setup/connectors/_components/AcraFields.tsx — ACRA dataset and key
+src/app/(staff)/setup/connectors/_components/AiFields.tsx — AI provider, key, models
+src/app/(staff)/setup/connectors/_components/ConnectorDefaultButton.tsx — make-default button
+src/app/(staff)/setup/connectors/_components/ConnectorDrawer.tsx — configure and add drawer
+src/app/(staff)/setup/connectors/_components/ConnectorEnabledButton.tsx — switch on or off button
+src/app/(staff)/setup/connectors/_components/ConnectorFieldsByType.tsx — picks fields by type
+src/app/(staff)/setup/connectors/_components/ConnectorForm.tsx — configure form and test section
+src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card with the connector table
+src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
+src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
+src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
+src/app/(staff)/setup/connectors/_components/ConnectorTabs.tsx — connectors and usage tabs
+src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
+src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
+src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
+src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
+src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
+src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
+src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
+src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
+src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
+
+## src/app/(staff)/setup/connectors/_lib
+src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
+src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
+src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
+src/app/(staff)/setup/connectors/_lib/first-param.ts — first value of a repeatable search param
+src/app/(staff)/setup/connectors/_lib/planned-providers.ts — planned accounting providers
+src/app/(staff)/setup/connectors/_lib/purpose-model-text.ts — saved model for a purpose
+src/app/(staff)/setup/connectors/_lib/read-connector-form-values.ts — drawer FormData to service values
+src/app/(staff)/setup/connectors/_lib/read-connector-search.ts — URL state (tab, drawers)
+
+## src/app/(staff)/setup/connectors/actions
+src/app/(staff)/setup/connectors/actions/save-connector-action.ts — save from the drawer
+src/app/(staff)/setup/connectors/actions/set-connector-default-action.ts — make default
+src/app/(staff)/setup/connectors/actions/set-connector-enabled-action.ts — switch on or off
+src/app/(staff)/setup/connectors/actions/test-connector-action.ts — run a test, optional send to the signed-in user
+
+## src/app/(staff)/setup/mcp
+src/app/(staff)/setup/mcp/page.tsx — MCP tools, agent tokens, Score connection and Score triggers
+
+## src/app/(staff)/setup/mcp/_components
+src/app/(staff)/setup/mcp/_components/AgentTokensTable.tsx — agent tokens table
+src/app/(staff)/setup/mcp/_components/DisconnectScoreButton.tsx — disconnect Score button
+src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
+src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx — agent token form
+src/app/(staff)/setup/mcp/_components/RevokeTokenButton.tsx — revoke token button
+src/app/(staff)/setup/mcp/_components/ScoreConnectionPanel.tsx — Score status and connect form
+src/app/(staff)/setup/mcp/_components/ScoreTriggerRow.tsx — One trigger's address, write-only secret and switch.
+src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listing the Score trigger rows.
+src/app/(staff)/setup/mcp/_components/TokenReveal.tsx — shows a new token once
+src/app/(staff)/setup/mcp/_components/ToolToggleList.tsx — list of tool switches
+src/app/(staff)/setup/mcp/_components/ToolToggleRow.tsx — one tool switch
+
+## src/app/(staff)/setup/mcp/_lib
+src/app/(staff)/setup/mcp/_lib/grid-min-style.ts — card grid style for the MCP screen
+src/app/(staff)/setup/mcp/_lib/mcp-action-error.ts — maps MCP errors to form state
+src/app/(staff)/setup/mcp/_lib/mcp-action-state.ts — MCP action result type
+src/app/(staff)/setup/mcp/_lib/mcp-view.test.ts — unit tests for MCP screen helpers
+src/app/(staff)/setup/mcp/_lib/score-status-text.ts — Score status line
+src/app/(staff)/setup/mcp/_lib/token-rows.ts — token table display rows
+src/app/(staff)/setup/mcp/_lib/token-status-pill.ts — token status label and tone
+src/app/(staff)/setup/mcp/_lib/tool-kind-label.ts — label for each tool kind
+
+## src/app/(staff)/setup/mcp/actions
+src/app/(staff)/setup/mcp/actions/connect-score-action.ts — connects Score from the form
+src/app/(staff)/setup/mcp/actions/create-agent-token-action.ts — makes an agent token from the form
+src/app/(staff)/setup/mcp/actions/disconnect-score-action.ts — disconnects Score
+src/app/(staff)/setup/mcp/actions/revoke-agent-token-action.ts — revokes an agent token
+src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.
+src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
+
+## src/app/(staff)/setup/partials
+src/app/(staff)/setup/partials/page.tsx — Partials list by category, with the new-partial button
+
+## src/app/(staff)/setup/partials/[id]
+src/app/(staff)/setup/partials/[id]/page.tsx — Partial editor: the reusable wording and where templates use it
+
+## src/app/(staff)/setup/partials/[id]/_components
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — partial form with the editor and Save
+
+## src/app/(staff)/setup/partials/[id]/actions
+src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial
+
+## src/app/(staff)/setup/partials/_components
+src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
+
+## src/app/(staff)/setup/partials/_lib
+src/app/(staff)/setup/partials/_lib/partial-rows.ts — list rows with usage counts
+
+## src/app/(staff)/setup/partials/actions
+src/app/(staff)/setup/partials/actions/create-partial-action.ts — server action: create a partial
+
+## src/app/(staff)/setup/roles
+src/app/(staff)/setup/roles/page.tsx — Roles and permissions: the role list and the permission editor
+
+## src/app/(staff)/setup/roles/_components
+src/app/(staff)/setup/roles/_components/CreateRoleDialog.tsx — opens the create-role form
+src/app/(staff)/setup/roles/_components/CreateRoleForm.tsx — create-role form
+src/app/(staff)/setup/roles/_components/PermissionRow.tsx — one resource's checkboxes
+src/app/(staff)/setup/roles/_components/RenameRoleDialog.tsx — rename dialog
+src/app/(staff)/setup/roles/_components/RenameRoleForm.tsx — rename form
+src/app/(staff)/setup/roles/_components/RoleCardHeader.tsx — role title, rename and delete
+src/app/(staff)/setup/roles/_components/RoleList.tsx — role list links
+src/app/(staff)/setup/roles/_components/RolePermissionEditor.tsx — permission matrix form with Save
+
+## src/app/(staff)/setup/roles/_lib
+src/app/(staff)/setup/roles/_lib/matrix-columns.ts — the five action columns
+src/app/(staff)/setup/roles/_lib/resource-labels.ts — labels for permission resources
+
+## src/app/(staff)/setup/roles/actions
+src/app/(staff)/setup/roles/actions/create-role-action.ts — create role server action
+src/app/(staff)/setup/roles/actions/delete-role-action.ts — delete server action
+src/app/(staff)/setup/roles/actions/rename-role-action.ts — rename server action
+src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and users screens
+src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
+
+## src/app/(staff)/setup/templates
+src/app/(staff)/setup/templates/page.tsx — Document templates list by category, with the new-template button
+
+## src/app/(staff)/setup/templates/[id]
+src/app/(staff)/setup/templates/[id]/page.tsx — template editor page (replaces nothing; new route)
+
+## src/app/(staff)/setup/templates/[id]/_components
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor and Save
+
+## src/app/(staff)/setup/templates/[id]/actions
+src/app/(staff)/setup/templates/[id]/actions/save-template-action.ts — server action: save a template
+
+## src/app/(staff)/setup/templates/[id]/preview
+src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered as PDF
+
+## src/app/(staff)/setup/templates/_components
+src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
+
+## src/app/(staff)/setup/templates/_lib
+src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
+
+## src/app/(staff)/setup/templates/actions
+src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template
+
+## src/app/(staff)/setup/users
+src/app/(staff)/setup/users/page.tsx — Users: staff table with roles, and the invite dialog
+
+## src/app/(staff)/setup/users/_components
+src/app/(staff)/setup/users/_components/ChangeRoleDialog.tsx — dialog for changing a role
+src/app/(staff)/setup/users/_components/ChangeRoleForm.tsx — role select form
+src/app/(staff)/setup/users/_components/InviteUserDialog.tsx — opens the invite form
+src/app/(staff)/setup/users/_components/InviteUserForm.tsx — name, email and role form
+src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell
+src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
+src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
+src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with row actions
+
+## src/app/(staff)/setup/users/_lib
+src/app/(staff)/setup/users/_lib/to-member-rows.ts — row view model with labels and tones
+
+## src/app/(staff)/setup/users/actions
+src/app/(staff)/setup/users/actions/invite-user-action.ts — invite server action
+src/app/(staff)/setup/users/actions/remove-member-action.ts — remove server action
+src/app/(staff)/setup/users/actions/revalidate-users.ts — refreshes users and roles screens
+src/app/(staff)/setup/users/actions/set-member-active-action.ts — suspend or reactivate server action
+src/app/(staff)/setup/users/actions/update-member-role-action.ts — role change server action
+
+## src/app/(staff)/setup/workspace
+src/app/(staff)/setup/workspace/page.tsx — Workspace settings: name, address, UEN and logo used by forms and generated documents
+
+## src/app/(staff)/setup/workspace/_components
+src/app/(staff)/setup/workspace/_components/RemoveLogoButton.tsx — remove-logo button (client)
+src/app/(staff)/setup/workspace/_components/WorkspaceSettingsForm.tsx — name, time zone and logo form (client)
+
+## src/app/(staff)/setup/workspace/actions
+src/app/(staff)/setup/workspace/actions/remove-workspace-logo-action.ts — remove-logo server action
+src/app/(staff)/setup/workspace/actions/save-workspace-action.ts — save name and logo server action
+
+## src/app/(staff)/setup/workspace/logo
+src/app/(staff)/setup/workspace/logo/route.ts — serves the workspace logo for the preview
+
+## src/app/fonts
 src/app/fonts/geist-latin.woff2 — Geist variable font (latin), kept in the repo so builds never fetch Google Fonts
 src/app/fonts/geist-mono-latin.woff2 — Geist Mono variable font (latin)
 src/app/fonts/mrs-saint-delafield-latin.woff2 — Mrs Saint Delafield signature font (latin)
+
+## src/app/mcp
+src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server

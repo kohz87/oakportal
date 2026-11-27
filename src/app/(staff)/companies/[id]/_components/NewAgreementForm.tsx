@@ -56,7 +56,7 @@ export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) 
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
         emptyText="This company has no current officers."
       />
-      <p className="co-hint">Fees and field values are completed on the agreement page before it is sent.</p>
+      <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
       <div className="co-actions">
         <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
           {pending ? "Creating…" : "Create draft"}

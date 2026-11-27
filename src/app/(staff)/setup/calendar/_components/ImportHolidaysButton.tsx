@@ -18,8 +18,8 @@ export function ImportHolidaysButton({ calendarId }: ImportHolidaysButtonProps) 
       <Button type="submit" variant="primary" size="sm" icon="cal" disabled={pending}>
         Import Singapore public holidays
       </Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
-      {state?.ok && state.message ? <span className="svc-hint" role="status">{state.message}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
+      {state?.ok && state.message ? <span className="foot-note" role="status">{state.message}</span> : null}
     </form>
   );
 }

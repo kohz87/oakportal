@@ -11,6 +11,7 @@ import { loadScoreBaseUrl } from "@/server/score/load-score-base-url";
 import { loadDockBadges } from "./_shared/load-dock-badges";
 import { loadShellCompanies } from "./_shared/load-shell-companies";
 import { readShellCookies } from "./_shared/read-shell-cookies";
+import { searchPaletteAction } from "./actions/search-palette-action";
 import { signOutAction } from "./actions/sign-out-action";
 import { switchWorkspaceAction } from "./actions/switch-workspace-action";
 
@@ -49,6 +50,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
       badges={badges}
       notifications={notifications}
       signOut={signOutAction}
+      searchAction={searchPaletteAction}
       connectedScore={connectedScore}
       scoreBaseUrl={scoreBaseUrl}
     >

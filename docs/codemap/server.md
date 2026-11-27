@@ -341,6 +341,7 @@ src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
 src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
 src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
+src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and envelopes needing attention, for the tab and dock badges
 src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
@@ -510,7 +511,8 @@ src/server/forms/build-id-number-value.test.ts — Tests for the stored ID numbe
 src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
 src/server/forms/build-proposal-flags.ts — Intake flags for a response, stored in Proposal.changes as { flags: string[] } (the intake inbox reads plain strings)
 src/server/forms/build-submission-flags.ts — Intake flags for one response: an ID number another contact already holds, and a company mapping with no company yet
-src/server/forms/check-form-url-health.ts — Stub for the link checker on form URLs; answers "not checked"
+src/server/forms/check-form-url-health.ts — Link checker for form URLs; not built yet, so it answers "not checked" and sends nothing
+src/server/forms/count-draft-forms.ts — Forms still in draft, for the Forms tab badge
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
 src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
 src/server/forms/create-contact-form-link.ts — A personal link for one contact to fill in a form
@@ -683,6 +685,7 @@ src/server/intake/build-id-number-value.test.ts — Tests for ID value
 src/server/intake/build-id-number-value.ts — The stored form of an ID number in a proposal: the mask for display and the encrypted payload for the applier
 src/server/intake/claim-pending-proposal.ts — Claims a pending proposal (APPROVED while applying) so two clicks cannot apply it twice
 src/server/intake/company-names.ts — Company names for a list of proposals
+src/server/intake/count-pending-intake.ts — Pending intake items, and those from agents, for the tab and dock badges
 src/server/intake/decide-proposal-field.ts — Accept or reject one field
 src/server/intake/extraction/address-same.ts — Address comparison
 src/server/intake/extraction/address-value.ts — Address value shape
@@ -1148,6 +1151,8 @@ src/server/shell/list-notifications.ts — the bell's items: approvals, my overd
 src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
 src/server/shell/overdue-task-notices.ts — my open tasks past their due date, oldest first
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
+src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
+src/server/shell/search-palette.ts — Clients and people matching the typed text for the search palette, through the list services
 
 ## src/server/companies
 src/server/companies/list-recent-companies.ts — the sidebar picker's eight most recently updated companies plus the picked one

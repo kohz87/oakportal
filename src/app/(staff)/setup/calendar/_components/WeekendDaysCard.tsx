@@ -34,7 +34,7 @@ export function WeekendDaysCard({ calendarId, calendarName, revision, weekendDay
       <div aria-busy={pending}>
         <ChipGroup multiple label="Weekend days" options={WEEKEND_DAY_OPTIONS} value={days} onChange={change} />
       </div>
-      <p className="svc-error" role="alert">{error}</p>
+      <p className="form-error" role="alert">{error}</p>
     </Card>
   );
 }

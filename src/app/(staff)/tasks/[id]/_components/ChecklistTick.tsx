@@ -39,7 +39,7 @@ export function ChecklistTick({ id, label, done }: ChecklistTickProps) {
           <input type="checkbox" checked={checked} disabled={pending} onChange={onChange} /> {label}
         </span>
       </label>
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
     </>
   );
 }

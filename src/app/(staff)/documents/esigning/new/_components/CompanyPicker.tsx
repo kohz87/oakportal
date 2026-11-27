@@ -27,7 +27,7 @@ export function CompanyPicker({ companies, companyName, busy, onPick }: CompanyP
   return (
     <label className="field cofield">
       Company
-      <span className="esg-inline-center">
+      <span className="row-center">
         <span className="filter esg-filter-wide">
           <Icon name="search" size={16} />
           <input

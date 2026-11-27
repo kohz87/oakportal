@@ -41,8 +41,8 @@ export function RevealIdNumberButton({ contactId, maskedValue }: { contactId: st
           Reveal
         </Button>
       )}
-      {revealed ? <span className="contact-hint">Logged in the audit trail · hides again after 30 seconds</span> : null}
-      {error ? <p className="contact-error" role="alert">{error}</p> : null}
+      {revealed ? <span className="foot-note">Logged in the audit trail · hides again after 30 seconds</span> : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
     </span>
   );
 }

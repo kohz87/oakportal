@@ -1,37 +1,65 @@
-# App routes, Phase 2 (src/app/(staff): tasks, pipelines, deadlines, services, setup, shared)
+# App routes: work (src/app/(staff): tasks, pipelines, deadlines, services, setup calendar, catalog and rules, shared)
 
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 
+## src/app/(staff)/_home
+src/app/(staff)/_home/DueThisWeekCard.tsx — "Due this week" card
+src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
+src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
+src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
+src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
+src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
+src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: recent Score jobs with a link to Score settings
+src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
+src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
+src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
+src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
+src/app/(staff)/_home/given-name-of.test.ts — unit test for it
+src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
+
+## src/app/(staff)/_home/actions
+src/app/(staff)/_home/actions/approve-start-here-action.ts — Approve and send: approves Score's draft through the intake approval, refreshes Home
+src/app/(staff)/_home/actions/do-it-myself-action.ts — Do it myself: remembers the choice for this person and item
+src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it: hands the Start here item to Score, refreshes Home
+
 ## src/app/(staff)/_shared
+src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
 src/app/(staff)/_shared/FormError.tsx — The line under a form: the first field message, else the form-level message
 src/app/(staff)/_shared/action-result.ts — What every staff form action returns
+src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip uses: it clears the top-bar company choice (op_company) and then goes to the given page
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
 src/app/(staff)/_shared/form-text.ts — The trimmed text of one form field, or undefined when the field is missing or blank
 src/app/(staff)/_shared/is-proposal-result.ts — Staff writes return the changed row
+src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work, Documents) and the section tabs, from loadTabCounts and the task counts
+src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
+src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
 src/app/(staff)/_shared/map-action-error.test.ts — Tests for mapActionError
 src/app/(staff)/_shared/map-action-error.ts — Maps any thrown value to a form result
+src/app/(staff)/_shared/option-label.ts — label for a picked value in a select option list
+src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
 src/app/(staff)/_shared/read-form-text.test.ts — Tests for readFormText
 src/app/(staff)/_shared/read-form-text.ts — The trimmed text of one form field; "" when the field is missing or is not text
 src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalText
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
+src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
-src/app/(staff)/_shared/load-dock-badges.ts — Overdue counts for the dock Work badge and the Deadlines tab; a count that cannot be read shows no badge
-src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
-src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip uses: it clears the top-bar company choice (op_company) and then goes to the given page
 src/app/(staff)/_shared/safe-next-path.test.ts — Tests for safeNextPath
 src/app/(staff)/_shared/safe-next-path.ts — A same-site path to redirect to, or "/" for anything else (another site, a protocol-relative address, a backslash trick)
+src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
 
 ## src/app/(staff)/companies/[id]/_components
-src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/BillingTab.tsx — company Billing tab (`{ companyId }`)
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab of a company: its services with status and next deadline
+
+## src/app/(staff)/companies/[id]/_components/fee-lines
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineDialog.tsx — Add fee or Change button and dialog around the fee line form.
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineForm.tsx — add or change a fee line: amount, cadence, timing, filing trigger, start date, included checkbox, tiers.
 src/app/(staff)/companies/[id]/_components/fee-lines/FeeLineList.tsx — a client service's fee lines with Change, Remove and Add fee.
@@ -45,12 +73,20 @@ src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.test.ts 
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.ts — reads fee line form fields from FormData into service input.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-tiers.ts — tier reader, 5 to 20 rows
 
+## src/app/(staff)/company-scope/clear
+src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from
+
+## src/app/(staff)/deadlines
+src/app/(staff)/deadlines/page.tsx — Deadlines: matrix, table, calendar and workload views with filters, stat tiles and a detail drawer
+
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
+src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
 src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions
 src/app/(staff)/deadlines/_components/DeadlineDrawerBody.tsx — Loads one deadline for the drawer
 src/app/(staff)/deadlines/_components/DeadlineDrawerFrame.tsx — The deadline drawer
+src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The selects inside the deadlines Filters popover; each applies as soon as it changes
 src/app/(staff)/deadlines/_components/DeadlineFilterForm.tsx — Filter form for the deadlines screen (status, range, company, owner)
 src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: one row per company and one column per deadline type
 src/app/(staff)/deadlines/_components/DeadlineOwnerForm.tsx — Form that sets the staff owner of a deadline
@@ -66,10 +102,9 @@ src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadline
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
-src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The selects inside the deadlines Filters popover; each applies as soon as it changes
-src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
 
 ## src/app/(staff)/deadlines/_lib
+src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
 src/app/(staff)/deadlines/_lib/day-range.ts — Type for an inclusive from/to range of day keys
 src/app/(staff)/deadlines/_lib/deadline-href.test.ts — Tests for deadlineHref
 src/app/(staff)/deadlines/_lib/deadline-href.ts — The /deadlines address for the current search with some values changed
@@ -98,6 +133,17 @@ src/app/(staff)/deadlines/actions/reopen-deadline-action.ts — Reopens a filed 
 src/app/(staff)/deadlines/actions/set-deadline-responsibility-action.ts — Records who files the deadline
 src/app/(staff)/deadlines/actions/waive-deadline-action.ts — Waives an open deadline with a reason
 
+## src/app/(staff)/deadlines/proof/[id]
+src/app/(staff)/deadlines/proof/[id]/route.ts — GET route that streams the proof file of a closed deadline as a download; needs deadlines read
+
+## src/app/(staff)/deadlines/proof/[id]/_lib
+src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.test.ts — Tests for the proof download headers
+src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.ts — Download headers for a proof file (attachment, nosniff, safe media type)
+src/app/(staff)/deadlines/proof/[id]/_lib/text-response.ts — Plain-text error response for the proof route with a fixed, safe message
+
+## src/app/(staff)/pipelines
+src/app/(staff)/pipelines/page.tsx — Pipelines: stage templates as cards, the view switch, archived list and new pipeline
+
 ## src/app/(staff)/pipelines/[id]
 src/app/(staff)/pipelines/[id]/page.tsx — Pipeline detail page: live version, draft builder and health
 
@@ -113,10 +159,13 @@ src/app/(staff)/pipelines/[id]/_lib/to-draft-rows.test.ts — Tests for toDraftR
 src/app/(staff)/pipelines/[id]/_lib/to-draft-rows.ts — Maps stored stages to the rows the draft builder shows
 
 ## src/app/(staff)/pipelines/_components
+src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
 src/app/(staff)/pipelines/_components/NewPipelineButton.tsx — The Create pipeline button and its dialog
 src/app/(staff)/pipelines/_components/NewPipelineForm.tsx — Creates a pipeline, then opens its builder
+src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
 src/app/(staff)/pipelines/_components/PipelineCard.tsx — One pipeline on the list: its live version, its stages and how long each stage takes
 src/app/(staff)/pipelines/_components/PipelineStageChart.tsx — One bar per stage: the average days a task spent there in the last 90 days, against the slowest stage
+src/app/(staff)/pipelines/_components/PipelinesViewSwitch.tsx — Live or Archived switch for the pipelines list (link in the URL)
 
 ## src/app/(staff)/pipelines/_lib
 src/app/(staff)/pipelines/_lib/bar-percent.test.ts — Tests for barPercent
@@ -138,25 +187,35 @@ src/app/(staff)/pipelines/_lib/stage-type-labels.test.ts — Tests for stageType
 src/app/(staff)/pipelines/_lib/stage-type-labels.ts — Stage types a pipeline stage can take, in the order the builder offers them
 
 ## src/app/(staff)/pipelines/actions
+src/app/(staff)/pipelines/actions/archive-pipeline-action.ts — Server action that archives a pipeline
 src/app/(staff)/pipelines/actions/create-pipeline-action.ts — Creates a pipeline with an empty draft version 1
+src/app/(staff)/pipelines/actions/duplicate-pipeline-action.ts — Server action that duplicates a pipeline as '<name> (copy)'
 src/app/(staff)/pipelines/actions/move-stage-action.ts — Saves a new stage order for a draft
 src/app/(staff)/pipelines/actions/open-draft-action.ts — Opens a new draft version, copied from the latest published one
 src/app/(staff)/pipelines/actions/publish-pipeline-action.ts — Publishes the draft
 src/app/(staff)/pipelines/actions/remove-stage-action.ts — Removes a stage from the draft
 src/app/(staff)/pipelines/actions/save-stage-action.ts — Adds a stage to the draft, or saves changes to an existing draft stage
+src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
+
+## src/app/(staff)/services
+src/app/(staff)/services/page.tsx — Services: roster by status or by family, the detail drawer and the assign-service dialog
 
 ## src/app/(staff)/services/_components
 src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add service" button and its dialog
 src/app/(staff)/services/_components/AssignServiceForm.tsx — Picks a client and a service variant, then starts the service
 src/app/(staff)/services/_components/EndServiceForm.tsx — Form that ends a client service
+src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell of the services roster
+src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
 src/app/(staff)/services/_components/ServiceCycles.tsx — One line per cycle period: how many deadlines it holds and how many are still open
 src/app/(staff)/services/_components/ServiceDetail.tsx — Detail of one client service: parameters, cycles and rules
 src/app/(staff)/services/_components/ServiceDrawerBody.tsx — Body of the service drawer that loads and shows the detail
 src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service drawer
 src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
+src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
 src/app/(staff)/services/_components/ServicesRoster.tsx — Roster table: companies by service variant with status cells
 src/app/(staff)/services/_components/ServicesSearchActive.tsx — The active client search on the services page as a removable chip
+src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch
 
 ## src/app/(staff)/services/_lib
 src/app/(staff)/services/_lib/applicability-view.ts — The word and colour for a rule's applicability on one service
@@ -181,6 +240,9 @@ src/app/(staff)/services/actions/end-service-action.ts — Ends a service on a d
 src/app/(staff)/services/actions/read-parameter-values.test.ts — Tests for readParameterValues
 src/app/(staff)/services/actions/read-parameter-values.ts — Converts the "param:<key>" fields of the parameter form to typed values
 src/app/(staff)/services/actions/update-service-parameters-action.ts — Saves the filled-in parameters of one rule, then regenerates cycles so a rule that became applicable adds its deadlines
+
+## src/app/(staff)/setup/calendar
+src/app/(staff)/setup/calendar/page.tsx — Business calendar: calendar picker, weekend days and public holidays
 
 ## src/app/(staff)/setup/calendar/_components
 src/app/(staff)/setup/calendar/_components/AddCalendarDialog.tsx — Opens the add-calendar form
@@ -219,6 +281,9 @@ src/app/(staff)/setup/calendar/actions/import-public-holidays-action.ts — Load
 src/app/(staff)/setup/calendar/actions/remove-holiday-action.ts — Removes a holiday from a calendar
 src/app/(staff)/setup/calendar/actions/update-weekend-days-action.ts — Saves the weekend days of a calendar
 
+## src/app/(staff)/setup/catalog
+src/app/(staff)/setup/catalog/page.tsx — Service catalog: families with their variants, scope of work and default fees
+
 ## src/app/(staff)/setup/catalog/_components
 src/app/(staff)/setup/catalog/_components/ArchiveButton.tsx — Button that archives or restores a family or variant
 src/app/(staff)/setup/catalog/_components/AttachRuleForm.tsx — Form that attaches a deadline rule to a variant with parameter defaults
@@ -226,13 +291,13 @@ src/app/(staff)/setup/catalog/_components/DetachRuleButton.tsx — Button that d
 src/app/(staff)/setup/catalog/_components/FamilyForm.tsx — Form to create or edit a service family
 src/app/(staff)/setup/catalog/_components/FamilyFormDialog.tsx — Opens the family form as a dialog: a new family, or the family passed in
 src/app/(staff)/setup/catalog/_components/FamilySection.tsx — One service family: its details, its variants, and the family actions
+src/app/(staff)/setup/catalog/_components/FeeTemplateDialog.tsx — variant default fees dialog
+src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change a default fee, with tiers
 src/app/(staff)/setup/catalog/_components/ParameterField.tsx — One parameter default input, shaped by the parameter type
 src/app/(staff)/setup/catalog/_components/VariantForm.tsx — Form to create or edit a service variant
 src/app/(staff)/setup/catalog/_components/VariantFormDialog.tsx — Opens the variant form as a dialog: a new variant under the family, or the variant passed in
 src/app/(staff)/setup/catalog/_components/VariantRow.tsx — One variant of a family: cadence, version and rule count, with its actions
 src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog listing and managing the rules attached to a variant
-src/app/(staff)/setup/catalog/_components/FeeTemplateDialog.tsx — variant default fees dialog
-src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change a default fee, with tiers
 
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
@@ -251,9 +316,9 @@ src/app/(staff)/setup/catalog/_lib/read-display-order.test.ts — Tests for read
 src/app/(staff)/setup/catalog/_lib/read-display-order.ts — Display order from a form field
 src/app/(staff)/setup/catalog/_lib/read-parameter-fields.test.ts — Tests for readParameterFields
 src/app/(staff)/setup/catalog/_lib/read-parameter-fields.ts — The raw values of the parameter fields in an attach form, keyed by parameter key
+src/app/(staff)/setup/catalog/_lib/read-tiered-from-form.ts — tier rows from the form
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.test.ts — Tests for typedParameterValue
 src/app/(staff)/setup/catalog/_lib/typed-parameter-value.ts — One parameter default as a typed value
-src/app/(staff)/setup/catalog/_lib/read-tiered-from-form.ts — tier rows from the form
 
 ## src/app/(staff)/setup/catalog/actions
 src/app/(staff)/setup/catalog/actions/archive-family-action.ts — Archives a family
@@ -261,8 +326,11 @@ src/app/(staff)/setup/catalog/actions/archive-variant-action.ts — Archives a v
 src/app/(staff)/setup/catalog/actions/attach-rule-action.ts — Attaches a deadline rule to a variant with the parameter defaults typed in the form
 src/app/(staff)/setup/catalog/actions/detach-rule-action.ts — Detaches a rule from a variant
 src/app/(staff)/setup/catalog/actions/save-family-action.ts — Creates a service family, or updates it when the form carries a familyId
-src/app/(staff)/setup/catalog/actions/save-variant-action.ts — Creates a variant under a family, or updates it when the form carries a variantId
 src/app/(staff)/setup/catalog/actions/save-fee-template-action.ts — save default fee action
+src/app/(staff)/setup/catalog/actions/save-variant-action.ts — Creates a variant under a family, or updates it when the form carries a variantId
+
+## src/app/(staff)/setup/rules
+src/app/(staff)/setup/rules/page.tsx — Deadline rules: the rules table and the new-rule button
 
 ## src/app/(staff)/setup/rules/[id]
 src/app/(staff)/setup/rules/[id]/page.tsx — One deadline rule: its summary, version history, the open draft or the published milestones, and Preview dates
@@ -364,6 +432,9 @@ src/app/(staff)/setup/rules/actions/rule-id-from-result.ts — The rule id from 
 src/app/(staff)/setup/rules/actions/start-draft-action.ts — Opens a draft of a rule by copying its published version
 src/app/(staff)/setup/rules/actions/update-draft-action.ts — Saves the open draft
 
+## src/app/(staff)/tasks
+src/app/(staff)/tasks/page.tsx — Tasks: table and board views, filters, quick chips, the detail drawer and new task
+
 ## src/app/(staff)/tasks/[id]
 src/app/(staff)/tasks/[id]/page.tsx — Task detail page: stages, checklist, status and editing
 
@@ -393,14 +464,14 @@ src/app/(staff)/tasks/[id]/_lib/with-current-option.ts — Adds the current valu
 ## src/app/(staff)/tasks/_components
 src/app/(staff)/tasks/_components/NewTaskButton.tsx — The New task button and its dialog
 src/app/(staff)/tasks/_components/NewTaskForm.tsx — Form to create a task from a pipeline
+src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for the active task filters, shown after the Filters button
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
 src/app/(staff)/tasks/_components/TaskFilterBar.tsx — Filter bar for the task list
+src/app/(staff)/tasks/_components/TaskFilterFields.tsx — The selects inside the tasks Filters popover; each applies as soon as it changes
 src/app/(staff)/tasks/_components/TaskQuickChips.tsx — Quick filter chips (mine, overdue and so on) for the task list
 src/app/(staff)/tasks/_components/TaskTable.tsx — Table of tasks
 src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the table and the board, keeping every other filter in the URL
-src/app/(staff)/tasks/_components/TaskFilterFields.tsx — The selects inside the tasks Filters popover; each applies as soon as it changes
-src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for the active task filters, shown after the Filters button
 
 ## src/app/(staff)/tasks/_lib
 src/app/(staff)/tasks/_lib/build-stage-outcome.test.ts — Tests for buildStageOutcome
@@ -428,35 +499,3 @@ src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, can
 src/app/(staff)/tasks/actions/task-status-changes.ts — Map of task status change names to their service calls
 src/app/(staff)/tasks/actions/tick-checklist-action.ts — Ticks or unticks one checklist item of a stage
 src/app/(staff)/tasks/actions/update-task-action.ts — Saves the details form of a task
-src/app/(staff)/_home/DueThisWeekCard.tsx — "Due this week" card
-src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
-src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
-src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
-src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
-src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: recent Score jobs with a link to Score settings
-src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
-src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
-src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
-src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
-src/app/(staff)/_home/given-name-of.test.ts — unit test for it
-src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
-src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
-src/app/(staff)/_home/actions/approve-start-here-action.ts — Approve and send: approves Score's draft through the intake approval, refreshes Home
-src/app/(staff)/_home/actions/do-it-myself-action.ts — Do it myself: remembers the choice for this person and item
-src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it: hands the Start here item to Score, refreshes Home
-src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
-src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
-src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
-src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
-src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
-src/app/(staff)/pipelines/_components/PipelinesViewSwitch.tsx — Live or Archived switch for the pipelines list (link in the URL)
-src/app/(staff)/pipelines/actions/archive-pipeline-action.ts — Server action that archives a pipeline
-src/app/(staff)/pipelines/actions/duplicate-pipeline-action.ts — Server action that duplicates a pipeline as '<name> (copy)'
-src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
-src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
-src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch
-src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell of the services roster
-src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
-
-## src/app/(staff)/company-scope
-src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from

@@ -32,7 +32,7 @@ export function FormActionButton({ label, action, fields, variant, icon }: FormA
       <Button variant={variant} icon={icon} disabled={pending} onClick={run}>
         {label}
       </Button>
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
     </>
   );
 }

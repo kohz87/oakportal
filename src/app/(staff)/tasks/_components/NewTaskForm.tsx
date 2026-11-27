@@ -50,7 +50,7 @@ export function NewTaskForm({ companies, owners, pipelines, onDone, onCancel }: 
         <SelectInput name="priority" options={PRIORITY_OPTIONS} defaultValue="MEDIUM" />
       </Field>
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="work-error">
+        <p key={index} role="alert" className="form-error full">
           {message}
         </p>
       ))}

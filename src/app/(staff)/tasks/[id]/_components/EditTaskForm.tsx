@@ -56,11 +56,11 @@ export function EditTaskForm(props: EditTaskFormProps) {
         <TextArea name="description" rows={3} maxLength={5000} defaultValue={props.description} />
       </Field>
       {messages.map((message, index) => (
-        <p key={index} role="alert" className="work-error">
+        <p key={index} role="alert" className="form-error full">
           {message}
         </p>
       ))}
-      {state?.ok ? <p role="status" className="work-note">Saved.</p> : null}
+      {state?.ok ? <p role="status" className="foot-note row-center">Saved.</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Save changes

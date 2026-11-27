@@ -19,7 +19,7 @@ export function DetachRuleButton({ variantId, ruleId }: DetachRuleButtonProps) {
       <Button type="submit" size="sm" disabled={pending}>
         Detach
       </Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

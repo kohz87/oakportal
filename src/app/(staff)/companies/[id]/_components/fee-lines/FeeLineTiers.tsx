@@ -14,7 +14,7 @@ export function FeeLineTiers({ tiers }: FeeLineTiersProps) {
   const rows = Math.min(Math.max(FEE_LINE_TIER_MIN_ROWS, tiers?.tiers.length ?? 0), FEE_LINE_TIER_MAX_ROWS);
   return (
     <fieldset className="svc-form fieldset-plain">
-      <legend className="svc-hint">Tiers</legend>
+      <legend className="foot-note">Tiers</legend>
       <input type="hidden" name="tierRows" value={rows} />
       <div className="svc-two">
         <Field label="Pricing">

@@ -67,7 +67,7 @@ export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLin
       </label>
       {tiered ? <FeeLineTiers tiers={tiers} /> : null}
       <FieldMessages messages={allErrors} />
-      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>{line ? "Save fee" : "Add fee"}</Button>

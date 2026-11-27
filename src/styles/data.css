@@ -23,6 +23,8 @@
 .stat .s{font-size:13px;color:var(--muted)}
 .stat .v.red{color:var(--red)}
 .stat.on{box-shadow:0 0 0 2px var(--ink)}
+.stat.hero{box-shadow:var(--shadow),inset 0 0 0 1.5px light-dark(#18181B,#F4F4F5)}
+.stat .v.blue{color:var(--blue)}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t th{text-align:left;font-size:12.5px;font-weight:500;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--hair);white-space:nowrap}
 .t td{padding:13px 12px;border-bottom:1px solid light-dark(#F1F1F3,#222227);vertical-align:middle;overflow-wrap:break-word}
@@ -32,6 +34,12 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t td.num,.t th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t .strong{font-weight:600}
 .t td.act{width:1%}
+/* whole-row link: the first cell's link stretches over the row (see UI-PATTERNS) */
+.t tr.click{position:relative}
+.t a.row-link{color:inherit;font-weight:600}.t a.row-link:hover{color:inherit;text-decoration:none}
+.t a.row-link::after{content:"";position:absolute;inset:0}
+.t a.row-link:focus-visible{outline:none}.t a.row-link:focus-visible::after{outline:2px solid var(--violet);outline-offset:-2px;border-radius:8px}
+.t tr.click td a:not(.row-link),.t tr.click td button,.t tr.click td input,.t tr.click td label,.t tr.click td select,.t tr.click td.act{position:relative;z-index:1}
 @media(min-width:761px) and (max-width:1180px){.t td.act .lbl{display:none}.t td.act{padding-left:4px;padding-right:4px}}.t .mut{color:var(--muted);font-size:13px}
 .colsel{position:relative}
 .colsel .pop{top:42px;padding:12px;gap:6px}
@@ -42,6 +50,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .list:has(>.card),.list:has(>details),.list:has(>section){gap:14px}
 .li[style*="background"],.li[style*="border:"],.li[style*="border-left"]{padding:12px 14px;border-radius:14px;border-bottom:0}
 .list:has(>.li[style*="background"]),.list:has(>.li[style*="border:"]){gap:8px}
+.li.boxed{padding:12px 14px;border-radius:14px;border-bottom:0}
+.list:has(>.li.boxed){gap:8px}
 a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .li .a{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .li>.pill,.li>.btn,.li>.acts,.li>.badge,.li>.chip,.li label>.pill{flex:0 0 auto}
@@ -53,6 +63,7 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border-radius:18px;border:1.5px dashed light-dark(#D4D4D8,#3F3F46);background:light-dark(rgba(255,255,255,.6),rgba(39,39,44,.5));text-align:center;cursor:pointer}
 .avatar{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--onOak);flex:0 0 auto}
 .foot-note{font-size:13px;color:var(--muted);margin:0}
+.mut{color:var(--muted)}
 .bar{height:8px;border-radius:4px;background:light-dark(#EFEFF1,#2A2A30);overflow:hidden}.bar>span{display:block;height:100%;background:var(--ink);border-radius:4px}
 .stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
 .step{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:0;box-shadow:var(--shadow);color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
@@ -63,6 +74,7 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .mx-cell{padding:7px 9px;border-radius:12px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:1px;cursor:pointer;border:0;text-align:left}
 .mx-cell span{font-weight:500}
 .cmk{width:44px;height:44px;border-radius:13px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
+.cmk.sm{width:28px;height:28px;border-radius:9px;font-size:11px}
 @media(max-width:900px){
  table.t thead{display:none}
  table.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
@@ -72,5 +84,7 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.w-grow{width:auto}
  table.t td.act{width:auto;justify-content:flex-end}
  table.t td.act::before{content:none}
+ table.t td[colspan]{display:block;text-align:center}
+ table.t td[colspan]::before{content:none}
  h1{font-size:25px}
 }

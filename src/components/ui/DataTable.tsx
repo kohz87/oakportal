@@ -9,10 +9,13 @@ import { pickVisibleColumns } from "./pick-visible-columns";
 
 export type { DataColumn };
 
+const DEFAULT_EMPTY_HINT = "Change the filters or the company selector to see more.";
+
 export interface DataTableProps<T> {
   columns: readonly DataColumn<T>[];
   rows: readonly T[];
   rowKey?: (row: T, index: number) => string;
+  /** Makes the whole row a link: the first cell's link stretches over the row (class row-link). */
   rowHref?: (row: T) => string;
   /** When given, only the columns with these keys are shown. */
   visibleKeys?: readonly string[];
@@ -30,7 +33,7 @@ export function DataTable<T>({
   visibleKeys,
   rowActions,
   emptyText = "Nothing here",
-  emptyHint,
+  emptyHint = DEFAULT_EMPTY_HINT,
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
   const span = columns.length + (rowActions ? 1 : 0);
@@ -43,7 +46,7 @@ export function DataTable<T>({
               {column.label}
             </th>
           ))}
-          {rowActions ? <th className="w-nowrap" aria-label="Actions" /> : null}
+          {rowActions ? <th className="num" aria-label="Actions" /> : null}
         </tr>
       </thead>
       <tbody>
@@ -64,13 +67,21 @@ export function DataTable<T>({
               <tr key={rowKey ? rowKey(row, index) : String(index)} className={cx(href && "click")}>
                 {columns.map((column, cellIndex) => {
                   const content = cellContent(row, column);
+                  const sub = column.sub ? column.sub(row) : null;
                   return (
                     <td key={column.key} data-l={column.label} className={columnClass(column)}>
-                      {href && cellIndex === 0 ? <Link href={href}>{content}</Link> : content}
+                      {href && cellIndex === 0 ? (
+                        <Link href={href} className="row-link">
+                          {content}
+                        </Link>
+                      ) : (
+                        content
+                      )}
+                      {sub ? <div className="mut">{sub}</div> : null}
                     </td>
                   );
                 })}
-                {rowActions ? <td className="w-nowrap">{rowActions(row)}</td> : null}
+                {rowActions ? <td className="num act">{rowActions(row)}</td> : null}
               </tr>
             );
           })

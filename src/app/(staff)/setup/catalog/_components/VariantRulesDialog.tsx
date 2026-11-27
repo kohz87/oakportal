@@ -29,7 +29,7 @@ export function VariantRulesDialog({ variantId, variantName, links, rules }: Var
       </Button>
       <Dialog open={open} onClose={close} label={title}>
         <h2>Deadline rules</h2>
-        <p className="svc-hint">{variantName}. Each rule starts with these defaults when a client service uses this variant.</p>
+        <p className="foot-note">{variantName}. Each rule starts with these defaults when a client service uses this variant.</p>
         <div className="list">
           {links.length === 0 ? (
             <EmptyState title="No deadline rules attached" description="Attach a rule below." />

@@ -45,7 +45,7 @@ export function NewRuleForm({ presets, draftCodes, onCancel }: NewRuleFormProps)
       </Field>
       {preset ? <p className="foot-note">{preset.plainRule}</p> : <NewRuleScratchFields />}
       {replacesDraft ? (
-        <p className="work-error" role="alert">
+        <p className="form-error full" role="alert">
           This rule already has an open draft. Staging the preset replaces that draft and its unsaved changes are lost.
           {confirmed ? " Press the button again to confirm." : ""}
         </p>

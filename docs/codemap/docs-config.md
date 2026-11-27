@@ -11,6 +11,7 @@ README.md — Project intro, run commands, links
 docs/CHECKS.md — What npm run check and check:screens do
 docs/CODEMAP.md — Index of the code map and the rules for keeping it up to date
 docs/CONTRACTS.md — Fixed rules every module follows
+docs/UI-PATTERNS.md — The shared classes and components every screen uses, each with the mockup class it mirrors
 docs/SCORE-SETUP.md — Setup guide for the six Score triggers, the report-back tools and the MCP connection
 
 ## docs/codemap
@@ -32,7 +33,7 @@ vitest.config.mts — See Tests
 
 ## docs/codemap
 docs/codemap/app-work.md — Code map for src/app/(staff) tasks, pipelines, deadlines, services, setup and shared files
-docs/codemap/server-work.md — Code map for the Phase 2 services in src/server
+docs/codemap/server-work.md — Code map for the work services in src/server (tasks, pipelines, deadlines, client services, calendar, catalog, rules)
 
 ## docs/migration
 docs/migration/FIXTURE.md — Migration fixture (oakcloud_fixture)

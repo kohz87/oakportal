@@ -1,5 +1,6 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { AppError, httpStatusOf } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
+import { httpStatusOf } from "@/lib/http-status-of";
 import { readWorkspaceLogo } from "@/server/workspace-settings/read-workspace-logo";
 
 // The workspace logo for the settings preview. 404 when no logo is set.

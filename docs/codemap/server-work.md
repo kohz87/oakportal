@@ -1,4 +1,4 @@
-# Server services, Phase 2 (tasks, pipelines, deadlines, client-services, calendar, catalog, rules)
+# Server services: work (tasks, pipelines, deadlines, client-services, calendar, catalog, rules)
 
 One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 

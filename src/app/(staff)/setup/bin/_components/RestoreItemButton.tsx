@@ -21,7 +21,7 @@ export function RestoreItemButton({ kind, id }: RestoreItemButtonProps) {
       <Button type="submit" size="sm" icon="check" disabled={pending}>
         Restore
       </Button>
-      {state && !state.ok ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

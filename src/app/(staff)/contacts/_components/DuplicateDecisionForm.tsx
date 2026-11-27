@@ -23,7 +23,7 @@ export function DuplicateDecisionForm({ contactId, candidateId }: { contactId: s
       <button type="submit" className="btn sm g" disabled={pending}>
         Not the same person
       </button>
-      {message ? <p className="contact-error" role="alert">{message}</p> : null}
+      {message ? <p className="form-error" role="alert">{message}</p> : null}
     </form>
   );
 }

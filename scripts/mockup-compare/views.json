@@ -1715,17 +1715,20 @@
         "click": "[data-act=\"envvoid\"]"
       }
     ],
-    "app": "/documents/esigning/[id]",
+    "app": "/documents/esigning?tab=wait",
     "appSteps": [
       {
-        "click": "button:has-text(\"Void\")"
+        "click": "a[href^=\"/documents/esigning/\"]:not([href=\"/documents/esigning/new\"])"
+      },
+      {
+        "click": "summary:has-text(\"Void\")"
       }
     ],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": ""
+    "note": "Mockup Void is on envelope e9 (In progress). The app opens the first live envelope on the Waiting tab, then its Void form."
   },
   {
     "id": "shell-search",

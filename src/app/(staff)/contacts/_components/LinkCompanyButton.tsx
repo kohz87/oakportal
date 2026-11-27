@@ -22,7 +22,7 @@ export function LinkCompanyButton({ contactId, companies }: LinkCompanyButtonPro
         <h2>Link company</h2>
         {companies.length === 0 ? (
           <>
-            <p className="contact-hint">Add a company before linking this contact to one.</p>
+            <p className="foot-note">Add a company before linking this contact to one.</p>
             <div className="contact-inline contact-actions-end">
               <Button onClick={close}>Close</Button>
             </div>

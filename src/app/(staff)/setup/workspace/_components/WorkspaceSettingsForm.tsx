@@ -47,7 +47,7 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
           <span className="sub">Logo preview</span>
         )}
       </div>
-      <p className="svc-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Save changes

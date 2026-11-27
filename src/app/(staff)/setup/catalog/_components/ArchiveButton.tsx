@@ -28,7 +28,7 @@ export function ArchiveButton({ action, name, value, label, confirmText }: Archi
       <Button type="submit" size="sm" disabled={pending}>
         {label}
       </Button>
-      {state && !state.ok && state.error ? <span className="svc-error" role="alert">{state.error}</span> : null}
+      {state && !state.ok && state.error ? <span className="form-error" role="alert">{state.error}</span> : null}
     </form>
   );
 }

@@ -29,7 +29,7 @@ export function ConnectorDefaultButton({ connectorId, isDefault, enabled }: Conn
       >
         Make default
       </Button>
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
     </>
   );
 }

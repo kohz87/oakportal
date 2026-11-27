@@ -64,7 +64,7 @@ export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
       </div>
       <FieldMessages messages={[...(errors.serviceCadence ?? []), ...(errors.customCadenceLabel ?? []), ...(errors.displayOrder ?? [])]} />
       <fieldset className="svc-form fieldset-plain">
-        <legend className="svc-hint">Monitoring</legend>
+        <legend className="foot-note">Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (
           <label key={profile} className="svc-check">
             <input type="checkbox" name="monitoringProfiles" value={profile} defaultChecked={variant?.monitoringProfiles.includes(profile)} />
@@ -73,7 +73,7 @@ export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
         ))}
       </fieldset>
       <FieldMessages messages={errors.monitoringProfiles} />
-      <p className="svc-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

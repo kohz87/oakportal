@@ -26,7 +26,8 @@ export interface AppShellProps {
   signOut: () => Promise<void>;
   connectedScore?: boolean;
   scoreBaseUrl?: string | null;
-  searchItems?: readonly SearchExtraItem[];
+  /** Server action that finds clients and people for the search palette. */
+  searchAction?: (query: string) => Promise<SearchExtraItem[]>;
   children: ReactNode;
 }
 
@@ -43,7 +44,7 @@ export function AppShell({
   signOut,
   connectedScore = false,
   scoreBaseUrl = null,
-  searchItems = [],
+  searchAction,
   children,
 }: AppShellProps) {
   return (
@@ -65,7 +66,7 @@ export function AppShell({
           {children}
         </main>
         <AskScore connected={connectedScore} scoreBaseUrl={scoreBaseUrl} />
-        <SearchPalette extraItems={searchItems} />
+        <SearchPalette search={searchAction} />
       </div>
     </ToastProvider>
   );

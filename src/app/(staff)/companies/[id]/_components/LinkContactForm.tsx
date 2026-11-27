@@ -36,7 +36,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
         </Button>
       </div>
       {result && result.ok && result.searchTerm !== "" && hits.length === 0 ? (
-        <p className="co-hint">No contacts match that search.</p>
+        <p className="foot-note">No contacts match that search.</p>
       ) : null}
       {hits.length > 0 ? (
         <div className="list" role="radiogroup" aria-label="Matching contacts">

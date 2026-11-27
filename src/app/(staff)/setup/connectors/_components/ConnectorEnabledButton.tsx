@@ -27,7 +27,7 @@ export function ConnectorEnabledButton({ connectorId, enabled }: ConnectorEnable
       >
         {enabled ? "Switch off" : "Switch on"}
       </Button>
-      {error ? <p role="alert" className="work-error">{error}</p> : null}
+      {error ? <p role="alert" className="form-error full">{error}</p> : null}
     </>
   );
 }

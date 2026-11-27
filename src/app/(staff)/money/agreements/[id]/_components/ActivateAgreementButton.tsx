@@ -14,7 +14,7 @@ export function ActivateAgreementButton({ agreementId }: { agreementId: string }
       <Button type="submit" variant="primary" disabled={pending} icon="check">
         {pending ? "Activating…" : "Activate services"}
       </Button>
-      {state?.ok ? <p className="co-hint">Activated {state.count} services with their fee lines.</p> : null}
+      {state?.ok ? <p className="foot-note">Activated {state.count} services with their fee lines.</p> : null}
       <FormError state={state} />
     </form>
   );
