@@ -12,7 +12,7 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   const rows = events.map((event) => ({
     title: eventLabel(event.action, event.change),
     subtitle: formatRelativeDateTime(event.createdAt) + (event.recipientId && names.get(event.recipientId) ? " · " + names.get(event.recipientId) : ""),
-    draftChange: event.action === "CORRECTED" && event.change !== "unlocked",
+    draftChange: event.action === "CORRECTED" && event.change !== "unlocked" && event.change !== "email",
   }));
   return <AuditTrailPanel rows={rows} />;
 }

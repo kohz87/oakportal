@@ -13,7 +13,7 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
   const messages = failureMessages(state);
   if (!open) {
     return (
-      <Button variant="danger" onClick={() => setOpen(true)}>
+      <Button variant="danger" data-keep-open="" onClick={() => setOpen(true)}>
         Mark failed
       </Button>
     );
@@ -22,7 +22,7 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
     <form action={formAction} className="stack">
       <input type="hidden" name="taskId" value={taskId} />
       <Field label="Why did it fail?">
-        <TextArea name="reason" rows={2} maxLength={500} required />
+        <TextArea name="reason" rows={2} maxLength={500} required autoFocus />
       </Field>
       {messages.map((message, index) => (
         <p key={index} role="alert" className="form-error full">

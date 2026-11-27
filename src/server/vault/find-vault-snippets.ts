@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { searchableTerm } from "./searchable-term";
 import { buildSnippet } from "./build-snippet";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export interface VaultSnippet {
   pageNumber: number;
@@ -20,7 +21,7 @@ export async function findVaultSnippets(ctx: Ctx, documentIds: string[], term: s
   const owners = await scoped.processingDocument.findMany({ where: { documentId: { in: documentIds } }, select: { id: true, documentId: true } });
   const documentOf = new Map(owners.map((owner) => [owner.id, owner.documentId]));
   const pages = await scoped.documentPage.findMany({
-    where: { text: { contains: q, mode: "insensitive" }, processingDocumentId: { in: [...documentOf.keys()] } },
+    where: { text: { contains: escapeLike(q), mode: "insensitive" }, processingDocumentId: { in: [...documentOf.keys()] } },
     orderBy: { pageNumber: "asc" },
     select: { pageNumber: true, text: true, processingDocumentId: true },
   });

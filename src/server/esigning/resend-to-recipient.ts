@@ -14,6 +14,7 @@ import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 import { sendSigningEmail } from "./send-signing-email";
+import { writeEnvelopeEvent } from "./write-envelope-event";
 
 const RESEND_WINDOW_MS = 60 * 60 * 1000;
 
@@ -52,6 +53,8 @@ export async function resendToRecipient(
       const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
       if (emailed && recipient.email) await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
       await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { lastReminderAt: new Date() } });
+      // Its own event, so the trail shows the resend while the automatic reminder cap (REMINDER_SENT only) is unchanged.
+      await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id });
       await writeAudit(tx, ctx, {
         action: "ESIGNING_LINK_RESENT",
         resource: "esigning",

@@ -13,7 +13,7 @@ export function usePriorityFit(box: RefObject<HTMLElement | null>, count: number
     const el = box.current;
     const parent = el?.parentElement;
     if (!el || !parent) return;
-    const kids = Array.from(el.querySelectorAll<HTMLElement>(":scope > .pn-i"), (kid) => kid.firstElementChild as HTMLElement | null);
+    const kids = Array.from(el.querySelectorAll<HTMLElement>(".pn-i"), (kid) => kid.firstElementChild as HTMLElement | null);
     const more = el.querySelector<HTMLElement>(":scope > .pn-more");
     const style = getComputedStyle(el);
     const parentStyle = getComputedStyle(parent);
@@ -47,19 +47,24 @@ export function usePriorityFit(box: RefObject<HTMLElement | null>, count: number
     setOff((prev) => (prev.join() === next.join() ? prev : next));
   }, [box, active]);
 
-  // After every render (labels and badges change widths), then whenever the space changes.
+  // Measure when the items or the active tab change, then only when the space or the items' own size or text changes
+  // (not on every render, so typing elsewhere in the page costs nothing).
   useLayoutEffect(() => {
     measure();
-  });
+  }, [measure, count]);
   useEffect(() => {
     const el = box.current;
     if (!el?.parentElement) return;
     const sizes = new ResizeObserver(measure);
     sizes.observe(el.parentElement);
+    el.querySelectorAll(".pn-i").forEach((item) => sizes.observe(item.firstElementChild ?? item));
+    const texts = new MutationObserver(measure);
+    texts.observe(el, { childList: true, characterData: true, subtree: true });
     void document.fonts?.ready.then(measure);
     window.addEventListener("resize", measure);
     return () => {
       sizes.disconnect();
+      texts.disconnect();
       window.removeEventListener("resize", measure);
     };
   }, [box, measure, count]);

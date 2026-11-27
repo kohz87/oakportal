@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { singaporeDayStart } from "./singapore-day-start";
 import type { AuditFilter } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -8,9 +9,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The workspace is added by the scoped client, so it is not set here.
 export function buildAuditWhere(filter: AuditFilter): Prisma.AuditLogWhereInput {
   const where: Prisma.AuditLogWhereInput = {};
-  if (filter.actor) where.actorName = { contains: filter.actor, mode: "insensitive" };
-  if (filter.resource) where.resource = { contains: filter.resource, mode: "insensitive" };
-  if (filter.action) where.action = { contains: filter.action, mode: "insensitive" };
+  if (filter.actor) where.actorName = { contains: escapeLike(filter.actor), mode: "insensitive" };
+  if (filter.resource) where.resource = { contains: escapeLike(filter.resource), mode: "insensitive" };
+  if (filter.action) where.action = { contains: escapeLike(filter.action), mode: "insensitive" };
   if (filter.channel) where.channel = filter.channel;
   if (filter.from || filter.to) {
     const at: Prisma.DateTimeFilter = {};

@@ -9,6 +9,7 @@ import { hashIdNumber } from "@/lib/crypto/id-number/hash-id-number";
 import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import { loadContactCompanyLinks } from "./load-contact-company-links";
 import { listContactsSchema } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
 
 // Lists live contacts. Search matches full name, corporate name, email or phone. Only when the caller sets options.matchIdNumber (default false; the Contacts page does, the palette never) does it also match an exact ID number (on the keyed hash, never decrypted; never for agents, so an agent cannot confirm whether a number belongs to a client).
 // Each row carries the nationality and the active company links (id, name); names need companies:read.
@@ -21,7 +22,7 @@ export async function listContacts(ctx: Ctx, input: unknown, options: { matchIdN
   if (contactType) where.contactType = contactType;
   if (search) {
     const detailHits = await db.contactDetail.findMany({
-      where: { deletedAt: null, detailType: { in: ["EMAIL", "PHONE"] }, value: { contains: search, mode: "insensitive" } },
+      where: { deletedAt: null, detailType: { in: ["EMAIL", "PHONE"] }, value: { contains: escapeLike(search), mode: "insensitive" } },
       select: { contactId: true },
     });
     const contactIds = detailHits.flatMap((d) => (d.contactId ? [d.contactId] : []));
@@ -29,8 +30,8 @@ export async function listContacts(ctx: Ctx, input: unknown, options: { matchIdN
     const idHash = options.matchIdNumber === true && ctx.actor !== "agent" && normalizedId.length >= 5 && /\d/.test(normalizedId) ? hashIdNumber(normalizedId) : null;
     where.OR = [
       ...(idHash ? [{ idNumberHash: idHash }] : []),
-      { fullName: { contains: search, mode: "insensitive" } },
-      { corporateName: { contains: search, mode: "insensitive" } },
+      { fullName: { contains: escapeLike(search), mode: "insensitive" } },
+      { corporateName: { contains: escapeLike(search), mode: "insensitive" } },
       { id: { in: contactIds } },
     ];
   }

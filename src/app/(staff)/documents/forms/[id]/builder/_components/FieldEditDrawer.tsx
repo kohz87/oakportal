@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Drawer } from "@/components/ui";
+import { Tabs } from "@/components/ui/Tabs";
 import { CHOICE_TYPES } from "../../../_lib/field-type-label";
 import { FieldGeneralForm, type EditableField } from "./FieldGeneralForm";
 import { FieldMappingForm } from "./FieldMappingForm";
@@ -27,21 +28,15 @@ type DrawerTab = "general" | "mapping" | "options";
 export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, presets, isFirst, isLast }: FieldEditDrawerProps) {
   const [tab, setTab] = useState<DrawerTab>("general");
   if (!field) return null;
-  const tabs: [DrawerTab, string][] = [["general", "General"], ["mapping", "Record mapping"]];
-  if (CHOICE_TYPES.includes(field.type)) tabs.push(["options", "Options"]);
+  const tabs: { value: DrawerTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
+  if (CHOICE_TYPES.includes(field.type)) tabs.push({ value: "options", label: "Options" });
   return (
     <Drawer open={open} onClose={onClose} label={"Edit " + (field.label ?? "question")}>
       <div className="card-h">
         <h2>{field.label ?? "Question"}</h2>
         <button type="button" className="btn sm" onClick={onClose}>Close</button>
       </div>
-      <div className="tabs" role="tablist">
-        {tabs.map(([value, label]) => (
-          <button key={value} type="button" role="tab" aria-selected={tab === value} className={tab === value ? "on" : undefined} onClick={() => setTab(value)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs items={tabs} value={tab} onChange={(value) => setTab(value as DrawerTab)} label="Question settings" />
       {tab === "general" ? (
         <>
           <FieldGeneralForm formId={formId} field={field} earlierFields={earlierFields} />

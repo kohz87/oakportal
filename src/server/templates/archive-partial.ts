@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { requirePersonWriter } from "./require-person-writer";
+import { scopeUsersMessage } from "./scope-users-message";
 
 // Archives a partial. Its reference name stays reserved, so an archived partial cannot be recreated under it.
 export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<{ id: string }>> {
@@ -14,9 +15,9 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
     const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
     if (!existing) throw new NotFoundError("Partial not found.");
     // A service variant keeps a plain id for its scope of work, so the check is here.
-    const users = await tx.serviceVariant.findMany({ where: { sowPartialId: id, deletedAt: null }, select: { name: true }, take: 3 });
+    const users = await tx.serviceVariant.findMany({ where: { sowPartialId: id, deletedAt: null }, select: { name: true }, orderBy: { name: "asc" } });
     if (users.length > 0) {
-      throw new ConflictError("This partial is the scope of work of " + users.map((v) => v.name).join(", ") + ". Choose another scope there first.");
+      throw new ConflictError(scopeUsersMessage(users.map((v) => v.name)));
     }
     await tx.templatePartial.update({ where: { id }, data: { deletedAt: new Date() } });
     await writeAudit(tx, ctx, {

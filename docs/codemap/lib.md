@@ -768,3 +768,5 @@ src/lib/db/is-restore-writer.ts — True inside a restore's own work for that wo
 src/lib/db/restore-marker-constants.ts — Marker max age and the refusal message
 src/lib/db/restore-writer-store.ts — AsyncLocalStorage naming the restore that may write
 src/lib/db/run-as-restore-writer.ts — Runs the restore's own work as the allowed writer
+src/lib/db/escape-like.test.ts — Tests for `escapeLike`.
+src/lib/db/escape-like.ts — Escapes `%`, `_` and `\\` for LIKE/ILIKE patterns.

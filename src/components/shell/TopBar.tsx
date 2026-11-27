@@ -32,8 +32,8 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="top">
-      <Link href="/" className="brand" aria-label="Oakportal home" title="Oakportal home">
-        <span className="mk">O</span>
+      <Link href="/" className="brand" title="Oakportal home">
+        <span className="mk" aria-hidden="true">O</span>
         <b>Oakportal</b>
       </Link>
       {workspaces.length >= 2 ? (

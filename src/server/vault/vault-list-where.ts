@@ -1,6 +1,7 @@
 import type { DocumentCategory, Prisma } from "@/generated/prisma/client";
 import { searchableTerm } from "./searchable-term";
 import { QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export interface VaultListFilters {
   status: StatusFilterKey;
@@ -39,8 +40,8 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
         safeTerm === null
           ? [{ id: { in: [] } }]
           : [
-              { fileName: { contains: safeTerm, mode: "insensitive" } },
-              { processingDocument: { is: { pages: { some: { text: { contains: safeTerm, mode: "insensitive" } } } } } },
+              { fileName: { contains: escapeLike(safeTerm), mode: "insensitive" } },
+              { processingDocument: { is: { pages: { some: { text: { contains: escapeLike(safeTerm), mode: "insensitive" } } } } } },
             ],
     });
   }

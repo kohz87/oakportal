@@ -29,7 +29,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
 
   return (
     <span ref={ref} className="rel">
-      <button type="button" className="me" aria-label="Profile menu" title="Profile menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="me" aria-label={initials(user.name) + " profile menu"} title="Profile menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {initials(user.name)}
       </button>
       {open ? (

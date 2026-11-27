@@ -121,3 +121,4 @@
 .stage-line{flex-wrap:wrap}.stage-days{margin-left:auto;white-space:nowrap}
 @media(max-width:900px){table.t td>.segs{margin:0 0 0 auto}table.t td:has(>.segs){align-items:center}}
 @media(max-width:600px){.matrix{grid-template-columns:minmax(96px,1.3fr) repeat(var(--cols,4),minmax(46px,1fr));gap:3px;margin-inline:-6px}.mx-cell{padding:5px 4px;font-size:11px}.mx-co{font-size:12.5px}.mx-h{font-size:12px}}
+@media(max-width:360px){.matrix{grid-template-columns:minmax(84px,1.3fr) repeat(var(--cols,4),minmax(40px,1fr))}}

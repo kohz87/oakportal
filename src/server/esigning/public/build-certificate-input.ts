@@ -2,6 +2,7 @@ import type { CompletionBundle } from "./load-completion-bundle";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { accessModeLabel } from "./access-mode-label";
+import { collapseCertificateEvents } from "./collapse-certificate-events";
 import type { CertificateInput } from "./build-certificate-pdf";
 
 export interface DocumentFingerprint {
@@ -16,7 +17,8 @@ export function buildCertificateInput(
   completedAt: Date,
 ): CertificateInput {
   const env = bundle.envelope;
-  const recipientName = (id: string | null) => bundle.recipients.find((r) => r.id === id)?.name ?? null;
+  const recipientName = (id: string | null) =>
+    bundle.recipients.find((r) => r.id === id)?.name ?? null;
   return {
     title: env.title,
     certificateId: env.certificateId,
@@ -26,7 +28,8 @@ export function buildCertificateInput(
       fileName: d.fileName,
       pageCount: d.pageCount,
       originalSha256: d.originalHash,
-      signedSha256: fingerprints.find((f) => f.documentId === d.id)?.signedSha256 ?? "",
+      signedSha256:
+        fingerprints.find((f) => f.documentId === d.id)?.signedSha256 ?? "",
     })),
     signers: bundle.recipients
       .filter((r) => r.removedAt === null)
@@ -43,13 +46,22 @@ export function buildCertificateInput(
         userAgent: r.signedUserAgent ?? r.consentUserAgent,
       })),
     // The envelope-level "sent" event repeats the per-signer ones, so it is left out when signers have their own.
-    events: bundle.events
-      .filter((e) => !(e.action === "SENT" && !e.recipientId && bundle.events.some((o) => o.action === "SENT" && o.recipientId)))
-      .map((e) => ({
-      at: e.createdAt,
-      label: certificateEventLabel(e.action, eventChange(e.metadata)),
-      who: recipientName(e.recipientId),
-      ip: e.ipAddress,
-    })),
+    events: collapseCertificateEvents(
+      bundle.events
+        .filter(
+          (e) =>
+            !(
+              e.action === "SENT" &&
+              !e.recipientId &&
+              bundle.events.some((o) => o.action === "SENT" && o.recipientId)
+            ),
+        )
+        .map((e) => ({
+          at: e.createdAt,
+          label: certificateEventLabel(e.action, eventChange(e.metadata)),
+          who: recipientName(e.recipientId),
+          ip: e.ipAddress,
+        })),
+    ),
   };
 }

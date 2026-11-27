@@ -13,6 +13,7 @@ import { buildSigningMail } from "./build-signing-mail";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { writeEnvelopeEvent } from "./write-envelope-event";
 import { envelopeOnlySchema } from "./schemas";
 import { signingBaseUrl } from "./signing-base-url";
 
@@ -74,6 +75,8 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
       }
       if (deliveredIds.length > 0) {
         await tx.esigningEnvelopeRecipient.updateMany({ where: { id: { in: deliveredIds } }, data: { lastReminderAt: new Date() } });
+        // A distinct event, so the envelope trail is complete while the automatic reminder cap (which counts REMINDER_SENT) is unchanged.
+        for (const recipientId of deliveredIds) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "MANUAL_REMINDER_SENT", recipientId });
         await writeAudit(tx, ctx, {
           action: REMINDER_ACTION,
           resource: "esigning",

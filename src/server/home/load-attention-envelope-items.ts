@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { effectiveStatusWhere } from "@/server/esigning/effective-status-where";
 import { loadCompanyNames } from "@/server/intake/company-names";
 import { emptySection } from "./empty-section";
 import { HOME_ROW_LIMIT } from "./home-limits";
@@ -12,7 +13,7 @@ import { instantDayKey } from "./instant-day-key";
 export async function loadAttentionEnvelopeItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: { in: ["DECLINED" as const, "EXPIRED" as const] }, deletedAt: null, ...(companyId ? { companyId } : {}) };
+  const where = { ...effectiveStatusWhere(["DECLINED", "EXPIRED"], new Date()), deletedAt: null, ...(companyId ? { companyId } : {}) } as never;
   const rows = await scoped.esigningEnvelope.findMany({
     where,
     orderBy: [{ updatedAt: "asc" }, { id: "asc" }],

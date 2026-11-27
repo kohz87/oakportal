@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { listPartialsSchema } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
 
 // Live partials in the workspace, by reference name. The search matches the reference or display name.
 export async function listPartials(ctx: Ctx, input: unknown = {}) {
@@ -15,8 +16,8 @@ export async function listPartials(ctx: Ctx, input: unknown = {}) {
       ...(filter.q
         ? {
             OR: [
-              { name: { contains: filter.q, mode: "insensitive" as const } },
-              { displayName: { contains: filter.q, mode: "insensitive" as const } },
+              { name: { contains: escapeLike(filter.q), mode: "insensitive" as const } },
+              { displayName: { contains: escapeLike(filter.q), mode: "insensitive" as const } },
             ],
           }
         : {}),

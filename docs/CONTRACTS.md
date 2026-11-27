@@ -179,3 +179,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 ## 9. UI
 - Look, layout and behaviour follow the approved mockup: /home/raven/oaktree/oakportal/prototype-v14/index.html (open it in a browser with #route). Copy token values from its CSS; do not invent new ones.
 - Rules from WORKPLAN.md §1.2–1.4 apply: no scrolling inside pages, cards never touch, pills never shrink, wide main column, every screen works at 1440/768/390 px.
+
+
+## Search input
+- Every Prisma `contains` / `startsWith` / `endsWith` (and raw LIKE/ILIKE) built from user-typed text goes through `escapeLike` (src/lib/db/escape-like.ts), so `%`, `_` and `\\` match literally. ID numbers are never matched by search.

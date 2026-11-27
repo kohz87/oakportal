@@ -11,6 +11,7 @@ describe("envelope wording", () => {
   it("shows a staff unlock as Signer unlocked, not as a draft change", () => {
     expect(eventLabel("CORRECTED")).toBe("Draft changed");
     expect(eventLabel("CORRECTED", "unlocked")).toBe("Signer unlocked");
+    expect(eventLabel("CORRECTED", "email")).toBe("Signer email corrected");
   });
 
   it("names each issued artifact kind", () => {

@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { buildCompanyWhere } from "@/server/companies/company-filter-where";
+import { escapeLike } from "@/lib/db/escape-like";
 
 // Up to `limit` companies for the search palette, ranked in the database: first those whose own name or UEN contains the
 // text (by name), then, only if room is left, those that matched on a former name, officer or address. Each step is a
@@ -12,7 +13,7 @@ export async function paletteCompanies(ctx: Ctx, search: string, limit: number) 
   const select = { id: true, name: true } as const;
   const orderBy = [{ name: "asc" }, { id: "asc" }] as const;
   const own = await scoped.company.findMany({
-    where: { deletedAt: null, OR: [{ name: { contains: search, mode: "insensitive" } }, { uen: { contains: search, mode: "insensitive" } }] },
+    where: { deletedAt: null, OR: [{ name: { contains: escapeLike(search), mode: "insensitive" } }, { uen: { contains: escapeLike(search), mode: "insensitive" } }] },
     orderBy: [...orderBy],
     take: limit,
     select,

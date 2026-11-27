@@ -1738,3 +1738,5 @@ src/app/(public)/s/[token]/_lib/fit-font-size.test.ts — Tests for `fitFontSize
 src/app/(public)/s/[token]/_lib/fit-font-size.ts — Largest font size that fits a width.
 src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form inside the dialog
 src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog
+src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
+src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.

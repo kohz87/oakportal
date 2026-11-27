@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { acraSearchSchema } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export type AcraSearchInput = z.input<typeof acraSearchSchema>;
 
@@ -18,7 +19,7 @@ export async function searchAcraEntities(ctx: Ctx, input: AcraSearchInput) {
     where: query
       ? {
           OR: [
-            { entityName: { contains: query, mode: "insensitive" } },
+            { entityName: { contains: escapeLike(query), mode: "insensitive" } },
             { uen: { startsWith: query.toUpperCase() } },
           ],
         }

@@ -80,6 +80,13 @@ describe("remind signers", () => {
     await expect(remindSigners(staff.ctx, { envelopeId })).rejects.toBeInstanceOf(ConflictError);
   });
 
+  it("records a MANUAL_REMINDER_SENT envelope event that the automatic reminder cap does not count", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope();
+    await remindSigners(staff.ctx, { envelopeId });
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, recipientId, action: "MANUAL_REMINDER_SENT" } })).toBe(1);
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "REMINDER_SENT" } })).toBe(0);
+  });
+
   it("does not use up the hour when no reminder could be delivered", async () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     process.env.MAIL_MODE = "smtp";

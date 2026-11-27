@@ -34,7 +34,7 @@
 .spanel{position:fixed;z-index:48;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;width:min(400px,calc(100% - 32px));height:min(600px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:26px;background:var(--card);box-shadow:0 0 0 1px light-dark(#E9E3FB,#3A2F5C),0 30px 70px -20px rgba(40,20,90,.4);overflow:hidden}
 .sfab{position:fixed;z-index:47;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 8px;border:0;border-radius:999px;background:light-dark(#18181B,#F4F4F5);color:light-dark(#fff,#18181B);font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:0 14px 34px -10px rgba(40,20,90,.45)}
 .sfab .smk{width:36px;height:36px;border-radius:50%;font-size:16px}
-.sfab .k{font-size:12px;font-weight:500;opacity:.6}
+.sfab .k{font-size:12px;font-weight:500;opacity:.75}
 .sfab:hover{transform:translateY(-1px)}
 .sp-head{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--hair)}
 .sp-head b{display:block;font-size:15.5px;font-weight:600}.sp-head div>span{font-size:12.5px;color:var(--muted)}
@@ -56,7 +56,7 @@ a.sa-r:hover{background:var(--soft)}
 .score-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.score-strip .s{min-width:0;overflow-wrap:anywhere}
 .score-hand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.score-hand .s{min-width:0;overflow-wrap:anywhere}
 .sp-in .ask-form{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.ask-form form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.ask-form form textarea{flex:1 1 200px;min-width:0;min-height:44px;resize:none;border-radius:14px}.ask-form .s{flex:1 0 100%}
-@media(max-width:900px){.spanel{right:8px;left:8px;width:auto;height:72vh;bottom:calc(80px + env(safe-area-inset-bottom,0px))}.sfab{bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px));right:14px;height:var(--fab-h)}.sfab .k{display:none}}
+@media(max-width:900px){.spanel{right:8px;left:8px;width:auto;height:72vh;bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px))}.sfab{bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px));right:14px;height:var(--fab-h)}.sfab .k{display:none}}
 .smk.lg{width:40px;height:40px;border-radius:12px;font-size:18px}
 .smk.sm{width:24px;height:24px;border-radius:7px;font-size:11px}
 .sp-head .smk{width:30px;height:30px;border-radius:9px}

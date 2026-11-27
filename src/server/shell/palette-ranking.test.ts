@@ -3,6 +3,8 @@ import { PermissionError } from "@/lib/errors";
 import { paletteCompanies } from "./palette-companies";
 import { paletteContacts } from "./palette-contacts";
 
+const { sideWhere } = vi.hoisted(() => ({ sideWhere: vi.fn(async () => ({ __side: true })) }));
+
 type Row = Record<string, unknown>;
 type Where = Record<string, unknown>;
 
@@ -21,11 +23,15 @@ function matches(row: Row, where: Where): boolean {
     if (key === "__side") return row.side === true;
     if (cond === null) return row[key] == null;
     if (cond && typeof cond === "object") {
-      const c = cond as { contains?: string; notIn?: unknown[]; in?: unknown[] };
+      const c = cond as { contains?: string; notIn?: unknown[]; in?: unknown[]; some?: unknown };
       const value = row[key];
-      if (c.contains !== undefined) return typeof value === "string" && value.toLowerCase().includes(c.contains.toLowerCase());
+      // Prisma passes contains to ILIKE: a backslash escapes %, _ and itself, so the pattern is unescaped here to its literal text.
+      if (c.contains !== undefined) return typeof value === "string" && value.toLowerCase().includes(c.contains.replace(/\\(.)/g, "$1").toLowerCase());
+      if (c.some) return state.details.some((d) => d.contactId === row.id && matches(d, c.some as Where));
       if (c.notIn) return !c.notIn.includes(value);
       if (c.in) return c.in.includes(value);
+      // Fail loudly on an operator this mock does not understand, so a changed query cannot pass for the wrong reason.
+      throw new Error("palette test mock: unknown filter " + JSON.stringify(cond));
     }
     return row[key] === cond;
   });
@@ -57,7 +63,7 @@ vi.mock("@/lib/permissions/require-permission", () => ({
     if (state.denied.has(resource)) throw new PermissionError("No.");
   },
 }));
-vi.mock("@/server/companies/company-filter-where", () => ({ buildCompanyWhere: async () => ({ __side: true }) }));
+vi.mock("@/server/companies/company-filter-where", () => ({ buildCompanyWhere: sideWhere }));
 
 const ctx = { userId: "u", workspaceId: "w1", roleId: "r", actor: "person", channel: "portal" } as never;
 
@@ -74,6 +80,7 @@ beforeEach(() => {
   state.details = [];
   state.denied = new Set();
   state.scopes = [];
+  sideWhere.mockClear();
 });
 
 describe("paletteCompanies", () => {
@@ -87,6 +94,13 @@ describe("paletteCompanies", () => {
     state.companies = Array.from({ length: 10 }, (_, i) => company("c" + i, "Kopi " + i));
     const rows = await paletteCompanies(ctx, "kopi", 6);
     expect(rows).toHaveLength(6);
+    expect(sideWhere).not.toHaveBeenCalled();
+  });
+
+  it("runs the side query when own matches do not fill the limit", async () => {
+    state.companies = [company("z", "Zeta Kopi"), company("a", "Alpha", { side: true })];
+    await paletteCompanies(ctx, "kopi", 6);
+    expect(sideWhere).toHaveBeenCalledTimes(1);
   });
 
   it("never repeats a company across the two steps", async () => {
@@ -138,6 +152,23 @@ describe("paletteContacts", () => {
     state.contacts = [contact("a", "Mei Other", { workspaceId: "w2" }), contact("b", "Mei Gone", { deletedAt: new Date() })];
     state.details = [{ id: "d1", contactId: "a", detailType: "EMAIL", value: "mei@x.test", deletedAt: null, workspaceId: "w2" }];
     expect(await paletteContacts(ctx, "mei", 6)).toEqual([]);
+  });
+
+  it("matches a typed % or _ literally, never as a wildcard", async () => {
+    state.companies = [company("a", "Kopi 50% Off"), company("b", "Kopi 500 Off"), company("c", "Kopi_Lane"), company("d", "Kopi Lane")];
+    state.contacts = [contact("a", "Mei 100% Tan"), contact("b", "Mei 1000 Tan")];
+    expect((await paletteCompanies(ctx, "50%", 6)).map((r) => r.id)).toEqual(["a"]);
+    expect((await paletteCompanies(ctx, "kopi_", 6)).map((r) => r.id)).toEqual(["c"]);
+    expect((await paletteContacts(ctx, "100%", 6)).map((r) => r.id)).toEqual(["a"]);
+    expect(await paletteCompanies(ctx, "%", 6)).toHaveLength(1);
+  });
+
+  it("orders detail matches by name, skips deleted contacts and listed ones before the limit", async () => {
+    state.contacts = [contact("a", "Zed Lim"), contact("b", "Abel Lim"), contact("c", "Mei Own"), contact("d", "Gone Lim", { deletedAt: new Date() })];
+    const mail = (id: string, contactId: string) => ({ id, contactId, detailType: "EMAIL", value: "x@mei.test", deletedAt: null, workspaceId: "w1" });
+    state.details = [mail("d1", "a"), mail("d2", "b"), mail("d3", "c"), mail("d4", "d")];
+    expect((await paletteContacts(ctx, "mei", 6)).map((r) => r.id)).toEqual(["c", "b", "a"]);
+    expect((await paletteContacts(ctx, "mei", 2)).map((r) => r.id)).toEqual(["c", "b"]);
   });
 
   it("needs contacts:read", async () => {

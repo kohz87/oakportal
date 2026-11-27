@@ -7,6 +7,7 @@ import { envelopeOnlySchema } from "./schemas";
 import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
 import { eventChange } from "./event-change";
+import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 
 // Full view of one envelope for the envelope page and for the wizard to resume a draft. Removed signers are left out. Link tokens, hashes and ciphertexts never leave this function:
 // a recipient only says whether a link is available.
@@ -66,7 +67,8 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
   return {
     id: envelope.id,
     title: envelope.title,
-    status: envelope.status,
+    // The status staff see: an overdue sent envelope reads EXPIRED even before the expiry job moves it.
+    status: effectiveEnvelopeStatus(envelope, new Date()),
     message: envelope.message,
     emailSubject: envelope.emailSubject,
     companyId: envelope.companyId,

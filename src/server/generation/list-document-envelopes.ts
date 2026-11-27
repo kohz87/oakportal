@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
 import { documentRefSchema } from "./schemas";
+import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
 
 export interface DocumentEnvelopeRow {
   id: string;
@@ -26,9 +27,11 @@ export async function listDocumentEnvelopes(ctx: Ctx, input: unknown): Promise<D
   });
   const ids = [...new Set(links.map((link) => link.envelopeId))];
   if (ids.length === 0) return [];
-  return scoped.esigningEnvelope.findMany({
+  const now = new Date();
+  const rows = await scoped.esigningEnvelope.findMany({
     where: { id: { in: ids }, deletedAt: null },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, title: true, status: true, createdAt: true, completedAt: true },
+    select: { id: true, title: true, status: true, expiresAt: true, createdAt: true, completedAt: true },
   });
+  return rows.map(({ expiresAt, ...row }) => ({ ...row, status: effectiveEnvelopeStatus({ status: row.status, expiresAt }, now) }));
 }

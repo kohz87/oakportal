@@ -5,6 +5,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { AD_HOC_PIPELINE_NAME } from "./ad-hoc-pipeline-name";
 import { PIPELINE_ARCHIVED_REASON } from "./archive-marker";
 import { pipelineListSchema } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
 
 // Lists live pipelines (or, with archived, the archived ones) with their live (latest published) version and whether a draft is open.
 export async function listPipelines(ctx: Ctx, input?: unknown) {
@@ -15,7 +16,7 @@ export async function listPipelines(ctx: Ctx, input?: unknown) {
   const pipelines = await scoped.taskPipeline.findMany({
     where: {
       ...(args.archived ? { deletedAt: { not: null }, deletedReason: PIPELINE_ARCHIVED_REASON } : { deletedAt: null }),
-      AND: [{ name: { not: AD_HOC_PIPELINE_NAME } }, ...(search ? [{ name: { contains: search, mode: "insensitive" as const } }] : [])],
+      AND: [{ name: { not: AD_HOC_PIPELINE_NAME } }, ...(search ? [{ name: { contains: escapeLike(search), mode: "insensitive" as const } }] : [])],
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     select: { id: true, name: true, description: true, updatedAt: true },

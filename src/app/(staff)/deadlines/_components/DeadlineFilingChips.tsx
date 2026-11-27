@@ -21,7 +21,7 @@ export function DeadlineFilingChips({ search }: { search: DeadlineSearch }) {
             href={deadlineHref(search, { rules, page: 1, deadline: undefined })}
             scroll={false}
             className={on ? "chip on" : "chip"}
-            aria-pressed={on}
+            aria-current={on ? "true" : undefined}
           >
             {chip.label}
           </Link>

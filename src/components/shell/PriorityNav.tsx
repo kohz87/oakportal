@@ -32,14 +32,23 @@ export function PriorityNav({ as = "div", className, moreClass = "", items, role
   const box = useRef<HTMLElement>(null);
   const off = usePriorityFit(box, items.length, items.findIndex((item) => item.active));
   const hidden = off.length > 0;
+  const entries = items.map((item, index) => (
+    <span key={item.key} className="pn-i" data-off={off.includes(index) ? "" : undefined}>
+      {item.render(false)}
+    </span>
+  ));
+  const tabs = role === "tablist";
+  // A role (tablist) goes on an inner wrapper that owns only the tabs; the More button and its menu stay outside it.
   return createElement(
     as,
-    { className: cx(className, "pn"), ref: box, role, "aria-label": label },
-    items.map((item, index) => (
-      <span key={item.key} className="pn-i" data-off={off.includes(index) ? "" : undefined}>
-        {item.render(false)}
-      </span>
-    )),
+    { className: cx(className, "pn"), ref: box, role: tabs ? undefined : role, "aria-label": tabs ? undefined : label },
+    tabs ? (
+      <div className="pn-tl" role="tablist" aria-label={label}>
+        {entries}
+      </div>
+    ) : (
+      entries
+    ),
     <PriorityMore key="more" buttonClass={moreClass} needed={hidden}>
       {off.map((index) => <Fragment key={items[index]?.key}>{items[index]?.render(true)}</Fragment>)}
     </PriorityMore>,

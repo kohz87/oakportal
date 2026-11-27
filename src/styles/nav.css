@@ -72,7 +72,7 @@
    measurable) and listed in the trailing More menu; the active tab always stays. Before the first measure the strip clips. */
 .pn.pn{position:relative;flex-wrap:nowrap;max-width:100%}
 .pn:not([data-ready]){overflow:hidden}
-.pn-i{display:contents}
+.pn-tl,.pn-i{display:contents}
 .pn-i>*{flex:0 0 auto;white-space:nowrap}
 .pn-i[data-off],.pn-more[data-off]{display:block;position:absolute;left:0;top:0;width:max-content;visibility:hidden;pointer-events:none}
 .pn-more{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}

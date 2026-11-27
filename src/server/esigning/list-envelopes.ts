@@ -6,6 +6,10 @@ import { countsByTab } from "./count-by-tab";
 import { isEnvelopeTab } from "./is-envelope-tab";
 import { TAB_STATUSES } from "./envelope-tabs";
 import { listEnvelopesSchema } from "./schemas";
+import { escapeLike } from "@/lib/db/escape-like";
+import { effectiveEnvelopeStatus } from "./effective-envelope-status";
+import { effectiveStatusWhere } from "./effective-status-where";
+import { lapsedWhere } from "./lapsed-where";
 
 export const ENVELOPE_PAGE_SIZE = 50;
 
@@ -20,29 +24,29 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
   const exactStatus = data.status && !isEnvelopeTab(data.status) ? [data.status] : null;
   const statuses = exactStatus ?? tabStatuses;
   const q = data.q;
-  const where = {
-    ...scope,
-    ...(statuses ? { status: { in: [...statuses] as never } } : {}),
-    ...(q
-      ? {
-          OR: [
-            { title: { contains: q, mode: "insensitive" as const } },
-            { company: { is: { name: { contains: q, mode: "insensitive" as const } } } },
-            { documents: { some: { fileName: { contains: q, mode: "insensitive" as const } } } },
-            { recipients: { some: { name: { contains: q, mode: "insensitive" as const } } } },
-          ],
-        }
-      : {}),
-  };
-  const [total, grouped, rows] = await Promise.all([
+  const now = new Date();
+  const searchWhere = q
+    ? {
+        OR: [
+          { title: { contains: escapeLike(q), mode: "insensitive" as const } },
+          { company: { is: { name: { contains: escapeLike(q), mode: "insensitive" as const } } } },
+          { documents: { some: { fileName: { contains: escapeLike(q), mode: "insensitive" as const } } } },
+          { recipients: { some: { name: { contains: escapeLike(q), mode: "insensitive" as const } } } },
+        ],
+      }
+    : null;
+  const and = [statuses ? effectiveStatusWhere(statuses, now) : null, searchWhere].filter((part) => part !== null);
+  const where = { ...scope, ...(and.length > 0 ? { AND: and as never } : {}) };
+  const [total, grouped, lapsed, rows] = await Promise.all([
     scoped.esigningEnvelope.count({ where }),
     scoped.esigningEnvelope.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
+    scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...lapsedWhere(now) } as never, _count: { _all: true } }),
     scoped.esigningEnvelope.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       skip: (data.page - 1) * ENVELOPE_PAGE_SIZE,
       take: ENVELOPE_PAGE_SIZE,
-      select: { id: true, title: true, status: true, companyId: true, createdAt: true },
+      select: { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true },
     }),
   ]);
   const ids = rows.map((row) => row.id);
@@ -71,6 +75,11 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
   ]);
   const byStatus: Record<string, number> = {};
   for (const row of grouped) byStatus[row.status] = row._count._all;
+  // Overdue sent or in-progress envelopes count as Expired, as they read on the page.
+  for (const row of lapsed) {
+    byStatus[row.status] = (byStatus[row.status] ?? 0) - row._count._all;
+    byStatus.EXPIRED = (byStatus.EXPIRED ?? 0) + row._count._all;
+  }
   const companyName = new Map(companies.map((company) => [company.id, company.name]));
   const documents = new Map(documentCounts.map((row) => [row.envelopeId, row._count._all]));
   const sentAt = new Map<string, Date>();
@@ -85,7 +94,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
       return {
         id: row.id,
         title: row.title,
-        status: row.status,
+        status: effectiveEnvelopeStatus(row, now),
         companyId: row.companyId,
         companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
         documentCount: documents.get(row.id) ?? 0,

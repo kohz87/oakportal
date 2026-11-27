@@ -1538,3 +1538,14 @@ src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
 src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.
+src/server/esigning/effective-envelope-status.ts — Status staff see: an overdue sent or in-progress envelope reads EXPIRED.
+src/server/esigning/effective-status-where.test.ts — Tests for the status helper and filter.
+src/server/esigning/effective-status-where.ts — Database filter for \"effective status is one of these\".
+src/server/esigning/lapsed-where.ts — Filter for live envelopes already past expiry.
+src/server/esigning/public/collapse-certificate-events.test.ts — Tests for the collapse.
+src/server/esigning/public/collapse-certificate-events.ts — Folds runs of consecutive \"Corrected\" certificate lines into one line with a count.
+src/server/templates/create-partial-from-name.ts — Creates a partial with a free `-2`, `-3` suffix.
+src/server/templates/partial-reference-name.test.ts — Tests for it.
+src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
+src/server/templates/scope-users-message.test.ts — Tests for it.
+src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus \"and N more\").

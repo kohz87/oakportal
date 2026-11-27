@@ -1,6 +1,7 @@
 import type { Prisma, TaskStatus } from "@/generated/prisma/client";
 import { dueThisWeekRange } from "./due-this-week-range";
 import { overdueBefore } from "./overdue-before";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export type QuickFilter = "mine" | "dueThisWeek" | "waitingOnClient" | "overdue";
 
@@ -37,9 +38,9 @@ export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: stri
   if (search) {
     and.push({
       OR: [
-        { title: { contains: search, mode: "insensitive" } },
-        { company: { name: { contains: search, mode: "insensitive" } } },
-        { pipelineVersion: { pipeline: { name: { contains: search, mode: "insensitive" } } } },
+        { title: { contains: escapeLike(search), mode: "insensitive" } },
+        { company: { name: { contains: escapeLike(search), mode: "insensitive" } } },
+        { pipelineVersion: { pipeline: { name: { contains: escapeLike(search), mode: "insensitive" } } } },
       ],
     });
   }

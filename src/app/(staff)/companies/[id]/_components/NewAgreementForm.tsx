@@ -45,6 +45,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         legend="Related companies covered too (optional)"
         options={options.relatedCompanies.map((c) => ({ value: c.id, label: c.name }))}
         emptyText="No other companies."
+        noMatchText="No company matches."
         searchable
       />
       <CheckGroup

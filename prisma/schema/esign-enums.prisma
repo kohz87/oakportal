@@ -105,6 +105,10 @@ enum EsigningEnvelopeEventAction {
   CORRECTED
   COMPLETED
   REMINDER_SENT
+  // A staff "Send reminder" click. Not counted by the automatic reminder cap (that counts REMINDER_SENT only).
+  MANUAL_REMINDER_SENT
+  // Staff sent a signer their signing link again. Not counted by the automatic reminder cap (REMINDER_SENT only).
+  LINK_RESENT
   EXPIRED
   PDF_GENERATION_FAILED
   ACCESS_CODE_SENT

@@ -49,7 +49,7 @@ export function DataTable<T>({
               {column.label}
             </th>
           ))}
-          {rowActions ? <th className="num" aria-label="Actions" /> : null}
+          {rowActions ? <th className="num"><span className="sr-only">Actions</span></th> : null}
         </tr>
       </thead>
       <tbody>

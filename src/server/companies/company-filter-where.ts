@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export type CompanyFilters = {
   search?: string;
@@ -21,20 +22,20 @@ export async function buildCompanyWhere(ctx: Ctx, filters: CompanyFilters): Prom
   if (term) {
     const scoped = getScopedDb(ctx);
     const formerRows = await scoped.companyFormerName.findMany({
-      where: { formerName: { contains: term, mode: "insensitive" } },
+      where: { formerName: { contains: escapeLike(term), mode: "insensitive" } },
       select: { companyId: true },
     });
     const [officerRows, addressRows] = await Promise.all([
-      scoped.companyOfficer.findMany({ where: { name: { contains: term, mode: "insensitive" } }, select: { companyId: true } }),
+      scoped.companyOfficer.findMany({ where: { name: { contains: escapeLike(term), mode: "insensitive" } }, select: { companyId: true } }),
       scoped.companyAddress.findMany({
-        where: { isCurrent: true, fullAddress: { contains: term, mode: "insensitive" } },
+        where: { isCurrent: true, fullAddress: { contains: escapeLike(term), mode: "insensitive" } },
         select: { companyId: true },
       }),
     ]);
     where.OR = [
-      { name: { contains: term, mode: "insensitive" } },
-      { uen: { contains: term, mode: "insensitive" } },
-      { formerName: { contains: term, mode: "insensitive" } },
+      { name: { contains: escapeLike(term), mode: "insensitive" } },
+      { uen: { contains: escapeLike(term), mode: "insensitive" } },
+      { formerName: { contains: escapeLike(term), mode: "insensitive" } },
       { id: { in: [...formerRows, ...officerRows, ...addressRows].map((row) => row.companyId) } },
     ];
   }

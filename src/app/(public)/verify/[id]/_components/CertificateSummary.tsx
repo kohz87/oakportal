@@ -17,7 +17,7 @@ export function CertificateSummary({ view }: { view: CertificateView }) {
         ))],
         ["Fingerprint", view.documents.map((d) => (
           <span key={d.fileName} className="mono esg-fingerprint">
-            {d.fileName}<br />SHA-256 {d.signedSha256 ?? "not issued"}
+            {d.fileName}<br />SHA-256 <span className="esg-hash">{d.signedSha256 ?? "not issued"}</span>
           </span>
         ))],
       ]}

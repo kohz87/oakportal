@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { escapeLike } from "@/lib/db/escape-like";
 
 export interface LinkOption {
   id: string;
@@ -28,7 +29,7 @@ export async function listLinkOptions(ctx: Ctx, input: unknown): Promise<LinkOpt
   const companyRows = await scoped.company.findMany({
     where: {
       deletedAt: null,
-      ...(term ? { OR: [{ name: { contains: term, mode: "insensitive" } }, { uen: { contains: term, mode: "insensitive" } }] } : {}),
+      ...(term ? { OR: [{ name: { contains: escapeLike(term), mode: "insensitive" } }, { uen: { contains: escapeLike(term), mode: "insensitive" } }] } : {}),
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: LIMIT,
@@ -37,7 +38,7 @@ export async function listLinkOptions(ctx: Ctx, input: unknown): Promise<LinkOpt
   const contactRows = await scoped.contact.findMany({
     where: {
       deletedAt: null,
-      ...(term ? { fullName: { contains: term, mode: "insensitive" } } : {}),
+      ...(term ? { fullName: { contains: escapeLike(term), mode: "insensitive" } } : {}),
     },
     orderBy: [{ fullName: "asc" }, { id: "asc" }],
     take: LIMIT,

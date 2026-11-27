@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 
 // The "More" menu of the task drawer (mockup): one primary action stays visible and the rest sit in here. A native
-// details element; it closes itself when a button or link inside is used, or on Escape.
+// details element; it closes itself when a button or link inside is used (except data-keep-open ones), or on Escape.
 export function TaskMoreMenu({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   return (
@@ -24,7 +24,9 @@ export function TaskMoreMenu({ children }: { children: ReactNode }) {
       <div
         className="pop stack"
         onClick={(event) => {
-          if ((event.target as HTMLElement).closest("button, a")) ref.current?.removeAttribute("open");
+          const hit = (event.target as HTMLElement).closest("button, a");
+          // A button marked data-keep-open (Mark failed) opens its form inside the menu, so the menu stays.
+          if (hit && !hit.hasAttribute("data-keep-open")) ref.current?.removeAttribute("open");
         }}
       >
         {children}

@@ -8,6 +8,8 @@ export interface CheckGroupProps {
   legend: string;
   options: readonly { value: string; label: string }[];
   emptyText: string;
+  /** Shown under a search that matches nothing, for example "No company matches." */
+  noMatchText?: string;
   /** For a long list: a search box above it, the ticked rows first, and only a few of the others until the person types. */
   searchable?: boolean;
 }
@@ -15,7 +17,7 @@ export interface CheckGroupProps {
 const SHOWN_UNTICKED = 8;
 
 // A set of checkboxes that post under one name. Used by the new-agreement form (mockup .fs and .tgl).
-export function CheckGroup({ name, legend, options, emptyText, searchable = false }: CheckGroupProps) {
+export function CheckGroup({ name, legend, options, emptyText, noMatchText = "Nothing matches.", searchable = false }: CheckGroupProps) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
@@ -66,7 +68,7 @@ export function CheckGroup({ name, legend, options, emptyText, searchable = fals
         </label>
       ))}
       {searchable && hidden > 0 ? <p className="foot-note">{needle === "" ? hidden + " more. Type a name to find them." : hidden + " more"}</p> : null}
-      {searchable && needle !== "" && rows.length === 0 ? <p className="foot-note">No company matches.</p> : null}
+      {searchable && needle !== "" && rows.length === 0 ? <p className="foot-note">{noMatchText}</p> : null}
     </fieldset>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
+import { focusAfterMore } from "./focus-after-more";
 import { useDismiss } from "./useDismiss";
 
 export interface PriorityMoreProps {
@@ -21,6 +22,10 @@ export function PriorityMore({ buttonClass, needed, children }: PriorityMoreProp
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   useDismiss(wrap, open, () => setOpen(false));
+  // When the strip widens and More goes away, forget that it was open so it never reopens by itself.
+  useEffect(() => {
+    if (!needed) setOpen(false);
+  }, [needed]);
   const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>(ITEMS) ?? []);
   const focusAt = (pick: (list: HTMLElement[], at: number) => number) => {
     const list = items();
@@ -68,7 +73,11 @@ export function PriorityMore({ buttonClass, needed, children }: PriorityMoreProp
         More <span aria-hidden="true">▾</span>
       </button>
       {needed && open ? (
-        <div className="pop pn-pop" role="menu" ref={menu} onKeyDown={onMenuKey} onClick={() => setOpen(false)}>
+        <div className="pop pn-pop" role="menu" ref={menu} onKeyDown={onMenuKey} onClick={(event) => {
+            setOpen(false);
+            const picked = (event.target as HTMLElement).closest<HTMLElement>(ITEMS);
+            if (picked) focusAfterMore(wrap.current?.closest<HTMLElement>(".pn") ?? null, picked, button.current);
+          }}>
           {children}
         </div>
       ) : null}
