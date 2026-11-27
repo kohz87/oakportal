@@ -1740,7 +1740,7 @@
     "app": "/",
     "appSteps": [
       {
-        "click": "[aria-label=\"Search\"]"
+        "click": "button:has-text(\"Search clients\")"
       }
     ],
     "appUndoSteps": [],

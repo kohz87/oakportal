@@ -1375,3 +1375,6 @@ src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
 src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal
+src/app/fonts/geist-latin.woff2 — Geist variable font (latin), kept in the repo so builds never fetch Google Fonts
+src/app/fonts/geist-mono-latin.woff2 — Geist Mono variable font (latin)
+src/app/fonts/mrs-saint-delafield-latin.woff2 — Mrs Saint Delafield signature font (latin)
