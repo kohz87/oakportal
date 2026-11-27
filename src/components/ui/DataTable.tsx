@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
@@ -7,6 +7,8 @@ import { ColumnWidths } from "./ColumnWidths";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
 import { pickVisibleColumns } from "./pick-visible-columns";
+import { SELECT_COLUMN_KEY } from "./fixed-column-widths";
+import { tableMinWidth } from "./table-min-width";
 
 export type { DataColumn };
 
@@ -44,14 +46,16 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
   const span = columns.length + (rowActions ? 1 : 0);
+  const hasSelect = columns.some((column) => column.key === SELECT_COLUMN_KEY);
+  const style = columnWidths ? { "--min": tableMinWidth(columns.filter((column) => column.key !== SELECT_COLUMN_KEY).map((column) => columnWidths[column.key] ?? 1), hasSelect, rowActions !== undefined) } as CSSProperties : undefined;
   return (
-    <table className={cx("t", columnWidths && "cols-fixed")}>
+    <table className={cx("t", columnWidths && "cols-fixed")} style={style}>
       {columnWidths ? <ColumnWidths columns={columns} weights={columnWidths} actions={rowActions !== undefined} /> : null}
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column.key} className={columnClass(column)}>
-              {column.label}
+            <th key={column.key} className={columnClass(column)} title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}>
+              {columnWidths && column.key === SELECT_COLUMN_KEY ? <span className="sr-only">{column.label}</span> : column.label}
             </th>
           ))}
           {rowActions ? <th className="num"><span className="sr-only">Actions</span></th> : null}
@@ -81,7 +85,7 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={columnClass(column)}>
+                    <td key={column.key} data-l={column.label} className={columnClass(column)} title={columnWidths && typeof content === "string" ? content : undefined}>
                       {sub ? (
                         <div className="cell-stack">
                           {body}

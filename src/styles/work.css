@@ -55,6 +55,9 @@
 /* Cards of mixed height pack into columns with no gaps; a card never splits across columns. */
 .pipe-grid{display:block;columns:340px;column-gap:20px}
 .pipe-grid>*{break-inside:avoid;margin-bottom:20px}
+/* A pipeline's card and its chart are one grid item, so they stay in the same column. */
+.board-col .card-h h2{font-size:15px}
+.pipe-item{display:flex;flex-direction:column;gap:20px}
 .ver-sum{list-style:none;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}
 .ver-sum::-webkit-details-marker{display:none}
 .ver-sum::before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin:0 3px 0 2px;transition:transform .15s}

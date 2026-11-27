@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -85,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       ) : (
         <div className="grid min-340 pipe-grid">
           {details.map((item) => (
-            <Fragment key={item.id}>
+            <div key={item.id} className="pipe-item">
               <PipelineCard
                 id={item.id}
                 name={item.name}
@@ -96,7 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 canUpdate={canUpdate}
               />
               {item.health.stages.length > 0 ? <PipelineChartCard name={item.name} health={item.health} /> : null}
-            </Fragment>
+            </div>
           ))}
         </div>
       )}

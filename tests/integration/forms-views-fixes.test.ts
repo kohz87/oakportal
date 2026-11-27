@@ -11,6 +11,7 @@ import { hashViewAddress } from "@/server/forms/public/hash-view-address";
 import { resolveFormByPublicId } from "@/server/forms/public/resolve-form-by-public-id";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { socketIpHeaders } from "./helpers/socket-ip-headers";
 
 let workspaceId: string;
 let formId: string;
@@ -39,7 +40,7 @@ afterAll(async () => {
 
 function seen(id: string, ip: string, headers: Record<string, string> = {}): Promise<Response> {
   bucketKeys.push("form:view:ip:" + hashViewAddress(ip, publicId));
-  return seenGet(new Request("http://forms.test/f/" + encodeURIComponent(id) + "/seen", { headers: { "x-oak-socket-ip": ip, ...headers } }), params(id));
+  return seenGet(new Request("http://forms.test/f/" + encodeURIComponent(id) + "/seen", { headers: { ...socketIpHeaders(ip), ...headers } }), params(id));
 }
 
 describe("S0: a padded public id is not the form's id", () => {
@@ -69,7 +70,7 @@ describe("S0: a padded public id is not the form's id", () => {
         const body = new URLSearchParams([["x", "y"]]).toString();
         const request = new Request("http://forms.test/f/" + encodeURIComponent(id) + "/x", {
           method: "POST",
-          headers: { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)), "x-oak-socket-ip": nextIp() },
+          headers: { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)), ...socketIpHeaders(nextIp()) },
           body,
         });
         expect((await post(request, params(id))).status).toBe(404);

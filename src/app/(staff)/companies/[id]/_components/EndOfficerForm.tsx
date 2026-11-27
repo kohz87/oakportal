@@ -31,13 +31,13 @@ export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOffice
         <TextInput name="cessationDate" type="date" required />
       </Field>
       <FieldErrorText errors={errors.cessationDate} />
-      <div className="acts end">
+      <FormMessage message={formErrorText(state)} />
+      <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           End appointment
         </Button>
       </div>
-      <FormMessage message={formErrorText(state)} />
     </form>
   );
 }

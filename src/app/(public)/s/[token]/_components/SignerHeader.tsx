@@ -5,7 +5,7 @@ export function SignerHeader({ companyName, title, signerName }: { companyName: 
     <header className="card">
       <div className="card-h">
         <div className="brand">
-          <span className="mk">O</span>
+          <span className="mk" aria-hidden="true">O</span>
           <b>Oakportal</b>
         </div>
         <span className="s esg-lock">

@@ -49,6 +49,24 @@ describe("changing a contact's type in update-contact", () => {
     expect(row.idNumberLast4).toBe("345K");
   });
 
+  it("drops a company UEN when a contact becomes an individual, even with a new number typed", async () => {
+    const ctx = await setup("contacts-type-uen");
+    const company = await createContact(ctx, { contactType: "CORPORATE", fullName: "Harbourline Logistics Pte Ltd", corporateName: "Harbourline Logistics Pte Ltd", corporateUen: "201912345K", identificationType: "UEN", idNumber: "201912345K" });
+    await updateContact(ctx, { contactId: company.id, contactType: "INDIVIDUAL", fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: "S1234567D" });
+    const row = await db.contact.findUniqueOrThrow({ where: { id: company.id } });
+    expect(row.corporateUen).toBeNull();
+    expect(row.identificationType).toBe("NRIC");
+    expect(row.idNumberLast4).toBe("567D");
+  });
+
+  it("records a cleared ID number as changed in the audit entry", async () => {
+    const ctx = await setup("contacts-type-audit");
+    const person = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: "S1234567D" });
+    await updateContact(ctx, { contactId: person.id, contactType: "CORPORATE", fullName: "Harbourline Logistics Pte Ltd", identificationType: "UEN" });
+    const audit = await db.auditLog.findFirstOrThrow({ where: { resourceId: person.id, action: "CONTACT_UPDATED" }, orderBy: { at: "desc" } });
+    expect(JSON.stringify(audit.after)).toContain('"idNumberChanged":true');
+  });
+
   it("leaves the saved number alone when the type does not change", async () => {
     const ctx = await setup("contacts-type-same");
     const person = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: "S1234567D" });

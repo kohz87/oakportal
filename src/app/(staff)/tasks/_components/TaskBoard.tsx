@@ -19,7 +19,7 @@ export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
       {columns.map((column) => (
         <section key={column.label} className="card board-col" aria-label={column.label}>
           <div className="card-h">
-            <h3>{column.label}</h3>
+            <h2>{column.label}</h2>
             <Pill tone="grey">{column.tasks.length}</Pill>
           </div>
           {column.tasks.map((task) => (

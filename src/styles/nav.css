@@ -52,14 +52,14 @@
  .side{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;flex-direction:row;justify-content:space-around;border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
  .side .dk{flex:1}.side .dk.x{display:none}
  .main{padding:14px 16px calc(var(--dock-h) + var(--fab-h) + 20px)}
- .notice{display:none}
+ .top .notice{display:none}
 }
 .search span:not(.kbd){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1280px){.notice{display:none}}
+@media(max-width:1280px){.top .notice{display:none}}
 @media(max-width:900px){.kbd{display:none}}
 @media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}.brand b{display:none}}
 /* Phones: brand and actions on the first row, the two pickers share the second, search takes the third. */
-@media(max-width:600px){.top{gap:8px}.brand{order:1;flex:1 1 auto}.top .sp{order:2}.top>.cosel{order:3;flex:1 1 calc(50% - 4px);max-width:none;font-size:13px;padding-left:12px}.top>.search{order:4;flex:1 1 100%;max-width:none}}
+@media(max-width:600px){.top{gap:8px}.top>.brand{order:1;flex:1 1 auto}.top .sp{order:2}.top>.cosel{order:3;flex:1 1 calc(50% - 4px);max-width:none;font-size:13px;padding-left:12px}.top>.search{order:4;flex:1 1 100%;max-width:none}}
 /* On phones the four section tabs share one line. */
 @media(max-width:600px){.sn-tabs{column-gap:16px}.sn{font-size:14px}}
 /* Narrow phones: the six dock labels must fit their pill ("Documents" is the longest). */

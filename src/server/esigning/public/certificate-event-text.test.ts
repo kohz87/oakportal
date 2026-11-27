@@ -20,9 +20,9 @@ function input(events: unknown[], env: Record<string, unknown> = {}, recipient: 
 }
 
 describe("certificate lines for staff events", () => {
-  it("names the signer it was done to and labels the IP as staff's", () => {
+  it("names the signer it was done to and shows no staff IP", () => {
     const { events } = input([event("MANUAL_REMINDER_SENT", 1), event("SIGNED", 2)]);
-    expect(certificateEventText(events[0]!)).toContain("Reminder sent · to Mei Ling Tan · staff IP 203.0.113.7");
+    expect(certificateEventText(events[0]!)).toMatch(/Reminder sent · to Mei Ling Tan$/);
     expect(certificateEventText(events[1]!)).toContain("Signed · Mei Ling Tan · IP 203.0.113.7");
   });
   it("marks resend, email fix and unlock as staff events", () => {
@@ -32,22 +32,22 @@ describe("certificate lines for staff events", () => {
       event("CORRECTED", 3, { metadata: { change: "unlocked" } }),
     ]);
     expect(events.map((e) => e.staff)).toEqual([true, true, true]);
-    expect(events.map((e) => certificateEventText(e).includes("staff IP"))).toEqual([true, true, true]);
+    expect(events.map((e) => certificateEventText(e).includes("IP"))).toEqual([false, false, false]);
   });
   it("leaves out a resend that sent no mail", () => {
     const { events } = input([event("LINK_RESENT", 1, { metadata: { emailed: false } }), event("LINK_RESENT", 2, { metadata: { emailed: true } })]);
     expect(events).toHaveLength(1);
     expect(events[0]!.label).toBe("Signing link sent again");
   });
-  it("labels a per-signer SENT and the staff-written CREATED and VOIDED as staff IP", () => {
+  it("shows no IP on a per-signer SENT or the staff-written CREATED and VOIDED", () => {
     const { events } = input([
       event("CREATED", 0, { recipientId: null }),
       event("SENT", 1),
       event("VOIDED", 2, { recipientId: null, metadata: { reason: "Wrong signer" } }),
     ]);
-    expect(certificateEventText(events[1]!)).toContain("to Mei Ling Tan · staff IP 203.0.113.7");
-    expect(certificateEventText(events[0]!)).toContain("staff IP 203.0.113.7");
-    expect(certificateEventText(events[2]!)).toContain("staff IP 203.0.113.7");
+    expect(certificateEventText(events[1]!)).toMatch(/Sent for signature · to Mei Ling Tan$/);
+    expect(certificateEventText(events[0]!)).not.toContain("203.0.113.7");
+    expect(certificateEventText(events[2]!)).not.toContain("203.0.113.7");
   });
   it("keeps a sequential-activation SENT with no IP reading as sent to the signer", () => {
     const { events } = input([event("SENT", 1, { ipAddress: null })]);

@@ -15,7 +15,7 @@ export function RateRowActions({ rate }: { rate: ExchangeRateDto }) {
   const [deleteState, deleteAction, deleting] = useActionState(deleteManualRateAction, null);
   return (
     <>
-      <button type="button" className="cell-link" aria-haspopup="dialog" aria-label={"Edit " + rate.sourceCurrency + " rate"} onClick={() => setEditing(true)}>
+      <button type="button" className="cell-link" aria-haspopup="dialog" aria-label={rate.sourceCurrency + " to SGD, edit rate"} onClick={() => setEditing(true)}>
         <b>{rate.sourceCurrency}</b> to SGD
       </button>
       <Dialog open={editing} onClose={() => setEditing(false)} label="Edit manual rate">

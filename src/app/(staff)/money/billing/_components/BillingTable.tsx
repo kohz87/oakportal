@@ -12,7 +12,7 @@ import { BillingRowActions } from "./BillingRowActions";
 import { BillingRowCell } from "./BillingRowCell";
 
 // Relative column widths: they keep their place when a filter leaves no rows.
-const COLUMN_WIDTHS = { select: 4, timingLabel: 10, companyName: 20, familyName: 11, serviceName: 15, feeDescription: 20, periodLabel: 12, expectedLabel: 12, amountLabel: 11, statusLabel: 11, billedLabel: 12 };
+const COLUMN_WIDTHS = { timingLabel: 10, companyName: 20, familyName: 11, serviceName: 15, feeDescription: 20, periodLabel: 12, expectedLabel: 12, amountLabel: 11, statusLabel: 11, billedLabel: 12 };
 
 export interface BillingTableProps {
   rows: OccurrenceDto[];

@@ -805,3 +805,5 @@ tests/integration/partial-from-name.test.ts — Integration tests for partial su
 scripts/lib/screens/run-axe.mjs — Injects axe-core into the page and returns serious/critical violations as failures and the rest as warnings.
 tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACRA and generated documents
 tests/integration/contacts-update-type-change.test.ts — Integration tests for that behaviour
+tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed socket-IP headers like server.mjs does
+tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace

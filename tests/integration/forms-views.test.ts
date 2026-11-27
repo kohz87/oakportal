@@ -7,6 +7,7 @@ import { hashFormToken } from "@/server/forms/hash-form-token";
 import { hashViewAddress } from "@/server/forms/public/hash-view-address";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { socketIpHeaders } from "./helpers/socket-ip-headers";
 
 const workspaces: string[] = [];
 const publicIds: string[] = [];
@@ -38,7 +39,7 @@ async function makeForm(label: string, status: "PUBLISHED" | "DRAFT" = "PUBLISHE
 
 function seen(publicId: string, ip: string, cookie?: string): Promise<Response> {
   seenKeys.push("form:view:ip:" + hashViewAddress(ip, publicId));
-  const headers: Record<string, string> = { "x-oak-socket-ip": ip };
+  const headers: Record<string, string> = { ...socketIpHeaders(ip) };
   if (cookie) headers.cookie = cookie;
   return seenGet(new Request("http://forms.test/f/" + publicId + "/seen", { headers }), { params: Promise.resolve({ publicId }) });
 }
@@ -83,7 +84,7 @@ describe("form link views", () => {
 
   it("refuses a server action call", async () => {
     const { publicId } = await makeForm("views-action");
-    const res = await seenGet(new Request("http://forms.test/f/" + publicId + "/seen", { headers: { "next-action": "x", "x-oak-socket-ip": nextIp() } }), { params: Promise.resolve({ publicId }) });
+    const res = await seenGet(new Request("http://forms.test/f/" + publicId + "/seen", { headers: { "next-action": "x", ...socketIpHeaders(nextIp()) } }), { params: Promise.resolve({ publicId }) });
     expect(res.status).toBe(403);
   });
 });

@@ -91,10 +91,10 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
         <u>U</u>
       </ToolbarButton>
       <span className="tpl-sep" aria-hidden="true" />
-      <ToolbarButton label="Bulleted list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+      <ToolbarButton label="List, bulleted" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
         • List
       </ToolbarButton>
-      <ToolbarButton label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+      <ToolbarButton label="1. List, numbered" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
         1. List
       </ToolbarButton>
       <span className="tpl-sep" aria-hidden="true" />

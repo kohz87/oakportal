@@ -204,3 +204,5 @@ src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit sta
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
+src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
+src/components/ui/table-min-width.ts — Table minimum width so the smallest column keeps 4rem.

@@ -38,16 +38,16 @@ export function ScoreConnectionPanel({ connected, baseUrl, connectedAt, tokenPre
           <Field label="Score address">
             <TextInput name="baseUrl" type="url" required maxLength={300} placeholder="https://score.example.com" />
           </Field>
-          <div className="acts">
+          {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+          {messages.map((message, index) => (
+            <p key={index} role="alert" className="notice">{message}</p>
+          ))}
+          <div className="acts dlg-foot">
             {onClose ? <Button onClick={onClose}>Cancel</Button> : null}
             <Button type="submit" variant="primary" icon="plug" disabled={pending}>
               Connect Score
             </Button>
           </div>
-          {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
-          {messages.map((message, index) => (
-            <p key={index} role="alert" className="notice">{message}</p>
-          ))}
         </form>
       )}
       {connected && state.revealed ? <TokenReveal token={state.revealed.token} message="Score is connected." onClose={onClose} /> : null}

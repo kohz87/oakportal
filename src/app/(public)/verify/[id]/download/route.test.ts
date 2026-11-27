@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signSocketIp } from "@/server/mcp/auth/sign-socket-ip";
+process.env.SESSION_SECRET ??= "test-session-secret-for-socket-signature";
+const socketIpHeaders = (ip: string) => ({ "x-oak-socket-ip": ip, "x-oak-socket-sig": signSocketIp(ip, process.env.SESSION_SECRET!) });
 
 const readSignedDownload = vi.fn();
 const checkRateLimit = vi.fn();
@@ -15,7 +18,7 @@ const GOOD_QUERY = "a=art_kopi1&x=1800000000&s=sig-abc_DEF";
 
 function request(query: string, headers: Record<string, string> = {}): Request {
   return new Request("https://sign.kopi.example/verify/" + CERT + "/download?" + query, {
-    headers: { "x-oak-socket-ip": "203.0.113.7", ...headers },
+    headers: { ...socketIpHeaders("203.0.113.7"), ...headers },
   });
 }
 

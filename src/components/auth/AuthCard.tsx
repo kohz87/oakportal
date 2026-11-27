@@ -13,7 +13,7 @@ export function AuthCard({ title, subtitle, foot, children }: AuthCardProps) {
     <>
       <div className="auth-card">
         <div className="brand">
-          <span className="mk">O</span>
+          <span className="mk" aria-hidden="true">O</span>
           <b>Oakportal</b>
         </div>
         <h1>{title}</h1>

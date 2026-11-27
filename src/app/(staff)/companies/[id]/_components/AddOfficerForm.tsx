@@ -60,13 +60,13 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <Field label="Address">
         <TextArea name="address" rows={2} />
       </Field>
-      <div className="acts end">
+      <FormMessage message={formErrorText(state)} />
+      <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add officer
         </Button>
       </div>
-      <FormMessage message={formErrorText(state)} />
     </form>
   );
 }

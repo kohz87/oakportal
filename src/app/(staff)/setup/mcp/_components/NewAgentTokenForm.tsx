@@ -43,16 +43,16 @@ export function NewAgentTokenForm({ tools, onClose }: { tools: readonly ToolOpti
           </label>
         ))}
       </fieldset>
-      <div className="acts">
+      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {messages.map((message, index) => (
+        <p key={index} role="alert" className="notice">{message}</p>
+      ))}
+      <div className="acts dlg-foot">
         <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Make token
         </Button>
       </div>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
-      {messages.map((message, index) => (
-        <p key={index} role="alert" className="notice">{message}</p>
-      ))}
     </form>
   );
 }

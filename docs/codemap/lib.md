@@ -770,3 +770,4 @@ src/lib/db/restore-writer-store.ts — AsyncLocalStorage naming the restore that
 src/lib/db/run-as-restore-writer.ts — Runs the restore's own work as the allowed writer
 src/lib/db/escape-like.test.ts — Tests for `escapeLike`.
 src/lib/db/escape-like.ts — Escapes `%`, `_` and `\\` for LIKE/ILIKE patterns.
+src/lib/http/client-ip.test.ts — Tests for `clientIp`.

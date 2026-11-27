@@ -24,13 +24,13 @@ export function RemoveShareholderForm({ companyId, shareholderId, name, onDone }
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="shareholderId" value={shareholderId} />
       <p className="foot-note">{"Remove " + name + " from the shareholders? The details stay in the audit history."}</p>
-      <div className="acts end">
+      <FormMessage message={formErrorText(state)} />
+      <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="danger" disabled={pending}>
           Remove shareholder
         </Button>
       </div>
-      <FormMessage message={formErrorText(state)} />
     </form>
   );
 }

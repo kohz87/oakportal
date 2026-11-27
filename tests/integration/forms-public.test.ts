@@ -13,6 +13,7 @@ import { POST as saveDraftPost } from "@/app/(public)/f/[publicId]/save-draft/ro
 import { POST as submitPost } from "@/app/(public)/f/[publicId]/submit/route";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
+import { socketIpHeaders } from "./helpers/socket-ip-headers";
 
 let storageDir: string;
 
@@ -74,7 +75,7 @@ function formPost(path: string, pairs: [string, string][], ip: string, headers: 
     headers: {
       "content-type": "application/x-www-form-urlencoded",
       "content-length": String(Buffer.byteLength(body)),
-      "x-oak-socket-ip": ip,
+      ...socketIpHeaders(ip),
       ...headers,
     },
     body,

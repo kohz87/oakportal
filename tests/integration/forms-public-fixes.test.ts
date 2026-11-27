@@ -9,6 +9,7 @@ import { POST as saveDraftPost } from "@/app/(public)/f/[publicId]/save-draft/ro
 import { POST as submitPost } from "@/app/(public)/f/[publicId]/submit/route";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { socketIpHeaders } from "./helpers/socket-ip-headers";
 
 let storageDir: string;
 const workspaces: string[] = [];
@@ -49,7 +50,7 @@ function formPost(path: string, pairs: [string, string][], ip: string): Request 
   const body = new URLSearchParams(pairs).toString();
   return new Request("http://forms.test" + path, {
     method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)), "x-oak-socket-ip": ip },
+    headers: { "content-type": "application/x-www-form-urlencoded", "content-length": String(Buffer.byteLength(body)), ...socketIpHeaders(ip) },
     body,
   });
 }

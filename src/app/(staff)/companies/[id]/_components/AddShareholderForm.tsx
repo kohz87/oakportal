@@ -80,13 +80,13 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
         <input type="checkbox" name="isNominee" />
         Holds as a nominee
       </label>
-      <div className="acts end">
+      <FormMessage message={formErrorText(state)} />
+      <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add shareholder
         </Button>
       </div>
-      <FormMessage message={formErrorText(state)} />
     </form>
   );
 }

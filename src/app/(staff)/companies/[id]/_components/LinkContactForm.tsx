@@ -64,13 +64,13 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
         <input type="checkbox" name="isPoc" />
         Point of contact for the firm
       </label>
-      <div className="acts end">
+      <FormMessage message={result && !result.ok ? result.error : null} />
+      <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" name="intent" value="link" variant="primary" disabled={pending}>
           Link contact
         </Button>
       </div>
-      <FormMessage message={result && !result.ok ? result.error : null} />
     </form>
   );
 }

@@ -15,11 +15,11 @@ export function RemoveBackupLockForm() {
       <Field label="Current backup password (to remove the lock)">
         <TextInput name="currentPassword" type="password" autoComplete="off" required />
       </Field>
-      <div className="acts">
+      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      <div className="acts dlg-foot">
         <Button type="submit" variant="danger" disabled={pending}>Remove the lock</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}
       </div>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
     </form>
   );
 }

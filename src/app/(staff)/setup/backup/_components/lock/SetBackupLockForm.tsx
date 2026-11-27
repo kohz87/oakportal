@@ -19,15 +19,15 @@ export function SetBackupLockForm({ onClose }: { onClose: () => void }) {
       <Field label="Type it again">
         <TextInput name="confirmPassword" type="password" autoComplete="new-password" required />
       </Field>
-      <div className="acts">
-        <Button onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>Set backup password</Button>
-        {state.message ? <span className="s" role="status">{state.message}</span> : null}
-      </div>
       {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}
+      <div className="acts dlg-foot">
+        <Button onClick={onClose}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>Set backup password</Button>
+        {state.message ? <span className="s" role="status">{state.message}</span> : null}
+      </div>
     </form>
   );
 }

@@ -25,8 +25,12 @@ export function FinancialLinesEditor({ lines, mismatchKeys, onLineChange, onLine
             <th>Quantity</th>
             <th>Unit price</th>
             <th>Amount</th>
-            <th />
-            <th />
+            <th>
+              <span className="sr-only">Check</span>
+            </th>
+            <th>
+              <span className="sr-only">Remove</span>
+            </th>
           </tr>
         </thead>
         <tbody>
