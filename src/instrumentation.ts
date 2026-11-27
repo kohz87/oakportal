@@ -5,6 +5,7 @@ import { validateEnv } from "@/lib/env/validate-env";
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     validateEnv();
+    await import("@/lib/validation/install-zod-messages");
     if (currentSurface() === "staff" && process.env.SCHEDULER_ENABLED === "true") {
       const { startScheduler } = await import("@/lib/jobs/start-scheduler");
       startScheduler();

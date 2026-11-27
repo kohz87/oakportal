@@ -210,3 +210,8 @@ src/components/ui/column-width-kind.ts — `ColumnWidthMap` type and the fixed-o
 src/components/ui/min-width-style.ts — Header min-width style for fixed columns
 src/components/ui/useErrorIntoView.ts — Scrolls a dialog's or drawer's first alert into view above the sticky footer
 src/components/ui/width-class.ts — `fx` or `tx` class for a column
+src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers without `field-sizing`
+src/components/ui/error-summary.ts — Inserts the "N fields need attention" line above a dialog's footer
+src/components/ui/stat-columns.test.ts — Tests for the above
+src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
+src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel

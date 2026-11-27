@@ -1745,3 +1745,7 @@ src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for
 src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signature font.
 src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
 src/app/(public)/s/[token]/_lib/render-ticket.ts — Render tickets that let a typed signature render give way after Clear or a mode switch
+src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render test for the marked field and message.
+src/app/(public)/f/[publicId]/_components/public-field-aria.test.ts — Tests it.
+src/app/(public)/f/[publicId]/_components/public-field-aria.ts — Aria-invalid, describedby and autoFocus attributes for a wrong field.
+src/app/(staff)/_shared/field-error-messages.test.ts — Tests that file and `actionFailureText`.

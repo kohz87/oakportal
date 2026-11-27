@@ -9,6 +9,22 @@
 .acts.end{justify-content:flex-end}
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(var(--min,340px),100%),1fr));align-items:stretch}
 .grid.eq{align-items:stretch}
+.stat-row{container-type:inline-size}
+/* Tiles: the column count comes from StatRow (--cN per row width) so the last row is never a lone tile. */
+.stat-row>.grid{grid-template-columns:repeat(var(--c0,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s0,1)}
+@container(min-width:380px){.stat-row>.grid{grid-template-columns:repeat(var(--c1,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s1,1)}}
+@container(min-width:460px){.stat-row>.grid{grid-template-columns:repeat(var(--c2,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s2,1)}}
+@container(min-width:540px){.stat-row>.grid{grid-template-columns:repeat(var(--c3,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s3,1)}}
+@container(min-width:620px){.stat-row>.grid{grid-template-columns:repeat(var(--c4,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s4,1)}}
+@container(min-width:700px){.stat-row>.grid{grid-template-columns:repeat(var(--c5,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s5,1)}}
+@container(min-width:780px){.stat-row>.grid{grid-template-columns:repeat(var(--c6,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s6,1)}}
+@container(min-width:860px){.stat-row>.grid{grid-template-columns:repeat(var(--c7,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s7,1)}}
+@container(min-width:940px){.stat-row>.grid{grid-template-columns:repeat(var(--c8,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s8,1)}}
+@container(min-width:1020px){.stat-row>.grid{grid-template-columns:repeat(var(--c9,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s9,1)}}
+@container(min-width:1100px){.stat-row>.grid{grid-template-columns:repeat(var(--c10,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s10,1)}}
+@container(min-width:1200px){.stat-row>.grid{grid-template-columns:repeat(var(--c11,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s11,1)}}
+@container(min-width:1320px){.stat-row>.grid{grid-template-columns:repeat(var(--c12,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s12,1)}}
+@container(min-width:1440px){.stat-row>.grid{grid-template-columns:repeat(var(--c13,1),minmax(0,1fr))}.stat-row>.grid>:last-child{grid-column:span var(--s13,1)}}
 .fill{flex:1}
 .row{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
 .side-col>.card:last-child{flex:1}

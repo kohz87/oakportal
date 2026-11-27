@@ -14,6 +14,8 @@ export interface PublicFormPageForm {
   draftToken: string | null;
   linkToken: string | null;
   notice: FormNoticeCode | null;
+  /** One plain line per question that still needs fixing, keyed by question key. Empty unless the page follows a failed submit. */
+  fieldErrors: Record<string, string>;
   resumeUrl: string | null;
 }
 

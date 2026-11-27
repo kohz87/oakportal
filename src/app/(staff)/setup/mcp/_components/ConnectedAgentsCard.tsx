@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui";
+import { Card, StatRow } from "@/components/ui";
 import type { TokenDisplayRow } from "../_lib/token-rows";
 import { AgentTile } from "./AgentTile";
 
@@ -15,11 +15,11 @@ export function ConnectedAgentsCard({ rows }: { rows: readonly TokenDisplayRow[]
           <span>Use Connect an agent to make a token.</span>
         </div>
       ) : (
-        <div className="grid min-260 mcp-tiles">
+        <StatRow min={260} className="mcp-tiles">
           {active.map((row) => (
             <AgentTile key={row.id} row={row} />
           ))}
-        </div>
+        </StatRow>
       )}
       {gone > 0 ? <span className="foot-note">{gone} expired or revoked {gone === 1 ? "token is" : "tokens are"} not shown.</span> : null}
     </Card>

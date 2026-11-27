@@ -74,12 +74,14 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .foot-note{font-size:13px;color:var(--muted);margin:0}
 .mut{color:var(--muted)}
 .bar{height:8px;border-radius:4px;background:light-dark(#EFEFF1,#2A2A30);overflow:hidden}.bar>span{display:block;height:100%;background:var(--ink);border-radius:4px}
-.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
+.stepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:10px}
 /* Phones: two even columns; an odd last step spans both so none sits alone on a row. */
-@media(max-width:560px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.stepper>.step:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:640px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.stepper>.step:last-child:nth-child(odd){grid-column:1/-1}}
 .step{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:0;box-shadow:var(--shadow);color:var(--muted);font-weight:600;cursor:pointer;text-align:left}
 .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--soft)}
 .step.done{color:var(--ink)}.step.done .n{background:var(--ink);color:var(--onOak)}
+/* Tablets: five steps still fit across; tighter padding gives the label the room. */
+@media(max-width:1000px){.stepper{gap:8px}.step{padding:10px;gap:8px}.step .n{width:24px;height:24px;flex:0 0 auto}}
 .step.on{background:var(--ink);color:var(--onOak)}.step.on .n{background:var(--onOak);color:var(--ink)}
 .matrix{display:grid;gap:4px}
 .mx-cell{padding:7px 9px;border-radius:12px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:1px;cursor:pointer;border:0;text-align:left}

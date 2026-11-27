@@ -67,7 +67,9 @@ export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTab
         rows={views}
         rowKey={(row) => row.id}
         visibleKeys={["select", ...visible]}
-        columnWidths={COLUMN_WIDTHS}        emptyText={emptyText}
+        columnWidths={COLUMN_WIDTHS}
+        reservePx={360}
+        emptyText={emptyText}
         emptyHint={emptyHint}
         rowActions={(row) => <BillingRowActions row={row} />}
       />

@@ -771,3 +771,15 @@ src/lib/db/run-as-restore-writer.ts — Runs the restore's own work as the allow
 src/lib/db/escape-like.test.ts — Tests for `escapeLike`.
 src/lib/db/escape-like.ts — Escapes `%`, `_` and `\\` for LIKE/ILIKE patterns.
 src/lib/http/client-ip.test.ts — Tests for `clientIp`.
+src/lib/validation/format-issue-message.ts — Message for a format issue (email, url, date, id).
+src/lib/validation/install-zod-messages.ts — Registers the global zod `customError`; imported for its side effect.
+src/lib/validation/is-date-key.ts — True when the key names a date.
+src/lib/validation/is-picked-key.ts — True when the key ends in Id or Ids.
+src/lib/validation/issue-subject.ts — Plain-words field name from the issue path.
+src/lib/validation/last-path-name.ts — Last named step of an issue path.
+src/lib/validation/plain-issue-message.test.ts — Tests the plain zod messages.
+src/lib/validation/plain-issue-message.ts — Turns one zod issue into a plain sentence.
+src/lib/validation/required-message.ts — "Enter a name." / "Enter a date." / "Choose a company." for an empty field.
+src/lib/validation/summarise-field-errors.ts — One summary line from the field errors.
+src/lib/validation/valid-subject-message.ts — "Enter a valid <field>." fallback.
+src/lib/validation/with-article.ts — "a" or "an" before a field name.

@@ -19,7 +19,7 @@ export function ImportNowForm({ importId, blockedReason, overwriteText }: { impo
       <Field label="Type IMPORT to confirm">
         <TextInput name="confirmation" autoComplete="off" placeholder="IMPORT" required disabled={blockedReason !== null} />
       </Field>
-      {overwriteText ? <p role="alert" className="notice">{overwriteText}</p> : null}
+      {overwriteText ? <p role="status" className="notice">{overwriteText}</p> : null}
       {blockedReason ? <p className="s">{blockedReason}</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending || blockedReason !== null}>Import now</Button>

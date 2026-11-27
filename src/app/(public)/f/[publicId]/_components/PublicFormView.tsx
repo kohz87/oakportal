@@ -18,6 +18,7 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
   const submitUrl = base + "/submit";
   const saveUrl = base + "/save-draft";
   const uploadUrl = base + "/upload";
+  const firstWrong = form.fields.find((field) => form.fieldErrors[field.key])?.key ?? null;
   const storedByKey = new Map(form.storedFiles.map((file) => [file.fieldKey, file.name]));
   const body = (
     <>
@@ -41,6 +42,8 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
             storedName={storedByKey.get(field.key) ?? null}
             uploadUrl={uploadUrl}
             onDraft={form.draftToken !== null}
+            error={form.fieldErrors[field.key] ?? null}
+            focusFirst={field.key === firstWrong}
           />
         ))}
         <PublicFormActions submitUrl={submitUrl} saveUrl={saveUrl} canSave={form.canSave} />

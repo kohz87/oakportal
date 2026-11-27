@@ -1,6 +1,7 @@
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import { isStaticField } from "@/server/forms/public/static-field-types";
 import { PublicFormControl } from "./PublicFormControl";
+import { publicFieldAria } from "./public-field-aria";
 import { publicFieldId } from "./public-field-id";
 import { PublicFormStaticBlock } from "./PublicFormStaticBlock";
 
@@ -11,13 +12,18 @@ export interface PublicFormFieldRowProps {
   uploadUrl: string;
   /** True when the page was opened from a saved draft. */
   onDraft?: boolean;
+  /** The plain line saying what is wrong with this answer, when the last submit failed on it. */
+  error?: string | null;
+  /** True for the first wrong question: it takes focus when the page opens. */
+  focusFirst?: boolean;
 }
 
 // One question: its label and help text, then the control for its type.
-export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraft = false }: PublicFormFieldRowProps) {
+export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraft = false, error = null, focusFirst = false }: PublicFormFieldRowProps) {
   if (field.type === "HIDDEN") return null;
   if (isStaticField(field.type)) return <PublicFormStaticBlock field={field} />;
   const id = publicFieldId(field.key);
+  const aria = publicFieldAria(id, error, focusFirst);
   const choice = field.type === "SINGLE_CHOICE" || field.type === "MULTIPLE_CHOICE";
   const labelText = field.hideLabel || !field.label ? null : (
     <>
@@ -42,7 +48,12 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraf
       {onDraft && field.isIdNumber ? (
         <p className="foot-note">For your safety an ID number is not kept on a saved draft. Enter it again before you submit.</p>
       ) : null}
-      <PublicFormControl field={field} value={value} storedName={storedName} uploadUrl={uploadUrl} id={id} />
+      <PublicFormControl field={field} value={value} storedName={storedName} uploadUrl={uploadUrl} id={id} aria={aria} />
+      {error ? (
+        <p id={id + "-error"} role="alert" className="foot-note">
+          {error}
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -7,6 +7,9 @@
 .modal>p,.drawer>p{margin:0}
 /* A message that scrolls into view stops short of the sticky button row. */
 .modal [role=alert],.drawer [role=alert]{scroll-margin-block:16px 92px}
+/* A dialog opened from inside a table cell must not inherit the cell's nowrap or alignment. */
+.modal,.drawer{white-space:normal;text-align:left}
+.err-sum{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--red)}
 /* One button row in every dialog and drawer: Cancel or Close first, the primary last, pushed right as in the mockup. */
 .modal>.acts,.modal form>.acts,.modal>.tools:last-child,.modal form>.tools:last-child,.drawer>.acts,.drawer form>.acts{justify-content:flex-end}
 /* Narrow screens: a dialog's key-value list stacks the label over the value so values keep their width. */

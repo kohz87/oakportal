@@ -116,7 +116,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         columns={columns}
         visibleKeys={showSelect ? [...visible, "select"] : visible}
         columnWidths={COLUMN_WIDTHS}
-        reservePx={350}
+        reservePx={360}
         rows={views}
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import "@/lib/validation/install-zod-messages";
 import { createContact } from "@/server/contacts/create-contact";
 import { newContactDetailSchema } from "@/server/contacts/schemas";
 import { mapActionError } from "../../_shared/map-action-error";

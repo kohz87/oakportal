@@ -10,8 +10,8 @@ const TEXT_MIN = 88;
 const SELECT_PX = 56;
 const ACTIONS_PX = 104;
 // The page's content is its screen width less the side dock and margins, and stops growing at this width.
-const CHROME = 172;
-const CONTENT_MAX = 1290;
+const CHROME = 194;
+const CONTENT_MAX = 1526;
 
 /**
  * The width a table needs: its fixed columns (pills, dates, amounts, which never clip), the select and actions columns, and a

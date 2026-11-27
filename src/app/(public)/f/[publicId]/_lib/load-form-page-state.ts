@@ -5,6 +5,7 @@ import { loadFormFields } from "@/server/forms/public/load-form-fields";
 import { loadFormRow } from "@/server/forms/public/load-form-row";
 import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
 import { omitIdNumberAnswers } from "@/server/forms/public/omit-id-number-answers";
+import { pageFieldErrors } from "@/server/forms/public/page-field-errors";
 import { visiblePageFields } from "@/server/forms/public/visible-page-fields";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { loadPageDraft } from "./load-page-draft";
@@ -39,6 +40,10 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   const draftToken = draft.loaded ? draft.token : null;
   const notice: FormNoticeCode | null =
     input.msg ?? (draft.expired ? "draft-expired" : draft.loaded ? "resumed" : null);
+  const fieldErrors =
+    input.msg === "invalid" && draft.loaded
+      ? pageFieldErrors(allFields, draft.loaded.answers, draft.storedFiles.map((file) => file.fieldKey))
+      : {};
   return {
     kind: "form",
     form: {
@@ -52,6 +57,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
       draftToken,
       linkToken: link.token,
       notice,
+      fieldErrors,
       resumeUrl: input.msg === "saved" && draftToken ? buildFormPublicUrl(row.publicId, { kind: "draft", value: draftToken }) : null,
     },
   };
