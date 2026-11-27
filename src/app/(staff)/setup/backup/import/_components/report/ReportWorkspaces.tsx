@@ -1,6 +1,7 @@
 import { switchWorkspaceAction } from "@/app/(staff)/actions/switch-workspace-action";
 import { Button, Pill } from "@/components/ui";
 import type { OakcloudImportReport } from "@/server/migration-import/report/import-report-type";
+import { overwriteNotice } from "../../_lib/overwrite-notice";
 import { WorkspaceModulesTable } from "./WorkspaceModulesTable";
 
 type Workspace = OakcloudImportReport["workspaces"][number];
@@ -26,6 +27,7 @@ export function ReportWorkspaces({ workspaces, dryRun }: { workspaces: readonly 
               {workspace.verify.unexpected > 0 ? " Unexpected rows: " + workspace.verify.unexpected + "." : ""}
             </span>
           ) : null}
+          {workspace.existed === true ? <p className="s">{overwriteNotice([workspace.name || workspace.slug])}</p> : null}
           {workspace.workspaceId && !dryRun ? (
             <form action={switchWorkspaceAction.bind(null, workspace.workspaceId)}>
               <Button type="submit" variant="primary" size="sm">

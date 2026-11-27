@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { applyFinancialPatch } from "./apply-financial-patch";
+import { keepStoredWhenMasked } from "./keep-stored-when-masked";
 import { blankFinancialValues } from "./blank-financial-values";
 import { checkFinancialTotals } from "./check-financial-totals";
 import type { FinancialView } from "./financial-types";
@@ -50,7 +51,7 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
   }
   if ((existing ? existing.updatedAt.toISOString() : null) !== patch.expectedUpdatedAt) throw staleReadingError();
   const before = existing ? financialValuesFromRow(existing) : blankFinancialValues();
-  const next = applyFinancialPatch(before, patch);
+  const next = applyFinancialPatch(before, keepStoredWhenMasked(before, patch));
   const flags = checkFinancialTotals({
     lines: next.lines,
     subtotalCents: next.subtotalCents,

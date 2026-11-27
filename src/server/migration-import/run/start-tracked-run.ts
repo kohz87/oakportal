@@ -30,7 +30,7 @@ export async function startTrackedRun(input: StartRunInput): Promise<RunStart> {
   try {
     await markStaleImportsFailed();
     const claimed = await db.$transaction(async (tx) => {
-      const ok = await claimImportRun(tx, { id: record.id, from: input.from, to: dryRun ? "PREVIEWING" : "IMPORTING" });
+      const ok = await claimImportRun(tx, { id: record.id, from: input.from, to: dryRun ? "PREVIEWING" : "IMPORTING", importedById: ctx.userId });
       if (ok) {
         await writeAudit(tx, ctx, {
           action: input.startAction,

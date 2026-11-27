@@ -28,6 +28,19 @@ describe("sameHostRedirect", () => {
     expect(location(sameHostRedirect(req("127.0.0.1:3100"), "/login", 307, env))).toBe("https://portal.kopilane.example/login");
   });
 
+  it("uses APP_URL, not 127.0.0.1, when the server binds to a loopback address behind a proxy", () => {
+    for (const bind of ["127.0.0.1", "localhost", "::1"]) {
+      const env = { APP_URL: "https://portal.kopilane.example", BIND_HOST: bind, PORT: "3100" };
+      expect(location(sameHostRedirect(req("127.0.0.1:3100"), "/login", 307, env))).toBe("https://portal.kopilane.example/login");
+      expect(location(sameHostRedirect(req("localhost:3100"), "/login", 307, env))).toBe("https://portal.kopilane.example/login");
+    }
+  });
+
+  it("still allows a loopback bind in local development (no APP_URL)", () => {
+    const env = { BIND_HOST: "127.0.0.1", PORT: "3200" };
+    expect(location(sameHostRedirect(req("127.0.0.1:3200"), "/login", 307, env))).toBe("http://127.0.0.1:3200/login");
+  });
+
   it("uses APP_URL's scheme when the request host matches it", () => {
     const env = { APP_URL: "https://portal.kopilane.example" };
     expect(location(sameHostRedirect(req("portal.kopilane.example"), "/login", 307, env))).toBe("https://portal.kopilane.example/login");

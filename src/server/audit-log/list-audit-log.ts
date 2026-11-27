@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildAuditWhere } from "./build-audit-where";
+import { maskAuditRow } from "./mask-audit-row";
 import { AUDIT_LIST_SELECT } from "./audit-select";
 import { auditFilterSchema, type AuditListInput } from "./schemas";
 
@@ -23,7 +24,7 @@ export async function listAuditLog(ctx: Ctx, input: AuditListInput) {
     }),
   ]);
   return {
-    rows,
+    rows: rows.map(maskAuditRow),
     total,
     page: filter.page,
     pageSize: filter.pageSize,

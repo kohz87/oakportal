@@ -46,6 +46,8 @@ export interface TableVerification {
   fieldRows: number;
   fileChecks: number;
   fileNotChecked: number;
+  // JSON values that hold an ID number. They are kept as imported and masked by the app on display, so this is a count, not a failure.
+  idNumberJsonValues: number;
   expectation: ReportExpectation | null;
   findings: Finding[];
 }

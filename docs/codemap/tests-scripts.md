@@ -216,7 +216,7 @@ scripts/migration/migrate/engine/write-target-row.ts — Creates the row, or upd
 scripts/migration/migrate/files/import-source-file.ts — copies a source file through the files port
 
 ## scripts/migration/migrate/modules/audit
-scripts/migration/migrate/modules/audit/audit-specs.ts — The audit trail and the communication log
+scripts/migration/migrate/modules/audit/audit-specs.ts — The audit trail and the communication log (changes copied as they are)
 scripts/migration/migrate/modules/audit/migrate-audit.ts — Audit trail and communication log
 
 ## scripts/migration/migrate/modules/crm
@@ -514,9 +514,7 @@ scripts/migration/migrate/source/backup/source-column-types.ts — regenerated c
 scripts/migration/migrate/source/backup/source-value-kind.ts — value kinds per column
 scripts/migration/migrate/source/backup/excluded-tables.ts — tables Oakcloud leaves out of a backup (moved from fixture/backup)
 scripts/migration/migrate/transform/has-nric-shape.ts — True when a text holds an NRIC/FIN-shaped string
-scripts/migration/migrate/transform/mask-nric-shapes.ts — Replaces NRIC/FIN-shaped strings in a text with the mask
-scripts/migration/migrate/transform/nric-pattern.ts — The NRIC/FIN pattern, the ID-number key pattern and the mask text
-scripts/migration/migrate/transform/scrub-sensitive-json.ts — S6: drops ID-number keys and masks NRIC/FIN strings in JSON bound for audit and extraction rows
+scripts/migration/migrate/transform/nric-pattern.ts — The NRIC/FIN shape pattern
 scripts/migration/migrate/import-backup.ts — CLI for the backup import (password via prompt or stdin)
 scripts/migration/migrate/import/check-oakcloud-schema.ts — compares the manifest's migrations with the known list
 scripts/migration/migrate/import/describe-verification.ts — verify entry and finding lines for the report
@@ -533,10 +531,9 @@ scripts/migration/migrate/import/write-import-report.ts — writes the report JS
 scripts/migration/migrate/run-oakcloud-import.ts — runOakcloudImport: open the backup, check the schema, import every workspace, verify each, always clean up
 scripts/migration/migrate/run-workspace-migration.ts — migrates one workspace through all modules with a fresh context
 scripts/migration/verify/compare/json-has-nric-shape.ts — True when any string inside a JSON value looks like an NRIC/FIN number
-scripts/migration/verify/table/check-row-json.ts — S6: flags an NRIC/FIN-shaped string in a migrated JSON column, never showing the value
 tests/migration/assert-single-select.test.ts — Tests for the one-SELECT rule on the source connection
 tests/migration/bin-and-parent-rules.test.ts — Tests for the recycle-bin time, all-scope parent rule and debug error text
-tests/migration/scrub-sensitive-json.test.ts — Tests for the ID-number scrubber and NRIC shape detection
+tests/migration/scrub-sensitive-json.test.ts — Tests for NRIC shape detection.
 tests/migration/oakcloud-backup/backup-source-parity.test.ts — backup vs pg on the live fixture (filters, ordered ids, connector secrets, and about 8 tables by kind)
 tests/migration/oakcloud-backup/coerce-backup-value.test.ts — coercion for every kind
 tests/migration/oakcloud-backup/decode-secret.test.ts — secret decode
@@ -733,8 +730,7 @@ scripts/migration/column-map/parse-update-columns.ts — Columns an UPDATE state
 scripts/migration/fixture/seed/add-fixture-document.ts — Seeds one made-up vault document.
 scripts/migration/fixture/seed/seed-real-import-causes.ts — Seed rows that reproduce the real-import causes.
 scripts/migration/migrate/engine/apply-late-links.ts — Sets parent links once the parent has been copied.
-scripts/migration/migrate/engine/optional-when-missing.ts — Says whether a missing parent leaves a nullable link empty instead of skipping the row.
-scripts/migration/migrate/engine/scrub-json-columns.ts — Scrubs ID numbers from every JSON column copied.
+scripts/migration/migrate/engine/optional-when-missing.ts — Says whether a missing parent leaves a nullable link empty: own earlier version, or a person on a creator-style or status link.
 scripts/migration/migrate/import/describe-skip-reasons.ts — One line per table that skipped rows, with reasons and counts, for the CLI.
 scripts/migration/migrate/import/find-schema-inconsistencies.ts — S2/S3 checks that a backup's migration list holds together.
 scripts/migration/migrate/rules/shape-agreement-fee-line-rows.ts — Agreement fee line billing timing from the client fee line.
@@ -743,11 +739,46 @@ scripts/migration/migrate/rules/shape-form-upload-rows.ts — FormUpload field k
 scripts/migration/migrate/source/backup/is-now-default.ts — Tests for that marker.
 scripts/migration/migrate/source/backup/now-default.ts — Marker for CURRENT_TIMESTAMP defaults.
 scripts/migration/migrate/source/backup/resolve-fallback.ts — A missing column's fallback in the form its kind expects.
-scripts/migration/repair/list-json-columns.ts — JSON columns of the copied tables.
-scripts/migration/repair/parse-repair-args.ts — Repair script arguments, with the `--yes` guard.
-scripts/migration/repair/scrub-imported-json.ts — One-off repair CLI, with `--dry-run`.
-scripts/migration/repair/scrub-json-column.ts — Scrubs one JSON column of one workspace in place.
+scripts/migration/repair/purge-workspace.ts — CLI that removes one imported workspace completely (`--dry-run`, `--yes`), so its import can be redone.
+scripts/migration/repair/purge-workspace-args.ts — Purge arguments: `--workspace`, `--dry-run`, `--yes`, `--audit-workspace`, tests-only `--force-not-imported`.
+scripts/migration/repair/lib/purge-types.ts — Types for the purge plan, counts and report.
+scripts/migration/repair/lib/purge-quote.ts — Quotes a table or column name for the purge SQL after checking it.
+scripts/migration/repair/lib/purge-read-foreign-keys.ts — Reads every foreign key (columns, rule, nullability) from the database catalog.
+scripts/migration/repair/lib/purge-find-member-tables.ts — Finds the tables that belong to one workspace, with and without a workspaceId.
+scripts/migration/repair/lib/purge-build-where.ts — Builds the condition that picks a table's rows for one workspace.
+scripts/migration/repair/lib/purge-clearable-column.ts — Picks the nullable column of a foreign key that can be cleared to break a circle.
+scripts/migration/repair/lib/purge-order-tables.ts — Orders tables children first and finds the circular links to clear.
+scripts/migration/repair/lib/purge-plan-steps.ts — Builds the ordered clear and delete steps for a workspace from the schema.
+scripts/migration/repair/lib/purge-find-users.ts — Decides which people go with the workspace and which stay.
+scripts/migration/repair/lib/purge-user-steps.ts — The delete steps for the people removed with the workspace.
+scripts/migration/repair/lib/purge-step-sql.ts — SQL text of one purge step, as a count or as a change.
+scripts/migration/repair/lib/purge-add-count.ts — Adds one step's row count to the running counts.
+scripts/migration/repair/lib/purge-count-steps.ts — Dry run: counts what every step would touch.
+scripts/migration/repair/lib/purge-run-steps.ts — Real run: executes every step inside one transaction.
+scripts/migration/repair/lib/purge-read-file-keys.ts — Reads the local storage keys of a workspace's files.
+scripts/migration/repair/lib/purge-find-file-keys.ts — Lists the workspace's files on disk (stored keys plus its folder).
+scripts/migration/repair/lib/purge-list-folder-files.ts — Lists the files under one storage folder, recursively.
+scripts/migration/repair/lib/purge-remove-files.ts — Removes the files and the workspace folder after the commit.
+scripts/migration/repair/lib/purge-read-report-files.ts — Reads workspace ids from real command-line import report files.
+scripts/migration/repair/lib/purge-find-import-marker.ts — Proves a workspace came from an Oakcloud import (record or report file).
+scripts/migration/repair/lib/purge-pick-audit-workspace.ts — Chooses the other workspace that holds the audit entry.
+scripts/migration/repair/lib/purge-write-audit.ts — Writes the purge audit entry (ids and counts only).
+scripts/migration/repair/lib/purge-workspace-run.ts — Purges one imported workspace: lock, checks, one transaction, files, audit.
+scripts/migration/repair/lib/purge-format-report.ts — Formats the purge report as lines of counts.
 scripts/migration/verify/context/load-carried-users.ts — Source users the migrator carries, for verify.
 tests/integration/oakcloud-import-grant-admin.test.ts — Tests that the importer is made Admin.
 tests/migration/oakcloud-backup/older-backup-gaps.test.ts — Tests for B1, B2, S1, S2, S3.
-tests/migration/real-import-fixes.test.ts — Tests for skip reasons, optional links, JSON scrub and repair args.
+tests/migration/real-import-fixes.test.ts — Tests for skip reasons and optional links.
+tests/migration/purge-workspace-args.test.ts — Tests for the purge tool's arguments.
+tests/migration/purge-plan.test.ts — Tests that the purge plan covers every workspace table in a safe order.
+tests/migration/purge-workspace.test.ts — Tests purge on a small workspace: refusals, dry run equals real run, users, files, audit.
+tests/migration/purge-and-reimport.test.ts — Tests fixture import, purge, and the same backup importing again.
+scripts/migration/verify/table/count-row-json-id-numbers.ts — Counts the JSON columns of a migrated row that hold an NRIC/FIN-shaped string (informational)
+scripts/migration/verify/table/id-number-json-finding.ts — One informational warning per table: how many JSON values hold an ID number; the app masks them on display
+tests/migration/verify/id-number-json.test.ts — Tests for the JSON ID-number count, the informational verify warning and the unscrubbed audit import
+tests/integration/id-number-display.test.ts — Tests masking on display (forms, drafts, audit, vault reading, page text, search), the audited reveal and that saves keep the stored original
+scripts/migration/column-map/find-unparsed-updates.ts — Counts UPDATE statements the backfill detection did not read, for review.
+scripts/migration/column-map/slice-from-top-level-update.ts — The text from the UPDATE keyword after a WITH clause.
+scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
+scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
+tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.

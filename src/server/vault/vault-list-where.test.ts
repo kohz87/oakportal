@@ -21,6 +21,11 @@ describe("buildVaultWhere", () => {
     expect(buildVaultWhere({ status: "approved" }).AND).toEqual([{ financialExtraction: { is: { reviewStatus: "APPROVED" } } }]);
   });
 
+  it("does not search page text for an ID number", () => {
+    const clauses = buildVaultWhere({ status: "all", q: "S8812345D" }).AND as unknown[];
+    expect(clauses).toEqual([{ OR: [{ fileName: { contains: "S8812345D", mode: "insensitive" } }] }]);
+  });
+
   it("searches file names and page text, ignoring case, and trims the term", () => {
     const clauses = buildVaultWhere({ status: "all", q: "  two years " }).AND as unknown[];
     expect(clauses).toEqual([

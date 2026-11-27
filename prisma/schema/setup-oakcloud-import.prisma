@@ -19,6 +19,7 @@ model OakcloudImport {
   storedPath           String?
   sha256               String
   startedById          String?
+  importedById         String?
   startedInWorkspaceId String?
   progressJson         Json?
   dryRunReport         Json?

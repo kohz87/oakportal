@@ -1465,4 +1465,9 @@ src/server/migration-import/upload/is-same-origin-request.test.ts — Tests the 
 src/server/migration-import/remove/delete-oakcloud-import.ts — Deletes an import entry with its file and reports; refused while a run is going; imported data stays
 src/server/home/first-step.ts — Type for one line of the Home first-steps list
 src/server/home/load-first-steps.ts — What a brand-new firm still has to set up, shown per permission; null once it has a company or nothing is visible
-src/server/migration-import/run/grant-importer-admin.ts — Makes the importer Admin of the workspaces they filled.
+src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
+src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
+src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
+src/server/vault/financial/mask-financial-view.ts — Masks ID numbers in the vendor, document number and line descriptions of the reading as shown
+src/server/vault/financial/keep-stored-when-masked.ts — Keeps the stored original when a save posts back the masked display text of a vendor, document number or line description
+src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers kept in one response (contacts update + forms read, person only), with a VIEW audit entry

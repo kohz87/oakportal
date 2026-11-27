@@ -6,7 +6,7 @@ import { enumLabels } from "./enum-labels";
 import { lacksParentInTenant } from "./lacks-parent-in-tenant";
 import { moveToBin } from "./move-to-bin";
 import { optionalWhenMissing } from "./optional-when-missing";
-import { scrubJsonColumns } from "./scrub-json-columns";
+import { isStatusBearingLink } from "./status-bearing-link";
 import { resolveParent } from "./resolve-parent";
 import type { SourceRow, TableSpec } from "./types";
 import { skipRow as SKIP, type PendingLink, type Prepared } from "./skip-row";
@@ -80,6 +80,7 @@ export async function prepareRow(
       // in the read: the row is kept. The person is lost from the link; the version is linked after the table is copied.
       data[field] = null;
       if (parentModel === spec.target) lateLinks.push({ field, parentModel, sourceParentId: String(value) });
+      else if (isStatusBearingLink(spec.target, field)) notes.push(`${field}: the person it points to is not carried over; the row keeps its status but no person is linked`);
       else notes.push(`${field}: the ${parentModel === "User" ? "person" : parentModel} it points to is not carried over; left empty`);
     } else return SKIP(`parent ${parentModel} was not migrated`);
   }
@@ -109,7 +110,6 @@ export async function prepareRow(
     if (data[name] === null && col.dataType.startsWith("json")) delete data[name];
   }
 
-  scrubJsonColumns(data, cols);
   const binnedFrom = moveToBin(data, cols, ctx.runAt);
 
   for (const col of cols.values()) {

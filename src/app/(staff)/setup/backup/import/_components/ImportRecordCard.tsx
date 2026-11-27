@@ -2,6 +2,8 @@ import { Card, EmptyState } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import type { OakcloudImportView } from "@/server/migration-import/record/to-import-view";
 import { importErrorText } from "../_lib/error-text";
+import { existingWorkspaceNames } from "../_lib/existing-workspace-names";
+import { overwriteNotice } from "../_lib/overwrite-notice";
 import { ImportProgressPanel } from "./ImportProgressPanel";
 import { ImportStatusPill } from "./ImportStatusPill";
 import { ImportNowForm } from "./ImportNowForm";
@@ -28,7 +30,11 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
         {view.hasFile && !running && view.previewBlockedReason === null ? <PreviewForm importId={view.id} /> : null}
         {view.hasFile && !running && view.previewBlockedReason !== null ? <p className="s">{view.previewBlockedReason}</p> : null}
         {view.hasFile && view.dryRunReport !== null ? (
-          <ImportNowForm importId={view.id} blockedReason={running ? "An import or preview is running." : view.importBlockedReason} />
+          <ImportNowForm
+            importId={view.id}
+            blockedReason={running ? "An import or preview is running." : view.importBlockedReason}
+            overwriteText={overwriteNotice(existingWorkspaceNames(view.dryRunReport))}
+          />
         ) : null}
         <div className="acts">
           {view.hasFile && !running ? <RemoveFileButton importId={view.id} /> : null}

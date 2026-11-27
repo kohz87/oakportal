@@ -21,6 +21,7 @@ export function emptyTableVerification(
     fieldRows: 0,
     fileChecks: 0,
     fileNotChecked: 0,
+    idNumberJsonValues: 0,
     expectation,
     findings: [],
   };

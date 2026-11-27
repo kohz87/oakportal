@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildAuditWhere } from "./build-audit-where";
+import { maskAuditRow } from "./mask-audit-row";
 import { AUDIT_EXPORT_SELECT } from "./audit-select";
 import { auditExportSchema } from "./schemas";
 
@@ -22,7 +23,7 @@ export async function exportAuditLog(ctx: Ctx, input: unknown) {
       select: AUDIT_EXPORT_SELECT,
     });
     const truncated = found.length > AUDIT_EXPORT_LIMIT;
-    const rows = found.slice(0, AUDIT_EXPORT_LIMIT);
+    const rows = found.slice(0, AUDIT_EXPORT_LIMIT).map(maskAuditRow);
     await writeAudit(tx, ctx, {
       action: "AUDIT_EXPORTED",
       resource: "audit",

@@ -681,7 +681,15 @@ src/lib/browser/copy-text.ts — Copies text with the Clipboard API, falling bac
 src/lib/browser/copy-text.test.ts — Tests for the clipboard and textarea fallback paths
 src/lib/browser/copy-with-textarea.ts — The execCommand("copy") fallback using an off-screen textarea
 src/lib/http/same-host-redirect.ts — Redirect built on a trusted base (allowed request host, else APP_URL origin)
-src/lib/http/allowed-redirect-hosts.ts — The hosts a redirect may keep: the APP_URL host and the address the server binds to
+src/lib/http/allowed-redirect-hosts.ts — The hosts a redirect may keep: the APP_URL host and a non-loopback bind address.
 src/lib/http/redirect-env.ts — Env type the redirect base helpers read
 src/lib/http/trusted-redirect-base.ts — The origin for a redirect: request host if allowed, else APP_URL
 src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect
+src/lib/crypto/id-number/id-number-shape.ts — The NRIC/FIN shape (S, T, F, G or M, seven digits, a letter; spaces, dashes and glued text allowed)
+src/lib/crypto/id-number/has-id-number-text.ts — True when text holds an NRIC/FIN-shaped number
+src/lib/crypto/id-number/mask-id-text.ts — Masks every NRIC/FIN-shaped number in text as S••••567A, through the same maskIdNumber rule as contacts
+src/lib/crypto/id-number/mask-id-json.ts — Deep copy of a JSON value with NRIC/FIN-shaped strings masked; stored JSON is never changed
+src/lib/crypto/id-number/collect-id-number-strings.ts — The strings in a JSON value that hold an NRIC/FIN-shaped number, unmasked (for the audited reveal)
+src/lib/crypto/id-number/has-id-number-json.ts — True when a JSON value holds an NRIC/FIN-shaped string
+src/lib/crypto/id-number/mask-id-json.test.ts — Tests for masking text and JSON, idempotence and collecting ID strings
+src/lib/http/is-loopback-bind.ts — True for a bind address only this machine can reach.

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { listMigrationNames } from "../../scripts/migration/column-map/list-migration-names";
+import { countUnparsedUpdates } from "../../scripts/migration/column-map/find-unparsed-updates";
 import { parseMigrationSql } from "../../scripts/migration/column-map/parse-migration-sql";
 import { readMigrationChanges } from "../../scripts/migration/column-map/read-migration-changes";
 import { renderMigrationChanges } from "../../scripts/migration/column-map/render-migration-changes";
@@ -87,5 +88,26 @@ describe.skipIf(!existsSync(OAKCLOUD_MIGRATIONS))("the checked-in migration-chan
     const fresh = renderMigrationChanges(readMigrationChanges(OAKCLOUD_MIGRATIONS, listMigrationNames(OAKCLOUD_MIGRATIONS)));
     const path = join(process.cwd(), "scripts/migration/migrate/source/backup/migration-changes.ts");
     expect(readFileSync(path, "utf8")).toBe(fresh);
+  });
+});
+
+describe("backfill detection reads every UPDATE form", () => {
+  const backfills = (updateSql: string) =>
+    parseMigrationSql('ALTER TABLE "widgets" ADD COLUMN "label" TEXT NOT NULL DEFAULT \'x\';\n' + updateSql).backfills;
+
+  it("sees a quoted, an unquoted and a schema-qualified table", () => {
+    expect(backfills('UPDATE "widgets" SET "label" = \'a\';')).toEqual({ widgets: ["label"] });
+    expect(backfills("UPDATE widgets SET label = 'a';")).toEqual({ widgets: ["label"] });
+    expect(backfills('UPDATE "public"."widgets" SET "label" = \'a\';')).toEqual({ widgets: ["label"] });
+    expect(backfills("UPDATE public.widgets w SET label = 'a' WHERE w.id = '1';")).toEqual({ widgets: ["label"] });
+  });
+
+  it("sees an UPDATE that follows a WITH clause", () => {
+    expect(backfills('WITH ranked AS (SELECT "id" FROM "widgets")\nUPDATE "widgets" AS w SET "label" = \'a\' FROM ranked WHERE w."id" = ranked."id";')).toEqual({ widgets: ["label"] });
+  });
+
+  it("lists an UPDATE it cannot read, such as one inside a DO block", () => {
+    expect(countUnparsedUpdates("DO $$ BEGIN UPDATE widgets SET label = 'a'; END $$;")).toBe(1);
+    expect(countUnparsedUpdates("UPDATE widgets SET label = 'a';")).toBe(0);
   });
 });

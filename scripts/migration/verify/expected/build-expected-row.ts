@@ -6,7 +6,6 @@ import type { SourceRow, TableSpec } from "../../migrate/engine/types";
 import { lacksParentInTenant } from "../../migrate/engine/lacks-parent-in-tenant";
 import { TARGET_RELATIONS } from "../../migrate/source-map/target-relations";
 import { optionalWhenMissing } from "../../migrate/engine/optional-when-missing";
-import { scrubJsonColumns } from "../../migrate/engine/scrub-json-columns";
 import { isNotCompared } from "./is-not-compared";
 import { resolveParentId } from "./resolve-parent-id";
 
@@ -123,6 +122,5 @@ export async function buildExpectedRow(
       return { skip: true, reason: "field " + name + ": " + coerced.reason };
     }
   }
-  scrubJsonColumns(data, cols);
   return { skip: false, data, sources, presenceOnly, notCompared };
 }

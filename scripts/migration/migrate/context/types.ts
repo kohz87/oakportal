@@ -14,6 +14,8 @@ export interface MigrationWarning {
 export interface LateLink {
   model: string;
   targetId: string;
+  // The row's id in the Oakcloud backup, for warnings (the target id means nothing to the person reading the report).
+  sourceId: string | null;
   field: string;
   parentModel: string;
   sourceParentId: string;
@@ -27,6 +29,10 @@ export interface TableCounts {
   reasons: Record<string, number>;
   // Rows put in the recycle bin because Oakcloud had them soft-deleted (S3): how many, and the original deletion times
   // they had in Oakcloud (earliest and latest, ISO).
+  // Rows that were new in Oakportal and rows that already existed and were overwritten with the backup's values (a re-import).
+  // Set by a real import only; a preview does not look rows up.
+  created?: number;
+  updated?: number;
   binned?: { count: number; earliest: string; latest: string };
 }
 

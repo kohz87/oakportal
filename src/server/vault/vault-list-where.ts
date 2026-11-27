@@ -1,4 +1,5 @@
 import type { DocumentCategory, Prisma } from "@/generated/prisma/client";
+import { searchableTerm } from "./searchable-term";
 import { QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
 
 export interface VaultListFilters {
@@ -31,12 +32,10 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
   }
   const term = filters.q?.trim();
   if (term) {
-    clauses.push({
-      OR: [
-        { fileName: { contains: term, mode: "insensitive" } },
-        { processingDocument: { is: { pages: { some: { text: { contains: term, mode: "insensitive" } } } } } },
-      ],
-    });
+    const pageTerm = searchableTerm(term);
+    const pageMatch: Prisma.DocumentWhereInput[] =
+      pageTerm === null ? [] : [{ processingDocument: { is: { pages: { some: { text: { contains: pageTerm, mode: "insensitive" } } } } } }];
+    clauses.push({ OR: [{ fileName: { contains: term, mode: "insensitive" } }, ...pageMatch] });
   }
   return { deletedAt: null, isLatest: true, AND: clauses };
 }

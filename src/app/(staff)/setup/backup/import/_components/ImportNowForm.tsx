@@ -8,7 +8,7 @@ import type { BackupActionState } from "../../_lib/backup-action-state";
 const INITIAL: BackupActionState = {};
 
 // The real import. Enabled only when the server reports no blocker; the server checks the same rule again.
-export function ImportNowForm({ importId, blockedReason }: { importId: string; blockedReason: string | null }) {
+export function ImportNowForm({ importId, blockedReason, overwriteText }: { importId: string; blockedReason: string | null; overwriteText: string | null }) {
   const [state, formAction, pending] = useActionState(startOakcloudImportAction, INITIAL);
   return (
     <form action={formAction} className="stack">
@@ -19,6 +19,7 @@ export function ImportNowForm({ importId, blockedReason }: { importId: string; b
       <Field label="Type IMPORT to confirm">
         <TextInput name="confirmation" autoComplete="off" placeholder="IMPORT" required disabled={blockedReason !== null} />
       </Field>
+      {overwriteText ? <p role="alert" className="notice">{overwriteText}</p> : null}
       {blockedReason ? <p className="s">{blockedReason}</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending || blockedReason !== null}>Import now</Button>

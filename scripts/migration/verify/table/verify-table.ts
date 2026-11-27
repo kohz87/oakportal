@@ -6,6 +6,7 @@ import { compareCounts } from "../compare/compare-counts";
 import { countWorkspaceRows } from "../target/count-workspace-rows";
 import type { ReportExpectation, TableVerification } from "../types";
 import { emptyTableVerification } from "./empty-table-verification";
+import { idNumberJsonFinding } from "./id-number-json-finding";
 import { processRow } from "./process-row";
 
 // Verifies one table: every source row the migrator reads (before its row shaping, as the report counts it), the rows
@@ -43,6 +44,6 @@ export async function verifyTable(
       note: tv.fileNotChecked + " file reference(s) not checked: no files source",
     });
   }
-  tv.findings.push(...compareCounts(tv));
+  tv.findings.push(...compareCounts(tv), ...idNumberJsonFinding(tv));
   return tv;
 }

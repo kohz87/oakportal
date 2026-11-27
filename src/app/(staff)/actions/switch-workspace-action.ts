@@ -1,16 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import { switchWorkspace } from "@/lib/workspace/switch-workspace";
-
-const workspaceIdSchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .regex(/^[a-z0-9]+$/i, "Workspace id must be letters and digits only.");
+import { workspaceIdSchema } from "./workspace-id-schema";
 
 export async function switchWorkspaceAction(workspaceId: string): Promise<void> {
   const parsed = workspaceIdSchema.safeParse(workspaceId);
@@ -26,7 +20,8 @@ export async function switchWorkspaceAction(workspaceId: string): Promise<void> 
       targetWorkspaceId: parsed.data,
     });
   } catch (err) {
-    if (err instanceof PermissionError) redirect("/login");
+    // Not a member (or the workspace is not active): a clear message, not a sign-in page.
+    if (err instanceof PermissionError) throw new ValidationError("You are not a member of that workspace.");
     throw err;
   }
   redirect("/");

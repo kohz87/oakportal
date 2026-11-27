@@ -61,18 +61,22 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
         if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
         rememberCopied(ctx, spec.target, sourceId, sourceId ?? "");
         claimUnique(ctx, spec, data, sourceId ?? "");
+        // The preview queues late links too, so it shows the same warnings as the real run.
+        for (const link of prepared.lateLinks ?? []) ctx.lateLinks.push({ model: spec.target, targetId: sourceId ?? "", sourceId, ...link });
         continue;
       }
-      const outcome = await writeTargetRow(ctx, spec, delegate, data, hasWorkspace);
+      const outcome = await writeTargetRow(ctx, spec, delegate, data, hasWorkspace, (prepared.lateLinks ?? []).map((link) => link.field));
       if (outcome.kind === "other-workspace") {
         fail("this id already belongs to another workspace in Oakportal", true);
         continue;
       }
       counts.written += 1;
+      if (outcome.created) counts.created = (counts.created ?? 0) + 1;
+      else counts.updated = (counts.updated ?? 0) + 1;
       if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
       rememberCopied(ctx, spec.target, sourceId, outcome.id);
       claimUnique(ctx, spec, data, outcome.id);
-      for (const link of prepared.lateLinks ?? []) ctx.lateLinks.push({ model: spec.target, targetId: outcome.id, ...link });
+      for (const link of prepared.lateLinks ?? []) ctx.lateLinks.push({ model: spec.target, targetId: outcome.id, sourceId, ...link });
     } catch (err) {
       fail("write failed (" + errorCode(err) + ")", true);
       if (process.env.MIGRATION_DEBUG === "1") console.error(spec.target, sourceId, describeWriteError(err));

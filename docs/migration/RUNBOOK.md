@@ -89,7 +89,8 @@ So an "empty" count in the report for those tables is expected, not a loss: the 
 The import verifies every workspace it copied and reports, per workspace, passed or failed with the number of unexpected findings. Verification reads the backup and the Oakportal database and writes to neither.
 
 - Rows in the recycle bin: migrated rows that Oakcloud had soft-deleted are put in the bin with deletedAt set to the import run time (R18). Verify does not compare deletedAt.
-- Sensitive data: verify flags any NRIC/FIN-shaped string in a migrated JSON column (finding kind sensitive; the value is never shown), and it never prints text, dates or JSON values, only a length and a tag (S6). The import report lists findings by table, id, field and kind only.
+- Re-importing: a workspace that already exists is overwritten with the backup's values for every row that came from the backup, so edits made in Oakportal to those rows are lost; people already in Oakportal and rows no longer in the backup are left as they are. The preview and the Import now form say so, and the report counts rows created and rows overwritten per table. The person who clicked Import now becomes Admin only of workspaces this run created; for a workspace that already existed, an Admin of it adds them.
+- Sensitive data: the migrator keeps imported JSON exactly as it is, and the app masks ID numbers (S••••567A) when it shows them. Verify counts the JSON values that hold an NRIC/FIN-shaped string and reports one informational warning per table (kind sensitive, "N values hold an ID number; the app masks them on display"); it does not fail the check. Verify never prints text, dates or JSON values, only a length and a tag (S6). The import report lists findings by table, id, field and kind only.
 - What it checks: rows per table against this import's own counts; every mapped field of companies, contacts, officers, shareholders, deadlines, client services, billing occurrences, envelopes and documents; ID numbers (decrypted and compared with the source, never printed); files (SHA-256 and size of the file in the backup against the stored file and the bytes in STORAGE_PATH).
 - Finding kinds:
   - mismatch: a field, hash or file differs. Fix the data or the rule, then import again.
@@ -99,7 +100,7 @@ The import verifies every workspace it copied and reports, per workspace, passed
   - no-report: no count exists for the table. Run a full import.
   - file: a file reference is missing, or its bytes are not readable. Check that the file is in the backup (the manifest lists files Oakcloud could not read as skipped) and STORAGE_PATH, then import again.
   - not-checked: a check could not run. It counts as a failure until it runs.
-  - sensitive: a migrated JSON column holds an NRIC/FIN-shaped string. Scrub it in the migrator rule for that table and import again.
+  - sensitive: informational. A table has JSON values that hold an NRIC/FIN-shaped string (the count is given). They are kept as imported and the app masks them on display; nothing to fix.
   - extra-in-target: informational. Workspace rows that verify did not match to a source row (for example rows created in Oakportal after the import).
 - The "expected differences" are rows skipped on purpose (for example a second contact with the same ID number, whose ID-number fields are left empty, R6). These do not fail the check.
 
@@ -109,6 +110,24 @@ The import verifies every workspace it copied and reports, per workspace, passed
 2. Fix the cause: the source (if Oakcloud data is wrong, record it for Oakcloud, not Oakportal; make a new backup after the fix), the setting (set the variable and run again), or the code (the migrator or the mapping; record the decision in docs/migration/MAPPING.md).
 3. Import again (step 5). Repeat until every workspace verifies. An import that stopped part way is safe to repeat.
 4. Known limit: a re-import keeps stored files it already wrote. It does not replace a stored file whose bytes changed in a newer backup, and it does not write back bytes that are missing from STORAGE_PATH; verify reports both. If that happens before switch-over, restore the Oakportal database backup from step 3, remove the workspace's files from STORAGE_PATH, and import from step 5 again.
+
+### 7a. Start one workspace again from scratch (purge)
+
+Use this when a workspace was imported and has to be imported again from nothing (for example after a mapping fix), instead of restoring the whole database.
+
+1. Make a database backup first (step 3). The purge deletes for good.
+2. Dry run, which changes nothing and prints counts per table only:
+   `npx tsx scripts/migration/repair/purge-workspace.ts --workspace <slug> --dry-run`
+3. The real run, with the same counts: `npx tsx scripts/migration/repair/purge-workspace.ts --workspace <slug> --yes`. Add `--audit-workspace <other-slug>` to choose which workspace keeps the audit entry (default: the workspace the import was started in, else the oldest other active workspace; with none, no entry is written).
+4. Import the same backup again (step 5). It must verify with 0 unexpected findings.
+
+What it does:
+- It refuses a workspace that did not come from an Oakcloud import: the workspace id must be named by a finished (not dry run) import record in Setup, or by a real import report in scripts/migration/reports/. There is no override outside tests.
+- It takes the install-wide import lock and refuses while a preview or import started from Setup holds it. The command-line import (import-backup.ts) does not take that lock, so do not run both at once.
+- Every row of the workspace goes in one database transaction, children before parents (the order is read from the schema each time, so new tables are included). A failure rolls everything back and leaves the workspace as it was.
+- People who belonged only to this workspace are deleted. A person with a membership in another workspace is kept (only the membership here goes), and so is anyone another workspace's rows still point at.
+- The stored files go after the commit: every file named by a StoredFile row, and anything else under STORAGE_PATH/<workspace id>. If the process stops between the commit and the file removal, the workspace is already gone but its folder is still on disk; delete STORAGE_PATH/<workspace id> by hand (the next import reuses a file that already exists under its key, so leaving it is also safe).
+- Output is counts per table, never a value, a key, an address or a password. The Oakcloud import records (Setup) stay.
 
 ## 8. Staff walkthrough (demo machine, before switch-over)
 

@@ -15,6 +15,9 @@ export interface OakcloudImportTableReport {
   written: number;
   skipped: number;
   reasons: Record<string, number>;
+  // Rows created and rows overwritten in an existing workspace. Missing in previews and in older reports.
+  created?: number;
+  updated?: number;
 }
 
 export interface OakcloudImportWorkspaceReport {
@@ -23,6 +26,10 @@ export interface OakcloudImportWorkspaceReport {
   slug: string;
   // The Oakportal workspace the data went to (it can differ from id when the slug already existed). Set by an import.
   workspaceId?: string;
+  // True when this run created the workspace. False when it already existed (existed is then true): a re-import overwrites the
+  // rows that came from the backup. Missing in reports saved before this was added.
+  created?: boolean;
+  existed?: boolean;
   modules: OakcloudImportModuleReport[];
   verify?: { passed: boolean; unexpected: number; summary: string };
 }

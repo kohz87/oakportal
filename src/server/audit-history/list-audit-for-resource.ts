@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { maskAuditRow } from "../audit-log/mask-audit-row";
 import { classifyAuditKind } from "./classify-audit-kind";
 import { auditKindWhere } from "./audit-kind-where";
 import { listAuditForResourceSchema } from "./schemas";
@@ -34,5 +35,5 @@ export async function listAuditForResource(ctx: Ctx, input: ListAuditForResource
       after: true,
     },
   });
-  return rows.map((row) => ({ ...row, kind: classifyAuditKind(row) }));
+  return rows.map((row) => ({ ...maskAuditRow(row), kind: classifyAuditKind(row) }));
 }

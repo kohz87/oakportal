@@ -43,8 +43,8 @@ export async function runTrackedImport(input: TrackedRunInput): Promise<void> {
     await rm(stagingRoot, { recursive: true, force: true }).catch(() => undefined);
   }
   if (report !== null && !dryRun) {
-    // The importer must be able to open what they imported, so they are made an Admin of each filled workspace.
-    report.warnings.push(...(await grantImporterAdmin(record.startedById, report)));
+    // The importer must be able to open what they imported, so they are made an Admin of each workspace this run created (the person who clicked Import now, not the uploader).
+    report.warnings.push(...(await grantImporterAdmin(ctx, report)));
   }
   try {
     await finishImportRun({ record, ctx, dryRun, report, code });

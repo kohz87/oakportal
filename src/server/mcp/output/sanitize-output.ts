@@ -1,3 +1,4 @@
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { maskTail } from "./mask-tail";
 
 // Secret columns never leave the server.
@@ -5,11 +6,11 @@ const DROPPED_KEY = /encrypted|hash|secret|password|token/i;
 // ID numbers and GST registration numbers: only the last four characters may leave the server. UENs are public registry data and are not masked.
 const MASKED_KEY = /^(gstRegistrationNumber|idNumber)$/i;
 
-// Makes a service result plain JSON: drops secret columns, masks ID numbers, and turns BigInt, Date and
+// Makes a service result plain JSON: drops secret columns, masks ID numbers (by key, and any NRIC/FIN-shaped text as S••••567A), and turns BigInt, Date and
 // Decimal-like values into text.
 export function sanitizeOutput(value: unknown, key = ""): unknown {
   if (typeof value === "bigint") return value.toString();
-  if (typeof value === "string") return MASKED_KEY.test(key) ? maskTail(value) : value;
+  if (typeof value === "string") return MASKED_KEY.test(key) ? maskTail(value) : maskIdText(value);
   if (value === null || typeof value !== "object") return value;
   if (value instanceof Date) return value.toISOString();
   if (Array.isArray(value)) return value.map((item) => sanitizeOutput(item, key));

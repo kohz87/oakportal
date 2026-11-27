@@ -42,6 +42,8 @@ export async function importWorkspace(
     });
     entry.slug = workspace.slug;
     entry.workspaceId = workspace.id;
+    entry.created = workspace.created;
+    entry.existed = workspace.existed;
     entry.modules = toModuleReports(results);
     return { entry, migrated: { tenant, slug: workspace.slug, results } };
   } catch (error) {

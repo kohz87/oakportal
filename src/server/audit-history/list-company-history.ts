@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { Prisma } from "@/generated/prisma/client";
+import { maskAuditRow } from "../audit-log/mask-audit-row";
 import { classifyAuditKind } from "./classify-audit-kind";
 import { auditKindWhere } from "./audit-kind-where";
 import { loadCompanyResourceIds } from "./load-company-resource-ids";
@@ -31,5 +32,5 @@ export async function listCompanyHistory(ctx: Ctx, input: ListCompanyHistoryInpu
     select: { id: true, at: true, actorType: true, actorName: true, channel: true, action: true, summary: true },
   });
   const page = rows.slice(0, data.limit);
-  return { rows: page.map((row) => ({ ...row, kind: classifyAuditKind(row) })), hasMore: rows.length > data.limit };
+  return { rows: page.map((row) => ({ ...maskAuditRow(row), kind: classifyAuditKind(row) })), hasMore: rows.length > data.limit };
 }

@@ -9,15 +9,17 @@ import { formatRelativeDateTime } from "@/lib/time/format";
 import { deriveResponseStatus } from "@/server/forms/derive-response-status";
 import { readIntakeFlags } from "@/server/intake/read-intake-flags";
 import { getSubmission } from "@/server/forms/get-submission";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
 import { MarkReviewedButton } from "./_components/MarkReviewedButton";
 import { ResponseAiCard } from "./_components/ResponseAiCard";
 import { ResponseAnswersCard } from "./_components/ResponseAnswersCard";
 import { ResponseAttachmentsCard } from "./_components/ResponseAttachmentsCard";
+import { RevealResponseIdsButton } from "./_components/RevealResponseIdsButton";
 
 export const metadata: Metadata = { title: "Form response · Oakportal" };
 
-// One response: its answers (ID numbers masked), the AI checks, the files sent, and the record it would change.
+// One response: its answers (ID numbers masked, with an audited reveal), the AI checks, the files sent, and the record it would change.
 export default async function Page(props: { params: Promise<{ id: string; rid: string }> }) {
   const { id, rid } = await props.params;
   const ctx = await requireCtx();
@@ -28,7 +30,9 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const { submission, form, fields, companyName, review, proposal, files } = view;
+  const { submission, form, fields, companyName, review, proposal, files, idNumbersMasked } = view;
+  // ID numbers kept as imported are shown masked; the same permission as a contact's ID number reveals them (audited).
+  const canReveal = idNumbersMasked && ctx.actor === "person" && (await hasPermission(ctx, "contacts", "update"));
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
   const reviewed = review.reviewedAt !== null;
   const status = deriveResponseStatus({ reviewed, flagged: submission.hasUnresolvedAiWarning, sentToIntake: proposal !== null });
@@ -61,6 +65,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         <div className="side-col">
           <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} />
           <ResponseAttachmentsCard formId={id} submissionId={rid} files={files} />
+          {canReveal ? <RevealResponseIdsButton formId={id} submissionId={rid} /> : null}
           <Card title="Record">
             <KeyValue
               pairs={[

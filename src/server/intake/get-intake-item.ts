@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
 import { loadCompanyNames } from "./company-names";
 import { fallbackIntakeTitle } from "./fallback-intake-title";
 import { intakeLinkNeeds } from "./intake-link-needs";
@@ -40,7 +41,9 @@ export interface IntakeItemView {
   canApprove: boolean;
 }
 
-// One intake item with its field rows. Agent proposals without fields are shown read-only with their summary.
+// One intake item with its field rows. ID numbers in the field values and the summary are masked (S••••567A), so the screen
+// and the Score payload built from it never carry one; the stored proposal is not changed and the appliers read it directly.
+// (Agent proposals without fields are shown read-only with their summary.) Agent proposals without fields are shown read-only with their summary.
 export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeItemView | null> {
   const { proposalId } = parseOrThrow(proposalIdSchema, input);
   await requirePermission(ctx, "intake", "read");
@@ -71,10 +74,10 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
     contactName: contact?.fullName ?? null,
     needsCompany: needs.company,
     needsContact: needs.contact,
-    note: row.note,
-    flags: readIntakeFlags(row.changes),
-    fields: await showRecipientFields(ctx, row.companyId, fields),
-    summary: fields.length === 0 ? summarizeChanges(row.changes) : [],
+    note: row.note === null ? null : maskIdJson(row.note),
+    flags: maskIdJson(readIntakeFlags(row.changes)),
+    fields: maskIdJson(await showRecipientFields(ctx, row.companyId, fields)),
+    summary: fields.length === 0 ? maskIdJson(summarizeChanges(row.changes)) : [],
     canApprove: fields.length === 0 && resolveResourceApplier(row.resource) !== null,
   };
 }

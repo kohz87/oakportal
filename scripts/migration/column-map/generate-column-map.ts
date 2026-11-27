@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildColumnMap } from "./build-column-map";
+import { countUnparsedUpdates } from "./find-unparsed-updates";
 import { listMigrationNames } from "./list-migration-names";
 import { readMigrationChanges } from "./read-migration-changes";
 import { renderColumnMap } from "./render-column-map";
@@ -20,6 +21,11 @@ function main(): void {
   writeFileSync(join(out, "known-oakcloud-migrations.ts"), renderKnownMigrations(names));
   const changes = readMigrationChanges(join(prismaDir, "migrations"), names);
   writeFileSync(join(out, "migration-changes.ts"), renderMigrationChanges(changes));
+  // An UPDATE the detection cannot read (inside a DO block, say) could hide a backfilled column: list it for a person to check.
+  for (const name of names) {
+    const file = join(prismaDir, "migrations", name, "migration.sql");
+    if (existsSync(file) && countUnparsedUpdates(readFileSync(file, "utf8")) > 0) console.warn("REVIEW: " + name + " has an UPDATE the backfill detection did not read");
+  }
   console.log("tables: " + Object.keys(map).length + ", migrations: " + names.length);
 }
 

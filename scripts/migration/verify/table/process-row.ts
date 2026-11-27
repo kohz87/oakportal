@@ -11,7 +11,7 @@ import { findTargetRow } from "../target/find-target-row";
 import type { TableVerification } from "../types";
 import { countSkip } from "./count-skip";
 import { checkRowIdNumbers } from "./check-row-id-number";
-import { checkRowJson } from "./check-row-json";
+import { countRowJsonIdNumbers } from "./count-row-json-id-numbers";
 import { ignoredFields } from "./ignored-fields";
 
 // Verifies one source row: whether the mapping writes it, whether the workspace holds it, and its fields, ID number and
@@ -63,7 +63,7 @@ export async function processRow(
   tv.matched += 1;
   if (found.deletedAt !== null && found.deletedAt !== undefined) tv.inBin += 1;
   const id = String(found.id);
-  tv.findings.push(...checkRowJson(spec.target, id, cols, found));
+  tv.idNumberJsonValues += countRowJsonIdNumbers(cols, found);
   if (FIELD_COMPARE_TABLES.includes(spec.target)) {
     tv.fieldRows += 1;
     tv.findings.push(

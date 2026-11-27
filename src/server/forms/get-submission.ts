@@ -7,8 +7,12 @@ import { readSubmissionMeta } from "./read-submission-meta";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { submissionRefSchema } from "./schemas";
 import { listSubmissionUploads } from "./list-submission-uploads";
+import { hasIdNumberJson } from "@/lib/crypto/id-number/has-id-number-json";
+import { maskIdJson } from "@/lib/crypto/id-number/mask-id-json";
 
-// One response with the form's questions. ID number answers are returned as their stored mask, never decrypted.
+// One response with the form's questions. ID number answers are returned as their stored mask, never decrypted, and any
+// NRIC/FIN-shaped text in the answers (kept as imported) is masked here, so every screen, PDF and export shows S••••567A.
+// idNumbersMasked says whether anything was masked, so the page can offer the audited reveal.
 export async function getSubmission(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(submissionRefSchema, input);
   await requirePermission(ctx, "forms", "read");
@@ -25,12 +29,13 @@ export async function getSubmission(ctx: Ctx, input: unknown) {
     listSubmissionUploads(ctx, submission.id),
   ]);
   return {
-    submission,
+    submission: { ...submission, answers: maskIdJson(submission.answers), metadata: maskIdJson(submission.metadata) },
+    idNumbersMasked: hasIdNumberJson(submission.answers),
     form,
     fields,
     companyName: submission.companyId ? (companies.get(submission.companyId) ?? null) : null,
     review: readSubmissionMeta(submission.metadata),
-    proposal,
+    proposal: proposal ? { ...proposal, changes: maskIdJson(proposal.changes) } : null,
     files,
   };
 }
