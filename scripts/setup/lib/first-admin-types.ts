@@ -9,6 +9,7 @@ export interface FirstAdminRequest {
 
 export interface ParsedSetupArgs {
   generatePassword: boolean;
+  withStarterSet: boolean;
   request: FirstAdminRequest;
 }
 

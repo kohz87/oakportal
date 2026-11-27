@@ -117,8 +117,8 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}
         rowActions={(row) => <EditRowLink href={`/companies/${row.id}/edit`} label={`Edit ${row.name}`} />}
-        emptyText="No companies match"
-        emptyHint="Change the filters or the company selector to see more."
+        emptyText="No companies to show"
+        emptyHint="Add a company or upload a BizFile to start. If you already have companies, change the filters or the company selector."
       />
     </>
   );

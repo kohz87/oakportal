@@ -74,8 +74,8 @@ export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => `/documents/vault/${row.id}${q ? "?q=" + encodeURIComponent(q) : ""}`}
-        emptyText="No documents match"
-        emptyHint="Try another filter, or upload a file."
+        emptyText="No documents to show"
+        emptyHint="Upload a file or request one from a client, or try another filter."
       />
     </>
   );

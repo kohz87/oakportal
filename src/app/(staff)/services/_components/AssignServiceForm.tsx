@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import { assignServiceAction } from "../actions/assign-service-action";
@@ -18,6 +19,17 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
+  if (variants.length === 0 || companies.length === 0) {
+    return (
+      <div className="work-form">
+        <p className="mut">
+          {variants.length === 0 ? "There are no services to add yet. Set up your " : "There are no clients to add a service to yet. "}
+          {variants.length === 0 ? <Link href="/setup/catalog">service catalogue</Link> : <Link href="/companies/new">Add a company</Link>}
+          {variants.length === 0 ? " first (Setup, Services)." : " first."}
+        </p>
+      </div>
+    );
+  }
   return (
     <form action={formAction} className="work-form">
       <Field label="Client">

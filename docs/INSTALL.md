@@ -78,6 +78,7 @@ npx tsx scripts/setup/create-first-admin.ts --workspace "Firm Name" --slug firm-
 
 - The script asks for the password twice on a terminal (no echo). Piped input is read as the first line. The password must be at least 12 characters, with a number, an upper-case and a lower-case letter, and at most 72 bytes.
 - Add `--generate-password` to have a random password printed once, instead of typing one. Copy it at once.
+- Add `--with-starter-set` to also add the standard Singapore reference data: the business calendar with MOM public holidays, the four deadline rules (ECI, Form C, AGM, annual return), the service catalogue, the default pipelines and the chart of accounts. It adds no clients, contacts or templates, and it can be re-run later with `--allow-existing`. Without it those screens start empty and each shows a link to set it up. Leave it off if you will import an Oakcloud backup into this same workspace.
 - The Admin is ACTIVE, has the Admin role with its full permissions, and must change the password at first sign-in.
 - The script refuses to run if any user or workspace already exists. Add `--allow-existing` to add only a missing workspace or Admin. It never changes an existing account's password.
 - `--slug` must not be the slug of a workspace in an Oakcloud backup you plan to import (step 10). The import stops when a slug already exists with a different id.

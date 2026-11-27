@@ -7,7 +7,7 @@ import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 
 // The cards view: one card per envelope, with its status and signing progress.
 export function EsigningCards({ rows }: { rows: EnvelopeListRow[] }) {
-  if (rows.length === 0) return <p className="empty">No envelopes match.</p>;
+  if (rows.length === 0) return <p className="empty">No envelopes to show.</p>;
   return (
     <section className="grid esg-cards">
       {rows.map((row) => {

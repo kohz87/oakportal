@@ -51,6 +51,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
           onChange={(event) => setPipelineId(event.target.value)}
         />
       </Field>
+      {pipelines.length === 0 ? <p className="foot-note full">No pipelines yet. Set one up in Pipelines to start tasks from stages; until then this makes an ad hoc task.</p> : null}
       <Field label="Owner">
         <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...owners]} defaultValue={defaultOwnerId ?? ""} />
       </Field>

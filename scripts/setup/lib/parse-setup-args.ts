@@ -4,7 +4,7 @@ import type { ParsedSetupArgs } from "./first-admin-types";
 import { SETUP_USAGE } from "./setup-usage";
 
 const VALUE_FLAGS: readonly string[] = ["--workspace", "--slug", "--email", "--name"];
-const SWITCH_FLAGS: readonly string[] = ["--generate-password", "--allow-existing"];
+const SWITCH_FLAGS: readonly string[] = ["--generate-password", "--allow-existing", "--with-starter-set"];
 
 const requestSchema = z.object({
   workspaceName: z.string().trim().min(1, "Give the workspace a name.").max(120),
@@ -47,5 +47,5 @@ export function parseSetupArgs(argv: readonly string[]): ParsedSetupArgs {
     const problems = parsed.error.issues.map((issue) => "- " + issue.path.join(".") + ": " + issue.message);
     throw new Error("Invalid arguments:\n" + problems.join("\n") + "\n\n" + SETUP_USAGE);
   }
-  return { generatePassword: switches.has("--generate-password"), request: parsed.data };
+  return { generatePassword: switches.has("--generate-password"), withStarterSet: switches.has("--with-starter-set"), request: parsed.data };
 }

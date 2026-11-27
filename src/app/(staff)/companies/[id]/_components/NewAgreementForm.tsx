@@ -21,7 +21,7 @@ export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) 
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Engagement letter template">
-        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet" }]} />
+        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} />
       </Field>
       <Field label="Agreement date">
         <TextInput name="agreementDate" type="date" required />

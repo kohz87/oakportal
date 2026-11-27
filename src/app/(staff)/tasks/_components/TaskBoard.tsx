@@ -12,7 +12,7 @@ export interface TaskBoardProps {
 // Board view: one column per stage, with a card per task.
 export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
   if (columns.length === 0) {
-    return <EmptyState title="No tasks match" description="Try another filter, or create a task." />;
+    return <EmptyState title="No tasks to show" description="Create a task from a pipeline, or try another filter." />;
   }
   return (
     <div className="grid min-230">

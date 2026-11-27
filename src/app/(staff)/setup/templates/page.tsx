@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: PageProps) {
             </form>
           }
         />
-        <span className="foot-note">Open a template to generate from it.</span>
+        {rows.length > 0 ? <span className="foot-note">Open a template to generate from it.</span> : null}
       </section>
     </>
   );

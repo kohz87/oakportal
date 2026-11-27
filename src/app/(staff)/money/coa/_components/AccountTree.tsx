@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Icon, Pill } from "@/components/ui";
+import { EmptyState, Icon, Pill } from "@/components/ui";
 import { accountTypeLabel } from "@/server/coa/account-type-label";
 import type { CompanyOption } from "@/server/coa/list-company-options";
 import type { AccountDto } from "@/server/coa/to-account-dto";
@@ -19,6 +19,7 @@ export interface AccountTreeProps {
 // time (the first by default), with its accounts indented under it. A child row opens its edit dialog on click.
 export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
   const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
+  if (groups.length === 0) return <EmptyState title="No accounts yet" description="Use Add account to start your chart of accounts." />;
   return (
     <div className="list">
       {groups.map(({ root, count, children }) => {

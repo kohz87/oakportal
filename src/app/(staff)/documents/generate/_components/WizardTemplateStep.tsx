@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button, Chip, EmptyState, SearchBox } from "@/components/ui";
 import { fieldLabel } from "../_lib/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
@@ -45,7 +46,14 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           </Chip>
         ))}
       </div>
-      {visible.length === 0 ? (
+      {templates.length === 0 ? (
+        <>
+          <EmptyState title="No templates yet" description="Documents are made from Word templates, so add one first." />
+          <p className="foot-note">
+            <Link href="/setup/templates">Set up templates</Link>
+          </p>
+        </>
+      ) : visible.length === 0 ? (
         <EmptyState title="No templates match" description="Try another search or category." />
       ) : (
         <div className="list">

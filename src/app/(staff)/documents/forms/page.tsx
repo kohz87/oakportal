@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/ui";
+import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
 import { listForms } from "@/server/forms/list-forms";
@@ -51,6 +51,12 @@ export default async function Page(props: { searchParams: Promise<Record<string,
       <FormStatusTabs active={active} counts={counts} />
       <div className="row">
         <section className="grow frm-col">
+          {rows.length === 0 ? (
+            <EmptyState
+              title={active === "all" ? "No forms yet" : "No forms with this status"}
+              description={active === "all" ? "Use New form to build one, then publish it to get a public link." : "Try another tab."}
+            />
+          ) : null}
           {rows.map((form) => (
             <FormListCard
               key={form.id}

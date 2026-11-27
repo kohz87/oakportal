@@ -3,8 +3,10 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
 import { greetingForHour } from "@/server/home/greeting-for-hour";
 import { homeSubtitle } from "@/server/home/home-subtitle";
+import { loadFirstSteps } from "@/server/home/load-first-steps";
 import { loadHomeData } from "@/server/home/load-home-data";
 import { givenNameOf } from "./_home/given-name-of";
+import { FirstStepsCard } from "./_home/FirstStepsCard";
 import { DueThisWeekCard } from "./_home/DueThisWeekCard";
 import { ForApprovalCard } from "./_home/ForApprovalCard";
 import { HomeGreeting } from "./_home/HomeGreeting";
@@ -18,6 +20,7 @@ export default async function StaffHomePage() {
   const now = new Date();
   const home = await loadHomeData(ctx, now, await readCompanyScope(ctx));
   const connected = home.scoreConnected;
+  const firstSteps = home.startHere === null ? await loadFirstSteps(ctx) : null;
   return (
     <>
       <HomeGreeting
@@ -27,9 +30,10 @@ export default async function StaffHomePage() {
           needFix: home.needAFix.count,
           startHere: home.startHere !== null,
           weekCount: home.dueThisWeek.count,
+          firstSteps: firstSteps !== null,
         })}
       />
-      <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />
+      {firstSteps ? <FirstStepsCard steps={firstSteps} /> : <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />}
       <div className="big3">
         <NeedAFixCard section={home.needAFix} connected={connected} hasTop={home.startHere !== null} />
         <ForApprovalCard section={home.forApproval} connected={connected} />

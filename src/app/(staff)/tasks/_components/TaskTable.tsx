@@ -65,8 +65,8 @@ export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => taskDrawerHref(hrefBase, row.id)}
-        emptyText="No tasks match"
-        emptyHint="Try another filter, or create a task."
+        emptyText="No tasks to show"
+        emptyHint="Create a task from a pipeline, or try another filter."
       />
     </>
   );

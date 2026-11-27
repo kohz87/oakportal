@@ -49,7 +49,7 @@ export function EsigningQueueTable({ rows, search, views }: EsigningQueueTablePr
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/esigning/" + row.id}
-        emptyText="No envelopes match"
+        emptyText="No envelopes to show"
         emptyHint="Try another tab or search, or start a new envelope."
       />
     </>

@@ -76,8 +76,8 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}
-        emptyText="No services in this view"
-        emptyHint="Try another status or family, or clear the search."
+        emptyText="No services to show"
+        emptyHint="Add a service for a client (the service catalogue in Setup lists what you can add), or try another status or family."
       />
     </>
   );

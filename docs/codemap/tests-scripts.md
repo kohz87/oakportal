@@ -724,3 +724,5 @@ tests/migration/migration-changes.test.ts — Parser, checked-in map and replay 
 tests/migration/oakcloud-backup/fake-backup-handle.ts — In-memory backup handle for tests
 tests/migration/oakcloud-backup/older-backup-source.test.ts — Table, column, filter and blocker cases for an older backup
 tests/migration/older-oakcloud-import.test.ts — Fixture dry-run import of an older backup and a mismatched one
+scripts/setup/lib/apply-starter-set.ts — Adds the Singapore starter set (calendar, deadline rules, catalogue, chart of accounts, pipelines) to a workspace, repeatably
+tests/integration/apply-starter-set.test.ts — The starter set adds the Singapore data once; running it again changes nothing

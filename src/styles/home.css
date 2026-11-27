@@ -8,6 +8,11 @@
 .cmk.home-mark-none{background:#52525B}
 .cmk.home-mark-fold{background:#3F3F46}
 .home-hero-plain{grid-template-columns:minmax(0,1fr)}
+.home-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.home-step{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14.5px}
+.home-step a{font-weight:600;color:var(--ink)}
+.home-step-hint{color:var(--muted)}
+.home-step.is-done a,.home-step.is-done svg{color:var(--muted)}
 .home-hero-main{min-width:0}
 .home-hero-pills{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 .home-hero-pillrow{margin-bottom:10px}

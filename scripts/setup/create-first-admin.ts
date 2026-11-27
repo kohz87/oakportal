@@ -2,6 +2,7 @@ import "dotenv/config";
 import { describeDatabaseTarget } from "../../prisma/seed-data/describe-database-target";
 import { createSeedClient } from "../../prisma/seed-data/client";
 import { assertOakportalDatabaseUrl } from "../../src/lib/db/assert-oakportal-db";
+import { applyStarterSet } from "./lib/apply-starter-set";
 import type { AdminPassword } from "./lib/first-admin-types";
 import { generateStrongPassword } from "./lib/generate-password";
 import { parseSetupArgs } from "./lib/parse-setup-args";
@@ -19,7 +20,7 @@ async function main(): Promise<void> {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL is not set. Add it to the app .env file first.");
   assertOakportalDatabaseUrl(databaseUrl);
-  const { generatePassword, request } = parseSetupArgs(process.argv.slice(2));
+  const { generatePassword, withStarterSet, request } = parseSetupArgs(process.argv.slice(2));
   const passwordFor = async (): Promise<AdminPassword> =>
     generatePassword
       ? { password: generateStrongPassword(), generated: true }
@@ -27,7 +28,8 @@ async function main(): Promise<void> {
   const { db, pool } = createSeedClient(databaseUrl);
   try {
     const result = await setupFirstAdmin(db, request, passwordFor);
-    printSetupSummary(result, describeDatabaseTarget(databaseUrl));
+    const starterSet = withStarterSet ? await applyStarterSet(db, result.workspaceId) : [];
+    printSetupSummary(result, describeDatabaseTarget(databaseUrl), starterSet);
   } finally {
     await db.$disconnect();
     await pool.end();

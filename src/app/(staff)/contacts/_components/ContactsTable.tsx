@@ -71,8 +71,8 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
         rowKey={(row) => row.id}
         rowHref={(row) => "/contacts/" + row.id}
         rowActions={(row) => <EditRowLink href={"/contacts/" + row.id + "/edit"} label={"Edit " + row.fullName} />}
-        emptyText="No contacts match"
-        emptyHint="Change the filters or the company selector to see more."
+        emptyText="No contacts to show"
+        emptyHint="Add a contact to start. If you already have contacts, change the filters or the company selector."
       />
     </>
   );
