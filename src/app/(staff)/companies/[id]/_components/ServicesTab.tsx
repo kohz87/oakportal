@@ -5,6 +5,7 @@ import { dateText } from "@/lib/labels/date-text";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
+import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
 import { cadenceLabel } from "./cadence-label";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { serviceStatusView } from "../../../services/_lib/service-status";
@@ -59,7 +60,9 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     return {
       ...service,
       cadence: first ? cadenceLabel(first.billingFrequency) : "—",
-      next: next ? dateText(next.dueDay) : "—",
+      next: next
+        ? shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? null) + (next.timing === "OVERDUE" ? " overdue" : ", " + dateText(next.dueDay))
+        : "—",
       billing: lines.length > 0 ? "Scheduled" : "No schedule",
     };
   });

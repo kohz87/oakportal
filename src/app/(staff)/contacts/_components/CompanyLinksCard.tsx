@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, EmptyState, ListRow, Pill } from "@/components/ui";
+import { Card, EmptyState, ListRow } from "@/components/ui";
 import { LinkCompanyButton } from "./LinkCompanyButton";
 import { UnlinkCompanyButton } from "./UnlinkCompanyButton";
 
@@ -26,7 +26,13 @@ export function CompanyLinksCard({ contactId, links, companyOptions, roles }: Co
     <Card
       title="Companies"
       subtitle="Roles held"
-      actions={companyOptions ? <LinkCompanyButton contactId={contactId} companies={companyOptions} /> : undefined}
+      actions={
+        <LinkCompanyButton contactId={contactId} companies={companyOptions}>
+          {links.map((link) => (
+            <UnlinkCompanyButton key={link.linkId} contactId={contactId} companyId={link.companyId} relationship={link.relationship} name={link.name} />
+          ))}
+        </LinkCompanyButton>
+      }
     >
       {links.length === 0 ? (
         <EmptyState title="Not linked to a company yet" />
@@ -40,14 +46,9 @@ export function CompanyLinksCard({ contactId, links, companyOptions, roles }: Co
                   {link.name}
                 </Link>
               }
-              subtitle={roles?.get(link.companyId)?.join(" · ") || link.relationship}
-              right={
-                <span className="contact-inline">
-                  {link.isPrimary ? <Pill tone="green">Primary</Pill> : null}
-                  {link.isPoc ? <Pill tone="blue">Point of contact</Pill> : null}
-                  <UnlinkCompanyButton contactId={contactId} companyId={link.companyId} relationship={link.relationship} />
-                </span>
-              }
+              subtitle={[roles?.get(link.companyId)?.join(" · ") || link.relationship, link.isPrimary ? "Primary" : "", link.isPoc ? "Point of contact" : ""]
+                .filter(Boolean)
+                .join(" · ")}
             />
           ))}
         </div>

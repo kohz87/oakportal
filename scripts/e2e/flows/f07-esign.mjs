@@ -20,13 +20,14 @@ export async function f07Esign(page) {
   const origin = await signingOrigin();
   await signAsClient(page.context().browser(), origin + outboxLink.pathname, signerName);
   let text = "";
-  for (let attempt = 0; attempt < 15 && !/Signed document · version 1/.test(text); attempt++) {
+  for (let attempt = 0; attempt < 15 && !/Download signed PDF/.test(text); attempt++) {
     if (attempt) await page.waitForTimeout(2000);
     await go(page, state.envelopePath);
     text = await page.locator("main").innerText();
   }
   check(/Completed/.test(text), "the envelope shows Completed");
-  check(/Signed document · version 1/.test(text), "the signed copy is listed under Issued documents");
+  await page.getByRole("button", { name: "Issued documents" }).click();
+  check(/Signed document · version 1/.test(await page.locator("main").innerText()), "the signed copy is listed in the Issued documents menu");
   await go(page, "/documents/vault?q=" + encodeURIComponent(state.stamp));
   const names = await page.locator('main a[href^="/documents/vault/c"]').allInnerTexts();
   check(names.some((name) => name.includes("(signed)")), "the signed copy in the vault");

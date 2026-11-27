@@ -7,6 +7,7 @@ import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-optio
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { VaultFilterForm } from "./_components/VaultFilterForm";
 import { VaultFoldersView } from "./_components/VaultFoldersView";
+import { VaultMoreFilters } from "./_components/VaultMoreFilters";
 import { VaultQueueTable } from "./_components/VaultQueueTable";
 import { VaultRequestButton } from "./_components/VaultRequestButton";
 import { VaultSearchView } from "./_components/VaultSearchView";
@@ -63,6 +64,7 @@ export default async function Page({ searchParams }: PageProps) {
               rows={list.rows.map(toQueueRow)}
               q={params.q}
               toolbar={<VaultFilterForm params={params} companies={companies} categories={categories} />}
+              more={<VaultMoreFilters params={params} companies={companies} categories={categories} />}
             />
             {list.total > list.rows.length ? (
               <p className="foot-note">

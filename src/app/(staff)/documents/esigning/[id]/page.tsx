@@ -12,9 +12,8 @@ import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
-import { DocumentsCard } from "./_components/DocumentsCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
-import { IssuedArtifactsCard } from "./_components/IssuedArtifactsCard";
+import { IssuedDocumentsMenu } from "./_components/IssuedDocumentsMenu";
 import { CopyLinkButton } from "./_components/CopyLinkButton";
 import { SendReminderButton } from "./_components/SendReminderButton";
 import { SendEnvelopeButton } from "./_components/SendEnvelopeButton";
@@ -22,6 +21,7 @@ import { SignerPreviewCard } from "./_components/SignerPreviewCard";
 import { SignersCard } from "./_components/SignersCard";
 import { SigningLinksCard } from "./_components/SigningLinksCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
+import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
 export const metadata: Metadata = { title: "Envelope · Oakportal" };
@@ -88,6 +88,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 Open certificate
               </ButtonLink>
             ) : null}
+            <IssuedDocumentsMenu items={issuedMenuItems(envelope)} />
             {envelope.status === "DECLINED" ? (
               <HandToScoreSlot kind="DECLINED_ENVELOPE" resource="esigning" resourceId={envelope.id} />
             ) : null}
@@ -102,13 +103,11 @@ export default async function Page({ params, searchParams }: PageProps) {
             <SignersCard envelope={envelope} />
           </div>
           <DeliveryRulesCard envelope={envelope} />
-          <DocumentsCard envelope={envelope} />
         </div>
         <aside className="side-col">
           {envelope.deliveryMethod === "SHARE_LINK" && live ? <SigningLinksCard envelope={envelope} /> : null}
           <SignerPreviewCard envelope={envelope} />
           <AuditTrailCard envelope={envelope} />
-          <IssuedArtifactsCard envelope={envelope} />
         </aside>
       </div>
     </>

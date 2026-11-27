@@ -13,11 +13,9 @@ const CHIPS: QuickChip[] = [
   { quick: "mine", label: "Owned by me" },
   { quick: "dueThisWeek", label: "Due this week" },
   { status: "IN_PROGRESS", label: "In progress" },
-  { quick: "waitingOnClient", label: "Waiting on client" },
-  { quick: "overdue", label: "Overdue" },
 ];
 
-// Quick filter chips. Each one is a link that keeps the view and the other filters.
+// Quick filter chips as in the mockup (the other two quick filters live in the "..." filters menu). Each one is a link that keeps the view and the other filters.
 export function TaskQuickChips({ filters }: TaskQuickChipsProps) {
   return (
     <div className="chips" role="group" aria-label="Quick filters">

@@ -19,7 +19,7 @@ export interface TopBarProps {
   signOut: () => Promise<void>;
 }
 
-/** Top bar inside the main column: brand, workspace and company pickers, search, New, theme, bell, profile. */
+/** Top bar inside the main column: brand, workspace picker (only with 2+ workspaces), company picker, search, New, theme, bell, profile. */
 export function TopBar({
   user,
   workspaces,
@@ -36,7 +36,9 @@ export function TopBar({
         <span className="mk">O</span>
         <b>Oakportal</b>
       </Link>
-      <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} onSwitch={onSwitchWorkspace} />
+      {workspaces.length >= 2 ? (
+        <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} onSwitch={onSwitchWorkspace} />
+      ) : null}
       <CompanySelect companies={companies} value={currentCompanyId} />
       <SearchTrigger />
       <span className="sp">

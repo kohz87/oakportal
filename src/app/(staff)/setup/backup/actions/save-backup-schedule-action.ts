@@ -15,7 +15,8 @@ export async function saveBackupScheduleAction(
     const ctx = await requireCtx();
     const keepText = String(formData.get("keep") ?? "").trim();
     await saveBackupSchedule(ctx, {
-      enabled: formData.get("enabled") === "on",
+      // "Off" in How often switches the schedule off.
+      enabled: formData.get("frequency") !== "OFF",
       frequency: formData.get("frequency") === "WEEKLY" ? "WEEKLY" : "DAILY",
       time: String(formData.get("time") ?? ""),
       keep: /^-?\d+$/.test(keepText) ? Number(keepText) : Number.NaN,

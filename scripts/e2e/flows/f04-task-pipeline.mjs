@@ -7,10 +7,10 @@ import { state } from "../lib/state.mjs";
 // 4. Create a task from the company and move it through its first pipeline stage.
 export async function f04TaskPipeline(page) {
   check(state.companyId, "company from step 1");
-  const title = "E2E task " + state.stamp;
+  // The dialog asks for Company, Pipeline, Owner and Due only; the title is the pipeline name and the company.
+  const title = "Client Onboarding - " + state.companyName;
   await go(page, "/tasks");
   await openDialog(page, page.getByRole("button", { name: "Create task" }));
-  await dialog(page).locator('[name="title"]').fill(title);
   await dialog(page).locator('[name="companyId"]').selectOption(state.companyId);
   await dialog(page).locator('[name="pipelineVersionId"]').selectOption({ label: "Client Onboarding" });
   await dialog(page).locator('button[type="submit"]').click();

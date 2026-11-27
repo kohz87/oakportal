@@ -70,14 +70,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
               Clear status filter
             </ButtonLink>
           ) : null}
+          <DeadlineActiveFilters search={search} companies={companyOptions} owners={ownerOptions} />
+        </div>
+        <div className="tools-r">
+          <Suspense fallback={null}>
+            <DeadlineViewSwitch value={search.view} hrefs={viewHrefs} />
+          </Suspense>
           <Suspense fallback={null}>
             <DeadlineFilterForm search={search} companies={companyOptions} owners={ownerOptions} />
           </Suspense>
-          <DeadlineActiveFilters search={search} companies={companyOptions} owners={ownerOptions} />
         </div>
-        <Suspense fallback={null}>
-          <DeadlineViewSwitch value={search.view} hrefs={viewHrefs} />
-        </Suspense>
       </div>
       <DeadlineViewBody search={search} />
       {search.deadline ? (

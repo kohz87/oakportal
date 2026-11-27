@@ -5,7 +5,7 @@ import { ButtonLink, Card, Icon, KeyValue, PageHead, Pill } from "@/components/u
 import { buttonClasses } from "@/components/ui/buttonClasses";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { deriveResponseStatus } from "@/server/forms/derive-response-status";
 import { readIntakeFlags } from "@/server/intake/read-intake-flags";
 import { getSubmission } from "@/server/forms/get-submission";
@@ -42,7 +42,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           </>
         }
         title={submission.respondentName ?? "Unnamed respondent"}
-        subtitle={"Submitted " + formatDateTime(submission.submittedAt) + " · " + formTitle}
+        subtitle={"Submitted " + formatRelativeDateTime(submission.submittedAt) + " · " + formTitle}
         actions={
           <>
             <a className={buttonClasses({})} href={"/documents/forms/" + id + "/responses/" + rid + "/pdf"} download>
@@ -59,7 +59,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">
-          <ResponseAiCard proposalStatus={proposal?.status ?? null} flags={readIntakeFlags(proposal?.changes)} />
+          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} />
           <ResponseAttachmentsCard formId={id} submissionId={rid} files={files} />
           <Card title="Record">
             <KeyValue

@@ -9,7 +9,6 @@ import { archiveVariantAction } from "../actions/archive-variant-action";
 import { ArchiveButton } from "./ArchiveButton";
 import { FeeTemplateDialog } from "./FeeTemplateDialog";
 import { VariantFormDialog } from "./VariantFormDialog";
-import { VariantMoreMenu } from "./VariantMoreMenu";
 import { VariantRulesDialog } from "./VariantRulesDialog";
 
 export interface VariantRowProps {
@@ -17,7 +16,7 @@ export interface VariantRowProps {
   rules: readonly AttachableRule[];
 }
 
-// One variant of a family: cadence, version and fee, with Edit wording and Edit on the row and the rest under More.
+// One variant of a family: cadence, version and fee, with Edit wording and Edit on the row; rules, fee and archive sit inside the Edit dialog.
 export async function VariantRow({ variant, rules }: VariantRowProps) {
   const templates = await listFeeTemplates(await requireCtx(), variant.id);
   const cadence = cadenceLabel(variant.serviceCadence, variant.customCadenceLabel);
@@ -45,18 +44,20 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
           }}
           triggerLabel="Edit"
           size="sm"
+          extras={
+            <>
+              <VariantRulesDialog variantId={variant.id} variantName={variant.name} links={variant.ruleLinks} rules={rules} />
+              <FeeTemplateDialog variantId={variant.id} variantName={variant.name} templates={templates} />
+              <ArchiveButton
+                action={archiveVariantAction}
+                name="variantId"
+                value={variant.id}
+                label="Archive"
+                confirmText={"Archive " + variant.name + "? Client services that use it keep their link."}
+              />
+            </>
+          }
         />
-        <VariantMoreMenu>
-          <VariantRulesDialog variantId={variant.id} variantName={variant.name} links={variant.ruleLinks} rules={rules} />
-          <FeeTemplateDialog variantId={variant.id} variantName={variant.name} templates={templates} />
-          <ArchiveButton
-            action={archiveVariantAction}
-            name="variantId"
-            value={variant.id}
-            label="Archive"
-            confirmText={"Archive " + variant.name + "? Client services that use it keep their link."}
-          />
-        </VariantMoreMenu>
       </span>
     </div>
   );

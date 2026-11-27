@@ -40,7 +40,6 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
       key: "name",
       label: "Name",
       render: (row) => <b>{row.contactId ? <Link href={"/contacts/" + row.contactId}>{row.name}</Link> : row.name}</b>,
-      sub: (row) => [row.relationship, row.isPrimary ? "Primary" : "", row.isPoc ? "Point of contact" : ""].filter(Boolean).join(" · "),
     },
     { key: "type", label: "Type", render: (row) => row.type || "—" },
     { key: "email", label: "Email", render: (row) => row.email || "—" },
@@ -57,14 +56,20 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
     );
   }
   return (
-    <Card title="Contact details" subtitle="People linked to this company" actions={<LinkContactButton companyId={companyId} />}>
+    <Card title="Contact details" subtitle="People linked to this company" actions={
+        <LinkContactButton companyId={companyId}>
+          {rows.map((row) =>
+            row.contactId ? (
+              <UnlinkContactButton key={row.id} companyId={companyId} contactId={row.contactId} relationship={row.relationship} name={row.name} />
+            ) : null,
+          )}
+        </LinkContactButton>
+      }
+    >
       <DataTable
         columns={columns}
         rows={rows}
         rowKey={(row) => row.id}
-        rowActions={(row) =>
-          row.contactId ? <UnlinkContactButton companyId={companyId} contactId={row.contactId} relationship={row.relationship} /> : null
-        }
         emptyText="No contacts linked"
       />
     </Card>

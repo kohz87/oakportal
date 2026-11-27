@@ -54,11 +54,9 @@
 }
 .search span:not(.kbd){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:1280px){.notice{display:none}}
-@media(max-width:900px){.brand b{display:none}.cosel.ws-sel{max-width:110px}.cosel{max-width:160px}.search{flex-basis:100px;min-width:0}.kbd{display:none}}
-@media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}}
+@media(max-width:900px){.kbd{display:none}}
+@media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}.brand b{display:none}}
 @media(max-width:900px){.ssn{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.ssn a{flex:0 0 auto}.sn-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sn{flex:0 0 auto}}
-/* the bell's count and the pop-up items */
-.bell-n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center}
 /* Notifications: the mockup's card with a list of rows. */
 .notif-card{position:absolute;right:0;top:46px;z-index:45;width:min(340px,86vw);padding:14px 16px}
 .notif-card .li{color:var(--ink);text-decoration:none}

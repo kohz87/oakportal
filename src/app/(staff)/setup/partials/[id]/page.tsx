@@ -52,20 +52,17 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         subtitle={"Reference {{> " + partial.name + "}} · used in " + usedIn.length + (usedIn.length === 1 ? " template" : " templates")}
       />
       <div className="row">
-        <section className="card grow tpl-partial-card">
-          <PartialEditor
-            partials={insertable}
-            partial={{
-              id: partial.id,
-              name: partial.name,
-              displayName: partial.displayName,
-              description: partial.description,
-              category: partial.category,
-              contentJson: partial.contentJson,
-            }}
-          />
-        </section>
-        <div className="side-col">
+        <PartialEditor
+          partials={insertable}
+          partial={{
+            id: partial.id,
+            name: partial.name,
+            displayName: partial.displayName,
+            description: partial.description,
+            category: partial.category,
+            contentJson: partial.contentJson,
+          }}
+        >
           <Card title="Preview" subtitle="Filled in with the first company in the workspace">
             {previewHtml === null ? (
               <EmptyState title="No company yet" description="Add a company to see the wording filled in." />
@@ -79,12 +76,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             ) : (
               <div className="list">
                 {usedIn.map((template) => (
-                  <Link key={template.id} className="li" href={"/setup/templates/" + template.id}>
-                    <span className="a">
-                      <b>{template.name}</b>
-                      <span>Document template</span>
-                    </span>
-                  </Link>
+                  <ListRow key={template.id} title={template.name} subtitle="Document template" href={"/setup/templates/" + template.id} />
                 ))}
               </div>
             )}
@@ -98,7 +90,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               />
             </div>
           </Card>
-        </div>
+        </PartialEditor>
       </div>
     </>
   );

@@ -15,7 +15,7 @@ export default async function Page() {
       <PageHead
         breadcrumb="Setup · System"
         title="Workspace settings"
-        subtitle="Name, address, UEN and logo used by forms and generated documents"
+        subtitle="Branding used by forms and generated documents"
       />
       <WorkspaceSettingsForm
         name={settings.name} logoFileId={settings.logoFileId} timezone={settings.timezone}

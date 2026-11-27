@@ -10,7 +10,7 @@ export default function Page() {
       <PageHead breadcrumb="Profile" title="Business Assistant" subtitle="Oakcloud's Olaf chat" />
       <Card title="Switched off in Oakportal" subtitle="Score becomes the assistant after launch">
         <p className="as-text">
-          The Business Assistant is not enabled for this workspace. Saved conversations stay available. After launch, use{" "}
+          The Business Assistant is not enabled for this workspace. Saved conversations come back with Score. After launch, use{" "}
           <b>Hand to Score</b> on a client, filing, envelope or intake item; the Score team works on it and reports back as a
           task comment.
         </p>

@@ -373,7 +373,7 @@ src/server/esigning/fix-recipient-email.ts — rotates the token, clears the acc
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — Full view of one envelope for the envelope page and for the wizard to resume a draft
+src/server/esigning/get-envelope.ts — each recipient carries accessCodeLocked
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
 src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
@@ -1145,7 +1145,7 @@ src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
 src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
 src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
 src/server/generation/unarchive-generated-document.ts — Restores an archived document to the status it had before
-src/server/generation/list-document-envelopes.ts — The e-signing envelopes made from one generated document (by generatedDocumentId)
+src/server/generation/list-document-envelopes.ts — envelope rows now include `completedAt`
 src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
 src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
@@ -1406,6 +1406,7 @@ src/server/migration-import/upload/upload-refusal-message.ts — refusal sentenc
 src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
 src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
+src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock (tries reset, sessions ended, audited, event written; esigning:update)
 src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
 src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
 src/server/intake/accept-and-apply-proposal.ts — three-phase Apply accepted changes: claim and accept, run appliers with no transaction open, settle (undo if nothing applied)
@@ -1422,6 +1423,7 @@ tests/integration/forms-remind-draft.test.ts — tests draft reminder throttles,
 tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in one step, agent changes needing their own Accept, and the failure reason field
 tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password
 tests/integration/read-guards.test.ts — tests permission guards on service counts and template document counts
+tests/integration/esigning-unlock-recipient.test.ts — tests unlockRecipient lifts the lock, is audited, needs esigning:update and refuses non-live envelopes
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied

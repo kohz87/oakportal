@@ -11,8 +11,7 @@ export interface ScreeningTabProps {
 
 // The Screening tab (mockup): one row for the company and one for each current officer, each with its status. The
 // company's result is stored; per-person results arrive with the Sentroweb connector, so people show the company's
-// status and a possible match is never shown as clear. Run check is deferred (DeferredControl); the risk rating can
-// still be set by hand in one line under the list.
+// status and a possible match is never shown as clear. Run check is deferred (DeferredControl); the risk rating is set by hand from the card's More menu.
 export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
   const c = view.company;
   const status = c.screeningStatus ?? "Not run";
@@ -21,7 +20,12 @@ export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
     <Card
       title="Screening"
       subtitle="Sentroweb AML/CFT checks of the company, its directors and shareholders. A possible match is never shown as clear."
-      actions={<DeferredControl label="Run check" connector="Sentroweb" size="sm" />}
+      actions={
+        <span className="acts">
+          <DeferredControl label="Run check" connector="Sentroweb" size="sm" />
+          <SetRiskForm companyId={companyId} riskRating={c.riskRating} />
+        </span>
+      }
     >
       <div className="list">
         <ListRow
@@ -33,7 +37,6 @@ export function ScreeningTab({ companyId, view }: ScreeningTabProps) {
           <ListRow key={person.id} title={person.name} subtitle={humanizeEnum(person.role)} right={<StatusPill status={status} />} />
         ))}
       </div>
-      <SetRiskForm companyId={companyId} riskRating={c.riskRating} />
     </Card>
   );
 }

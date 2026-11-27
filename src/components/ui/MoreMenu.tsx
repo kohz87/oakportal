@@ -2,7 +2,8 @@
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useDismiss } from "@/components/shell/useDismiss";
-import { Button, Icon } from "@/components/ui";
+import { Button } from "./Button";
+import { Icon } from "./Icon";
 
 export interface MoreMenuProps {
   label: string;

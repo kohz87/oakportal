@@ -3,14 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, ButtonLink, Card, DeferredControl, EmptyState, KeyValue, PageHead, StatusPill } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
 import { AddCommentForm } from "./_components/AddCommentForm";
-import { ArchiveToggleForm } from "./_components/ArchiveToggleForm";
 import { DocumentEnvelopesCard } from "./_components/DocumentEnvelopesCard";
-import { RenameForm } from "./_components/RenameForm";
+import { GeneratedMoreMenu } from "./_components/GeneratedMoreMenu";
 import { CommentList } from "./_components/CommentList";
 import { FinaliseForm } from "./_components/FinaliseForm";
 import { GeneratedPdfPreview } from "./_components/GeneratedPdfPreview";
@@ -20,8 +20,12 @@ import { documentDetailPairs } from "./_lib/document-detail-pairs";
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
 // One generated document: preview, comments, finalise and unlock, download, and send for e-signing.
-export default async function Page(props: { params: Promise<{ id: string }> }) {
+export default async function Page(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await props.params;
+  const showComments = (await props.searchParams).comments === "1";
   const ctx = await requireCtx();
   let view;
   try {
@@ -37,6 +41,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   });
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
+  const signedAt = envelopes?.find((envelope) => envelope.completedAt)?.completedAt ?? null;
+  const finalizedNote = doc.finalizedAt
+    ? "Finalized " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
+    : null;
   const commentCount = comments.filter((comment) => comment.status === "OPEN").length;
   return (
     <>
@@ -69,6 +77,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               </a>
             ) : null}
             <DeferredControl label="Download DOCX" />
+            <GeneratedMoreMenu
+              documentId={doc.id}
+              title={doc.title}
+              archived={doc.status === "ARCHIVED"}
+              finalizedNote={finalizedNote}
+              vaultDocumentId={doc.vaultDocumentId}
+            />
           </>
         }
       />
@@ -77,7 +92,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           <section className="card gen-stage">
             <div className="tools">
               <span className="gen-caption">{doc.hasPdf ? (isFinal ? "Final PDF, locked" : "Draft PDF") : "Not rendered yet"}</span>
-              <ButtonLink href="#comments" size="sm">
+              <ButtonLink href={showComments ? "/documents/generated/" + doc.id : "/documents/generated/" + doc.id + "?comments=1#comments"} size="sm">
                 Comments{commentCount > 0 ? " (" + commentCount + ")" : ""}
               </ButtonLink>
             </div>
@@ -87,20 +102,18 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
               <EmptyState title="No PDF yet" description="Generate this document from Generate documents." />
             )}
           </section>
-          <Card id="comments" title="Comments" subtitle={commentCount === 1 ? "1 open comment" : commentCount + " open comments"}>
-            <CommentList documentId={doc.id} comments={comments} />
-            <AddCommentForm documentId={doc.id} />
-          </Card>
+          {showComments ? (
+            <Card id="comments" title="Comments" subtitle={commentCount === 1 ? "1 open comment" : commentCount + " open comments"}>
+              <CommentList documentId={doc.id} comments={comments} />
+              <AddCommentForm documentId={doc.id} />
+            </Card>
+          ) : null}
         </section>
         <aside className="side-col">
           <Card title="Details">
-            <KeyValue pairs={documentDetailPairs(doc)} />
+            <KeyValue pairs={documentDetailPairs(doc, signedAt)} />
           </Card>
           <DocumentEnvelopesCard envelopes={envelopes} />
-          <Card title="Name and archive" subtitle={doc.status === "ARCHIVED" ? "Archived documents are hidden from the default list." : undefined}>
-            <RenameForm documentId={doc.id} title={doc.title} />
-            <ArchiveToggleForm documentId={doc.id} archived={doc.status === "ARCHIVED"} />
-          </Card>
         </aside>
       </div>
     </>

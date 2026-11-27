@@ -40,6 +40,7 @@ export default async function Page() {
           rowKey={(row) => row.key}
           rowActions={(row) => <RestoreItemButton kind={row.kind} id={row.id} />}
           emptyText="The recycle bin is empty"
+          emptyHint="Change the filters or the company selector to see more."
         />
       </section>
     </>

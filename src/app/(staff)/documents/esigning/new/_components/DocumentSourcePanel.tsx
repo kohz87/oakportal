@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { DeferredControl, SearchBox, SegmentedControl } from "@/components/ui";
+import { SearchBox } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
+import { SourceSeg } from "./SourceSeg";
 import { UploadDropZone } from "./UploadDropZone";
+
+// The search box only shows once the list is long enough to need it; the mockup's short list has none.
+const SEARCH_FROM = 8;
 
 export type SourceChoice = "vault" | "generated" | "upload";
 
@@ -21,30 +25,23 @@ export interface DocumentSourcePanelProps {
 export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
   const [source, setSource] = useState<SourceChoice>("vault");
   const [query, setQuery] = useState("");
+  const sourceRows = source === "vault" ? props.vaultRows : props.generatedRows;
   const needle = query.trim().toLowerCase();
   const matches = (rows: PickerDocument[]) => rows.filter((row) => !needle || row.name.toLowerCase().includes(needle));
   return (
     <>
       <div className="tools esg-wrap">
-        <SegmentedControl
-          label="Document source"
-          value={source}
-          onChange={(value) => setSource(value as SourceChoice)}
-          items={[
-            { value: "vault", label: "Document vault" },
-            { value: "generated", label: "Generated" },
-            { value: "upload", label: "Upload" },
-          ]}
-        />
-        <DeferredControl label="SharePoint" icon="folder" size="sm" />
+        <SourceSeg value={source} onChange={setSource} />
       </div>
       {source === "upload" ? (
         <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
       ) : (
         <>
-          <SearchBox placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} />
+          {sourceRows.length > SEARCH_FROM ? (
+            <SearchBox placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} />
+          ) : null}
           <PickerDocumentList
-            rows={matches(source === "vault" ? props.vaultRows : props.generatedRows)}
+            rows={matches(sourceRows)}
             addedSourceIds={props.addedSourceIds}
             busy={props.busy}
             emptyText={source === "vault" ? "Nothing in this vault yet" : "No generated documents yet"}

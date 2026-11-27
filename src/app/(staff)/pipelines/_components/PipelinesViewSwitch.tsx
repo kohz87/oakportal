@@ -1,15 +1,16 @@
 import Link from "next/link";
 
-// Live or Archived pipelines. Links, so the choice lives in the URL.
+// The way to the archived pipelines and back: one quiet link under the cards, so the page keeps the mockup's look.
 export function PipelinesViewSwitch({ archived }: { archived: boolean }) {
   return (
-    <nav className="seg" aria-label="Pipelines shown">
-      <Link href="/pipelines" className={archived ? undefined : "on"} aria-current={archived ? undefined : "page"}>
-        Live
-      </Link>
-      <Link href="/pipelines?show=archived" className={archived ? "on" : undefined} aria-current={archived ? "page" : undefined}>
-        Archived
-      </Link>
-    </nav>
+    <p className="foot-note">
+      {archived ? (
+        <Link href="/pipelines">Back to live pipelines</Link>
+      ) : (
+        <>
+          Retired pipelines are kept for tasks already on them. <Link href="/pipelines?show=archived">Show archived pipelines</Link>
+        </>
+      )}
+    </p>
   );
 }

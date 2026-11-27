@@ -40,3 +40,5 @@
 .co-drop-input{position:absolute;width:1px;height:1px;opacity:0}
 .co-gap12{gap:12px}
 .co-path{font-size:12.5px;overflow-wrap:anywhere}
+/* A card's More menu button (companies, contacts, communication, billing) must not make the card head taller than its neighbours'. */
+.card-h>.more-menu,.card-h>.colsel,.card-h>.acts:has(.colsel){align-self:flex-start;margin-block:-4px -8px}

@@ -23,11 +23,14 @@ const COLUMNS: readonly DataColumn<ExchangeRateDto>[] = [
     key: "sourceCurrency",
     label: "Currency",
     width: "nowrap",
-    render: (rate) => (
-      <span>
-        <b>{rate.sourceCurrency}</b> to SGD
-      </span>
-    ),
+    render: (rate) =>
+      rate.isManual ? (
+        <RateRowActions rate={rate} />
+      ) : (
+        <span>
+          <b>{rate.sourceCurrency}</b> to SGD
+        </span>
+      ),
   },
   { key: "rate", label: "Rate", numeric: true, render: (rate) => formatRate(rate.rate) },
   { key: "inverseRate", label: "Inverse", numeric: true, render: (rate) => formatRate(rate.inverseRate) },
@@ -69,16 +72,13 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       />
       <DefaultSourceCard />
       <section className="card">
-        <div className="tools">
-          <div className="tools-l">
-            <RateFilters filters={filters} />
-          </div>
+        <div className="tools tools-more">
+          <RateFilters filters={filters} />
         </div>
         <DataTable
           columns={COLUMNS}
           rows={rates}
           rowKey={(rate) => rate.id}
-          rowActions={(rate) => (rate.isManual ? <RateRowActions rate={rate} /> : null)}
           emptyText="No rates match these filters"
           emptyHint="Change the filters or add a manual rate."
         />

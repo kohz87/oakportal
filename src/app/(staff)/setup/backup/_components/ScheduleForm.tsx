@@ -8,12 +8,13 @@ import type { ScheduleFormValues } from "../_lib/schedule-form-values";
 
 const INITIAL: BackupActionState = {};
 const FREQUENCY_OPTIONS = [
+  { value: "OFF", label: "Off" },
   { value: "DAILY", label: "Every day" },
   { value: "WEEKLY", label: "Every week (Sundays)" },
 ];
 
 // The schedule fields as in the mockup: how often, the time (24 hours, Singapore) and how many to keep, with a switch
-// for the schedule. There is no Save button: a change is saved at once.
+// (Off switches the schedule off). There is no Save button: a change is saved at once.
 export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
   const [state, formAction] = useActionState(saveBackupScheduleAction, INITIAL);
   const formRef = useRef<HTMLFormElement>(null);
@@ -21,15 +22,9 @@ export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <form action={formAction} ref={formRef} className="stack">
-      <label className="li">
-        <span className="a">
-          <b>Back up on a schedule</b>
-        </span>
-        <input type="checkbox" name="enabled" defaultChecked={initial.enabled} onChange={save} />
-      </label>
       <div className="grid min-120 sched-grid">
         <Field label="How often">
-          <SelectInput name="frequency" defaultValue={initial.frequency} options={FREQUENCY_OPTIONS} onChange={save} />
+          <SelectInput name="frequency" defaultValue={initial.enabled ? initial.frequency : "OFF"} options={FREQUENCY_OPTIONS} onChange={save} />
         </Field>
         <Field label="At">
           <TextInput name="time" defaultValue={initial.time} placeholder="00:00" pattern="[0-2][0-9]:[0-5][0-9]" required onBlur={save} />

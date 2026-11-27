@@ -8,7 +8,12 @@ import { GenerateWizard } from "./_components/GenerateWizard";
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
 
 // Four steps: choose templates, choose companies, fill in shared values, then review and generate.
-export default async function Page() {
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function Page({ searchParams }: PageProps) {
+  const preselected = (await searchParams).template;
   const ctx = await requireCtx();
   const sources = await listGenerationSources(ctx);
   return (
@@ -19,7 +24,12 @@ export default async function Page() {
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
         actions={<DeferredControl label="Save draft" />}
       />
-      <GenerateWizard templates={sources.templates} presets={sources.presets} companies={sources.companies} />
+      <GenerateWizard
+        templates={sources.templates}
+        presets={sources.presets}
+        companies={sources.companies}
+        initialTemplateId={typeof preselected === "string" ? preselected : undefined}
+      />
     </>
   );
 }

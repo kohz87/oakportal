@@ -11,7 +11,7 @@ export function SignerPreviewCard({ envelope }: { envelope: EnvelopeView }) {
       <ListRow title={"Oaktree Solutions has sent you " + envelope.title + " to review and sign."} subtitle={access} />
       {canPreview ? (
         <div className="acts">
-          <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm" icon="eye">
+          <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm">
             Preview on a phone
           </ButtonLink>
         </div>

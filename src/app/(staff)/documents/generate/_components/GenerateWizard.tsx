@@ -25,11 +25,17 @@ export interface GenerateWizardProps {
   templates: WizardTemplate[];
   presets: WizardPreset[];
   companies: WizardCompany[];
+  /** A template chosen on the templates list (?template=); it starts ticked in step 1. */
+  initialTemplateId?: string;
 }
 
 // The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
-export function GenerateWizard({ templates, presets, companies }: GenerateWizardProps) {
-  const [state, setState] = useState<WizardState>(INITIAL_WIZARD_STATE);
+export function GenerateWizard({ templates, presets, companies, initialTemplateId }: GenerateWizardProps) {
+  const [state, setState] = useState<WizardState>(() =>
+    initialTemplateId && templates.some((template) => template.id === initialTemplateId)
+      ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
+      : INITIAL_WIZARD_STATE,
+  );
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);

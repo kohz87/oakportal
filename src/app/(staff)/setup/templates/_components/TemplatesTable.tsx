@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { TemplateListRow } from "../_lib/template-rows";
@@ -20,7 +20,7 @@ const TABLE_ID = "templates";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
-// The templates table: search on the left, the Columns button on the right. A row opens the template.
+// The templates table: search on the left, the Columns button on the right. A row opens Generate with that template; Edit opens the editor.
 export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
@@ -34,7 +34,8 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.id}
-        rowHref={(row) => "/setup/templates/" + row.id}
+        rowHref={(row) => "/documents/generate?template=" + row.id}
+        rowActions={(row) => <EditRowLink href={"/setup/templates/" + row.id} label={"Edit " + row.name} />}
         emptyText="No templates yet"
         emptyHint="Create a Word template to generate documents from it."
       />

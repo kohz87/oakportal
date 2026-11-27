@@ -7,6 +7,7 @@
 .vault-bigsearch{display:flex;flex-direction:column}
 .vault-bigsearch .filter{flex:0 0 auto;height:50px;max-width:none;box-shadow:inset 0 0 0 1.5px var(--oak)}
 .vault-folders{flex:1 1 220px;gap:4px;padding:12px}
+.vault-folders-note{font-size:12.5px;color:var(--muted);padding:6px}
 .vault-folders-h{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 6px}
 .vault-folders .nav-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
 .vault-folders .nav-sub.on{background:var(--soft)}
@@ -18,7 +19,7 @@
 .vault-toolbar .filter{flex:1 1 220px;min-width:200px}
 .vault-dup{color:var(--violet);font-size:12.5px}
 .vault-bin{color:var(--red)}
-@media(max-width:600px){.vthumbs{position:static}.vpage canvas{display:none}}
+@media(max-width:600px){.vthumbs{position:static}}
 .vault-stage{background:var(--soft)}
 .vault-panel{gap:12px}
 .vault-form{gap:10px}

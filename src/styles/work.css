@@ -44,8 +44,12 @@
 .stage-id{display:flex;gap:12px;align-items:center;min-width:0}
 .stage-n{width:30px;height:30px;border-radius:50%;flex:0 0 auto}
 .stage-acts{justify-content:flex-end}
+.pipe-card .card-h{flex-wrap:nowrap}
+.pipe-card .card-h .stack{min-width:0}
+.pipe-card .card-h .acts{flex-wrap:nowrap}
+.title-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 /* Deadlines: workload, calendar, matrix */
-.wl-list{display:flex;flex-direction:column;gap:14px}
+.wl-list{display:flex;flex-direction:column;gap:0}
 .wl-row{display:flex;flex-direction:column;gap:6px}
 .wl-head{display:flex;justify-content:space-between;gap:12px}
 .wl-count{color:var(--muted)}

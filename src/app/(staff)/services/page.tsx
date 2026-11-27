@@ -80,6 +80,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <ServicesTable
           rows={rows}
           showBilling={roster.showBilling}
+          archived={search.status === "archived"}
+          archivedHref={servicesHref(search, { status: search.status === "archived" ? "active" : "archived", service: undefined })}
           search={
             <Suspense fallback={null}>
               <InlineSearch placeholder="Search companies or services" />

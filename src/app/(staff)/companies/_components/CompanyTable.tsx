@@ -1,6 +1,5 @@
 "use client";
 
-import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, useColumnVisibility, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -17,7 +16,7 @@ import { CompanyMoreMenu } from "./CompanyMoreMenu";
 export type CompanyListRow = Awaited<ReturnType<typeof listCompanies>>["rows"][number];
 
 const COLUMNS: DataColumn<CompanyRowView>[] = [
-  { key: "name", label: "Company", render: (row) => shortCompanyName(row.name), sub: (row) => row.uen },
+  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => row.uen },
   {
     key: "stage",
     label: "Stage",

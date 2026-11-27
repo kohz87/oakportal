@@ -52,16 +52,21 @@ export interface VaultQueueTableProps {
   q: string;
   /** The search and filters, shown on the left of the same row as the Columns button. */
   toolbar: ReactNode;
+  /** The "…" menu with the category and company filters, after the Columns button. */
+  more: ReactNode;
 }
 
 // The queue table. The document name opens the document; the Columns button chooses which columns show.
-export function VaultQueueTable({ rows, q, toolbar }: VaultQueueTableProps) {
+export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
       <div className="tools">
         {toolbar}
-        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+        <div className="co-tools-r">
+          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+          {more}
+        </div>
       </div>
       <DataTable
         columns={COLUMNS}

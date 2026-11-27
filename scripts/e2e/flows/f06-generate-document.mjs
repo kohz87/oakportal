@@ -31,7 +31,8 @@ export async function f06GenerateDocument(page) {
   await page.getByRole("button", { name: "Finalize" }).waitFor({ state: "detached", timeout: 30000 });
   await go(page, state.generatedPath);
   const text = await page.locator("main").innerText();
-  check(!/Finalised\s+Not yet/.test(text), "a finalised date is shown");
-  check(!/Vault copy\s+Filed when finalised/.test(text), "the vault copy is filed");
+  check(/Finalized/.test(text), "the document shows as finalised");
+  await page.getByRole("button", { name: "More actions" }).click();
+  check((await page.getByRole("link", { name: "Open the vault copy" }).count()) > 0, "the vault copy is filed");
   return "draft edited and finalised";
 }

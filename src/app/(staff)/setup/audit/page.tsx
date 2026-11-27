@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, PageHead, Stat, StatRow } from "@/components/ui";
+import { PageHead, Stat, StatRow } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AUDIT_EXPORT_LIMIT } from "@/server/audit-log/export-audit-log";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
@@ -40,11 +40,6 @@ export default async function Page({ searchParams }: PageProps) {
       <PageHead
         title="Audit logs"
         subtitle="Every change, with who made it and through which channel"
-        actions={
-          <ButtonLink href={auditHref("/setup/audit/export", filter, { page: null, entry: null })} icon="upload" prefetch={false}>
-            Export CSV
-          </ButtonLink>
-        }
       />
       {list.total > AUDIT_EXPORT_LIMIT ? (
         <p className="sub" role="note">
@@ -53,7 +48,7 @@ export default async function Page({ searchParams }: PageProps) {
         </p>
       ) : null}
       <StatRow min={200}>
-        <Stat label="Events this month" value={stats.total} sub="All sources" href={auditHref("/setup/audit", filter, { channel: null })} />
+        <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditHref("/setup/audit", filter, { channel: null })} />
         <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditHref("/setup/audit", filter, { channel: "MCP" })} />
         <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditHref("/setup/audit", filter, { channel: "CLIENT_LINK" })} />
         <Stat label="Failed logins" value={failedSignIns} sub="Last 24 hours" tone="red" href={auditHref("/setup/audit", filter, { channel: null, action: "SIGN_IN_FAILED" })} />
@@ -64,7 +59,7 @@ export default async function Page({ searchParams }: PageProps) {
           toolbarLeft={
             <>
               <AuditSourceChips filter={filter} />
-              <AuditFilterBar filter={filter} />
+              <AuditFilterBar filter={filter} exportHref={auditHref("/setup/audit/export", filter, { page: null, entry: null })} />
             </>
           }
         />

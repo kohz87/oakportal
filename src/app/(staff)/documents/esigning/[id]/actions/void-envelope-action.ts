@@ -10,7 +10,7 @@ export async function voidEnvelopeAction(_previous: EsigningActionState, formDat
   const envelopeId = String(formData.get("envelopeId") ?? "");
   try {
     const ctx = await requireCtx();
-    await voidEnvelope(ctx, { envelopeId, reason: formData.get("reason") ?? "" });
+    await voidEnvelope(ctx, { envelopeId, reason: String(formData.get("reason") ?? "").trim() || "Voided by staff" });
     revalidateEnvelope(envelopeId);
     return { ok: true, message: "Envelope voided." };
   } catch (err) {

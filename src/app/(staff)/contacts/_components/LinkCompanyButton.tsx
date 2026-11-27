@@ -1,26 +1,35 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { useCallback, useState, type ReactNode } from "react";
+import { Button, Dialog, MoreMenu } from "@/components/ui";
 import { LinkCompanyForm } from "./LinkCompanyForm";
 
 export interface LinkCompanyButtonProps {
   contactId: string;
-  companies: readonly { value: string; label: string }[];
+  /** Null when the person cannot read companies: the Link company item is then left out. */
+  companies: readonly { value: string; label: string }[] | null;
+  /** One "Unlink <company>" item per role, shown under Link company. */
+  children?: ReactNode;
 }
 
-// Opens the link-company form in a dialog. With no companies to pick from it shows a hint instead.
-export function LinkCompanyButton({ contactId, companies }: LinkCompanyButtonProps) {
+// The companies card's More menu: Link company opens its form in a dialog beside the menu (with no companies to pick
+// from it shows a hint instead); each role's Unlink follows it.
+export function LinkCompanyButton({ contactId, companies, children }: LinkCompanyButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" icon="link" onClick={() => setOpen(true)}>
-        Link company
-      </Button>
+      <MoreMenu label="More actions for companies">
+        {(closeMenu) => (
+          <>
+            {companies ? <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link company</button> : null}
+            {children}
+          </>
+        )}
+      </MoreMenu>
       <Dialog open={open} onClose={close} label="Link company">
         <h2>Link company</h2>
-        {companies.length === 0 ? (
+        {companies === null || companies.length === 0 ? (
           <>
             <p className="foot-note">Add a company before linking this contact to one.</p>
             <div className="contact-inline co-end">

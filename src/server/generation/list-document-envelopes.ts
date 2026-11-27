@@ -10,6 +10,7 @@ export interface DocumentEnvelopeRow {
   title: string;
   status: string;
   createdAt: Date;
+  completedAt: Date | null;
 }
 
 // The e-signing envelopes made from this generated document, newest first. Needs generation read and e-signing read.
@@ -28,6 +29,6 @@ export async function listDocumentEnvelopes(ctx: Ctx, input: unknown): Promise<D
   return scoped.esigningEnvelope.findMany({
     where: { id: { in: ids }, deletedAt: null },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, title: true, status: true, createdAt: true },
+    select: { id: true, title: true, status: true, createdAt: true, completedAt: true },
   });
 }

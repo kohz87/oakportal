@@ -1,4 +1,5 @@
 import { check } from "../lib/check.mjs";
+import { clickUntil } from "../lib/click-until.mjs";
 import { dialog } from "../lib/dialog.mjs";
 import { go } from "../lib/go.mjs";
 import { openDialog } from "../lib/open-dialog.mjs";
@@ -9,6 +10,7 @@ export async function f09LogCommunication(page) {
   check(state.companyId, "company from step 1");
   const subject = "E2E call " + state.stamp;
   await go(page, "/communication");
+  await clickUntil(page.getByRole("button", { name: "More actions for communication" }), page.getByRole("button", { name: "Log a call or meeting" }));
   await openDialog(page, page.getByRole("button", { name: "Log a call or meeting" }));
   await dialog(page).locator('[name="companyId"]').selectOption(state.companyId);
   await dialog(page).locator('[name="channel"]').selectOption({ label: "Call" });

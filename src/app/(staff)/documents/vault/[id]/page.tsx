@@ -16,6 +16,7 @@ import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { VaultBinButton } from "./_components/VaultBinButton";
+import { VaultMoreMenu } from "./_components/VaultMoreMenu";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
 import { VaultDetailsForm } from "./_components/VaultDetailsForm";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
@@ -91,7 +92,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 ) : null}
               </>
             )}
-            <VaultBinButton documentId={doc.id} deleted={Boolean(doc.deletedAt)} />
+            {doc.deletedAt ? <VaultBinButton documentId={doc.id} deleted /> : <VaultMoreMenu documentId={doc.id} />}
           </>
         }
       />
@@ -132,13 +133,6 @@ export default async function Page({ params, searchParams }: PageProps) {
                 details: (
                   <div className="stack vault-panel">
                     <VaultExtractedPanel category={doc.category} subCategory={doc.subCategory} companyName={detail.companyName} reading={view} />
-                    <VaultFacts
-                      documentType={doc.documentType}
-                      pageCount={processing.pageCount}
-                      uploadedByName={doc.uploadedByName}
-                      createdAt={doc.createdAt}
-                      sizeBytes={detail.file?.sizeBytes ?? null}
-                    />
                     <VaultDetailsForm
                       documentId={doc.id}
                       fileName={doc.fileName}
@@ -162,7 +156,18 @@ export default async function Page({ params, searchParams }: PageProps) {
                     contacts={detail.contacts}
                   />
                 ),
-                history: <VaultHistoryList history={detail.history} />,
+                history: (
+                  <div className="stack vault-panel">
+                    <VaultFacts
+                      documentType={doc.documentType}
+                      pageCount={processing.pageCount}
+                      uploadedByName={doc.uploadedByName}
+                      createdAt={doc.createdAt}
+                      sizeBytes={detail.file?.sizeBytes ?? null}
+                    />
+                    <VaultHistoryList history={detail.history} />
+                  </div>
+                ),
               }}
             />
           </section>

@@ -18,9 +18,11 @@ const JUMP_HIDDEN = new Set(["generate", "companynew", "bizfile", "contactnew", 
 
 // Visible pages plus those hidden pages. Pages with dynamic segments need a record id, so they are not jump targets.
 const PAGE_ITEMS: readonly PaletteItem[] = PAGES.filter((p) => (!p.hidden || JUMP_HIDDEN.has(p.id)) && !p.path.includes("["))
+  .sort((a, b) => Number(a.hidden === true) - Number(b.hidden === true))
   .map((p) => ({
     id: "page-" + p.id,
-    label: p.label,
+    // The dock says Home; the palette says Dashboard, as the mockup does.
+    label: p.id === "dashboard" ? "Dashboard" : p.label,
     href: p.path,
     hint: p.section === "setup" ? "Setup" : "Page",
   }))
@@ -35,6 +37,6 @@ export function filterPaletteItems(query: string, found: readonly SearchExtraIte
   const needle = query.trim().toLowerCase();
   const pages = needle === "" ? PAGE_ITEMS : PAGE_ITEMS.filter((item) => item.label.toLowerCase().includes(needle));
   const foundItems: PaletteItem[] = found.map((item) => ({ ...item, hint: item.hint ?? "Result" }));
-  const room = Math.max(MAX_PAGES, MAX_RESULTS - foundItems.length);
+  const room = foundItems.length === 0 ? MAX_RESULTS : Math.max(MAX_PAGES, MAX_RESULTS - foundItems.length);
   return pages.slice(0, room).concat(foundItems).slice(0, MAX_RESULTS);
 }

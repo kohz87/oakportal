@@ -1,21 +1,29 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { useCallback, useState, type ReactNode } from "react";
+import { Dialog, MoreMenu } from "@/components/ui";
 import { LinkContactForm } from "./LinkContactForm";
 
 export interface LinkContactButtonProps {
   companyId: string;
+  /** One "Unlink <name>" item per linked contact, shown under Link contact. */
+  children?: ReactNode;
 }
 
-export function LinkContactButton({ companyId }: LinkContactButtonProps) {
+// The contacts card's More menu: Link contact opens its dialog beside the menu; each linked contact's Unlink sits below it.
+export function LinkContactButton({ companyId, children }: LinkContactButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" icon="link" onClick={() => setOpen(true)}>
-        Link contact
-      </Button>
+      <MoreMenu label="More actions for contacts">
+        {(closeMenu) => (
+          <>
+            <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link contact</button>
+            {children}
+          </>
+        )}
+      </MoreMenu>
       <Dialog open={open} onClose={close} label="Link a contact">
         <h2>Link a contact</h2>
         <LinkContactForm companyId={companyId} onDone={close} />

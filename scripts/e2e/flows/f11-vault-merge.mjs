@@ -16,7 +16,7 @@ export async function f11VaultMerge(page) {
     { name: "E2E-merge-a-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: first },
     { name: "E2E-merge-b-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: second },
   ]);
-  await page.getByRole("button", { name: "Start upload" }).click();
+  // The files are queued and sent as soon as they are picked.
   const open = page.getByRole("link", { name: "Open in the vault" }).first();
   await open.waitFor({ timeout: 60000 });
   const body = await page.locator("main").innerText();

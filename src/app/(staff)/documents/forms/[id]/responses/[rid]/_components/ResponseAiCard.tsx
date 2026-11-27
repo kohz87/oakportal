@@ -1,12 +1,11 @@
 import { Card, ListRow, Pill } from "@/components/ui";
 
 export interface ResponseAiCardProps {
-  proposalStatus: string | null;
   flags: string[];
 }
 
 // Checks found on this response (intake flags). Nothing is changed by these; a person decides in intake.
-export function ResponseAiCard({ proposalStatus, flags }: ResponseAiCardProps) {
+export function ResponseAiCard({ flags }: ResponseAiCardProps) {
   return (
     <Card title="AI review">
       {flags.length === 0 ? (
@@ -18,7 +17,6 @@ export function ResponseAiCard({ proposalStatus, flags }: ResponseAiCardProps) {
           ))}
         </div>
       )}
-      {proposalStatus ? <p className="foot-note">Intake item: {proposalStatus.toLowerCase()}</p> : null}
     </Card>
   );
 }

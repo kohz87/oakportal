@@ -7,7 +7,7 @@ export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
   const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER");
   const copies = envelope.recipients.filter((recipient) => recipient.type === "CC");
   return (
-    <Card className="esg-signers" title="Signers" subtitle={envelope.signingOrder === "PARALLEL" ? "Everyone at once" : envelope.signingOrder === "SEQUENTIAL" ? "One by one" : "In groups"}>
+    <Card className="esg-signers" title="Signers">
       {envelope.voidedAt ? <ListRow title="Voided" subtitle={envelope.voidReason ?? ""} /> : null}
       {signers.length === 0 ? (
         <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />

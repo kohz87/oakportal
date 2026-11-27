@@ -200,8 +200,8 @@ src/lib/nav/match-score.ts — Scores how well a route pattern matches a path
 src/lib/nav/normalize-path.ts — Strips query, hash, trailing slash
 src/lib/nav/page-for-path.ts — Finds page by path (most literal match)
 src/lib/nav/pages-in-section.ts — Pages of a section, hidden optional
-src/lib/nav/pages.ts — PAGES: every route with section, parent, badge (profile pages sit in the profile section)
-src/lib/nav/routes.test.ts — Tests for nav map
+src/lib/nav/pages.ts — clientlink page now in the Clients section
+src/lib/nav/routes.test.ts — `/preview` now maps to the clients section
 src/lib/nav/routes.ts — Barrel for nav modules
 src/lib/nav/section-of-path.ts — Section for a path
 src/lib/nav/sections.ts — SECTIONS list

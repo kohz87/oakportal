@@ -1,4 +1,5 @@
 import { Card, EmptyState } from "@/components/ui";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { listRequestContacts } from "@/server/requests/list-request-contacts";
@@ -20,10 +21,14 @@ export interface DocumentsTabProps {
   ctx: Ctx;
   /** The mapped SharePoint folder name, if the company has one. */
   folderName: string | null;
+  /** The company's legal name; the card words use its short name ("Kopi Lane's vault"). */
+  companyName: string;
 }
 
 // The company's Documents tab: the vault with its drop zone and request button, then open requests and the SharePoint folder. Generated documents sit in the same table.
-export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabProps) {
+export async function DocumentsTab({ companyId, ctx, folderName, companyName }: DocumentsTabProps) {
+  const short = shortCompanyName(companyName);
+  const vaultName = (short.endsWith("s") ? short + "’" : short + "’s") + " vault";
   try {
     const [vault, requests, contacts, generated, envelopes] = await Promise.all([
       listVaultDocuments(ctx, { companyId }),
@@ -39,10 +44,10 @@ export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabP
         <div className="grow">
           <Card
             title="Documents"
-            subtitle={rows.length + " in the vault and generated for this client"}
+            subtitle={rows.length + " in " + vaultName + " and generated documents"}
             actions={<RequestDocumentsButton companyId={companyId} contacts={contacts} />}
           >
-            <DocumentDropZone companyId={companyId} />
+            <DocumentDropZone companyId={companyId} vaultName={vaultName} />
             <VaultDocumentsTable rows={rows} />
           </Card>
         </div>

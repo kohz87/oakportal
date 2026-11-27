@@ -1,4 +1,5 @@
 import { formatRelativeDateTime } from "@/lib/time/format";
+import { formatExpiryDate } from "../../_lib/format-expiry-date";
 import type { DraftRow } from "@/server/forms/list-drafts";
 
 export type DraftTableRow = Omit<DraftRow, "lastSavedAt" | "expiresAt"> & { lastSavedText: string; expiresText: string };
@@ -8,6 +9,6 @@ export function withDraftTimes(rows: DraftRow[]): DraftTableRow[] {
   return rows.map(({ lastSavedAt, expiresAt, ...row }) => ({
     ...row,
     lastSavedText: formatRelativeDateTime(lastSavedAt),
-    expiresText: formatRelativeDateTime(expiresAt),
+    expiresText: formatExpiryDate(expiresAt),
   }));
 }

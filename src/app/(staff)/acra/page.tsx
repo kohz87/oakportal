@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     return {
       uen: row.uen,
       entityName: row.entityName,
-      entityType: row.entityType,
+      entityType: row.entityType.charAt(0).toUpperCase() + row.entityType.slice(1).toLowerCase(),
       entityStatus: row.entityStatus,
       registrationIncorporateDate: row.registrationIncorporateDate,
       primarySsic: [row.primarySsicCode, row.primarySsicDescription].filter(Boolean).join(" "),

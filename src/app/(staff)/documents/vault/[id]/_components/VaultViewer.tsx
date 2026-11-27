@@ -31,6 +31,9 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms
   const [page, setPage] = useState(1);
   const [allPages, setAllPages] = useState(false);
   const [showMarks, setShowMarks] = useState(true);
+  const searching = highlight.trim().length > 0;
+  // The page text card is behind a button; it opens by itself when the person came here from a search.
+  const [showText, setShowText] = useState(searching);
   const isPdf = kind === "PDF";
   const pdf = usePdfDocument(isPdf ? fileUrl : null);
   const count = pages.length;
@@ -56,6 +59,9 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms
           <Button size="sm" onClick={() => setShowMarks(!showMarks)} aria-pressed={showMarks}>
             {showMarks ? "Hide highlights" : "Show highlights"}
           </Button>
+          <Button size="sm" onClick={() => setShowText(!showText)} aria-pressed={showText}>
+            {showText ? "Hide page text" : "Page text"}
+          </Button>
           <Button size="sm" onClick={() => setAllPages(!allPages)} aria-pressed={allPages}>
             {allPages ? "One page" : "All pages"}
           </Button>
@@ -65,7 +71,7 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms
         pages.map((p) => (
           <div key={p.pageNumber} className="vpage">
             {isPdf ? <VaultPdfPage doc={pdf.doc} pageNumber={p.pageNumber} /> : <PageImage src={fileUrl} alt={fileName} />}
-            <VaultPageText text={p.text} terms={terms} marks={showMarks && canMark} pageNumber={p.pageNumber} />
+            {showText ? <VaultPageText text={p.text} terms={terms} marks={showMarks && canMark} pageNumber={p.pageNumber} /> : null}
           </div>
         ))
       ) : (
@@ -75,7 +81,7 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms
             {isPdf ? <VaultPdfPage doc={pdf.doc} pageNumber={current} /> : <PageImage src={fileUrl} alt={fileName} />}
             {pdf.error ? <p className="mut">{pdf.error}</p> : null}
             <VaultViewerNav page={current} count={count} onChange={setPage} />
-            <VaultPageText text={pages[current - 1]?.text ?? null} terms={terms} marks={showMarks && canMark} pageNumber={current} />
+            {showText ? <VaultPageText text={pages[current - 1]?.text ?? null} terms={terms} marks={showMarks && canMark} pageNumber={current} /> : null}
           </div>
         </div>
       )}

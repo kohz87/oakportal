@@ -9,6 +9,7 @@ import { toPickedFile, type PickedFile } from "../_lib/add-picked-file";
 import { waitingBytes } from "../_lib/waiting-bytes";
 import { MAX_MERGE_BATCH_BYTES } from "@/server/vault/financial/financial-constants";
 import { UploadChoiceChips } from "./UploadChoiceChips";
+import { UploadReadingMenu } from "./UploadReadingMenu";
 import { VaultDropZone } from "./VaultDropZone";
 import { VaultFileRow } from "./VaultFileRow";
 
@@ -32,18 +33,22 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
   });
   const [running, setRunning] = useState(false);
 
+  // Picked files are queued and sent at once, as the mockup does. Files that cannot go together stay waiting for the button below.
   function addFiles(list: File[]) {
     const stamp = Date.now();
-    setFiles((current) => [...current, ...list.map((file, index) => toPickedFile(file, stamp + "-" + index + "-" + file.name))]);
+    const picked = list.map((file, index) => toPickedFile(file, stamp + "-" + index + "-" + file.name));
+    setFiles((current) => [...current, ...picked]);
+    const tooBig = options.merge && waitingBytes(picked) > MAX_MERGE_BATCH_BYTES && picked.filter((item) => item.status === "waiting").length > 1;
+    if (!tooBig) void start(picked);
   }
 
   function patch(key: string, change: Partial<PickedFile>) {
     setFiles((current) => current.map((item) => (item.key === key ? { ...item, ...change } : item)));
   }
 
-  async function start() {
+  async function start(batch: PickedFile[]) {
     setRunning(true);
-    await runUploadQueue(files, { companyId, category, ...options }, (key, change) => patch(key, change));
+    await runUploadQueue(batch, { companyId, category, ...options }, (key, change) => patch(key, change));
     setRunning(false);
   }
 
@@ -85,15 +90,17 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
           <Button onClick={() => setOptions((current) => ({ ...current, merge: false }))}>Send the files one at a time, without merging</Button>
         </div>
       ) : null}
-      <div className="acts">
-        <Button variant="primary" icon="upload" disabled={running || waiting === 0 || mergeTooBig} onClick={() => void start()}>
-          {running ? "Uploading…" : "Start upload"}
-        </Button>
-      </div>
+      {waiting > 0 && !running ? (
+        <div className="acts">
+          <Button variant="primary" icon="upload" disabled={mergeTooBig} onClick={() => void start(files)}>
+            Start upload
+          </Button>
+        </div>
+      ) : null}
       </div>
     </section>
     <aside className="side-col">
-      <Card title="Extraction">
+      <Card title="Extraction" actions={<UploadReadingMenu value={options} disabled={running} onChange={change} />}>
         <FinancialUploadOptionsPanel models={models} value={options} disabled={running} onChange={change} />
       </Card>
     </aside>

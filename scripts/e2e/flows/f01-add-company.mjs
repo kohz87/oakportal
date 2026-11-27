@@ -20,6 +20,8 @@ export async function f01AddCompany(page) {
   await page.fill('[name="addrPostalCode"]', "049712");
   await page.fill('[name="addrBlock"]', "1");
   await page.fill('[name="addrStreetName"]', "Kopi Lane");
+  await clickUntil(page.getByRole("button", { name: "More options for the new company" }), page.getByRole("button", { name: /^Add issued shares/ }));
+  await page.getByRole("button", { name: /^Add issued shares/ }).click();
   await clickUntil(page.getByRole("button", { name: "Add officer" }), page.locator('[name="officers.0.name"]'));
   await page.fill('[name="officers.0.name"]', state.officerName);
   await page.selectOption('[name="officers.0.identificationType"]', { label: "Passport" });

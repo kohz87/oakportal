@@ -6,6 +6,7 @@ import type { ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { resolveVisibleColumns } from "@/components/ui/resolve-visible-columns";
 import { serviceStatusView } from "../_lib/service-status";
 import type { ServiceTableRow } from "../_lib/to-service-table-row";
+import { ServicesArchivedMenu } from "./ServicesArchivedMenu";
 import { RosterBillingCell } from "./RosterBillingCell";
 import { RosterWarningsCell } from "./RosterWarningsCell";
 
@@ -49,10 +50,13 @@ export interface ServicesTableProps {
   search: ReactNode;
   /** False when the person cannot read billing: the Billing column is left out. */
   showBilling: boolean;
+  /** True while the Archived view is showing, and the link that toggles it. */
+  archived: boolean;
+  archivedHref: string;
 }
 
 // One row per client service (mockup table("services")): the row opens the client, Edit opens the service drawer.
-export function ServicesTable({ rows, search, showBilling }: ServicesTableProps) {
+export function ServicesTable({ rows, search, showBilling, archived, archivedHref }: ServicesTableProps) {
   const options = showBilling ? OPTIONS : OPTIONS.filter((option) => option.key !== "billing");
   const [chosen, setChosen] = useState<string[]>(DEFAULT_KEYS);
   const shown = resolveVisibleColumns(options, chosen);
@@ -60,8 +64,9 @@ export function ServicesTable({ rows, search, showBilling }: ServicesTableProps)
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <div className="tools-r">
+          <ServicesArchivedMenu archived={archived} href={archivedHref} />
           <ColumnsChooser tableId="services" columns={options} value={chosen} onChange={setChosen} />
         </div>
       </div>

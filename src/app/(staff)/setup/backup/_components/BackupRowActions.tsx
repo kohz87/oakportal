@@ -2,9 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { Button, Dialog, MoreMenu } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonClasses";
-import { MoreMenu } from "../../_components/MoreMenu";
 import { LockedDownloadForm } from "./lock/LockedDownloadForm";
 import { RestoreBackupDialog } from "./RestoreBackupDialog";
 import { deleteBackupAction } from "../actions/delete-backup-action";

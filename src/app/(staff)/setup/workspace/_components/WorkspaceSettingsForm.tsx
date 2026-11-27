@@ -25,17 +25,6 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
         <TextInput name="name" defaultValue={name} required maxLength={120} />
       </Field>
       <FieldMessages messages={errors.name} />
-      <Field label="Firm address">
-        <TextArea name="firmAddress" defaultValue={firmAddress} rows={3} maxLength={300} />
-      </Field>
-      <FieldMessages messages={errors.firmAddress} />
-      <Field label="UEN">
-        <TextInput name="firmUen" defaultValue={firmUen} maxLength={20} autoComplete="off" />
-      </Field>
-      <FieldMessages messages={errors.firmUen} />
-      <Field label="Time zone">
-        <TextInput value={timezone} readOnly />
-      </Field>
       <Field label="Logo">
         <TextInput type="file" name="logo" accept="image/png,image/jpeg" />
       </Field>
@@ -48,6 +37,22 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
           <span className="mut">Logo preview</span>
         )}
       </div>
+      <details className="ws-more" open={Boolean(errors.firmAddress || errors.firmUen) || undefined}>
+        <summary>Firm details: address, UEN and time zone</summary>
+        <div className="stack">
+          <Field label="Firm address">
+            <TextArea name="firmAddress" defaultValue={firmAddress} rows={3} maxLength={300} />
+          </Field>
+          <FieldMessages messages={errors.firmAddress} />
+          <Field label="UEN">
+            <TextInput name="firmUen" defaultValue={firmUen} maxLength={20} autoComplete="off" />
+          </Field>
+          <FieldMessages messages={errors.firmUen} />
+          <Field label="Time zone">
+            <TextInput value={timezone} readOnly />
+          </Field>
+        </div>
+      </details>
       <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
       <div className="acts">
         <RemoveLogoButton disabled={!logoFileId} />

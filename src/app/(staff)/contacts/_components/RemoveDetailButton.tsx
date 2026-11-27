@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, useToast } from "@/components/ui";
+import { useToast } from "@/components/ui";
 import { removeContactDetailAction } from "../actions/remove-contact-detail-action";
 
-export function RemoveDetailButton({ contactId, detailId }: { contactId: string; detailId: string }) {
+export interface RemoveDetailButtonProps {
+  contactId: string;
+  detailId: string;
+  /** The detail in words ("jane@example.test (Work)"), so the menu item reads "Remove jane@example.test (Work)". */
+  label: string;
+}
+
+// Removes one detail (an item in the details card's More menu).
+export function RemoveDetailButton({ contactId, detailId, label }: RemoveDetailButtonProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -19,11 +27,11 @@ export function RemoveDetailButton({ contactId, detailId }: { contactId: string;
   }
 
   return (
-    <span className="contact-inline">
-      <Button size="sm" variant="ghost" onClick={remove} disabled={pending}>
-        Remove
-      </Button>
+    <>
+      <button type="button" onClick={remove} disabled={pending}>
+        {"Remove " + label}
+      </button>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
-    </span>
+    </>
   );
 }

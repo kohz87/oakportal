@@ -10,8 +10,8 @@ export interface RosterBillingCellProps {
 
 // The Billing cell: the next open billing date and whether it is overdue; "Ended" for an ended service, and a muted note when nothing is waiting to be billed.
 export function RosterBillingCell({ billing, ended = false }: RosterBillingCellProps) {
-  if (ended) return <span className="mut">Ended</span>;
-  if (!billing) return <span className="mut">Nothing open</span>;
+  if (ended) return <span>Ended</span>;
+  if (!billing) return <span>Nothing open</span>;
   return (
     <span className="stack">
       <span>{formatDayKey(billing.dayKey)}</span>

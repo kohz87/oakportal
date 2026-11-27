@@ -9,8 +9,10 @@ import { countContacts } from "@/server/contacts/count-contacts";
 import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
 import { listContacts } from "@/server/contacts/list-contacts";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
+import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
 import { ContactSearch } from "./_components/ContactSearch";
 import { ContactTypeChips } from "./_components/ContactTypeChips";
+import { ReviewDuplicatesButton } from "./_components/ReviewDuplicatesButton";
 import { ContactsTable, type ContactListRow } from "./_components/ContactsTable";
 
 export const metadata: Metadata = { title: "Contacts · Oakportal" };
@@ -48,7 +50,11 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
         subtitle={subtitle}
         actions={
           <>
-            <ButtonLink href="/contacts/duplicates">{"Review duplicates" + (dupCount > 0 ? " · " + dupCount : "")}</ButtonLink>
+            <ReviewDuplicatesButton count={dupCount}>
+              {(duplicates ?? []).map((pair) => (
+                <DuplicatePairRow key={pair.leftContactId + "|" + pair.rightContactId} pair={pair} />
+              ))}
+            </ReviewDuplicatesButton>
             <ButtonLink href="/contacts/new" variant="primary" icon="plus">
               Add contact
             </ButtonLink>

@@ -5,6 +5,7 @@ import { listCompanyHistory } from "@/server/audit-history/list-company-history"
 import { AuditRowsTable } from "../_components/AuditRowsTable";
 import { parseAuditKindFilter } from "../_components/audit-kind-filter";
 import { loadCompany } from "../_components/load-company";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { firstParam } from "@/lib/url/first-param";
 import { KindFilterChips } from "../_components/KindFilterChips";
 
@@ -50,7 +51,7 @@ export default async function Page(props: {
           <>
             <Link href="/companies">Companies</Link>
             {" / "}
-            <Link href={"/companies/" + id}>{loaded.view.company.displayAlias ?? name}</Link>
+            <Link href={"/companies/" + id}>{loaded.view.company.displayAlias ?? shortCompanyName(name)}</Link>
             {" / Audit history"}
           </>
         }

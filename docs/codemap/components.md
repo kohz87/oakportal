@@ -16,7 +16,7 @@ src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J or the open
 src/components/shell/CompanySelect.tsx — Top-bar company picker (names without the legal suffix); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
-src/components/shell/Notifications.tsx — Bell popover in the mockup's card style: a heading and a list of rows (bold title, muted detail); each row links to its record when it has an href
+src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
 src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, minimise and "Close and clear"; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
@@ -30,14 +30,14 @@ src/components/shell/SubPagePills.tsx — Pill switcher for pages in a Setup gro
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar, in step with the profile menu toggle
 
-src/components/shell/TopBar.tsx — Top bar: brand, pickers, search, New, theme, bell, profile
+src/components/shell/TopBar.tsx — top bar; workspace picker only with 2+ workspaces
 src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cosel.ws-sel select, so search keeps its row at 768) calling a switch action
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
 src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map
 src/components/shell/page-badge.ts — Live badge count for a nav page
-src/components/shell/palette-items.ts — Search palette items: pages (and a few hidden jump targets) matched on label, followed by the found clients and people
+src/components/shell/palette-items.ts — palette items: visible pages first ("Dashboard"), then hidden jump pages, then found clients and people
 src/components/shell/resolve-tab-page.ts — Resolves hidden pages to their visible tab ancestor
 src/components/shell/shell-keys.ts — Theme storage key and change event, company cookie names, and the open-search and open-Score events
 src/components/shell/subscribe-theme.ts — Subscribes to theme changes for useSyncExternalStore
@@ -72,6 +72,7 @@ src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
 src/components/ui/KeyValue.tsx — Label/value pair list
 src/components/ui/ListRow.tsx — List row with title, subtitle, right slot, optional link and a boxed variant
+src/components/ui/MoreMenu.tsx — shared three-dots button that opens a small .pop menu
 src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the breadcrumb shows only when it holds a link
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
@@ -96,7 +97,7 @@ src/components/ui/data-table-types.ts — Column type for DataTable (label, nume
 src/components/ui/default-column-keys.test.ts — Tests for default-column-keys
 src/components/ui/default-column-keys.ts — Column keys shown before the person chooses (those not marked defaultHidden)
 src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
-src/components/ui/index.ts — Barrel: import UI from "@/components/ui"
+src/components/ui/index.ts — barrel now also exports MoreMenu
 src/components/ui/initials.ts — Initials from a name
 src/components/ui/pick-visible-columns.test.ts — Tests for pickVisibleColumns
 src/components/ui/pick-visible-columns.ts — Filters DataTable columns to the visible keys
@@ -124,30 +125,30 @@ src/components/ui/ActiveFilterChips.tsx — Row of removable chips for active fi
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
-src/styles/companies.css — Client page head, company form grid and fields, and the Companies list split layout with its sticky side column
+src/styles/companies.css — Companies CSS; card-head rule for card More menus.
 src/styles/contacts.css — Contact page layout helpers
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
 src/styles/data.css — Tables (whole-row link, one 900px phone layout, table empty state), lists (boxed rows), stats, bars, empty states, company mark
-src/styles/documents.css — Viewer, field placement, wizard, signing and PDF preview styles
+src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
-src/styles/nav.css — Dock, top bar (workspace and company pickers that shrink at 900px), profile popover, notifications card, section tabs and the search palette
+src/styles/nav.css — 900px top-bar rule as in the mockup; bell badge CSS removed
 src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (not-connected block, chips, bubbles, question box), hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
-src/styles/esigning.css — E-signing layout helpers, signer colours (--c) and the touch overrides for the field page and boxes
+src/styles/esigning.css — `.esg-signer-end`, plain-colour document links
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
 ## src/styles (work and filters)
-src/styles/work.css — Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar)
+src/styles/work.css — Workload rows gap 0, pipeline card header on one line, `.title-btn`
 src/styles/filters.css — Styles for the Filters popover, inline search and active filter chips
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
 src/components/editor/editor-extensions.ts — The editor's nodes and marks. Everything it can produce is rendered by src/lib/templates/render-node.ts
-src/components/editor/EditorToolbar.tsx — The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later
+src/components/editor/EditorToolbar.tsx — compact mode uses a flat toolbar with worded buttons
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
@@ -156,15 +157,15 @@ src/components/editor/RichEditor.tsx — The Word-style editor: a sticky toolbar
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill
-src/styles/templates.css — Template and partial editor: sticky toolbar and the A4 page
-src/styles/vault.css — Document vault: sticky page thumbnails, PDF page canvases, the duplicate note and the viewer layout
+src/styles/templates.css — `.tpl-toolbar-flat`
+src/styles/vault.css — folders note style; the 390 rule that hid the page canvas is removed
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
 src/styles/billing.css — Billing coverage banner tints and the row actions
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
-src/styles/people.css — Users and roles screens (permission matrix, roles list), MCP and backup rules, and the signature specimen cards
+src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.

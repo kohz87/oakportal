@@ -8,15 +8,16 @@ import { deleteManualRateAction } from "../actions/delete-manual-rate-action";
 import { updateManualRateAction } from "../actions/update-manual-rate-action";
 import { ManualRateForm } from "./ManualRateForm";
 
-// One Edit (pen) button for a manual rate; Delete sits inside the edit dialog. MAS rows never get these.
+// The currency cell of a rate row. For a manual rate the name opens the edit dialog (Delete sits inside it); MAS rows
+// show plain text, so the table keeps the mockup's columns without an action column.
 export function RateRowActions({ rate }: { rate: ExchangeRateDto }) {
   const [editing, setEditing] = useState(false);
   const [deleteState, deleteAction, deleting] = useActionState(deleteManualRateAction, null);
   return (
     <>
-      <Button size="sm" icon="pen" aria-label={"Edit " + rate.sourceCurrency + " rate"} onClick={() => setEditing(true)}>
-        <span className="lbl">Edit</span>
-      </Button>
+      <button type="button" className="cell-link" aria-haspopup="dialog" aria-label={"Edit " + rate.sourceCurrency + " rate"} onClick={() => setEditing(true)}>
+        <b>{rate.sourceCurrency}</b> to SGD
+      </button>
       <Dialog open={editing} onClose={() => setEditing(false)} label="Edit manual rate">
         <h2>Edit {rate.sourceCurrency} manual rate</h2>
         <ManualRateForm action={updateManualRateAction} rate={rate} onDone={() => setEditing(false)} onCancel={() => setEditing(false)} />

@@ -1,4 +1,6 @@
-import { Button, FilterPopover, type SelectOption } from "@/components/ui";
+"use client";
+
+import { Button, type SelectOption, MoreMenu } from "@/components/ui";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 import { DeadlineFilterFields } from "./DeadlineFilterFields";
 
@@ -8,15 +10,19 @@ export interface DeadlineFilterFormProps {
   owners: SelectOption[];
 }
 
-// The "Filters" pill with its popover. The filters live in the address bar, so a filtered view can be
-// bookmarked and shared; without JavaScript the noscript form does the same with a plain GET.
+// The status, client, owner and date filters sit behind a "..." menu after the view switch (the mockup has no Filters pill).
+// The filters live in the address bar, so a filtered view can be bookmarked and shared; without JavaScript the noscript
+// form does the same with a plain GET.
 export function DeadlineFilterForm({ search, companies, owners }: DeadlineFilterFormProps) {
-  const activeCount = [search.status, search.companyId, search.ownerId, search.from, search.to].filter(Boolean).length;
   return (
     <>
-      <FilterPopover activeCount={activeCount}>
-        <DeadlineFilterFields search={search} companies={companies} owners={owners} />
-      </FilterPopover>
+      <MoreMenu label="More filters">
+        {() => (
+          <div className="stack">
+            <DeadlineFilterFields search={search} companies={companies} owners={owners} />
+          </div>
+        )}
+      </MoreMenu>
       <noscript>
         <form method="get" action="/deadlines" className="work-filter" aria-label="Filter deadlines">
           <input type="hidden" name="view" value={search.view} />

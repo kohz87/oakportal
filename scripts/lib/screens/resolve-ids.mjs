@@ -13,7 +13,8 @@ export async function resolveIds(page) {
     company: [uen ? "/companies?q=" + encodeURIComponent(uen) : "/companies", "/companies/"],
     contact: [email ? "/contacts?q=" + encodeURIComponent(email) : "/contacts", "/contacts/"],
     task: ["/tasks", "/tasks?task="],
-    pipeline: ["/pipelines", "/pipelines/"],
+    // Pipeline cards keep Open in a "..." menu, so the first card's menu is opened first.
+    pipeline: ["/pipelines", "/pipelines/", 'main button[aria-label^="More for"]'],
     rule: ["/setup/rules", "/setup/rules/"],
     vault: ["/documents/vault", "/documents/vault/"],
     generated: ["/documents/generated", "/documents/generated/"],
@@ -22,8 +23,8 @@ export async function resolveIds(page) {
     template: ["/setup/templates", "/setup/templates/"],
     partial: ["/setup/partials", "/setup/partials/"],
   };
-  for (const [kind, [url, prefix]] of Object.entries(lists)) {
-    resolvedIds[kind] = (await firstRecordId(page, url, prefix)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";
+  for (const [kind, [url, prefix, opener]] of Object.entries(lists)) {
+    resolvedIds[kind] = (await firstRecordId(page, url, prefix, opener)) || process.env["CHECK_" + kind.toUpperCase() + "_ID"] || "";
   }
   // The first agreement link on the first company's Services tab; none is seeded, so this is usually empty.
   resolvedIds.agreement = resolvedIds.company

@@ -44,18 +44,18 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
   const insertPartial = (partial: PartialOption) => editor.chain().focus().insertContent(paragraphNode("{{> " + partial.name + "}}")).run();
   if (compact) {
     return (
-      <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
+      <div className="tpl-toolbar tpl-toolbar-flat" role="toolbar" aria-label="Formatting">
         <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
-          <b>B</b>
+          Bold
         </ToolbarButton>
         <ToolbarButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
-          <i>I</i>
+          Italic
         </ToolbarButton>
         <ToolbarButton label="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
-          <u>U</u>
+          Underline
         </ToolbarButton>
         <ToolbarButton label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-          1. List
+          Numbered list
         </ToolbarButton>
         <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
         <PartialMenu partials={partials} onPick={insertPartial} />

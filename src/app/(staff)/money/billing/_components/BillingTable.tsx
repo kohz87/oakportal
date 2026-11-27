@@ -1,6 +1,5 @@
 "use client";
 
-import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useMemo, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, Pill, type DataColumn } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
@@ -10,6 +9,7 @@ import { BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS, BILLING_TABLE_ID } fro
 import { toBillingRowView, type BillingRowView } from "../_lib/to-billing-row-view";
 import { useBillingSelection } from "../_lib/use-billing-selection";
 import { BillingRowActions } from "./BillingRowActions";
+import { BillingRowCell } from "./BillingRowCell";
 
 export interface BillingTableProps {
   rows: OccurrenceDto[];
@@ -20,7 +20,7 @@ export interface BillingTableProps {
 }
 
 // The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
-// pill, Waive and a More menu per row.
+// pill and Waive per row (other actions open from the company name).
 export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
@@ -29,20 +29,20 @@ export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTab
   const columns: DataColumn<BillingRowView>[] = [
     {
       key: "select",
-      label: "",
+      label: "Select",
       width: "nowrap",
-      render: (row) => (row.status === "OPEN" ? (
+      render: (row) => (
         <input
           type="checkbox"
           aria-label={"Select " + row.companyName + " " + row.feeDescription}
           checked={selected.includes(row.id)}
-          disabled={!selected.includes(row.id) && selected.length >= BILLING_BULK_LIMIT}
+          disabled={row.status !== "OPEN" || (!selected.includes(row.id) && selected.length >= BILLING_BULK_LIMIT)}
           onChange={() => toggle(row.id)}
         />
-      ) : null),
+      ),
     },
     { key: "timingLabel", label: "Timing" },
-    { key: "companyName", label: "Company", render: (row) => <b>{shortCompanyName(row.companyName)}</b> },
+    { key: "companyName", label: "Company", render: (row) => <BillingRowCell row={row} /> },
     { key: "familyName", label: "Family" },
     { key: "serviceName", label: "Service" },
     { key: "feeDescription", label: "Fee line", sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
@@ -54,7 +54,7 @@ export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTab
   ];
 
   return (
-    <div className="stack">
+    <div className="stack billing-table">
       <div className="tools">
         <div className="tools-l fill">{filters}</div>
         <ColumnsChooser tableId={BILLING_TABLE_ID} columns={BILLING_COLUMN_OPTIONS} value={visible} onChange={setVisible} />

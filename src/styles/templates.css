@@ -1,6 +1,7 @@
 /* Document templates and partials: the Word-style editor (sticky toolbar and the A4 page). */
 .tpl-editor{display:flex;flex-direction:column;gap:18px;min-width:0}
 .tpl-toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.tpl-toolbar-flat{position:static;padding:0;background:none;box-shadow:none;border-radius:0}
 .tpl-toolbar .tpl-sep{width:1px;align-self:stretch;background:var(--hair);margin:0 4px}
 .tpl-toolbar select.input{height:34px;width:auto;min-width:132px;padding:0 10px;font-size:13px}
 .tpl-toolbar .btn[aria-pressed="true"]{background:var(--ink);color:var(--onOak);box-shadow:none}

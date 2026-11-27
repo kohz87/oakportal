@@ -1,4 +1,5 @@
-import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
+import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listCompanyBilling } from "@/server/billing/list/list-company-billing";
@@ -9,6 +10,8 @@ import { FeeLineList } from "./fee-lines/FeeLineList";
 
 export interface BillingTabProps {
   companyId: string;
+  /** Show the fee lines and the service agreements under the Billing card. */
+  showMore?: boolean;
 }
 
 const COLUMNS: DataColumn<BillingRowView>[] = [
@@ -18,16 +21,26 @@ const COLUMNS: DataColumn<BillingRowView>[] = [
   { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },
 ];
 
-// The company's Billing tab (mockup): the Billing card with fee line, period, status and amount. Below it one card
-// holds the fee lines of every service (add, change, remove), then the service agreements. Tiered rows still open
+// The company's Billing tab (mockup): the Billing card with fee line, period, status and amount. The card's More
+// menu shows one card with the fee lines of every service (add, change, remove), then the service agreements. Tiered rows still open
 // keep their quantity entry.
-export async function BillingTab({ companyId }: BillingTabProps) {
+export async function BillingTab({ companyId, showMore = false }: BillingTabProps) {
   const ctx = await requireCtx();
   const [{ items }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
   const rows = items.map(toBillingRowView);
   return (
     <div className="co-stack">
-      <Card title="Billing" subtitle="Occurrences for this company">
+      <Card
+        title="Billing"
+        subtitle="Occurrences for this company"
+        actions={
+          <TaskMoreMenu>
+            <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1")}>
+              {showMore ? "Hide fee lines and agreements" : "Show fee lines and agreements"}
+            </ButtonLink>
+          </TaskMoreMenu>
+        }
+      >
         {rows.length === 0 ? (
           <EmptyState title="No billing yet" description="Fee lines on this company's services make billing occurrences." />
         ) : (
@@ -44,7 +57,7 @@ export async function BillingTab({ companyId }: BillingTabProps) {
           />
         )}
       </Card>
-      {services.length > 0 ? (
+      {showMore && services.length > 0 ? (
         <Card title="Fee lines" subtitle="What each service bills">
           {services.map((service) => (
             <div key={service.clientServiceId} className="stack co-gap12">
@@ -54,7 +67,7 @@ export async function BillingTab({ companyId }: BillingTabProps) {
           ))}
         </Card>
       ) : null}
-      <AgreementsCard companyId={companyId} ctx={ctx} />
+      {showMore ? <AgreementsCard companyId={companyId} ctx={ctx} /> : null}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { Field } from "@/components/ui/Field";
-import { SelectInput } from "@/components/ui/SelectInput";
 import { TextArea } from "@/components/ui/TextArea";
 import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
 import { FinancialModelSelect } from "./FinancialModelSelect";
@@ -20,26 +19,12 @@ export interface FinancialUploadOptionsPanelProps {
   onChange: (patch: Partial<UploadOptionsValue>) => void;
 }
 
-const AI_OPTIONS = [
-  { value: "AUTO", label: "Automatic (AI for accounts payable and receivable only)" },
-  { value: "AI", label: "Read with AI" },
-  { value: "NONE", label: "Upload without AI" },
-];
-
-// Extraction options: read with AI (automatic for bills and invoices, or on request), the model and a note. The merge choice is a chip on the upload form.
+// Extraction options: the AI model and a note. The reading mode lives in the "…" menu of the card (UploadReadingMenu) and the merge choice is a chip on the upload form.
 // It only collects the choices; the upload screen sends them with the files.
 export function FinancialUploadOptionsPanel({ models, value, disabled, onChange }: FinancialUploadOptionsPanelProps) {
   const noAi = value.aiMode === "NONE";
   return (
     <div className="stack">
-      <Field label="Reading">
-        <SelectInput
-          options={AI_OPTIONS}
-          value={value.aiMode}
-          disabled={disabled}
-          onChange={(event) => onChange({ aiMode: event.target.value === "AI" ? "AI" : event.target.value === "AUTO" ? "AUTO" : "NONE" })}
-        />
-      </Field>
       <Field label="AI model">
         <FinancialModelSelect
           name="model"
@@ -50,12 +35,12 @@ export function FinancialUploadOptionsPanel({ models, value, disabled, onChange 
           onChange={(model) => onChange({ model })}
         />
       </Field>
-      <Field label="Extra context (optional)">
+      <Field label="Additional context">
         <TextArea
           rows={3}
           value={value.additionalContext}
           disabled={disabled || noAi}
-          placeholder="For example: amounts are in SGD, or this is a bill from our landlord"
+          placeholder="For example: these are October receipts"
           onChange={(event) => onChange({ additionalContext: event.target.value })}
         />
       </Field>

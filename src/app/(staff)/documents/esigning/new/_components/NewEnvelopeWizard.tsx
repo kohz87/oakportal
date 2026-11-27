@@ -58,7 +58,11 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
+        breadcrumb={
+          <>
+            <Link href="/documents/esigning">E-signing</Link> / New envelope
+          </>
+        }
         title="New envelope"
         subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
         actions={<ButtonLink href="/documents/esigning">Cancel</ButtonLink>}

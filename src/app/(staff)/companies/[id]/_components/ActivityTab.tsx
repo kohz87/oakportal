@@ -1,4 +1,4 @@
-import { ButtonLink, Card, EmptyState, ListRow, Pill } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
@@ -26,7 +26,7 @@ export async function ActivityTab({ companyId, ctx }: ActivityTabProps) {
     }
     throw err;
   }
-  const views = rows.map(toAuditRowView);
+  const views = rows.map((row) => toAuditRowView(row));
   return (
     <Card title="Activity" subtitle="Everything that happened to this company">
       <div className="acts">
@@ -40,7 +40,6 @@ export async function ActivityTab({ companyId, ctx }: ActivityTabProps) {
             key={row.id}
             title={row.what}
             subtitle={row.when + " · " + row.who + " · " + row.through}
-            right={<Pill tone={row.tone}>{row.actionLabel}</Pill>}
           />
         ))}
         {views.length === 0 ? <div className="empty">No activity yet</div> : null}

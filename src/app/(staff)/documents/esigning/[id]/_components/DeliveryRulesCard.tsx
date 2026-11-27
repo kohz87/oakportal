@@ -1,5 +1,4 @@
 import { Card, KeyValue, type KeyValuePair } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
 import type { EnvelopeView } from "../_lib/envelope-types";
 
 // How and when the envelope goes out, what it reminds, and where the signed copies go.
@@ -11,9 +10,14 @@ export function DeliveryRulesCard({ envelope }: { envelope: EnvelopeView }) {
       "Documents",
       <span key="docs">
         {envelope.documents.map((document) => (
-          <span key={document.id} className="esg-block">
+          <a
+            key={document.id}
+            className="esg-block"
+            href={"/documents/esigning/" + envelope.id + "/documents/" + document.id + "/file"}
+            title={document.pageCount + (document.pageCount === 1 ? " page" : " pages")}
+          >
             {document.fileName}
-          </span>
+          </a>
         ))}
       </span>,
     ],
@@ -25,7 +29,6 @@ export function DeliveryRulesCard({ envelope }: { envelope: EnvelopeView }) {
         : "Off",
     ],
     ["CC when done", copies.length > 0 ? copies.join(", ") : "No one"],
-    ["Expires", envelope.expiresAt ? formatDate(envelope.expiresAt) : "No expiry"],
     [
       "Save to",
       envelope.saveToSharePoint

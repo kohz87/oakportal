@@ -23,9 +23,12 @@ export function VoidEnvelopeForm({ envelopeId }: { envelopeId: string }) {
         <p className="mut">Signers can no longer open it. Signatures already given stay in the audit trail.</p>
         <form action={formAction} className="stack">
           <input type="hidden" name="envelopeId" value={envelopeId} />
-          <Field label="Reason for voiding">
-            <TextArea name="reason" required maxLength={500} rows={2} />
-          </Field>
+          <details>
+            <summary className="mut">Add a reason (optional)</summary>
+            <Field label="Reason for voiding">
+              <TextArea name="reason" maxLength={500} rows={2} />
+            </Field>
+          </details>
           <EsigningMessage state={state} />
           <div className="acts">
             <Button onClick={() => setOpen(false)}>Keep it</Button>

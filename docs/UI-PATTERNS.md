@@ -2,6 +2,16 @@
 
 The shared classes and components every screen uses. Each one mirrors a class or helper in the approved mockup (prototype-v14/index.html). Use these; do not add a second class for the same job. Shared CSS lives in src/styles/{tokens,base,layout,controls,data,nav,overlays}.css and utilities.css; module CSS files hold only what is specific to one module.
 
+## The round-4 rule: default look matches the mockup
+
+The default look of every screen matches the mockup. A working feature the mockup does not show is not deleted; it moves behind a control the mockup already has:
+
+- a row "..." menu where the mockup has one, otherwise one More menu per card or page head;
+- a row click into the drawer or detail page;
+- the toolbar's Filters popover where the mockup has a popover.
+
+Nothing users can do today is removed; only where it sits changes. Use MoreMenu (src/components/ui/MoreMenu.tsx, exported from "@/components/ui"): <MoreMenu label="More actions for X">{(close) => ...items...}</MoreMenu>. It is a small "..." button that opens a .pop menu and closes on an outside click or Escape. A rarely used form field the mockup lacks goes in a <details> fold inside its card (the workspace settings page folds Firm address, UEN and Time zone).
+
 ## Tables
 
 - DataTable (src/components/ui/DataTable.tsx) mirrors the mockup's table(). It is a server component: pass plain props, not client hooks.
@@ -24,7 +34,7 @@ The shared classes and components every screen uses. Each one mirrors a class or
 - Stat: hero (the ringed .stat.hero tile), on (.stat.on), tone "red", "amber", "violet" or "blue" for the number. Do not wrap the value in a coloured span.
 - Card takes an id, so a link such as #comments scrolls to it. Do not wrap a Card in a div just to give it an id.
 - EmptyState: outside a table it is one muted line, with the title and the description as two sentences ("No stages yet. Add the first stage."), so write both as sentences and never repeat the title in the description. Inside a table use table (DataTable does it for you): icon, bold title and hint.
-- Company names: lists, boards and pickers show shortCompanyName(name) (src/lib/labels/short-company-name.ts, no Pte. Ltd. and similar); a company's own page and its crumbs keep the full name.
+- Company names follow the mockup per screen: the Companies list shows the full legal name; other lists, boards and pickers show shortCompanyName(name) (src/lib/labels/short-company-name.ts, no Pte. Ltd. and similar); a company's own page and its crumbs keep the full name.
 - Toolbar: a .tools row holds the search and chips on the left and the right group (Filters, Columns) after it; a bare ColumnsChooser or a .tools-r keeps to the right when the toolbar wraps.
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
@@ -54,10 +64,11 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 ## Shell (already done; modules rely on it)
 
 - Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. Both pages exist (the Business Assistant stub and the client-link preview start page) with hidden entries in src/lib/nav/pages.ts.
-- Search palette (Ctrl K): pages plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
+- Workspace switcher (.cosel.ws-sel) shows only when the user belongs to 2 or more workspaces. The top bar wraps at 900px as in the mockup; only the brand name hides at 600px.
+- Search palette (Ctrl K): visible pages first (the home entry reads "Dashboard"), then hidden jump pages, plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
 - Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (draft or declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = the intake count, as in the mockup.
-- Ask Score window: not connected it is one block (Connect Score); connected it shows the intro, the questions asked with Score's note, question chips by page and the question box (Enter sends). Answers appear in Score. The notifications popover is a .card.notif-card with a .list of .li rows. The workspace picker is .cosel.ws-sel.
+- Ask Score window: not connected it is one block (Connect Score); connected it shows the intro, the questions asked with Score's note, question chips by page and the question box (Enter sends). Answers appear in Score. The notifications popover is a .card.notif-card with a .list of .li rows; the bell has no count badge. The workspace picker is .cosel.ws-sel.
 - Ask Score: openAskScore() (src/components/shell/open-ask-score.ts) opens the window from any client component; do not dispatch a Ctrl J keydown.
-- Nav: profile pages (/profile/*, /preview) belong to the "profile" section, which is not in the dock, so no dock item is active there and no tabs show.
+- Nav: profile pages (/profile/*) belong to the "profile" section, which is not in the dock, so no dock item is active there and no tabs show. The client-link preview (/preview, "Client link on a phone") belongs to Clients, so the Clients tabs show.
 - Controls that every module may use and must not copy: .field>.filter, .tools-search, .tools-l.fill, .input[type=file] (controls.css).
 - Theme: useTheme (src/components/shell/use-theme.ts) is the one source for every toggle.

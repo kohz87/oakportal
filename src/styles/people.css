@@ -28,10 +28,13 @@
 .spec-remove{margin-top:10px}
 /* Workspace settings form */
 .ws-form{max-width:720px}
+.ws-more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.ws-more>.stack{margin-top:10px}
 .logo-prev{justify-content:center;min-height:90px}
 .logo-prev img{max-height:70px}
 /* Preview a client link (staff): the phone frame content */
 .cl-pick{max-width:390px;margin:0 auto;width:100%;flex-wrap:nowrap}
+.cl-pick>.filter{flex:0 0 auto;max-width:none}
 .cl-pick select{flex:1 1 auto;min-width:0}
 .cl-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--hair)}
 .cl-secure{font-size:12px;color:var(--muted);display:flex;gap:4px;align-items:center}
@@ -68,3 +71,7 @@ code.wrap{overflow-wrap:anywhere}
 .t a.row-link .audit-t{font-weight:400}
 .filter-form{display:flex;flex-direction:column;gap:12px}
 @media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(96px,1.4fr) repeat(5,minmax(38px,1fr))}.perm.perm-5>b{font-size:11px}}
+/* A deferred button that fills its card, like the mockup's full-width card buttons. */
+.deferred-block .deferred{display:flex;width:100%}.deferred-block .deferred .btn{flex:1;justify-content:center}
+.mcp-trigger button.cell-link{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mcp-trigger button.cell-link b{color:var(--ink)}.mcp-trigger button.cell-link span{color:var(--muted);font-size:13px}

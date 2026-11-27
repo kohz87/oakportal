@@ -5,6 +5,7 @@ import { Avatar, ButtonLink, DeferredControl, Pill, type SelectOption } from "@/
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { fyeLabel } from "@/lib/labels/fye-label";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { OwnerChangeButton } from "./OwnerChangeButton";
@@ -31,7 +32,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
           <div className="co-meta">
             <span className="crumb">
               <Link href="/companies">Companies</Link>
-              {" / " + (c.displayAlias ?? c.name)}
+              {" / " + (c.displayAlias ?? shortCompanyName(c.name))}
             </span>
             <h1>{c.name}</h1>
             <span className="co-meta-line">

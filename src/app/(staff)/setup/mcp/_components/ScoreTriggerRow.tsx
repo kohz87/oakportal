@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useTransition } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { Dialog } from "@/components/ui";
 import type { ScoreTriggerView } from "@/server/score/score-trigger-view";
 import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
 import { ScoreTriggerForm } from "./ScoreTriggerForm";
@@ -11,7 +11,7 @@ export interface ScoreTriggerRowProps {
 }
 
 // One Score trigger as a mockup row: the trigger name, a line under it, and the on/off checkbox on the right, which
-// saves at once. The address and secret open in a dialog from the Set up or Edit button.
+// saves at once. The address and secret open in a dialog when the row is clicked.
 export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -39,12 +39,11 @@ export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
     : "Not set up: add its address and secret";
   return (
     <>
-      <label className="li mcp-trigger">
-        <span className="a">
+      <div className="li mcp-trigger">
+        <button type="button" className="cell-link a" aria-haspopup="dialog" title={trigger.configured ? "Edit trigger" : "Set up trigger"} onClick={() => setOpen(true)}>
           <b>{trigger.label}</b>
           <span>{error ?? sub}</span>
-        </span>
-        <Button size="sm" onClick={() => setOpen(true)}>{trigger.configured ? "Edit" : "Set up"}</Button>
+        </button>
         <input
           type="checkbox"
           aria-label={trigger.label + " switched on"}
@@ -52,7 +51,7 @@ export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
           disabled={pending || !trigger.configured}
           onChange={(event) => toggle(event.target.checked)}
         />
-      </label>
+      </div>
       <Dialog open={open} onClose={close} label={trigger.label}>
         <h2>{trigger.label}</h2>
         <ScoreTriggerForm trigger={trigger} onDone={close} />

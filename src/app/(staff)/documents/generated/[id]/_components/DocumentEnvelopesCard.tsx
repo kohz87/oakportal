@@ -11,7 +11,7 @@ export interface DocumentEnvelopesCardProps {
 // The e-signing envelopes made from this document. null means the person may not read e-signing.
 export function DocumentEnvelopesCard({ envelopes }: DocumentEnvelopesCardProps) {
   return (
-    <Card title="E-signing">
+    <Card title="E-signing envelopes">
       {envelopes === null ? (
         <EmptyState title="Not available" description="Your role cannot see e-signing envelopes." />
       ) : envelopes.length === 0 ? (

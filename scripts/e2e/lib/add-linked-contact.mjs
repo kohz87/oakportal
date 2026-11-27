@@ -1,5 +1,6 @@
 import { NAME } from "./config.mjs";
 import { go } from "./go.mjs";
+import { clickUntil } from "./click-until.mjs";
 import { dialog } from "./dialog.mjs";
 import { openDialog } from "./open-dialog.mjs";
 import { state } from "./state.mjs";
@@ -14,6 +15,7 @@ export async function addLinkedContact(page) {
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/contacts\/c[a-z0-9]+$/, { timeout: 20000 });
   await go(page, "/companies/" + state.companyId + "?tab=contacts");
+  await clickUntil(page.getByRole("button", { name: "More actions for contacts" }), page.getByRole("button", { name: "Link contact" }));
   await openDialog(page, page.getByRole("button", { name: "Link contact" }));
   await dialog(page).locator('[name="search"]').fill(fullName);
   await dialog(page).getByRole("button", { name: "Search", exact: true }).click();

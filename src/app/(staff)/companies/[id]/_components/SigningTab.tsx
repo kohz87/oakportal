@@ -1,3 +1,4 @@
+import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import { ButtonLink, Card, EmptyState, ListRow, StatusPill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
@@ -6,7 +7,7 @@ import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { signedText } from "../../../documents/esigning/_components/envelope-list-row";
 
 // The Signing tab (mockup): a list of this company's envelopes, each row opening the envelope, with "k of n signed ·
-// sent" under the name and the status on the right. New envelope (under the list) opens the wizard with this company filled in.
+// sent" under the name and the status on the right. New envelope (in the card's More menu) opens the wizard with this company filled in.
 export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: Ctx }) {
   let result: Awaited<ReturnType<typeof listEnvelopes>>;
   try {
@@ -20,7 +21,17 @@ export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: C
     );
   }
   return (
-    <Card title="Signing" subtitle="Envelopes for this company">
+    <Card
+      title="Signing"
+      subtitle="Envelopes for this company"
+      actions={
+        <TaskMoreMenu>
+          <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} icon="plus">
+            New envelope
+          </ButtonLink>
+        </TaskMoreMenu>
+      }
+    >
       <div className="list">
         {result.rows.map((row) => (
           <ListRow
@@ -32,11 +43,6 @@ export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: C
           />
         ))}
         {result.rows.length === 0 ? <div className="empty">No envelopes</div> : null}
-      </div>
-      <div className="acts">
-        <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} size="sm" icon="plus">
-          New envelope
-        </ButtonLink>
       </div>
       {result.total > result.rows.length ? (
         <p className="foot-note">Showing the latest {result.rows.length} of {result.total} envelopes.</p>

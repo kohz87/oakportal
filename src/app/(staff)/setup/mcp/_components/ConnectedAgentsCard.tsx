@@ -8,7 +8,7 @@ export function ConnectedAgentsCard({ rows }: { rows: readonly TokenDisplayRow[]
   const active = rows.filter((row) => row.canRevoke);
   const gone = rows.length - active.length;
   return (
-    <Card title="Connected agents" subtitle="A token is shown once, when it is made. Only its prefix stays visible.">
+    <Card title="Connected agents">
       {active.length === 0 ? (
         <div className="empty">
           <b>No agents connected yet</b>

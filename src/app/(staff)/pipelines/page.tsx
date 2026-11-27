@@ -44,9 +44,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </>
         }
       />
-      <div className="tools">
-        <PipelinesViewSwitch archived={archived} />
-      </div>
     </>
   );
   if (archived) {
@@ -54,6 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <>
         {header}
         <ArchivedPipelineList pipelines={pipelines} canUpdate={canUpdate} />
+        <PipelinesViewSwitch archived />
       </>
     );
   }
@@ -113,6 +111,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <PipelineBuilder pipeline={builder} />
         </>
       ) : null}
+      <PipelinesViewSwitch archived={false} />
     </>
   );
 }

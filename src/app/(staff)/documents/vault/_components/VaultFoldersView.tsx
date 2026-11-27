@@ -3,6 +3,8 @@ import { Icon, Pill } from "@/components/ui";
 import { DocumentCategory } from "@/generated/prisma/enums";
 import type { Ctx } from "@/lib/ctx/types";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { formatDate } from "@/lib/time/format";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
@@ -10,7 +12,6 @@ import type { PipelineStatus } from "@/generated/prisma/enums";
 import { buildVaultHref } from "../_lib/vault-href";
 import { queueStatusTone } from "../_lib/queue-status-tone";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
-import { VaultFolderCompanyPicker } from "./VaultFolderCompanyPicker";
 
 export interface VaultFoldersViewProps {
   ctx: Ctx;
@@ -20,18 +21,18 @@ export interface VaultFoldersViewProps {
 
 // Client folders: one client's documents, grouped into a folder per category.
 export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersViewProps) {
-  const companyId = params.companyId || companies[0]?.value || "";
+  // The client comes from the company picked in the top bar (or ?companyId=); with none picked, the first client.
+  const companyId = params.companyId || (await readCompanyScope(ctx)) || companies[0]?.value || "";
   const list = companyId ? await listVaultDocuments(ctx, { companyId, limit: 500 }) : { rows: [] };
   const countOf = (category: string) => list.rows.filter((row) => row.category === category).length;
   const categories = Object.values(DocumentCategory);
   const open = params.folder || categories.find((category) => countOf(category) > 0) || categories[0];
   const docs = list.rows.filter((row) => row.category === open);
-  const companyName = companies.find((company) => company.value === companyId)?.label ?? "Client";
+  const companyName = shortCompanyName(companies.find((company) => company.value === companyId)?.label ?? "Client");
   return (
     <div className="row">
       <nav className="card vault-folders" aria-label="Folders">
         <span className="vault-folders-h">{companyName} folders</span>
-        <VaultFolderCompanyPicker companies={companies} value={companyId} />
         {categories.map((category) => (
           <Link
             key={category}
@@ -46,6 +47,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
             <span className="mut">{countOf(category) || ""}</span>
           </Link>
         ))}
+        <span className="vault-folders-note">Pick another client with the company selector.</span>
       </nav>
       <section className="card grow">
         <h2>{humanizeEnum(open)}</h2>

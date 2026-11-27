@@ -577,21 +577,21 @@ scripts/backup/parse-decrypt-args.ts — argument parsing (refuses options)
 scripts/backup/read-password-from-stdin.ts — first line of piped stdin
 scripts/backup/read-password-from-tty.ts — no-echo prompt
 scripts/backup/read-password.ts — TTY or stdin password reader
-scripts/e2e/flows/f01-add-company.mjs — flow 1: add a company with one officer and one shareholder
+scripts/e2e/flows/f01-add-company.mjs — E2E: add company, opening the More menu first.
 scripts/e2e/flows/f02-assign-service.mjs — flow 2: assign a service
 scripts/e2e/flows/f03-deadline-listed.mjs — flow 3: the deadline appears on Deadlines
-scripts/e2e/flows/f04-task-pipeline.mjs — flow 4: create a task and complete its first stage
+scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create task through Company/Pipeline only, find it by the generated title"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1197,"cache_read_input_tokens":217773,"output_tokens":3237,"output_tokens_details":{"thinking_tokens":50},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":1197},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":3237,"cache_read_input_tokens":217773,"cache_creation_input_tokens":1197,"cache_creation":{"ephemeral_5m_input_tokens":1197,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"serverClassifierRequest":"03ffb25f-cc90-4d6c-98d3-e39202079b5d","apiBlockIndex":1,"requestId":"req_011ChSuAcdqMLty7dyip5wcE","requestRef":"c78ad6da-4028-472b-932d-8a2ef9e1be8f","requestedModel":"claude-sonnet-5-5","promptCacheRequested":"5m","attributionAgent":"general-purpose","type":"assistant","uuid":"4278538e-efa5-47e9-8aaf-f7886de5da42","timestamp":"2026-11-27T05:43:37.933Z","advisorModel":"claude-fable-5-2","effort":"medium","perTurnEffort":"medium","madeBy":"model","userType":"external","entrypoint":"cli","cwd":"/home/raven/oaktree/oakportal/app","sessionId":"c8a12f32-349e-485e-81f0-2fee725184c5","version":"2.1.332","gitBranch":"HEAD","slug":"glittery-wobbling-wave-of-c8a12f32-349e-485e-81f0-2fee725184c5","dataFlowOn":true}
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
-scripts/e2e/flows/f06-generate-document.mjs — flow 6: generate, edit and finalise a document
-scripts/e2e/flows/f07-esign.mjs — flow 7: e-sign from the outbox link, check completion and the vault copy
-scripts/e2e/flows/f08-vault-invoice.mjs — flow 8: upload an invoice without AI, enter details and approve
-scripts/e2e/flows/f09-log-communication.mjs — flow 9: log a call
+scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
+scripts/e2e/flows/f07-esign.mjs — opens the Issued documents menu to check the signed copy
+scripts/e2e/flows/f08-vault-invoice.mjs — uses the "Upload without AI extraction" checkbox and no Start upload click
+scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards
 scripts/e2e/lib/read-oakcloud-password.mjs — reads the backup password for flow 12 from the env or the file beside the backup (never printed)
 scripts/e2e/lib/wait-for-import-status.mjs — waits for a status pill label on the import page
 scripts/e2e/flows/f12-oakcloud-import.mjs — flow 12: upload, preview and import the fixture Oakcloud backup, then check both workspaces verified (runs only with E2E_OAKCLOUD_BACKUP)
-scripts/e2e/flows/f11-vault-merge.mjs — flow 11: upload two PDFs with merge on, proving the merge worker starts under the real server
-scripts/e2e/lib/add-linked-contact.mjs — creates a contact with an email and links it to the e2e company
+scripts/e2e/flows/f11-vault-merge.mjs — no Start upload click"}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":1693,"cache_read_input_tokens":224710,"output_tokens":3396,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":1693},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":3396,"cache_read_input_tokens":224710,"cache_creation_input_tokens":1693,"cache_creation":{"ephemeral_5m_input_tokens":1693,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"serverClassifierRequest":"7e0c6a37-372d-4a4c-a0d3-40bd03ea58bc","apiBlockIndex":0,"requestId":"req_011ChSu4UAggZTox8ErZQKLw","requestRef":"213e7e9d-09ff-4c14-975a-f63ff90bfa00","requestedModel":"claude-sonnet-5-5","promptCacheRequested":"5m","attributionAgent":"general-purpose","type":"assistant","uuid":"d135fd4c-44ba-4ace-8255-08419034ca5c","timestamp":"2026-11-27T05:42:14.123Z","advisorModel":"claude-fable-5-2","effort":"medium","perTurnEffort":"medium","madeBy":"model","userType":"external","entrypoint":"cli","cwd":"/home/raven/oaktree/oakportal/app","sessionId":"c8a12f32-349e-485e-81f0-2fee725184c5","version":"2.1.332","gitBranch":"HEAD","slug":"glittery-wobbling-wave-of-c8a12f32-349e-485e-81f0-2fee725184c5","dataFlowOn":true}
+scripts/e2e/lib/add-linked-contact.mjs — E2E: link a contact from the contacts More menu."}],"container":null,"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"usage":{"input_tokens":2,"cache_creation_input_tokens":416,"cache_read_input_tokens":300566,"output_tokens":4063,"output_tokens_details":{"thinking_tokens":0},"server_tool_use":{"web_search_requests":0,"web_fetch_requests":0},"service_tier":"standard","cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":416},"inference_geo":"global","iterations":[{"input_tokens":2,"output_tokens":4063,"cache_read_input_tokens":300566,"cache_creation_input_tokens":416,"cache_creation":{"ephemeral_5m_input_tokens":416,"ephemeral_1h_input_tokens":0},"type":"message"}],"speed":"standard","fallback_credit":null},"input_transformations":[],"diagnostics":null,"context_management":null},"serverClassifierRequest":"6706a616-beaa-42f9-93e3-3d8d502af333","apiBlockIndex":0,"requestId":"req_011ChSurC2MTZropcqsda5WP","requestRef":"8c95f04b-d83b-4c48-ab17-aae64d70bb99","requestedModel":"claude-sonnet-5-5","promptCacheRequested":"5m","attributionAgent":"general-purpose","type":"assistant","uuid":"6c2f347a-746e-4db1-9003-f6ee6c21bce1","timestamp":"2026-11-27T05:52:40.484Z","advisorModel":"claude-fable-5-2","effort":"medium","perTurnEffort":"medium","madeBy":"model","userType":"external","entrypoint":"cli","cwd":"/home/raven/oaktree/oakportal/app","sessionId":"c8a12f32-349e-485e-81f0-2fee725184c5","version":"2.1.332","gitBranch":"HEAD","slug":"glittery-wobbling-wave-of-c8a12f32-349e-485e-81f0-2fee725184c5","dataFlowOn":true}
 scripts/e2e/lib/build-envelope.mjs — walks the New envelope wizard to the review step with one signer
 scripts/e2e/lib/check-mail-mode.mjs — refuses to run unless MAIL_MODE is outbox
 scripts/e2e/lib/check.mjs — throws a readable error when an expectation is not met
@@ -630,7 +630,7 @@ tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word,
 tests/integration/oakcloud-import-upload.test.ts — upload, refusal, access, route and pick tests (engine not needed).
 tests/integration/oakcloud-import.test.ts — fixture backup into the test database: dry run, real run, repeat run, verify, report hygiene
 
-scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and notes (modals and vault document tabs click their control; dark views for dashboard, companies, tasks, vault document, envelope, form builder, login, client overview, billing, fx, mcp and audit)
+scripts/mockup-compare/views.json — fixed capture states for clientlink, verify and billing-billed
 scripts/mockup-compare/run.mjs — entry point; captures screenshots, styles, tokens and index
 scripts/mockup-compare/lib/constants.mjs — paths, widths, BASE_URL, PUBLIC_URL (falls back to the staff origin) and mockup file defaults
 scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards mode with a base tag and opens one view by its hash
@@ -638,7 +638,7 @@ scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for o
 scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
 scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
-scripts/mockup-compare/lib/resolve-app-url.mjs — Oakportal URL with record ids resolved as check-screens does, and [task] for the tasks drawer
+scripts/mockup-compare/lib/resolve-app-url.mjs — also fills `[company]` in a view route
 scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links
 scripts/mockup-compare/lib/run-clicks.mjs — clicks step selectors, reports the first one not found
 scripts/mockup-compare/lib/visit-side.mjs — opens one side, reads styles, takes a full-page screenshot

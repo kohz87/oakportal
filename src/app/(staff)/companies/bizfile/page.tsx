@@ -7,7 +7,7 @@ import { BizfileUploadForm } from "./_components/BizfileUploadForm";
 
 export const metadata: Metadata = { title: "Upload BizFile · Oakportal" };
 
-// BizFile upload. The file goes to the vault, AI reads the business profile, and every change waits in the intake inbox.
+// BizFile upload. Choosing a file uploads it for the company picked in the settings card. The file goes to the vault, AI reads the business profile, and every change waits in the intake inbox.
 export default async function Page() {
   const ctx = await requireCtx();
   const companies = await listVaultCompanyOptions(ctx);
@@ -20,10 +20,19 @@ export default async function Page() {
       />
       <div className="row">
         <section className="card grow co-top">
-          <BizfileUploadForm companies={companies.map((company) => ({ id: company.id, name: company.name }))} />
+          <BizfileUploadForm />
         </section>
         <aside className="side-col">
           <Card title="Extraction settings">
+            <Field label="Company">
+              <SelectInput
+                name="companyId"
+                form="bizfile-form"
+                required
+                defaultValue=""
+                options={[{ value: "", label: "Choose a company" }, ...companies.map((company) => ({ value: company.id, label: company.name }))]}
+              />
+            </Field>
             <Field label="AI model">
               <SelectInput
                 name="aiModel"

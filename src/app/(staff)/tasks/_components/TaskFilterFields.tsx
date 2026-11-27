@@ -20,11 +20,22 @@ const STATUS_OPTIONS: SelectOption[] = [
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
-// The selects inside the Filters popover. Each one applies as soon as it changes.
+const QUICK_OPTIONS: SelectOption[] = [
+  { value: "", label: "All tasks" },
+  { value: "mine", label: "Owned by me" },
+  { value: "dueThisWeek", label: "Due this week" },
+  { value: "waitingOnClient", label: "Waiting on client" },
+  { value: "overdue", label: "Overdue" },
+];
+
+// The selects inside the "..." filters menu. Each one applies as soon as it changes.
 export function TaskFilterFields({ filters, companies, owners }: TaskFilterFieldsProps) {
   const setFilter = useUrlFilter();
   return (
     <>
+      <Field label="Show">
+        <SelectInput name="quick" options={QUICK_OPTIONS} value={filters.quick ?? ""} onChange={(e) => setFilter("quick", e.target.value)} />
+      </Field>
       <Field label="Status">
         <SelectInput name="status" options={STATUS_OPTIONS} value={filters.status ?? ""} onChange={(e) => setFilter("status", e.target.value)} />
       </Field>

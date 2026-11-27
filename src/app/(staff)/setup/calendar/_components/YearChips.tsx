@@ -7,20 +7,19 @@ export interface YearChipsProps {
   selected: number | undefined;
 }
 
-// Holiday years as links, so one year shows at a time.
+// The other holiday years as quiet links under the list, so one year shows at a time and the card keeps the mockup's look.
 export function YearChips({ calendarId, years, selected }: YearChipsProps) {
+  const others = years.filter((year) => year !== selected);
+  if (others.length === 0) return null;
   return (
-    <div className="chips" role="group" aria-label="Holiday year">
-      {years.map((year) => (
-        <Link
-          key={year}
-          href={calendarHref(calendarId, year)}
-          className={year === selected ? "chip on" : "chip"}
-          aria-current={year === selected ? "page" : undefined}
-        >
-          {year}
-        </Link>
+    <p className="foot-note" role="group" aria-label="Holiday year">
+      Other years:{" "}
+      {others.map((year, index) => (
+        <span key={year}>
+          {index > 0 ? ", " : ""}
+          <Link href={calendarHref(calendarId, year)}>{year}</Link>
+        </span>
       ))}
-    </div>
+    </p>
   );
 }

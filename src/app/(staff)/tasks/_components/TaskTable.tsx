@@ -54,9 +54,9 @@ export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <div className="tools-r">
-          {filters}
+          <>{filters}</>
           <ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />
         </div>
       </div>

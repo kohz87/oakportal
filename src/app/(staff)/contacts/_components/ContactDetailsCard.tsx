@@ -1,4 +1,4 @@
-import { Card, KeyValue, Pill, type KeyValuePair } from "@/components/ui";
+import { Card, KeyValue, type KeyValuePair } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { AddContactDetailButton } from "./AddContactDetailButton";
 import { purposePills } from "./purpose-pills";
@@ -28,7 +28,7 @@ const DETAIL_TYPE_LABEL: Record<string, string> = {
   OTHER: "Other",
 };
 
-// Profile of one contact: masked ID with reveal, nationality, contact details with add and remove.
+// Profile of one contact: masked ID with reveal, nationality and contact details; add and remove are in the card's More menu.
 export function ContactDetailsCard({ contactId, idNumberMasked, identificationType, nationality, details }: ContactDetailsCardProps) {
   const pairs: KeyValuePair[] = [
     [
@@ -43,21 +43,27 @@ export function ContactDetailsCard({ contactId, idNumberMasked, identificationTy
     ["Nationality", nationality ?? "—"],
   ];
   for (const detail of details) {
-    pairs.push([
-      DETAIL_TYPE_LABEL[detail.detailType] ?? "Detail",
-      <span key={detail.id} className="contact-inline">
-        {detail.value}
-        {purposePills(detail).map((text) => (
-          <Pill key={text} tone="grey">
-            {text}
-          </Pill>
-        ))}
-        <RemoveDetailButton contactId={contactId} detailId={detail.id} />
-      </span>,
-    ]);
+    pairs.push([DETAIL_TYPE_LABEL[detail.detailType] ?? "Detail", detail.value]);
   }
   return (
-    <Card title="Details" actions={<AddContactDetailButton contactId={contactId} />}>
+    <Card
+      title="Details"
+      actions={
+        <AddContactDetailButton contactId={contactId}>
+          {details.map((detail) => {
+            const purposes = purposePills(detail);
+            return (
+              <RemoveDetailButton
+                key={detail.id}
+                contactId={contactId}
+                detailId={detail.id}
+                label={detail.value + (purposes.length > 0 ? " (" + purposes.join(", ") + ")" : "")}
+              />
+            );
+          })}
+        </AddContactDetailButton>
+      }
+    >
       <KeyValue pairs={pairs} />
     </Card>
   );

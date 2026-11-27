@@ -12,7 +12,8 @@
 .li.money-source { border: 1.5px solid var(--hair); background: var(--card); }
 .li.money-source-on { border-color: var(--oak); }
 .coa-group { display: flex; flex-direction: column; gap: 4px; }
-.coa-row { flex-wrap: wrap; }
+.coa-row { flex-wrap: nowrap; }
+.coa-node .coa-head { justify-content: space-between; }
 .coa-head { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .pills { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .li.coa-node { background: var(--card); border: 1px solid var(--hair); }

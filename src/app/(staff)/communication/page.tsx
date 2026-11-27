@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DataTable, DeferredControl, PageHead } from "@/components/ui";
+import { Card, DataTable, DeferredControl, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
@@ -18,9 +18,12 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // Communication (mockup): the "Matched emails" table (subject, company, from, received) beside the Mailbox settings
 // card, emails only and with the subject alone. The call, meeting and note log is its own card underneath: its
-// filters sit in the Filter menu and apply on change, and logging one is the button in that card's header. Sync now and the mailbox settings are deferred (DECISIONS.md).
+// filters sit in the Filter menu and apply on change, and logging one is in the More menu of the Matched emails card, which also shows or hides this card. Sync now and the mailbox settings are deferred (DECISIONS.md).
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
-  const filters = parseCommunicationFilters(await searchParams);
+  const rawParams = await searchParams;
+  const filters = parseCommunicationFilters(rawParams);
+  // The calls, meetings and notes card is not in the mockup: it shows from the More menu (?log=1) or while a filter is set.
+  const showLog = rawParams.log === "1" || Boolean(filters.companyId || filters.channel || filters.direction);
   const ctx = await requireCtx();
   // Without companies:read the company list is not loaded, so the company filter, the company select and the links are left out.
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
@@ -43,8 +46,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       />
       <div className="row">
         <div className="grow co-stack">
-          <section className="card">
-            <h2>Matched emails</h2>
+          <Card
+            title="Matched emails"
+            actions={<LogCommunicationButton companies={companyOptions ?? undefined} logShown={showLog} />}
+          >
             <DataTable
               columns={communicationColumns(canReadCompanies)}
               rows={emails}
@@ -52,7 +57,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               emptyText="No matched emails yet"
               emptyHint="Emails from the mailbox appear here once the connector is on."
             />
-          </section>
+          </Card>
+          {showLog ? (
           <section className="card">
             <div className="card-h">
               <div className="stack">
@@ -61,7 +67,6 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               </div>
               <span className="acts">
                 <CommunicationFilters companies={companyOptions ?? undefined} filters={filters} />
-                {companyOptions ? <LogCommunicationButton companies={companyOptions} /> : null}
               </span>
             </div>
             <DataTable
@@ -72,6 +77,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               emptyHint="Log a call, meeting or note against a company."
             />
           </section>
+          ) : null}
         </div>
         <aside className="side-col">
           <MailboxSettingsCard />

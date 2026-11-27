@@ -6,8 +6,7 @@ import { SERVICE_STATUS_VIEWS, type ServicesSearch, type ServiceStatusView } fro
 const STATUS_LABELS = { active: "Active", paused: "Paused", ended: "Ended", all: "All", archived: "Archived" } as const;
 const TABS = SERVICE_STATUS_VIEWS.filter((value) => value !== "archived");
 
-// The service status tabs (Active, Paused, Ended, All) with their counts, as in the mockup; Archived is a chip beside them so
-// the tabs stay on one line. All are links, so the choice lives in the URL and keeps the search and the family.
+// The service status tabs (Active, Paused, Ended, All) with their counts, as in the mockup; Archived sits in the table's "..." menu. All are links, so the choice lives in the URL and keeps the search and the family.
 export function ServicesSwitches({ search, counts }: { search: ServicesSearch; counts: ServiceStatusCounts }) {
   const status: ServiceStatusView = search.status ?? "active";
   return (
@@ -20,9 +19,6 @@ export function ServicesSwitches({ search, counts }: { search: ServicesSearch; c
           </Link>
         ))}
       </nav>
-      <Link href={servicesHref(search, { status: "archived", service: undefined })} className={status === "archived" ? "chip on" : "chip"} aria-current={status === "archived" ? "page" : undefined}>
-        {STATUS_LABELS.archived}
-      </Link>
     </>
   );
 }

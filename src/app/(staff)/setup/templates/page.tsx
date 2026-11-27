@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: PageProps) {
             </form>
           }
         />
-        <span className="foot-note">Open a template to edit it and preview the PDF.</span>
+        <span className="foot-note">Open a template to generate from it, or use Edit to change it and preview the PDF.</span>
       </section>
     </>
   );

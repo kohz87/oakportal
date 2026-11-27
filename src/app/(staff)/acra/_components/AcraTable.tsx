@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, StatusPill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, MoreMenu, DataTable, StatusPill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { formatAcraDate } from "../_lib/format-acra-date";
 
 export interface AcraRow {
@@ -11,7 +11,7 @@ export interface AcraRow {
   entityStatus: string;
   registrationIncorporateDate: string | null;
   primarySsic: string;
-  /** The row's action: Open client or Add as prospect. */
+  /** The row's action, shown in the row's More menu: Open client or Add as prospect. */
   action: ReactNode;
 }
 
@@ -52,7 +52,7 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.uen}
-        rowActions={(row) => row.action}
+        rowActions={(row) => <MoreMenu label={"More actions for " + row.entityName}>{() => row.action}</MoreMenu>}
         emptyText={emptyText}
         emptyHint={emptyHint}
       />

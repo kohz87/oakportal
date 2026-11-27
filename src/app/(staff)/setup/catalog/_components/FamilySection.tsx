@@ -5,7 +5,6 @@ import { archiveFamilyAction } from "../actions/archive-family-action";
 import { ArchiveButton } from "./ArchiveButton";
 import { FamilyFormDialog } from "./FamilyFormDialog";
 import { VariantFormDialog } from "./VariantFormDialog";
-import { VariantMoreMenu } from "./VariantMoreMenu";
 import { VariantRow } from "./VariantRow";
 
 export interface FamilySectionProps {
@@ -13,40 +12,39 @@ export interface FamilySectionProps {
   rules: readonly AttachableRule[];
 }
 
-// One service family: its details, its variants, and the family actions.
+// One service family: its variants, Add variant and Archive in the header (as in the mockup). Edit family opens from a
+// click on the family name.
 export function FamilySection({ family, rules }: FamilySectionProps) {
   return (
     <Card
       title={
         <>
-          {family.name} <Pill tone="grey">{family.code}</Pill> <Pill tone={family.isActive ? "green" : "grey"}>{family.isActive ? "Active" : "Inactive"}</Pill>
+          <FamilyFormDialog
+            family={{
+              id: family.id,
+              code: family.code,
+              name: family.name,
+              description: family.description,
+              displayColor: family.displayColor,
+              displayOrder: family.displayOrder,
+            }}
+            triggerLabel={family.name}
+            asTitle
+          />{" "}
+          <Pill tone="grey">{family.code}</Pill> <Pill tone={family.isActive ? "green" : "grey"}>{family.isActive ? "Active" : "Inactive"}</Pill>
         </>
       }
       subtitle={family.description ?? undefined}
       actions={
         <span className="svc-inline">
           <VariantFormDialog familyId={family.id} triggerLabel="Add variant" triggerIcon="plus" size="sm" />
-          <VariantMoreMenu>
-            <FamilyFormDialog
-              family={{
-                id: family.id,
-                code: family.code,
-                name: family.name,
-                description: family.description,
-                displayColor: family.displayColor,
-                displayOrder: family.displayOrder,
-              }}
-              triggerLabel="Edit family"
-              size="sm"
-            />
-            <ArchiveButton
-              action={archiveFamilyAction}
-              name="familyId"
-              value={family.id}
-              label="Archive"
-              confirmText={"Archive " + family.name + "? Its variants must be archived first."}
-            />
-          </VariantMoreMenu>
+          <ArchiveButton
+            action={archiveFamilyAction}
+            name="familyId"
+            value={family.id}
+            label="Archive"
+            confirmText={"Archive " + family.name + "? Its variants must be archived first."}
+          />
         </span>
       }
     >

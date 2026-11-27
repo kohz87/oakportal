@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button, Dialog } from "@/components/ui";
 import type { CompanyOption } from "@/server/coa/list-company-options";
@@ -13,15 +13,23 @@ export interface AccountRowActionsProps {
   account: AccountDto;
   accounts: readonly AccountDto[];
   companies: readonly CompanyOption[];
+  /** When given, the row's own content is the button that opens the edit dialog (a row click); otherwise an Edit pen shows. */
+  children?: ReactNode;
 }
 
-// One Edit (pen) button per account; Delete sits inside the edit dialog, and only for accounts that are not system accounts.
-export function AccountRowActions({ account, accounts, companies }: AccountRowActionsProps) {
+// The edit dialog of one account, opened by a click on its row (or an Edit pen when there is no row content); Delete sits inside the edit dialog, and only for accounts that are not system accounts.
+export function AccountRowActions({ account, accounts, companies, children }: AccountRowActionsProps) {
   const [editing, setEditing] = useState(false);
   const [archiveState, archiveAction, archiving] = useActionState(archiveAccountAction, null);
   return (
     <>
-      <Button size="sm" icon="pen" aria-label={"Edit " + account.code} title={"Edit " + account.code} onClick={() => setEditing(true)} />
+      {children ? (
+        <button type="button" className="coa-head" aria-haspopup="dialog" title={"Edit " + account.code} onClick={() => setEditing(true)}>
+          {children}
+        </button>
+      ) : (
+        <Button size="sm" icon="pen" aria-label={"Edit " + account.code} title={"Edit " + account.code} onClick={() => setEditing(true)} />
+      )}
       <Dialog open={editing} onClose={() => setEditing(false)} label="Edit account">
         <h2>Edit {account.code}</h2>
         <AccountForm

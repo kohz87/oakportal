@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: PageProps) {
   return (
     <>
       {head}
-      <CalendarPicker calendars={calendars} selectedId={calendar.id} />
+      {calendars.length > 1 ? <CalendarPicker calendars={calendars} selectedId={calendar.id} /> : null}
       <div key={calendar.id} className="grid cal-top">
         <PublicHolidayCard calendar={calendar} />
         <WeekendDaysCard calendarId={calendar.id} calendarName={calendar.name} revision={calendar.revision} weekendDays={calendar.weekendDays} />

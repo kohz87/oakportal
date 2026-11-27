@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { getDraft } from "@/server/forms/get-draft";
 import { getDraftResumeUrl } from "@/server/forms/get-draft-resume-url";
 import { getForm } from "@/server/forms/get-form";
+import { formatExpiryDate } from "../../../_lib/format-expiry-date";
 import { CopyLinkButton } from "../../../_components/CopyLinkButton";
 import { DraftReminderButtons } from "./_components/DraftReminderButtons";
 import { DeleteDraftButton } from "./_components/DeleteDraftButton";
@@ -43,7 +44,7 @@ export default async function Page(props: { params: Promise<{ id: string; did: s
           </>
         }
         title={who}
-        subtitle={"Saved " + formatDateTime(draft.lastSavedAt) + " · " + progress + "% done · link expires " + formatDateTime(draft.expiresAt)}
+        subtitle={"Saved " + formatRelativeDateTime(draft.lastSavedAt) + " · " + progress + "% done · link expires " + formatExpiryDate(draft.expiresAt)}
         actions={
           <>
             <DeleteDraftButton formId={id} draftId={did} />

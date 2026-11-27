@@ -4,6 +4,7 @@ import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { envelopeOnlySchema } from "./schemas";
+import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
 
 // Full view of one envelope for the envelope page and for the wizard to resume a draft. Removed signers are left out. Link tokens, hashes and ciphertexts never leave this function:
@@ -32,7 +33,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       where: { envelopeId: envelope.id, removedAt: null },
       select: {
         id: true, name: true, email: true, address: true, contactId: true, officerId: true, role: true, type: true, signingOrder: true, signingGroup: true,
-        status: true, requiresAccessCode: true, accessMode: true, colorTag: true, accessTokenEncrypted: true,
+        status: true, requiresAccessCode: true, accessCodeAttempts: true, accessMode: true, colorTag: true, accessTokenEncrypted: true,
         viewedAt: true, signedAt: true, declinedAt: true, declineReason: true,
       },
       orderBy: { createdAt: "asc" },
@@ -88,8 +89,9 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       ...doc,
       sourceId: sourceIdFor({ sourceKind: doc.sourceKind, vaultDocumentId, generatedDocumentId, storedFileId, sharePointItemId }),
     })),
-    recipients: recipients.map(({ accessTokenEncrypted, ...recipient }) => ({
+    recipients: recipients.map(({ accessTokenEncrypted, accessCodeAttempts, ...recipient }) => ({
       ...recipient,
+      accessCodeLocked: recipient.requiresAccessCode && accessCodeAttempts >= ACCESS_CODE_MAX_ATTEMPTS,
       linkAvailable: accessTokenEncrypted !== null,
       documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
     })),

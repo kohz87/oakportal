@@ -8,11 +8,11 @@ export async function f08VaultInvoice(page) {
   const fileName = "E2E-invoice-" + state.stamp + ".pdf";
   const bytes = await makeInvoicePdf("INV-E2E-" + state.stamp.slice(-4), ["E2E Harbourline Logistics Pte. Ltd.", "Total S$1,090.00"]);
   await go(page, "/documents/vault/upload");
-  await page.getByLabel("Reading").selectOption({ label: "Upload without AI" });
+  await page.getByLabel("Upload without AI extraction").check();
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
   if (state.companyName) await page.locator("select").filter({ hasText: "No company" }).selectOption({ label: state.companyName });
   await page.locator('input[type="file"]').setInputFiles({ name: fileName, mimeType: "application/pdf", buffer: bytes });
-  await page.getByRole("button", { name: "Start upload" }).click();
+  // The files are queued and sent as soon as they are picked.
   const open = page.getByRole("link", { name: "Open in the vault" });
   await open.waitFor({ timeout: 40000 });
   await open.click();

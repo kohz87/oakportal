@@ -66,7 +66,7 @@ export default async function Page({ searchParams }: PageProps) {
   );
   const filterBar = (
     <Suspense fallback={null}>
-      <TaskFilterBar filters={filters} companies={companyOptions} owners={ownerOptions} />
+      <TaskFilterBar filters={filters} companies={companyOptions} owners={ownerOptions} search={filters.view === "board" ? search : undefined} />
     </Suspense>
   );
   return (
@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href="/pipelines">Manage pipelines</ButtonLink>
-            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} />
+            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={filters.companyId} />
           </>
         }
       />
@@ -87,12 +87,7 @@ export default async function Page({ searchParams }: PageProps) {
           <TaskActiveFilters filters={filters} companies={companyOptions} owners={ownerOptions} />
         </div>
         <div className="tools-r">
-          {filters.view === "board" ? (
-            <>
-              {search}
-              {filterBar}
-            </>
-          ) : null}
+          {filters.view === "board" ? filterBar : null}
           <Suspense fallback={null}>
             <TaskViewToggle view={filters.view} />
           </Suspense>

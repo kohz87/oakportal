@@ -16,7 +16,7 @@ export interface AccountTreeProps {
 }
 
 // The chart as the mockup's accordion: one row per heading account (type and System pills, "N accounts"), one open at a
-// time (the first by default), with its accounts indented under it.
+// time (the first by default), with its accounts indented under it. A child row opens its edit dialog on click.
 export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
   const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
   return (
@@ -40,21 +40,21 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
               </button>
               <span className="pills">
                 <Pill tone={accountTypeTone(root.accountType)}>{accountTypeLabel(root.accountType)}</Pill>
-                {root.isSystem ? <Pill tone="violet">System</Pill> : null}
-                <AccountRowActions account={root} accounts={accounts} companies={companies} />
+                {root.isSystem ? <Pill tone="violet">System</Pill> : <AccountRowActions account={root} accounts={accounts} companies={companies} />}
               </span>
             </div>
             {open
               ? children.map((node) => (
                   <div key={node.id} className={"li boxed coa-row coa-node coa-depth-" + Math.min(node.depth - 1, 6)}>
-                    <span className="a">
-                      <b>{node.code} · {node.name}</b>
-                      <span>{node.isHeader ? "Heading" : "Posting account"}</span>
-                    </span>
-                    <span className="pills">
-                      <Pill tone={node.status === "ACTIVE" ? "green" : "grey"}>{node.status === "ACTIVE" ? "Active" : "Inactive"}</Pill>
-                      <AccountRowActions account={node} accounts={accounts} companies={companies} />
-                    </span>
+                    <AccountRowActions account={node} accounts={accounts} companies={companies}>
+                      <span className="a">
+                        <b>{node.code} · {node.name}</b>
+                        <span>{node.isHeader ? "Heading" : "Posting account"}</span>
+                      </span>
+                      <span className="pills">
+                        <Pill tone={node.status === "ACTIVE" ? "green" : "grey"}>{node.status === "ACTIVE" ? "Active" : "Inactive"}</Pill>
+                      </span>
+                    </AccountRowActions>
                   </div>
                 ))
               : null}

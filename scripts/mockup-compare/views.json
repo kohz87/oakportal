@@ -705,7 +705,7 @@
     "kind": "page",
     "mock": "#clientlink",
     "mockSteps": [],
-    "app": "/preview",
+    "app": "/preview?company=[company]",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
@@ -733,7 +733,7 @@
     "kind": "page",
     "mock": "#verify",
     "mockSteps": [],
-    "app": "/verify/[id]",
+    "app": "/verify/OAK-WCUF-2TFE",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,
@@ -1460,7 +1460,7 @@
     "mock": "#billing",
     "mockSteps": [
       {
-        "click": "button:has-text(\"Billed\")"
+        "click": ".seg button:has-text(\"Billed\")"
       }
     ],
     "app": "/money/billing?tab=billed",

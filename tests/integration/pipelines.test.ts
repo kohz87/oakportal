@@ -53,7 +53,6 @@ type PipelineRef = { id: string; name: string; description: string | null; draft
 type VersionRef = { id: string; version: number; publishedAt: Date | null };
 type DraftRef = { id: string; version: number; pipelineId: string; copiedStages: number };
 type StageRef = { id: string; versionId: string; name: string; position: number; actionType: string; icon: string; isRequired: boolean };
-type TaskRef = { id: string; title: string; stageCount: number };
 
 // Person calls return the row. Agent calls return a proposal instead (see the agent tests).
 const newPipeline = (ctx: Ctx, input: unknown) => createPipeline(ctx, input) as Promise<PipelineRef>;

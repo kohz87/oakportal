@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listPartials } from "@/server/templates/list-partials";
@@ -20,9 +19,6 @@ export default async function Page() {
       <PageHead title="Partials" subtitle="Reusable wording placed inside templates" actions={<NewPartialButton />} />
       <section className="card">
         <PartialsTable rows={rows} />
-        <span className="foot-note">
-          Templates pick up changes to a partial the next time they are generated. <Link href="/setup/templates">Back to templates</Link>
-        </span>
       </section>
     </>
   );

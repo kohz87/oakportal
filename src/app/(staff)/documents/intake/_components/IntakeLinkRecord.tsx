@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { Icon } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import type { LinkOption } from "@/server/intake/list-link-options";
 import { linkRecordAction } from "../actions/link-record-action";
 
@@ -21,6 +21,7 @@ export function IntakeLinkRecord({ proposalId, companyName, contactName, compani
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   function commit(kind: "company" | "contact", value: string) {
     const options = kind === "company" ? companies : contacts;
@@ -50,6 +51,16 @@ export function IntakeLinkRecord({ proposalId, companyName, contactName, compani
     if (event.key !== "Enter") return;
     event.preventDefault();
     commit(kind, event.currentTarget.value);
+  }
+
+  if (!open) {
+    return (
+      <span className="acts">
+        <Button size="sm" icon="link" onClick={() => setOpen(true)}>
+          Link to a record
+        </Button>
+      </span>
+    );
   }
 
   return (

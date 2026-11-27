@@ -6,10 +6,12 @@ import { uploadVaultFileAction } from "../../actions/upload-vault-file-action";
 
 export interface DocumentDropZoneProps {
   companyId: string;
+  /** "Kopi Lane's vault": the vault the files go to, in the hint. */
+  vaultName: string;
 }
 
 // Drop files here, or click to pick them. Each file goes to the company vault as its own upload.
-export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
+export function DocumentDropZone({ companyId, vaultName }: DocumentDropZoneProps) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -51,9 +53,9 @@ export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
       >
         <Icon name="upload" size={20} />
         <span>
-          <b>Drop files here to add them to this client’s vault</b>
+          <b>Drop files here to add them to {vaultName}</b>
           <br />
-          <span className="foot-note">PDF, PNG, JPEG, DOCX or XLSX. They are filed under this client.</span>
+          <span className="foot-note">They are linked to this company and read by AI automatically</span>
         </span>
         <input
           type="file"

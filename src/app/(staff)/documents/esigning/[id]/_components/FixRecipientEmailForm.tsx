@@ -1,36 +1,42 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { useActionState, useEffect } from "react";
+import { Button, Dialog, Field, TextInput } from "@/components/ui";
 import { fixRecipientEmailAction } from "../actions/fix-recipient-email-action";
 import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
 import { EsigningMessage } from "./EsigningMessage";
 
-// Corrects a waiting signer's email and sends the link to the new address.
-export function FixRecipientEmailForm({
-  envelopeId,
-  recipientId,
-  currentEmail,
-}: {
+export interface FixRecipientEmailFormProps {
+  open: boolean;
+  onClose: () => void;
   envelopeId: string;
   recipientId: string;
   currentEmail: string | null;
-}) {
+}
+
+// A dialog that corrects a waiting signer's email and sends the link to the new address.
+export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, currentEmail }: FixRecipientEmailFormProps) {
   const [state, formAction, pending] = useActionState(fixRecipientEmailAction, IDLE_ESIGNING_STATE);
+  useEffect(() => {
+    if (state.ok && state.message) onClose();
+  }, [state, onClose]);
   return (
-    <details>
-      <summary className="btn sm">Fix and resend</summary>
+    <Dialog open={open} onClose={onClose} label="Fix and resend">
+      <h2>Fix and resend</h2>
       <form action={formAction} className="stack">
         <input type="hidden" name="envelopeId" value={envelopeId} />
         <input type="hidden" name="recipientId" value={recipientId} />
         <Field label="Email">
           <TextInput type="email" name="email" required defaultValue={currentEmail ?? ""} maxLength={254} />
         </Field>
-        <Button type="submit" size="sm" icon="send" disabled={pending}>
-          Fix and resend
-        </Button>
         <EsigningMessage state={state} />
+        <div className="acts">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary" icon="send" disabled={pending}>
+            Fix and resend
+          </Button>
+        </div>
       </form>
-    </details>
+    </Dialog>
   );
 }

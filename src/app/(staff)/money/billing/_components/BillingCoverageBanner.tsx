@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { BillingCoverageBanner as Banner } from "@/server/billing/coverage/list-billing-coverage";
 
 export interface BillingCoverageBannerProps {
@@ -23,7 +24,7 @@ export function BillingCoverageBanner({ banner }: BillingCoverageBannerProps) {
     ? count + " active service" + (count === 1 ? " has" : "s have") + " no billing schedule"
     : count + " active service" + (count === 1 ? " needs" : "s need") + " billing setup";
   const names = banner.issues.filter((issue) => issue.severity === "ERROR").slice(0, 6)
-    .map((issue) => issue.companyName + " · " + issue.familyName);
+    .map((issue) => shortCompanyName(issue.companyName) + " · " + issue.familyName);
   return (
     <div className="li boxed billing-banner">
       <span className="a">

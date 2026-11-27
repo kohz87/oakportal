@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { shortFilingName } from "@/lib/labels/short-filing-name";
+import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
+import { periodLabel } from "../../../deadlines/_lib/period-label";
 import { Card, ListRow, Pill } from "@/components/ui";
 import { deadlineStatusView } from "../../../deadlines/_lib/deadline-status-view";
 import { fyeLabel } from "@/lib/labels/fye-label";
@@ -26,7 +27,7 @@ export function SummaryComplianceCard({ view, data }: SummaryComplianceCardProps
             <ListRow
               key={d.id}
               href={"/deadlines?deadline=" + d.id}
-              title={shortFilingName(d.ruleName ?? "Deadline") + (d.periodKey ? ", " + d.periodKey : "")}
+              title={shortFilingLabel(d.ruleCode ?? null, d.ruleName ?? "Deadline") + (d.periodKey ? ", " + periodLabel(d.periodKey, null, d.ruleCode ?? null) : "")}
               subtitle={"Due " + dateText(d.dueDay)}
               right={<Pill tone={status.tone}>{status.label}</Pill>}
             />

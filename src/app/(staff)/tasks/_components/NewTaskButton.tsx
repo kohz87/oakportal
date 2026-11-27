@@ -8,10 +8,11 @@ export interface NewTaskButtonProps {
   companies: SelectOption[] | null;
   owners: SelectOption[];
   pipelines: SelectOption[];
+  defaultCompanyId?: string;
 }
 
 // The New task button and its dialog.
-export function NewTaskButton({ companies, owners, pipelines }: NewTaskButtonProps) {
+export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId }: NewTaskButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -24,6 +25,7 @@ export function NewTaskButton({ companies, owners, pipelines }: NewTaskButtonPro
           companies={companies}
           owners={owners}
           pipelines={pipelines}
+          defaultCompanyId={defaultCompanyId}
           onDone={() => setOpen(false)}
           onCancel={() => setOpen(false)}
         />

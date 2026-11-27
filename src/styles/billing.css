@@ -7,3 +7,8 @@
 .row-acts .colsel .btn { padding: 0 10px; }
 /* The table card keeps 925px, enough for the default columns, so the side cards wrap under it on narrower screens. */
 .billing-main { flex: 1 1 925px; min-width: 0; }
+/* The company name in a billing row opens the row's actions; it looks like the plain bold name. */
+.cell-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.cell-link:hover b { text-decoration: underline; }
+/* The Select column's header stays visually empty, as in the mockup (its label is for the phone card). */
+.billing-table table.t th:first-child { font-size: 0; }
