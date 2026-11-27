@@ -67,7 +67,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
   );
   const shownServices = services.filter((s) => shown.has(s.companyId));
   const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx)]);
-  // One row per service for the Services table; warnings and billing are the company's.
+  // One row per service for the Services table; warnings are the service's own, billing is the company's next.
   const serviceRows = shownServices
     .map((s) => {
       const signal = signals.byCompany.get(s.companyId);
@@ -84,7 +84,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
         nextDeadlineDay: nextDays.get(s.id)?.day ?? null,
         nextDeadlineRuleCode: nextDays.get(s.id)?.ruleCode ?? null,
         nextDeadlineRuleName: nextDays.get(s.id)?.ruleName ?? null,
-        warnings: signal?.warnings ?? [],
+        warnings: signals.warningsByService.get(s.id) ?? [],
         billing: signal?.billing ?? null,
         billingSchedule: signals.scheduleByService.get(s.id) ?? "NONE",
       };

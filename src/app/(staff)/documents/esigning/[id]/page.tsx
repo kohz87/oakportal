@@ -6,6 +6,7 @@ import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatRelativeDate } from "@/lib/time/format";
+import { formatExpiryDate } from "@/app/(staff)/documents/forms/_lib/format-expiry-date";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
@@ -54,7 +55,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
     envelope.sentAt ? "sent " + formatRelativeDate(envelope.sentAt) : null,
-    envelope.expiresAt ? "expires " + formatRelativeDate(envelope.expiresAt) : null,
+    envelope.expiresAt ? "expires " + formatExpiryDate(envelope.expiresAt) : null,
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
@@ -79,7 +80,7 @@ export default async function Page({ params, searchParams }: PageProps) {
               </ButtonLink>
             ) : null}
             {envelope.status === "COMPLETED" && signedPdf ? (
-              <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary" icon="docs">
+              <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary">
                 Download signed PDF
               </ButtonLink>
             ) : null}

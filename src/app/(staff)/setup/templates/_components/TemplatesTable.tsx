@@ -28,14 +28,16 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
     <>
       <div className="tools">
         {toolbar}
-        <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-        <MoreMenu label="More actions for templates">
-          {(close) => (
-            <button type="button" onClick={() => { setEditing(!editing); close(); }}>
-              {editing ? "Open templates to generate" : "Open templates to edit"}
-            </button>
-          )}
-        </MoreMenu>
+        <div className="tools-r">
+          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+          <MoreMenu label="More actions for templates">
+            {(close) => (
+              <button type="button" onClick={() => { setEditing(!editing); close(); }}>
+                {editing ? "Open templates to generate" : "Open templates to edit"}
+              </button>
+            )}
+          </MoreMenu>
+        </div>
       </div>
       {editing ? <span className="foot-note">Rows open the editor. Use the … menu to go back to generating.</span> : null}
       <DataTable

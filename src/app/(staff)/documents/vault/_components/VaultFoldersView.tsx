@@ -32,7 +32,9 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
   return (
     <div className="row">
       <nav className="card vault-folders" aria-label="Folders">
-        <span className="vault-folders-h">{companyName} folders</span>
+        <span className="vault-folders-h" title="SharePoint mirroring comes after launch">
+          {companyName} folders
+        </span>
         {categories.map((category) => (
           <Link
             key={category}

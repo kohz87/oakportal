@@ -110,7 +110,7 @@ src/components/ui/statusLabel.ts — Readable label for a status key (Finalized 
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
 src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert
-src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape and focus
+src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape, focus trap; focus goes to the first field, with no ring when opened by a click
 src/components/ui/useToast.ts — Hook to show a toast
 
 ## src/components/ui (filters and URL state)
@@ -148,12 +148,12 @@ src/styles/filters.css — Styles for the Filters popover, inline search and act
 ## Phase 3: documents (vault, requests, templates, generation)
 
 src/components/editor/editor-extensions.ts — The editor's nodes and marks. Everything it can produce is rendered by src/lib/templates/render-node.ts
-src/components/editor/EditorToolbar.tsx — compact mode uses a flat toolbar with worded buttons
+src/components/editor/EditorToolbar.tsx — compact mode uses a flat toolbar with worded buttons and an optional control at its right end
 src/components/editor/heading-value.ts — The paragraph style at the cursor, for the style select
 src/components/editor/paragraph-node.ts — A paragraph holding one line of text, such as a partial reference or a repeat-block line
 src/components/editor/PartialMenu.tsx — Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph
 src/components/editor/PlaceholderMenu.tsx — Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses
-src/components/editor/RichEditor.tsx — The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
+src/components/editor/RichEditor.tsx — The Word-style editor: a toolbar above an A4-width page; compact mode takes a toolbarEnd control
 src/components/editor/set-heading.ts — Applies a paragraph style to the cursor's block
 src/components/editor/text-node.ts — A plain text node for inserting a token or a line of text
 src/components/editor/ToolbarButton.tsx — One toolbar command. Active state is shown with aria-pressed, which the stylesheet turns into the dark pill

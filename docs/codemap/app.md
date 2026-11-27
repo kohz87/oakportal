@@ -534,7 +534,7 @@ src/app/(staff)/contacts/new/page.tsx — Add contact page
 src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — Documents and Issued cards removed, issued menu added
+src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; expiry as "Wed 9 Dec", Download signed PDF has no icon
 
 ## src/app/(staff)/documents/esigning/[id]/_components
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
@@ -964,7 +964,7 @@ src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from f
 ## src/app/(staff)/documents/intake/_components
 src/app/(staff)/documents/intake/_components/IntakeAgentActions.tsx — Agent items have no field rows
 src/app/(staff)/documents/intake/_components/IntakeDecisionButtons.tsx — Accept and Reject for one field
-src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: where it came from, what it would change, and the decision for each change
+src/app/(staff)/documents/intake/_components/IntakeDetail.tsx — The selected item: its kind and target-record pills, what it would change, and the decision for each change
 src/app/(staff)/documents/intake/_components/IntakeFieldRow.tsx — One change: the label, what is on file now (struck through once accepted) and the incoming value
 src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item card's "…" with Link to a record, which opens a dialog of company and contact pickers
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
@@ -975,6 +975,7 @@ src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source fi
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
 src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
 src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it
+src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile")
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
 
 ## src/app/(staff)/documents/intake/actions
@@ -1034,7 +1035,7 @@ src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed 
 ## src/app/(staff)/documents/vault/_components
 src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
 src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — search and filter chips only
-src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — folders follow the top-bar company, short name, foot note
+src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — client folders view; the folders heading carries a "SharePoint mirroring comes after launch" tooltip
 src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — takes a `more` slot after Columns
 src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab
 src/app/(staff)/documents/vault/_components/VaultSearchView.tsx — Search inside: large search field and Best match card with snippets
@@ -1210,8 +1211,8 @@ src/app/(staff)/money/coa/page.tsx — mappings card shown only with `?mappings=
 
 ## src/app/(staff)/money/coa/_components
 src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/AccountRowActions.tsx — edit dialog opened by a row click, or a pen on a non-system heading.
-src/app/(staff)/money/coa/_components/MappingsMenu.tsx — head "…" menu linking to the mappings card.
+src/app/(staff)/money/coa/_components/AccountRowActions.tsx — edit dialog opened by a row click, or controlled by its parent (the head "…" heading rename); a pen only when neither
+src/app/(staff)/money/coa/_components/MappingsMenu.tsx — head "…" menu: the mappings card link and a Rename heading item per heading account (opens its edit dialog)
 src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; no pen on system headings.
 src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
@@ -1315,10 +1316,11 @@ src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail d
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
 src/app/(staff)/setup/audit/_components/AuditSourceChips.tsx — source chips as links
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with humanized wrapping action pill, raw name as title
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title
 
 ## src/app/(staff)/setup/audit/_lib
 src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
+src/app/(staff)/setup/audit/_lib/audit-action-label.ts — Short Action pill label for an audit action key: a mapping table, then suffix patterns, then the last word
 src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
 src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
@@ -1530,7 +1532,7 @@ src/app/(staff)/setup/partials/page.tsx — extra foot line removed
 src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children
 
 ## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — editor card with a "…" for the details (sent as hidden fields), taking the side cards as children
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor; its details "…" sits at the end of the format toolbar
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
 
 ## src/app/(staff)/setup/partials/[id]/actions
@@ -1587,7 +1589,7 @@ src/app/(staff)/setup/templates/[id]/preview/route.ts — GET: template rendered
 
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — row click opens Generate; the toolbar "…" switches rows to open the editor
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the single "…" together on the right
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
@@ -1675,3 +1677,4 @@ src/app/(staff)/documents/vault/_lib/reading-values-changed.test.ts — Tests fo
 src/app/(staff)/documents/vault/_lib/reading-values-changed.ts — Tells whether typed reading values differ from the loaded ones
 src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for vaultUpdateInput
 src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted
+src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the short audit action labels (whole-word matching)

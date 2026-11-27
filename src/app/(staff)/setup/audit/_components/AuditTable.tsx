@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { TableTools } from "../../_components/TableTools";
 import { AUDIT_COLUMN_OPTIONS, AUDIT_TABLE_ID } from "../_lib/audit-columns";
+import { auditActionLabel } from "../_lib/audit-action-label";
 import type { AuditRowView } from "../_lib/to-audit-row-view";
 
 const COLUMNS: readonly DataColumn<AuditRowView>[] = [
@@ -12,7 +13,11 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
     key: "action",
     label: "Action",
     width: "nowrap",
-    render: (row) => <Pill tone={row.tone}>{row.action}</Pill>,
+    render: (row) => (
+      <span title={row.action}>
+        <Pill tone={row.tone}>{auditActionLabel(row.action)}</Pill>
+      </span>
+    ),
   },
   { key: "summary", label: "Description" },
   { key: "actor", label: "User", width: "nowrap" },

@@ -10,8 +10,8 @@
 .auth-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
 .auth-keep{display:flex;align-items:center;gap:8px;font-weight:400}
 .auth-lookup{display:flex;gap:8px}
-.auth-download{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.auth-download-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.auth-download{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.auth-download-row{display:flex;gap:8px;align-items:center}.auth-download-row>.btn{flex:1 1 auto;justify-content:center}
 .auth-check{display:flex;flex-direction:column;gap:8px;padding:6px;font-size:13.5px;font-weight:600}
 .auth-check .btn{align-self:flex-start}
 .auth-foot{margin:0;font-size:13.5px;color:var(--muted);text-align:center;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}

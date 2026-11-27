@@ -22,7 +22,9 @@ export function useOverlay(open: boolean, panelRef: RefObject<HTMLElement | null
     if (!open) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
-    (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel)?.focus();
+    // Focus goes to the first field. When the opener was clicked (no keyboard focus ring on it), the field takes no ring either.
+    const quiet = previous !== null && !previous.matches(":focus-visible");
+    (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel)?.focus(quiet ? ({ focusVisible: false } as FocusOptions) : undefined);
     // With dialogs open inside dialogs, Escape closes only the top one.
     const entry = registerOverlay();
     const onKey = (event: KeyboardEvent) => {

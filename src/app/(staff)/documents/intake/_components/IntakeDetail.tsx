@@ -7,7 +7,7 @@ import { intakeKindLabel } from "@/server/intake/intake-kind-label";
 import { intakeKindTone } from "@/server/intake/intake-kind-tone";
 import type { IntakeItemView } from "@/server/intake/get-intake-item";
 import { isAgentWriteField } from "@/server/intake/is-agent-write-field";
-import { resourceLabel } from "../_lib/resource-label";
+import { intakeTargetLabel } from "../_lib/intake-target-label";
 import { IntakeAgentActions } from "./IntakeAgentActions";
 import { IntakeFieldRow } from "./IntakeFieldRow";
 import { IntakeLinkRecord } from "./IntakeLinkRecord";
@@ -41,7 +41,7 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
     <section className="card grow intake-detail">
       <span className="intake-row-top">
         <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
-        <Pill tone="grey">{resourceLabel(item.resource)}</Pill>
+        <Pill tone="grey">{intakeTargetLabel(item)}</Pill>
         {open && (item.needsCompany || item.needsContact) ? (
           <IntakeLinkRecord
             key={item.id + (item.companyName ?? "") + (item.contactName ?? "")}

@@ -433,8 +433,8 @@ src/server/client-services/matches-service-search.ts — True when search text i
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
 src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
 src/server/client-services/compute-service-warnings.test.ts — tests for the warning lines
-src/server/client-services/compute-service-warnings.ts — builds the warning lines for one service
-src/server/client-services/load-roster-signals.ts — loads Warnings and Billing data for the services roster
+src/server/client-services/compute-service-warnings.ts — builds the warning lines for one service (service name left off when bare)
+src/server/client-services/load-roster-signals.ts — loads Warnings and Billing data for the services roster, and each active service's own warnings
 src/server/client-services/pick-next-billing.test.ts — tests for the next billing pick
 src/server/client-services/pick-next-billing.ts — picks the next open billing date and its status
 src/server/pipelines/archive-marker.ts — Reason marker that makes a soft-deleted pipeline an archived one

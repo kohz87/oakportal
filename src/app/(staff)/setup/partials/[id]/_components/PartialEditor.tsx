@@ -25,7 +25,7 @@ export interface PartialEditorProps {
 
 const INITIAL: TemplateActionState = {};
 
-// The partial: the wording in the editor card, with a "…" for its details (reference name, display name, category and description;
+// The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header button publishes it.
 export function PartialEditor({ partial, partials, children }: PartialEditorProps) {
   const [state, formAction] = useActionState(savePartialAction, INITIAL);
@@ -40,9 +40,6 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
   return (
     <>
       <section className="card grow tpl-partial-card">
-        <div className="acts tpl-partial-more">
-          <PartialDetailsMenu value={details} onChange={setDetails} />
-        </div>
         <form id="partial-form" action={formAction} className="stack tpl-partial">
           <input type="hidden" name="id" value={partial.id} />
           <input type="hidden" name="name" value={details.name} />
@@ -50,7 +47,7 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
           <input type="hidden" name="category" value={details.category} />
           <input type="hidden" name="description" value={details.description} />
           <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
-          <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} compact />
+          <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
           <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
           <div className="tpl-save-row">
             <span className="tpl-status" role="status">

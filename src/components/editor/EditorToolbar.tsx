@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Editor } from "@tiptap/react";
 import type { PlaceholderEntry, RepeatBlock } from "@/lib/templates/placeholder-catalogue";
 import { ToolbarButton } from "./ToolbarButton";
@@ -17,6 +18,8 @@ export interface EditorToolbarProps {
   documentMode?: boolean;
   // Compact: Bold, Italic, Underline, Numbered list and the Insert field and Insert partial menus (the partial editor).
   compact?: boolean;
+  // Compact mode: a control at the right end of the toolbar row.
+  end?: ReactNode;
 }
 
 const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
@@ -27,7 +30,7 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 ];
 
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
-export function EditorToolbar({ editor, partials = [], documentMode = false, compact = false }: EditorToolbarProps) {
+export function EditorToolbar({ editor, partials = [], documentMode = false, compact = false, end }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   const insertField = (entry: PlaceholderEntry) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
@@ -59,6 +62,7 @@ export function EditorToolbar({ editor, partials = [], documentMode = false, com
         </ToolbarButton>
         <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
         <PartialMenu partials={partials} onPick={insertPartial} />
+        {end ? <span className="tpl-toolbar-end">{end}</span> : null}
       </div>
     );
   }

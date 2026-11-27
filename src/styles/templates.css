@@ -23,7 +23,7 @@
 .tpl-paper .ProseMirror th{background:#f4f4f5;font-weight:700;text-align:left}
 .tpl-paper .tpl-missing{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px}
 .tpl-page-text{min-height:880px}
-.tpl-partial-card{align-self:flex-start}.tpl-partial-more{justify-content:flex-end}
+.tpl-partial-card{align-self:flex-start}.tpl-toolbar-end{margin-left:auto;display:inline-flex}
 .tpl-partial .tpl-paper{max-width:none;min-height:0;padding:18px 20px;font:15px/1.8 Georgia,"Times New Roman",serif;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:inset 0 0 0 1.5px light-dark(#E4E4E7,#34343B)}
 .tpl-partial .tpl-paper .ProseMirror{min-height:260px}
 .tpl-token{background:var(--violetBg);color:var(--violet);border-radius:6px;padding:0 5px;font-family:var(--font-geist-mono),"Geist Mono",ui-monospace,monospace;font-size:12.5px}

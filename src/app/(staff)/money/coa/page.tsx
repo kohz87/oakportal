@@ -26,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         actions={
           <>
             <AddAccountButton accounts={accounts} companies={companies} />
-            <MappingsMenu shown={showMappings} />
+            <MappingsMenu shown={showMappings} headings={groups.map((group) => group.root)} accounts={accounts} companies={companies} />
           </>
         }
       />

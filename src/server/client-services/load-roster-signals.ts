@@ -22,9 +22,11 @@ export interface RosterSignals {
   byCompany: Map<string, { warnings: string[]; billing: NextBilling | null }>;
   /** Each service's billing schedule, for the Billing column of the Services table. */
   scheduleByService: Map<string, BillingSchedule>;
+  /** Each active service's own warnings (no billing rule, no owner, overdue deadlines), for the Services table. */
+  warningsByService: Map<string, string[]>;
 }
 
-// What the roster's Warnings and Billing columns show for each company. Warnings come from the company's active
+// What the roster's Warnings and Billing columns show for each company, and the Services table's Warnings for each service. Warnings come from the company's active
 // services (no billing rule, no owner, an overdue deadline); Billing is the next open billing occurrence.
 export async function loadRosterSignals(
   ctx: Ctx,
@@ -58,7 +60,18 @@ export async function loadRosterSignals(
   const overdueBy = new Map(overdue.map((row) => [row.clientServiceId, row._count._all]));
   const byCompany: RosterSignals["byCompany"] = new Map();
   for (const companyId of companyIds) byCompany.set(companyId, { warnings: [], billing: null });
+  const warningsByService: RosterSignals["warningsByService"] = new Map();
   for (const service of active) {
+    warningsByService.set(
+      service.id,
+      computeServiceWarnings({
+        serviceName: service.serviceName,
+        hasBillingRule: withFeeLine.has(service.id) || service.billingDisposition === "NOT_REQUIRED",
+        noOwner: ownerlessCompanyIds.has(service.companyId),
+        overdueDeadlines: overdueBy.get(service.id) ?? 0,
+        bare: true,
+      }),
+    );
     const entry = byCompany.get(service.companyId);
     if (!entry) continue;
     entry.warnings.push(
@@ -80,5 +93,5 @@ export async function loadRosterSignals(
     );
   }
   const scheduleByService = new Map(services.map((service) => [service.id, billingScheduleOf(withFeeLine.has(service.id), service.billingDisposition)]));
-  return { showBilling, byCompany, scheduleByService };
+  return { showBilling, byCompany, scheduleByService, warningsByService };
 }
