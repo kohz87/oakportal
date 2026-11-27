@@ -34,9 +34,10 @@ export const documentIdSchema = z.object({ documentId: id });
 
 export const updateVaultSchema = z.object({
   documentId: id,
-  name: z.string().trim().min(1, "Name is required").max(255),
-  category: z.enum(DocumentCategory).nullable(),
-  subCategory: z.enum(DocumentSubCategory).nullable(),
+  // A partial update: a field left out stays as it is; null clears the category, sub-category or company.
+  name: z.string().trim().min(1, "Name is required").max(255).optional(),
+  category: z.enum(DocumentCategory).nullable().optional(),
+  subCategory: z.enum(DocumentSubCategory).nullable().optional(),
   companyId: optionalId,
   contactIds: z.array(id).max(50).optional(),
 });

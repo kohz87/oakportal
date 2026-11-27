@@ -666,3 +666,4 @@ tests/integration/rule-impact.test.ts — Integration: the open deadlines a rule
 tests/integration/audit-history-kinds.test.ts — tests that every history kind filter stays inside the company or resource asked for
 tests/integration/helpers/accept-all-fields.ts — test helper: accepts every undecided field one by one, as a person would
 tests/integration/task-title.test.ts — Task title integration test
+tests/integration/vault-extracted-save.test.ts — Two-user stale save, BizFile refusal and partial update tests

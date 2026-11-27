@@ -12,7 +12,7 @@ import { assertVaultCompany } from "./assert-vault-company";
 import { assertVaultContacts } from "./assert-vault-contacts";
 import { syncVaultContactLinks } from "./sync-vault-contact-links";
 
-// Changes the name, category, sub-category, company and contact links of a live document.
+// Changes the fields sent (name, category, sub-category, company, contact links) of a live document; fields left out stay as they are.
 export async function updateVaultDocument(ctx: Ctx, input: unknown): Promise<{ documentId: string }> {
   assertPersonWrite(ctx);
   const valid = parseOrThrow(updateVaultSchema, input);
@@ -22,12 +22,17 @@ export async function updateVaultDocument(ctx: Ctx, input: unknown): Promise<{ d
   return getScopedDb(ctx).$transaction(async (tx) => {
     const { document, processing } = await loadVaultDocumentRow(tx, valid.documentId);
     if (document.deletedAt) throw new ConflictError("Restore this document before changing it.");
-    const companyId = valid.companyId ?? null;
-    if (companyId) await assertVaultCompany(tx, companyId);
+    const companyId = valid.companyId === undefined ? document.companyId : valid.companyId;
+    if (companyId && companyId !== document.companyId) await assertVaultCompany(tx, companyId);
     const contactIds = valid.contactIds ? [...new Set(valid.contactIds)] : null;
     if (contactIds) await assertVaultContacts(tx, contactIds);
     const before = { fileName: document.fileName, category: document.category, subCategory: document.subCategory, companyId: document.companyId };
-    const after = { fileName: valid.name, category: valid.category, subCategory: valid.subCategory, companyId };
+    const after = {
+      fileName: valid.name ?? document.fileName,
+      category: valid.category === undefined ? document.category : valid.category,
+      subCategory: valid.subCategory === undefined ? document.subCategory : valid.subCategory,
+      companyId,
+    };
     await tx.document.update({
       where: { id: document.id },
       data: { fileName: after.fileName, category: after.category, subCategory: after.subCategory, companyId },

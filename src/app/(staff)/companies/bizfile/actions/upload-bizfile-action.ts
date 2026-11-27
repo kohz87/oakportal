@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { requirePermission } from "@/lib/permissions/require-permission";
 import { AppError, ValidationError } from "@/lib/errors";
 import { bizfileModelChoiceSchema } from "@/server/intake/extraction/bizfile-model-choice";
 import { resolveBizfileModel } from "@/server/intake/extraction/resolve-bizfile-model";
@@ -35,7 +36,8 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   let result: ExtractDocumentResult;
   try {
     const ctx = await requireCtx();
-    // The chosen model is checked against the AI connector before the file is stored.
+    // Permission first, then the chosen model is checked against the AI connector before the file is stored.
+    await requirePermission(ctx, "vault", "create");
     await resolveBizfileModel(ctx, choice.data);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const uploaded = await uploadVaultDocument(ctx, {

@@ -5,7 +5,7 @@ import type { VaultDb } from "../vault-db";
 export async function loadLiveDocument(db: VaultDb, documentId: string) {
   const document = await db.document.findFirst({
     where: { id: documentId, deletedAt: null },
-    select: { id: true, companyId: true, fileName: true },
+    select: { id: true, companyId: true, fileName: true, subCategory: true },
   });
   if (!document) throw new NotFoundError("Document not found.");
   return document;

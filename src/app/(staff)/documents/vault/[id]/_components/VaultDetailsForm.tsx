@@ -11,22 +11,19 @@ import { VaultFormMessage } from "./VaultFormMessage";
 export interface VaultDetailsFormProps {
   documentId: string;
   fileName: string;
-  category: string | null;
   subCategory: string | null;
-  companyId: string | null;
   contacts: { id: string; fullName: string }[];
   contactIds: string[];
 }
 
-// The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. The category and
-// company are corrected in the Extracted tab, so they travel along unchanged.
+// The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. It sends only
+// those, so the category and company (corrected in the Extracted tab) are never touched from here.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
   return (
     <form action={formAction} className="stack vault-form">
       <input type="hidden" name="documentId" value={props.documentId} />
-      <input type="hidden" name="category" value={props.category ?? ""} />
-      <input type="hidden" name="companyId" value={props.companyId ?? ""} />
+      <input type="hidden" name="contactIdsShown" value="1" />
       <Field label="File name">
         <TextInput name="name" defaultValue={props.fileName} required maxLength={255} />
       </Field>

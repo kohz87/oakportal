@@ -1668,3 +1668,10 @@ src/app/(staff)/setup/backup/_lib/read-schedule-frequency.ts — Reads Off, Ever
 src/app/(staff)/acra/_components/AcraProspectDialog.tsx — Dialog opened by an ACRA row click for an entity that is not a client yet; offers Add as prospect
 src/app/(staff)/companies/[id]/_components/format-audit-when.test.ts — Its test
 src/app/(staff)/companies/[id]/_components/format-audit-when.ts — Audit When cell text, "25 Nov 2026 11:24" with no comma
+src/app/(staff)/documents/vault/_lib/normal-money-text.ts — Turns an amount into comparable cents text
+src/app/(staff)/documents/vault/_lib/plan-extracted-reading.ts — Checks the Extracted form's reading against its loaded values and stamp before anything is written
+src/app/(staff)/documents/vault/_lib/reading-form-values.ts — Reads the four reading values (typed or loaded) from the form
+src/app/(staff)/documents/vault/_lib/reading-values-changed.test.ts — Tests for the reading comparison
+src/app/(staff)/documents/vault/_lib/reading-values-changed.ts — Tells whether typed reading values differ from the loaded ones
+src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for vaultUpdateInput
+src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted

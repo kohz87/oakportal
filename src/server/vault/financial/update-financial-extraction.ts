@@ -21,7 +21,7 @@ import { loadFinancialView } from "./load-financial-view";
 import { loadLiveDocument } from "./load-live-document";
 import { staleReadingError } from "./stale-reading-error";
 
-// A person's correction of the reading: changed fields are merged, lines replaced when sent, totals checked again, and the
+// A person's correction of the reading (never created for a BizFile): changed fields are merged, lines replaced when sent, totals checked again, and the
 // status becomes IN_REVIEW. A reading with no row yet (a document typed by hand) is created here. A person sends the
 // updatedAt of the reading they loaded (null for none); the write is refused if it changed since. Agents get a proposal
 // that pins the reading as it was when they drafted.
@@ -38,6 +38,9 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
       companyId: document.companyId,
       changes: { op: "financialUpdate", documentId: patch.documentId, patch: { ...patch, expectedUpdatedAt: existing ? existing.updatedAt.toISOString() : null } as unknown as Prisma.InputJsonObject },
     });
+  }
+  if (!existing && document.subCategory === "BIZFILE") {
+    throw new ValidationError("A BizFile has no financial reading. Its details are read in the intake inbox.");
   }
   if (existing?.reviewStatus === "APPROVED") {
     throw new ConflictError("This reading is approved and cannot be changed.");

@@ -1,30 +1,33 @@
 "use server";
 
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { AppError } from "@/lib/errors";
 import { updateVaultDocument } from "@/server/vault/update-vault-document";
 import { formValue } from "../_lib/form-value";
-import { formValues } from "../_lib/form-values";
+import { planExtractedReading } from "../_lib/plan-extracted-reading";
 import { revalidateVault } from "../_lib/revalidate-vault";
 import { saveExtractedReading } from "../_lib/save-extracted-reading";
 import { toVaultActionState, type VaultActionState } from "../_lib/to-vault-action-state";
+import { vaultUpdateInput } from "../_lib/vault-update-input";
 
-// Saves the Extracted tab: the reading (vendor, number, date, amount) first, since it is the one most often refused,
-// then the document type and company. Blank company and type mean "none".
+// Saves the Extracted tab. The reading part is checked first (changed? approved? stale? a BizFile?) without writing, then
+// the document type and company are saved, then the reading, so a refusal of either part is found before anything is
+// written. It sends only the fields the tab shows; the name, sub-category and contacts are never touched from here.
 export async function saveExtractedAction(_previous: VaultActionState, formData: FormData): Promise<VaultActionState> {
   const documentId = formValue(formData, "documentId") ?? "";
+  let documentSaved = false;
   try {
     const ctx = await requireCtx();
-    await saveExtractedReading(ctx, documentId, formData);
-    await updateVaultDocument(ctx, {
-      documentId,
-      name: formData.get("name") ?? "",
-      category: formValue(formData, "category"),
-      subCategory: formValue(formData, "subCategory"),
-      companyId: formValue(formData, "companyId"),
-      contactIds: formValues(formData, "contactIds"),
-    });
+    const plan = await planExtractedReading(ctx, documentId, formData);
+    await updateVaultDocument(ctx, vaultUpdateInput(formData, documentId));
+    documentSaved = true;
+    if (plan) await saveExtractedReading(ctx, plan);
   } catch (err) {
-    return toVaultActionState(err);
+    const state = toVaultActionState(err);
+    if (documentSaved && err instanceof AppError) {
+      return { ...state, error: "The document type and company were saved, but the reading was not. " + state.error };
+    }
+    return state;
   }
   revalidateVault(documentId);
   return { ok: true, message: "Corrections saved." };

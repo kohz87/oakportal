@@ -85,7 +85,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                   Send for signing
                 </ButtonLink>
                 <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />
-                {view && view.reviewStatus !== "APPROVED" ? (
+                {financialMode !== "none" && view && view.reviewStatus !== "APPROVED" ? (
                   <ButtonLink href="#financial" variant="primary">
                     Review and approve
                   </ButtonLink>
@@ -101,9 +101,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 details={{
                   documentId: doc.id,
                   fileName: doc.fileName,
-                  category: doc.category,
                   subCategory: doc.subCategory,
-                  companyId: doc.companyId,
                   contacts: mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName }))),
                   contactIds,
                 }}
@@ -158,13 +156,11 @@ export default async function Page({ params, searchParams }: PageProps) {
                   <div className="stack vault-panel">
                     <VaultExtractedPanel
                       documentId={doc.id}
-                      fileName={doc.fileName}
                       category={doc.category}
-                      subCategory={doc.subCategory}
                       companyId={doc.companyId}
                       companies={mergeOptionList(companies, detail.companyName && doc.companyId ? [{ id: doc.companyId, name: detail.companyName }] : [])}
-                      contactIds={contactIds}
                       reading={view}
+                      showReading={financialMode === "form" || (financialMode !== "none" && view !== null)}
                     />
                   </div>
                 ),
