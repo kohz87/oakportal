@@ -6,7 +6,7 @@ import { noneWithoutPermission } from "./none-without-permission";
 
 const PER_KIND = 6;
 
-// Clients and people whose names (or, for people, email, phone or ID number) match the typed text, for the search palette.
+// Clients and people whose names (or, for people, email or phone; never an ID number) match the typed text, for the search palette.
 // Uses the same list services as the Companies and Contacts pages, so their permission checks and scoping apply.
 export async function searchPalette(ctx: Ctx, query: string): Promise<SearchExtraItem[]> {
   const search = query.trim().slice(0, 100);

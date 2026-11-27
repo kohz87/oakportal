@@ -46,7 +46,7 @@ describe("password history", () => {
       message: REUSED,
       fieldErrors: { newPassword: [REUSED] },
     });
-    // pw(1) has aged out of the last five, and the first password was never kept, so both may be used again.
+    // pw(1) has aged out of the last five, and so has the first password (kept as the outgoing hash on the first change).
     await changePassword(ctx, { currentPassword: current, newPassword: pw(1) });
     expect(await db.userPasswordHistory.count({ where: { userId: user.id } })).toBe(5);
     await changePassword(ctx, { currentPassword: pw(1), newPassword: pw(0) });
@@ -64,6 +64,7 @@ describe("password history", () => {
     const row = await db.passwordResetToken.findUniqueOrThrow({ where: { tokenHash: hashResetToken(token) } });
     expect(row.usedAt).toBeNull();
     await resetPassword({ token, password: pw(11) });
-    expect(await db.userPasswordHistory.count({ where: { userId: user.id } })).toBe(2);
+    // The opening password (kept as the outgoing hash), pw(10) and pw(11).
+    expect(await db.userPasswordHistory.count({ where: { userId: user.id } })).toBe(3);
   }, TIMEOUT);
 });

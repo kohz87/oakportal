@@ -35,7 +35,7 @@ describe("Hand to Score on a vault document", () => {
     expect(listed.find((row) => row.kind === "VAULT_DOCUMENT")).toMatchObject({ label: "Vault document", configured: false });
   });
 
-  it("sends the name, category, company and record id, and nothing else", async () => {
+  it("sends the category, company, company and record id, and nothing else", async () => {
     await saveScoreTrigger(staff.ctx, { kind: "VAULT_DOCUMENT", triggerUrl: "http://127.0.0.1:8740/hooks/vault", secret: SECRET, enabled: true });
     const upload = await uploadVaultDocument(staff.ctx, {
       file: { name: "HL-0100.pdf", type: "application/pdf", bytes: await makePdfBytes(["Invoice text from Harbourline Logistics, NRIC S1234567D"]) },
@@ -48,7 +48,8 @@ describe("Hand to Score on a vault document", () => {
     expect(result.jobId).toBe("job_v1");
     const body = String(fetchMock.mock.calls[0]![1]?.body);
     const sent = JSON.parse(body) as { ref: string; recordId: string; details: string[] };
-    expect(sent.ref).toBe("HL-0100.pdf");
+    expect(sent.ref).toBe("Accounts payable - Kopi Lane Holdings Pte. Ltd.");
+    expect(body).not.toContain("HL-0100");
     expect(sent.recordId).toBe(upload.documentId);
     expect(sent.details.join(" ")).toContain("Kopi Lane Holdings Pte. Ltd.");
     expect(sent.details.join(" ")).toContain("Accounts payable");

@@ -2,6 +2,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format-date";
 import { formatListEntry } from "./format-list-entry";
 import { formatAddress } from "./format-address";
+import { formatAgentWriteValue } from "./format-agent-write-value";
 
 export const NOT_ON_FILE = "Not on file";
 
@@ -22,7 +23,7 @@ export function formatIntakeValue(value: unknown): string {
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
     if (typeof record.masked === "string") return record.masked;
-    return formatAddress(record) || NOT_ON_FILE;
+    return formatAgentWriteValue(record) ?? (formatAddress(record) || NOT_ON_FILE);
   }
   return NOT_ON_FILE;
 }

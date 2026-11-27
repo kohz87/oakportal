@@ -651,3 +651,9 @@ src/lib/backup/lock/verify-backup-password.ts — checks a typed password agains
 src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText
 src/lib/backup/lock/scrypt-memory-bytes.ts — OpenSSL scrypt memory formula used for the header bound (new)
 src/lib/backup/lock/write-audit-in-all-workspaces.ts — writes one lock audit row into every workspace in one statement (new)
+src/lib/auth/rate-limit/reset-submit-key.ts — rate-limit key for password submissions from a reset link (per link or per address)
+src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep me signed in" (marker cookie)
+src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
+src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
+src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
+src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score

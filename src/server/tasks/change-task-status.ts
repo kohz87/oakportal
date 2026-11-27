@@ -3,7 +3,9 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { requireTaskRow } from "./require-task-row";
-import { proposeTaskChange } from "./propose-task-change";
+import { createAgentProposal } from "@/server/mcp/propose";
+import { NotFoundError } from "@/lib/errors";
+import { buildTaskStatusProposal } from "./build-task-status-proposal";
 import { taskStatusData } from "./task-status-data";
 import { nextTaskStatus, type TaskStatusAction } from "./task-transitions";
 
@@ -11,7 +13,13 @@ import { nextTaskStatus, type TaskStatusAction } from "./task-transitions";
 export async function changeTaskStatus(ctx: Ctx, taskId: string, action: TaskStatusAction, reason: string | null = null) {
   await requirePermission(ctx, "tasks", "update");
   if (ctx.actor === "agent") {
-    return proposeTaskChange(ctx, { op: "taskStatus", taskId, action, ...(reason ? { reason } : {}) }, "Proposed to " + action + " a task");
+    // Same proposal as the MCP tool builds, so the intake inbox can approve it with the task-status applier.
+    const scoped = getScopedDb(ctx);
+    const task = await scoped.task.findFirst({ where: { id: taskId, deletedAt: null }, select: { id: true, title: true, status: true, companyId: true } });
+    if (!task) throw new NotFoundError("Task not found.");
+    const stages = await scoped.taskStage.findMany({ where: { taskId }, select: { status: true, isRequired: true } });
+    const { proposalId } = await createAgentProposal(ctx, buildTaskStatusProposal(task, stages, action, reason));
+    return { proposalId, status: "PENDING" as const };
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const task = await requireTaskRow(tx, taskId);

@@ -962,8 +962,6 @@ src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the reco
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
 
 ## src/app/(staff)/documents/intake/actions
-src/app/(staff)/documents/intake/actions/accept-all-action.ts — Accepts every pending change of an intake item
-src/app/(staff)/documents/intake/actions/apply-proposal-action.ts — Applies the accepted changes
 src/app/(staff)/documents/intake/actions/approve-agent-action.ts — Approves an agent item that has an applier; the approving person is recorded and the change is applied
 src/app/(staff)/documents/intake/actions/decide-field-action.ts — Accepts or rejects one field
 src/app/(staff)/documents/intake/actions/link-record-action.ts — server action that links an intake item to a record.
@@ -1618,3 +1616,7 @@ src/app/fonts/mrs-saint-delafield-latin.woff2 — Mrs Saint Delafield signature 
 
 ## src/app/mcp
 src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server
+src/app/(staff)/documents/esigning/_lib/with-relative-dates.ts — adds server-written relative date text to listed envelopes, so the client table never computes "today"
+src/app/(staff)/documents/intake/actions/accept-and-apply-action.ts — server action: accepts the changes the page showed and applies them in one step
+src/app/(staff)/preview/_components/PreviewCompanySearch.tsx — company search box for the client-link preview, using the shared palette search action
+src/app/(staff)/preview/_lib/load-preview-company.ts — loads the previewed company by id (permission checked); null when missing, never another company

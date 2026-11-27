@@ -23,6 +23,23 @@ describe("maskIdNumbers", () => {
     expect(maskIdNumbers(text)).toBe(text);
   });
 
+  it.each([
+    ["NRIC_S1234567A.pdf", "NRIC_[ID].pdf"],
+    ["S1234567A_passport.pdf", "[ID]_passport.pdf"],
+    ["JohnTanS1234567A.pdf", "JohnTan[ID].pdf"],
+    ["s1234567a-scan.png", "[ID]-scan.png"],
+    ["S 1234567 A.pdf", "[ID].pdf"],
+    ["id-S1234567-A.pdf", "id-[ID].pdf"],
+  ])("masks %s inside a file name", (name, expected) => {
+    expect(maskIdNumbers(name)).toBe(expected);
+  });
+
+  it("does not mask UENs, invoice numbers or longer digit runs", () => {
+    for (const text of ["Invoice 2026.pdf", "UEN 201912345K.pdf", "T12345678A", "INV-2026-0042", "Ref S12345678A"]) {
+      expect(maskIdNumbers(text)).toBe(text);
+    }
+  });
+
   it("returns text without ID numbers unchanged", () => {
     const text = "Company name: Harbourline Logistics Pte. Ltd.";
     expect(maskIdNumbers(text)).toBe(text);

@@ -6,7 +6,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { taskStatusData } from "@/server/tasks/task-status-data";
 import { nextTaskStatus } from "@/server/tasks/task-transitions";
 import type { FieldForApply, ProposalForApply } from "./intake-applier";
-import { TASK_STATUS_KEY } from "./agent-write-field-keys";
+import { TASK_FAILURE_REASON_KEY, TASK_STATUS_KEY } from "./agent-write-field-keys";
 import { readAcceptedValue } from "./read-accepted-value";
 import { readTaskStatusChange } from "./read-task-status-change";
 
@@ -19,6 +19,12 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
   const change = readTaskStatusChange(proposal.changes);
   const target = readAcceptedValue(fields, TASK_STATUS_KEY);
   if (typeof target !== "string") throw new ValidationError("The status change was not accepted.");
+  // The failure reason written on the task is the accepted field the approver saw, never the unseen text in the changes.
+  const reasonValue = readAcceptedValue(fields, TASK_FAILURE_REASON_KEY);
+  if (change.action === "fail" && (typeof reasonValue !== "string" || reasonValue.trim() === "")) {
+    throw new ValidationError("Accept the failure reason to mark this task as failed.");
+  }
+  const reason = typeof reasonValue === "string" ? reasonValue.trim().slice(0, 500) : null;
   await requirePermission(ctx, "tasks", "update");
   await getScopedDb(ctx).$transaction(async (tx) => {
     const task = await tx.task.findFirst({
@@ -34,7 +40,7 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
     }
     const result = await tx.task.updateMany({
       where: { id: change.taskId, deletedAt: null, status: change.fromStatus },
-      data: taskStatusData(status, change.reason, new Date()),
+      data: taskStatusData(status, reason, new Date()),
     });
     if (result.count !== 1) throw new ConflictError(STALE);
     await writeAudit(tx, ctx, {
@@ -43,7 +49,7 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
       resourceId: change.taskId,
       summary: "Changed task " + task.title + " to " + status,
       before: { status: task.status },
-      after: { status, ...(status === "FAILED" ? { failureReason: change.reason } : {}) },
+      after: { status, ...(status === "FAILED" ? { failureReason: reason } : {}) },
     });
   });
 }

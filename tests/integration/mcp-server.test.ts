@@ -274,7 +274,9 @@ describe("Oakportal MCP server", () => {
     const agentOut = await callTool(made.token, "list_contacts", { search: "S1234567D" });
     expect(JSON.parse(agentOut.body.result?.content[0]?.text ?? "[]")).toEqual([]);
     const { listContacts } = await import("@/server/contacts/list-contacts");
-    expect(await listContacts(t.ctx, { search: "S1234567D" })).toHaveLength(1);
+    expect(await listContacts(t.ctx, { search: "S1234567D" }, { matchIdNumber: true })).toHaveLength(1);
+    // An agent never matches by ID number, even with the option on.
+    expect(await listContacts({ ...t.ctx, actor: "agent", channel: "mcp" }, { search: "S1234567D" }, { matchIdNumber: true })).toHaveLength(0);
   });
 
   it("does not exist on the public surface", async () => {

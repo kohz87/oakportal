@@ -37,7 +37,7 @@ export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token:
       where: { id: userId },
       data: { passwordHash, mustChangePassword: false },
     });
-    await recordPasswordHistory(tx, userId, passwordHash);
+    await recordPasswordHistory(tx, userId, passwordHash, user.passwordHash);
     await tx.session.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },

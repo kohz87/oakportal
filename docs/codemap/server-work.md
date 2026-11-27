@@ -483,3 +483,4 @@ src/server/migration-import/oakcloud-backup/to-backup-error.ts — maps failures
 src/server/migration-import/oakcloud-backup/write-all.ts — writes a full buffer to a file descriptor
 src/server/pipelines/stage-limit-key.ts — Position and name key used to match a stage's time limit
 src/server/rules/list-rule-impact.ts — Open deadlines a rule change would recalculate
+src/server/tasks/build-task-status-proposal.ts — the one agent task-status proposal shape, shared by the MCP tool and changeTaskStatus

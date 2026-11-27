@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { PURGE_BATCH_LIMIT } from "./purge-limit";
 import { tryPurge } from "./try-purge";
 
 // Hard-deletes generated documents deleted before the cutoff. Skipped: any e-signing envelope or service agreement
@@ -12,6 +13,7 @@ export async function purgeGeneratedDocuments(ctx: Ctx, cutoff: Date): Promise<{
   const candidates = await scoped.generatedDocument.findMany({
     where: { deletedAt: { lt: cutoff }, esigningDocuments: { none: {} }, serviceAgreement: { is: null } },
     select: { id: true, title: true },
+    take: PURGE_BATCH_LIMIT,
   });
   let purged = 0;
   for (const doc of candidates) {

@@ -11,6 +11,7 @@ import { savedViewsKey } from "./_lib/saved-views-key";
 import { EsigningDropStrip } from "./_components/EsigningDropStrip";
 import { EsigningViewToggle } from "./_components/EsigningViewToggle";
 import { readEnvelopeListParams } from "./_lib/read-envelope-list-params";
+import { withRelativeDates } from "./_lib/with-relative-dates";
 
 export const metadata: Metadata = { title: "E-signing · Oakportal" };
 
@@ -23,6 +24,8 @@ export default async function Page({ searchParams }: PageProps) {
   const params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
   const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page });
+  // Relative dates are written here on the server; the table is a client component and must not compute "today" itself.
+  const rows = withRelativeDates(list.rows);
   return (
     <>
       <PageHead
@@ -42,7 +45,7 @@ export default async function Page({ searchParams }: PageProps) {
       {params.view === "table" ? (
         <section className="card">
           <EsigningQueueTable
-            rows={list.rows}
+            rows={rows}
             search={<InlineSearch placeholder="Search envelopes, documents, recipients" />}
             views={
               <details className="esg-views">
@@ -55,7 +58,7 @@ export default async function Page({ searchParams }: PageProps) {
           />
         </section>
       ) : (
-        <EsigningCards rows={list.rows} />
+        <EsigningCards rows={rows} />
       )}
       <EsigningPager params={params} total={list.total} pageSize={list.pageSize} shown={list.rows.length} />
     </>

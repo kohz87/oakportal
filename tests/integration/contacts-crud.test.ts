@@ -13,6 +13,7 @@ import { listContacts } from "@/server/contacts/list-contacts";
 import { mergeContacts } from "@/server/contacts/merge-contacts";
 import { recordDuplicateDecision } from "@/server/contacts/record-duplicate-decision";
 import { revealIdNumber } from "@/server/contacts/reveal-id-number";
+import { searchPalette } from "@/server/shell/search-palette";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { makeWorkspace } from "./helpers/make-workspace";
@@ -200,8 +201,14 @@ describe("contacts CRUD", () => {
     const { ctx } = await setup("contacts-search-id");
     const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
     await createContact(ctx, { fullName: "Harbourline Logistics Pte Ltd", contactType: "CORPORATE" });
-    expect((await listContacts(ctx, { search: "s 1234567-d" })).map((r) => r.id)).toEqual([created.id]);
-    expect(await listContacts(ctx, { search: "S12345" })).toEqual([]);
+    const withId = { matchIdNumber: true };
+    expect((await listContacts(ctx, { search: "s 1234567-d" }, withId)).map((r) => r.id)).toEqual([created.id]);
+    expect(await listContacts(ctx, { search: "S12345" }, withId)).toEqual([]);
+    // Off by default, so the search palette never confirms whose number it is.
+    expect(await listContacts(ctx, { search: "s 1234567-d" })).toEqual([]);
+    expect(await listContacts(ctx, { search: PLAIN_NRIC }, { matchIdNumber: false })).toEqual([]);
+    // The palette goes through the same service and never matches an ID number.
+    expect((await searchPalette(ctx, PLAIN_NRIC)).filter((item) => item.id.startsWith("contact-"))).toEqual([]);
   });
 
   it("hides company names on a contact for a role without companies read", async () => {

@@ -7,6 +7,9 @@ export const listIntakeSchema = z.object({ kind: z.enum(INTAKE_KINDS).nullable()
 
 export const proposalIdSchema = z.object({ proposalId: id });
 
+// The ids of every change the page showed, so Accept and Apply only touches what the person saw.
+export const acceptAndApplySchema = z.object({ proposalId: id, fieldIds: z.array(id).min(1).max(200) });
+
 export const decideFieldSchema = z.object({
   fieldId: id,
   decision: z.enum(["ACCEPTED", "REJECTED"]),

@@ -31,7 +31,7 @@ export function nextTaskStatus(
   }
   if (action === "retry") {
     if (current !== TaskStatus.FAILED) throw new ValidationError("Only failed tasks can be retried.");
-    return TaskStatus.IN_PROGRESS;
+    return deriveTaskStatus(stages);
   }
   if (action === "resume") {
     if (current !== TaskStatus.PAUSED && current !== TaskStatus.WAITING_ON_CLIENT) {

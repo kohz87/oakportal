@@ -126,6 +126,11 @@ describe("recycle bin", () => {
     const systemCtx = makeSystemCtx(ws.id, "Recycle bin purge", ["bin:delete"]);
     const result = await purgeDeletedBefore(systemCtx, daysAgo(30));
     expect(result.purged).toBeGreaterThanOrEqual(3);
+    // One summary row records the whole run, beside each purge's own row.
+    const run = await db.auditLog.findFirstOrThrow({ where: { workspaceId: ws.id, action: "BIN_PURGE_RUN" } });
+    expect(run.after).toMatchObject({ purged: result.purged, skipped: result.skipped });
+    // Agents never empty the bin.
+    await expect(purgeDeletedBefore({ ...systemCtx, actor: "agent", channel: "mcp" }, daysAgo(30))).rejects.toBeInstanceOf(PermissionError);
 
     expect(await db.templatePartial.findUnique({ where: { id: oldPartial.id } })).toBeNull();
     expect(await db.generatedDocument.findUnique({ where: { id: generated.id } })).toBeNull();

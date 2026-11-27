@@ -50,8 +50,9 @@ export default async function Page({ searchParams }: PageProps) {
     ? companies.rows.map((row) => ({ value: row.id, label: row.name }))
     : null;
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
+  // The provider is keyed on the tab and filters (company scope included), so ticked rows never carry over to a view where they are not on screen.
   return (
-    <BillingSelectionProvider>
+    <BillingSelectionProvider key={billingParams(filter).toString()}>
       <PageHead
         title="Billing"
         subtitle="Billing occurrences from active services and their fee lines"

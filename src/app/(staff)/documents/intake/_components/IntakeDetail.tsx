@@ -6,6 +6,7 @@ import type { LinkOptions } from "@/server/intake/list-link-options";
 import { intakeKindLabel } from "@/server/intake/intake-kind-label";
 import { intakeKindTone } from "@/server/intake/intake-kind-tone";
 import type { IntakeItemView } from "@/server/intake/get-intake-item";
+import { isAgentWriteField } from "@/server/intake/is-agent-write-field";
 import { resourceLabel } from "../_lib/resource-label";
 import { IntakeAgentActions } from "./IntakeAgentActions";
 import { IntakeFieldRow } from "./IntakeFieldRow";
@@ -32,9 +33,10 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
     );
   }
   const open = item.status === "PENDING";
-  // Undecided changes count as accepted while the item is open: every change starts on Accept.
-  const accepted = item.fields.filter((field) => (open ? field.decision !== "REJECTED" : field.decision === "ACCEPTED")).length;
-  const pendingCount = item.fields.filter((field) => field.decision === "PENDING").length;
+  // Undecided plain data changes count as accepted while the item is open; agent changes count only once a person accepts them.
+  const startsAccepted = (field: IntakeItemView["fields"][number]) => field.decision === "ACCEPTED" || (open && field.decision === "PENDING" && !isAgentWriteField(field.fieldKey));
+  const accepted = item.fields.filter(startsAccepted).length;
+  const needDecision = open ? item.fields.filter((field) => field.decision === "PENDING" && isAgentWriteField(field.fieldKey)).length : 0;
   return (
     <section className="card grow intake-detail">
       <span className="intake-row-top">
@@ -83,7 +85,8 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
                 proposalId={item.id}
                 acceptedCount={accepted}
                 total={item.fields.length}
-                pendingCount={pendingCount}
+                needDecision={needDecision}
+                fieldIds={item.fields.map((field) => field.id)}
               />
             </div>
           ) : (

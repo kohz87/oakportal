@@ -79,7 +79,7 @@ describe("waiting on client", () => {
 });
 
 describe("failed tasks", () => {
-  it("stores the reason and time, shows it, and Retry clears both and returns the task to In progress", async () => {
+  it("stores the reason and time, shows it, and Retry clears both and returns the task to the status its stages give", async () => {
     const id = await newTask("File the annual return " + uniqueSuffix());
     await expect(markTaskFailed(person, { taskId: id, reason: "  " })).rejects.toBeInstanceOf(ValidationError);
     await markTaskFailed(person, { taskId: id, reason: "ACRA rejected the filing" });
@@ -91,7 +91,8 @@ describe("failed tasks", () => {
     await expect(resumeTask(person, { taskId: id })).rejects.toBeInstanceOf(ValidationError);
     await retryTask(person, { taskId: id });
     const retried = await read(id);
-    expect(retried).toMatchObject({ status: "IN_PROGRESS", failureReason: null, failedAt: null });
+    // No stage has started, so Retry gives Not started (it follows the stages, as Resume does).
+    expect(retried).toMatchObject({ status: "NOT_STARTED", failureReason: null, failedAt: null });
     await expect(retryTask(person, { taskId: id })).rejects.toBeInstanceOf(ValidationError);
   });
 
@@ -113,6 +114,6 @@ describe("failed tasks", () => {
     const retry = (await taskStatusProposalTool.run(agent, { taskId: id, action: "retry" })) as { proposalId: string };
     await acceptAllFields(person, { proposalId: retry.proposalId });
     await applyProposal(person, { proposalId: retry.proposalId });
-    expect(await read(id)).toMatchObject({ status: "IN_PROGRESS", failureReason: null });
+    expect(await read(id)).toMatchObject({ status: "NOT_STARTED", failureReason: null });
   });
 });

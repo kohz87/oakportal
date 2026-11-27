@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { readRememberChoice } from "@/lib/auth/read-remember-choice";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { setSessionCookie } from "@/lib/auth/set-session-cookie";
 import type { Ctx } from "@/lib/ctx/types";
@@ -26,7 +27,8 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
 
   try {
     const { token } = await changePassword(ctx, { currentPassword, newPassword });
-    await setSessionCookie(token);
+    // The new session keeps the choice made at sign-in: no "Keep me signed in" means a browser-session cookie.
+    await setSessionCookie(token, await readRememberChoice());
   } catch (err) {
     if (err instanceof ValidationError) {
       return { error: err.fieldErrors.newPassword?.[0] ?? err.message };

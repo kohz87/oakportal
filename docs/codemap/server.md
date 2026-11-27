@@ -1402,3 +1402,21 @@ src/server/migration-import/upload/upload-guard.test.ts — guard tests.
 src/server/migration-import/upload/upload-oakcloud-backup.ts — upload service: access, store, row, audit.
 src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences.
 src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.
+src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
+src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
+src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
+src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
+src/server/intake/accept-and-apply-proposal.ts — accepts the shown undecided changes and applies the item in one transaction
+src/server/intake/format-agent-write-value.test.ts — tests the readable text of merge, owner and status values in intake
+src/server/intake/format-agent-write-value.ts — readable text for merge and owner values of agent proposals
+src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words
+src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline) that need their own Accept
+src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
+src/server/intake/scoped-tx.ts — type of the client a scoped interactive transaction receives, for intake helpers
+src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
+src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
+tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once per hour
+tests/integration/forms-remind-draft.test.ts — tests draft reminder throttles, expiry, archived forms, neutral greeting and audit
+tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in one step, agent changes needing their own Accept, and the failure reason field
+tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password
+tests/integration/read-guards.test.ts — tests permission guards on service counts and template document counts

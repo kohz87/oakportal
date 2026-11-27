@@ -194,5 +194,10 @@ describe("billing a tiered occurrence", () => {
     expect((await db.billingOccurrence.findUniqueOrThrow({ where: { id: row.id } })).status).toBe("OPEN");
     await db.billingOccurrence.update({ where: { id: row.id }, data: { quantity: "10" } });
     expect((await markOccurrencesBilled(ctx, { ids: [row.id], billedDate: "2028-03-02" })).billed).toBe(1);
+    // A second request names the same row again; it is skipped, so the audit row of the first run is the only one and lists it alone.
+    const again = await markOccurrencesBilled(ctx, { ids: [row.id], billedDate: "2028-03-03" });
+    expect(again).toEqual({ billed: 0, skipped: 1 });
+    const audits = await db.auditLog.findMany({ where: { workspaceId, action: "BILLING_OCCURRENCES_BILLED" } });
+    expect(audits.filter((audit) => JSON.stringify(audit.after).includes(row.id))).toHaveLength(1);
   });
 });

@@ -26,11 +26,13 @@ describe("nextTaskStatus", () => {
     expect(() => nextTaskStatus(TaskStatus.COMPLETED, "waitClient", DONE)).toThrow(ValidationError);
   });
 
-  it("fails an open or waiting task, and retries only a failed task back to In progress", () => {
+  it("fails an open or waiting task, and retries only a failed task, to the status its stages give", () => {
     expect(nextTaskStatus(TaskStatus.IN_PROGRESS, "fail", OPEN_REQUIRED)).toBe(TaskStatus.FAILED);
     expect(nextTaskStatus(TaskStatus.WAITING_ON_CLIENT, "fail", OPEN_REQUIRED)).toBe(TaskStatus.FAILED);
     expect(() => nextTaskStatus(TaskStatus.PAUSED, "fail", OPEN_REQUIRED)).toThrow(ValidationError);
-    expect(nextTaskStatus(TaskStatus.FAILED, "retry", OPEN_REQUIRED)).toBe(TaskStatus.IN_PROGRESS);
+    expect(nextTaskStatus(TaskStatus.FAILED, "retry", OPEN_REQUIRED)).toBe(TaskStatus.NOT_STARTED);
+    expect(nextTaskStatus(TaskStatus.FAILED, "retry", DONE)).toBe(TaskStatus.COMPLETED);
+    expect(nextTaskStatus(TaskStatus.FAILED, "retry", [{ status: TaskStageStatus.IN_PROGRESS, isRequired: true }])).toBe(TaskStatus.IN_PROGRESS);
     expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "retry", OPEN_REQUIRED)).toThrow(ValidationError);
   });
 

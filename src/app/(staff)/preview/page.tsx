@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Button, PageHead, SelectInput } from "@/components/ui";
+import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { firstParam } from "@/lib/url/first-param";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
-import { listCompanies } from "@/server/companies/list-companies";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { ClientLinkPhone } from "./_components/ClientLinkPhone";
+import { PreviewCompanySearch } from "./_components/PreviewCompanySearch";
 import { loadClientLinkItems } from "./_lib/load-client-link-items";
+import { loadPreviewCompany } from "./_lib/load-preview-company";
 
 export const metadata: Metadata = { title: "Preview a client link · Oakportal" };
 
@@ -15,9 +16,8 @@ export const metadata: Metadata = { title: "Preview a client link · Oakportal" 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const ctx = await requireCtx();
   const picked = firstParam((await searchParams).company);
-  const { rows } = await listCompanies(ctx, {});
-  const scoped = await readCompanyScope(ctx);
-  const company = rows.find((row) => row.id === (picked ?? scoped)) ?? rows[0];
+  const target = picked ?? (await readCompanyScope(ctx));
+  const company = await loadPreviewCompany(ctx, target);
   const [firm, items] = await Promise.all([
     getWorkspaceFirm(ctx.workspaceId),
     company ? loadClientLinkItems(ctx, company.id) : Promise.resolve([]),
@@ -29,19 +29,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         title="Preview a client link"
         subtitle="What a client sees from their secure link; no account needed"
       />
-      <form method="get" className="acts cl-pick">
-        <SelectInput
-          name="company"
-          aria-label="Company to preview"
-          defaultValue={company?.id}
-          options={rows.map((row) => ({ value: row.id, label: row.name }))}
-        />
-        <Button type="submit">Show</Button>
-      </form>
+      <PreviewCompanySearch />
       {company ? (
         <ClientLinkPhone firmName={firm.name} companyName={company.name} items={items} />
       ) : (
-        <p className="foot-note">There are no companies to preview yet.</p>
+        <p className="foot-note">{target ? "That company was not found." : "Search for a company to preview its client link."}</p>
       )}
     </>
   );

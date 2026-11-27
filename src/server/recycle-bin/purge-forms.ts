@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { PURGE_BATCH_LIMIT } from "./purge-limit";
 import { tryPurge } from "./try-purge";
 
 // Hard-deletes forms deleted before the cutoff. Skipped: any form that has a submission or an uploaded file (those
@@ -12,6 +13,7 @@ export async function purgeForms(ctx: Ctx, cutoff: Date): Promise<{ purged: numb
   const candidates = await scoped.form.findMany({
     where: { deletedAt: { lt: cutoff }, submissions: { none: {} }, uploads: { none: {} } },
     select: { id: true, title: true },
+    take: PURGE_BATCH_LIMIT,
   });
   let purged = 0;
   for (const form of candidates) {

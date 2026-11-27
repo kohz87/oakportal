@@ -7,6 +7,8 @@ export interface AgentProposalField {
   fieldKey: string;
   label: string;
   incomingValue: Prisma.InputJsonValue;
+  // What is on file now, shown beside the incoming value.
+  currentValue?: Prisma.InputJsonValue;
 }
 
 export interface AgentProposalInput {
@@ -44,6 +46,7 @@ export async function createAgentProposal(ctx: Ctx, input: AgentProposalInput): 
           fieldKey: field.fieldKey,
           label: field.label,
           incomingValue: field.incomingValue,
+          ...(field.currentValue !== undefined ? { currentValue: field.currentValue } : {}),
         })),
       });
     }

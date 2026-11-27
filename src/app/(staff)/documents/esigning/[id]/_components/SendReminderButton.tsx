@@ -6,7 +6,7 @@ import { remindSignersAction } from "../actions/remind-signers-action";
 import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
 import { EsigningMessage } from "./EsigningMessage";
 
-// Header button: sends every waiting signer a new link.
+// Header button: emails every waiting signer their existing link again (once an hour; links and access-code locks are untouched).
 export function SendReminderButton({ envelopeId }: { envelopeId: string }) {
   const [state, formAction, pending] = useActionState(remindSignersAction, IDLE_ESIGNING_STATE);
   return (

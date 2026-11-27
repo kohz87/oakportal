@@ -22,7 +22,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   const typeParsed = contactTypeSchema.safeParse(firstParam(params.type));
   const contactType = typeParsed.success ? typeParsed.data : undefined;
   const [found, total, duplicates] = await Promise.all([
-    listContacts(ctx, { search: search || undefined, contactType, limit: LIST_LIMIT }),
+    listContacts(ctx, { search: search || undefined, contactType, limit: LIST_LIMIT }, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
   ]);

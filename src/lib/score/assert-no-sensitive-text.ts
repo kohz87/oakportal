@@ -1,7 +1,8 @@
 import { ValidationError } from "@/lib/errors";
 
 // Singapore NRIC / FIN numbers (S, T, F, G, M + 7 digits + letter). Never sent to Score.
-const ID_NUMBER = /\b[STFGM]\d{7}[A-Z]\b/i;
+// Also catches numbers glued to file-name text (NRIC_S1234567A.pdf, JohnTanS1234567A.pdf) and spaced forms (S 1234567 A).
+const ID_NUMBER = /(?<!\d)[STFGM][ \t-]?\d{7}[ \t-]?[A-Z](?![A-Za-z0-9])/i;
 // A Score secret pasted into content would leak it to the model.
 const SECRET = /whsec_/i;
 

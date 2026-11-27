@@ -8,7 +8,6 @@ import {
   type DataColumn,
   useColumnVisibility,
 } from "@/components/ui";
-import { formatRelativeDate } from "@/lib/time/format";
 import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 
 const COLUMNS: DataColumn<EnvelopeListRow>[] = [
@@ -16,8 +15,8 @@ const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
   { key: "companyName", label: "Company", render: (row) => row.companyName ?? <span className="mut">Ad hoc</span> },
   { key: "signedCount", label: "Details", render: (row) => signedText(row) },
-  { key: "sentAt", label: "Sent", render: (row) => (row.sentAt ? formatRelativeDate(row.sentAt) : "Not sent") },
-  { key: "createdAt", label: "Created", render: (row) => formatRelativeDate(row.createdAt) },
+  { key: "sentAt", label: "Sent", render: (row) => row.sentText },
+  { key: "createdAt", label: "Created", render: (row) => row.createdText },
 ];
 
 const TABLE_ID = "esigning";

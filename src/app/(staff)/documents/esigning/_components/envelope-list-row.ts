@@ -1,6 +1,10 @@
 import type { listEnvelopes } from "@/server/esigning/list-envelopes";
 
-export type EnvelopeListRow = Awaited<ReturnType<typeof listEnvelopes>>["rows"][number];
+type ListedEnvelope = Awaited<ReturnType<typeof listEnvelopes>>["rows"][number];
+
+// A listed envelope with its dates already written as relative text on the server, so the browser never works out "today" itself
+// (near midnight in Singapore the two could differ and the page would not match what the server sent).
+export type EnvelopeListRow = ListedEnvelope & { sentText: string; createdText: string };
 
 // The signing progress of an envelope, for example "2 of 3 signed". With no signers yet it says so.
 export function signedText(row: Pick<EnvelopeListRow, "signedCount" | "signerCount">): string {

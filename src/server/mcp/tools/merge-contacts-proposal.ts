@@ -22,7 +22,7 @@ export const mergeContactsProposalTool = defineMcpTool({
     const ids = [args.masterContactId, ...args.sourceContactIds];
     const rows = await getScopedDb(ctx).contact.findMany({
       where: { id: { in: ids }, deletedAt: null },
-      select: { id: true, fullName: true, idNumberHash: true },
+      select: { id: true, fullName: true, corporateName: true, idNumberHash: true },
     });
     if (rows.length !== ids.length) throw new NotFoundError("A contact was not found.");
     const master = rows.find((row) => row.id === args.masterContactId);
@@ -33,7 +33,10 @@ export const mergeContactsProposalTool = defineMcpTool({
       throw new ValidationError("A source contact holds an ID number the master does not. A person must merge these from Contacts.");
     }
     const version = await mergeContactsVersion(getScopedDb(ctx), ids);
-    const nameOf = (id: string) => rows.find((row) => row.id === id)?.fullName ?? id;
+    const nameOf = (id: string) => {
+      const row = rows.find((candidate) => candidate.id === id);
+      return row?.fullName || row?.corporateName || "Contact";
+    };
     const masterName = nameOf(args.masterContactId);
     const sourceNames = args.sourceContactIds.map(nameOf);
     return createAgentProposal(ctx, {

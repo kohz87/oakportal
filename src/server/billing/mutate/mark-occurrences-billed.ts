@@ -21,8 +21,10 @@ export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<M
   return getScopedDb(ctx).$transaction(async (tx) => {
     await assertTieredQuantitiesEntered(tx, ids);
     const now = new Date();
+    // The audit names the rows that really changed, not the ones that were asked for (some may have been skipped).
+    const openIds = (await tx.billingOccurrence.findMany({ where: { id: { in: ids }, status: "OPEN" }, select: { id: true } })).map((row) => row.id);
     const result = await tx.billingOccurrence.updateMany({
-      where: { id: { in: ids }, status: "OPEN" },
+      where: { id: { in: openIds }, status: "OPEN" },
       data: {
         status: "BILLED",
         billedDate: dayKeyToDbDate(data.billedDate),
@@ -36,7 +38,7 @@ export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<M
         action: "BILLING_OCCURRENCES_BILLED",
         resource: "billing",
         summary: "Marked " + result.count + " billing occurrence" + (result.count === 1 ? "" : "s") + " billed on " + data.billedDate,
-        after: { ids, billedDate: data.billedDate, externalReference: reference },
+        after: { ids: openIds, skippedIds: ids.filter((id) => !openIds.includes(id)), billedDate: data.billedDate, externalReference: reference },
       });
     }
     return { billed: result.count, skipped: ids.length - result.count };

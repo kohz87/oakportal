@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { partialUsageCounts } from "@/server/templates/partial-usage";
+import { PURGE_BATCH_LIMIT } from "./purge-limit";
 import { tryPurge } from "./try-purge";
 
 // Hard-deletes partials deleted before the cutoff. Skipped: a partial a service agreement item or a service variant's
@@ -14,6 +15,7 @@ export async function purgeTemplatePartials(ctx: Ctx, cutoff: Date): Promise<{ p
   const candidates = await scoped.templatePartial.findMany({
     where: { deletedAt: { lt: cutoff }, serviceAgreementItems: { none: {} } },
     select: { id: true, name: true },
+    take: PURGE_BATCH_LIMIT,
   });
   const usage = await partialUsageCounts(ctx);
   let purged = 0;
