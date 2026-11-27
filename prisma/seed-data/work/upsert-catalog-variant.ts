@@ -1,7 +1,8 @@
 import type { PrismaClient } from "../../../src/generated/prisma/client";
 import type { CatalogVariantSeed } from "./service-catalog-seed-data";
 
-// Upserts one variant inside its family and links it to its deadline rules (display order follows the seed list).
+// Creates one variant inside its family and links it to its deadline rules (display order follows the seed list). Create-only:
+// a variant or link that exists is left as the firm has it (renamed, re-ordered, archived), never reset or brought back.
 export async function upsertCatalogVariant(db: PrismaClient, workspaceId: string, familyId: string, seed: CatalogVariantSeed): Promise<void> {
   const variant = await db.serviceVariant.upsert({
     where: { workspaceId_code: { workspaceId, code: seed.code } },
@@ -15,7 +16,7 @@ export async function upsertCatalogVariant(db: PrismaClient, workspaceId: string
       monitoringProfiles: seed.monitoring,
       isActive: true,
     },
-    update: { familyId, name: seed.name, serviceCadence: seed.cadence, monitoringProfiles: seed.monitoring },
+    update: {},
     select: { id: true },
   });
   for (const [index, ruleCode] of seed.ruleCodes.entries()) {
@@ -32,7 +33,7 @@ export async function upsertCatalogVariant(db: PrismaClient, workspaceId: string
         scheduleDefaults: [],
         displayOrder: index,
       },
-      update: { archivedAt: null, displayOrder: index },
+      update: {},
     });
   }
 }

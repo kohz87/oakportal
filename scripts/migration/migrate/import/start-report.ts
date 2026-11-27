@@ -21,7 +21,14 @@ export function startReport(manifest: FullBackupManifest, dryRun: boolean, schem
   if (manifest.lockedSecrets > 0) warnings.push(manifest.lockedSecrets + " connector secret(s) are locked in the backup; those connectors cannot be migrated.");
   if (manifest.skippedFiles.length > 0) warnings.push(manifest.skippedFiles.length + " stored file(s) were not included in the backup; rows that need them are reported.");
   const blockers: string[] = [];
-  if (!schemaCheck.ok) {
+  if (schemaCheck.inconsistencies.length > 0) {
+    blockers.push(
+      "The backup's list of Oakcloud updates does not hold together, so it is not trusted: " +
+        schemaCheck.inconsistencies.join("; ") +
+        ". Nothing was imported. Make the backup again from Oakcloud.",
+    );
+  }
+  if (schemaCheck.unknownMigrations.length > 0) {
     blockers.push(
       "The backup lists Oakcloud update(s) this importer does not know (a newer Oakcloud): " +
         schemaCheck.unknownMigrations.join(", ") +
@@ -33,7 +40,12 @@ export function startReport(manifest: FullBackupManifest, dryRun: boolean, schem
     backupName: manifest.name,
     createdAt: manifest.createdAt,
     dryRun,
-    schemaCheck: { ok: schemaCheck.ok, unknownMigrations: schemaCheck.unknownMigrations, missingMigrations: schemaCheck.missingMigrations },
+    schemaCheck: {
+      ok: schemaCheck.ok,
+      unknownMigrations: schemaCheck.unknownMigrations,
+      missingMigrations: schemaCheck.missingMigrations,
+      inconsistencies: schemaCheck.inconsistencies,
+    },
     workspaces: [],
     lockedSecrets: manifest.lockedSecrets,
     skippedFiles: manifest.skippedFiles.length,

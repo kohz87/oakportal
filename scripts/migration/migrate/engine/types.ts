@@ -50,6 +50,9 @@ export interface TableSpec {
   // Source fields never copied automatically.
   drop?: string[];
   parents?: ParentRule[];
+  // Target fields that point at rows another module copies later (a client service's agreement). They are written empty, then
+  // linked once the parent exists (applyLateLinks); a parent that never arrives leaves the field empty instead of skipping the row.
+  deferParents?: string[];
   files?: FileRule[];
   // Target field lists that must stay unique within this run; a later row with the same values is reported and skipped.
   unique?: string[][];

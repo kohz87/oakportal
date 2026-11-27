@@ -41,7 +41,7 @@ describe("parseMigrationSql", () => {
 
   it("records added columns with their plain defaults, not those of a table created in the same migration", () => {
     expect(change.addsColumns).toEqual({
-      owners: { version: 1, label: null, kind: "PLAIN", enabled: false, seen_at: null },
+      owners: { version: 1, label: null, kind: "PLAIN", enabled: false, seen_at: { $now: true } },
     });
   });
 

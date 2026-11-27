@@ -6,7 +6,7 @@ const CALENDAR_NAME = "Singapore";
 // Neutral label: the id is not verified as the data.gov.sg MOM holidays dataset.
 const SOURCE_DATASET_ID = "MOM public holidays page";
 
-// The Singapore business calendar (Saturday and Sunday off) with the MOM public holidays. Idempotent.
+// The Singapore business calendar (Saturday and Sunday off) with the MOM public holidays. Create-only: an existing holiday (renamed, switched off) is never reset.
 export async function seedBusinessCalendar(db: PrismaClient, workspaceId: string): Promise<string> {
   const calendar = await db.businessCalendar.upsert({
     where: { workspaceId_name: { workspaceId, name: CALENDAR_NAME } },
@@ -30,7 +30,7 @@ export async function seedBusinessCalendar(db: PrismaClient, workspaceId: string
         sourceDataAsOf: SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF,
         sourceImportedAt: new Date(),
       },
-      update: { name: holiday.name, sourceDataAsOf: SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF },
+      update: {},
     });
   }
   return calendar.id;

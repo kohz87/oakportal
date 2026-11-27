@@ -1,4 +1,5 @@
 import type { MigrationContext, TableCounts } from "../context/types";
+import { applyLateLinks } from "./apply-late-links";
 import { cachedColumns } from "./cached-columns";
 import { describeWriteError } from "./describe-write-error";
 import { errorCode } from "./error-code";
@@ -23,7 +24,7 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
   const rows = spec.shapeRows ? await spec.shapeRows(read, ctx) : read;
   const counts: TableCounts = { read: read.length, written: 0, skipped: read.length - rows.length, reasons: {} };
   if (counts.skipped > 0) counts.reasons["left out by the table rule"] = counts.skipped;
-  noteUnmapped(ctx, module, spec, rows, cols);
+  noteUnmapped(ctx, spec, rows, cols);
 
   for (const row of rows) {
     const sourceId = row.id === undefined || row.id === null ? null : String(row.id);
@@ -71,10 +72,13 @@ export async function copyTable(ctx: MigrationContext, module: string, spec: Tab
       if (prepared.binnedFrom) noteBinned(counts, prepared.binnedFrom);
       rememberCopied(ctx, spec.target, sourceId, outcome.id);
       claimUnique(ctx, spec, data, outcome.id);
+      for (const link of prepared.lateLinks ?? []) ctx.lateLinks.push({ model: spec.target, targetId: outcome.id, ...link });
     } catch (err) {
       fail("write failed (" + errorCode(err) + ")", true);
       if (process.env.MIGRATION_DEBUG === "1") console.error(spec.target, sourceId, describeWriteError(err));
     }
   }
+  // Links to an earlier row of this same table are set now, when every row of the table has been copied.
+  await applyLateLinks(ctx, module, (link) => link.model === spec.target && link.parentModel === spec.target, true);
   return counts;
 }

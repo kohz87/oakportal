@@ -9,7 +9,7 @@ export const SETUP_USAGE = [
   "  --generate-password print a random password once (otherwise type it, or pipe it on stdin)",
   "  --allow-existing    the database may already hold users or workspaces; only add what is missing",
   "  --with-starter-set  also add the standard Singapore set: business calendar and public holidays, deadline rules, service catalogue,",
-  "                      default pipelines and chart of accounts (no clients or templates; safe to repeat). Skip it if you will import an Oakcloud backup into this workspace.",
+  "                      default pipelines and chart of accounts (no clients or templates; safe to repeat: it only adds what is missing and never changes or restores what the firm edited, deleted or archived). Skip it if you will import an Oakcloud backup into this workspace.",
   "",
   "Run from the app folder. DATABASE_URL is read from .env. A password is printed only with --generate-password.",
 ].join("\n");

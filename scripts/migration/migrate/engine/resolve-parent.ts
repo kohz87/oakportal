@@ -9,6 +9,9 @@ export async function resolveParent(ctx: MigrationContext, model: string, source
   const copied = ctx.copied.get(model)?.get(sourceId);
   if (copied !== undefined) return { kind: "found", id: copied };
   if (!ctx.scope.has(model)) return { kind: "out-of-scope" };
+  // Users are global: one carried over for another workspace is not this workspace's person. When this run copied the users,
+  // only those count (the verification applies the same rule); a run without the identity module looks them up in the install.
+  if (model === "User" && ctx.copied.has("User")) return { kind: "missing" };
 
   const cacheKey = model + ":" + sourceId;
   if (!ctx.parentCache.has(cacheKey)) {

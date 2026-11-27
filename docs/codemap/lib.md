@@ -680,5 +680,8 @@ src/lib/permissions/role-has-permission.ts — Whether a workspace role holds on
 src/lib/browser/copy-text.ts — Copies text with the Clipboard API, falling back to a textarea on plain HTTP
 src/lib/browser/copy-text.test.ts — Tests for the clipboard and textarea fallback paths
 src/lib/browser/copy-with-textarea.ts — The execCommand("copy") fallback using an off-screen textarea
-src/lib/http/same-host-redirect.ts — Redirect that keeps the visitor's own host instead of localhost
+src/lib/http/same-host-redirect.ts — Redirect built on a trusted base (allowed request host, else APP_URL origin)
+src/lib/http/allowed-redirect-hosts.ts — The hosts a redirect may keep: the APP_URL host and the address the server binds to
+src/lib/http/redirect-env.ts — Env type the redirect base helpers read
+src/lib/http/trusted-redirect-base.ts — The origin for a redirect: request host if allowed, else APP_URL
 src/lib/http/same-host-redirect.test.ts — Tests for the same-host redirect

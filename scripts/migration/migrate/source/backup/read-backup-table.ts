@@ -33,9 +33,20 @@ export async function readBackupTable(
       "The backup has no table " + read.table + ", and no Oakcloud update missing from it creates it: the backup does not match this importer.",
     );
   }
+  // S3: a table a missing update (re-)creates is not the backup's table of that name; the schema check blocks that case first.
+  if (traced.tableCreatedBy !== null) {
+    throw new Error(
+      "The backup holds a table " + read.table + ", but Oakcloud update " + traced.tableCreatedBy + " creates it and this backup does not have that update: the older table is not the one this importer reads.",
+    );
+  }
   const columns = neededColumns(read);
-  const sources = planBackupColumns(read.table, entry.name, entry.columns, columns, plan, notices);
   const kinds = columnKindsFor(read.table);
+  const filterColumns = new Set<string>([...Object.keys(read.equals ?? {}), ...(read.notNull ?? []), ...(read.isNull ?? []), ...(read.tenant ? [read.tenant.column] : [])]);
+  const sources = planBackupColumns(read.table, entry.name, entry.columns, columns, plan, notices, {
+    tenantColumn: read.tenant?.column,
+    filterColumns,
+    kinds,
+  });
   const exact = new Set(
     sources.flatMap(({ column, source }) => (source !== null && (kinds[column] === "numeric" || kinds[column] === "bigint") ? [source] : [])),
   );

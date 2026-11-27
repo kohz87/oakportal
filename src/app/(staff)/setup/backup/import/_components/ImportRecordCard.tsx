@@ -30,12 +30,11 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
         {view.hasFile && view.dryRunReport !== null ? (
           <ImportNowForm importId={view.id} blockedReason={running ? "An import or preview is running." : view.importBlockedReason} />
         ) : null}
-        {!running ? (
-          <div className="acts">
-            {view.hasFile ? <RemoveFileButton importId={view.id} /> : null}
-            <DeleteEntryButton importId={view.id} fileName={view.fileName} />
-          </div>
-        ) : null}
+        <div className="acts">
+          {view.hasFile && !running ? <RemoveFileButton importId={view.id} /> : null}
+          {/* Offered while running too: the service takes the install lock, so a really running import refuses and a crashed one (stale) is cleared. */}
+          <DeleteEntryButton importId={view.id} fileName={view.fileName} />
+        </div>
       </div>
     </Card>
   );

@@ -5,6 +5,8 @@ import type { TargetColumn } from "../../migrate/engine/target-columns";
 import type { SourceRow, TableSpec } from "../../migrate/engine/types";
 import { lacksParentInTenant } from "../../migrate/engine/lacks-parent-in-tenant";
 import { TARGET_RELATIONS } from "../../migrate/source-map/target-relations";
+import { optionalWhenMissing } from "../../migrate/engine/optional-when-missing";
+import { scrubJsonColumns } from "../../migrate/engine/scrub-json-columns";
 import { isNotCompared } from "./is-not-compared";
 import { resolveParentId } from "./resolve-parent-id";
 
@@ -67,13 +69,29 @@ export async function buildExpectedRow(
       continue;
     }
     if (parent === "User") {
+      const carried = ctx.copied.get("User");
+      if (carried !== undefined && !carried.has(String(value))) {
+        // A person who is not carried over (the migrator leaves an optional link to them empty).
+        if (optionalWhenMissing(spec, cols, field, parent)) {
+          data[field] = null;
+          continue;
+        }
+        return { skip: true, reason: "parent " + parent + " was not migrated" };
+      }
       // Users are matched by email, so their ids may differ: only the presence of the link is compared.
       data[field] = String(value);
       presenceOnly.add(field);
       continue;
     }
     const resolved = await resolveParentId(ctx, parent, String(value));
-    if (resolved === null) return { skip: true, reason: "parent " + parent + " was not migrated" };
+    if (resolved === null) {
+      // Links that are set after the row (deferred, or to an earlier version in the same table) stay empty when the parent is absent.
+      if (spec.deferParents?.includes(field) || optionalWhenMissing(spec, cols, field, parent)) {
+        data[field] = null;
+        continue;
+      }
+      return { skip: true, reason: "parent " + parent + " was not migrated" };
+    }
     data[field] = resolved;
   }
 
@@ -105,5 +123,6 @@ export async function buildExpectedRow(
       return { skip: true, reason: "field " + name + ": " + coerced.reason };
     }
   }
+  scrubJsonColumns(data, cols);
   return { skip: false, data, sources, presenceOnly, notCompared };
 }

@@ -9,6 +9,16 @@ export interface MigrationWarning {
   message: string;
 }
 
+// A parent link written after the row: the parent was not copied yet when the row was (a later row of the same table, or a
+// table of a later module). targetId is the Oakportal id of the row; the link is set once the parent is copied.
+export interface LateLink {
+  model: string;
+  targetId: string;
+  field: string;
+  parentModel: string;
+  sourceParentId: string;
+}
+
 export interface TableCounts {
   read: number;
   written: number;
@@ -52,6 +62,10 @@ export interface MigrationContext {
   liveAccountCodes: Set<string>;
   codeCounters: Map<string, number>;
   warnings: MigrationWarning[];
+  // Target columns that Oakcloud has no data for ("Table.column"), listed once in the report.
+  newColumns: Set<string>;
+  // Parent links still to be set (see LateLink); applied when their parent has been copied.
+  lateLinks: LateLink[];
   // Caches for the run: target columns and enum labels per table or type, and warnings already reported per field.
   columnCache: Map<string, Map<string, TargetColumn>>;
   enumCache: Map<string, Set<string>>;

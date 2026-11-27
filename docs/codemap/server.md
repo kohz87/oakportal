@@ -1464,4 +1464,5 @@ src/server/vault/load-vault-folder-groups.ts — Counts one client's documents b
 src/server/migration-import/upload/is-same-origin-request.test.ts — Tests the same-origin check, including plain-HTTP local addresses without Sec-Fetch-Site
 src/server/migration-import/remove/delete-oakcloud-import.ts — Deletes an import entry with its file and reports; refused while a run is going; imported data stays
 src/server/home/first-step.ts — Type for one line of the Home first-steps list
-src/server/home/load-first-steps.ts — What a brand-new firm still has to set up; null once it has a company
+src/server/home/load-first-steps.ts — What a brand-new firm still has to set up, shown per permission; null once it has a company or nothing is visible
+src/server/migration-import/run/grant-importer-admin.ts — Makes the importer Admin of the workspaces they filled.

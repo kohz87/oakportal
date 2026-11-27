@@ -5,9 +5,11 @@ import { coerceForColumn } from "./coerce-for-column";
 import { enumLabels } from "./enum-labels";
 import { lacksParentInTenant } from "./lacks-parent-in-tenant";
 import { moveToBin } from "./move-to-bin";
+import { optionalWhenMissing } from "./optional-when-missing";
+import { scrubJsonColumns } from "./scrub-json-columns";
 import { resolveParent } from "./resolve-parent";
 import type { SourceRow, TableSpec } from "./types";
-import { skipRow as SKIP, type Prepared } from "./skip-row";
+import { skipRow as SKIP, type PendingLink, type Prepared } from "./skip-row";
 import type { TargetColumn } from "./target-columns";
 
 export type { Prepared };
@@ -55,6 +57,7 @@ export async function prepareRow(
   }
 
   const parentFields: string[] = [];
+  const lateLinks: PendingLink[] = [];
   for (const [field, parentModel] of Object.entries(TARGET_RELATIONS[spec.target] ?? {})) {
     if (handled.has(field) || !cols.has(field)) continue;
     const value = row[field];
@@ -64,10 +67,21 @@ export async function prepareRow(
       data[field] = null;
       continue;
     }
+    if (spec.deferParents?.includes(field)) {
+      data[field] = null;
+      lateLinks.push({ field, parentModel, sourceParentId: String(value) });
+      continue;
+    }
     const parent = await resolveParent(ctx, parentModel, String(value));
     if (parent.kind === "found") data[field] = parent.id;
     else if (parent.kind === "out-of-scope") data[field] = null;
-    else return SKIP(`parent ${parentModel} was not migrated`);
+    else if (optionalWhenMissing(spec, cols, field, parentModel)) {
+      // An optional link to a person who is not carried over, or to an earlier version in the same table that comes later
+      // in the read: the row is kept. The person is lost from the link; the version is linked after the table is copied.
+      data[field] = null;
+      if (parentModel === spec.target) lateLinks.push({ field, parentModel, sourceParentId: String(value) });
+      else notes.push(`${field}: the ${parentModel === "User" ? "person" : parentModel} it points to is not carried over; left empty`);
+    } else return SKIP(`parent ${parentModel} was not migrated`);
   }
 
   if (lacksParentInTenant(spec, data, parentFields)) return SKIP("no parent in this tenant");
@@ -95,6 +109,7 @@ export async function prepareRow(
     if (data[name] === null && col.dataType.startsWith("json")) delete data[name];
   }
 
+  scrubJsonColumns(data, cols);
   const binnedFrom = moveToBin(data, cols, ctx.runAt);
 
   for (const col of cols.values()) {
@@ -105,5 +120,5 @@ export async function prepareRow(
       return SKIP(`required field ${col.name} has no value`, true);
     }
   }
-  return { skip: false, data, notes, ...(binnedFrom ? { binnedFrom } : {}) };
+  return { skip: false, data, notes, ...(binnedFrom ? { binnedFrom } : {}), ...(lateLinks.length > 0 ? { lateLinks } : {}) };
 }

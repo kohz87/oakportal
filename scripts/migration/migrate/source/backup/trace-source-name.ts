@@ -9,17 +9,20 @@ export function traceSourceName(
   table: string,
   column: string | null,
 ): SourceTrace {
-  const trace: SourceTrace = { table, column, tableCreatedBy: null, columnAddedBy: null, columnDefault: null };
+  const trace: SourceTrace = { table, column, tableCreatedBy: null, columnAddedBy: null, columnDefault: null, columnBackfilled: false, columnUnfillable: false };
   for (const name of [...missing].reverse()) {
-    const change = Object.prototype.hasOwnProperty.call(changes, name) ? changes[name] : undefined;
+    const change = Object.hasOwn(changes, name) ? changes[name] : undefined;
     if (change === undefined) continue;
-    const added = change.addsColumns[trace.table];
-    if (trace.column !== null && trace.columnAddedBy === null && added !== undefined && trace.column in added) {
+    const added = Object.hasOwn(change.addsColumns, trace.table) ? change.addsColumns[trace.table] : undefined;
+    if (trace.column !== null && trace.columnAddedBy === null && added !== undefined && Object.hasOwn(added, trace.column)) {
       trace.columnAddedBy = name;
       trace.columnDefault = added[trace.column];
+      trace.columnBackfilled = change.backfills?.[trace.table]?.includes(trace.column) === true;
+      trace.columnUnfillable = change.unfillable?.[trace.table]?.includes(trace.column) === true;
     }
     if (trace.columnAddedBy === null) {
-      for (const rename of change.renamesColumns) {
+      // Renames inside one migration are walked back to front, so a chain a to b to c traces c to a.
+      for (const rename of [...change.renamesColumns].reverse()) {
         if (rename.table === trace.table && rename.to === trace.column) trace.column = rename.from;
       }
     }
@@ -27,7 +30,7 @@ export function traceSourceName(
       trace.tableCreatedBy = name;
       break;
     }
-    for (const rename of change.renamesTables) if (rename.to === trace.table) trace.table = rename.from;
+    for (const rename of [...change.renamesTables].reverse()) if (rename.to === trace.table) trace.table = rename.from;
   }
   return trace;
 }

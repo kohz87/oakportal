@@ -1,6 +1,7 @@
 import { SOURCE_FORMS } from "../../source-map/source-forms";
 import { SOURCE_FORMS_MORE } from "../../source-map/source-forms-more";
 import type { TableSpec } from "../../engine/types";
+import { shapeFormUploadRows } from "../../rules/shape-form-upload-rows";
 import { migratedId } from "../../transform/storage-id";
 
 // Forms and their responses. Public form links are new (Oakcloud had slugs): each form gets a fresh public id.
@@ -23,6 +24,7 @@ export const FORMS_SPECS: TableSpec[] = [
     source: "FormUpload",
     map: SOURCE_FORMS,
     scope: "tenant",
+    shapeRows: shapeFormUploadRows,
     files: [{ to: "fileId", key: "storageKey", name: "originalFileName", mime: "mimeType", mimeDefault: "application/octet-stream", required: true }],
   },
 ];

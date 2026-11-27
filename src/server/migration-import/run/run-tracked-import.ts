@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import type { OakcloudImportRow } from "../record/import-record-types";
 import type { InstallImportLock } from "../lock/acquire-install-import-lock";
 import { resolveImportFile } from "../upload/resolve-import-file";
+import { grantImporterAdmin } from "./grant-importer-admin";
 import { finishImportRun } from "./finish-import-run";
 import { importFailureCode } from "./import-failure-code";
 import { createProgressWriter } from "./progress-writer";
@@ -40,6 +41,10 @@ export async function runTrackedImport(input: TrackedRunInput): Promise<void> {
   } finally {
     await writer.settle();
     await rm(stagingRoot, { recursive: true, force: true }).catch(() => undefined);
+  }
+  if (report !== null && !dryRun) {
+    // The importer must be able to open what they imported, so they are made an Admin of each filled workspace.
+    report.warnings.push(...(await grantImporterAdmin(record.startedById, report)));
   }
   try {
     await finishImportRun({ record, ctx, dryRun, report, code });

@@ -1,4 +1,5 @@
 import { DataTable, type DataColumn } from "@/components/ui";
+import { SkipReasons } from "./SkipReasons";
 import type { OakcloudImportReport } from "@/server/migration-import/report/import-report-type";
 
 type Module = OakcloudImportReport["workspaces"][number]["modules"][number];
@@ -8,6 +9,7 @@ const COLUMNS: readonly DataColumn<Module>[] = [
   { key: "read", label: "Read", numeric: true },
   { key: "written", label: "Written", numeric: true },
   { key: "skipped", label: "Skipped", numeric: true },
+  { key: "tables", label: "Why skipped", render: (row) => <SkipReasons module={row} /> },
   {
     key: "warnings",
     label: "Warnings",

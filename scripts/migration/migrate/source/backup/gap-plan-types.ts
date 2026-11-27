@@ -12,6 +12,10 @@ export interface SourceTrace {
   columnAddedBy: string | null;
   /** What rows that already existed get in an added column. */
   columnDefault: ColumnDefault;
+  /** The migration that adds the column also fills it from other data, so a default is not what Oakcloud would hold. */
+  columnBackfilled: boolean;
+  /** The added column is NOT NULL with a default the importer cannot evaluate. */
+  columnUnfillable: boolean;
 }
 
 // The migrations a backup lacks (an older Oakcloud) and what they change, asked one table or column at a time.

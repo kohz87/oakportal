@@ -1,6 +1,7 @@
 import { SOURCE_MONEY } from "../../source-map/source-money";
 import type { TableSpec } from "../../engine/types";
 import { centsRule } from "../../rules/cents-rule";
+import { shapeAgreementFeeLineRows } from "../../rules/shape-agreement-fee-line-rows";
 import { globalIdRule } from "../../rules/global-id-rule";
 import { accountCodeRule } from "./account-code-rule";
 
@@ -22,7 +23,7 @@ export const MONEY_SPECS: TableSpec[] = [
   { target: "ServiceAgreementEntity", source: "ServiceAgreementEntity", map: SOURCE_MONEY, scope: "tenant" },
   { target: "ServiceAgreementItem", source: "ServiceAgreementItem", map: SOURCE_MONEY, scope: "tenant" },
   { target: "ServiceAgreementItemEntity", source: "ServiceAgreementItemEntity", map: SOURCE_MONEY, scope: "tenant" },
-  { target: "ServiceAgreementFeeLine", source: "ServiceAgreementFeeLine", map: SOURCE_MONEY, scope: "tenant", rules: [centsRule("amount", "amountCents")], drop: ["amount"] },
+  { target: "ServiceAgreementFeeLine", source: "ServiceAgreementFeeLine", map: SOURCE_MONEY, scope: "tenant", shapeRows: shapeAgreementFeeLineRows, rules: [centsRule("amount", "amountCents")], drop: ["amount"] },
   { target: "ServiceVariantFeeTemplate", source: "ServiceVariantFeeTemplate", map: SOURCE_MONEY, scope: "tenant", rules: [centsRule("defaultAmount", "defaultAmountCents")], drop: ["defaultAmount"] },
   { target: "ClientServiceFeeLine", source: "ClientServiceFeeLine", map: SOURCE_MONEY, scope: "tenant", rules: [centsRule("amount", "amountCents")], drop: ["amount"] },
   {

@@ -7,8 +7,10 @@ import { readFixtureSourceKey } from "./lib/fixture-source-key";
 import { TMP_DIR } from "./lib/fixture-paths";
 import { openClient } from "./lib/open-client";
 
-// Usage: npx tsx scripts/migration/fixture/make-oakcloud-backup.ts [--older <n>] [--out <file>]
-// --older n makes the backup look like one from an Oakcloud n migrations older (it lacks what the last n migrations add). --out names the file (default .tmp/fixture.oakbackup).
+// Usage: npx tsx scripts/migration/fixture/make-oakcloud-backup.ts [--older <n> | --older-than <migration>] [--out <file>]
+// --older n makes the backup look like one from an Oakcloud n migrations older (it lacks what the last n migrations add).
+// --older-than X makes it older than migration X: it lacks X and every migration after it (X is a full name or its leading digits,
+// for example 20260830140000). --out names the file (default .tmp/fixture.oakbackup).
 // Reads oakcloud_fixture (127.0.0.1:5434) and writes .tmp/fixture.oakbackup. FIXTURE_BACKUP_PASSWORD sets the password.
 async function main(): Promise<void> {
   const { fixtureUrl } = readFixtureUrls();
@@ -19,6 +21,10 @@ async function main(): Promise<void> {
     const at = args.indexOf(name);
     return at >= 0 ? args[at + 1] : undefined;
   };
+  const olderThan = flag("--older-than");
+  if (olderThan !== undefined && flag("--older") !== undefined) throw new Error("Use --older or --older-than, not both");
+  const from = olderThan === undefined ? -1 : KNOWN_OAKCLOUD_MIGRATIONS.findIndex((name) => name === olderThan || name.startsWith(olderThan + "_"));
+  if (olderThan !== undefined && from < 0) throw new Error("--older-than names no known Oakcloud migration");
   const older = Number(flag("--older") ?? "0");
   if (!Number.isInteger(older) || older < 0) throw new Error("--older takes a whole number");
   const client = await openClient(fixtureUrl);
@@ -29,7 +35,7 @@ async function main(): Promise<void> {
       password,
       uploadRoot: join(TMP_DIR, "uploads"),
       outPath: flag("--out") ?? join(TMP_DIR, "fixture.oakbackup"),
-      omitMigrations: older === 0 ? [] : KNOWN_OAKCLOUD_MIGRATIONS.slice(-older),
+      omitMigrations: from >= 0 ? KNOWN_OAKCLOUD_MIGRATIONS.slice(from) : older === 0 ? [] : KNOWN_OAKCLOUD_MIGRATIONS.slice(-older),
       workDir: join(TMP_DIR, "backup-work"),
     });
     console.log("Wrote " + result.outPath + ": " + result.tables + " tables, " + result.rows + " rows, " + result.files + " files, " + result.lockedSecrets + " locked secrets.");

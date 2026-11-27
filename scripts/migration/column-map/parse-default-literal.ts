@@ -1,12 +1,28 @@
 import type { ColumnDefault } from "../migrate/source/backup/migration-change";
+import { NOW_DEFAULT } from "../migrate/source/backup/now-default";
 
-// The plain literal in a DEFAULT clause (a number, true or false, or a quoted text, with or without a ::cast).
-// Anything else (CURRENT_TIMESTAMP, a function call, an expression) is null: it is not a value a backup can be given.
-export function parseDefaultLiteral(text: string): ColumnDefault {
-  const value = text.trim().replace(/^\(([\s\S]*)\)$/, "$1").replace(/::[A-Za-z_ "\[\]]+$/, "").trim();
+const NOW = /^(?:CURRENT_TIMESTAMP(?:\(\d\))?|LOCALTIMESTAMP|CURRENT_DATE|now\(\s*\)|statement_timestamp\(\s*\)|transaction_timestamp\(\s*\))$/i;
+
+// The value in a DEFAULT clause: a number, true or false, a quoted text (with or without a ::cast), a JSON text cast to json or
+// jsonb (parsed, so '[]'::jsonb is the array []), ARRAY[]::T[] (an empty array), NULL, or CURRENT_TIMESTAMP and now() (the
+// NOW_DEFAULT marker). undefined means an expression the importer cannot evaluate (a function call, a non-empty array).
+export function parseDefaultLiteral(text: string): ColumnDefault | undefined {
+  const outer = text.trim().replace(/^\(([\s\S]*)\)$/, "$1").trim();
+  const isJson = /::\s*jsonb?\s*$/i.test(outer);
+  const value = outer.replace(/(?:::[A-Za-z_ "\[\]]+)+$/, "").trim();
   if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
   if (/^true$/i.test(value)) return true;
   if (/^false$/i.test(value)) return false;
+  if (/^null$/i.test(value)) return null;
+  if (/^ARRAY\[\s*\]$/i.test(value)) return [];
+  if (NOW.test(value)) return NOW_DEFAULT;
   const quoted = /^'((?:[^']|'')*)'$/.exec(value);
-  return quoted === null ? null : quoted[1].replace(/''/g, "'");
+  if (quoted === null) return undefined;
+  const textValue = quoted[1].replace(/''/g, "'");
+  if (!isJson) return textValue;
+  try {
+    return JSON.parse(textValue) as ColumnDefault;
+  } catch {
+    return undefined;
+  }
 }

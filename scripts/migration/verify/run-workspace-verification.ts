@@ -7,6 +7,7 @@ import type { VerifyReport } from "./output/report-types";
 import { allTableSpecs } from "./specs/all-table-specs";
 import { verifyMemberships } from "./table/verify-memberships";
 import { verifyTable } from "./table/verify-table";
+import { loadCarriedUsers } from "./context/load-carried-users";
 import { loadLiveAccountCodes } from "./target/load-live-account-codes";
 import type { ReportExpectation, TableVerification } from "./types";
 
@@ -32,6 +33,7 @@ export async function runWorkspaceVerification(input: WorkspaceVerificationInput
     sourceTenantId: input.tenantId,
     showMasked: input.showMasked,
   });
+  await loadCarriedUsers(ctx);
   for (const code of await loadLiveAccountCodes(input.source, input.tenantId)) ctx.liveAccountCodes.add(code);
   const tables: TableVerification[] = [];
   for (const { module, spec } of allTableSpecs()) {

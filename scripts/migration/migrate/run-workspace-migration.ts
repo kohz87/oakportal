@@ -39,5 +39,10 @@ export async function runWorkspaceMigration(input: WorkspaceMigrationInput): Pro
     results.push(result);
     input.onModule?.(result);
   }
+  // One line for every column Oakportal has and Oakcloud has no data for (not a warning per table).
+  const last = results[results.length - 1];
+  if (last !== undefined && ctx.newColumns.size > 0) {
+    last.warnings.push({ module: last.module, table: "", sourceId: null, message: "New in Oakportal, left empty: " + [...ctx.newColumns].sort().join(", ") });
+  }
   return { workspace, results };
 }

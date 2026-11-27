@@ -1685,3 +1685,4 @@ src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts —
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
 src/app/(staff)/_shared/use-copy-text.ts — Hook that copies text and shows a success or "press Ctrl C" toast
 src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps for a firm with no clients yet
+src/app/(staff)/setup/backup/import/_components/report/SkipReasons.tsx — \"Why skipped\" fold on the import page.

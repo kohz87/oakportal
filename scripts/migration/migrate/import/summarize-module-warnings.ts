@@ -5,7 +5,7 @@ import type { ModuleResult } from "../context/types";
 export function summarizeModuleWarnings(result: ModuleResult): string[] {
   const counts = new Map<string, number>();
   for (const warning of result.warnings) {
-    const line = warning.table + ": " + warning.message;
+    const line = warning.table === "" ? warning.message : warning.table + ": " + warning.message;
     counts.set(line, (counts.get(line) ?? 0) + 1);
   }
   return [...counts].map(([line, count]) => (count > 1 ? line + " (" + count + ")" : line));

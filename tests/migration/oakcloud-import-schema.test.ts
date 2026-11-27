@@ -8,7 +8,7 @@ const KNOWN = ["20260101_a", "20260102_b", "20260103_c"];
 
 describe("checkOakcloudSchema", () => {
   it("passes when the backup lists exactly the known migrations", () => {
-    expect(checkOakcloudSchema(KNOWN, KNOWN)).toEqual({ ok: true, unknownMigrations: [], missingMigrations: [] });
+    expect(checkOakcloudSchema(KNOWN, KNOWN)).toEqual({ ok: true, unknownMigrations: [], missingMigrations: [], inconsistencies: [] });
   });
 
   it("fails and names a migration the map does not know", () => {
@@ -19,7 +19,7 @@ describe("checkOakcloudSchema", () => {
 
   it("only notes a known migration the backup lacks", () => {
     const check = checkOakcloudSchema(["20260101_a"], KNOWN);
-    expect(check).toEqual({ ok: true, unknownMigrations: [], missingMigrations: ["20260102_b", "20260103_c"] });
+    expect(check).toEqual({ ok: true, unknownMigrations: [], missingMigrations: ["20260102_b", "20260103_c"], inconsistencies: [] });
   });
 
   it("uses the recorded Oakcloud migrations by default", () => {
@@ -45,9 +45,9 @@ describe("startReport", () => {
     const blocked = startReport(manifest, true, checkOakcloudSchema(["20991231_future"], KNOWN));
     expect(blocked.blockers.join(" ")).toContain("20991231_future");
     expect(blocked.schemaCheck.ok).toBe(false);
-    const older = startReport(manifest, false, checkOakcloudSchema([], KNOWN));
+    const older = startReport(manifest, false, checkOakcloudSchema(KNOWN.slice(0, 1), KNOWN));
     expect(older.blockers).toEqual([]);
-    expect(older.warnings.join(" ")).toContain("3 Oakcloud update(s)");
+    expect(older.warnings.join(" ")).toContain("2 Oakcloud update(s)");
     expect(older.warnings.join(" ")).toContain("2 connector secret(s)");
   });
 });

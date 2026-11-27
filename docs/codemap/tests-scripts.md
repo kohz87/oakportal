@@ -627,6 +627,7 @@ tests/integration/helpers/version-of.ts — Test helper that reads the current v
 tests/integration/helpers/delete-test-workspaces.ts — Deletes many test workspaces and their rows in batches
 tests/integration/helpers/purge-old-test-workspaces.ts — Finds test workspaces (slug "test-..." and the form tests' random slugs) older than a cutoff and deletes them in batches
 tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word, lock, password and remove tests (engine mocked).
+tests/integration/oakcloud-import-delete.test.ts — deleting an import entry: a crashed (stale) run is deletable, a held lock refuses
 tests/integration/oakcloud-import-upload.test.ts — upload, refusal, access, route and pick tests (engine not needed).
 tests/integration/oakcloud-import.test.ts — fixture backup into the test database: dry run, real run, repeat run, verify, report hygiene
 
@@ -724,5 +725,29 @@ tests/migration/migration-changes.test.ts — Parser, checked-in map and replay 
 tests/migration/oakcloud-backup/fake-backup-handle.ts — In-memory backup handle for tests
 tests/migration/oakcloud-backup/older-backup-source.test.ts — Table, column, filter and blocker cases for an older backup
 tests/migration/older-oakcloud-import.test.ts — Fixture dry-run import of an older backup and a mismatched one
+scripts/setup/lib/count-starter-rows.ts — Row counts of what the starter set can add, to tell whether a run added anything
+scripts/setup/lib/print-starter-set.ts — Prints the starter set lines after the setup summary
 scripts/setup/lib/apply-starter-set.ts — Adds the Singapore starter set (calendar, deadline rules, catalogue, chart of accounts, pipelines) to a workspace, repeatably
-tests/integration/apply-starter-set.test.ts — The starter set adds the Singapore data once; running it again changes nothing
+tests/integration/apply-starter-set.test.ts — The starter set adds the Singapore data once; a re-run after edits and deletes changes and restores nothing
+scripts/migration/column-map/parse-update-columns.ts — Columns an UPDATE statement sets.
+scripts/migration/fixture/seed/add-fixture-document.ts — Seeds one made-up vault document.
+scripts/migration/fixture/seed/seed-real-import-causes.ts — Seed rows that reproduce the real-import causes.
+scripts/migration/migrate/engine/apply-late-links.ts — Sets parent links once the parent has been copied.
+scripts/migration/migrate/engine/optional-when-missing.ts — Says whether a missing parent leaves a nullable link empty instead of skipping the row.
+scripts/migration/migrate/engine/scrub-json-columns.ts — Scrubs ID numbers from every JSON column copied.
+scripts/migration/migrate/import/describe-skip-reasons.ts — One line per table that skipped rows, with reasons and counts, for the CLI.
+scripts/migration/migrate/import/find-schema-inconsistencies.ts — S2/S3 checks that a backup's migration list holds together.
+scripts/migration/migrate/rules/shape-agreement-fee-line-rows.ts — Agreement fee line billing timing from the client fee line.
+scripts/migration/migrate/rules/shape-document-rows.ts — Document category and sub-category from the current revision.
+scripts/migration/migrate/rules/shape-form-upload-rows.ts — FormUpload field key from the form field.
+scripts/migration/migrate/source/backup/is-now-default.ts — Tests for that marker.
+scripts/migration/migrate/source/backup/now-default.ts — Marker for CURRENT_TIMESTAMP defaults.
+scripts/migration/migrate/source/backup/resolve-fallback.ts — A missing column's fallback in the form its kind expects.
+scripts/migration/repair/list-json-columns.ts — JSON columns of the copied tables.
+scripts/migration/repair/parse-repair-args.ts — Repair script arguments, with the `--yes` guard.
+scripts/migration/repair/scrub-imported-json.ts — One-off repair CLI, with `--dry-run`.
+scripts/migration/repair/scrub-json-column.ts — Scrubs one JSON column of one workspace in place.
+scripts/migration/verify/context/load-carried-users.ts — Source users the migrator carries, for verify.
+tests/integration/oakcloud-import-grant-admin.test.ts — Tests that the importer is made Admin.
+tests/migration/oakcloud-backup/older-backup-gaps.test.ts — Tests for B1, B2, S1, S2, S3.
+tests/migration/real-import-fixes.test.ts — Tests for skip reasons, optional links, JSON scrub and repair args.

@@ -6,6 +6,7 @@ import { applyStarterSet } from "./lib/apply-starter-set";
 import type { AdminPassword } from "./lib/first-admin-types";
 import { generateStrongPassword } from "./lib/generate-password";
 import { parseSetupArgs } from "./lib/parse-setup-args";
+import { printStarterSet } from "./lib/print-starter-set";
 import { printSetupSummary } from "./lib/print-setup-summary";
 import { readAdminPassword } from "./lib/read-admin-password";
 import { setupFirstAdmin } from "./lib/setup-first-admin";
@@ -28,8 +29,9 @@ async function main(): Promise<void> {
   const { db, pool } = createSeedClient(databaseUrl);
   try {
     const result = await setupFirstAdmin(db, request, passwordFor);
-    const starterSet = withStarterSet ? await applyStarterSet(db, result.workspaceId) : [];
-    printSetupSummary(result, describeDatabaseTarget(databaseUrl), starterSet);
+    // The summary (with any generated password) goes out before the seed starts: if the seed fails, the password is not lost.
+    printSetupSummary(result, describeDatabaseTarget(databaseUrl), [], withStarterSet);
+    if (withStarterSet) printStarterSet(await applyStarterSet(db, result.workspaceId));
   } finally {
     await db.$disconnect();
     await pool.end();

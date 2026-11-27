@@ -1,6 +1,7 @@
 import { SOURCE_DOCS } from "../../source-map/source-docs";
 import type { TableSpec } from "../../engine/types";
 import { DERIVED_FILE_RULE, PAGE_IMAGE_RULE } from "../../rules/document-file-rules";
+import { shapeDocumentRows } from "../../rules/shape-document-rows";
 import { requestTokenRules } from "../../rules/request-token-rules";
 import { DOCS_GENERATION_SPECS } from "./docs-generation-specs";
 import { DOCS_VAULT_EXTRA_SPECS } from "./docs-vault-extra-specs";
@@ -19,6 +20,7 @@ export const DOCS_SPECS: TableSpec[] = [
     source: "Document",
     map: SOURCE_DOCS,
     scope: "tenant",
+    shapeRows: shapeDocumentRows,
     files: [{ to: "fileId", key: "storageKey", name: "originalFileName", mime: "mimeType", mimeDefault: "application/octet-stream", required: true }],
   },
   {

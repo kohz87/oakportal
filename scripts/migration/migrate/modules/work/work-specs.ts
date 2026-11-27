@@ -48,5 +48,7 @@ export const WORK_SPECS: TableSpec[] = WORK_MODELS.map((name) =>
     ? DEADLINE_OCCURRENCE
     : name === "DeadlineRule"
       ? DEADLINE_RULE
-      : { target: name, source: name, map: SOURCE_WORK, scope: "tenant" },
+      : name === "ClientService"
+        ? { target: name, source: name, map: SOURCE_WORK, scope: "tenant", deferParents: ["agreementId", "agreementItemId"] }
+        : { target: name, source: name, map: SOURCE_WORK, scope: "tenant" },
 );

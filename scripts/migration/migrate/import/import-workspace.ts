@@ -41,6 +41,7 @@ export async function importWorkspace(
       onModule: input.onModuleDone,
     });
     entry.slug = workspace.slug;
+    entry.workspaceId = workspace.id;
     entry.modules = toModuleReports(results);
     return { entry, migrated: { tenant, slug: workspace.slug, results } };
   } catch (error) {

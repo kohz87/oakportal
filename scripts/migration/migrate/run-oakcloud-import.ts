@@ -41,7 +41,7 @@ export async function runOakcloudImport(input: OakcloudImportInput): Promise<Oak
   const source = createBackupSourcePort(handle);
   const files = createBackupFilesPort(handle);
   // Pure: it only reads the manifest. Made before the try so the notices can be added to it after any outcome.
-  const report = startReport(handle.manifest, input.dryRun, checkOakcloudSchema(handle.manifest.migrations));
+  const report = startReport(handle.manifest, input.dryRun, checkOakcloudSchema(handle.manifest.migrations, undefined, new Map(handle.manifest.tables.map((t) => [t.name, t.columns]))));
   try {
     progress({ phase: "extract", done: 1, total: 1 });
     const wanted = handle.manifest.workspaces;

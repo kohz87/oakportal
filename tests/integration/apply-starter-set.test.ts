@@ -53,4 +53,51 @@ describe("applyStarterSet", () => {
     await applyStarterSet(db, admin.workspaceId);
     expect(await count()).toEqual(first);
   }, TIMEOUT);
+
+  it("a re-run after the firm edited and deleted rows changes nothing and brings nothing back", async () => {
+    const suffix = uniqueSuffix().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
+    const admin = await setupFirstAdmin(
+      db,
+      {
+        workspaceName: "Kopi Lane Holdings Test " + suffix,
+        workspaceSlug: "test-starter-rerun-" + suffix,
+        email: "admin." + suffix + "@starter-rerun.example",
+        name: "Mei Ling Tan",
+        allowExisting: true,
+      },
+      async () => ({ password: "Brand-New-Passphrase-99", generated: false }),
+    );
+    workspaceIds.push(admin.workspaceId);
+    userIds.push(admin.userId);
+    const where = { workspaceId: admin.workspaceId };
+    await applyStarterSet(db, admin.workspaceId);
+
+    const family = await db.serviceFamily.findFirstOrThrow({ where, orderBy: { code: "asc" } });
+    const variant = await db.serviceVariant.findFirstOrThrow({ where, orderBy: { code: "asc" } });
+    const link = await db.serviceVariantDeadlineRule.findFirstOrThrow({ where });
+    const [deletedAccount, renamedAccount] = await db.chartOfAccount.findMany({ where, orderBy: { code: "asc" }, take: 2 });
+    const holiday = await db.businessHoliday.findFirstOrThrow({ where });
+    const pipeline = await db.taskPipeline.findFirstOrThrow({ where });
+    const archivedAt = new Date("2026-01-05T00:00:00Z");
+    await db.serviceFamily.update({ where: { id: family.id }, data: { name: "Harbourline renamed family", displayOrder: 99 } });
+    await db.serviceVariant.update({ where: { id: variant.id }, data: { name: "Harbourline renamed variant", isActive: false } });
+    await db.serviceVariantDeadlineRule.update({ where: { id: link.id }, data: { archivedAt, displayOrder: 7 } });
+    await db.chartOfAccount.update({ where: { id: deletedAccount!.id }, data: { deletedAt: archivedAt, status: "INACTIVE" } });
+    await db.chartOfAccount.update({ where: { id: renamedAccount!.id }, data: { name: "Kopi Lane renamed account" } });
+    await db.businessHoliday.update({ where: { id: holiday.id }, data: { name: "Kopi Lane day off" } });
+    await db.taskPipeline.update({ where: { id: pipeline.id }, data: { deletedAt: archivedAt } });
+    const snapshot = async () => ({
+      families: await db.serviceFamily.findMany({ where, orderBy: { id: "asc" } }),
+      variants: await db.serviceVariant.findMany({ where, orderBy: { id: "asc" } }),
+      links: await db.serviceVariantDeadlineRule.findMany({ where, orderBy: { id: "asc" } }),
+      accounts: await db.chartOfAccount.findMany({ where, orderBy: { id: "asc" } }),
+      holidays: await db.businessHoliday.findMany({ where, orderBy: { id: "asc" } }),
+      pipelines: await db.taskPipeline.findMany({ where, orderBy: { id: "asc" } }),
+      rules: await db.deadlineRule.findMany({ where, orderBy: { id: "asc" } }),
+      audits: await db.auditLog.count({ where: { ...where, action: "SETUP_STARTER_SET_APPLIED" } }),
+    });
+    const edited = await snapshot();
+    await applyStarterSet(db, admin.workspaceId);
+    expect(await snapshot()).toEqual(edited);
+  }, TIMEOUT);
 });

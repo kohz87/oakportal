@@ -22,6 +22,8 @@ export function buildVerifyContext(input: VerifyContextInput): VerifyContext {
     copied: new Map(),
     seenUnique: new Map(),
     warnings: [],
+    lateLinks: [],
+    newColumns: new Set(),
     columnCache: new Map(),
     enumCache: new Map(),
     reported: new Set(),

@@ -1,5 +1,6 @@
 import type { MigrationContext, ModuleResult } from "../../context/types";
 import { SOURCE_MONEY } from "../../source-map/source-money";
+import { applyLateLinks } from "../../engine/apply-late-links";
 import { runSpecs } from "../../engine/run-specs";
 import { MONEY_SPECS } from "./money-specs";
 
@@ -13,5 +14,10 @@ export async function migrateMoney(ctx: MigrationContext): Promise<ModuleResult>
     isNull: [coa.cols.deletedAt],
   });
   ctx.liveAccountCodes = new Set(live.map((r) => String(r[coa.cols.code])));
-  return runSpecs(ctx, "money", MONEY_SPECS);
+  const result = await runSpecs(ctx, "money", MONEY_SPECS);
+  // Links that needed money rows (a client service's agreement) are set now that the agreements are copied.
+  const before = ctx.warnings.length;
+  await applyLateLinks(ctx, "money", () => true, true);
+  result.warnings.push(...ctx.warnings.slice(before));
+  return result;
 }

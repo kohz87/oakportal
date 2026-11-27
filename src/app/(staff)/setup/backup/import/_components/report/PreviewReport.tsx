@@ -11,7 +11,7 @@ export function PreviewReport({ report, title }: { report: OakcloudImportReport;
       <div className="stack">
         <ReportSummary report={report} />
         <ReportMessages blockers={report.blockers} warnings={report.warnings} />
-        <ReportWorkspaces workspaces={report.workspaces} />
+        <ReportWorkspaces workspaces={report.workspaces} dryRun={report.dryRun} />
       </div>
     </Card>
   );
