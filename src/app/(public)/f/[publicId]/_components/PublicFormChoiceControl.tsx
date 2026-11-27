@@ -8,7 +8,8 @@ export interface PublicFormChoiceControlProps {
   aria: PublicFieldAria;
 }
 
-// Single choice (radio buttons) or multiple choice (check boxes), one row per option.
+// Single choice (radio buttons) or multiple choice (check boxes), one row per option. The wrong-answer marks sit on the
+// group (PublicFormFieldRow), not on each option; only the first option takes focus.
 export function PublicFormChoiceControl({ field, chosen, aria }: PublicFormChoiceControlProps) {
   const multiple = field.type === "MULTIPLE_CHOICE";
   const name = answerInputName(field.key);
@@ -17,7 +18,7 @@ export function PublicFormChoiceControl({ field, chosen, aria }: PublicFormChoic
       {field.options.map((option) => (
         <label key={option.value} className="tgl">
           <input
-            {...(option === field.options[0] ? aria : { "aria-invalid": aria["aria-invalid"] })}
+            {...(option === field.options[0] && aria.autoFocus ? { autoFocus: true } : {})}
             type={multiple ? "checkbox" : "radio"}
             name={name}
             value={option.value}

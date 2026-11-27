@@ -1749,3 +1749,4 @@ src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render
 src/app/(public)/f/[publicId]/_components/public-field-aria.test.ts — Tests it.
 src/app/(public)/f/[publicId]/_components/public-field-aria.ts — Aria-invalid, describedby and autoFocus attributes for a wrong field.
 src/app/(staff)/_shared/field-error-messages.test.ts — Tests that file and `actionFailureText`.
+src/app/(staff)/_shared/form-summary-text.ts — Form-level error line: "N fields need attention" for 2+ wrong fields; the generic line is dropped when field messages show

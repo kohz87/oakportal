@@ -9,16 +9,17 @@ import { MilestoneSimpleFields } from "./MilestoneSimpleFields";
 import { RecurrenceFields } from "./RecurrenceFields";
 
 // The fields for a rule built from scratch. The controlled choices are mirrored into hidden inputs for the form.
-export function NewRuleScratchFields() {
+export function NewRuleScratchFields({ invalid }: { invalid: ReadonlySet<string> }) {
+  const bad = (key: string) => (invalid.has(key) ? true : undefined);
   const [recurrence, setRecurrence] = useState<RecurrenceDraft>({ kind: "ANNUALLY", interval: "1" });
   const [simple, setSimple] = useState<SimpleExpressionDraft>({ ...DEFAULT_SIMPLE_EXPRESSION });
   return (
     <div className="stack form-gap">
       <Field label="Code">
-        <TextInput name="code" required autoComplete="off" placeholder="SG_EXAMPLE" />
+        <TextInput name="code" required autoComplete="off" placeholder="SG_EXAMPLE" aria-invalid={bad("code")} />
       </Field>
       <Field label="Rule name">
-        <TextInput name="name" required />
+        <TextInput name="name" required aria-invalid={bad("name")} />
       </Field>
       <Field label="Description">
         <TextArea name="description" rows={2} />
@@ -26,10 +27,10 @@ export function NewRuleScratchFields() {
       <RecurrenceFields value={recurrence} onChange={setRecurrence} />
       <h3>First milestone</h3>
       <Field label="Key">
-        <TextInput name="milestoneKey" required placeholder="due" />
+        <TextInput name="milestoneKey" required placeholder="due" aria-invalid={bad("milestoneKey")} />
       </Field>
       <Field label="Name">
-        <TextInput name="milestoneName" required />
+        <TextInput name="milestoneName" required aria-invalid={bad("milestoneName")} />
       </Field>
       <Field label="Type">
         <SelectInput name="milestoneType" options={MILESTONE_TYPE_OPTIONS} defaultValue="STATUTORY" />

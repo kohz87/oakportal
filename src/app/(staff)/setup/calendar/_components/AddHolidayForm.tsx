@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { addHolidayAction } from "../actions/add-holiday-action";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 
@@ -33,7 +34,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
         <TextArea name="description" rows={2} />
       </Field>
       <FieldMessages messages={errors.description} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

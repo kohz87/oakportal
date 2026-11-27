@@ -27,6 +27,8 @@ fieldset.fs.form-gap { gap: 14px; }
 .pub-form { display: flex; flex-direction: column; gap: 16px; }
 .pub-seen { position: absolute; opacity: 0; }
 .pub-row { display: flex; flex-direction: column; gap: 6px; }
+/* A single or multiple choice question that is wrong: the options sit in a red frame, as a wrong text box has a red edge. */
+.pub-row[aria-invalid="true"] .pub-choice { box-shadow: inset 0 0 0 1.5px var(--red); border-radius: 12px; padding: 4px 10px; }
 .pub-label { font-weight: 600; display: block; }
 .pub-file { display: flex; flex-direction: column; gap: 10px; }
 .pub-file .btn { align-self: flex-start; }

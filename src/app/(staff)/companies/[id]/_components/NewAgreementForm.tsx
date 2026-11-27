@@ -18,21 +18,22 @@ export interface NewAgreementFormProps {
 // Starts a draft agreement. On success the server opens the agreement page, where fees and field values are completed.
 export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createAgreementAction, null);
+  const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
   const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Engagement letter template">
-        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} />
+        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} aria-invalid={bad("templateId")} />
       </Field>
       <Field label="Agreement date">
-        <TextInput name="agreementDate" type="date" required />
+        <TextInput name="agreementDate" type="date" required aria-invalid={bad("agreementDate")} />
       </Field>
       <Field label="Effective date (blank: on signing)">
-        <TextInput name="effectiveDate" type="date" />
+        <TextInput name="effectiveDate" type="date" aria-invalid={bad("effectiveDate")} />
       </Field>
       <Field label="Term in months">
-        <TextInput name="termMonths" type="number" min={1} max={120} defaultValue={12} />
+        <TextInput name="termMonths" type="number" min={1} max={120} defaultValue={12} aria-invalid={bad("termMonths")} />
       </Field>
       <CheckGroup
         name="serviceVariantIds"

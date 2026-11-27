@@ -1,5 +1,5 @@
-// Fallback for browsers without CSS field-sizing: set the height to the text height, up to the CSS max-height
-// (past which the box scrolls). With field-sizing the browser already does this, so nothing is touched.
+// Fallback for browsers without CSS field-sizing: set the height to the text height, so the page scrolls and the box
+// never does. With field-sizing the browser already does this, so nothing is touched.
 export function autosizeTextArea(node: HTMLTextAreaElement): void {
   if (typeof CSS !== "undefined" && CSS.supports("field-sizing", "content")) return;
   if (node.offsetParent === null && node.getClientRects().length === 0) return;

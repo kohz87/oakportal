@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import { enterOccurrenceQuantityAction } from "../actions/enter-occurrence-quantity-action";
 
@@ -26,7 +27,7 @@ export function QuantityForm({ occurrenceId, currentQuantity, onDone }: Quantity
         <TextInput name="quantity" inputMode="decimal" required placeholder="For example: 12 or 12.50" defaultValue={currentQuantity ?? ""} />
       </Field>
       <FieldMessages messages={errors.quantity} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Save quantity</Button>

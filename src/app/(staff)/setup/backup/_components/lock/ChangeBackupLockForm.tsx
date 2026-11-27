@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import { changeBackupLockAction } from "../../actions/change-backup-lock-action";
 import type { BackupActionState } from "../../_lib/backup-action-state";
+import { formSummaryText } from "../../../../_shared/form-summary-text";
 
 const INITIAL: BackupActionState = {};
 
@@ -23,7 +24,7 @@ export function ChangeBackupLockForm({ onClose }: { onClose: () => void }) {
       <Field label="Type the new password again">
         <TextInput name="confirmPassword" type="password" autoComplete="new-password" required />
       </Field>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

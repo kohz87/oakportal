@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { saveVariantAction } from "../actions/save-variant-action";
 import { cadenceLabel } from "../_lib/cadence-label";
 import { MONITORING_PROFILE_VALUES, SERVICE_CADENCE_VALUES } from "../_lib/option-lists";
@@ -82,7 +83,7 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
         ))}
       </fieldset>
       <FieldMessages messages={errors.monitoringProfiles} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

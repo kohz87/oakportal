@@ -3,6 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { saveFamilyAction } from "../actions/save-family-action";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 
@@ -51,7 +52,7 @@ export function FamilyForm({ family, onDone }: FamilyFormProps) {
         </Field>
       </div>
       <FieldMessages messages={[...(errors.displayColor ?? []), ...(errors.displayOrder ?? [])]} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

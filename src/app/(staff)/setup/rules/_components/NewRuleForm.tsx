@@ -24,6 +24,12 @@ export function NewRuleForm({ presets, draftCodes, onCancel }: NewRuleFormProps)
     { value: "SCRATCH", label: "From scratch" },
     ...presets.map((preset) => ({ value: preset.code, label: preset.name + " (" + preset.authority + ")" })),
   ];
+  // Server paths such as "definition.milestones.0.key" name the fields milestoneKey, milestoneName, code and name.
+  const invalid = new Set(
+    state && !state.ok
+      ? Object.keys(state.fieldErrors).map((key) => key.replace(/^definition\./, "").replace(/^milestones\.0\.(\w)/, (_, first: string) => "milestone" + first.toUpperCase()))
+      : [],
+  );
   const preset = presets.find((item) => item.code === startFrom);
   const replacesDraft = preset !== undefined && draftCodes.includes(preset.code);
   return (
@@ -43,7 +49,7 @@ export function NewRuleForm({ presets, draftCodes, onCancel }: NewRuleFormProps)
             setConfirmed(false);
           }} />
       </Field>
-      {preset ? <p className="foot-note">{preset.plainRule}</p> : <NewRuleScratchFields />}
+      {preset ? <p className="foot-note">{preset.plainRule}</p> : <NewRuleScratchFields invalid={invalid} />}
       {replacesDraft ? (
         <p className="form-error full" role="alert">
           This rule already has an open draft. Staging the preset replaces that draft and its unsaved changes are lost.

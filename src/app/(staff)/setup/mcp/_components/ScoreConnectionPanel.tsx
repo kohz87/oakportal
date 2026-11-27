@@ -6,6 +6,7 @@ import { connectScoreAction } from "../actions/connect-score-action";
 import type { McpActionState } from "../_lib/mcp-action-state";
 import { scoreStatusText } from "../_lib/score-status-text";
 import { TokenReveal } from "./TokenReveal";
+import { formSummaryText } from "../../../_shared/form-summary-text";
 
 export interface ScoreConnectionPanelProps {
   connected: boolean;
@@ -38,7 +39,7 @@ export function ScoreConnectionPanel({ connected, baseUrl, connectedAt, tokenPre
           <Field label="Score address">
             <TextInput name="baseUrl" type="url" required maxLength={300} placeholder="https://score.example.com" />
           </Field>
-          {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+          {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
           {messages.map((message, index) => (
             <p key={index} role="alert" className="notice">{message}</p>
           ))}

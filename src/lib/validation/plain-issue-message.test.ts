@@ -53,11 +53,32 @@ describe("plain zod messages", () => {
     expect(all).not.toMatch(/Too small|Invalid input|expected string|Invalid option/);
   });
 
-  it("puts the messages in the summary line", () => {
+  it("summarises two or more wrong fields as a count, never as the joined messages", () => {
     try {
       parseOrThrow(schema, { name: "", dueDate: "x", companyId: "c", kind: "A", email: "a@b.co", count: 2, tags: ["a"], note: "n" });
     } catch (err) {
-      expect((err as ValidationError).message).toBe("Enter a name.");
+      expect((err as ValidationError).message).toBe("Some fields are invalid");
     }
+    try {
+      parseOrThrow(schema, { name: "", dueDate: "", companyId: "c", kind: "A", email: "a@b.co", count: 2, tags: ["a"], note: "n" });
+    } catch (err) {
+      expect((err as ValidationError).message).toBe("2 fields need attention");
+    }
+  });
+
+  it("words an exclusive bound as above or below", () => {
+    expect(messagesOf(z.object({ days: z.number().int().positive() }), { days: 0 }).days).toEqual(["Enter a number above 0."]);
+    expect(messagesOf(z.object({ days: z.number().lt(5) }), { days: 9 }).days).toEqual(["Enter a number below 5."]);
+  });
+
+  it("does not read candidates, update or expiresInDays as dates", () => {
+    const errors = messagesOf(z.object({ candidates: z.string().min(1), expiresInDays: z.number() }), {});
+    expect(errors.candidates).not.toEqual(["Enter a date."]);
+    expect(errors.expiresInDays).not.toEqual(["Enter a date."]);
+  });
+
+  it("never puts a typed record key into a message", () => {
+    const errors = messagesOf(z.object({ values: z.record(z.string().max(5), z.string()) }), { values: { "S1234567D-long-key": "x" } });
+    expect(Object.values(errors).flat().join(" ")).not.toMatch(/1234567/i);
   });
 });

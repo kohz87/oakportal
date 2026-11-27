@@ -25,6 +25,10 @@ describe("pageFieldErrors", () => {
     expect(pageFieldErrors([field("a"), shown], { a: "yes" }, [])).toEqual({ d: "This question is required." });
     expect(pageFieldErrors([field("a"), shown], { a: "no" }, [])).toEqual({});
   });
+  it("counts an ID number kept encrypted on the draft as answered", () => {
+    const id = field("n", { isIdNumber: true });
+    expect(pageFieldErrors([id, field("a")], { n: { masked: "****567D", encrypted: "x" } }, [])).toEqual({ a: "This question is required." });
+  });
   it("is empty when everything is fine", () => {
     expect(pageFieldErrors([field("a")], { a: "ok" }, [])).toEqual({});
   });

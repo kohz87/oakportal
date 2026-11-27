@@ -3,6 +3,7 @@
 import { useActionState, useId, useState } from "react";
 import { ButtonLink, Card, ChipGroup, StatRow } from "@/components/ui";
 import type { FormAction, ActionState } from "../../_shared/action-result";
+import { formSummaryText } from "../../_shared/form-summary-text";
 import { ContactContactFields } from "./ContactContactFields";
 import type { ContactFormInitial } from "./contact-form-initial";
 import { ContactIdentityFields } from "./ContactIdentityFields";
@@ -28,7 +29,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
   const corporate = contactType === "CORPORATE";
   const actions = (
     <div className="acts end">
-      {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
+      {formSummaryText(state) ? <p className="form-error" role="alert">{formSummaryText(state)}</p> : null}
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
       <button type="submit" className="btn p" disabled={pending}>
         {mode === "create" ? "Create contact" : "Save changes"}

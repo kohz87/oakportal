@@ -1,3 +1,4 @@
+import { formSummaryText } from "../../../../_shared/form-summary-text";
 import type { VaultActionState } from "../../_lib/vault-action-state";
 
 export interface VaultFormMessageProps {
@@ -10,7 +11,7 @@ export function VaultFormMessage({ state }: VaultFormMessageProps) {
   const fieldMessages = Object.values(state.fieldErrors).flat();
   return (
     <p role="alert" className="vault-bin">
-      {state.error}
+      {formSummaryText(state)}
       {fieldMessages.length > 0 ? <span> {fieldMessages.join(" ")}</span> : null}
     </p>
   );

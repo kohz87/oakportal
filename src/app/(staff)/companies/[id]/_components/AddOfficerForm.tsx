@@ -28,15 +28,15 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Name">
-        <TextInput name="name" required autoComplete="off" />
+        <TextInput name="name" required autoComplete="off" aria-invalid={errors.name ? true : undefined} />
       </Field>
       <FieldErrorText errors={errors.name} />
       <Field label="Role">
-        <SelectInput name="role" options={toOptions(OFFICER_ROLE_VALUES)} defaultValue="DIRECTOR" />
+        <SelectInput name="role" options={toOptions(OFFICER_ROLE_VALUES)} defaultValue="DIRECTOR" aria-invalid={errors.role ? true : undefined} />
       </Field>
       <FieldErrorText errors={errors.role} />
       <Field label="Appointed on">
-        <TextInput name="appointmentDate" type="date" />
+        <TextInput name="appointmentDate" type="date" aria-invalid={errors.appointmentDate ? true : undefined} />
       </Field>
       <FieldErrorText errors={errors.appointmentDate} />
       <Field label="Linked contact">
@@ -50,7 +50,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
         />
       </Field>
       <Field label="ID number">
-        <TextInput name="idNumber" autoComplete="off" />
+        <TextInput name="idNumber" autoComplete="off" aria-invalid={errors.idNumber ? true : undefined} />
       </Field>
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />

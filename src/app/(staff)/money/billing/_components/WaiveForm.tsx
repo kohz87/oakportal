@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { waiveOccurrenceAction } from "../actions/waive-occurrence-action";
 
 export interface WaiveFormProps {
@@ -25,7 +26,7 @@ export function WaiveForm({ occurrenceId, onDone }: WaiveFormProps) {
         <TextArea name="reason" required rows={3} maxLength={1000} placeholder="For example: goodwill after the late filing" />
       </Field>
       <FieldMessages messages={errors.reason} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Waive</Button>

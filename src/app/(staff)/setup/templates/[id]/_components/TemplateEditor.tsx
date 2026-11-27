@@ -8,6 +8,7 @@ import type { PartialOption } from "@/components/editor/PartialMenu";
 import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/template-options";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { saveTemplateAction } from "../actions/save-template-action";
+import { formSummaryText } from "../../../../_shared/form-summary-text";
 
 export interface TemplateEditorProps {
   template: {
@@ -63,7 +64,7 @@ export function TemplateEditor({ template, partials }: TemplateEditorProps) {
           Save
         </Button>
       </div>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

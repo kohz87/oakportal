@@ -12,7 +12,9 @@ export function pageFieldErrors(
   answers: Record<string, unknown>,
   fileKeys: readonly string[],
 ): Record<string, string> {
-  const answerFields: AnswerField[] = fields.map((field) => ({
+  // An ID number is kept encrypted on the draft ({ masked, encrypted }) and merged back when the form is submitted, so a stored one counts as answered.
+  const kept = new Set(fields.filter((field) => field.isIdNumber && typeof answers[field.key] === "object" && answers[field.key] !== null && "encrypted" in (answers[field.key] as object)).map((field) => field.key));
+  const answerFields: AnswerField[] = fields.filter((field) => !kept.has(field.key)).map((field) => ({
     key: field.key,
     type: field.type as FormFieldType,
     label: field.label,

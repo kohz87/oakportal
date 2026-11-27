@@ -39,6 +39,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
     if (state?.ok) onDone();
   }, [state, onDone]);
   const locked = account?.isSystem ?? false;
+  const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
   const parentOptions: SelectOption[] = useMemo(
     () => [
       { value: "", label: "No parent (top level)" },
@@ -56,10 +57,10 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
     <form action={formAction} className="stack">
       {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
       <Field label="Code">
-        <TextInput name="code" defaultValue={account?.code ?? ""} maxLength={20} required disabled={locked} />
+        <TextInput name="code" defaultValue={account?.code ?? ""} maxLength={20} required disabled={locked} aria-invalid={bad("code")} />
       </Field>
       <Field label="Name">
-        <TextInput name="name" defaultValue={account?.name ?? ""} maxLength={200} required />
+        <TextInput name="name" defaultValue={account?.name ?? ""} maxLength={200} required aria-invalid={bad("name")} />
       </Field>
       <Field label="Type">
         <SelectInput
@@ -68,6 +69,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
           value={type}
           onChange={(event) => setType(event.target.value as AccountType)}
           disabled={locked}
+          aria-invalid={bad("accountType")}
         />
       </Field>
       <Field label="Parent">
@@ -88,7 +90,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
         <SelectInput name="isTaxApplicable" options={YES_NO} defaultValue={account?.isTaxApplicable === false ? "no" : "yes"} />
       </Field>
       <Field label="Sort order">
-        <TextInput name="sortOrder" type="number" min={0} max={100000} defaultValue={account?.sortOrder ?? 0} />
+        <TextInput name="sortOrder" type="number" min={0} max={100000} defaultValue={account?.sortOrder ?? 0} aria-invalid={bad("sortOrder")} />
       </Field>
       {account ? (
         <Field label="Status">

@@ -5,5 +5,5 @@ import type { ActionState } from "./action-result";
 export function actionFailureText(state: ActionState): string | null {
   if (!state || state.ok) return null;
   const first = Object.values(state.fieldErrors).flat()[0];
-  return first && /^Some (fields|answers)/.test(state.error) ? first : state.error;
+  return first && /^(Some (fields|answers)|\d+ fields need attention)/.test(state.error) ? first : state.error;
 }

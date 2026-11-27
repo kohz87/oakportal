@@ -18,10 +18,14 @@ export function TextArea({ className, ref, onInput, ...rest }: TextAreaProps) {
     },
     [ref],
   );
+  // Grow to the text when the value changes from outside; typing is handled by onInput.
+  useLayoutEffect(() => {
+    if (local.current) autosizeTextArea(local.current);
+  }, [rest.value, rest.defaultValue]);
+  // One observer for the life of the box: a changed width changes the wrapping, so the height is worked out again.
   useLayoutEffect(() => {
     const node = local.current;
     if (!node) return;
-    autosizeTextArea(node);
     if (typeof ResizeObserver === "undefined") return;
     let width = node.clientWidth;
     const observer = new ResizeObserver(() => {
@@ -31,7 +35,7 @@ export function TextArea({ className, ref, onInput, ...rest }: TextAreaProps) {
     });
     observer.observe(node);
     return () => observer.disconnect();
-  });
+  }, []);
   return (
     <textarea
       ref={setRef}

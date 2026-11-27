@@ -25,19 +25,23 @@ export function plainIssueMessage(issue: RawIssue): string {
       if (origin === "string") return min <= 1 ? requiredMessage(path) : "Enter at least " + min + " characters.";
       if (origin === "array" || origin === "set") return min <= 1 ? "Choose at least one option." : "Choose at least " + min + ".";
       if (origin === "date") return "Enter a later date.";
-      return "Enter a number of at least " + min + ".";
+      return bag.inclusive === false ? "Enter a number above " + min + "." : "Enter a number of at least " + min + ".";
     }
     case "too_big": {
       const max = Number(bag.maximum);
       if (origin === "string") return "Too long: keep it under " + (bag.inclusive === false ? max : max + 1) + " characters.";
       if (origin === "array" || origin === "set") return "Choose no more than " + max + ".";
       if (origin === "date") return "Enter an earlier date.";
-      return "Enter a number of " + max + " or less.";
+      return bag.inclusive === false ? "Enter a number below " + max + "." : "Enter a number of " + max + " or less.";
     }
     case "invalid_format":
       return formatIssueMessage(String(bag.format ?? ""), path);
     case "invalid_value":
       return "Choose an option.";
+    // The key of a record is something a person typed; it is never put into a message.
+    case "invalid_key":
+    case "invalid_element":
+      return "Check this entry.";
     case "unrecognized_keys":
       return "Something unexpected was sent. Reload the page and try again.";
     default:

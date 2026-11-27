@@ -56,7 +56,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         />
         <CompanyLinksCard contactId={id} links={companies} companyOptions={companyOptions} roles={roles ?? undefined} />
         {kycForms ? <ContactKycCard forms={kycForms} /> : null}
-        <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} />
+        {candidates.length > 0 ? <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} /> : null}
       </StatRow>
     </>
   );

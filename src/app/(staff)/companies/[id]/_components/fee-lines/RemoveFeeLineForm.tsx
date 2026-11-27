@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
 import { FieldMessages } from "../../../../_shared/FieldMessages";
 import type { ActionState } from "../../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { removeFeeLineAction } from "../../actions/remove-fee-line-action";
 
 export interface RemoveFeeLineFormProps {
@@ -27,7 +28,7 @@ export function RemoveFeeLineForm({ companyId, lineId, onDone }: RemoveFeeLineFo
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client no longer needs this filing" />
       </Field>
       <FieldMessages messages={errors.reason} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="danger" disabled={pending}>Remove fee</Button>

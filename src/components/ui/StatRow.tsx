@@ -11,8 +11,9 @@ export interface StatRowProps {
 
 const GAP = 20;
 // Widths (px) of the row at which the column count may grow; layout.css has the matching container queries.
-const TIERS = [300, 380, 460, 540, 620, 700, 780, 860, 940, 1020, 1100, 1200, 1320, 1440];
+const TIERS = [300, 340, 360, 380, 460, 540, 620, 700, 780, 860, 940, 1020, 1100, 1200, 1320, 1440];
 
+// Children must be cards that render: pass null (not a component that returns null) for a card that is not shown.
 export function StatRow({ min = 200, className, children }: StatRowProps) {
   const count = Array.isArray(children) ? children.flat(Infinity).filter(Boolean).length : children ? 1 : 0;
   const style: Record<string, string> = { "--min": `${min}px` };

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { attachRuleAction } from "../actions/attach-rule-action";
 import type { AttachableRule } from "../_lib/list-attachable-rules";
 import { FieldMessages } from "../../../_shared/FieldMessages";
@@ -49,7 +50,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
         <p className="foot-note">This rule has no parameters.</p>
       )}
       <FieldMessages messages={errors.parameterDefaults} />
-      <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
+      <p className="form-error" role="alert">{formSummaryText(state)}</p>
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Attach rule

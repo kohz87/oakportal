@@ -5,6 +5,7 @@ import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } fr
 import { logCommunicationAction, type LogCommunicationState } from "../actions/log-communication-action";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
+import { formSummaryText } from "../../_shared/form-summary-text";
 
 export interface LogCompanyOption {
   value: string;
@@ -68,7 +69,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
       <Field label="Notes">
         <TextArea name="body" rows={4} maxLength={20000} required />
       </Field>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

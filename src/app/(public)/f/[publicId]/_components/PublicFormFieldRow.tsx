@@ -32,7 +32,12 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraf
     </>
   );
   return (
-    <section className="pub-row" role={choice ? "group" : undefined} aria-labelledby={choice && labelText ? id + "-label" : undefined}>
+    <section
+      className="pub-row"
+      role={choice ? (field.type === "SINGLE_CHOICE" ? "radiogroup" : "group") : undefined}
+      aria-labelledby={choice && labelText ? id + "-label" : undefined}
+      {...(choice ? { "aria-invalid": aria["aria-invalid"], "aria-describedby": aria["aria-describedby"] } : {})}
+    >
       {labelText ? (
         choice ? (
           <span id={id + "-label"} className="field pub-label">
