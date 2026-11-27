@@ -20,6 +20,9 @@ const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "createdAt", label: "Created", render: (row) => row.createdText },
 ];
 
+// Relative column widths: they keep their place when a search leaves no rows.
+const COLUMN_WIDTHS = { status: 12, title: 28, companyName: 20, signedCount: 16, sentAt: 14, createdAt: 14 };
+
 const TABLE_ID = "esigning";
 const OPTIONAL_KEYS: readonly string[] = ["createdAt"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "title" }));
@@ -37,15 +40,16 @@ export function EsigningQueueTable({ rows, search, views }: EsigningQueueTablePr
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <span className="acts">
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-          {views}
+          <>{views}</>
         </span>
       </div>
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
+        columnWidths={COLUMN_WIDTHS}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/esigning/" + row.id}

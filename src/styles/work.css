@@ -52,7 +52,9 @@
 .pipe-card .card-h{flex-wrap:nowrap}
 .pipe-card .card-h .stack{min-width:0}
 .pipe-card .card-h .acts{flex-wrap:nowrap;flex-shrink:0}
-.pipe-grid{align-items:start}
+/* Cards of mixed height pack into columns with no gaps; a card never splits across columns. */
+.pipe-grid{display:block;columns:340px;column-gap:20px}
+.pipe-grid>*{break-inside:avoid;margin-bottom:20px}
 .ver-sum{list-style:none;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}
 .ver-sum::-webkit-details-marker{display:none}
 .ver-sum::before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin:0 3px 0 2px;transition:transform .15s}

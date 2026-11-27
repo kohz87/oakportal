@@ -10,9 +10,11 @@ export function RestoreDoneSummary({ report }: { report: RestoreReport }) {
       <KeyValue
         pairs={[
           ["Backup restored", report.backupName],
-          ["Records", report.rowsRestored.toLocaleString("en-SG") + " put back, " + report.rowsRemoved.toLocaleString("en-SG") + " replaced"],
-          ["Stored files", report.filesRestored.toLocaleString("en-SG") + " put back, " + report.filesRemoved.toLocaleString("en-SG") + " old files removed"],
-          ["Kinds of record changed", String(changed)],
+          ["Record types replaced", String(changed)],
+          ["Records put back", report.rowsRestored.toLocaleString("en-SG")],
+          ["Records replaced", report.rowsRemoved.toLocaleString("en-SG")],
+          ["Stored files put back", report.filesRestored.toLocaleString("en-SG")],
+          ["Old stored files removed", report.filesRemoved.toLocaleString("en-SG")],
           ["Safety backup", report.safetyBackupName],
         ]}
       />

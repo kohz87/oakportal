@@ -1,6 +1,8 @@
 /* Oakportal data: tables, lists, key-value, stats, bars, empty states, avatars, steppers, matrix */
 .card{background:light-dark(rgba(255,255,255,.92),rgba(23,23,27,.92));border:0;border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
 .card.flush{padding:8px}
+/* Tables given columnWidths (DataTable): fixed layout above the 900px stacked-row breakpoint, widths from each <col>. */
+@media(min-width:901px){table.t.cols-fixed{table-layout:fixed}.t.cols-fixed col{width:var(--w)}}
 .card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .card-h .s{font-size:13.5px;color:var(--muted)}
 .perm{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(4,minmax(44px,1fr));align-items:center;justify-items:center;font-size:13.5px;border-top:1px solid var(--hair)}

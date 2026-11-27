@@ -41,6 +41,9 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
   { key: "uploaded", label: "Uploaded", width: "nowrap" },
 ];
 
+// Relative column widths: they keep their place when a search leaves no rows.
+const COLUMN_WIDTHS = { fileName: 24, companyName: 16, statusLabel: 12, category: 12, vendor: 14, amount: 10, subCategory: 12, documentNumber: 11, documentDate: 11, financialStatus: 12, documentType: 10, pages: 7, uploaded: 11 };
+
 const TABLE_ID = "vault-v2";
 const OPTIONAL_KEYS: readonly string[] = ["subCategory", "documentNumber", "documentDate", "financialStatus", "documentType", "pages", "uploaded"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "fileName" }));
@@ -62,15 +65,16 @@ export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps
   return (
     <>
       <div className="tools">
-        {toolbar}
+        <>{toolbar}</>
         <div className="co-tools-r">
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-          {more}
+          <>{more}</>
         </div>
       </div>
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
+        columnWidths={COLUMN_WIDTHS}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => `/documents/vault/${row.id}${q ? "?q=" + encodeURIComponent(q) : ""}`}

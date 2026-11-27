@@ -13,7 +13,7 @@ const ITEMS: { value: SourceChoice | "sharepoint"; label: string }[] = [
 // SharePoint connector arrives (see DECISIONS.md).
 export function SourceSeg({ value, onChange }: { value: SourceChoice; onChange: (next: SourceChoice) => void }) {
   return (
-    <div className="seg" role="tablist" aria-label="Document source">
+    <div className="seg seg-2col" role="tablist" aria-label="Document source">
       {ITEMS.map((item) =>
         item.value === "sharepoint" ? (
           <button key={item.value} type="button" role="tab" aria-selected={false} disabled title="Comes after launch">

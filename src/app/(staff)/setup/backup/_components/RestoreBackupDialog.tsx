@@ -68,7 +68,7 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
       }
     });
   return (
-    <Dialog open={open} onClose={close} label={"Restore " + name}>
+    <Dialog open={open} onClose={close} label="Restore this backup?">
       {report ? (
         <>
           <RestoreDoneSummary report={report} />
@@ -78,7 +78,8 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
         </>
       ) : (
         <>
-          <h2>Restore {name}?</h2>
+          <h2>Restore this backup?</h2>
+          <p><b>{name}</b></p>
           <p className="mut">
             Restoring replaces every record and stored file of this workspace with the backup. Other workspaces and everyone&apos;s passwords
             are not touched. A safety backup of the current data is taken first.

@@ -4,7 +4,10 @@ export function SignerHeader({ companyName, title, signerName }: { companyName: 
   return (
     <header className="card">
       <div className="card-h">
-        <b>Oakportal</b>
+        <div className="brand">
+          <span className="mk">O</span>
+          <b>Oakportal</b>
+        </div>
         <span className="s esg-lock">
           <Icon name="lock" size={13} />
           Secure link

@@ -36,6 +36,9 @@ const ALL_COLUMNS: DataColumn<TaskRowView>[] = [
   { key: "latest", label: "Latest" },
 ];
 
+// Relative column widths: they keep their place when a filter leaves no rows.
+const COLUMN_WIDTHS = { companyName: 22, title: 28, statusLabel: 14, stageLabel: 20, ownerName: 14, dueLabel: 12, latest: 20 };
+
 export interface TaskTableProps {
   rows: TaskRowView[];
   /** The /tasks link with the current filters; a row adds ?task= to it to open the drawer. */
@@ -62,6 +65,7 @@ export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
       </div>
       <DataTable
         columns={columns}
+        columnWidths={COLUMN_WIDTHS}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => taskDrawerHref(hrefBase, row.id)}

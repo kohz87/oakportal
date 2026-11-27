@@ -1,4 +1,7 @@
-import { DataTable, KeyValue, type DataColumn } from "@/components/ui";
+"use client";
+
+import { useState } from "react";
+import { Button, DataTable, KeyValue, type DataColumn } from "@/components/ui";
 import { formatDate } from "@/lib/time/format";
 import type { RestorePreview, RestorePreviewModel } from "@/server/backups/restore-preview-types";
 import { formatChange } from "../_lib/format-change";
@@ -13,20 +16,29 @@ const COLUMNS: readonly DataColumn<RestorePreviewModel>[] = [
 
 // What a restore would change. Shows counts only; no record is read out.
 export function RestorePreviewTable({ preview }: { preview: RestorePreview }) {
+  const [showAll, setShowAll] = useState(false);
   const changed = preview.models.filter((row) => row.change !== 0);
+  const rows = showAll ? preview.models : changed;
   const pairs: [string, string][] = [
     ["Backup", preview.backupName],
     ["Taken", formatDate(preview.createdAt)],
     ["Stored files", preview.files.inBackup + " in backup, " + preview.files.current + " now (" + formatChange(preview.files.inBackup - preview.files.current) + ")"],
     ["Schema migration", preview.schemaMigration.backup === preview.schemaMigration.current ? "Same as now" : "Differs from now"],
-    ["Models that change", String(changed.length) + " of " + String(preview.models.length)],
+    ["Record types that change in count", String(changed.length) + " of " + String(preview.models.length)],
   ];
   return (
     <div className="stack form-gap">
       <KeyValue pairs={pairs} />
       <div className="restore-scroll">
-        <DataTable columns={COLUMNS} rows={preview.models} rowKey={(row) => row.model} emptyText="Nothing to compare" />
+        <DataTable columns={COLUMNS} rows={rows} rowKey={(row) => row.model} emptyText="No record type changes in count" />
       </div>
+      {changed.length < preview.models.length ? (
+        <div className="acts">
+          <Button onClick={() => setShowAll((value) => !value)}>
+            {showAll ? "Show only the types that change" : "Show all " + String(preview.models.length) + " record types"}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -44,6 +44,9 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
   { key: "billing", label: "Billing", width: "nowrap", render: (row) => <RosterBillingCell schedule={row.billingSchedule} ended={row.status === "ENDED"} /> },
 ];
 
+// Relative column widths: they keep their place when a search leaves no rows.
+const COLUMN_WIDTHS = { company: 20, family: 12, service: 18, status: 11, cadence: 11, next: 14, start: 11, warnings: 14, billing: 14 };
+
 export interface ServicesTableProps {
   rows: ServiceTableRow[];
   /** The search box, left of the tools row inside the card. */
@@ -72,6 +75,7 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
       </div>
       <DataTable
         columns={columns}
+        columnWidths={COLUMN_WIDTHS}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}

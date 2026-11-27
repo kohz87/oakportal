@@ -57,11 +57,11 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       {head}
       {calendars.length > 1 ? <CalendarPicker calendars={calendars} selectedId={calendar.id} /> : null}
-      <div key={calendar.id} className="grid cal-top">
+      <div key={"top-" + calendar.id} className="grid cal-top">
         <PublicHolidayCard calendar={calendar} />
         <WeekendDaysCard calendarId={calendar.id} calendarName={calendar.name} revision={calendar.revision} weekendDays={calendar.weekendDays} />
       </div>
-      <HolidayList key={calendar.id} calendarId={calendar.id} years={years.map((group) => group.year)} year={year} holidays={shown} />
+      <HolidayList key={"holidays-" + calendar.id} calendarId={calendar.id} years={years.map((group) => group.year)} year={year} holidays={shown} />
     </>
   );
 }
