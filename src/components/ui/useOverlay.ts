@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { registerOverlay } from "./register-overlay";
+import { useErrorIntoView } from "./useErrorIntoView";
 import { useFocusTrap } from "./useFocusTrap";
 import { visibleFocusables } from "./visible-focusables";
 
@@ -11,6 +12,7 @@ export function useOverlay(open: boolean, panelRef: RefObject<HTMLElement | null
   const closeRef = useRef(onClose);
   // Declared first so its cleanup (removing inert) runs before the focus restore below.
   useFocusTrap(panelRef, open);
+  useErrorIntoView(open, panelRef);
 
   useEffect(() => {
     closeRef.current = onClose;

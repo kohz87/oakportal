@@ -21,7 +21,7 @@ const COLUMNS: DataColumn<EnvelopeListRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { status: 12, title: 28, companyName: 20, signedCount: 16, sentAt: 14, createdAt: 14 };
+const COLUMN_WIDTHS = { status: "8.25rem", title: 28, companyName: 20, signedCount: 16, sentAt: "9.5rem", createdAt: "9.5rem" };
 
 const TABLE_ID = "esigning";
 const OPTIONAL_KEYS: readonly string[] = ["createdAt"];

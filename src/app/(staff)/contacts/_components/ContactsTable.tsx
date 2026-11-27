@@ -37,7 +37,7 @@ const columns: DataColumn<ContactListRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { fullName: 18, contactType: 18, idNumber: 13, nationality: 12, email: 16, phone: 11, companies: 12 };
+const COLUMN_WIDTHS = { fullName: 18, contactType: "7.75rem", idNumber: 13, nationality: 12, email: 16, phone: 11, companies: 12 };
 
 const TABLE_ID = "contacts-v2";
 const OPTIONS = columns.map((column) => ({ key: column.key, label: column.label, required: column.key === "fullName" }));

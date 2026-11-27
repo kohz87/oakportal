@@ -1,8 +1,14 @@
 /* Oakportal data: tables, lists, key-value, stats, bars, empty states, avatars, steppers, matrix */
 .card{background:light-dark(rgba(255,255,255,.92),rgba(23,23,27,.92));border:0;border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
 .card.flush{padding:8px}
-/* Tables given columnWidths (DataTable): fixed layout above the 900px stacked-row breakpoint, widths from each <col>. */
-@media(min-width:901px){table.t.cols-fixed{table-layout:fixed;min-width:var(--min,0)}.t.cols-fixed col{width:var(--w)}.t.cols-fixed th,.t.cols-fixed td{overflow:hidden;text-overflow:ellipsis}}
+.card>p{margin:0}.card>p.auth-sub:last-child{margin-bottom:0}
+/* Tables given columnWidths (DataTable): the browser lays the table out against its card, so it never grows past it.
+   Fixed columns (.fx: pills, dates, amounts, select, actions) keep their content's width; text columns (.tx) share the rest by their <col> percentage and clip with an ellipsis. */
+@media(min-width:901px){table.t.cols-fixed:not([class*=cards-]){table-layout:auto}table.t.cols-fixed:not([class*=cards-]) col{width:var(--col-w)}table.t.cols-fixed:not([class*=cards-]) td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed:not([class*=cards-]) td.tx .cell-stack>*,table.t.cols-fixed:not([class*=cards-]) td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed:not([class*=cards-]) th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed:not([class*=cards-]) th.fx,table.t.cols-fixed:not([class*=cards-]) td.fx{white-space:nowrap}table.t.cols-fixed:not([class*=cards-]) td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:1101px){table.t.cols-fixed.cards-1100{table-layout:auto}table.t.cols-fixed.cards-1100 col{width:var(--col-w)}table.t.cols-fixed.cards-1100 td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed.cards-1100 td.tx .cell-stack>*,table.t.cols-fixed.cards-1100 td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed.cards-1100 th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed.cards-1100 th.fx,table.t.cols-fixed.cards-1100 td.fx{white-space:nowrap}table.t.cols-fixed.cards-1100 td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:1281px){table.t.cols-fixed.cards-1280{table-layout:auto}table.t.cols-fixed.cards-1280 col{width:var(--col-w)}table.t.cols-fixed.cards-1280 td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed.cards-1280 td.tx .cell-stack>*,table.t.cols-fixed.cards-1280 td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed.cards-1280 th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed.cards-1280 th.fx,table.t.cols-fixed.cards-1280 td.fx{white-space:nowrap}table.t.cols-fixed.cards-1280 td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:1441px){table.t.cols-fixed.cards-1440{table-layout:auto}table.t.cols-fixed.cards-1440 col{width:var(--col-w)}table.t.cols-fixed.cards-1440 td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed.cards-1440 td.tx .cell-stack>*,table.t.cols-fixed.cards-1440 td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed.cards-1440 th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed.cards-1440 th.fx,table.t.cols-fixed.cards-1440 td.fx{white-space:nowrap}table.t.cols-fixed.cards-1440 td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:1601px){table.t.cols-fixed.cards-1600{table-layout:auto}table.t.cols-fixed.cards-1600 col{width:var(--col-w)}table.t.cols-fixed.cards-1600 td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed.cards-1600 td.tx .cell-stack>*,table.t.cols-fixed.cards-1600 td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed.cards-1600 th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed.cards-1600 th.fx,table.t.cols-fixed.cards-1600 td.fx{white-space:nowrap}table.t.cols-fixed.cards-1600 td.tx :focus-visible{outline-offset:-2px}}
 .card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .card-h .s{font-size:13.5px;color:var(--muted)}
 .perm{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(4,minmax(44px,1fr));align-items:center;justify-items:center;font-size:13.5px;border-top:1px solid var(--hair)}
@@ -80,6 +86,72 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .mx-cell span{font-weight:500}
 .cmk{width:44px;height:44px;border-radius:13px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
 .cmk.sm{width:28px;height:28px;border-radius:9px;font-size:11px}
+/* A table whose columns do not fit its card (DataTable cardsTier) stacks its rows as cards up to the tier's screen width: cards-1100 and so on, cards-all at every width. */
+@media(min-width:901px) and (max-width:1100px){
+ table.t.cards-1100 thead{display:none}
+ table.t.cards-1100 tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ table.t.cards-1100 td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
+ table.t.cards-1100 td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ table.t.cards-1100 td.w-grow{width:auto}
+ table.t.cards-1100 td.act{width:auto;justify-content:flex-end}
+ table.t.cards-1100 td.act::before{content:none}
+ table.t.cards-1100 td[colspan]{display:block;text-align:center}
+ table.t.cards-1100 td[colspan]::before{content:none}
+ table.t.cards-1100 tr:has(>td[colspan]){border-bottom:0}
+ table.t.cards-1100 td>.segs{margin:0 0 0 auto}
+}
+@media(min-width:901px) and (max-width:1280px){
+ table.t.cards-1280 thead{display:none}
+ table.t.cards-1280 tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ table.t.cards-1280 td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
+ table.t.cards-1280 td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ table.t.cards-1280 td.w-grow{width:auto}
+ table.t.cards-1280 td.act{width:auto;justify-content:flex-end}
+ table.t.cards-1280 td.act::before{content:none}
+ table.t.cards-1280 td[colspan]{display:block;text-align:center}
+ table.t.cards-1280 td[colspan]::before{content:none}
+ table.t.cards-1280 tr:has(>td[colspan]){border-bottom:0}
+ table.t.cards-1280 td>.segs{margin:0 0 0 auto}
+}
+@media(min-width:901px) and (max-width:1440px){
+ table.t.cards-1440 thead{display:none}
+ table.t.cards-1440 tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ table.t.cards-1440 td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
+ table.t.cards-1440 td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ table.t.cards-1440 td.w-grow{width:auto}
+ table.t.cards-1440 td.act{width:auto;justify-content:flex-end}
+ table.t.cards-1440 td.act::before{content:none}
+ table.t.cards-1440 td[colspan]{display:block;text-align:center}
+ table.t.cards-1440 td[colspan]::before{content:none}
+ table.t.cards-1440 tr:has(>td[colspan]){border-bottom:0}
+ table.t.cards-1440 td>.segs{margin:0 0 0 auto}
+}
+@media(min-width:901px) and (max-width:1600px){
+ table.t.cards-1600 thead{display:none}
+ table.t.cards-1600 tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ table.t.cards-1600 td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
+ table.t.cards-1600 td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ table.t.cards-1600 td.w-grow{width:auto}
+ table.t.cards-1600 td.act{width:auto;justify-content:flex-end}
+ table.t.cards-1600 td.act::before{content:none}
+ table.t.cards-1600 td[colspan]{display:block;text-align:center}
+ table.t.cards-1600 td[colspan]::before{content:none}
+ table.t.cards-1600 tr:has(>td[colspan]){border-bottom:0}
+ table.t.cards-1600 td>.segs{margin:0 0 0 auto}
+}
+@media(min-width:901px){
+ table.t.cards-all thead{display:none}
+ table.t.cards-all tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ table.t.cards-all td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
+ table.t.cards-all td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ table.t.cards-all td.w-grow{width:auto}
+ table.t.cards-all td.act{width:auto;justify-content:flex-end}
+ table.t.cards-all td.act::before{content:none}
+ table.t.cards-all td[colspan]{display:block;text-align:center}
+ table.t.cards-all td[colspan]::before{content:none}
+ table.t.cards-all tr:has(>td[colspan]){border-bottom:0}
+ table.t.cards-all td>.segs{margin:0 0 0 auto}
+}
 @media(max-width:900px){
  table.t thead{display:none}
  table.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}

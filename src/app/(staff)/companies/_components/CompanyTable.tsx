@@ -50,7 +50,7 @@ const TABLE_ID = "companies-v4";
 const DEFAULT_KEYS = ["name", "stage", "riskRating", "financialYearEnd", "ownerName"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { name: 26, stage: 12, riskRating: 10, financialYearEnd: 10, ownerName: 14, status: 12, address: 24, entityType: 12, currency: 9, incorporated: 12, officerCount: 9, shareholderCount: 12, paidUpCapital: 14, issuedCapital: 14 };
+const COLUMN_WIDTHS = { name: 21, stage: "8.5rem", riskRating: "7.5rem", financialYearEnd: "7.5rem", ownerName: 13, status: 12, address: 24, entityType: 12, currency: "6rem", incorporated: "7.5rem", officerCount: "5.5rem", shareholderCount: "7.5rem", paidUpCapital: "9rem", issuedCapital: "9rem" };
 const SELECT_COLUMN: DataColumn<CompanyRowView> = { key: "select", label: "Select", width: "nowrap" };
 
 export interface CompanyTableProps {
@@ -116,6 +116,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         columns={columns}
         visibleKeys={showSelect ? [...visible, "select"] : visible}
         columnWidths={COLUMN_WIDTHS}
+        reservePx={350}
         rows={views}
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}

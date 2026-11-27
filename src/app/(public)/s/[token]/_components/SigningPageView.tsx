@@ -29,7 +29,7 @@ export function SigningPageView({ token, link, notice, preview }: SigningPageVie
   return (
     <div className="phone-page">
       <SignerHeader companyName={session.envelope.companyName} title={session.envelope.title} signerName={session.recipient.name} />
-      {notice ? <SigningNoticeBanner notice={notice} /> : null}
+      {notice && !(notice === "declined" && session.state === "declined-by-you") ? <SigningNoticeBanner notice={notice} /> : null}
       {preview ? <PreviewFreeze>{panels}</PreviewFreeze> : panels}
       {session.state !== "consent" && session.state !== "code" && session.state !== "sign" ? (
         <FinishedPanel state={session.state} certificateId={session.envelope.certificateId} />

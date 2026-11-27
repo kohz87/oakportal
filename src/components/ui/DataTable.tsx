@@ -1,14 +1,17 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
 import { ColumnWidths } from "./ColumnWidths";
+import type { ColumnWidthMap } from "./column-width-kind";
+import { cardsTier } from "./cards-tier";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
 import { pickVisibleColumns } from "./pick-visible-columns";
 import { SELECT_COLUMN_KEY } from "./fixed-column-widths";
-import { tableMinWidth } from "./table-min-width";
+import { minWidthStyle } from "./min-width-style";
+import { widthClass } from "./width-class";
 
 export type { DataColumn };
 
@@ -28,8 +31,14 @@ export interface DataTableProps<T> {
   emptyHint?: string;
   /** false keeps the page scroll position when a row link opens a drawer (Link scroll={false}). */
   scroll?: boolean;
-  /** Relative widths by column key. The columns share the table in that proportion (fixed layout), so they keep their place when the rows change or run out. */
-  columnWidths?: Readonly<Record<string, number>>;
+  /**
+   * Widths by column key, for a table that never grows past its card. A number is a text column's weight: those columns share
+   * what is left in that proportion and clip long text with an ellipsis (the full text is the title). A rem string such as
+   * "7.5rem" marks a fixed column (pill, date, amount): it keeps its content's width, never less than that, and is never clipped.
+   */
+  columnWidths?: ColumnWidthMap;
+  /** Width of whatever sits beside the table (a side card). A table whose columns do not fit the room left stacks its rows as cards up to a wider screen. */
+  reservePx?: number;
 }
 
 export function DataTable<T>({
@@ -43,22 +52,22 @@ export function DataTable<T>({
   emptyHint,
   scroll = true,
   columnWidths,
+  reservePx,
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
+  const tier = columnWidths ? cardsTier(columns.map((column) => column.key), columnWidths, rowActions !== undefined, reservePx) : undefined;
   const span = columns.length + (rowActions ? 1 : 0);
-  const hasSelect = columns.some((column) => column.key === SELECT_COLUMN_KEY);
-  const style = columnWidths ? { "--min": tableMinWidth(columns.filter((column) => column.key !== SELECT_COLUMN_KEY).map((column) => columnWidths[column.key] ?? 1), hasSelect, rowActions !== undefined) } as CSSProperties : undefined;
   return (
-    <table className={cx("t", columnWidths && "cols-fixed")} style={style}>
-      {columnWidths ? <ColumnWidths columns={columns} weights={columnWidths} actions={rowActions !== undefined} /> : null}
+    <table className={cx("t", columnWidths && "cols-fixed", tier && "cards-" + tier)}>
+      {columnWidths ? <ColumnWidths columns={columns} widths={columnWidths} /> : null}
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column.key} className={columnClass(column)} title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}>
+            <th key={column.key} className={cx(columnClass(column), widthClass(column.key, columnWidths))} style={minWidthStyle(column.key, columnWidths)} title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}>
               {columnWidths && column.key === SELECT_COLUMN_KEY ? <span className="sr-only">{column.label}</span> : column.label}
             </th>
           ))}
-          {rowActions ? <th className="num"><span className="sr-only">Actions</span></th> : null}
+          {rowActions ? <th className="num fx"><span className="sr-only">Actions</span></th> : null}
         </tr>
       </thead>
       <tbody>
@@ -85,7 +94,7 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={columnClass(column)} title={columnWidths && typeof content === "string" ? content : undefined}>
+                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} title={columnWidths && typeof content === "string" ? content : undefined}>
                       {sub ? (
                         <div className="cell-stack">
                           {body}
@@ -97,7 +106,7 @@ export function DataTable<T>({
                     </td>
                   );
                 })}
-                {rowActions ? <td className="num act">{rowActions(row)}</td> : null}
+                {rowActions ? <td className="num act fx">{rowActions(row)}</td> : null}
               </tr>
             );
           })

@@ -6,10 +6,11 @@ const TEXT_TYPES = new Set(["NAME", "COMPANY", "TITLE", "TEXT"]);
 // One document with the fields that belong to this signer. Text answers are named field-<id>.
 export function SignDocumentFields({ doc }: { doc: SigningDocumentView }) {
   const answerable = doc.fields.filter((f) => TEXT_TYPES.has(f.type) || f.type === "CHECKBOX");
+  // A document with nothing to type or tick adds no block: the pages above already show its name.
+  if (answerable.length === 0) return null;
   return (
-    <div className="card">
+    <div className="auth-f">
       <b>{doc.fileName}</b>
-      <span className="s">{doc.pageCount} page{doc.pageCount === 1 ? "" : "s"}</span>
       {answerable.map((f: SigningFieldView) =>
         f.type === "CHECKBOX" ? (
           <label key={f.id} className="esg-check">

@@ -5,7 +5,7 @@ export function ConsentPanel({ token }: { token: string }) {
   return (
     <section className="card">
       <h2>Before you sign</h2>
-      <p>{CONSENT_TEXT}</p>
+      <p className="auth-sub">{CONSENT_TEXT}</p>
       <form method="post" action={"/s/" + encodeURIComponent(token) + "/consent"} className="auth-f">
         <Button type="submit" variant="primary">I agree, continue</Button>
       </form>

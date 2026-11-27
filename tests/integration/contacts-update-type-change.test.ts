@@ -67,6 +67,14 @@ describe("changing a contact's type in update-contact", () => {
     expect(JSON.stringify(audit.after)).toContain('"idNumberChanged":true');
   });
 
+  it("does not record an ID number change when an individual with no ID becomes a company", async () => {
+    const ctx = await setup("contacts-type-noid");
+    const person = await createContact(ctx, { fullName: "Mei Ling Tan" });
+    await updateContact(ctx, { contactId: person.id, contactType: "CORPORATE", fullName: "Kopi Lane Holdings Pte Ltd", identificationType: "UEN" });
+    const audit = await db.auditLog.findFirstOrThrow({ where: { resourceId: person.id, action: "CONTACT_UPDATED" }, orderBy: { at: "desc" } });
+    expect(JSON.stringify(audit.after)).toContain('"idNumberChanged":false');
+  });
+
   it("leaves the saved number alone when the type does not change", async () => {
     const ctx = await setup("contacts-type-same");
     const person = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: "S1234567D" });

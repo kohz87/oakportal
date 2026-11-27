@@ -32,7 +32,7 @@ export function SignPanel({ token, session, previewEnvelopeId }: { token: string
     <>
       {session.envelope.message ? (
         <section className="card">
-          <p>{session.envelope.message}</p>
+          <p className="auth-sub">{session.envelope.message}</p>
         </section>
       ) : null}
       <SignDocumentPages documents={pages} />

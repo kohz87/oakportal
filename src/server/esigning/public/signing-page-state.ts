@@ -24,7 +24,8 @@ export interface SigningPageFacts {
 // Which screen the signing page shows. Order matters: envelope-level outcomes win over the signer's own state.
 export function signingPageState(f: SigningPageFacts): SigningPageState {
   if (f.envelopeStatus === "VOIDED") return "voided";
-  if (f.envelopeStatus === "DECLINED") return "declined";
+  // The signer who declined sees their own outcome; everyone else sees that the document was declined.
+  if (f.envelopeStatus === "DECLINED") return f.recipientStatus === "DECLINED" ? "declined-by-you" : "declined";
   if (f.envelopeStatus === "EXPIRED" || (f.expiresAt !== null && f.expiresAt.getTime() <= f.now.getTime())) return "expired";
   if (f.envelopeStatus === "COMPLETED") return "completed";
   if (f.recipientStatus === "DECLINED") return "declined-by-you";

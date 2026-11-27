@@ -12,7 +12,7 @@ import { BillingRowActions } from "./BillingRowActions";
 import { BillingRowCell } from "./BillingRowCell";
 
 // Relative column widths: they keep their place when a filter leaves no rows.
-const COLUMN_WIDTHS = { timingLabel: 10, companyName: 20, familyName: 11, serviceName: 15, feeDescription: 20, periodLabel: 12, expectedLabel: 12, amountLabel: 11, statusLabel: 11, billedLabel: 12 };
+const COLUMN_WIDTHS = { timingLabel: "7.5rem", companyName: 18, familyName: 11, serviceName: 15, feeDescription: 18, periodLabel: "9rem", expectedLabel: "7rem", amountLabel: "6.5rem", statusLabel: "7.5rem", billedLabel: "7rem" };
 
 export interface BillingTableProps {
   rows: OccurrenceDto[];
@@ -67,8 +67,7 @@ export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTab
         rows={views}
         rowKey={(row) => row.id}
         visibleKeys={["select", ...visible]}
-        columnWidths={COLUMN_WIDTHS}
-        emptyText={emptyText}
+        columnWidths={COLUMN_WIDTHS}        emptyText={emptyText}
         emptyHint={emptyHint}
         rowActions={(row) => <BillingRowActions row={row} />}
       />

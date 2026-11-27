@@ -11,4 +11,4 @@ export const REQUEST_ITEM_OPTIONS: readonly string[] = [
 export const DEFAULT_CHECKED_ITEMS = 2;
 
 export const DEFAULT_REQUEST_MESSAGE =
-  "Hi, please upload the documents below. You can take a photo or upload a PDF. Thank you!";
+  "Please upload the documents below. You can take a photo or upload a PDF. Thank you!";

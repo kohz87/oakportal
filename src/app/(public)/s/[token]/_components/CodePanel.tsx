@@ -7,7 +7,7 @@ export function CodePanel({ token, email }: { token: string; email: string | nul
   return (
     <section className="card">
       <h2>Enter your code</h2>
-      <p>We will email a six-digit code to {email ? "your address on file" : "the address on file"}.</p>
+      <p className="auth-sub">We will email a six-digit code to {email ? "your address on file" : "the address on file"}.</p>
       <form method="post" action={base + "/code"}>
         <Button type="submit">Send me a code</Button>
       </form>

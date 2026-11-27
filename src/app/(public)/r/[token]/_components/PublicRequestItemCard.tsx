@@ -11,7 +11,7 @@ export function PublicRequestItemCard({ token, item }: PublicRequestItemCardProp
   if (item.received) {
     return (
       <section className="card" style={{ padding: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <div className="card-h">
           <b>{item.title}</b>
           <Pill tone="green">Received</Pill>
         </div>
@@ -25,7 +25,7 @@ export function PublicRequestItemCard({ token, item }: PublicRequestItemCardProp
         method="post"
         action={"/r/" + encodeURIComponent(token) + "/upload"}
         encType="multipart/form-data"
-        style={{ display: "flex", flexDirection: "column", gap: 12 }}
+        className="auth-f"
       >
         <input type="hidden" name="itemId" value={item.id} />
         <Field label="Your name">

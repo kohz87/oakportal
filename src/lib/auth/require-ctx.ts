@@ -27,7 +27,7 @@ export const requireCtx = cache(async (options: RequireCtxOptions = {}): Promise
   }
   const ctx = await ctxForMembership(loaded.user.id, loaded.session.workspaceId);
   if (!ctx) throw new PermissionError("You no longer have access to this workspace.");
-  // The address comes from the socket header server.mjs signs for every request (never a client-sent one), so audit rows and
-  // envelope events name where staff acted from.
+  // The address comes from the socket header server.mjs signs for every request (never a client-sent one), so audit rows name
+  // where the request came from. Behind a proxy that is the proxy's address, unless TRUST_PROXY=true makes the forwarded one count.
   return { ...ctx, sessionId: loaded.session.id, actorName: loaded.user.name, ip: await requestIp() };
 });

@@ -23,6 +23,10 @@ describe("signingPageState", () => {
   it("treats past expiry as expired even if the status is still open", () => {
     expect(signingPageState({ ...base, expiresAt: new Date("2026-11-25T09:00:00Z") })).toBe("expired");
   });
+  it("tells the signer who declined, and only that signer, that they declined", () => {
+    expect(signingPageState({ ...base, envelopeStatus: "DECLINED", recipientStatus: "DECLINED" })).toBe("declined-by-you");
+    expect(signingPageState({ ...base, envelopeStatus: "DECLINED", recipientStatus: "NOTIFIED" })).toBe("declined");
+  });
   it("lets envelope outcomes win over the signer's own state", () => {
     expect(signingPageState({ ...base, envelopeStatus: "VOIDED", recipientStatus: "SIGNED" })).toBe("voided");
     expect(signingPageState({ ...base, envelopeStatus: "COMPLETED", recipientStatus: "SIGNED" })).toBe("completed");

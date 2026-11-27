@@ -205,4 +205,8 @@ src/components/shell/use-priority-fit.ts — Hook that measures the strip and re
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
-src/components/ui/table-min-width.ts — Table minimum width so the smallest column keeps 4rem.
+src/components/ui/cards-tier.ts — Estimates the room a table needs and picks the card-layout screen tier
+src/components/ui/column-width-kind.ts — `ColumnWidthMap` type and the fixed-or-text column test
+src/components/ui/min-width-style.ts — Header min-width style for fixed columns
+src/components/ui/useErrorIntoView.ts — Scrolls a dialog's or drawer's first alert into view above the sticky footer
+src/components/ui/width-class.ts — `fx` or `tx` class for a column

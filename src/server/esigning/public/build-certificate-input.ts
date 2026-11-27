@@ -12,7 +12,7 @@ import type { CertificateInput } from "./build-certificate-pdf";
 // code, lock, PDF failure) and the system's (automatic reminder, expiry, completion, and the SENT that activates the next
 // signer in a sequence) carry no IP.
 const STAFF_ACTIONS = new Set(["CREATED", "SENT", "CORRECTED", "MANUAL_REMINDER_SENT", "LINK_RESENT", "VOIDED"]);
-// Events done to a signer without them acting: "to <signer>" even when no staff IP is shown.
+// Events done to a signer without them acting: "to <signer>" even though no address is shown.
 const TO_SIGNER_ACTIONS = new Set(["REMINDER_SENT"]);
 
 export interface DocumentFingerprint {

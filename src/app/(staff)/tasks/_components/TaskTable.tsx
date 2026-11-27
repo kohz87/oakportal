@@ -37,7 +37,7 @@ const ALL_COLUMNS: DataColumn<TaskRowView>[] = [
 ];
 
 // Relative column widths: they keep their place when a filter leaves no rows.
-const COLUMN_WIDTHS = { companyName: 22, title: 28, statusLabel: 14, stageLabel: 20, ownerName: 14, dueLabel: 12, latest: 20 };
+const COLUMN_WIDTHS = { companyName: 20, title: 24, statusLabel: "10.5rem", stageLabel: 18, ownerName: 14, dueLabel: "8.5rem", latest: 20 };
 
 export interface TaskTableProps {
   rows: TaskRowView[];

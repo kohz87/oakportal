@@ -45,7 +45,7 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { company: 20, family: 12, service: 18, status: 11, cadence: 11, next: 14, start: 11, warnings: 14, billing: 14 };
+const COLUMN_WIDTHS = { company: 15, family: 11, service: 18, status: "6.5rem", cadence: "7rem", next: 17, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
 
 export interface ServicesTableProps {
   rows: ServiceTableRow[];
@@ -75,8 +75,7 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
       </div>
       <DataTable
         columns={columns}
-        columnWidths={COLUMN_WIDTHS}
-        rows={rows}
+        columnWidths={COLUMN_WIDTHS}        rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}

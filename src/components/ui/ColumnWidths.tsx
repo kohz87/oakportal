@@ -1,32 +1,29 @@
 import type { CSSProperties } from "react";
 import type { DataColumn } from "./data-table-types";
-import { ACTIONS_WIDTH, DATA_SHARE, SELECT_COLUMN_KEY, SELECT_WIDTH } from "./fixed-column-widths";
+import { isFixedWidth, type ColumnWidthMap } from "./column-width-kind";
 
 export interface ColumnWidthsProps<T> {
   columns: readonly DataColumn<T>[];
-  /** Relative width by column key; a column with no entry counts as 1. */
-  weights: Readonly<Record<string, number>>;
-  /** True when the table has an actions column after the data columns. */
-  actions: boolean;
+  /** A number is a text column's share (its weight); a rem string is a fixed column's minimum width. */
+  widths: ColumnWidthMap;
 }
 
-// The colgroup of a fixed-layout table (class cols-fixed, from 901px up; below that rows stack and the widths are not used).
-// The select and actions columns have fixed widths; the data columns carry plain percentages (in proportion to their weights,
-// adding up to DATA_SHARE) and the browser fits them into what the fixed columns leave. A calc() mixing % and rem on a <col>
-// is not used: browsers treat it as auto, which gave every column the same width.
-export function ColumnWidths<T>({ columns, weights, actions }: ColumnWidthsProps<T>) {
-  const weightOf = (key: string) => weights[key] ?? 1;
-  const data = columns.filter((column) => column.key !== SELECT_COLUMN_KEY);
-  const total = data.reduce((sum, column) => sum + weightOf(column.key), 0);
+// The colgroup of a table with set column widths (class cols-fixed, from 901px up; below that rows stack and it is not used).
+// Only the text columns carry a width, a percentage in proportion to their weights; the fixed columns (pills, dates, amounts,
+// select, actions) take the width of their content, never less than the rem on their header cell, and never shrink.
+// The browser then gives the text columns what is left, so the table never grows past its card.
+export function ColumnWidths<T>({ columns, widths }: ColumnWidthsProps<T>) {
+  const text = columns.filter((column) => !isFixedWidth(column.key, widths));
+  const total = text.reduce((sum, column) => sum + (Number(widths[column.key]) || 1), 0);
   return (
     <colgroup>
-      {columns.map((column) => (
-        <col
-          key={column.key}
-          style={{ "--w": column.key === SELECT_COLUMN_KEY ? SELECT_WIDTH : ((weightOf(column.key) / total) * DATA_SHARE).toFixed(4) + "%" } as CSSProperties}
-        />
-      ))}
-      {actions ? <col style={{ "--w": ACTIONS_WIDTH } as CSSProperties} /> : null}
+      {columns.map((column) =>
+        isFixedWidth(column.key, widths) ? (
+          <col key={column.key} />
+        ) : (
+          <col key={column.key} style={{ "--col-w": (((Number(widths[column.key]) || 1) / total) * 100).toFixed(3) + "%" } as CSSProperties} />
+        ),
+      )}
     </colgroup>
   );
 }

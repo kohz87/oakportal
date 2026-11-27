@@ -3,9 +3,9 @@ export interface CertificateEventLine {
   label: string;
   who: string | null;
   ip: string | null;
-  // True when staff did it (created, sent, reminder, resend, email fix, unlock, draft edit, voided): who is then the signer it was done to, and ip is the staff member's.
+  // True when staff did it (created, sent, reminder, resend, email fix, unlock, draft edit, voided): who is then the signer it was done to; the certificate shows no address for staff.
   staff?: boolean;
-  // True when the event was done to the named signer by the system (automatic reminder): reads "to <signer>" with no staff IP.
+  // True when the event was done to the named signer by the system (automatic reminder): reads "to <signer>" with no address shown.
   to?: boolean;
   // True for a plain correction (draft edit or after-send), the only kind that folds into a run.
   correction?: boolean;

@@ -42,7 +42,7 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { fileName: 24, companyName: 16, statusLabel: 12, category: 12, vendor: 14, amount: 10, subCategory: 12, documentNumber: 11, documentDate: 11, financialStatus: 12, documentType: 10, pages: 7, uploaded: 11 };
+const COLUMN_WIDTHS = { fileName: 24, companyName: 16, statusLabel: "9.75rem", category: 12, vendor: 14, amount: "7.5rem", subCategory: 12, documentNumber: 11, documentDate: "7rem", financialStatus: "8.5rem", documentType: 10, pages: "5rem", uploaded: "7.5rem" };
 
 const TABLE_ID = "vault-v2";
 const OPTIONAL_KEYS: readonly string[] = ["subCategory", "documentNumber", "documentDate", "financialStatus", "documentType", "pages", "uploaded"];

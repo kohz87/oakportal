@@ -16,7 +16,7 @@ export function RemoveBackupLockForm() {
         <TextInput name="currentPassword" type="password" autoComplete="off" required />
       </Field>
       {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
-      <div className="acts dlg-foot">
+      <div className="acts">
         <Button type="submit" variant="danger" disabled={pending}>Remove the lock</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}
       </div>

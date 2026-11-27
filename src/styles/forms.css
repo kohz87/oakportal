@@ -32,4 +32,6 @@ fieldset.fs.form-gap { gap: 14px; }
 .pub-file .btn { align-self: flex-start; }
 fieldset.fs.pub-choice { gap: 0; }
 .pub-acts { justify-content: flex-end; flex-wrap: wrap; }
+/* Submit is first in the markup (Enter submits); from 481px the row reverses so it sits rightmost, as in every dialog. On a phone the buttons stack with Submit on top. */
+@media (min-width: 481px) { .pub-acts { flex-direction: row-reverse; justify-content: flex-start; } }
 @media (max-width: 480px) { .pub-acts .btn { flex: 1 1 100%; justify-content: center; } }

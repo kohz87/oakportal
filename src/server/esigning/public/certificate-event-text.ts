@@ -8,6 +8,7 @@ export function certificateEventText(e: CertificateEventLine): string {
   const ip = e.ip && !e.staff && !e.to ? " · IP " + e.ip : "";
   const time = (d: Date) => formatDateTime(d).slice(-5);
   // A folded run that crosses midnight shows the end date too.
-  const span = e.until ? "-" + (formatDate(e.until) === formatDate(e.at) ? "" : formatDate(e.until) + " ") + time(e.until) : "";
+  const sameMinute = e.until && formatDate(e.until) === formatDate(e.at) && time(e.until) === time(e.at);
+  const span = e.until && !sameMinute ? "-" + (formatDate(e.until) === formatDate(e.at) ? "" : formatDate(e.until) + " ") + time(e.until) : "";
   return formatDate(e.at) + " " + time(e.at) + span + "  " + e.label + who + ip;
 }

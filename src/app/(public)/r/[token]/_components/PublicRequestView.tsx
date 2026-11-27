@@ -24,9 +24,9 @@ export function PublicRequestView({ token, view, notice, preview = false }: Publ
     <AuthCard title={"Documents for " + view.companyName} subtitle={outstanding + " of " + view.totalCount + " still needed"}>
       {notice ? <PublicNotice code={notice} /> : null}
       {view.message ? <p className="foot-note">{view.message}</p> : null}
+      {view.dueDate ? <p className="foot-note">Please send by {formatDate(view.dueDate)}.</p> : null}
       <ProgressBar value={percent} label="Documents received" />
       {preview ? <PreviewFreeze>{items}</PreviewFreeze> : items}
-      {view.dueDate ? <p className="foot-note">Please send by {formatDate(view.dueDate)}.</p> : null}
     </AuthCard>
   );
 }

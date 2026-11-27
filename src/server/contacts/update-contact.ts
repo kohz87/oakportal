@@ -85,7 +85,7 @@ export async function updateContact(ctx: Ctx, input: unknown) {
       resourceId: contactId,
       summary: "Updated contact " + after.fullName,
       before: { fullName: before.fullName, contactType: before.contactType },
-      after: { changedFields: Object.keys(data), idNumberChanged: Boolean(normalized) || clearSaved },
+      after: { changedFields: Object.keys(data), idNumberChanged: Boolean(normalized) || (clearSaved && before.idNumberHash !== null) },
     });
     return {
       id: after.id,
