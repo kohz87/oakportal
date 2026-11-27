@@ -24,5 +24,15 @@ export async function deleteTestWorkspace(db: PrismaClient, workspaceId: string)
     if (failed.length === pending.length) break;
     pending = failed;
   }
-  await db.workspace.delete({ where: { id: workspaceId } });
+  // A backup password change writes an audit row into every workspace, including one being deleted right now by another
+  // test file. Clear the audit rows once more and retry, so such a row cannot block the delete.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await db.$executeRawUnsafe(`DELETE FROM "AuditLog" WHERE "workspaceId" = $1`, workspaceId);
+      await db.workspace.delete({ where: { id: workspaceId } });
+      return;
+    } catch (err) {
+      if (attempt >= 5) throw err;
+    }
+  }
 }

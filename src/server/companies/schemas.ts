@@ -123,6 +123,14 @@ export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.en
 
 export const assignCompanyOwnerSchema = z.object({ companyId: idSchema, ownerUserId: idSchema.nullable() });
 
+const bulkCompanyIds = z.array(idSchema).min(1, "Pick at least one company.").max(200, "Pick at most 200 companies at a time.");
+
+export const bulkAssignCompanyOwnerSchema = z.object({ companyIds: bulkCompanyIds, ownerUserId: idSchema.nullable() });
+
+export const bulkSetCompanyStageSchema = z.object({ companyIds: bulkCompanyIds, stage: z.enum(COMPANY_STAGES) });
+
+export const bulkArchiveCompaniesSchema = z.object({ companyIds: bulkCompanyIds });
+
 export const softDeleteCompanySchema = z.object({
   companyId: idSchema,
   reason: z.string().trim().max(300).optional(),

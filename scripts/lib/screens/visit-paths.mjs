@@ -20,8 +20,19 @@ export async function visit(browser, width, paths, failures, withSignIn) {
     if (msg.type() === "error") consoleErrors.push(msg.text());
   });
   page.on("pageerror", (err) => pageErrors.push(err.message));
+  // Any server error (5xx) the page triggers, for the page itself or for the data it loads, fails the screen.
+  let serverErrors = [];
+  page.on("response", (res) => {
+    if (res.status() >= 500) serverErrors.push("HTTP " + res.status() + " from " + new URL(res.url()).pathname);
+  });
 
-  if (withSignIn && process.env.CHECK_EMAIL && process.env.CHECK_PASSWORD) {
+  if (withSignIn && !(process.env.CHECK_EMAIL && process.env.CHECK_PASSWORD)) {
+    // Without credentials every signed-in screen would just show the login page and pass; refuse instead.
+    failures.push({ width, path: "/login", problems: ["CHECK_EMAIL and CHECK_PASSWORD are not set, so the signed-in screens were not checked"] });
+    await context.close();
+    return 0;
+  }
+  if (withSignIn) {
     try {
       await signIn(page);
       await resolveIds(page);
@@ -37,19 +48,21 @@ export async function visit(browser, width, paths, failures, withSignIn) {
     if (skipUnresolvedPath(path, withSignIn)) continue;
     consoleErrors = [];
     pageErrors = [];
+    serverErrors = [];
     const problems = [];
     try {
       const response = await page.goto((onPublic ? PUBLIC_URL : BASE_URL) + concretePath(path), { waitUntil: "networkidle", timeout: NAV_TIMEOUT_MS });
       if (!response) problems.push("no response");
       else if (response.status() >= 400) problems.push("HTTP " + response.status());
       const info = await page.evaluate(inspectPage);
-      problems.push(...problemsFor(info));
+      problems.push(...problemsFor(info, withSignIn));
       const file = screenshotFile(width, path);
       await mkdir(dirname(file), { recursive: true });
       await page.screenshot({ path: file });
     } catch (err) {
       problems.push("navigation failed: " + firstLine(err));
     }
+    for (const text of serverErrors) problems.push(text);
     for (const text of consoleErrors) problems.push("console error: " + text);
     for (const text of pageErrors) problems.push("page error: " + text);
     if (problems.length > 0) failures.push({ width, path, problems });

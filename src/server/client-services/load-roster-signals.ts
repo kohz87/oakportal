@@ -1,0 +1,80 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { computeServiceWarnings } from "./compute-service-warnings";
+import { pickNextBilling, type NextBilling } from "./pick-next-billing";
+
+export interface RosterService {
+  id: string;
+  companyId: string;
+  serviceName: string;
+  status: string;
+  billingDisposition: string;
+}
+
+export interface RosterSignals {
+  /** False when the person cannot read billing: the Billing column is then left out. */
+  showBilling: boolean;
+  byCompany: Map<string, { warnings: string[]; billing: NextBilling | null }>;
+}
+
+// What the roster's Warnings and Billing columns show for each company. Warnings come from the company's active
+// services (no billing rule, no owner, an overdue deadline); Billing is the next open billing occurrence.
+export async function loadRosterSignals(
+  ctx: Ctx,
+  services: readonly RosterService[],
+  ownerlessCompanyIds: ReadonlySet<string>,
+): Promise<RosterSignals> {
+  const scoped = getScopedDb(ctx);
+  const today = singaporeDayKey(new Date());
+  const showBilling = await hasPermission(ctx, "billing", "read");
+  const active = services.filter((service) => service.status === "ACTIVE");
+  const ids = active.map((service) => service.id);
+  const companyIds = [...new Set(services.map((service) => service.companyId))];
+  const [feeLines, overdue, occurrences] = await Promise.all([
+    scoped.clientServiceFeeLine.findMany({
+      where: { clientServiceId: { in: ids }, isActive: true, deletedAt: null },
+      select: { clientServiceId: true },
+    }),
+    scoped.deadlineOccurrence.groupBy({
+      by: ["clientServiceId"],
+      where: { clientServiceId: { in: ids }, status: "OPEN", operativeDueDate: { lt: dayKeyToDbDate(today) } },
+      _count: { _all: true },
+    }),
+    showBilling
+      ? scoped.billingOccurrence.findMany({
+          where: { companyId: { in: companyIds }, status: "OPEN" },
+          select: { companyId: true, status: true, operativeExpectedDate: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const withFeeLine = new Set(feeLines.map((line) => line.clientServiceId));
+  const overdueBy = new Map(overdue.map((row) => [row.clientServiceId, row._count._all]));
+  const byCompany: RosterSignals["byCompany"] = new Map();
+  for (const companyId of companyIds) byCompany.set(companyId, { warnings: [], billing: null });
+  for (const service of active) {
+    const entry = byCompany.get(service.companyId);
+    if (!entry) continue;
+    entry.warnings.push(
+      ...computeServiceWarnings({
+        serviceName: service.serviceName,
+        hasBillingRule: withFeeLine.has(service.id) || service.billingDisposition === "NOT_REQUIRED",
+        // The company's missing owner is reported once, below, not for every service.
+        noOwner: false,
+        overdueDeadlines: overdueBy.get(service.id) ?? 0,
+      }),
+    );
+  }
+  for (const companyId of companyIds) {
+    const entry = byCompany.get(companyId)!;
+    if (ownerlessCompanyIds.has(companyId) && active.some((service) => service.companyId === companyId)) entry.warnings.push("No owner");
+    entry.billing = pickNextBilling(
+      occurrences.filter((row) => row.companyId === companyId).map((row) => ({ status: row.status, dayKey: storedDayKey(row.operativeExpectedDate) })),
+      today,
+    );
+  }
+  return { showBilling, byCompany };
+}

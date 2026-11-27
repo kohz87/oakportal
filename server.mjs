@@ -39,9 +39,13 @@ function setTrustedHeaders(req) {
 
 await app.prepare();
 
-createServer((req, res) => {
+const server = createServer((req, res) => {
   setTrustedHeaders(req);
   handle(req, res);
-}).listen(port, hostname, () => {
+});
+// The staff process takes large Oakcloud backup uploads and Node's default requestTimeout is 5 minutes, so it gets 4 hours.
+// The public surface keeps the defaults.
+if (process.env.APP_SURFACE !== "public") server.requestTimeout = 4 * 60 * 60 * 1000;
+server.listen(port, hostname, () => {
   console.log("Oakportal listening on " + hostname + ":" + port);
 });

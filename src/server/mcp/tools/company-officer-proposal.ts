@@ -25,9 +25,12 @@ export const companyOfficerProposalTool = defineMcpTool({
     await assertLiveCompany(ctx, args.companyId);
     const officer = await getScopedDb(ctx).companyOfficer.findFirst({
       where: { id: args.officerId, companyId: args.companyId },
-      select: { id: true, name: true, role: true, cessationDate: true },
+      select: { id: true, name: true, role: true, cessationDate: true, appointmentDate: true },
     });
     if (!officer) throw new NotFoundError("Officer not found.");
+    if (args.cessationDate !== undefined && officer.appointmentDate && args.cessationDate < officer.appointmentDate.toISOString().slice(0, 10)) {
+      throw new ValidationError("The cessation date cannot be before the appointment date.");
+    }
     const fields: AgentProposalField[] = [];
     if (args.role !== undefined) fields.push({ fieldKey: OFFICER_ROLE_KEY, label: "Role of " + officer.name, incomingValue: args.role });
     if (args.cessationDate !== undefined) {

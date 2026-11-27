@@ -164,6 +164,9 @@ src/app/(staff)/companies/_lib/to-date-input-value.ts — Formats a date as YYYY
 ## src/app/(staff)/companies/actions
 src/app/(staff)/companies/actions/create-company-action.ts — Server action: creates a company and opens it
 src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
+src/app/(staff)/companies/actions/bulk-archive-action.ts — form action for bulk archive
+src/app/(staff)/companies/actions/bulk-assign-owner-action.ts — form action for the bulk owner change
+src/app/(staff)/companies/actions/bulk-set-stage-action.ts — form action for the bulk stage change
 
 ## src/app/(staff)/companies/bizfile
 src/app/(staff)/companies/bizfile/page.tsx — Upload BizFile screen (upload disabled until Phase 3)
@@ -1059,6 +1062,7 @@ src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.test.ts — T
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.ts — ticks a signer onto a document
 src/app/(staff)/documents/esigning/new/_lib/wizard-schemas.ts — zod schemas for action inputs
 src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state shapes
+src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.test.ts — regression test that the delivery payload passes the service schema
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
@@ -1247,6 +1251,11 @@ src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional office
 src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
+src/app/(staff)/companies/_components/CompanyBulkArchive.tsx — archive button with a confirm dialog
+src/app/(staff)/companies/_components/CompanyBulkBar.tsx — bar shown when companies are ticked
+src/app/(staff)/companies/_components/CompanyBulkOwnerForm.tsx — bulk owner picker and apply button
+src/app/(staff)/companies/_components/CompanyBulkStageForm.tsx — bulk stage picker and apply button
+src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
 src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
 src/app/(staff)/companies/_lib/party-fields.ts — Field names and limits of the repeatable party rows
@@ -1255,6 +1264,17 @@ src/app/(staff)/companies/_lib/party-row-count.ts — Counts the rows to show ag
 src/app/(staff)/companies/_lib/party-row-props.ts — Props shared by the party row components
 src/app/(staff)/companies/_lib/read-company-party-input.ts — Turns the party rows of the form into service input
 src/app/(staff)/companies/_lib/read-party-rows.ts — Reads the filled-in rows of one repeatable section from the form
+src/app/(staff)/companies/_lib/bulk-done-text.test.ts — tests for the toast text
+src/app/(staff)/companies/_lib/bulk-done-text.ts — toast text after a bulk change
+src/app/(staff)/companies/_lib/company-saved-view-schema.ts — zod schema for a saved companies view
+src/app/(staff)/companies/_lib/company-saved-views-key.ts — browser storage key per workspace and person
+src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved views
+src/app/(staff)/companies/_lib/read-bulk-company-ids.test.ts — tests for reading ticked ids
+src/app/(staff)/companies/_lib/read-bulk-company-ids.ts — reads ticked company ids from a form
+src/app/(staff)/companies/_lib/read-company-saved-views.ts — reads saved views from storage, dropping bad entries
+src/app/(staff)/companies/_lib/to-company-row-view.test.ts — tests for the row view
+src/app/(staff)/companies/_lib/to-company-row-view.ts — adds the select placeholder and formatted paid-up capital to a row
+src/app/(staff)/companies/_lib/write-company-saved-views.ts — writes saved views to storage
 src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
 src/app/(staff)/documents/esigning/_lib/read-saved-views.ts — Reads the saved envelope-list views from browser storage
 src/app/(staff)/documents/esigning/_lib/saved-view-schema.ts — Zod shape and limits of a saved envelope-list view
@@ -1321,6 +1341,37 @@ src/app/(staff)/setup/backup/_lib/format-lock-date.ts — Singapore date text fo
 src/app/(staff)/setup/backup/actions/change-backup-lock-action.ts — server action, change
 src/app/(staff)/setup/backup/actions/remove-backup-lock-action.ts — server action, remove
 src/app/(staff)/setup/backup/actions/set-backup-lock-action.ts — server action, set
+src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, IMPORT word and import button.
+src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
+src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill.
+src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
+src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
+src/app/(staff)/setup/backup/import/_components/PreviewForm.tsx — password and preview form.
+src/app/(staff)/setup/backup/import/_components/RefreshWhileRunning.tsx — refreshes while a run is going.
+src/app/(staff)/setup/backup/import/_components/RemoveFileButton.tsx — remove-file button.
+src/app/(staff)/setup/backup/import/_components/StagedFilesList.tsx — table of copied-in files.
+src/app/(staff)/setup/backup/import/_components/report/ImportReportSection.tsx — picks the report for the row's state.
+src/app/(staff)/setup/backup/import/_components/report/PreviewReport.tsx — full report card.
+src/app/(staff)/setup/backup/import/_components/report/ReportMessages.tsx — blockers and warnings.
+src/app/(staff)/setup/backup/import/_components/report/ReportSummary.tsx — report facts.
+src/app/(staff)/setup/backup/import/_components/report/ReportWorkspaces.tsx — workspaces with verify result.
+src/app/(staff)/setup/backup/import/_components/report/WorkspaceModulesTable.tsx — per-module counts table.
+src/app/(staff)/setup/backup/import/_lib/busy-message.ts — busy sentence.
+src/app/(staff)/setup/backup/import/_lib/error-text.ts — error code to sentence.
+src/app/(staff)/setup/backup/import/_lib/format-report-date.ts — report date formatting.
+src/app/(staff)/setup/backup/import/_lib/import-status-view.ts — status pill tone and label.
+src/app/(staff)/setup/backup/import/_lib/import-view-helpers.test.ts — helper tests.
+src/app/(staff)/setup/backup/import/_lib/parse-upload-response.ts — reads the upload answer.
+src/app/(staff)/setup/backup/import/_lib/progress-view.ts — progress line and percent.
+src/app/(staff)/setup/backup/import/_lib/report-totals.ts — module count totals.
+src/app/(staff)/setup/backup/import/_lib/send-oakcloud-upload.ts — browser XHR upload with progress.
+src/app/(staff)/setup/backup/import/actions/pick-staged-oakbackup-action.ts — pick-file server action.
+src/app/(staff)/setup/backup/import/actions/preview-oakcloud-import-action.ts — preview server action.
+src/app/(staff)/setup/backup/import/actions/remove-oakcloud-import-file-action.ts — remove-file server action.
+src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — import server action.
+src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
+src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
 src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal

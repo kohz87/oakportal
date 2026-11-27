@@ -1,4 +1,5 @@
 import type { NewVaultPage } from "./vault-types";
+import { pdfWorkerUrl } from "./pdf-worker-url";
 import { readPdfPage } from "./read-pdf-page";
 
 export type PdfReadResult =
@@ -17,6 +18,7 @@ export const PDF_TEXT_TIME_LIMIT_MS = 20_000;
 // read) but have no text, and textTruncated is set.
 export async function readPdfPages(bytes: Uint8Array): Promise<PdfReadResult> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl();
   // A plain Uint8Array copy: pdf.js rejects a Buffer, which is what the disk storage provider returns.
   const task = pdfjs.getDocument({ data: new Uint8Array(bytes), disableFontFace: true, verbosity: 0 });
   try {

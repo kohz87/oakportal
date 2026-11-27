@@ -125,6 +125,9 @@ src/server/contacts/update-contact.ts — Service: updates a contact, re-encrypt
 
 ## src/server/relationships
 src/server/contacts/values-by-contact.ts — Email and phone values grouped by contact
+src/server/contacts/merge-contacts-guard-rows.ts — conditional touch of the contact rows (new)
+src/server/contacts/merge-contacts-id-guard.ts — refuses agent merges that would move an ID number (new)
+src/server/contacts/merge-contacts-version.ts — hash of contact rows, emails, phones and company links (new)
 src/server/relationships/list-shared-addresses.ts — Service: addresses used by two or more companies
 src/server/relationships/list-shared-people.ts — Service: contacts linked to two or more companies
 src/server/relationships/normalize-address.ts — Comparison key for addresses
@@ -321,6 +324,8 @@ src/server/vault/vault-types.ts — Vault types
 src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
 src/server/vault/filed-copy-processing-data.test.ts — tests for filedCopyProcessingData
 src/server/vault/load-financial-statuses.ts — The review status of the financial reading of each given document (Extracted, In review or Approved), keyed by document id
+src/server/vault/pdf-worker-url.test.ts — checks the worker address points at a real file
+src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF reads work under Next
 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
@@ -1124,6 +1129,8 @@ tests/integration/vault-financial-applier.test.ts — Tests for approving an age
 tests/integration/vault-financial-extract.test.ts — Tests for financial extraction
 tests/integration/vault-financial-review.test.ts — Tests for financial review
 tests/integration/vault-financial-upload.test.ts — Tests for financial upload options
+tests/integration/companies-bulk.test.ts — integration test for the bulk owner, stage and archive services
+tests/integration/services-roster.test.ts — Integration: the Services roster loads (regression for the signals crash)
 
 ## src/server/profile
 src/server/profile/schemas.ts — zod schemas for saving and removing a signature specimen
@@ -1163,6 +1170,11 @@ src/server/score/readable-job-resources.ts — The Score job resources a person 
 src/server/companies/write-charge-row.ts — Writes one charge inside the caller's transaction
 src/server/companies/write-officer-row.ts — Writes one officer inside the caller's transaction
 src/server/companies/write-shareholder-row.ts — Writes one shareholding inside the caller's transaction
+src/server/companies/bulk-archive-companies.ts — archives many companies (needs delete permission)
+src/server/companies/bulk-assign-company-owner.ts — sets or clears the owner of many companies
+src/server/companies/bulk-set-company-stage.ts — moves many companies to one stage
+src/server/companies/run-bulk-companies.test.ts — tests for the bulk runner
+src/server/companies/run-bulk-companies.ts — runs a single-company service over many ids, skipping missing ones
 
 ## src/server/vault/financial (financial reading of vault documents)
 src/server/vault/financial/ai-reply-schema.ts — What the model must return
@@ -1235,6 +1247,8 @@ src/server/backups/lock/read-stored-mime-type.ts — a stored file's mime type f
 src/server/backups/lock/remove-backup-lock.ts — removes the lock (needs the current password)
 src/server/backups/lock/seal-backup-bytes.ts — seals a finished backup when locked; no person needed
 src/server/backups/lock/set-backup-lock.ts — sets the first password (backup:update, writer check)
+src/server/backups/lock/open-locked-file-for-restore.ts — opens a locked file for restore after the password is accepted (new)
+src/server/backups/lock/take-password-check.ts — rate limit (5 a minute, 20 an hour) per person and per backup (new)
 
 ## src/server/generation
 src/server/generation/find-unfilled-placeholders.test.ts — unit tests for finding unfilled placeholders
@@ -1290,3 +1304,70 @@ src/server/vault/financial/run-merge-worker.ts — Starts the merge worker with 
 src/server/vault/financial/stale-reading-error.ts — Conflict error when a reading changed since it was shown
 src/server/vault/financial/unit-price-from-amount.ts — Unit price from a line amount and quantity
 src/server/vault/financial/unit-price-from-amount.test.ts — Tests for the unit price helper
+src/server/vault/financial/merge-worker-path.test.ts — Tests that the merge worker file is found from a source URL, a built-output URL and another working directory
+src/server/vault/financial/merge-worker-path.ts — finds the worker file from the module's location (new)
+src/server/vault/financial/merge-worker-slot.test.ts — Tests the merge slot: one at a time, queue timeout, release
+src/server/vault/financial/merge-worker-slot.ts — one merge at a time, 30-second queue (new)
+src/server/vault/financial/start-merge-worker.ts — starts the worker thread and logs failures (new)
+src/server/migration-import/access/assert-oakcloud-import-access.ts — flag, person, portal and backup:update check.
+src/server/migration-import/access/oakcloud-import-enabled.ts — re-exports the flag read from src/lib/env.
+src/server/migration-import/audit/import-audit-actions.ts — audit action names.
+src/server/migration-import/audit/write-import-audit.ts — writes one import audit row.
+src/server/migration-import/import/start-oakcloud-import.ts — starts the import after its checks.
+src/server/migration-import/lock/acquire-install-import-lock.ts — non-waiting install-wide import lock.
+src/server/migration-import/lock/deferred.ts — externally settled promise helper.
+src/server/migration-import/lock/import-lock-key.ts — advisory lock key.
+src/server/migration-import/lock/mark-stale-imports-failed.ts — marks crashed runs FAILED.
+src/server/migration-import/preview/start-oakcloud-preview.ts — starts a preview.
+src/server/migration-import/record/claim-import-run.ts — guarded move into a running state.
+src/server/migration-import/record/create-import-record.ts — creates an import row.
+src/server/migration-import/record/find-import-by-stored-path.ts — finds the import holding a file.
+src/server/migration-import/record/find-import-record.ts — finds an import by id.
+src/server/migration-import/record/import-db.ts — raw client or transaction type.
+src/server/migration-import/record/import-gate.test.ts — gate and view tests.
+src/server/migration-import/record/import-gate.ts — gate for the import button.
+src/server/migration-import/record/import-record-types.ts — row and progress types.
+src/server/migration-import/record/latest-import-record.ts — newest import on the install.
+src/server/migration-import/record/preview-gate-reason.ts — reason a preview is refused.
+src/server/migration-import/record/to-import-view.ts — serialisable view for the page.
+src/server/migration-import/record/update-import-record.ts — plain row update.
+src/server/migration-import/remove/remove-oakcloud-import-file.ts — deletes the stored file, keeps the row.
+src/server/migration-import/report/import-report-type.ts — type re-export of the engine report.
+src/server/migration-import/run/as-json-value.ts — makes report data JSON-safe.
+src/server/migration-import/run/finish-import-run.ts — writes the outcome and its audit row.
+src/server/migration-import/run/import-failure-code.ts — maps a failure to a short code.
+src/server/migration-import/run/oakcloud-import-engine.ts — re-exports the engine.
+src/server/migration-import/run/parse-run-input.ts — validates preview input.
+src/server/migration-import/run/progress-writer.ts — throttled progress writes.
+src/server/migration-import/run/run-helpers.test.ts — run helper tests.
+src/server/migration-import/run/run-schemas.ts — zod schemas for run input.
+src/server/migration-import/run/run-tracked-import.ts — runs the engine and records the outcome.
+src/server/migration-import/run/staging-folder-for.ts — per-run staging folder.
+src/server/migration-import/run/start-tracked-run.ts — takes the lock and starts a run in the background.
+src/server/migration-import/run/verify-stored-file.ts — checks the file is present at its size.
+src/server/migration-import/staged/is-staged-file-name.ts — safe name check for picking.
+src/server/migration-import/staged/list-staged-oakbackups.ts — lists files in the imports folder.
+src/server/migration-import/staged/pick-staged-oakbackup.ts — creates an import from a copied-in file.
+src/server/migration-import/upload/create-upload-guard.ts — streaming magic, size and hash guard.
+src/server/migration-import/upload/discard-file.ts — removes a failed part file.
+src/server/migration-import/upload/finalize-part-file.ts — renames a checked part file.
+src/server/migration-import/upload/handle-oakcloud-upload.ts — upload route checks and answer.
+src/server/migration-import/upload/hash-file-sha256.ts — streaming SHA-256 of a file.
+src/server/migration-import/upload/import-stored-path.ts — builds the stored relative path.
+src/server/migration-import/upload/imports-folder.ts — STORAGE_PATH/imports.
+src/server/migration-import/upload/is-import-stored-path.ts — validates a stored path.
+src/server/migration-import/upload/is-same-origin-request.ts — Sec-Fetch-Site check.
+src/server/migration-import/upload/json-response.ts — JSON answer helper.
+src/server/migration-import/upload/oakbackup-magic.ts — OAKBAK01 magic check.
+src/server/migration-import/upload/oakcloud-import-max-bytes.ts — re-exports the size limit read from src/lib/env.
+src/server/migration-import/upload/read-declared-length.ts — reads Content-Length.
+src/server/migration-import/upload/read-file-head.ts — reads the first bytes of a file.
+src/server/migration-import/upload/read-upload-file-name.ts — reads the upload file name header.
+src/server/migration-import/upload/request-checks.test.ts — request, path and limit tests.
+src/server/migration-import/upload/resolve-import-file.ts — resolves a stored path inside the imports folder.
+src/server/migration-import/upload/store-upload-body.ts — streams the body to disk and returns its hash.
+src/server/migration-import/upload/stream-upload-to-part-file.ts — pipes the body to a part file.
+src/server/migration-import/upload/upload-guard.test.ts — guard tests.
+src/server/migration-import/upload/upload-oakcloud-backup.ts — upload service: access, store, row, audit.
+src/server/migration-import/upload/upload-refusal-message.ts — refusal sentences.
+src/server/migration-import/upload/upload-refused-error.ts — error for a refused body.

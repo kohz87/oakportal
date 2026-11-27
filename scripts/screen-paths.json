@@ -58,6 +58,7 @@
   "/setup/connectors?tab=usage",
   "/setup/mcp",
   "/setup/backup",
+  "/setup/backup/import",
   "/setup/audit",
   "/setup/bin",
   "/tasks?view=board",

@@ -1,0 +1,1978 @@
+[
+  {
+    "id": "dashboard",
+    "label": "Dashboard (home)",
+    "kind": "page",
+    "mock": "#dashboard",
+    "mockSteps": [],
+    "app": "/",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "companies",
+    "label": "Companies",
+    "kind": "page",
+    "mock": "#companies",
+    "mockSteps": [],
+    "app": "/companies",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "contacts",
+    "label": "Contacts",
+    "kind": "page",
+    "mock": "#contacts",
+    "mockSteps": [],
+    "app": "/contacts",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "communication",
+    "label": "Communication",
+    "kind": "page",
+    "mock": "#communication",
+    "mockSteps": [],
+    "app": "/communication",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "acra",
+    "label": "ACRA records",
+    "kind": "page",
+    "mock": "#acra",
+    "mockSteps": [],
+    "app": "/acra",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "tasks",
+    "label": "Tasks",
+    "kind": "page",
+    "mock": "#tasks",
+    "mockSteps": [],
+    "app": "/tasks",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "deadlines",
+    "label": "Deadlines",
+    "kind": "page",
+    "mock": "#deadlines",
+    "mockSteps": [],
+    "app": "/deadlines",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "services",
+    "label": "Services",
+    "kind": "page",
+    "mock": "#services",
+    "mockSteps": [],
+    "app": "/services",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "pipelines",
+    "label": "Pipelines",
+    "kind": "page",
+    "mock": "#pipelines",
+    "mockSteps": [],
+    "app": "/pipelines",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vault",
+    "label": "Document vault",
+    "kind": "page",
+    "mock": "#vault",
+    "mockSteps": [],
+    "app": "/documents/vault",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "generated",
+    "label": "Document generation",
+    "kind": "page",
+    "mock": "#generated",
+    "mockSteps": [],
+    "app": "/documents/generated",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning",
+    "label": "E-signing",
+    "kind": "page",
+    "mock": "#esigning",
+    "mockSteps": [],
+    "app": "/documents/esigning",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forms",
+    "label": "Forms",
+    "kind": "page",
+    "mock": "#forms",
+    "mockSteps": [],
+    "app": "/documents/forms",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "intake",
+    "label": "Intake inbox",
+    "kind": "page",
+    "mock": "#intake",
+    "mockSteps": [],
+    "app": "/documents/intake",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing",
+    "label": "Billing",
+    "kind": "page",
+    "mock": "#billing",
+    "mockSteps": [],
+    "app": "/money/billing",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "fx",
+    "label": "Exchange rates",
+    "kind": "page",
+    "mock": "#fx",
+    "mockSteps": [],
+    "app": "/money/fx",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "coa",
+    "label": "Chart of accounts",
+    "kind": "page",
+    "mock": "#coa",
+    "mockSteps": [],
+    "app": "/money/coa",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "users",
+    "label": "Users",
+    "kind": "page",
+    "mock": "#users",
+    "mockSteps": [],
+    "app": "/setup/users",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "roles",
+    "label": "Roles",
+    "kind": "page",
+    "mock": "#roles",
+    "mockSteps": [],
+    "app": "/setup/roles",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "catalog",
+    "label": "Service catalog",
+    "kind": "page",
+    "mock": "#catalog",
+    "mockSteps": [],
+    "app": "/setup/catalog",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "rules",
+    "label": "Deadline rules",
+    "kind": "page",
+    "mock": "#rules",
+    "mockSteps": [],
+    "app": "/setup/rules",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "calendar",
+    "label": "Business calendar",
+    "kind": "page",
+    "mock": "#calendar",
+    "mockSteps": [],
+    "app": "/setup/calendar",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "doctemplates",
+    "label": "Document templates",
+    "kind": "page",
+    "mock": "#doctemplates",
+    "mockSteps": [],
+    "app": "/setup/templates",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "partials",
+    "label": "Partials",
+    "kind": "page",
+    "mock": "#partials",
+    "mockSteps": [],
+    "app": "/setup/partials",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "connectors",
+    "label": "Connectors",
+    "kind": "page",
+    "mock": "#connectors",
+    "mockSteps": [],
+    "app": "/setup/connectors",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "mcp",
+    "label": "MCP and agents",
+    "kind": "page",
+    "mock": "#mcp",
+    "mockSteps": [],
+    "app": "/setup/mcp",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "backup",
+    "label": "Backup and restore",
+    "kind": "page",
+    "mock": "#backup",
+    "mockSteps": [],
+    "app": "/setup/backup",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "audit",
+    "label": "Audit logs",
+    "kind": "page",
+    "mock": "#audit",
+    "mockSteps": [],
+    "app": "/setup/audit",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "bin",
+    "label": "Recycle bin",
+    "kind": "page",
+    "mock": "#bin",
+    "mockSteps": [],
+    "app": "/setup/bin",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "workspace",
+    "label": "Workspace settings",
+    "kind": "page",
+    "mock": "#workspace",
+    "mockSteps": [],
+    "app": "/setup/workspace",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company",
+    "label": "Client page",
+    "kind": "page",
+    "mock": "#company--kl",
+    "mockSteps": [],
+    "app": "/companies/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "newcompany",
+    "label": "Add company",
+    "kind": "page",
+    "mock": "#newcompany",
+    "mockSteps": [],
+    "app": "/companies/new",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "bizfile",
+    "label": "Upload BizFile",
+    "kind": "page",
+    "mock": "#bizfile",
+    "mockSteps": [],
+    "app": "/companies/bizfile",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "contact",
+    "label": "Contact",
+    "kind": "page",
+    "mock": "#contact",
+    "mockSteps": [],
+    "app": "/contacts/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "newcontact",
+    "label": "Add contact",
+    "kind": "page",
+    "mock": "#newcontact",
+    "mockSteps": [],
+    "app": "/contacts/new",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vaultdoc",
+    "label": "Vault document",
+    "kind": "page",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [],
+    "app": "/documents/vault/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vaultupload",
+    "label": "Upload for processing",
+    "kind": "page",
+    "mock": "#vaultupload",
+    "mockSteps": [],
+    "app": "/documents/vault/upload",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "generate",
+    "label": "Generate documents",
+    "kind": "page",
+    "mock": "#generate",
+    "mockSteps": [],
+    "app": "/documents/generate",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "gendoc",
+    "label": "Generated document",
+    "kind": "page",
+    "mock": "#gendoc",
+    "mockSteps": [],
+    "app": "/documents/generated/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "envelope",
+    "label": "Envelope",
+    "kind": "page",
+    "mock": "#envelope--e1",
+    "mockSteps": [],
+    "app": "/documents/esigning/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "envnew",
+    "label": "New envelope",
+    "kind": "page",
+    "mock": "#envnew",
+    "mockSteps": [],
+    "app": "/documents/esigning/new",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "formbuilder",
+    "label": "Form builder",
+    "kind": "page",
+    "mock": "#formbuilder--f1",
+    "mockSteps": [],
+    "app": "/documents/forms/[id]/builder",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "formdetail",
+    "label": "Form",
+    "kind": "page",
+    "mock": "#formdetail--f1",
+    "mockSteps": [],
+    "app": "/documents/forms/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "response",
+    "label": "Form response",
+    "kind": "page",
+    "mock": "#response",
+    "mockSteps": [],
+    "app": "/documents/forms/[id]/responses/[rid]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "draftresp",
+    "label": "Saved draft response",
+    "kind": "page",
+    "mock": "#draftresp",
+    "mockSteps": [],
+    "app": "/documents/forms/[id]/drafts/[did]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "partialedit",
+    "label": "Partial editor",
+    "kind": "page",
+    "mock": "#partialedit",
+    "mockSteps": [],
+    "app": "/setup/partials/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "coaudit",
+    "label": "Company audit history",
+    "kind": "page",
+    "mock": "#coaudit",
+    "mockSteps": [],
+    "app": "/companies/[id]/audit",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "ctaudit",
+    "label": "Contact audit history",
+    "kind": "page",
+    "mock": "#ctaudit",
+    "mockSteps": [],
+    "app": "/contacts/[id]/audit",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "signature",
+    "label": "Signature specimen",
+    "kind": "page",
+    "mock": "#signature",
+    "mockSteps": [],
+    "app": "/profile/signature",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "assistant",
+    "label": "Business Assistant",
+    "kind": "page",
+    "mock": "#assistant",
+    "mockSteps": [],
+    "app": null,
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "No Business Assistant page in the app routes."
+  },
+  {
+    "id": "clientlink",
+    "label": "Client link on a phone",
+    "kind": "page",
+    "mock": "#clientlink",
+    "mockSteps": [],
+    "app": "/s/[token]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": true,
+    "theme": "light",
+    "note": "Public signing page, needs PUBLIC_URL."
+  },
+  {
+    "id": "compare",
+    "label": "Compare with Oakcloud",
+    "kind": "page",
+    "mock": "#compare",
+    "mockSteps": [],
+    "app": null,
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "Prototype-only screen."
+  },
+  {
+    "id": "verify",
+    "label": "Check a signing certificate",
+    "kind": "page",
+    "mock": "#verify",
+    "mockSteps": [],
+    "app": "/verify/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": true,
+    "theme": "light",
+    "note": "Public certificate check, needs PUBLIC_URL."
+  },
+  {
+    "id": "login",
+    "label": "Sign in",
+    "kind": "page",
+    "mock": "#login",
+    "mockSteps": [],
+    "app": "/login",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": true,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forgot",
+    "label": "Forgot password",
+    "kind": "page",
+    "mock": "#forgot",
+    "mockSteps": [],
+    "app": "/forgot-password",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": true,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "reset",
+    "label": "Reset password",
+    "kind": "page",
+    "mock": "#reset",
+    "mockSteps": [],
+    "app": "/reset-password?token=x",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": true,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "changepw",
+    "label": "Change password",
+    "kind": "page",
+    "mock": "#changepw",
+    "mockSteps": [],
+    "app": "/change-password",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-overview",
+    "label": "Client page: Overview",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [],
+    "app": "/companies/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-profile",
+    "label": "Client page: Company profile",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|profile\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=profile",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-contacts",
+    "label": "Client page: Contact details",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|contacts\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=contacts",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-services",
+    "label": "Client page: Services",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|services\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=services",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-screening",
+    "label": "Client page: Screening",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|screening\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=screening",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-documents",
+    "label": "Client page: Documents",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|documents\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=documents",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-signing",
+    "label": "Client page: Signing",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|signing\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=signing",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-billing",
+    "label": "Client page: Billing",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|billing\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=billing",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "company-activity",
+    "label": "Client page: Activity",
+    "kind": "tab",
+    "mock": "#company--kl",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"ctab|activity\"]"
+      }
+    ],
+    "app": "/companies/[id]?tab=activity",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "Activity tab is in the app only as a tab; mockup tab shown for comparison."
+  },
+  {
+    "id": "tasks-board",
+    "label": "Tasks: Board",
+    "kind": "tab",
+    "mock": "#tasks",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"tview|board\"]"
+      }
+    ],
+    "app": "/tasks?view=board",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "tasks-drawer",
+    "label": "Task detail drawer",
+    "kind": "drawer",
+    "mock": "#tasks--t1",
+    "mockSteps": [],
+    "app": "/tasks/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "Mockup opens a drawer; Oakportal opens the task page."
+  },
+  {
+    "id": "tasks-create",
+    "label": "Create task modal",
+    "kind": "modal",
+    "mock": "#tasks",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Create task\")"
+      }
+    ],
+    "app": "/tasks",
+    "appSteps": [
+      {
+        "click": "button:has-text(\"New task\"), button:has-text(\"Create task\")"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "deadlines-matrix",
+    "label": "Deadlines: Matrix",
+    "kind": "tab",
+    "mock": "#deadlines",
+    "mockSteps": [],
+    "app": "/deadlines?view=matrix",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "deadlines-table",
+    "label": "Deadlines: Table",
+    "kind": "tab",
+    "mock": "#deadlines",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Table\")"
+      }
+    ],
+    "app": "/deadlines?view=table",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "deadlines-calendar",
+    "label": "Deadlines: Calendar",
+    "kind": "tab",
+    "mock": "#deadlines",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Calendar\")"
+      }
+    ],
+    "app": "/deadlines?view=calendar",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "deadlines-workload",
+    "label": "Deadlines: Workload",
+    "kind": "tab",
+    "mock": "#deadlines",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Workload\")"
+      }
+    ],
+    "app": "/deadlines?view=workload",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "services-active",
+    "label": "Services: Active",
+    "kind": "tab",
+    "mock": "#services",
+    "mockSteps": [],
+    "app": "/services",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "services-paused",
+    "label": "Services: Paused",
+    "kind": "tab",
+    "mock": "#services",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Paused\")"
+      }
+    ],
+    "app": "/services?status=paused",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "services-ended",
+    "label": "Services: Ended",
+    "kind": "tab",
+    "mock": "#services",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Ended\")"
+      }
+    ],
+    "app": "/services?status=ended",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "services-all",
+    "label": "Services: All",
+    "kind": "tab",
+    "mock": "#services",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"All\")"
+      }
+    ],
+    "app": null,
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "No All tab in the app services list."
+  },
+  {
+    "id": "vault-queue",
+    "label": "Document vault: Processing queue",
+    "kind": "tab",
+    "mock": "#vault",
+    "mockSteps": [],
+    "app": "/documents/vault?view=queue",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vault-search",
+    "label": "Document vault: Search inside",
+    "kind": "tab",
+    "mock": "#vault",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Search inside\")"
+      }
+    ],
+    "app": "/documents/vault?view=search",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vault-folders",
+    "label": "Document vault: Client folders",
+    "kind": "tab",
+    "mock": "#vault",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Client folders\")"
+      }
+    ],
+    "app": null,
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "No client folders view in the app vault."
+  },
+  {
+    "id": "generated-all",
+    "label": "Document generation: All",
+    "kind": "tab",
+    "mock": "#generated",
+    "mockSteps": [],
+    "app": "/documents/generated?status=all",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "generated-draft",
+    "label": "Document generation: Draft",
+    "kind": "tab",
+    "mock": "#generated",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Draft\")"
+      }
+    ],
+    "app": "/documents/generated?status=DRAFT",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "generated-finalized",
+    "label": "Document generation: Finalized",
+    "kind": "tab",
+    "mock": "#generated",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Finalized\")"
+      }
+    ],
+    "app": "/documents/generated?status=FINALIZED",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "generated-archived",
+    "label": "Document generation: Archived",
+    "kind": "tab",
+    "mock": "#generated",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Archived\")"
+      }
+    ],
+    "app": "/documents/generated?status=ARCHIVED",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-all",
+    "label": "E-signing: All",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [],
+    "app": "/documents/esigning?tab=all",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-attention",
+    "label": "E-signing: Needs attention",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Needs attention\")"
+      }
+    ],
+    "app": "/documents/esigning?tab=attn",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-waiting",
+    "label": "E-signing: Waiting",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Waiting\")"
+      }
+    ],
+    "app": "/documents/esigning?tab=wait",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-completed",
+    "label": "E-signing: Completed",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Completed\")"
+      }
+    ],
+    "app": "/documents/esigning?tab=done",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-void",
+    "label": "E-signing: Voided or expired",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Voided or expired\")"
+      }
+    ],
+    "app": "/documents/esigning?tab=void",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "esigning-cards",
+    "label": "E-signing: Cards",
+    "kind": "tab",
+    "mock": "#esigning",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Cards\")"
+      }
+    ],
+    "app": "/documents/esigning?view=cards",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forms-all",
+    "label": "Forms: All",
+    "kind": "tab",
+    "mock": "#forms",
+    "mockSteps": [],
+    "app": "/documents/forms",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forms-draft",
+    "label": "Forms: Draft",
+    "kind": "tab",
+    "mock": "#forms",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Draft\")"
+      }
+    ],
+    "app": "/documents/forms?status=draft",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forms-published",
+    "label": "Forms: Published",
+    "kind": "tab",
+    "mock": "#forms",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Published\")"
+      }
+    ],
+    "app": "/documents/forms?status=published",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "forms-archived",
+    "label": "Forms: Archived",
+    "kind": "tab",
+    "mock": "#forms",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Archived\")"
+      }
+    ],
+    "app": "/documents/forms?status=archived",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-open",
+    "label": "Billing: Open",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Open\")"
+      }
+    ],
+    "app": "/money/billing?tab=open",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-billed",
+    "label": "Billing: Billed",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Billed\")"
+      }
+    ],
+    "app": "/money/billing?tab=billed",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-waived",
+    "label": "Billing: Waived",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Waived\")"
+      }
+    ],
+    "app": "/money/billing?tab=waived",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-upcoming",
+    "label": "Billing: Upcoming",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Upcoming\")"
+      }
+    ],
+    "app": "/money/billing?tab=upcoming",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-due",
+    "label": "Billing: Due",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Due\")"
+      }
+    ],
+    "app": "/money/billing?tab=due",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-overdue",
+    "label": "Billing: Overdue",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Overdue\")"
+      }
+    ],
+    "app": "/money/billing?tab=overdue",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "billing-all",
+    "label": "Billing: All",
+    "kind": "tab",
+    "mock": "#billing",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"All\")"
+      }
+    ],
+    "app": "/money/billing?tab=all",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "formbuilder-responses",
+    "label": "Form builder: Responses",
+    "kind": "tab",
+    "mock": "#formbuilder--f1",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"fbtab|responses\"]"
+      }
+    ],
+    "app": "/documents/forms/[id]/builder?tab=responses",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "formdetail-responses",
+    "label": "Form: Responses",
+    "kind": "tab",
+    "mock": "#formdetail--f1",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Responses\")"
+      }
+    ],
+    "app": "/documents/forms/[id]?tab=responses",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "App tab key not verified in source."
+  },
+  {
+    "id": "formdetail-drafts",
+    "label": "Form: Saved drafts",
+    "kind": "tab",
+    "mock": "#formdetail--f1",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Saved drafts\")"
+      }
+    ],
+    "app": "/documents/forms/[id]?tab=drafts",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "formdetail-settings",
+    "label": "Form: Settings",
+    "kind": "tab",
+    "mock": "#formdetail--f1",
+    "mockSteps": [
+      {
+        "click": "button:has-text(\"Settings\")"
+      }
+    ],
+    "app": "/documents/forms/[id]?tab=settings",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "App tab key not verified in source."
+  },
+  {
+    "id": "vaultdoc-extracted",
+    "label": "Vault document: Extracted",
+    "kind": "tab",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"vdtab|fields\"]"
+      }
+    ],
+    "app": "/documents/vault/[id]?financial=1",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "vaultdoc-tags",
+    "label": "Vault document: Tags",
+    "kind": "tab",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"vdtab|tags\"]"
+      }
+    ],
+    "app": "/documents/vault/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "Tags is a side-column panel in the app, not a tab."
+  },
+  {
+    "id": "vaultdoc-linked",
+    "label": "Vault document: Linked",
+    "kind": "tab",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"vdtab|links\"]"
+      }
+    ],
+    "app": "/documents/vault/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "Linked is a side-column panel in the app, not a tab."
+  },
+  {
+    "id": "vaultdoc-history",
+    "label": "Vault document: History",
+    "kind": "tab",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [
+      {
+        "click": "[data-arg=\"vdtab|history\"]"
+      }
+    ],
+    "app": "/documents/vault/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": "History is a side-column panel in the app, not a tab."
+  },
+  {
+    "id": "envelope-void",
+    "label": "Envelope: Void modal",
+    "kind": "modal",
+    "mock": "#envelope--e9",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"envvoid\"]"
+      }
+    ],
+    "app": "/documents/esigning/[id]",
+    "appSteps": [
+      {
+        "click": "button:has-text(\"Void\")"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-search",
+    "label": "Search palette",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"pal\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "[aria-label=\"Search\"]"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-ask-score",
+    "label": "Ask Score window",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"sopen\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "[aria-label=\"Ask Score\"]"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-notifications",
+    "label": "Notifications panel",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"notif\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "[aria-label=\"Notifications\"]"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-new-menu",
+    "label": "New menu",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"newm\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "button:text-is(\"New\")"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-profile-menu",
+    "label": "Profile menu",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"mem\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "[aria-label=\"Profile menu\"]"
+      }
+    ],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "shell-theme-toggle",
+    "label": "Theme toggle (to dark)",
+    "kind": "feature",
+    "mock": "#dashboard",
+    "mockSteps": [
+      {
+        "click": "[data-act=\"theme\"]"
+      }
+    ],
+    "app": "/",
+    "appSteps": [
+      {
+        "click": "[aria-label=\"Switch to dark mode\"]"
+      }
+    ],
+    "appUndoSteps": [
+      {
+        "click": "[aria-label=\"Switch to light mode\"]"
+      }
+    ],
+    "signedOut": false,
+    "public": false,
+    "theme": "light",
+    "note": ""
+  },
+  {
+    "id": "dashboard-dark",
+    "label": "Dashboard (home) (dark)",
+    "kind": "dark",
+    "mock": "#dashboard",
+    "mockSteps": [],
+    "app": "/",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "companies-dark",
+    "label": "Companies (dark)",
+    "kind": "dark",
+    "mock": "#companies",
+    "mockSteps": [],
+    "app": "/companies",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "tasks-dark",
+    "label": "Tasks (dark)",
+    "kind": "dark",
+    "mock": "#tasks",
+    "mockSteps": [],
+    "app": "/tasks",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "vaultdoc-dark",
+    "label": "Vault document (dark)",
+    "kind": "dark",
+    "mock": "#vaultdoc--v0",
+    "mockSteps": [],
+    "app": "/documents/vault/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "envelope-dark",
+    "label": "Envelope (dark)",
+    "kind": "dark",
+    "mock": "#envelope--e1",
+    "mockSteps": [],
+    "app": "/documents/esigning/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "formbuilder-dark",
+    "label": "Form builder (dark)",
+    "kind": "dark",
+    "mock": "#formbuilder--f1",
+    "mockSteps": [],
+    "app": "/documents/forms/[id]/builder",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "login-dark",
+    "label": "Sign in (dark)",
+    "kind": "dark",
+    "mock": "#login",
+    "mockSteps": [],
+    "app": "/login",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": true,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "company-overview-dark",
+    "label": "Client page: Overview (dark)",
+    "kind": "dark",
+    "mock": "#company--kl",
+    "mockSteps": [],
+    "app": "/companies/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  }
+]

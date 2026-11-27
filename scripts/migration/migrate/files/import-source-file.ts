@@ -1,5 +1,3 @@
-import { readFile, stat } from "node:fs/promises";
-import { join } from "node:path";
 import { buildStorageKey } from "@/lib/storage/build-storage-key";
 import { assertSafeKey } from "@/lib/storage/assert-safe-key";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
@@ -20,17 +18,15 @@ export interface ImportedFile {
 // before and does not store it twice. A dry run reads the file and reports, but writes nothing.
 export async function importSourceFile(ctx: MigrationContext, rule: FileRule, row: SourceRow): Promise<ImportedFile | null> {
   const key = row[rule.key];
-  if (typeof key !== "string" || key === "" || ctx.uploadsDir === null) return null;
+  if (typeof key !== "string" || key === "" || ctx.files === null) return null;
   try {
     assertSafeKey(key);
   } catch {
     return null;
   }
   const id = migratedId(ctx.workspaceId, "file:" + key);
-  const path = join(ctx.uploadsDir, key);
-  const info = await stat(path).catch(() => null);
-  if (!info || !info.isFile() || info.size > MAX_STORED_FILE_BYTES) return null;
-  const bytes = new Uint8Array(await readFile(path));
+  const bytes = await ctx.files.readFile(key, MAX_STORED_FILE_BYTES);
+  if (bytes === null) return null;
   const sha256 = sha256Hex(bytes);
   const size = bytes.byteLength;
   if (ctx.dryRun) return { id, sha256, size };

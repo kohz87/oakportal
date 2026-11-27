@@ -4,6 +4,7 @@ import { emptyResult } from "../../engine/empty-result";
 import { SOURCE_IDENTITY } from "../../source-map/source-identity";
 import { SOURCE_SETUP } from "../../source-map/source-setup";
 import { migratedId } from "../../transform/storage-id";
+import { compareStrings as cmp } from "./compare-strings";
 import { translateGrant } from "./translate-grant";
 
 // RolePermission for the custom roles copied in this run (R12). A grant row joins Oakcloud's permission catalogue to the
@@ -15,15 +16,24 @@ export async function migrateRoleGrants(ctx: MigrationContext): Promise<ModuleRe
   const rp = SOURCE_SETUP.RolePermission;
   const perm = SOURCE_SETUP.Permission;
   const role = SOURCE_IDENTITY.Role;
-  const rows = await ctx.source.query<{ roleId: string; resource: string; action: string }>(
-    `SELECT rp."${rp.cols.roleId}" AS "roleId", p."${perm.cols.resource}" AS resource, p."${perm.cols.action}" AS action
-     FROM "${rp.table}" rp
-     JOIN "${perm.table}" p ON p."${perm.cols.id}" = rp."${rp.cols.permissionId}"
-     JOIN "${role.table}" r ON r."${role.cols.id}" = rp."${rp.cols.roleId}"
-     WHERE r."${role.cols.tenantId}" = $1
-     ORDER BY rp."${rp.cols.roleId}", p."${perm.cols.resource}", p."${perm.cols.action}"`,
-    [ctx.sourceTenantId],
-  );
+  const grantRows = await ctx.source.readTable({ table: rp.table, columns: [rp.cols.roleId, rp.cols.permissionId] });
+  const permissions = await ctx.source.readTable({ table: perm.table, columns: [perm.cols.id, perm.cols.resource, perm.cols.action] });
+  const roles = await ctx.source.readTable({
+    table: role.table,
+    columns: [role.cols.id],
+    tenant: { column: role.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+  });
+  const permissionOf = new Map(permissions.map((p) => [String(p[perm.cols.id]), p]));
+  const roleIds = new Set(roles.map((r) => String(r[role.cols.id])));
+  // Inner join in memory: a grant counts when its permission exists and its role belongs to this tenant.
+  const rows = grantRows
+    .flatMap((g) => {
+      const p = permissionOf.get(String(g[rp.cols.permissionId]));
+      const roleId = String(g[rp.cols.roleId]);
+      if (p === undefined || !roleIds.has(roleId)) return [];
+      return [{ roleId, resource: String(p[perm.cols.resource]), action: String(p[perm.cols.action]) }];
+    })
+    .sort((x, y) => cmp(x.roleId, y.roleId) || cmp(x.resource, y.resource) || cmp(x.action, y.action));
   const grants = delegateFor(ctx, "RolePermission");
   const seen = new Set<string>();
   const unknown = new Set<string>();

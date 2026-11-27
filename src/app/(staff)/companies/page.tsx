@@ -4,13 +4,18 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
 import { loadShellCompanies } from "../_shared/load-shell-companies";
 import { readCompanyScope } from "../_shared/read-company-scope";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { listCompanies } from "@/server/companies/list-companies";
 import { CompanyOwnerChip } from "./_components/CompanyOwnerChip";
+import { CompanySavedViews } from "./_components/CompanySavedViews";
 import { CompanySearch } from "./_components/CompanySearch";
 import { CompanyStageChips } from "./_components/CompanyStageChips";
 import { CompanyTable } from "./_components/CompanyTable";
 import { RelationshipsCard } from "./_components/RelationshipsCard";
 import { buildCompaniesHref } from "./_lib/build-companies-href";
+import { buildOwnerOptions } from "./_lib/build-owner-options";
+import { companySavedViewsKey } from "./_lib/company-saved-views-key";
 import { readCompanyListFilters } from "./_lib/read-company-list-filters";
 
 export const metadata: Metadata = { title: "Companies · Oakportal" };
@@ -30,6 +35,8 @@ export default async function Page({ searchParams }: PageProps) {
     ownerUserId: filters.mine ? (ctx.userId ?? undefined) : undefined,
   });
   const scopeName = scopeId ? (await loadShellCompanies(ctx, scopeId)).companies.find((c) => c.id === scopeId)?.name : undefined;
+  const [canUpdate, canDelete] = await Promise.all([hasPermission(ctx, "companies", "update"), hasPermission(ctx, "companies", "delete")]);
+  const ownerOptions = canUpdate ? buildOwnerOptions(await listWorkspaceMembers(ctx), ctx.userId) : [];
   const total = Object.values(result.stageCounts).reduce((sum, count) => sum + count, 0);
   return (
     <>
@@ -55,8 +62,9 @@ export default async function Page({ searchParams }: PageProps) {
             <CompanyOwnerChip filters={filters} />
           </div>
           {scopeId ? <CompanyScopeChip label={scopeName ?? "One company"} next={buildCompaniesHref(filters)} /> : null}
+          <CompanySavedViews filters={filters} storageKey={companySavedViewsKey(ctx.workspaceId, ctx.userId ?? "anonymous")} />
           <CompanyStageChips filters={filters} counts={result.stageCounts} total={total} />
-          <CompanyTable rows={result.rows} />
+          <CompanyTable rows={result.rows} ownerOptions={ownerOptions} canUpdate={canUpdate} canDelete={canDelete} />
           {result.total > result.rows.length ? (
             <p className="foot-note">
               Showing the first {result.rows.length} of {result.total} companies. Narrow the search to see the rest.

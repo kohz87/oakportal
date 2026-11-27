@@ -11,6 +11,7 @@ import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
+import { mergeContacts } from "@/server/contacts/merge-contacts";
 import { mergeContactsProposalTool } from "@/server/mcp/tools/merge-contacts-proposal";
 
 // One role with the given grants; a creator (whose role the agent acts with) and a separate approver.
@@ -75,5 +76,51 @@ describe("merge contacts proposal", () => {
     await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow();
     expect((await db.contact.findUniqueOrThrow({ where: { id: sourceId } })).deletedAt).toBeNull();
     expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
+  });
+
+  it("refuses when an email, phone or company link was added to a source since the proposal", async () => {
+    const company = await db.company.create({ data: { workspaceId: s.workspaceId, uen: "2019" + String(Math.floor(Math.random() * 1e5)).padStart(5, "0") + "K", name: "Kopi Lane Holdings " + Math.random() } });
+    for (const change of ["email", "link"] as const) {
+      const masterId = await newContact("Priya Raman " + change);
+      const sourceId = await newContact("Priya Ramen " + change);
+      const { proposalId } = (await mergeContactsProposalTool.run(s.agent, { masterContactId: masterId, sourceContactIds: [sourceId] })) as { proposalId: string };
+      if (change === "email") {
+        await db.contactDetail.create({ data: { workspaceId: s.workspaceId, contactId: sourceId, detailType: "EMAIL", value: "priya@kopilane.example" } });
+      } else {
+        await db.companyContact.create({ data: { workspaceId: s.workspaceId, companyId: company.id, contactId: sourceId, relationship: "Director" } });
+      }
+      // The contact row itself was not touched, so only the version hash can catch this.
+      await acceptAllFields(s.approver, { proposalId });
+      await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow(/changed after the proposal/);
+      expect((await db.contact.findUniqueOrThrow({ where: { id: sourceId } })).deletedAt).toBeNull();
+    }
+  });
+
+  it("refuses a proposal whose snapshot is missing the version or the contacts", async () => {
+    const masterId = await newContact("Ravi Menon");
+    const sourceId = await newContact("Ravi Menen");
+    const { proposalId } = (await mergeContactsProposalTool.run(s.agent, { masterContactId: masterId, sourceContactIds: [sourceId] })) as { proposalId: string };
+    const row = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
+    await db.proposal.update({ where: { id: proposalId }, data: { changes: { ...(row.changes as object), snapshot: [{ id: masterId, updatedAt: "2026-01-01T00:00:00.000Z" }] } } });
+    await acceptAllFields(s.approver, { proposalId });
+    await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow(/out of date or incomplete/);
+    expect((await db.contact.findUniqueOrThrow({ where: { id: sourceId } })).deletedAt).toBeNull();
+  });
+
+  it("an agent's merge never moves an ID number: refused when a source holds one the master lacks, and when the master holds a different one", async () => {
+    const withId = { identificationType: "NRIC" as const, idNumberEncrypted: "v1:x", idNumberLast4: "421D", idNumberHash: "hash-kopi-1" };
+    const masterId = await newContact("Siti Rahman");
+    const sourceId = await newContact("Siti Rahmin");
+    await db.contact.update({ where: { id: sourceId }, data: withId });
+    await expect(mergeContactsProposalTool.run(s.agent, { masterContactId: masterId, sourceContactIds: [sourceId] })).rejects.toThrow(/ID number/);
+    // The service refuses too, if a number appears after the proposal was made.
+    await expect(
+      mergeContacts(s.approver, { masterContactId: masterId, sourceContactIds: [sourceId], idempotencyKey: "agent-merge-" + masterId }, { moveIdNumber: false }),
+    ).rejects.toThrow(/ID number/);
+    expect((await db.contact.findUniqueOrThrow({ where: { id: masterId } })).idNumberHash).toBeNull();
+    expect((await db.contact.findUniqueOrThrow({ where: { id: sourceId } })).idNumberHash).toBe("hash-kopi-1");
+    // A master with a different number is refused as well (two people, not a duplicate).
+    await db.contact.update({ where: { id: masterId }, data: { ...withId, idNumberHash: "hash-kopi-2" } });
+    await expect(mergeContactsProposalTool.run(s.agent, { masterContactId: masterId, sourceContactIds: [sourceId] })).rejects.toThrow(/ID number/);
   });
 });

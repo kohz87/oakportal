@@ -15,6 +15,7 @@ const TILES: { key: StatusFilterKey; label: string; sub: string; tone?: "red" }[
   { key: "review", label: "Pending review", sub: "Ready to check" },
   { key: "failed", label: "Failed", sub: "Could not read", tone: "red" },
   { key: "duplicates", label: "Duplicates", sub: "Possible copies" },
+  { key: "approved", label: "Approved", sub: "Financial readings approved" },
 ];
 
 // Status tiles. Each one is a link that sets the status filter and keeps the other filters.

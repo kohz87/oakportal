@@ -17,7 +17,7 @@ export function PageThumbs({ pageCount, page, markedPages, onPage }: PageThumbsP
           key={number}
           type="button"
           className={"vthumb" + (number === page ? " on" : "")}
-          aria-label={"Page " + number}
+          aria-label={"Page " + number} title={"Page " + number}
           aria-current={number === page ? "page" : undefined}
           onClick={() => onPage(number)}
         >

@@ -7,6 +7,7 @@ import { pickRosterCell } from "./pick-roster-cell";
 import { serviceStatusWhere } from "./service-status-where";
 import { matchesServiceSearch } from "./matches-service-search";
 import { groupServicesByFamily } from "./group-services-by-family";
+import { loadRosterSignals } from "./load-roster-signals";
 
 // Services page. The roster has one row per company and one column per active service family, each cell the company's
 // service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
@@ -18,7 +19,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const scoped = getScopedDb(ctx);
   const filtered = args.status !== "active" || Boolean(args.q);
   const [allCompanies, families, statusServices] = await Promise.all([
-    scoped.company.findMany({ where: { deletedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true, uen: true } }),
+    scoped.company.findMany({ where: { deletedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true, uen: true, ownerUserId: true } }),
     scoped.serviceFamily.findMany({
       where: { isActive: true, deletedAt: null },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
@@ -26,7 +27,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
     }),
     scoped.clientService.findMany({
       where: serviceStatusWhere(args.status),
-      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true },
+      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true, billingDisposition: true },
     }),
   ]);
   const company = new Map(allCompanies.map((c) => [c.id, c]));
@@ -42,18 +43,24 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
     select: { id: true, familyId: true },
   });
   const familyByVariant = new Map(variants.map((v) => [v.id, v.familyId]));
+  const signals = await loadRosterSignals(
+    ctx,
+    services.filter((s) => shown.has(s.companyId)),
+    new Set(companies.filter((c) => c.ownerUserId === null).map((c) => c.id)),
+  );
   const rows = companies.map((c) => {
     const mine = services.filter((s) => s.companyId === c.id);
     const cells: Record<string, ReturnType<typeof pickRosterCell<(typeof mine)[number]>>> = {};
     for (const family of families) {
       cells[family.id] = pickRosterCell(mine.filter((s) => familyByVariant.get(s.serviceVariantId) === family.id));
     }
-    return { companyId: c.id, companyName: c.name, cells };
+    const signal = signals.byCompany.get(c.id);
+    return { companyId: c.id, companyName: c.name, cells, warnings: signal?.warnings ?? [], billing: signal?.billing ?? null };
   });
   const byFamily = groupServicesByFamily(
     services
       .filter((s) => shown.has(s.companyId))
       .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
   );
-  return { families, rows, byFamily };
+  return { families, rows, byFamily, showBilling: signals.showBilling };
 }

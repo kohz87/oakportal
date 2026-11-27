@@ -10,15 +10,19 @@ describe("assertSafeSourceUrl", () => {
     expect(() => assertSafeSourceUrl(undefined, {})).toThrow(/SOURCE_DATABASE_URL is not set/);
   });
 
-  it("refuses port 5433 and names containing oakcloud without the real-source switch", () => {
-    expect(() => assertSafeSourceUrl(url("10.0.0.5", 5433, "app"), {})).toThrow(/Refused/);
-    expect(() => assertSafeSourceUrl(url("db.example", 5432, "oakcloud_prod"), {})).toThrow(/Refused/);
-    expect(() => assertSafeSourceUrl(url("oakcloud-postgres", 5432, "app"), {})).toThrow(/Refused/);
+  it("refuses anything but the fixture: port 5433, names containing oakcloud and plain-looking hosts", () => {
+    expect(() => assertSafeSourceUrl(url("10.0.0.5", 5433, "app"), {})).toThrow(/Refused|refused/);
+    expect(() => assertSafeSourceUrl(url("db.example", 5432, "oakcloud_prod"), {})).toThrow(/refused/);
+    expect(() => assertSafeSourceUrl(url("oakcloud-postgres", 5432, "app"), {})).toThrow(/refused/);
+    expect(() => assertSafeSourceUrl(url("db.example", 5432, "app"), {})).toThrow(/refused/);
+    expect(() => assertSafeSourceUrl(url("127.0.0.1", 5434, "app"), {})).toThrow(/refused/);
+    expect(() => assertSafeSourceUrl(url("db.example", 5434, "oakcloud_fixture"), {})).toThrow(/refused/);
   });
 
-  it("allows those only with MIGRATION_ALLOW_REAL_SOURCE=yes", () => {
+  it("has no override: MIGRATION_ALLOW_REAL_SOURCE=yes changes nothing", () => {
     const env = { MIGRATION_ALLOW_REAL_SOURCE: "yes" };
-    expect(() => assertSafeSourceUrl(url("10.0.0.5", 5433, "app"), env)).not.toThrow();
+    expect(() => assertSafeSourceUrl(url("10.0.0.5", 5433, "app"), env)).toThrow(/refused/);
+    expect(() => assertSafeSourceUrl(url("db.example", 5432, "oakcloud_prod"), env)).toThrow(/refused/);
   });
 
   it("allows the made-up fixture on our container and returns the checked values", () => {
@@ -27,9 +31,8 @@ describe("assertSafeSourceUrl", () => {
   });
 
   it("refuses a source that is the same database as the target", () => {
-    const u = url("127.0.0.1", 5434, "oakportal");
-    expect(() => assertSafeSourceUrl(u, { DATABASE_URL: u })).toThrow(/same database/);
-    expect(() => assertSafeSourceUrl(u, { DATABASE_URL: url("localhost", 5434, "oakportal") })).toThrow(/same database/);
+    expect(() => assertSafeSourceUrl(FIXTURE, { DATABASE_URL: FIXTURE })).toThrow(/same database/);
+    expect(() => assertSafeSourceUrl(FIXTURE, { DATABASE_URL: url("localhost", 5434, "oakcloud_fixture") })).toThrow(/same database/);
   });
 
   it("never echoes the password in its message", () => {
@@ -82,7 +85,7 @@ describe("assertSafeSourceUrl bypasses (B2)", () => {
   });
 
   it("decodes the host before checking it, so %6fakcloud-db is seen as oakcloud-db", () => {
-    expect(() => assertSafeSourceUrl("postgresql://u:p@%6fakcloud-db:5432/app", {})).toThrow(/Refused/);
+    expect(() => assertSafeSourceUrl("postgresql://u:p@%6fakcloud-db:5432/app", {})).toThrow(/refused/);
   });
 
   it("refuses a socket path or double-encoded host name", () => {
@@ -91,7 +94,7 @@ describe("assertSafeSourceUrl bypasses (B2)", () => {
   });
 
   it("does not treat a fixture-looking URL with a changed port as the fixture", () => {
-    expect(() => assertSafeSourceUrl(url("127.0.0.1", 5433, "oakcloud_fixture"), {})).toThrow(/Refused/);
+    expect(() => assertSafeSourceUrl(url("127.0.0.1", 5433, "oakcloud_fixture"), {})).toThrow(/refused/);
   });
 });
 

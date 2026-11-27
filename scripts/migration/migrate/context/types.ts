@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import type { SourceConnection } from "../source/source-connection";
+import type { SourceFilesPort, SourcePort } from "../source/source-port";
 import type { TargetColumn } from "../engine/target-columns";
 
 export interface MigrationWarning {
@@ -31,16 +31,15 @@ export interface ModuleResult {
 
 // Everything a module needs. The target is the Oakportal database through the app client.
 export interface MigrationContext {
-  source: SourceConnection;
+  source: SourcePort;
   target: PrismaClient;
   workspaceId: string;
   sourceTenantId: string;
   dryRun: boolean;
   // When this run started. Rows that were soft-deleted in Oakcloud are put in the recycle bin with this time (S3).
   runAt: Date;
-  uploadsDir: string | null;
-  // Oakcloud's ENCRYPTION_KEY (SOURCE_ENCRYPTION_KEY), used only to decrypt connector secrets. Null: connectors are not migrated.
-  sourceEncryptionKey: string | null;
+  // Stored files of the source (the backup's files, or the fixture's uploads folder). Null: files are not copied.
+  files: SourceFilesPort | null;
   // Source id -> target id for rows that now exist in the target workspace, per Prisma model. Child rows look their parent up here.
   copied: Map<string, Map<string, string>>;
   // The target id that first claimed each unique value in this run, so a later duplicate can point at it.

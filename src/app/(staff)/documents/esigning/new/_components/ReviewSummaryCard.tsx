@@ -19,7 +19,7 @@ export function ReviewSummaryCard({ state }: { state: WizardState }) {
           ["Expires", expires],
           ["Reminders", reminders],
           ["CC when done", cc],
-          ["Save to", d.saveToSharePoint ? "SharePoint" : "Not saved to SharePoint"],
+          ["Save to", "Vault only (SharePoint comes after launch)"],
         ]}
       />
     </Card>

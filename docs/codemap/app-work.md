@@ -455,6 +455,8 @@ src/app/(staff)/pipelines/actions/duplicate-pipeline-action.ts — Server action
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 src/app/(staff)/services/_components/ServicesFamilies.tsx — Services grouped by family, one card per family
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status switch (Active, Paused, Ended, Archived) and Roster/Families switch
+src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell of the services roster
+src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
 
 ## src/app/(staff)/company-scope
 src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from

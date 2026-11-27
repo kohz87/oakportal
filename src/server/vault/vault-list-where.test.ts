@@ -17,6 +17,10 @@ describe("buildVaultWhere", () => {
     ]);
   });
 
+  it("filters the approved tile by an approved financial reading", () => {
+    expect(buildVaultWhere({ status: "approved" }).AND).toEqual([{ financialExtraction: { is: { reviewStatus: "APPROVED" } } }]);
+  });
+
   it("searches file names and page text, ignoring case, and trims the term", () => {
     const clauses = buildVaultWhere({ status: "all", q: "  two years " }).AND as unknown[];
     expect(clauses).toEqual([

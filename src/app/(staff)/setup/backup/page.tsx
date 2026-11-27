@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Card, EmptyState, PageHead } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
+import { oakcloudImportEnabled } from "@/lib/env/oakcloud-import-enabled";
 import { getBackupSchedule } from "@/server/backups/get-backup-schedule";
 import { listWorkspaceBackups } from "@/server/backups/list-workspace-backups";
 import { NewBackupButton } from "./_components/NewBackupButton";
@@ -41,7 +42,12 @@ export default async function Page() {
         breadcrumb="Setup · System"
         title="Backup and restore"
         subtitle="A workspace backup holds every record, template, setting and stored file in this workspace"
-        actions={<NewBackupButton />}
+        actions={
+          <>
+            {oakcloudImportEnabled() ? <ButtonLink href="/setup/backup/import" variant="default">Import from Oakcloud</ButtonLink> : null}
+            <NewBackupButton />
+          </>
+        }
       />
       <div className="grid" style={GRID_MIN_300}>
         <BackupLockCard status={lock} />

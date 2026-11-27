@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { KDF_SCRYPT, LOCK_FORMAT_VERSION, SCRYPT_MAX_MEMORY } from "./lock-constants";
+import { scryptMemoryBytes } from "./scrypt-memory-bytes";
 
 // Bounds on the header fields, checked before any key is derived from a file a person handed us.
 export const lockHeaderFieldsSchema = z
@@ -10,7 +11,7 @@ export const lockHeaderFieldsSchema = z
     r: z.number().int().min(1).max(16),
     p: z.number().int().min(1).max(4),
   })
-  .refine((v) => 128 * 2 ** v.logN * v.r <= SCRYPT_MAX_MEMORY, "The key derivation settings need too much memory.");
+  .refine((v) => scryptMemoryBytes(v) <= SCRYPT_MAX_MEMORY, "The key derivation settings need too much memory.");
 
 export type LockKdf = { logN: number; r: number; p: number };
 

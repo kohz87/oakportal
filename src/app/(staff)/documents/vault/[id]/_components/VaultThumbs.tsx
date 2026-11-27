@@ -14,7 +14,7 @@ export function VaultThumbs({ count, current, onPick }: VaultThumbsProps) {
           key={n}
           type="button"
           className={"vthumb" + (n === current ? " on" : "")}
-          aria-label={"Page " + n}
+          aria-label={"Page " + n} title={"Page " + n}
           aria-current={n === current ? "page" : undefined}
           onClick={() => onPick(n)}
         >

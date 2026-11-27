@@ -22,6 +22,8 @@ export function inspectPage() {
     scrollWidth: root.scrollWidth,
     clientWidth: root.clientWidth,
     h1Count: document.querySelectorAll("h1").length,
+    pathname: location.pathname,
+    bodyText: ((document.body && document.body.innerText) || "").slice(0, 4000),
     squashed: squashed.slice(0, 20),
     scrollers: scrollers.slice(0, 20),
   };

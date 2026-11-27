@@ -7,11 +7,13 @@ export async function linkCurrentVersions(ctx: MigrationContext): Promise<number
   const rule = SOURCE_WORK.DeadlineRule;
   const current = rule.cols.currentVersionId;
   if (!current) return 0;
-  const rows = await ctx.source.query<{ id: string; current: string | null }>(
-    `SELECT "${rule.cols.id}" AS id, "${current}" AS current FROM "${rule.table}"
-     WHERE "${rule.cols.tenantId}" = $1 AND "${current}" IS NOT NULL`,
-    [ctx.sourceTenantId],
-  );
+  const found = await ctx.source.readTable({
+    table: rule.table,
+    columns: [rule.cols.id, current],
+    tenant: { column: rule.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+    notNull: [current],
+  });
+  const rows = found.map((r) => ({ id: String(r[rule.cols.id]), current: r[current] === null ? null : String(r[current]) }));
   const deadlineRule = delegateFor(ctx, "DeadlineRule");
   let linked = 0;
   for (const row of rows) {

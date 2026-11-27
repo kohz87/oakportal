@@ -12,16 +12,16 @@ import { readStoredMimeType } from "./lock/read-stored-mime-type";
 
 // The stored archive of a completed backup, for the download route. Needs backup:read. The download is written to
 // the audit log before the bytes are returned, so no archive leaves without a record. A locked backup is refused
-// here: it is downloaded from the form on Setup > Backup, which asks for the password again (confirmLockedDownload),
-// and the route then passes passwordConfirmed.
-export async function downloadWorkspaceBackup(ctx: Ctx, input: unknown, options: { passwordConfirmed?: boolean } = {}) {
+// here: it is downloaded from the form on Setup > Backup, which asks for the password again and returns the file
+// itself (confirmLockedDownload). There is no bypass flag.
+export async function downloadWorkspaceBackup(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(backupIdSchema, input);
   await requirePermission(ctx, "backup", "read");
   const row = await findWorkspaceBackup(ctx, data.backupId);
   if (row.status !== "COMPLETED" || !row.storedFileId) {
     throw new ValidationError("This backup has no file to download.");
   }
-  if (!options.passwordConfirmed && isLockedMimeType(await readStoredMimeType(ctx, row.storedFileId))) {
+  if (isLockedMimeType(await readStoredMimeType(ctx, row.storedFileId))) {
     throw new ValidationError("This backup is locked. Download it from the form on Setup > Backup, which asks for the backup password.");
   }
   const { file, bytes } = await readStoredFile(ctx, row.storedFileId);

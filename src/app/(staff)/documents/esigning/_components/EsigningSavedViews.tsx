@@ -48,7 +48,7 @@ export function EsigningSavedViews({ params, storageKey }: EsigningSavedViewsPro
               >
                 {v.name}
               </Link>
-              <Button size="sm" variant="ghost" aria-label={"Remove the view " + v.name} onClick={() => update(views.filter((x) => x.name !== v.name))}>
+              <Button size="sm" variant="ghost" aria-label={"Remove the view " + v.name} title={"Remove the view " + v.name} onClick={() => update(views.filter((x) => x.name !== v.name))}>
                 Remove
               </Button>
             </span>

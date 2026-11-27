@@ -13,6 +13,9 @@ export const HEADER_BYTES = MAGIC_BYTES + 5 + SALT_BYTES + SALT_BYTES + NONCE_BY
 export const SCRYPT_DEFAULT = { logN: 17, r: 8, p: 1 } as const;
 export const SCRYPT_MAX_MEMORY = 256 * 1024 * 1024;
 export const FILE_KEY_INFO = "oakportal backup file key v1";
-export const ARGON2_VERIFIER = { memorySize: 19456, iterations: 2, parallelism: 1, hashLength: 32 } as const;
+// The verifier costs about as much to attack as the scrypt key-encryption key (64 MiB, 3 passes).
+export const ARGON2_VERIFIER = { memorySize: 65536, iterations: 3, parallelism: 1, hashLength: 32 } as const;
+// A stored verifier may come from an older release with weaker settings; these bounds only stop absurd values.
+export const ARGON2_VERIFY_MAX = { memorySize: 262144, iterations: 12, parallelism: 8 } as const;
 export const LOCKED_BACKUP_EXTENSION = ".oakbackup";
 export const LOCKED_BACKUP_MIME_TYPE = "application/x-oakportal-backup";

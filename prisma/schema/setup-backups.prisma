@@ -94,6 +94,10 @@ model BackupSettings {
   passwordVerifier      String?
   lockSalt              String?
   wrappedKeyCiphertext  String?
+  /// The scrypt settings (log2 N, r, p) the key-encryption key was derived with. Written with the lock; sealing refuses without them.
+  scryptLogN            Int?
+  scryptR               Int?
+  scryptP               Int?
   scheduleEnabled       Boolean   @default(false)
   cronPattern           String    @default("0 2 * * *")
   timezone              String    @default("Asia/Singapore")

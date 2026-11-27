@@ -25,9 +25,10 @@ export function middleware(request: NextRequest): NextResponse {
   return NextResponse.redirect(url);
 }
 
-// The public upload routes (request upload, certificate PDF check, form save-draft, upload and submit) are excluded: while middleware matches, Next buffers a copy of the request body (up to
+// The upload routes (the staff Oakcloud backup upload, request upload, certificate PDF check, form save-draft, upload and submit) are excluded: while middleware matches, Next buffers a copy of the request body (up to
 // middlewareClientMaxBodySize), which would let anyone make the public process hold a large body in memory before the
-// route has checked the link. The routes reject server action and RSC headers itself.
+// route has checked the link. The routes reject server action and RSC headers itself. The staff backup upload (up to 50 GB) checks
+// the session itself and must never be buffered.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|r/[^/]+/upload|verify/[^/]+/check|f/[^/]+/(?:save-draft|upload|submit)).*)"],
+  matcher: ["/((?!_next/static|_next/image|r/[^/]+/upload|verify/[^/]+/check|f/[^/]+/(?:save-draft|upload|submit)|setup/backup/import/upload).*)"],
 };

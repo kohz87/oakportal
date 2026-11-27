@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { MERGE_CONTACTS_KEY } from "@/server/intake/appliers/agent-write-field-keys";
+import { mergeContactsVersion } from "@/server/contacts/merge-contacts-version";
 import { createAgentProposal } from "../propose";
 import { defineMcpTool } from "../define-mcp-tool";
 
@@ -21,9 +22,17 @@ export const mergeContactsProposalTool = defineMcpTool({
     const ids = [args.masterContactId, ...args.sourceContactIds];
     const rows = await getScopedDb(ctx).contact.findMany({
       where: { id: { in: ids }, deletedAt: null },
-      select: { id: true, fullName: true, updatedAt: true },
+      select: { id: true, fullName: true, idNumberHash: true },
     });
     if (rows.length !== ids.length) throw new NotFoundError("A contact was not found.");
+    const master = rows.find((row) => row.id === args.masterContactId);
+    const moves = rows.some(
+      (row) => row.id !== args.masterContactId && row.idNumberHash !== null && (master?.idNumberHash ?? null) !== row.idNumberHash,
+    );
+    if (moves) {
+      throw new ValidationError("A source contact holds an ID number the master does not. A person must merge these from Contacts.");
+    }
+    const version = await mergeContactsVersion(getScopedDb(ctx), ids);
     const nameOf = (id: string) => rows.find((row) => row.id === id)?.fullName ?? id;
     const masterName = nameOf(args.masterContactId);
     const sourceNames = args.sourceContactIds.map(nameOf);
@@ -36,12 +45,12 @@ export const mergeContactsProposalTool = defineMcpTool({
         masterContactId: args.masterContactId,
         sourceContactIds: args.sourceContactIds,
         matchingReasons: args.matchingReasons ?? [],
-        snapshot: rows.map((row) => ({ id: row.id, updatedAt: row.updatedAt.toISOString() })),
+        snapshot: { ids, version },
       },
       fields: [
         {
           fieldKey: MERGE_CONTACTS_KEY,
-          label: "Merge into " + masterName.slice(0, 120),
+          label: "Merge into " + masterName.slice(0, 120) + " (the others are archived; no ID number moves)",
           incomingValue: { masterContactId: args.masterContactId, masterName, sourceContactIds: args.sourceContactIds, sourceNames },
         },
       ],

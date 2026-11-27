@@ -40,7 +40,7 @@ export async function verifyTable(
       kind: "not-checked",
       source: null,
       target: null,
-      note: tv.fileNotChecked + " file reference(s) not checked: SOURCE_UPLOADS_DIR is not set",
+      note: tv.fileNotChecked + " file reference(s) not checked: no files source",
     });
   }
   tv.findings.push(...compareCounts(tv));

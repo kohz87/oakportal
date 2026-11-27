@@ -20,7 +20,7 @@ export function VaultTagChip({ documentId, tagId, name, tone }: VaultTagChipProp
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="tagId" value={tagId} />
       <Pill tone={tone}>{name}</Pill>
-      <Button type="submit" size="sm" disabled={pending} aria-label={"Remove tag " + name}>
+      <Button type="submit" size="sm" disabled={pending} aria-label={"Remove tag " + name} title={"Remove tag " + name}>
         Remove
       </Button>
     </form>

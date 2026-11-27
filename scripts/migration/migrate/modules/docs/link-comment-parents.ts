@@ -5,9 +5,8 @@ import { SOURCE_DOCS_MORE } from "../../source-map/source-docs-more";
 // Second pass for comment replies: sets DocumentComment.parentId once every comment is copied. Returns how many were linked.
 export async function linkCommentParents(ctx: MigrationContext): Promise<number> {
   const t = SOURCE_DOCS_MORE.DocumentComment;
-  const rows = await ctx.source.query<{ id: string; parent: string }>(
-    `SELECT "${t.cols.id}" AS id, "${t.cols.parentId}" AS parent FROM "${t.table}" WHERE "${t.cols.parentId}" IS NOT NULL`,
-  );
+  const found = await ctx.source.readTable({ table: t.table, columns: [t.cols.id, t.cols.parentId], notNull: [t.cols.parentId] });
+  const rows = found.map((r) => ({ id: String(r[t.cols.id]), parent: String(r[t.cols.parentId]) }));
   const copied = ctx.copied.get("DocumentComment");
   const comment = delegateFor(ctx, "DocumentComment");
   let linked = 0;

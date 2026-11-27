@@ -18,14 +18,18 @@ export const markDeadlineFiledProposalTool = defineMcpTool({
     await requirePermission(ctx, "deadlines", "update");
     const row = await findDeadlineOrThrow(getScopedDb(ctx), args.deadlineId);
     if (row.status !== "OPEN") throw new ConflictError("Only an open deadline can be closed.");
+    // The due day and period are in the title and the field label, so the approver sees which occurrence will be closed.
+    const dueDay = row.operativeDueDate.toISOString().slice(0, 10);
+    const period = row.obligationPeriodKey ?? (row.financialPeriodEnd ? "period ending " + row.financialPeriodEnd.toISOString().slice(0, 10) : null);
+    const which = row.milestoneKey + " due " + dueDay + (period ? ", " + period : "");
     return createAgentProposal(ctx, {
       resource: "deadlines",
-      title: "Mark deadline filed: " + row.milestoneKey,
-      summary: "Proposed closing the " + row.milestoneKey + " deadline with a proof note",
+      title: ("Mark deadline filed: " + which).slice(0, 250),
+      summary: "Proposed closing the " + which + " deadline with a proof note",
       companyId: row.companyId,
-      changes: { op: "markDeadlineFiled", deadlineId: row.id, fromDueDay: row.operativeDueDate.toISOString().slice(0, 10) },
+      changes: { op: "markDeadlineFiled", deadlineId: row.id, fromDueDay: dueDay },
       fields: [
-        { fieldKey: DEADLINE_STATUS_KEY, label: "Status", incomingValue: "COMPLETED" },
+        { fieldKey: DEADLINE_STATUS_KEY, label: ("Status of " + which).slice(0, 120), incomingValue: "COMPLETED" },
         { fieldKey: DEADLINE_PROOF_KEY, label: "Proof of filing", incomingValue: args.proofNote },
       ],
     });

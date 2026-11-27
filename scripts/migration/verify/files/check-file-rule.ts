@@ -7,7 +7,7 @@ import { readSourceFileHash } from "./read-source-file-hash";
 
 export interface FileOutcome {
   findings: Finding[];
-  // False when the uploads folder is not configured, so the file was not checked at all.
+  // False when no files source is configured, so the file was not checked at all.
   checked: boolean;
 }
 
@@ -33,10 +33,10 @@ export async function checkFileRule(
     if (rule.required) return { findings: [make(rule.to, "required file has no storage key in the source")], checked: true };
     return { findings: isLinked ? [make(rule.to, "file is linked but the source has no file")] : [], checked: true };
   }
-  if (ctx.uploadsDir === null) return { findings: [], checked: false };
-  const source = await readSourceFileHash(ctx.uploadsDir, key);
+  if (ctx.files === null) return { findings: [], checked: false };
+  const source = await readSourceFileHash(ctx.files, key);
   if (source === null) {
-    if (rule.required) return { findings: [make(rule.to, "source file is not under SOURCE_UPLOADS_DIR")], checked: true };
+    if (rule.required) return { findings: [make(rule.to, "source file is missing from the source")], checked: true };
     return { findings: isLinked ? [make(rule.to, "file is linked but the source file is missing")] : [], checked: true };
   }
   const storedId = migratedId(ctx.workspaceId, "file:" + key);

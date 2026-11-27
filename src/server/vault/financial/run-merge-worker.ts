@@ -1,8 +1,6 @@
-import path from "node:path";
-import { Worker } from "node:worker_threads";
-import { ValidationError } from "@/lib/errors";
-import { MAX_MERGE_PAGES, MERGE_MEMORY_MB, MERGE_TIMEOUT_MS } from "./financial-constants";
 import type { PlacedImage } from "./fit-image-to-page";
+import { startMergeWorker } from "./start-merge-worker";
+import { acquireMergeSlot } from "./merge-worker-slot";
 
 export interface MergeJobItem {
   name: string;
@@ -12,41 +10,13 @@ export interface MergeJobItem {
   placed?: PlacedImage;
 }
 
-type WorkerReply = { ok: true; bytes: Uint8Array } | { ok: false; message: string; field: string };
-
 // Merges in a worker thread with a memory limit and a time limit, so a bad file ends only the worker, never the server.
-export function runMergeWorker(items: MergeJobItem[]): Promise<Uint8Array> {
-  return new Promise((resolve, reject) => {
-    const file = path.join(process.cwd(), "src", "server", "vault", "financial", "merge-worker.mjs");
-    const worker = new Worker(file, {
-      workerData: { items, maxPages: MAX_MERGE_PAGES },
-      resourceLimits: { maxOldGenerationSizeMb: MERGE_MEMORY_MB },
-    });
-    let settled = false;
-    const finish = (outcome: { bytes: Uint8Array } | { error: ValidationError }) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      void worker.terminate();
-      if ("error" in outcome) reject(outcome.error);
-      else resolve(outcome.bytes);
-    };
-    const refuse = (message: string, field: string) => finish({ error: new ValidationError(message, { files: [field] }) });
-    const timer = setTimeout(
-      () => refuse("Merging took too long, so it was stopped. Upload the files separately.", "Too slow to merge."),
-      MERGE_TIMEOUT_MS,
-    );
-    worker.on("message", (reply: WorkerReply) => {
-      if (reply.ok) finish({ bytes: reply.bytes });
-      else refuse(reply.message, reply.field);
-    });
-    worker.on("error", (err: NodeJS.ErrnoException) => {
-      const memory = err.code === "ERR_WORKER_OUT_OF_MEMORY";
-      refuse(
-        memory ? "These files need too much memory to merge. Upload them separately." : "The files could not be merged.",
-        memory ? "Too large to merge." : "Could not merge.",
-      );
-    });
-    worker.on("exit", () => refuse("The files could not be merged.", "Could not merge."));
-  });
+// Only one merge runs at a time in the process; the others wait (up to 30 seconds, then a busy message).
+export async function runMergeWorker(items: MergeJobItem[]): Promise<Uint8Array> {
+  const release = await acquireMergeSlot();
+  try {
+    return await startMergeWorker(items);
+  } finally {
+    release();
+  }
 }

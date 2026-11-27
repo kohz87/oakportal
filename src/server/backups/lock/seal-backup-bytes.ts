@@ -13,6 +13,9 @@ export async function sealBackupBytes(gzipped: Uint8Array): Promise<SealedBackup
   if (!record.wrappedKey) {
     throw new BackupLockError("The backup password is set but its key is missing. Set the password again.");
   }
+  if (!record.kdf) {
+    throw new BackupLockError("The backup password has no key settings stored. Set the backup password again.");
+  }
   const kek = unwrapKeyEncryptionKey(record.wrappedKey);
-  return { bytes: sealLockedBackup(gzipped, kek, record.lockSalt), locked: true };
+  return { bytes: sealLockedBackup(gzipped, kek, record.lockSalt, record.kdf), locked: true };
 }

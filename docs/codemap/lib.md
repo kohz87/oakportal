@@ -128,8 +128,10 @@ src/lib/db/scoped.ts — getScopedDb(ctx): workspace-scoped client extension
 src/lib/db/check-query-params.test.ts — Tests for checkQueryParams sslmode
 
 ## src/lib/env
+src/lib/env/oakcloud-import-enabled.ts — OAKCLOUD_IMPORT_ENABLED read (import is on unless exactly "false")
+src/lib/env/oakcloud-import-max-bytes.ts — OAKCLOUD_IMPORT_MAX_BYTES read, default 50 GB
 src/lib/env/validate-env.test.ts — Tests for environment validation
-src/lib/env/validate-env.ts — Validates required environment variables with zod at startup
+src/lib/env/validate-env.ts — Validates required and optional environment variables (including the Oakcloud import settings) with zod at startup
 
 ## src/lib
 src/lib/errors.test.ts — Tests for error classes
@@ -640,3 +642,5 @@ src/lib/backup/lock/seal-locked-backup.ts — encrypts gzip bytes into a locked 
 src/lib/backup/lock/unwrap-key-encryption-key.ts — opens the sealed KEK for scheduled sealing
 src/lib/backup/lock/verify-backup-password.ts — checks a typed password against the verifier
 src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText
+src/lib/backup/lock/scrypt-memory-bytes.ts — OpenSSL scrypt memory formula used for the header bound (new)
+src/lib/backup/lock/write-audit-in-all-workspaces.ts — writes one lock audit row into every workspace in one statement (new)

@@ -23,18 +23,18 @@ export function FieldRowActions({ formId, fieldId, isFirst, isLast }: FieldRowAc
         <input type="hidden" name="formId" value={formId} />
         <input type="hidden" name="fieldId" value={fieldId} />
         <input type="hidden" name="direction" value="up" />
-        <button type="submit" className="btn sm" disabled={isFirst || moving} aria-label="Move question up">Up</button>
+        <button type="submit" className="btn sm" disabled={isFirst || moving} aria-label="Move question up" title="Move question up">Up</button>
       </form>
       <form action={moveAction}>
         <input type="hidden" name="formId" value={formId} />
         <input type="hidden" name="fieldId" value={fieldId} />
         <input type="hidden" name="direction" value="down" />
-        <button type="submit" className="btn sm" disabled={isLast || moving} aria-label="Move question down">Down</button>
+        <button type="submit" className="btn sm" disabled={isLast || moving} aria-label="Move question down" title="Move question down">Down</button>
       </form>
       <form action={removeAction}>
         <input type="hidden" name="formId" value={formId} />
         <input type="hidden" name="fieldId" value={fieldId} />
-        <button type="submit" className="btn sm d" disabled={removing} aria-label="Remove question">Remove</button>
+        <button type="submit" className="btn sm d" disabled={removing} aria-label="Remove question" title="Remove question">Remove</button>
       </form>
       {error ? <span role="alert" className="notice">{error}</span> : null}
     </span>

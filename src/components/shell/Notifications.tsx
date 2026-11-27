@@ -18,7 +18,7 @@ export function Notifications({ items }: NotificationsProps) {
 
   return (
     <span ref={ref} className="rel">
-      <button type="button" className="iconbtn" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="iconbtn" aria-label="Notifications" title="Notifications" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Icon name="bell" size={18} />
         {items.length > 0 ? <span className="bell-n" aria-label={items.length + " notifications"}>{items.length}</span> : null}
       </button>

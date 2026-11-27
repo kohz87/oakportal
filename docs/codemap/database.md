@@ -164,3 +164,4 @@ prisma/schema/score.prisma — ScoreTrigger, ScoreJobLink and ScoreManualChoice 
 ## prisma/schema
 prisma/schema/signature-specimen.prisma — SignatureSpecimen: a person's saved signature and initials files, one row per person and workspace
 prisma/schema/docs-vault-financial.prisma — Financial reading of a vault document and its line items, with the review status enums
+prisma/schema/setup-oakcloud-import.prisma — OakcloudImport model and status enum.

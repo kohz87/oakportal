@@ -1,0 +1,33 @@
+// Oakcloud import. One row per Oakcloud backup (.oakbackup) that was uploaded or picked for preview and import.
+// Install-wide: one import creates every workspace in the backup, so there is no workspaceId.
+// No password, key or row value is ever stored here. storedPath is relative to STORAGE_PATH and is cleared when the file is removed.
+
+enum OakcloudImportStatus {
+  UPLOADED
+  PREVIEWING
+  PREVIEWED
+  IMPORTING
+  DONE
+  FAILED
+}
+
+model OakcloudImport {
+  id                   String               @id @default(cuid())
+  status               OakcloudImportStatus @default(UPLOADED)
+  fileName             String
+  sizeBytes            BigInt
+  storedPath           String?
+  sha256               String
+  startedById          String?
+  startedInWorkspaceId String?
+  progressJson         Json?
+  dryRunReport         Json?
+  finalReport          Json?
+  errorCode            String?
+  startedAt            DateTime?
+  finishedAt           DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@index([createdAt])
+}

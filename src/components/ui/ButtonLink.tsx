@@ -15,6 +15,7 @@ export interface ButtonLinkProps {
   prefetch?: boolean;
   rel?: string;
   "aria-label"?: string;
+  title?: string;
   children: ReactNode;
 }
 

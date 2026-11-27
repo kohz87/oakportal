@@ -1,22 +1,18 @@
-import type { Ctx } from "@/lib/ctx/types";
-import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
 
 export interface ContactSnapshot {
-  id: string;
-  updatedAt: string;
+  ids: string[];
+  version: string;
 }
 
-// Refuses when any contact in the snapshot was removed or changed after the proposal was made (updatedAt is the version).
-export async function assertContactsUnchanged(ctx: Ctx, snapshot: readonly ContactSnapshot[]): Promise<void> {
-  const rows = await getScopedDb(ctx).contact.findMany({
-    where: { id: { in: snapshot.map((item) => item.id) }, deletedAt: null },
-    select: { id: true, updatedAt: true },
-  });
-  const current = new Map(rows.map((row) => [row.id, row.updatedAt.toISOString()]));
-  for (const item of snapshot) {
-    if (current.get(item.id) !== item.updatedAt) {
-      throw new ConflictError("A contact changed or was removed after the proposal was made. Propose the merge again.");
-    }
+// The merge proposal's snapshot must name exactly the master and the sources and carry its version hash (proposals made
+// before the hash existed do not, and are refused). Returns the hash; mergeContacts compares it inside its transaction.
+export function assertContactsUnchanged(snapshot: unknown, masterId: string, sourceIds: readonly string[]): string {
+  const value = snapshot as Partial<ContactSnapshot> | null;
+  const want = [masterId, ...sourceIds].sort();
+  const have = Array.isArray(value?.ids) ? [...value.ids].sort() : [];
+  if (typeof value?.version !== "string" || have.length !== want.length || have.some((id, index) => id !== want[index])) {
+    throw new AppError("This merge proposal is out of date or incomplete. Reject it and ask again.", "CHANGES_INVALID", 422);
   }
+  return value.version;
 }

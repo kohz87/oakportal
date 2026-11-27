@@ -13,16 +13,27 @@ export async function removeBackupLock(ctx: Ctx, input: unknown): Promise<Backup
   const data = parseOrThrow(removeBackupLockSchema, input);
   assertBackupWriter(ctx);
   await requirePermission(ctx, "backup", "update");
-  await assertCurrentPassword(await readBackupLock(), data.currentPassword);
+  const record = await readBackupLock();
+  await assertCurrentPassword(ctx, record, data.currentPassword);
+  const changedAt = new Date();
   await commitBackupLock(
     ctx,
-    { passwordVerifier: null, lockSalt: null, wrappedKeyCiphertext: null, passwordUpdatedAt: new Date() },
+    {
+      passwordVerifier: null,
+      lockSalt: null,
+      wrappedKeyCiphertext: null,
+      scryptLogN: null,
+      scryptR: null,
+      scryptP: null,
+      passwordUpdatedAt: changedAt,
+    },
     {
       action: "BACKUP_LOCK_REMOVED",
       resource: "backup",
       resourceId: "backup-lock",
       summary: "Backup password removed. New backups are not locked. Earlier locked backups still need their password.",
     },
+    record?.verifier ?? null,
   );
-  return { locked: false, changedAt: new Date() };
+  return { locked: false, changedAt };
 }

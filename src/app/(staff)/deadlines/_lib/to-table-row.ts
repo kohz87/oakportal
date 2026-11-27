@@ -11,6 +11,7 @@ export type DeadlineListRow = {
   companyName: string | null;
   serviceName: string | null;
   milestoneKey: string;
+  ruleName?: string | null;
   periodKey: string | null;
   dueDay: string;
   ownerName: string | null;
@@ -41,7 +42,7 @@ export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch)
     href: deadlineHref(search, { deadline: row.id }),
     company: row.companyName ?? "Unknown client",
     service: row.serviceName ?? "No service",
-    deadline: row.milestoneKey,
+    deadline: row.ruleName ?? row.milestoneKey,
     period: row.periodKey ?? "—",
     due: formatDate(new Date(row.dueDay + "T00:00:00.000Z")),
     owner: row.ownerName ?? "Unassigned",

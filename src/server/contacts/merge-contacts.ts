@@ -2,7 +2,7 @@ import type { CompanyContact, Contact } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError, PermissionError } from "@/lib/errors";
+import { ConflictError, NotFoundError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { comparableValue } from "./comparable-value";
@@ -10,6 +10,9 @@ import { contactFingerprint } from "./contact-fingerprint";
 import { linkKey } from "./link-key";
 import { mergeContactDetails } from "./merge-contact-details";
 import { mergeContactIdNumber } from "./merge-contact-id-number";
+import { guardContactRows } from "./merge-contacts-guard-rows";
+import { assertNoIdNumberMoves } from "./merge-contacts-id-guard";
+import { mergeContactsVersion } from "./merge-contacts-version";
 import { mergeContactReferences } from "./merge-contact-references";
 import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
 import { mergeContactsSchema } from "./schemas";
@@ -20,7 +23,9 @@ import { snapshotOf } from "./snapshot-of";
 // detail the master already has is folded in (not duplicated). An ID number the master lacks moves to it, and the
 // sources' ID columns are cleared. Sources are soft-deleted (deletedAt).
 // The idempotencyKey makes a repeated call return the first result instead of merging again.
-export async function mergeContacts(ctx: Ctx, input: unknown) {
+// options.expectedVersion (from mergeContactsVersion) is checked inside the transaction and refuses a stale merge.
+// options.moveIdNumber: false (merges an agent proposed) refuses when an ID number would move, and never moves one.
+export async function mergeContacts(ctx: Ctx, input: unknown, options: { expectedVersion?: string; moveIdNumber?: boolean } = {}) {
   await requirePermission(ctx, "contacts", "delete");
   const data = parseOrThrow(mergeContactsSchema, input);
   const approverId = ctx.userId;
@@ -46,6 +51,12 @@ export async function mergeContacts(ctx: Ctx, input: unknown) {
       if (!row) throw new NotFoundError("A source contact was not found.");
       sources.push(row);
     }
+
+    if (options.expectedVersion !== undefined && options.expectedVersion !== (await mergeContactsVersion(tx, allIds))) {
+      throw new ConflictError("A contact changed after the proposal was made. Propose the merge again.");
+    }
+    if (options.moveIdNumber === false) assertNoIdNumberMoves(master, sources);
+    await guardContactRows(tx, [master, ...sources]);
 
     const details = await tx.contactDetail.findMany({
       where: { contactId: { in: allIds }, deletedAt: null, detailType: { in: ["EMAIL", "PHONE"] } },

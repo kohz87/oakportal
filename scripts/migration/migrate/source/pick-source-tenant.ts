@@ -1,14 +1,12 @@
-import { SOURCE_IDENTITY } from "../source-map/source-identity";
-import type { SourceConnection } from "./source-connection";
+import { listSourceTenants } from "./list-source-tenants";
+import type { SourceTenant } from "./list-source-tenants";
+import type { SourcePort } from "./source-port";
 
-export type SourceTenant = { id: string; name: string; slug: string };
+export type { SourceTenant };
 
 // The Oakcloud tenant to copy. One tenant in the source is picked automatically; with more, SOURCE_TENANT_SLUG names it.
-export async function pickSourceTenant(source: SourceConnection, requestedSlug: string | undefined): Promise<SourceTenant> {
-  const t = SOURCE_IDENTITY.Workspace;
-  const rows = await source.query<SourceTenant>(
-    `SELECT "${t.cols.id}" AS id, "${t.cols.name}" AS name, "${t.cols.slug}" AS slug FROM "${t.table}" ORDER BY "${t.cols.slug}"`,
-  );
+export async function pickSourceTenant(source: SourcePort, requestedSlug: string | undefined): Promise<SourceTenant> {
+  const rows = await listSourceTenants(source);
   if (requestedSlug) {
     const match = rows.find((r) => r.slug === requestedSlug);
     if (!match) throw new Error("SOURCE_TENANT_SLUG does not match a tenant in the source");

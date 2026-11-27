@@ -426,9 +426,52 @@ src/server/client-services/matches-service-search.test.ts — Tests the company,
 src/server/client-services/matches-service-search.ts — True when search text is in the service name, company name or UEN
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
 src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
+src/server/client-services/compute-service-warnings.test.ts — tests for the warning lines
+src/server/client-services/compute-service-warnings.ts — builds the warning lines for one service
+src/server/client-services/load-roster-signals.ts — loads Warnings and Billing data for the services roster
+src/server/client-services/pick-next-billing.test.ts — tests for the next billing pick
+src/server/client-services/pick-next-billing.ts — picks the next open billing date and its status
 src/server/pipelines/archive-marker.ts — Reason marker that makes a soft-deleted pipeline an archived one
 src/server/pipelines/archive-pipeline.ts — Archives a pipeline (pipelines:update, audited)
 src/server/pipelines/copy-pipeline-name.test.ts — Tests the '<name> (copy)' naming
 src/server/pipelines/copy-pipeline-name.ts — Builds '<name> (copy)' within the 200 character limit
 src/server/pipelines/duplicate-pipeline.ts — Duplicates a pipeline with its stages and settings as a draft (pipelines:create, audited)
 src/server/pipelines/unarchive-pipeline.ts — Unarchives a pipeline (pipelines:update, audited)
+src/server/migration-import/oakcloud-backup/backup-handle.ts — handle type for an opened backup (manifest, readTableRows, readFileBytes, dispose)
+src/server/migration-import/oakcloud-backup/backup-import-error.ts — error class for every refusal, with messages that carry no secrets or row values
+src/server/migration-import/oakcloud-backup/check-entry-name.ts — allows only manifest, db/<table>.jsonl and files/<key> entries
+src/server/migration-import/oakcloud-backup/check-manifest-entries.ts — confirms every manifest table and file was extracted
+src/server/migration-import/oakcloud-backup/check-manifest-format.ts — refuses non-Oakcloud or unsupported-version manifests
+src/server/migration-import/oakcloud-backup/constants.ts — Oakcloud layout constants (magic, sizes, fixed scrypt parameters, name limit)
+src/server/migration-import/oakcloud-backup/create-archive-decipher.ts — AES-256-GCM decipher with the file tag set
+src/server/migration-import/oakcloud-backup/create-byte-budget.ts — counts decompressed bytes against the limit before each entry opens
+src/server/migration-import/oakcloud-backup/create-entry-splitter.ts — splits the decompressed stream into entries written exclusively to staging
+src/server/migration-import/oakcloud-backup/decode-oakcloud-secret.ts — plain value for oakcloud-plain:, otherwise locked
+src/server/migration-import/oakcloud-backup/decrypt-and-split.ts — streams ciphertext through decipher, gunzip and splitter
+src/server/migration-import/oakcloud-backup/derive-backup-key.ts — scrypt key derivation with the fixed parameters
+src/server/migration-import/oakcloud-backup/drain-stream.ts — last pipeline stage that discards bytes already written to disk
+src/server/migration-import/oakcloud-backup/entry-header.ts — parses one entry header (name length, name, size)
+src/server/migration-import/oakcloud-backup/entry-target.ts — resolves an entry path under staging and refuses escapes
+src/server/migration-import/oakcloud-backup/extract-archive.ts — extracts the whole archive to staging, removing it on failure
+src/server/migration-import/oakcloud-backup/is-safe-storage-key.ts — predicate for safe storage keys
+src/server/migration-import/oakcloud-backup/make-staging-dir.ts — creates a fresh staging folder
+src/server/migration-import/oakcloud-backup/manifest-schema.ts — zod schema for FullBackupManifest (format 1) and its type
+src/server/migration-import/oakcloud-backup/open-entry-file.ts — creates an entry file exclusively
+src/server/migration-import/oakcloud-backup/open-oakcloud-backup.ts — opens a backup and returns the read-only handle
+src/server/migration-import/oakcloud-backup/parse-archive-header.ts — checks magic, version and length; returns salt and IV
+src/server/migration-import/oakcloud-backup/parse-row-line.ts — parses one JSONL row, keeping exact text for listed numbers
+src/server/migration-import/oakcloud-backup/read-archive-frame.ts — reads the header and trailing tag only
+src/server/migration-import/oakcloud-backup/read-backup-file-bytes.ts — reads a stored file by manifest key with size and SHA-256 checks
+src/server/migration-import/oakcloud-backup/read-backup-manifest.ts — reads and validates manifest.json
+src/server/migration-import/oakcloud-backup/read-exactly.ts — reads a fixed-size span or fails
+src/server/migration-import/oakcloud-backup/read-import-limit.ts — reads OAKCLOUD_IMPORT_MAX_BYTES (default 50 GB)
+src/server/migration-import/oakcloud-backup/read-table-rows.ts — streams one manifest table's rows and checks the row count
+src/server/migration-import/oakcloud-backup/remove-staging-dir.ts — removes a staging folder
+src/server/migration-import/oakcloud-backup/scan-top-level-numbers.ts — exact text of top-level numeric members
+src/server/migration-import/oakcloud-backup/sha256-hex.ts — SHA-256 hex digest
+src/server/migration-import/oakcloud-backup/skip-space.ts — JSON token skippers used by the number scanner
+src/server/migration-import/oakcloud-backup/skip-string.ts — JSON token skippers used by the number scanner
+src/server/migration-import/oakcloud-backup/skip-value.ts — JSON token skippers used by the number scanner
+src/server/migration-import/oakcloud-backup/split-safe-path.ts — splits a path, refusing traversal, absolute paths, backslashes and NUL
+src/server/migration-import/oakcloud-backup/to-backup-error.ts — maps failures to a refusal (disk errors reported as disk)
+src/server/migration-import/oakcloud-backup/write-all.ts — writes a full buffer to a file descriptor

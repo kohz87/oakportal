@@ -10,7 +10,7 @@ describe("readVaultListParams and buildVaultHref", () => {
   });
 
   it("drops unknown statuses and categories and keeps the rest", () => {
-    const params = readVaultListParams({ status: "approved", category: "NOT_A_CATEGORY", q: "  two years  ", view: "search" });
+    const params = readVaultListParams({ status: "bogus", category: "NOT_A_CATEGORY", q: "  two years  ", view: "search" });
     expect(params.status).toBe("all");
     expect(params.category).toBe("");
     expect(buildVaultHref(params)).toBe("/documents/vault?view=search&q=two+years");

@@ -40,7 +40,7 @@ export async function prepareRow(
     const file = wanted ? await importSourceFile(ctx, rule, row) : null;
     if (file === null && wanted && rule.required) return SKIP(`required file for ${rule.to} is missing or refused`, true);
     if (file === null && wanted && typeof row[rule.key] === "string" && row[rule.key] !== "") {
-      notes.push(`file for ${rule.to} (${String(row[rule.key])}) could not be copied; left empty`);
+      notes.push(`file for ${rule.to} could not be copied; left empty`);
     }
     data[rule.to] = file?.id ?? null;
     handled.add(rule.to);

@@ -10,12 +10,14 @@ import { commitBackupLock } from "@/lib/backup/lock/commit-backup-lock";
 import { setBackupLockSchema } from "./lock-schemas";
 import type { BackupLockStatus } from "./get-backup-lock-status";
 
-// Sets the backup password for the first time. Only the verifier and the sealed key are stored. Later backups are locked.
+// Sets the backup password for the first time. Only the verifier, the sealed key and the scrypt settings are stored. Later
+// backups are locked. The write only matches while no password is set, so two people setting one at once cannot both win.
 export async function setBackupLock(ctx: Ctx, input: unknown): Promise<BackupLockStatus> {
   const data = parseOrThrow(setBackupLockSchema, input);
   assertBackupWriter(ctx);
   await requirePermission(ctx, "backup", "update");
-  if (await readBackupLock()) throw new ConflictError("A backup password is already set. Change it instead.");
+  const record = await readBackupLock();
+  if (record) throw new ConflictError("A backup password is already set. Change it instead.");
   const material = await createLockMaterial(data.password);
   const changedAt = new Date();
   await commitBackupLock(
@@ -24,6 +26,9 @@ export async function setBackupLock(ctx: Ctx, input: unknown): Promise<BackupLoc
       passwordVerifier: material.verifier,
       lockSalt: material.lockSalt.toString("base64"),
       wrappedKeyCiphertext: wrapKeyEncryptionKey(material.kek),
+      scryptLogN: material.kdf.logN,
+      scryptR: material.kdf.r,
+      scryptP: material.kdf.p,
       passwordUpdatedAt: changedAt,
     },
     {
@@ -32,6 +37,7 @@ export async function setBackupLock(ctx: Ctx, input: unknown): Promise<BackupLoc
       resourceId: "backup-lock",
       summary: "Backup password set. New backups are locked with it.",
     },
+    null,
   );
   return { locked: true, changedAt };
 }

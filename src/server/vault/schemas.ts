@@ -22,7 +22,7 @@ export const uploadVaultSchema = z.object({
 });
 
 export const listVaultSchema = z.object({
-  status: z.enum(["all", "queued", "processing", "review", "failed", "duplicates"]).default("all"),
+  status: z.enum(["all", "queued", "processing", "review", "failed", "duplicates", "approved"]).default("all"),
   category: z.enum(DocumentCategory).nullable().optional(),
   companyId: optionalId,
   tagId: optionalId,

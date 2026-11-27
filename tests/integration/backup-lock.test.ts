@@ -2,7 +2,7 @@ import "./load-test-env";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { gzipBytes } from "@/lib/backup/gzip-bytes";
 import { isLockedBackup } from "@/lib/backup/lock/is-locked-backup";
@@ -24,7 +24,14 @@ import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-statu
 import { removeBackupLock } from "@/server/backups/lock/remove-backup-lock";
 import { sealBackupBytes } from "@/server/backups/lock/seal-backup-bytes";
 import { setBackupLock } from "@/server/backups/lock/set-backup-lock";
-import { LOCKED_BACKUP_MIME_TYPE } from "@/lib/backup/lock/lock-constants";
+import { randomBytes } from "node:crypto";
+import { commitBackupLock } from "@/lib/backup/lock/commit-backup-lock";
+import { createLockMaterial } from "@/lib/backup/lock/create-lock-material";
+import { LOCKED_BACKUP_MIME_TYPE, SCRYPT_DEFAULT } from "@/lib/backup/lock/lock-constants";
+import { readBackupLock } from "@/lib/backup/lock/read-backup-lock";
+import { sealLockedBackup } from "@/lib/backup/lock/seal-locked-backup";
+import { wrapKeyEncryptionKey } from "@/lib/backup/lock/wrap-key-encryption-key";
+import { assertFilePassword, PASSWORD_REFUSED } from "@/server/backups/lock/assert-file-password";
 import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
 import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
@@ -70,6 +77,17 @@ async function storeLockedBackup(bytes: Uint8Array): Promise<string> {
 
 let releaseMutex: () => Promise<void>;
 
+// The password attempts are limited per person and per backup, so each test starts with a clean count.
+// Lock changes are audited in every workspace of the install (a big test database has thousands), so the rows written
+// into other workspaces are removed again.
+async function clearOtherWorkspaceAudits(): Promise<void> {
+  await db.auditLog.deleteMany({ where: { action: { startsWith: "BACKUP_LOCK_" }, summary: { contains: "changed from another workspace" } } });
+}
+
+async function clearPasswordAttempts(): Promise<void> {
+  await db.authAttempt.deleteMany({ where: { key: { startsWith: "backup-password:" } } });
+}
+
 beforeAll(async () => {
   releaseMutex = await holdBackupLockMutex();
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-backup-lock-"));
@@ -79,12 +97,16 @@ beforeAll(async () => {
   const user = await makeUser({ name: "Mei Ling Tan" });
   const role = await makeRole(ws.workspaceId, FULL as unknown as [string, "READ" | "CREATE" | "UPDATE" | "DELETE"][]);
   ctx = personCtx(user.id, ws.workspaceId, role.id);
-});
+}, 120_000);
+
+beforeEach(clearPasswordAttempts);
+afterEach(clearOtherWorkspaceAudits);
 
 afterAll(async () => {
+  await clearPasswordAttempts();
   await db.backupSettings.updateMany({
     where: { id: "default" },
-    data: { passwordVerifier: null, lockSalt: null, wrappedKeyCiphertext: null },
+    data: { passwordVerifier: null, lockSalt: null, wrappedKeyCiphertext: null, scryptLogN: null, scryptR: null, scryptP: null },
   });
   await deleteTestWorkspace(db, ws.workspaceId);
   await db.$disconnect();
@@ -128,7 +150,7 @@ describe("backup password lock", () => {
   it("download: a locked backup needs its password typed again", async () => {
     const backupId = await storeLockedBackup((await sealBackupBytes(GZ)).bytes);
     await expect(confirmLockedDownload(ctx, { backupId, password: WRONG })).rejects.toThrow(ValidationError);
-    expect(await confirmLockedDownload(ctx, { backupId, password: PASSWORD })).toEqual({ locked: true });
+    expect(await confirmLockedDownload(ctx, { backupId, password: PASSWORD })).toMatchObject({ locked: true });
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCKED_DOWNLOAD" } });
     expect(audit).toBe(1);
   }, TIMEOUT);
@@ -151,9 +173,9 @@ describe("backup password lock", () => {
     expect(stored?.name.endsWith(".oakbackup")).toBe(true);
     await expect(downloadWorkspaceBackup(ctx, { backupId: row.id })).rejects.toThrow(/locked/);
     await expect(confirmLockedDownload(ctx, { backupId: row.id, password: WRONG })).rejects.toThrow(ValidationError);
-    expect(await confirmLockedDownload(ctx, { backupId: row.id, password: PASSWORD })).toEqual({ locked: true });
-    const file = await downloadWorkspaceBackup(ctx, { backupId: row.id }, { passwordConfirmed: true });
-    expect(isLockedBackup(file.bytes)).toBe(true);
+    expect(await confirmLockedDownload(ctx, { backupId: row.id, password: PASSWORD })).toMatchObject({ locked: true });
+    const confirmed = await confirmLockedDownload(ctx, { backupId: row.id, password: PASSWORD });
+    expect(confirmed.locked && isLockedBackup(confirmed.file.bytes)).toBe(true);
     await expect(previewWorkspaceRestore(ctx, { backupId: row.id })).rejects.toThrow(ValidationError);
     const preview = await previewWorkspaceRestore(ctx, { backupId: row.id, password: PASSWORD });
     expect(preview.backupId).toBe(row.id);
@@ -172,7 +194,7 @@ describe("backup password lock", () => {
     expect(status.locked).toBe(true);
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCK_CHANGED" } });
     expect(audit).toBe(1);
-    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: PASSWORD })).toEqual({ locked: true });
+    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: PASSWORD })).toMatchObject({ locked: true });
     await expect(confirmLockedDownload(ctx, { backupId: oldFile, password: NEW_PASSWORD })).rejects.toThrow(ValidationError);
     const fresh = await sealBackupBytes(GZ);
     expect(Buffer.from(await openLockedBackupWithPassword(fresh.bytes, NEW_PASSWORD))).toEqual(Buffer.from(GZ));
@@ -190,6 +212,71 @@ describe("backup password lock", () => {
     expect(Buffer.from(plain.bytes)).toEqual(Buffer.from(GZ));
     const audit = await db.auditLog.count({ where: { workspaceId: ws.workspaceId, action: "BACKUP_LOCK_REMOVED" } });
     expect(audit).toBe(1);
-    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: NEW_PASSWORD })).toEqual({ locked: true });
+    expect(await confirmLockedDownload(ctx, { backupId: oldFile, password: NEW_PASSWORD })).toMatchObject({ locked: true });
+  }, TIMEOUT);
+});
+
+describe("backup password lock: limits, key settings and concurrent changes", () => {
+  it("refuses the sixth password attempt within a minute (per person and per backup), without reading the file", async () => {
+    await setBackupLock(ctx, { password: PASSWORD, confirmPassword: PASSWORD });
+    const backupId = await storeLockedBackup((await sealBackupBytes(GZ)).bytes);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await expect(confirmLockedDownload(ctx, { backupId, password: WRONG })).rejects.toThrow(ValidationError);
+    }
+    const sixth = confirmLockedDownload(ctx, { backupId, password: PASSWORD });
+    await expect(sixth).rejects.toMatchObject({ code: "RATE_LIMITED", httpStatus: 429 });
+    await expect(openBackupForRestore(ctx, { backupId, password: PASSWORD })).rejects.toMatchObject({ httpStatus: 429 });
+    await expect(removeBackupLock(ctx, { currentPassword: PASSWORD })).rejects.toMatchObject({ httpStatus: 429 });
+  }, TIMEOUT);
+
+  it("a file made under the current lock is checked by the verifier alone, and a miss is final", async () => {
+    const record = await readBackupLock();
+    // Sealed with an unrelated key but the current lock's salt: only the verifier can say yes, no decryption happens.
+    const bytes = sealLockedBackup(GZ, randomBytes(32), record!.lockSalt, SCRYPT_DEFAULT);
+    expect(await assertFilePassword(bytes, PASSWORD)).toBeNull();
+    await expect(assertFilePassword(bytes, WRONG)).rejects.toThrow(PASSWORD_REFUSED);
+  }, TIMEOUT);
+
+  it("stores the scrypt settings with the lock and seals with them; refuses to seal without them", async () => {
+    const row = await db.backupSettings.findUniqueOrThrow({ where: { id: "default" } });
+    expect([row.scryptLogN, row.scryptR, row.scryptP]).toEqual([SCRYPT_DEFAULT.logN, SCRYPT_DEFAULT.r, SCRYPT_DEFAULT.p]);
+    await db.backupSettings.update({ where: { id: "default" }, data: { scryptLogN: null } });
+    await expect(sealBackupBytes(GZ)).rejects.toThrow(/key settings/);
+    await db.backupSettings.update({ where: { id: "default" }, data: { scryptLogN: SCRYPT_DEFAULT.logN } });
+    expect((await sealBackupBytes(GZ)).locked).toBe(true);
+  }, TIMEOUT);
+
+  it("a change that lost the race is refused, and every workspace gets the audit entry", async () => {
+    const other = await createTestWorkspace(db, "backup-lock-other");
+    const material = await createLockMaterial("Somebody else 2027 passwords");
+    const values = {
+      passwordVerifier: material.verifier,
+      lockSalt: material.lockSalt.toString("base64"),
+      wrappedKeyCiphertext: wrapKeyEncryptionKey(material.kek),
+      scryptLogN: material.kdf.logN,
+      scryptR: material.kdf.r,
+      scryptP: material.kdf.p,
+      passwordUpdatedAt: new Date(),
+    };
+    const audit = { action: "BACKUP_LOCK_CHANGED", resource: "backup", resourceId: "backup-lock", summary: "Backup password changed." };
+    await expect(commitBackupLock(ctx, values, audit, "not the stored verifier")).rejects.toThrow(ConflictError);
+    const current = (await readBackupLock())!.verifier;
+    await commitBackupLock(ctx, values, audit, current);
+    for (const workspaceId of [ws.workspaceId, other.workspaceId]) {
+      expect(await db.auditLog.count({ where: { workspaceId, action: "BACKUP_LOCK_CHANGED", summary: { startsWith: "Backup password changed." } } })).toBeGreaterThan(0);
+    }
+    await deleteTestWorkspace(db, other.workspaceId);
+    await removeBackupLock(ctx, { currentPassword: "Somebody else 2027 passwords" });
+  }, TIMEOUT);
+
+  it("two people setting the first password at once: one wins, the other is refused", async () => {
+    const results = await Promise.allSettled([
+      setBackupLock(ctx, { password: PASSWORD, confirmPassword: PASSWORD }),
+      setBackupLock(ctx, { password: NEW_PASSWORD, confirmPassword: NEW_PASSWORD }),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(rejected.reason).toBeInstanceOf(ConflictError);
   }, TIMEOUT);
 });

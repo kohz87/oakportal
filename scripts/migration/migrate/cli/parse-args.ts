@@ -1,3 +1,5 @@
+import { isWorkspaceSlug } from "./is-workspace-slug";
+
 export const MODULE_NAMES = ["identity", "crm", "setup", "work", "docs", "esigning", "forms", "money", "audit"] as const;
 export type ModuleName = (typeof MODULE_NAMES)[number];
 
@@ -6,8 +8,6 @@ export interface CliOptions {
   dryRun: boolean;
   only: ModuleName | null;
 }
-
-const SLUG = /^[a-z0-9][a-z0-9-]{1,62}$/;
 
 // Reads --workspace-slug <slug> (or --workspace-slug=<slug>), --dry-run and --only <module>. Anything else is an error.
 export function parseArgs(argv: string[]): CliOptions {
@@ -32,6 +32,6 @@ export function parseArgs(argv: string[]): CliOptions {
     else throw new Error(`Unknown argument ${flag}`);
   }
   if (workspaceSlug === null) throw new Error("--workspace-slug is required");
-  if (!SLUG.test(workspaceSlug)) throw new Error("--workspace-slug must be lower case letters, digits and dashes");
+  if (!isWorkspaceSlug(workspaceSlug)) throw new Error("--workspace-slug must be lower case letters, digits and dashes");
   return { workspaceSlug, dryRun, only };
 }

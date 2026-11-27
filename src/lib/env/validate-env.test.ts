@@ -27,6 +27,13 @@ describe("validateEnv", () => {
     ).toEqual({ ok: true });
   });
 
+  it("checks the Oakcloud import settings", () => {
+    expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_ENABLED: "false", OAKCLOUD_IMPORT_MAX_BYTES: "1048576" })).toEqual({ ok: true });
+    expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "" })).toEqual({ ok: true });
+    expect(() => validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_ENABLED: "yes" })).toThrow("OAKCLOUD_IMPORT_ENABLED must be true or false");
+    expect(() => validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "50GB" })).toThrow("OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes");
+  });
+
   it("treats empty optional values as unset", () => {
     expect(validateEnv({ ...GOOD_ENV, APP_SURFACE: "", APP_URL: "", COOKIE_SECURE: "" })).toEqual({ ok: true });
   });

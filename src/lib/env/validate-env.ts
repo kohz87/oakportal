@@ -42,6 +42,8 @@ const schema = z.object({
   APP_PUBLIC_URL: z.url({ error: "APP_PUBLIC_URL must be a full URL such as https://docs.example.com" }).optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
+  OAKCLOUD_IMPORT_ENABLED: z.enum(["true", "false"], { error: "OAKCLOUD_IMPORT_ENABLED must be true or false" }).optional(),
+  OAKCLOUD_IMPORT_MAX_BYTES: z.string().regex(/^[1-9][0-9]{0,15}$/, { error: "OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes" }).optional(),
 });
 
 // Checks the environment at startup. Empty values count as unset.

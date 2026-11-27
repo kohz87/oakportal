@@ -13,12 +13,24 @@ export async function migrateMemberships(ctx: MigrationContext): Promise<ModuleR
   const result = emptyResult("identity");
   const ura = SOURCE_IDENTITY.UserRoleAssignment;
   const role = SOURCE_IDENTITY.Role;
-  const rows = await ctx.source.query<{ id: string; userId: string; roleName: string; companyId: string | null }>(
-    `SELECT ura."${ura.cols.id}" AS id, ura."${ura.cols.userId}" AS "userId", r."${role.cols.name}" AS "roleName", ura."${ura.cols.companyId}" AS "companyId"
-     FROM "${ura.table}" ura JOIN "${role.table}" r ON r."${role.cols.id}" = ura."${ura.cols.roleId}"
-     WHERE r."${role.cols.tenantId}" = $1`,
-    [ctx.sourceTenantId],
-  );
+  const assignments = await ctx.source.readTable({
+    table: ura.table,
+    columns: [ura.cols.id, ura.cols.userId, ura.cols.roleId, ura.cols.companyId],
+    orderBy: [ura.cols.id],
+  });
+  const roles = await ctx.source.readTable({
+    table: role.table,
+    columns: [role.cols.id, role.cols.name],
+    tenant: { column: role.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+  });
+  const roleNames = new Map(roles.map((r) => [String(r[role.cols.id]), String(r[role.cols.name])]));
+  // An assignment counts only when its role belongs to this tenant (the same rule the join applied).
+  const rows = assignments.flatMap((a) => {
+    const roleName = roleNames.get(String(a[ura.cols.roleId]));
+    if (roleName === undefined) return [];
+    const companyId = a[ura.cols.companyId];
+    return [{ id: String(a[ura.cols.id]), userId: String(a[ura.cols.userId]), roleName, companyId: companyId === null ? null : String(companyId) }];
+  });
   const rankOf = (name: string): number => {
     const i = (ROLE_RANK as readonly string[]).indexOf(name);
     return i === -1 ? ROLE_RANK.length : i;

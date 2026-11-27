@@ -57,7 +57,7 @@ beforeAll(async () => {
   storageDir = await mkdtemp(join(tmpdir(), "oakportal-backups-"));
   process.env.STORAGE_PATH = storageDir;
   db = await loadTestDb();
-});
+}, 120_000);
 
 afterAll(async () => {
   for (const id of created) await deleteTestWorkspace(db, id);

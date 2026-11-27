@@ -1,0 +1,30 @@
+import { check } from "./check.mjs";
+import { clickUntil } from "./click-until.mjs";
+import { go } from "./go.mjs";
+import { state } from "./state.mjs";
+
+// Walks the New envelope wizard from a finalised generated document to the review step, with one signer,
+// delivery by email and a plain signing link (no one-time code).
+export async function buildEnvelope(page, signerName, signerEmail) {
+  await go(page, state.generatedPath);
+  const href = await page.getByRole("link", { name: "Send for e-signing" }).getAttribute("href");
+  check(href, "a Send for e-signing link on the finalised document");
+  await go(page, href);
+  await page.getByText("1 document", { exact: true }).waitFor({ timeout: 30000 });
+  await clickUntil(page.getByRole("button", { name: "Next: signers" }), page.getByText("Someone else"));
+  await page.getByLabel("Name", { exact: true }).fill(signerName);
+  await page.locator('input[placeholder="name@client.example"]').fill(signerEmail);
+  await page.getByRole("button", { name: "Add signer" }).click();
+  await page.getByText("1 added").waitFor({ timeout: 20000 });
+  const auto = page.getByRole("button", { name: "Auto-place signature blocks" });
+  await clickUntil(page.getByRole("button", { name: "Next: place fields" }), auto);
+  await auto.click();
+  await page.waitForTimeout(2500);
+  const email = page.getByRole("tab", { name: "Email the signers" });
+  await clickUntil(page.getByRole("button", { name: "Next: delivery and rules" }), email);
+  await email.click();
+  await page.locator("select").filter({ hasText: "Signing link only" }).selectOption({ label: "Signing link only" });
+  const send = page.getByRole("button", { name: /^Send to 1 signer/ });
+  await clickUntil(page.getByRole("button", { name: /^Next: review/ }), send);
+  return send;
+}

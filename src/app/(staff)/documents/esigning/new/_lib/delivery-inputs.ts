@@ -6,8 +6,9 @@ import type { WizardDelivery } from "./wizard-types";
 export function deliveryInput(delivery: WizardDelivery, now: Date) {
   return {
     deliveryMethod: delivery.method === "email" ? ("EMAIL" as const) : ("SHARE_LINK" as const),
-    emailSubject: delivery.subject.trim() || null,
-    emailMessage: delivery.message.trim() || null,
+    // Blank text is sent as "": the service reads "" as clear this text, while null is not accepted.
+    emailSubject: delivery.subject.trim(),
+    emailMessage: delivery.message.trim(),
     expiresAt: expiresAtFromDays(delivery.expiryDays, now),
     remindersEnabled: delivery.remindersOn,
     reminderEveryDays: delivery.remindersOn ? delivery.everyDays : null,
@@ -15,6 +16,7 @@ export function deliveryInput(delivery: WizardDelivery, now: Date) {
     notifySignersOnCompletion: delivery.notifySignersOnCompletion,
     copyCcOnCompletion: delivery.copyCcOnCompletion,
     attachCertificate: delivery.attachCertificate,
-    saveToSharePoint: delivery.saveToSharePoint,
+    // SharePoint filing is not available until after launch, so a new envelope never asks for it.
+    saveToSharePoint: false,
   };
 }

@@ -32,9 +32,21 @@ async function tenant(label: string, grants: [string, PermissionAction][]) {
   return { ws, user, ctx: personCtx(user.id, ws.id, role.id) };
 }
 
-async function record(ctx: Ctx, action: string, resource: string, summary: string, extra: { before?: object; after?: object } = {}) {
+async function record(
+  ctx: Ctx,
+  action: string,
+  resource: string,
+  summary: string,
+  extra: { before?: object; after?: object } = {},
+) {
   return getScopedDb(ctx).$transaction((tx) =>
-    writeAudit(tx, ctx, { action, resource, resourceId: "r-" + action, summary, ...extra }),
+    writeAudit(tx, ctx, {
+      action,
+      resource,
+      resourceId: "r-" + action,
+      summary,
+      ...extra,
+    }),
   );
 }
 
@@ -44,16 +56,30 @@ afterAll(async () => {
 
 describe("audit log", () => {
   it("lists, filters by channel and actor, and counts by channel", async () => {
+    // Backup-lock tests write a system audit row into every workspace at any moment, so assert only on the rows this test wrote.
     const { ctx } = await tenant("audit-list", AUDIT_READ);
     const agentCtx: Ctx = { ...ctx, actor: "agent", channel: "mcp" };
     const systemCtx = makeSystemCtx(ctx.workspaceId, "Arjun Nair");
-    await record(ctx, "COMPANY_UPDATED", "companies", "Updated Kopi Lane Holdings");
-    await record(agentCtx, "PROPOSAL_CREATED", "intake", "Drafted a change for review");
+    await record(
+      ctx,
+      "COMPANY_UPDATED",
+      "companies",
+      "Updated Kopi Lane Holdings",
+    );
+    await record(
+      agentCtx,
+      "PROPOSAL_CREATED",
+      "intake",
+      "Drafted a change for review",
+    );
     await record(systemCtx, "DOCUMENT_DELETED", "vault", "Deleted a receipt");
 
-    const all = await listAuditLog(ctx, {});
-    expect(all.total).toBe(3);
-    expect(all.rows[0]!.action).toBe("DOCUMENT_DELETED");
+    const mine = ["COMPANY_UPDATED", "PROPOSAL_CREATED", "DOCUMENT_DELETED"];
+    const all = await listAuditLog(ctx, { pageSize: 100 });
+    expect(all.total).toBeGreaterThanOrEqual(3);
+    const own = all.rows.filter((r) => mine.includes(r.action));
+    expect(own).toHaveLength(3);
+    expect(own[0]!.action).toBe("DOCUMENT_DELETED");
 
     const mcp = await listAuditLog(ctx, { channel: "MCP" });
     expect(mcp.rows.map((r) => r.action)).toEqual(["PROPOSAL_CREATED"]);
@@ -61,19 +87,33 @@ describe("audit log", () => {
     const byActor = await listAuditLog(ctx, { actor: "arjun" });
     expect(byActor.rows.map((r) => r.action)).toEqual(["DOCUMENT_DELETED"]);
 
-    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Singapore" });
-    expect((await listAuditLog(ctx, { from: today, to: today })).total).toBe(3);
-    expect((await listAuditLog(ctx, { from: "2001-01-01", to: "2001-01-02" })).total).toBe(0);
+    const today = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Singapore",
+    });
+    expect((await listAuditLog(ctx, { from: today, to: today })).total).toBeGreaterThanOrEqual(3);
+    expect(
+      (await listAuditLog(ctx, { from: "2001-01-01", to: "2001-01-02" })).total,
+    ).toBe(0);
 
     const stats = await countAuditStats(ctx, new Date(Date.now() - 60_000));
-    expect(stats).toEqual({ total: 3, mcp: 1, clientLink: 0 });
+    expect(stats.total).toBeGreaterThanOrEqual(3);
+    expect(stats).toMatchObject({ mcp: 1, clientLink: 0 });
   });
 
   it("pages the list with the filters kept", async () => {
     const { ctx } = await tenant("audit-page", AUDIT_READ);
-    for (let i = 0; i < 3; i++) await record(ctx, "NOTE_ADDED", "companies", "Note " + i);
-    const first = await listAuditLog(ctx, { pageSize: 2, page: 1, action: "NOTE" });
-    const second = await listAuditLog(ctx, { pageSize: 2, page: 2, action: "NOTE" });
+    for (let i = 0; i < 3; i++)
+      await record(ctx, "NOTE_ADDED", "companies", "Note " + i);
+    const first = await listAuditLog(ctx, {
+      pageSize: 2,
+      page: 1,
+      action: "NOTE",
+    });
+    const second = await listAuditLog(ctx, {
+      pageSize: 2,
+      page: 2,
+      action: "NOTE",
+    });
     expect(first.pageCount).toBe(2);
     expect(first.rows).toHaveLength(2);
     expect(second.rows).toHaveLength(1);
@@ -81,37 +121,57 @@ describe("audit log", () => {
 
   it("shows a change with its secret values redacted in the detail", async () => {
     const { ctx } = await tenant("audit-detail", AUDIT_READ);
-    await record(ctx, "CONNECTOR_UPDATED", "connectors", "Changed a connector", {
-      before: { name: "Mail", apiKeyEncrypted: "cipher-old" },
-      after: { name: "Mail relay", apiKeyEncrypted: "cipher-new" },
-    });
-    const row = (await listAuditLog(ctx, { action: "CONNECTOR_UPDATED" })).rows[0]!;
+    await record(
+      ctx,
+      "CONNECTOR_UPDATED",
+      "connectors",
+      "Changed a connector",
+      {
+        before: { name: "Mail", apiKeyEncrypted: "cipher-old" },
+        after: { name: "Mail relay", apiKeyEncrypted: "cipher-new" },
+      },
+    );
+    const row = (await listAuditLog(ctx, { action: "CONNECTOR_UPDATED" }))
+      .rows[0]!;
     const stored = await getAuditEntry(ctx, { entryId: row.id });
-    expect(stored.before).toEqual({ name: "Mail", apiKeyEncrypted: "cipher-old" });
+    expect(stored.before).toEqual({
+      name: "Mail",
+      apiKeyEncrypted: "cipher-old",
+    });
 
     const detail = await loadAuditDetail(ctx, row.id);
     expect(detail).not.toBeNull();
-    expect(detail!.rows.map((r) => r.path)).toEqual(["apiKeyEncrypted", "name"]);
+    expect(detail!.rows.map((r) => r.path)).toEqual([
+      "apiKeyEncrypted",
+      "name",
+    ]);
     expect(JSON.stringify(detail)).not.toMatch(/cipher-/);
     expect(await loadAuditDetail(ctx, "missing-entry-id")).toBeNull();
   });
 
   it("exports the filtered rows as CSV and audits the export", async () => {
     const { ctx } = await tenant("audit-export", AUDIT_READ);
-    await record(ctx, "COMPANY_UPDATED", "companies", "Updated a company", { before: { name: "A" }, after: { name: "B" } });
+    await record(ctx, "COMPANY_UPDATED", "companies", "Updated a company", {
+      before: { name: "A" },
+      after: { name: "B" },
+    });
     const result = await exportAuditLog(ctx, { action: "COMPANY_UPDATED" });
     expect(result.rows).toHaveLength(1);
     expect(result.truncated).toBe(false);
     const csv = buildAuditCsv(result.rows);
     expect(csv).toContain("Updated a company");
     expect(csv).not.toMatch(/before|after/i);
-    const logged = await db.auditLog.findFirst({ where: { workspaceId: ctx.workspaceId, action: "AUDIT_EXPORTED" } });
+    const logged = await db.auditLog.findFirst({
+      where: { workspaceId: ctx.workspaceId, action: "AUDIT_EXPORTED" },
+    });
     expect(logged).not.toBeNull();
   });
 
   it("refuses to list the audit log without the audit read permission", async () => {
     const { ctx } = await tenant("audit-denied", []);
     await expect(listAuditLog(ctx, {})).rejects.toBeInstanceOf(PermissionError);
-    await expect(exportAuditLog(ctx, {})).rejects.toBeInstanceOf(PermissionError);
+    await expect(exportAuditLog(ctx, {})).rejects.toBeInstanceOf(
+      PermissionError,
+    );
   });
 });

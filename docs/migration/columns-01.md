@@ -98,7 +98,7 @@ New in Oakportal with no Oakcloud source (default, or set by the migrator): `wor
 
 ### Step 6. Connector → Connector
 
-Oakcloud table `connectors`. Treatment: **COPY**. Type, provider and settings are worked out from the Oakcloud provider (OPENROUTER, ANTHROPIC, OPENAI become AI; SHAREPOINT becomes SHAREPOINT with provider microsoft-graph; others are not carried). credentials re-encrypted (Oakcloud cipher -> Oakportal cipher) after reshaping to the Oakportal connector form (MAPPING R10, R23). Rows with deletedAt, with no workspace, or of another tenant are skipped. Without `SOURCE_ENCRYPTION_KEY` no connector is migrated.
+Oakcloud table `connectors`. Treatment: **COPY**. Type, provider and settings are worked out from the Oakcloud provider (OPENROUTER, ANTHROPIC, OPENAI become AI; SHAREPOINT becomes SHAREPOINT with provider microsoft-graph; others are not carried). credentials re-encrypted (Oakcloud cipher -> Oakportal cipher) after reshaping to the Oakportal connector form (MAPPING R10, R23). Rows with deletedAt, with no workspace, or of another tenant are skipped. A connector whose secret is locked in the backup is not migrated, and the report says why.
 
 | Oakcloud column | Oakcloud type | Oakportal field | Transform |
 |---|---|---|---|

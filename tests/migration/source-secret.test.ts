@@ -57,7 +57,7 @@ describe("decryptSourceSecret", () => {
 
 describe("reencryptSourceSecret", () => {
   it("re-encrypts under Oakportal's key so decryptText reads it back", () => {
-    const out = reencryptSourceSecret(oakcloudEncrypt(PLAIN, KEY), KEY);
+    const out = reencryptSourceSecret(decryptSourceSecret(oakcloudEncrypt(PLAIN, KEY), KEY));
     expect(out).not.toBeNull();
     expect(out).toMatch(/^v1:/);
     expect(out).not.toContain("sk-or-made-up");
@@ -66,16 +66,16 @@ describe("reencryptSourceSecret", () => {
 
   it("applies the reshape before encrypting, and returns null when the reshape refuses", () => {
     const sealed = oakcloudEncrypt(PLAIN, KEY);
-    const shaped = reencryptSourceSecret(sealed, KEY, (plain) => ({ provider: "openrouter", apiKey: plain.apiKey }));
+    const shaped = reencryptSourceSecret(decryptSourceSecret(sealed, KEY), (plain) => ({ provider: "openrouter", apiKey: plain.apiKey }));
     expect(JSON.parse(decryptText(shaped as string))).toEqual({ provider: "openrouter", apiKey: "sk-or-made-up-secret-value" });
-    expect(reencryptSourceSecret(sealed, KEY, () => null)).toBeNull();
+    expect(reencryptSourceSecret(decryptSourceSecret(sealed, KEY), () => null)).toBeNull();
   });
 
   it("gives a fixed message, not the plain text, when the secret is not a JSON object", () => {
     for (const plain of ["not json: top-secret-token", "[1,2]", "\"text\""]) {
       let message = "";
       try {
-        reencryptSourceSecret(oakcloudEncrypt(plain, KEY), KEY);
+        reencryptSourceSecret(decryptSourceSecret(oakcloudEncrypt(plain, KEY), KEY));
       } catch (err) {
         message = (err as Error).message;
       }

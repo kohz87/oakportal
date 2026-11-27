@@ -8,11 +8,12 @@ import { isNewerExtraction } from "./is-newer-extraction";
 // latest extraction of each vault document is carried (MAPPING step 44), reshaped to Oakportal's columns.
 export async function shapeExtractionRows(rows: SourceRow[], ctx: MigrationContext): Promise<SourceRow[]> {
   const p = SOURCE_DOCS.ProcessingDocument;
-  const owners = await ctx.source.query<{ id: string; documentId: string }>(
-    `SELECT "${p.cols.id}" AS id, "${p.cols.documentId}" AS "documentId" FROM "${p.table}" WHERE "${p.cols.tenantId}" = $1`,
-    [ctx.sourceTenantId],
-  );
-  const documentOf = new Map(owners.map((r) => [r.id, r.documentId]));
+  const owners = await ctx.source.readTable({
+    table: p.table,
+    columns: [p.cols.id, p.cols.documentId],
+    tenant: { column: p.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+  });
+  const documentOf = new Map(owners.map((r) => [String(r[p.cols.id]), String(r[p.cols.documentId])]));
   const latest = new Map<string, SourceRow>();
   for (const row of rows) {
     const documentId = documentOf.get(String(row.processingDocumentId));

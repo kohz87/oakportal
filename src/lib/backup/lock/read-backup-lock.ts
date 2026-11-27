@@ -6,13 +6,25 @@ import type { BackupLockRecord } from "./backup-lock-record";
 export async function readBackupLock(): Promise<BackupLockRecord | null> {
   const row = await db.backupSettings.findUnique({
     where: { id: "default" },
-    select: { passwordVerifier: true, lockSalt: true, wrappedKeyCiphertext: true, passwordUpdatedAt: true },
+    select: {
+      passwordVerifier: true,
+      lockSalt: true,
+      wrappedKeyCiphertext: true,
+      scryptLogN: true,
+      scryptR: true,
+      scryptP: true,
+      passwordUpdatedAt: true,
+    },
   });
   if (!row?.passwordVerifier || !row.lockSalt) return null;
   return {
     verifier: row.passwordVerifier,
     lockSalt: Buffer.from(row.lockSalt, "base64"),
     wrappedKey: row.wrappedKeyCiphertext,
+    kdf:
+      row.scryptLogN !== null && row.scryptR !== null && row.scryptP !== null
+        ? { logN: row.scryptLogN, r: row.scryptR, p: row.scryptP }
+        : null,
     changedAt: row.passwordUpdatedAt,
   };
 }

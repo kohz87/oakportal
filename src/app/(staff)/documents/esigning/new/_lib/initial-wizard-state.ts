@@ -27,7 +27,7 @@ export function initialWizardState(companyId: string | null, companyName: string
       notifySignersOnCompletion: true,
       copyCcOnCompletion: true,
       attachCertificate: true,
-      saveToSharePoint: true,
+      saveToSharePoint: false,
     },
     documentIndex: 0,
     page: 1,

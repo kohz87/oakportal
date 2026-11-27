@@ -8,8 +8,11 @@ import { QUEUE_STATUS_GROUPS, STATUS_FILTER_KEYS, type StatusFilterKey } from ".
 // (signed copies, for example) have no processing record.
 export async function loadVaultStatusCounts(ctx: Ctx): Promise<Record<StatusFilterKey, number>> {
   const scoped = getScopedDb(ctx);
-  const [all, groups] = await Promise.all([
+  const [all, approved, groups] = await Promise.all([
     scoped.document.count({ where: buildVaultWhere({ status: "all" }) }),
+    scoped.vaultFinancialExtraction.count({
+      where: { reviewStatus: "APPROVED", document: { is: { deletedAt: null, isLatest: true } } },
+    }),
     scoped.processingDocument.groupBy({
       by: ["pipelineStatus", "duplicateStatus"],
       where: { document: { is: { deletedAt: null, isLatest: true } } },
@@ -18,6 +21,7 @@ export async function loadVaultStatusCounts(ctx: Ctx): Promise<Record<StatusFilt
   ]);
   const counts = Object.fromEntries(STATUS_FILTER_KEYS.map((key) => [key, 0])) as Record<StatusFilterKey, number>;
   counts.all = all;
+  counts.approved = approved;
   for (const group of groups) {
     const n = group._count._all;
     if (group.duplicateStatus === "SUSPECTED") counts.duplicates += n;

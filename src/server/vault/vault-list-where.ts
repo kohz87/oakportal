@@ -15,6 +15,8 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
   const clauses: Prisma.DocumentWhereInput[] = [];
   if (filters.status === "duplicates") {
     clauses.push({ processingDocument: { is: { duplicateStatus: "SUSPECTED" } } });
+  } else if (filters.status === "approved") {
+    clauses.push({ financialExtraction: { is: { reviewStatus: "APPROVED" } } });
   } else if (filters.status !== "all") {
     clauses.push({ processingDocument: { is: { pipelineStatus: { in: [...QUEUE_STATUS_GROUPS[filters.status]] } } } });
   }

@@ -16,7 +16,7 @@ export async function changeBackupLock(ctx: Ctx, input: unknown): Promise<Backup
   assertBackupWriter(ctx);
   await requirePermission(ctx, "backup", "update");
   const record = await readBackupLock();
-  await assertCurrentPassword(record, data.currentPassword);
+  await assertCurrentPassword(ctx, record, data.currentPassword);
   const material = await createLockMaterial(data.newPassword);
   const changedAt = new Date();
   await commitBackupLock(
@@ -25,6 +25,9 @@ export async function changeBackupLock(ctx: Ctx, input: unknown): Promise<Backup
       passwordVerifier: material.verifier,
       lockSalt: material.lockSalt.toString("base64"),
       wrappedKeyCiphertext: wrapKeyEncryptionKey(material.kek),
+      scryptLogN: material.kdf.logN,
+      scryptR: material.kdf.r,
+      scryptP: material.kdf.p,
       passwordUpdatedAt: changedAt,
     },
     {
@@ -33,6 +36,7 @@ export async function changeBackupLock(ctx: Ctx, input: unknown): Promise<Backup
       resourceId: "backup-lock",
       summary: "Backup password changed. Earlier backups keep the password they were made with.",
     },
+    record?.verifier ?? null,
   );
   return { locked: true, changedAt };
 }

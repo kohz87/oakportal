@@ -35,10 +35,11 @@ export function CompletionCard({ delivery, copyTo, folder, onChange }: Completio
         onChange={(attachCertificate) => onChange({ attachCertificate })}
       />
       <ToggleRow
-        checked={delivery.saveToSharePoint}
-        label="Save to SharePoint"
-        detail={delivery.saveToSharePoint ? "Oaktree SharePoint › " + folder : undefined}
-        onChange={(saveToSharePoint) => onChange({ saveToSharePoint })}
+        checked={false}
+        disabled
+        label="Save to SharePoint (after launch)"
+        detail={"SharePoint files come after launch. Signed copies stay in the vault. Folder: " + folder}
+        onChange={() => undefined}
       />
     </Card>
   );

@@ -82,4 +82,28 @@ describe("company officer proposal", () => {
     expect((await db.companyOfficer.findUniqueOrThrow({ where: { id: officerId } })).role).toBe("ALTERNATE_DIRECTOR");
     expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
   });
+
+  it("the tool refuses a cessation before the appointment date", async () => {
+    const officerId = await newOfficer("Grace Lee");
+    await db.companyOfficer.update({ where: { id: officerId }, data: { appointmentDate: new Date("2026-06-01T00:00:00Z") } });
+    await expect(companyOfficerProposalTool.run(s.agent, { companyId, officerId, cessationDate: "2026-05-01" })).rejects.toThrow(/before the appointment/);
+  });
+
+  it("applies a role and a cessation together or not at all (no half-applied change)", async () => {
+    const officerId = await newOfficer("Jonathan Teo");
+    const { proposalId } = (await companyOfficerProposalTool.run(s.agent, { companyId, officerId, role: "CEO", cessationDate: "2026-09-01" })) as { proposalId: string };
+    // The appointment now falls after the proposed cessation: the cessation is invalid, so the role must not be written either.
+    await db.companyOfficer.update({ where: { id: officerId }, data: { appointmentDate: new Date("2026-10-01T00:00:00Z") } });
+    await acceptAllFields(s.approver, { proposalId });
+    await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow();
+    const row = await db.companyOfficer.findUniqueOrThrow({ where: { id: officerId } });
+    expect(row.role).toBe("DIRECTOR");
+    expect(row.cessationDate).toBeNull();
+    expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
+    // Fix the appointment and the same proposal applies whole.
+    await db.companyOfficer.update({ where: { id: officerId }, data: { appointmentDate: new Date("2026-01-01T00:00:00Z") } });
+    await applyProposal(s.approver, { proposalId });
+    const done = await db.companyOfficer.findUniqueOrThrow({ where: { id: officerId } });
+    expect([done.role, done.isCurrent]).toEqual(["CEO", false]);
+  });
 });

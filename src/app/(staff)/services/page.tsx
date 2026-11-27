@@ -58,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         .filter((variant) => variant.isActive && !variant.archivedAt)
         .map((variant) => ({ value: variant.id, label: family.name + " · " + variant.name })),
     );
-  const rows: RosterTableRow[] = roster.rows.map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells }));
+  const rows: RosterTableRow[] = roster.rows.map((row) => ({ id: row.companyId, company: row.companyName, ...row.cells, warnings: row.warnings, billing: row.billing }));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {search.view === "families" ? (
         <ServicesFamilies groups={roster.byFamily} search={search} />
       ) : (
-        <ServicesRoster families={roster.families} rows={rows} search={search} />
+        <ServicesRoster families={roster.families} rows={rows} search={search} showBilling={roster.showBilling} />
       )}
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>

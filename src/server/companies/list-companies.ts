@@ -32,11 +32,19 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
         ownerUserId: true,
         financialYearEndDay: true,
         financialYearEndMonth: true,
+        homeCurrency: true,
+        paidUpCapitalCents: true,
+        paidUpCapitalCurrency: true,
       },
     }),
     scoped.company.count({ where }),
     companyStageCounts(ctx, args),
   ]);
+  const addresses = await scoped.companyAddress.findMany({
+    where: { companyId: { in: found.map((row) => row.id) }, addressType: "REGISTERED_OFFICE", isCurrent: true },
+    select: { companyId: true, fullAddress: true },
+  });
+  const addressOf = new Map(addresses.map((row) => [row.companyId, row.fullAddress]));
   const owners = await loadUserNames(ctx, found.flatMap((row) => (row.ownerUserId ? [row.ownerUserId] : [])));
   const rows = found.map((row) => ({
     id: row.id,
@@ -50,6 +58,10 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
     financialYearEnd: { day: row.financialYearEndDay, month: row.financialYearEndMonth },
     ownerName: row.ownerUserId ? (owners.get(row.ownerUserId) ?? null) : null,
     status: row.status,
+    address: addressOf.get(row.id) ?? null,
+    currency: row.homeCurrency,
+    paidUpCapitalCents: row.paidUpCapitalCents === null ? null : Number(row.paidUpCapitalCents),
+    paidUpCapitalCurrency: row.paidUpCapitalCurrency,
   }));
   return { rows, total, stageCounts };
 }

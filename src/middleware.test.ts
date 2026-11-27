@@ -105,6 +105,11 @@ describe("middleware matcher", () => {
     for (const path of ["/f/hl-abc123", "/f/hl-abc123/other"]) expect(matcher.test(path), path).toBe(true);
   });
 
+  it("skips the staff Oakcloud backup upload route only", () => {
+    expect(matcher.test("/setup/backup/import/upload")).toBe(false);
+    for (const path of ["/setup/backup/import", "/setup/backup"]) expect(matcher.test(path), path).toBe(true);
+  });
+
   it("still matches request pages, staff pages and other routes", () => {
     for (const path of ["/r/some-token-value", "/companies", "/s/abc/upload", "/r/tok/other", "/verify/OAK-7F3K-29QD"]) {
       expect(matcher.test(path), path).toBe(true);

@@ -32,7 +32,7 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="top">
-      <Link href="/" className="brand" aria-label="Oakportal home">
+      <Link href="/" className="brand" aria-label="Oakportal home" title="Oakportal home">
         <span className="mk">O</span>
         <b>Oakportal</b>
       </Link>

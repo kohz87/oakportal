@@ -1,13 +1,11 @@
 import { encryptText } from "@/lib/crypto/encrypt-text";
-import { decryptSourceSecret } from "./decrypt-source-secret";
 
 export type SecretReshape = (plain: Record<string, unknown>) => Record<string, unknown> | null;
 
-// R10: decrypts an Oakcloud secret (a JSON object) with the source key, optionally reshapes it, and encrypts it again with
+// R10: takes the plain text of an Oakcloud secret (a JSON object), optionally reshapes it, and encrypts it with
 // Oakportal's ENCRYPTION_KEY. Returns null when the reshape refuses the value. The plain text lives only in memory;
 // error messages are fixed text, never the value (a JSON parse error would echo it).
-export function reencryptSourceSecret(ciphertext: string, sourceKey: string, reshape?: SecretReshape): string | null {
-  const plain = decryptSourceSecret(ciphertext, sourceKey);
+export function reencryptSourceSecret(plain: string, reshape?: SecretReshape): string | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(plain);

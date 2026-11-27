@@ -7,16 +7,19 @@ import { SOURCE_ESIGNING } from "../source-map/source-esigning";
 export async function shapeSignedCopyRows(rows: SourceRow[], ctx: MigrationContext): Promise<SourceRow[]> {
   const a = SOURCE_ESIGNING.EsigningIssuedArtifact;
   const e = SOURCE_ESIGNING.EsigningEnvelope;
-  const have = await ctx.source.query<{ documentId: string | null }>(
-    `SELECT "${a.cols.documentId}" AS "documentId" FROM "${a.table}" WHERE "${a.cols.tenantId}" = $1 AND "${a.cols.kind}" = 'SIGNED_DOCUMENT'`,
-    [ctx.sourceTenantId],
-  );
-  const versions = await ctx.source.query<{ id: string; version: number | null }>(
-    `SELECT "${e.cols.id}" AS id, "${e.cols.currentArtifactVersion}" AS version FROM "${e.table}" WHERE "${e.cols.tenantId}" = $1`,
-    [ctx.sourceTenantId],
-  );
-  const covered = new Set(have.map((r) => r.documentId));
-  const versionOf = new Map(versions.map((r) => [r.id, r.version ?? 1]));
+  const have = await ctx.source.readTable({
+    table: a.table,
+    columns: [a.cols.documentId],
+    tenant: { column: a.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+    equals: { [a.cols.kind]: "SIGNED_DOCUMENT" },
+  });
+  const versions = await ctx.source.readTable({
+    table: e.table,
+    columns: [e.cols.id, e.cols.currentArtifactVersion],
+    tenant: { column: e.cols.tenantId, tenantId: ctx.sourceTenantId, orNull: false },
+  });
+  const covered = new Set(have.map((r) => r[a.cols.documentId]));
+  const versionOf = new Map(versions.map((r) => [String(r[e.cols.id]), Number(r[e.cols.currentArtifactVersion] ?? 1)]));
   return rows
     .filter((row) => typeof row.signedStoragePath === "string" && row.signedStoragePath !== "" && !covered.has(String(row.id)))
     .map((row) => ({ ...row, _version: versionOf.get(String(row.envelopeId)) ?? 1 }));

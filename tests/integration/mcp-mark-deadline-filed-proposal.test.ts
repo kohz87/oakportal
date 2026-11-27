@@ -104,4 +104,22 @@ describe("mark deadline filed proposal", () => {
     expect((await db.deadlineOccurrence.findUniqueOrThrow({ where: { id: deadline.id } })).status).toBe("OPEN");
     expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
   });
+
+  it("shows the due day in the title and the status label, so the approver sees which occurrence closes", async () => {
+    const deadline = await openDeadline();
+    const { proposalId } = (await markDeadlineFiledProposalTool.run(s.agent, { deadlineId: deadline.id, proofNote: "Receipt" })) as { proposalId: string };
+    const dueDay = deadline.operativeDueDate.toISOString().slice(0, 10);
+    const proposal = await db.proposal.findUniqueOrThrow({ where: { id: proposalId }, include: { fields: true } });
+    expect(proposal.title).toContain("due " + dueDay);
+    expect(proposal.fields.find((f) => f.fieldKey === "deadline.status")?.label).toContain(dueDay);
+  });
+
+  it("refuses a status other than COMPLETED, and the close is guarded on the due day", async () => {
+    const deadline = await openDeadline();
+    const { proposalId } = (await markDeadlineFiledProposalTool.run(s.agent, { deadlineId: deadline.id, proofNote: "Receipt" })) as { proposalId: string };
+    await db.proposalField.updateMany({ where: { proposalId, fieldKey: "deadline.status" }, data: { incomingValue: "WAIVED" } });
+    await acceptAllFields(s.approver, { proposalId });
+    await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow(/completed status/);
+    expect((await db.deadlineOccurrence.findUniqueOrThrow({ where: { id: deadline.id } })).status).toBe("OPEN");
+  });
 });

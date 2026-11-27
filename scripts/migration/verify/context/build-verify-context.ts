@@ -1,15 +1,14 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { VerifyContext } from "./verify-context";
 import { scopeModels } from "../../migrate/modules/scope-models";
-import type { SourceConnection } from "../../migrate/source/source-connection";
+import type { SourceFilesPort, SourcePort } from "../../migrate/source/source-port";
 
 export interface VerifyContextInput {
-  source: SourceConnection;
+  source: SourcePort;
   target: PrismaClient;
   workspaceId: string;
   sourceTenantId: string;
-  uploadsDir: string | null;
-  sourceEncryptionKey: string | null;
+  files: SourceFilesPort | null;
   showMasked?: boolean;
 }
 

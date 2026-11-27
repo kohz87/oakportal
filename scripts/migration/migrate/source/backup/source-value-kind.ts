@@ -1,0 +1,20 @@
+// How a column's values look after row_to_json, and what pg would have returned for the same column.
+export type SourceValueKind =
+  | "text"
+  | "int"
+  | "bigint"
+  | "numeric"
+  | "float"
+  | "bool"
+  | "timestamp"
+  | "timestamptz"
+  | "date"
+  | "json"
+  | "bytea"
+  | "textArray"
+  | "intArray"
+  | "bigintArray"
+  | "numericArray"
+  | "floatArray"
+  | "boolArray"
+  | "enumArray";
