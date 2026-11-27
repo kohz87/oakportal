@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { StatusPill } from "@/components/ui";
@@ -14,7 +15,7 @@ export function EsigningCards({ rows }: { rows: EnvelopeListRow[] }) {
         return (
           <Link key={row.id} href={"/documents/esigning/" + row.id} className="card esg-card-link">
             <span className="esg-split">
-              <span className="esg-muted-small">{row.companyName ?? "Ad hoc"}</span>
+              <span className="esg-muted-small">{row.companyName ? shortCompanyName(row.companyName) : "Ad hoc"}</span>
               <StatusPill status={row.status} />
             </span>
             <b>{row.title}</b>

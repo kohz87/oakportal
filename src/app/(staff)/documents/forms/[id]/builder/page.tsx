@@ -47,11 +47,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   return (
     <>
       <PageHead
-        breadcrumb={
-          <>
-            <Link href="/documents/forms">Forms</Link> / <Link href={"/documents/forms/" + id}>{form.title}</Link>
-          </>
-        }
+        breadcrumb={<Link href="/documents/forms">Forms</Link>}
         title={form.title}
         subtitle={
           <>

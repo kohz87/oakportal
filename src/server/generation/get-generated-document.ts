@@ -39,6 +39,7 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       templateName: template?.name ?? "",
       createdByName: names.get(doc.createdById) ?? "",
       createdAt: doc.createdAt,
+      updatedAt: doc.updatedAt,
       finalizedAt: doc.finalizedAt,
       finalizedByName: doc.finalizedById ? (names.get(doc.finalizedById) ?? "") : "",
       unfinalizedAt: doc.unfinalizedAt,

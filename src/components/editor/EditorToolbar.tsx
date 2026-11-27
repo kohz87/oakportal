@@ -15,6 +15,8 @@ export interface EditorToolbarProps {
   partials?: readonly PartialOption[];
   // Document mode: formatting only, no placeholder or partial menus (a generated document holds finished text).
   documentMode?: boolean;
+  // Compact: Bold, Italic, Underline, Numbered list and the Insert field and Insert partial menus (the partial editor).
+  compact?: boolean;
 }
 
 const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
@@ -25,7 +27,7 @@ const HEADING_OPTIONS: readonly { value: HeadingValue; label: string }[] = [
 ];
 
 // The formatting toolbar. Placeholders and partials are inserted as tokens the renderer fills in later.
-export function EditorToolbar({ editor, partials = [], documentMode = false }: EditorToolbarProps) {
+export function EditorToolbar({ editor, partials = [], documentMode = false, compact = false }: EditorToolbarProps) {
   if (!editor) return <div className="tpl-toolbar" aria-hidden="true" />;
   const insertField = (entry: PlaceholderEntry) =>
     editor.chain().focus().insertContent(textNode("{{" + entry.key + "}}")).run();
@@ -40,6 +42,26 @@ export function EditorToolbar({ editor, partials = [], documentMode = false }: E
       ])
       .run();
   const insertPartial = (partial: PartialOption) => editor.chain().focus().insertContent(paragraphNode("{{> " + partial.name + "}}")).run();
+  if (compact) {
+    return (
+      <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
+        <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
+          <b>B</b>
+        </ToolbarButton>
+        <ToolbarButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
+          <i>I</i>
+        </ToolbarButton>
+        <ToolbarButton label="Underline" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}>
+          <u>U</u>
+        </ToolbarButton>
+        <ToolbarButton label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+          1. List
+        </ToolbarButton>
+        <PlaceholderMenu onPickField={insertField} onPickRepeat={insertRepeat} />
+        <PartialMenu partials={partials} onPick={insertPartial} />
+      </div>
+    );
+  }
   return (
     <div className="tpl-toolbar" role="toolbar" aria-label="Formatting">
       <select

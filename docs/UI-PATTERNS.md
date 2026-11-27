@@ -9,7 +9,7 @@ The shared classes and components every screen uses. Each one mirrors a class or
   - column.sub gives the muted second line under a cell (mockup <span class="mut">UEN</span> under the name, or <div class="mut">source</div> under a document). The cell content and the line sit in one .cell-stack element, so a phone card (td is a flex row) keeps them stacked. Do not write a name-stack component.
   - scroll={false} keeps the page scroll position when a row link opens a drawer (?task=, ?service=).
   - rowActions fills the last cell, class "num act". Put EditRowLink there: its label sits in span.lbl, hidden at 761-1180px so only the pen icon shows (mockup .t td.act .lbl).
-  - emptyText and emptyHint: the empty row is one muted line (the mockup's "Nothing here"); a hint, when given, is added to the same line.
+  - emptyText and emptyHint: the empty row is the mockup's table empty state (inbox icon, bold emptyText, the hint under it). Give a hint only when it helps, for example "Change the filters or the company selector to see more." on a filterable table.
   - ColumnsChooser and useColumnVisibility: a column option with defaultHidden: true stays off until ticked (defaultColumnKeys gives the starting keys; pass defaultKeys only to override).
 - Phone layout: one breakpoint, 900px, in data.css (table.t becomes cards, td::before shows data-l). Never write a second copy in a module file. A colspan empty-state cell is centred automatically.
 - .mut: muted text anywhere (colour only). Inside a table it is also 13px (.t .mut).
@@ -23,7 +23,9 @@ The shared classes and components every screen uses. Each one mirrors a class or
 
 - Stat: hero (the ringed .stat.hero tile), on (.stat.on), tone "red", "amber", "violet" or "blue" for the number. Do not wrap the value in a coloured span.
 - Card takes an id, so a link such as #comments scrolls to it. Do not wrap a Card in a div just to give it an id.
-- EmptyState is the mockup's single muted line (title, then an optional description on the same line); it takes no icon.
+- EmptyState: outside a table it is one muted line, with the title and the description as two sentences ("No stages yet. Add the first stage."), so write both as sentences and never repeat the title in the description. Inside a table use table (DataTable does it for you): icon, bold title and hint.
+- Company names: lists, boards and pickers show shortCompanyName(name) (src/lib/labels/short-company-name.ts, no Pte. Ltd. and similar); a company's own page and its crumbs keep the full name.
+- Toolbar: a .tools row holds the search and chips on the left and the right group (Filters, Columns) after it; a bare ColumnsChooser or a .tools-r keeps to the right when the toolbar wraps.
 - PageHead: the breadcrumb shows only when it holds a link (a detail page's parent). A plain-text crumb is ignored, as in the mockup's head().
 - Tabs: .tabs with buttons or links (.tabs a matches .tabs button). Section tabs are .ssn / .subnav. Segments: .seg with buttons or links (.seg a lives in controls.css).
 - Grids: .grid with --min; the classes .grid.min-120 / 160 / 200 / 230 / 260 / 280 / 300 / 340 / 420 replace inline --min styles. Do not add helper files that return a style object.
@@ -42,18 +44,19 @@ The shared classes and components every screen uses. Each one mirrors a class or
 
 ## Deferred features
 
-DECISIONS.md defers ACRA sync, MAS sync, mailbox ingestion, SharePoint, overwrite restore, CSV export, DOCX and Sentroweb. The mockup shows their controls, so keep them where the mockup puts them, disabled, with a quiet note. Use DeferredControl (src/components/ui/DeferredControl.tsx):
+DECISIONS.md defers ACRA sync, MAS sync, mailbox ingestion, SharePoint, overwrite restore, CSV export, DOCX and Sentroweb. The mockup shows their controls, so keep them where the mockup puts them, disabled, with the note as its tooltip. Use DeferredControl (src/components/ui/DeferredControl.tsx):
 
     <DeferredControl label="Export CSV" icon="docs" />                   // note: "Comes after launch"
     <DeferredControl label="Sync from MAS" connector="MAS" size="sm" />  // note: "Needs the MAS connector"
 
-Never leave a silent dead button, and never hide the control.
+The note is the tooltip and the accessible description (aria-describedby), not a visible line, so the head keeps the mockup's one row of buttons. Never leave a silent dead button, and never hide the control.
 
 ## Shell (already done; modules rely on it)
 
 - Profile menu: name and role header (.pop-head), Signature specimen, Business Assistant (off), Preview a client link, Dark mode toggle, Change password, red Log out (.pop-out). Paths are in src/components/shell/profile-menu-links.ts: /profile/assistant and /preview. Both pages exist (the Business Assistant stub and the client-link preview start page) with hidden entries in src/lib/nav/pages.ts.
 - Search palette (Ctrl K): pages plus clients and people, fetched as you type through searchPaletteAction (permission-checked, uses listCompanies and listContacts).
-- Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (draft or declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = envelopeAttention + forms + intake.
+- Dock and tab badges: loadDockBadges (src/app/(staff)/_shared/load-dock-badges.ts) fills the dock (work, docs) and the page tabs by badgeKey (overdue, envelopes, forms, intake, mcp). A page that shows tab counts of its own calls loadTabCounts(ctx) from _shared/load-tab-counts.ts (cached per request): overdue, envelopes (sent or in progress), envelopeAttention (draft or declined), forms (still drafts), intake (pending items), mcp (pending agent items). Documents dock badge = the intake count, as in the mockup.
+- Ask Score window: not connected it is one block (Connect Score); connected it shows the intro, the questions asked with Score's note, question chips by page and the question box (Enter sends). Answers appear in Score. The notifications popover is a .card.notif-card with a .list of .li rows. The workspace picker is .cosel.ws-sel.
 - Ask Score: openAskScore() (src/components/shell/open-ask-score.ts) opens the window from any client component; do not dispatch a Ctrl J keydown.
 - Nav: profile pages (/profile/*, /preview) belong to the "profile" section, which is not in the dock, so no dock item is active there and no tabs show.
 - Controls that every module may use and must not copy: .field>.filter, .tools-search, .tools-l.fill, .input[type=file] (controls.css).

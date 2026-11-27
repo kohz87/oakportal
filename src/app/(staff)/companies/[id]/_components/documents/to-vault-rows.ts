@@ -8,6 +8,7 @@ export interface VaultRow {
   category: string;
   date: string;
   status: string;
+  href: string;
 }
 
 // The fields of a row from listVaultDocuments that the table needs.
@@ -29,5 +30,6 @@ export function toVaultRows(documents: readonly VaultDocumentInput[]): VaultRow[
     category: doc.category ? categoryLabel(doc.category) : "Not sorted",
     date: formatDate(doc.createdAt),
     status: doc.pipelineStatus,
+    href: "/documents/vault/" + doc.id,
   }));
 }

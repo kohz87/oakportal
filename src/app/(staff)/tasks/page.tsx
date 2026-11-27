@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: PageProps) {
     listWorkspaceMembers(ctx),
     canPipelines ? listPipelines(ctx, {}) : Promise.resolve([]),
   ]);
-  const rows = list.rows.map(toTaskView);
+  const rows = list.rows.map((row) => toTaskView(row));
   const companyOptions: SelectOption[] | null = companies ? companies.rows.map((row) => ({ value: row.id, label: row.name })) : null;
   const ownerOptions: SelectOption[] = members.map((member) => ({ value: member.id, label: member.name }));
   const pipelineOptions: SelectOption[] = pipelines.flatMap((pipeline) =>
@@ -86,18 +86,20 @@ export default async function Page({ searchParams }: PageProps) {
           <TaskQuickChips filters={filters} />
           <TaskActiveFilters filters={filters} companies={companyOptions} owners={ownerOptions} />
         </div>
-        <Suspense fallback={null}>
-          <TaskViewToggle view={filters.view} />
-        </Suspense>
+        <div className="tools-r">
+          {filters.view === "board" ? (
+            <>
+              {search}
+              {filterBar}
+            </>
+          ) : null}
+          <Suspense fallback={null}>
+            <TaskViewToggle view={filters.view} />
+          </Suspense>
+        </div>
       </div>
       {filters.view === "board" ? (
-        <>
-          <div className="tools">
-            {search}
-            <div className="tools-r">{filterBar}</div>
-          </div>
-          <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
-        </>
+        <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
       ) : (
         <section className="card" aria-label="Tasks">
           <TaskTable rows={rows} hrefBase={hrefBase} search={search} filters={filterBar} />
@@ -105,7 +107,7 @@ export default async function Page({ searchParams }: PageProps) {
       )}
       {taskId ? (
         <TaskDrawerFrame closeHref={hrefBase}>
-          <TaskDrawerBody taskId={taskId} />
+          <TaskDrawerBody taskId={taskId} closeHref={hrefBase} />
         </TaskDrawerFrame>
       ) : null}
       {list.total > list.rows.length ? (

@@ -1,4 +1,5 @@
 import { Card, KeyValue, Pill, type KeyValuePair } from "@/components/ui";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { AddContactDetailButton } from "./AddContactDetailButton";
 import { purposePills } from "./purpose-pills";
 import { RemoveDetailButton } from "./RemoveDetailButton";
@@ -32,10 +33,12 @@ export function ContactDetailsCard({ contactId, idNumberMasked, identificationTy
   const pairs: KeyValuePair[] = [
     [
       "ID",
-      <span key="id" className="contact-inline">
-        {identificationType ? <span className="contact-id">{identificationType}</span> : null}
-        <RevealIdNumberButton contactId={contactId} maskedValue={idNumberMasked} />
-      </span>,
+      <RevealIdNumberButton
+        key="id"
+        contactId={contactId}
+        maskedValue={idNumberMasked}
+        typeLabel={identificationType ? humanizeEnum(identificationType) : undefined}
+      />,
     ],
     ["Nationality", nationality ?? "—"],
   ];

@@ -630,7 +630,7 @@ tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word,
 tests/integration/oakcloud-import-upload.test.ts — upload, refusal, access, route and pick tests (engine not needed).
 tests/integration/oakcloud-import.test.ts — fixture backup into the test database: dry run, real run, repeat run, verify, report hygiene
 
-scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and notes (assistant, clientlink, folders, services all, task drawer mapped)
+scripts/mockup-compare/views.json — mockup view list mapped to Oakportal routes, with click steps and notes (modals and vault document tabs click their control; dark views for dashboard, companies, tasks, vault document, envelope, form builder, login, client overview, billing, fx, mcp and audit)
 scripts/mockup-compare/run.mjs — entry point; captures screenshots, styles, tokens and index
 scripts/mockup-compare/lib/constants.mjs — paths, widths, BASE_URL, PUBLIC_URL (falls back to the staff origin) and mockup file defaults
 scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards mode with a base tag and opens one view by its hash

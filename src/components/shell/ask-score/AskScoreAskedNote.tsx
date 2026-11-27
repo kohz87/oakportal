@@ -4,17 +4,20 @@ export interface AskScoreAskedNoteProps {
   scoreUrl: string | null;
 }
 
-// Shown after a question is sent. The answer appears in Score; anything Score drafts waits for approval here.
+// Score's side of the conversation after a question is sent. The answer appears in Score; anything Score drafts
+// comes back here as a proposal that waits for approval.
 export function AskScoreAskedNote({ scoreUrl }: AskScoreAskedNoteProps) {
   return (
-    <div className="s-intro">
-      <b>Asked Score</b>
-      <span>Answer will appear in Score. Drafts come back as proposals for you to approve.</span>
-      {scoreUrl ? (
-        <ButtonLink href={scoreUrl} variant="ghost" size="sm">
-          Open Score
-        </ButtonLink>
-      ) : null}
+    <div className="cm s">
+      <span className="smk sm">S</span>
+      <div className="sa">
+        <p>Asked. The answer will appear in Score. Anything it drafts comes back here for you to approve.</p>
+        {scoreUrl ? (
+          <ButtonLink href={scoreUrl} variant="ghost" size="sm">
+            Open Score
+          </ButtonLink>
+        ) : null}
+      </div>
     </div>
   );
 }

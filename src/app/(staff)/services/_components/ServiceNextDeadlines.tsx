@@ -10,7 +10,7 @@ export function ServiceNextDeadlines({ deadlines }: { deadlines: NextDeadline[] 
   return (
     <Card title="Next deadlines" subtitle="Open deadlines, earliest first">
       {deadlines.length === 0 ? (
-        <EmptyState title="Nothing open" description="No open deadlines for this service." />
+        <EmptyState title="No open deadlines for this service" />
       ) : (
         <div className="list">
           {deadlines.map((deadline) => {

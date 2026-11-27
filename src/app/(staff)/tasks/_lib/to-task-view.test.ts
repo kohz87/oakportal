@@ -21,11 +21,11 @@ function listRow(overrides: Partial<TaskListRow>): TaskListRow {
 
 describe("toTaskView", () => {
   it("shows the current stage, owner and due date", () => {
-    const view = toTaskView(listRow({}));
+    const view = toTaskView(listRow({}), new Date("2026-11-27T04:00:00.000Z"));
     expect(view.stageLabel).toBe("Company profile");
     expect(view.stagePosition).toBe(1);
     expect(view.ownerName).toBe("Unassigned");
-    expect(view.dueLabel).toBe("Tue 1 Dec 2026");
+    expect(view.dueLabel).toBe("Tue 1 Dec");
     expect(view.latest).toBe("Working on Company profile");
     expect(view.statusLabel).toBe("In progress");
   });

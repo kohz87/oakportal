@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DeferredControl, EmptyState, PageHead } from "@/components/ui";
-import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
+import { ButtonLink, DeferredControl, EmptyState, PageHead } from "@/components/ui";
+import { listCompanyHistory } from "@/server/audit-history/list-company-history";
 import { AuditRowsTable } from "../_components/AuditRowsTable";
 import { parseAuditKindFilter } from "../_components/audit-kind-filter";
 import { loadCompany } from "../_components/load-company";
 import { firstParam } from "@/lib/url/first-param";
 import { KindFilterChips } from "../_components/KindFilterChips";
 
+const PAGE_SIZE = 50;
+
 export const metadata: Metadata = { title: "Company audit history · Oakportal" };
 
-// Full audit history for one company, filtered by ?kind=change|docs|sign|agent.
+// Full audit history for one company (its vault and e-signing events included), 50 rows a page (?page=), filtered by ?kind=change|docs|sign|agent.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ kind?: string | string[] }>;
+  searchParams: Promise<{ kind?: string | string[]; page?: string | string[] }>;
 }) {
   const { id } = await props.params;
   const search = await props.searchParams;
   const kind = parseAuditKindFilter(firstParam(search.kind));
+  const page = Math.max(1, Math.min(1000, Number.parseInt(firstParam(search.page) ?? "1", 10) || 1));
   const loaded = await loadCompany(id);
   if (!loaded.ok) {
     return (
@@ -27,11 +30,19 @@ export default async function Page(props: {
     );
   }
   const name = loaded.view.company.name;
-  const rows = await listAuditForCompany(loaded.ctx, {
+  const { rows, hasMore } = await listCompanyHistory(loaded.ctx, {
     companyId: id,
     kind: kind === "all" ? undefined : kind,
-    limit: 200,
+    page,
+    limit: PAGE_SIZE,
   });
+  const pageHref = (to: number) => {
+    const query = new URLSearchParams();
+    if (kind !== "all") query.set("kind", kind);
+    if (to > 1) query.set("page", String(to));
+    const text = query.toString();
+    return "/companies/" + id + "/audit" + (text ? "?" + text : "");
+  };
   return (
     <>
       <PageHead
@@ -45,10 +56,16 @@ export default async function Page(props: {
         }
         actions={<DeferredControl label="Export CSV" icon="docs" />}
         title="Audit history"
-        subtitle={name + " · every change, with who made it and how"}
+        subtitle={name + " · every change, document and signing event, with who made it and how"}
       />
       <section className="card">
-        <AuditRowsTable rows={rows} emptyText="Nothing in this filter" filters={<KindFilterChips kind={kind} />} />
+        <AuditRowsTable rows={rows} emptyText="Nothing in this filter" emptyHint="Pick another kind of change to see more." filters={<KindFilterChips kind={kind} />} />
+        {page > 1 || hasMore ? (
+          <div className="acts co-end">
+            {page > 1 ? <ButtonLink href={pageHref(page - 1)} size="sm">Newer</ButtonLink> : null}
+            {hasMore ? <ButtonLink href={pageHref(page + 1)} size="sm">Older</ButtonLink> : null}
+          </div>
+        ) : null}
       </section>
     </>
   );

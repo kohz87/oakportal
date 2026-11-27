@@ -103,7 +103,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           description={form.description ?? ""}
           tags={form.tags}
           status={form.status}
-          link={"/f/" + form.publicId}
+          link={url.replace(/^https?:\/\//, "")}
         />
       ) : null}
     </>

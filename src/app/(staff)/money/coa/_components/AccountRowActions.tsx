@@ -21,9 +21,7 @@ export function AccountRowActions({ account, accounts, companies }: AccountRowAc
   const [archiveState, archiveAction, archiving] = useActionState(archiveAccountAction, null);
   return (
     <>
-      <Button size="sm" icon="pen" aria-label={"Edit " + account.code} onClick={() => setEditing(true)}>
-        <span className="lbl">Edit</span>
-      </Button>
+      <Button size="sm" icon="pen" aria-label={"Edit " + account.code} title={"Edit " + account.code} onClick={() => setEditing(true)} />
       <Dialog open={editing} onClose={() => setEditing(false)} label="Edit account">
         <h2>Edit {account.code}</h2>
         <AccountForm

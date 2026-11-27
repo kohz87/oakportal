@@ -39,7 +39,7 @@ export function FieldGeneralForm({ formId, field, earlierFields }: FieldGeneralF
       <Field label="Label">
         <TextInput name="label" required maxLength={200} defaultValue={field.label ?? ""} />
       </Field>
-      <label className="field" style={{ display: "flex", gap: 8 }}>
+      <label className="field row-center">
         <input type="checkbox" name="isRequired" defaultChecked={field.isRequired} /> Required
       </label>
       {isChoice ? (

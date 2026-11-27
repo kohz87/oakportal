@@ -8,6 +8,7 @@ import { state } from "../lib/state.mjs";
 export async function f01AddCompany(page) {
   state.stamp = STAMP;
   state.companyName = NAME + " Pte. Ltd.";
+  state.shortName = NAME; // lists drop the "Pte. Ltd." suffix
   state.officerName = NAME + " Officer";
   state.shareholderName = NAME + " Holder";
   state.uen = "20" + STAMP.slice(-6) + "E";

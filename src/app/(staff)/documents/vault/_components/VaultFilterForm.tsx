@@ -32,7 +32,7 @@ export function VaultFilterForm({ params, companies, categories }: VaultFilterFo
   }
   const activeCount = [params.category, params.companyId].filter(Boolean).length;
   return (
-    <div className="tools-l">
+    <div className="tools-l fill vault-toolbar">
         <Suspense fallback={null}>
           <InlineSearch placeholder={placeholder} />
         </Suspense>

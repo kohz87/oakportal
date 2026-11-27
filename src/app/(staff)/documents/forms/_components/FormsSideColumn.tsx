@@ -1,5 +1,5 @@
 import { Card, ListRow, Pill } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import type { RecentSubmission } from "@/server/forms/list-recent-submissions";
 
 export interface FormsSideColumnProps {
@@ -32,7 +32,7 @@ export function FormsSideColumn({ warnings, recent }: FormsSideColumnProps) {
             <ListRow
               key={row.id}
               title={row.formTitle}
-              subtitle={(row.respondentName ?? "Someone") + " · " + formatDate(row.submittedAt)}
+              subtitle={(row.respondentName ?? "Someone") + " · " + formatRelativeDate(row.submittedAt)}
               href={"/documents/forms/" + row.formId + "/responses/" + row.id}
             />
           ))}

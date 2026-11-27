@@ -1,5 +1,6 @@
 "use client";
 
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
 import {
   ColumnsChooser,
@@ -13,7 +14,7 @@ import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "status", label: "Status", render: (row) => <StatusPill status={row.status} /> },
   { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
-  { key: "companyName", label: "Company", render: (row) => row.companyName ?? <span className="mut">Ad hoc</span> },
+  { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : <span className="mut">Ad hoc</span>) },
   { key: "signedCount", label: "Details", render: (row) => signedText(row) },
   { key: "sentAt", label: "Sent", render: (row) => row.sentText },
   { key: "createdAt", label: "Created", render: (row) => row.createdText },

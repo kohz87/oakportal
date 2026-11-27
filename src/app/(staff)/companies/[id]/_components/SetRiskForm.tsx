@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Field, SelectInput } from "@/components/ui";
+import { Button, SelectInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { setCompanyRiskAction } from "../actions/set-company-risk-action";
 import { formErrorText } from "./form-error-text";
@@ -16,21 +16,21 @@ export interface SetRiskFormProps {
   riskRating: string;
 }
 
+// Sets the risk rating by hand, in one line (label, select, small button); the change is recorded in the audit history.
 export function SetRiskForm({ companyId, riskRating }: SetRiskFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(setCompanyRiskAction, null);
   const errors = formErrors(state);
   return (
-    <form action={formAction} className="co-form">
+    <form action={formAction} className="acts">
       <input type="hidden" name="companyId" value={companyId} />
-      <Field label="Risk rating">
-        <SelectInput name="riskRating" options={toOptions(RISK_VALUES)} defaultValue={riskRating} />
-      </Field>
+      <label className="foot-note row-center" htmlFor="risk-rating">
+        Risk rating
+      </label>
+      <SelectInput className="co-select-inline" id="risk-rating" name="riskRating" options={toOptions(RISK_VALUES)} defaultValue={riskRating} />
+      <Button type="submit" size="sm" disabled={pending}>
+        Set risk rating
+      </Button>
       <FieldErrorText errors={errors.riskRating} />
-      <div className="co-actions">
-        <Button type="submit" variant="primary" disabled={pending}>
-          Set risk
-        </Button>
-      </div>
       <FormMessage message={formErrorText(state)} />
     </form>
   );

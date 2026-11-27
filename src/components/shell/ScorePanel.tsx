@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ButtonLink } from "@/components/ui";
-import { AskScoreQuestionForm } from "./ask-score/AskScoreQuestionForm";
+import { AskScoreConnected } from "./ask-score/AskScoreConnected";
 
 export interface ScorePanelProps {
   label: string;
@@ -15,7 +15,7 @@ export interface ScorePanelProps {
   onClose: () => void;
 }
 
-/** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer appears in Score. */
+/** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer appears in Score. Not connected, the window is one block with a Connect Score button. */
 export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
 
@@ -55,33 +55,26 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
           type="button"
           className="iconbtn"
           onClick={onClose}
-          aria-label="Close Score"
-          title="Close"
+          aria-label="Close and clear"
+          title="Close and clear the conversation"
         >
           ×
         </button>
       </div>
-      <div className="sp-body">
-        <div className="s-intro">
-          <b>Ask about anything in Oakportal</b>
-          <span>Score reads the records you can see. Anything it drafts waits for your approval.</span>
-        </div>
-        {connected ? null : (
+      {connected ? (
+        <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
+      ) : (
+        <div className="sp-body">
           <div className="s-intro">
-            <span className="smk off">S</span>
+            <span className="smk off lg">S</span>
             <b>Score is not connected</b>
             <span>Oakportal works on its own. Connect Score to ask questions and have drafts prepared.</span>
             <ButtonLink href="/setup/mcp" variant="primary" size="sm">
               Connect Score
             </ButtonLink>
           </div>
-        )}
-      </div>
-      {connected ? (
-        <div className="sp-in">
-          <AskScoreQuestionForm path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
         </div>
-      ) : null}
+      )}
     </aside>
   );
 }

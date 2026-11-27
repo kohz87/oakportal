@@ -58,7 +58,7 @@ src/lib/auth/session-secret.ts — Reads SESSION_SECRET as key bytes
 src/lib/auth/session-token.test.ts — Tests for session tokens
 src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
 src/lib/auth/session-ttl.ts — Session lifetime (12 h)
-src/lib/auth/set-session-cookie.ts — Sets session cookie
+src/lib/auth/set-session-cookie.ts — Sets the session cookie; the remember flag decides between a persistent and a session cookie
 src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
 src/lib/auth/verify-password.ts — re-export of the password/verify-password function
 src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ password hashes
@@ -284,7 +284,9 @@ src/middleware.ts — See Middleware
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
 src/lib/labels/audit-action-word.test.ts — tests for it
-src/lib/labels/audit-action-word.ts — one-word upper-case audit pill verb
+src/lib/labels/audit-action-word.ts — one-word upper-case audit pill verb, present tense where the mockup uses it
+src/lib/labels/short-filing-name.ts — a filing name without its bracketed detail
+src/lib/labels/short-filing-name.test.ts — tests for shortFilingName
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through
 src/lib/labels/channel-label.test.ts — Tests for channel-label
@@ -303,6 +305,8 @@ src/lib/labels/risk-text.test.ts — Tests for risk-text
 src/lib/labels/risk-text.ts — Text for the risk pill ("High risk", "Not rated")
 src/lib/labels/risk-tone.test.ts — Tests for risk-tone
 src/lib/labels/risk-tone.ts — Pill colour for a risk rating
+src/lib/labels/short-company-name.test.ts — Tests for shortCompanyName
+src/lib/labels/short-company-name.ts — A company name for lists and pickers without the legal suffix (Pte. Ltd., Limited, LLP, Sdn. Bhd.); detail pages keep the full name
 src/lib/labels/stage-label.test.ts — Tests for stage-label
 src/lib/labels/stage-label.ts — Readable name for a company lifecycle stage
 src/lib/labels/stage-tone.test.ts — Tests for stage-tone

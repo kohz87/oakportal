@@ -1,8 +1,6 @@
 /* Contact pages: hint and error text that wraps at 390px, and small layout helpers for the contacts screens. */
 .contact-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .contact-pad { padding: 8px 0; }
-.contact-check { display: flex; align-items: center; gap: 6px; }
-.contact-actions-end { justify-content: flex-end; }
 .contact-id { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .contact-link-ink { color: inherit; }
 .contact-fields { --min: 200px; gap: 12px; }

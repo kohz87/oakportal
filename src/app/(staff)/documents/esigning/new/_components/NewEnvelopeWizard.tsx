@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ButtonLink, PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
@@ -26,8 +27,14 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
   const ctl = useWizardControls({ initial, pickers, prefill });
   const started = useRef(false);
   useEffect(() => {
-    if (!prefill || started.current || initial.envelopeId) return;
+    if (started.current || initial.envelopeId) return;
     started.current = true;
+    if (!prefill) {
+      // A PDF dropped on the e-signing list starts the envelope with that file.
+      const dropped = exchangePendingUpload(null);
+      if (dropped) void ctl.uploadFile(dropped);
+      return;
+    }
     void ctl.addPicked(
       { source: prefill.source, id: prefill.documentId, name: prefill.name, companyId: prefill.companyId, companyName: prefill.companyName },
       true,

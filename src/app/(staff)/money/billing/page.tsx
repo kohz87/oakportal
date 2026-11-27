@@ -78,6 +78,7 @@ export default async function Page({ searchParams }: PageProps) {
           <BillingTable
             rows={list.items}
             emptyText="No occurrences in this view"
+            emptyHint="Change the filters or the company selector to see more."
             filters={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}
           />
         </section>

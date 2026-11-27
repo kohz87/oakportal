@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { PillTone } from "@/components/ui";
 import type { listTasks } from "@/server/tasks/list-tasks";
 import { latestNote } from "./latest-note";
@@ -25,7 +26,7 @@ export type TaskRowView = {
 };
 
 // Turns a list row from the service into display text.
-export function toTaskView(row: TaskListRow): TaskRowView {
+export function toTaskView(row: TaskListRow, now: Date = new Date()): TaskRowView {
   const status = taskStatusView(row.status);
   const stage = row.currentStage;
   let stageLabel = "—";
@@ -34,7 +35,7 @@ export function toTaskView(row: TaskListRow): TaskRowView {
   return {
     id: row.id,
     title: row.title,
-    companyName: row.company?.name || "No company",
+    companyName: row.company?.name ? shortCompanyName(row.company.name) : "No company",
     pipelineName: row.pipeline?.name ?? "—",
     status: row.status,
     statusLabel: status.label,
@@ -44,7 +45,7 @@ export function toTaskView(row: TaskListRow): TaskRowView {
     stageLabel,
     ownerName: row.owner?.name ?? "Unassigned",
     dueDate: row.dueDate,
-    dueLabel: row.dueDate ? weekdayDueLabel(row.dueDate) : "No date",
+    dueLabel: row.dueDate ? weekdayDueLabel(row.dueDate, now) : "No date",
     latest: latestNote({
       status: row.status,
       failureReason: row.failureReason,

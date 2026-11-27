@@ -1,7 +1,6 @@
 import { Card } from "@/components/ui";
 import { FormSettingsForm } from "./FormSettingsForm";
 import { FormSettingsSummary } from "./FormSettingsSummary";
-import { FormStatusButton } from "./FormStatusButton";
 import { EditSettingsButton } from "./EditSettingsButton";
 import type { FormStatus } from "@/generated/prisma/enums";
 
@@ -21,7 +20,6 @@ export function FormSettingsSection(props: FormSettingsSectionProps) {
       title="Settings"
       actions={
         <span className="acts">
-          <FormStatusButton formId={props.formId} status={props.status} />
           <EditSettingsButton>
           <FormSettingsForm formId={props.formId} title={props.title} description={props.description} tags={props.tags.join(", ")} />
           </EditSettingsButton>

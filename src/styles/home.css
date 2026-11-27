@@ -6,6 +6,7 @@
 .home-row-context{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-row-action{flex:0 0 auto}
 .cmk.home-mark-none{background:#52525B}
+.cmk.home-mark-fold{background:#3F3F46}
 .home-hero-plain{grid-template-columns:minmax(0,1fr)}
 .home-hero-main{min-width:0}
 .home-hero-pills{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
@@ -33,5 +34,10 @@
 .home-sbox-off{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--hair);padding-top:10px}
 .home-draft-lines p{margin:0;overflow-wrap:anywhere}
 .home-draft-lines p+p{margin-top:4px}
-.home-score-strip .score-strip{flex:1 1 260px;min-width:0}
+.home-jobs{flex:1 1 360px}
+.home-ring{background:conic-gradient(var(--violet) 0 35%,var(--hair) 0)}
+.home-ring.queued{background:var(--hair)}
+.home-job-text{min-width:0}
+.home-job-text b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-job-text span{font-size:12.5px;color:var(--muted)}
 .home-score-strip .btn{flex:0 0 auto}

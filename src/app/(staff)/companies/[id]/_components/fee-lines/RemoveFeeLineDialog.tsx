@@ -16,7 +16,7 @@ export function RemoveFeeLineDialog({ companyId, lineId, description }: RemoveFe
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" variant="danger" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
         Remove
       </Button>
       <Dialog open={open} onClose={close} label="Remove fee">

@@ -13,17 +13,17 @@ export interface DeferredControlProps {
   icon?: IconName;
 }
 
-// A control for a feature that is decided for later (see DECISIONS.md): it stays where the mockup puts it,
-// disabled, with a quiet note beside it, never a silent dead button.
+// A control for a feature that is decided for later (see DECISIONS.md): it stays where the mockup puts it and looks
+// like the mockup's button, disabled. The note is a tooltip and the accessible description, never a visible line.
 export function DeferredControl({ label, connector, variant, size, icon }: DeferredControlProps) {
   const noteId = useId();
   const note = connector ? "Needs the " + connector + " connector" : "Comes after launch";
   return (
-    <span className="deferred">
-      <Button disabled variant={variant} size={size} icon={icon} aria-describedby={noteId} title={note}>
+    <span className="deferred" title={note}>
+      <Button disabled variant={variant} size={size} icon={icon} aria-describedby={noteId}>
         {label}
       </Button>
-      <span id={noteId} className="foot-note">
+      <span id={noteId} className="sr-only">
         {note}
       </span>
     </span>

@@ -8,15 +8,17 @@ export interface PipelineActionButtonProps {
   action: FormAction;
   pipelineId: string;
   label: string;
+  /** The page-head Duplicate is a normal button; the card buttons are small. */
+  size?: "sm" | "md";
 }
 
-// One pipeline action (Duplicate, Archive or Unarchive) as a small form button. A failure shows under the button.
-export function PipelineActionButton({ action, pipelineId, label }: PipelineActionButtonProps) {
+// One pipeline action (Duplicate, Archive or Unarchive) as a form button. A failure shows under the button.
+export function PipelineActionButton({ action, pipelineId, label, size = "sm" }: PipelineActionButtonProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
   return (
     <form action={formAction}>
       <input type="hidden" name="pipelineId" value={pipelineId} />
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" size={size} disabled={pending}>
         {label}
       </Button>
       {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}

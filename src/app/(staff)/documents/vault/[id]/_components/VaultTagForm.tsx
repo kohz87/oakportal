@@ -1,21 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button, TextInput } from "@/components/ui";
 import { addVaultTagAction } from "../../actions/add-vault-tag-action";
 import { IDLE_VAULT_STATE } from "../../_lib/vault-action-state";
 import { VaultFormMessage } from "./VaultFormMessage";
 
-// Adds a tag. A tag that exists for the same company is reused.
+// The last chip of the tag row: an Add tag button that opens a one-line form. A tag that exists for the same company is reused.
 export function VaultTagForm({ documentId }: { documentId: string }) {
   const [state, formAction, pending] = useActionState(addVaultTagAction, IDLE_VAULT_STATE);
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+        Add tag
+      </Button>
+    );
+  }
   return (
     <form action={formAction} className="stack vault-form-tight">
       <input type="hidden" name="documentId" value={documentId} />
       <div className="acts">
-        <TextInput name="name" placeholder="Add a tag, for example FY2026" aria-label="Tag name" maxLength={40} required />
-        <Button type="submit" icon="plus" disabled={pending}>
-          Add tag
+        <TextInput name="name" placeholder="Tag, for example FY2026" aria-label="Tag name" maxLength={40} required autoFocus />
+        <Button type="submit" size="sm" icon="plus" disabled={pending}>
+          Add
         </Button>
       </div>
       <VaultFormMessage state={state} />

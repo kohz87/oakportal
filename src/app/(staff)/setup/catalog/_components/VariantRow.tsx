@@ -44,7 +44,6 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
             monitoringProfiles: variant.monitoringProfiles,
           }}
           triggerLabel="Edit"
-          triggerIcon="pen"
           size="sm"
         />
         <VariantMoreMenu>

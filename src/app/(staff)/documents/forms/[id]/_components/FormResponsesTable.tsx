@@ -1,7 +1,8 @@
 "use client";
 
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { responseStatusTone } from "../../_lib/response-status-tone";
 import type { SubmissionRow } from "@/server/forms/list-submissions";
 
@@ -12,8 +13,8 @@ const COLUMNS: DataColumn<SubmissionRow>[] = [
     render: (row) => <b>{row.respondentName ?? "Unnamed respondent"}</b>,
     sub: (row) => row.respondentEmail,
   },
-  { key: "companyName", label: "Company", render: (row) => row.companyName ?? "New company" },
-  { key: "submittedAt", label: "Submitted", width: "nowrap", render: (row) => formatDateTime(row.submittedAt) },
+  { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : "New company") },
+  { key: "submittedAt", label: "Submitted", width: "nowrap", render: (row) => formatRelativeDateTime(row.submittedAt) },
   { key: "status", label: "Status", render: (row) => <Pill tone={responseStatusTone(row.status)}>{row.status}</Pill> },
   {
     key: "flagged",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Pill } from "@/components/ui";
 import type { FormStatus } from "@/generated/prisma/enums";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import { FORM_STATUS_LABEL, formStatusTone } from "../_lib/form-status-tone";
 
 export interface FormListCardProps {
@@ -29,7 +29,7 @@ export function FormListCard(props: FormListCardProps) {
       </span>
       <b className="frm-title">{props.title}</b>
       <span className="frm-meta">
-        {"Updated " + formatDate(props.updatedAt) + (props.tags.length > 0 ? " · tags " + props.tags.join(", ") : "")}
+        {"Updated " + formatRelativeDate(props.updatedAt) + (props.tags.length > 0 ? " · tags " + props.tags.join(", ") : "")}
       </span>
     </Link>
   );

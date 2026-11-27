@@ -4,7 +4,7 @@ import type { PickedFile } from "../_lib/add-picked-file";
 import { uploadProgress } from "../_lib/upload-progress";
 
 const LABEL: Record<PickedFile["status"], string> = {
-  waiting: "Waiting",
+  waiting: "Queued",
   uploading: "Uploading",
   done: "Filed",
   duplicate: "Filed, possible duplicate",

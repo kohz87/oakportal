@@ -23,11 +23,13 @@ export function SignerRow({ envelope, recipient }: { envelope: EnvelopeView; rec
         </b>
         <span className={declined ? "esg-declined" : "esg-muted"}>{recipientDetailText(recipient)}</span>
       </span>
-      {live && open && (recipient.status === "NOTIFIED" || recipient.status === "VIEWED") ? (
-        <ResendRecipientButton envelopeId={envelope.id} recipientId={recipient.id} />
-      ) : null}
       {live && open ? (
-        <FixRecipientEmailForm envelopeId={envelope.id} recipientId={recipient.id} currentEmail={recipient.email} />
+        <div className="acts">
+          {recipient.status === "NOTIFIED" || recipient.status === "VIEWED" ? (
+            <ResendRecipientButton envelopeId={envelope.id} recipientId={recipient.id} />
+          ) : null}
+          <FixRecipientEmailForm envelopeId={envelope.id} recipientId={recipient.id} currentEmail={recipient.email} />
+        </div>
       ) : null}
     </div>
   );

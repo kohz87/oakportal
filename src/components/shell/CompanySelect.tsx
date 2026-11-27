@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { ChangeEvent } from "react";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ALL_COMPANIES, COMPANY_COOKIE, SEARCH_COMPANIES } from "./shell-keys";
 import type { CompanyOption } from "./types";
 
@@ -30,7 +31,7 @@ export function CompanySelect({ companies, value }: CompanySelectProps) {
       <option value={ALL_COMPANIES}>All companies</option>
       {companies.map((company) => (
         <option key={company.id} value={company.id}>
-          {company.name}
+          {shortCompanyName(company.name)}
         </option>
       ))}
       <option value={SEARCH_COMPANIES}>Search all companies...</option>

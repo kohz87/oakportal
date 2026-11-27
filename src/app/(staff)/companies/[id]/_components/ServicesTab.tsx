@@ -2,14 +2,11 @@ import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { dateText } from "@/lib/labels/date-text";
-import { BILLING_FREQUENCY_LABELS } from "@/server/billing/billing-constants";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
-import type { BillingFrequency } from "@/generated/prisma/client";
+import { cadenceLabel } from "./cadence-label";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
-import { AgreementsCard } from "./AgreementsCard";
-import { describeFeeAmount } from "./fee-lines/describe-fee-amount";
 import { serviceStatusView } from "../../../services/_lib/service-status";
 
 export interface ServicesTabProps {
@@ -36,7 +33,7 @@ const COLUMNS: DataColumn<ServiceRow>[] = [
 
 // The Services tab (mockup): service, status, cadence, next deadline and billing, with the whole row opening the
 // service. Cadence and billing come from the service's fee lines, the next deadline from its earliest open deadline;
-// a column the person has no permission for shows a dash. Agreements follow underneath.
+// a column the person has no permission for shows a dash. Billing reads Scheduled when the service has a fee line.
 export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
   let services: Awaited<ReturnType<typeof listClientServices>>;
   try {
@@ -61,31 +58,28 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     const first = lines[0];
     return {
       ...service,
-      cadence: first ? (BILLING_FREQUENCY_LABELS[first.billingFrequency as BillingFrequency] ?? first.billingFrequency) : "—",
+      cadence: first ? cadenceLabel(first.billingFrequency) : "—",
       next: next ? dateText(next.dueDay) : "—",
-      billing: lines.length > 0 ? lines.map(describeFeeAmount).join(", ") : "—",
+      billing: lines.length > 0 ? "Scheduled" : "No schedule",
     };
   });
   return (
-    <>
-      <Card
-        title="Services"
-        subtitle="Active services create deadlines and billing"
-        actions={
-          <ButtonLink href="/services" size="sm" icon="plus">
-            Add service
-          </ButtonLink>
-        }
-      >
-        <DataTable
-          columns={COLUMNS}
-          rows={rows}
-          rowKey={(row) => row.id}
-          rowHref={(row) => "/services?service=" + row.id}
-          emptyText="No services"
-        />
-      </Card>
-      <AgreementsCard companyId={companyId} ctx={ctx} />
-    </>
+    <Card
+      title="Services"
+      subtitle="Active services create deadlines and billing"
+      actions={
+        <ButtonLink href="/services" size="sm" icon="plus">
+          Add service
+        </ButtonLink>
+      }
+    >
+      <DataTable
+        columns={COLUMNS}
+        rows={rows}
+        rowKey={(row) => row.id}
+        rowHref={(row) => "/services?service=" + row.id}
+        emptyText="No services"
+      />
+    </Card>
   );
 }

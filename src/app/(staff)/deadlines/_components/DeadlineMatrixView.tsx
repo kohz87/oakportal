@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { Fragment } from "react";
 import { EmptyState } from "@/components/ui";
@@ -31,7 +32,7 @@ export function DeadlineMatrixView({ data, search }: { data: MatrixData; search:
         ))}
         {data.companies.map((company) => (
           <Fragment key={company.id}>
-            <Link href={"/companies/" + company.id} className="mx-co">{company.name}</Link>
+            <Link href={"/companies/" + company.id} className="mx-co">{shortCompanyName(company.name)}</Link>
             {columns.map((column) => {
               const cell = data.cells[company.id]?.[column.key];
               if (!cell) {

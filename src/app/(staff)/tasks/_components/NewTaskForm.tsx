@@ -54,7 +54,7 @@ export function NewTaskForm({ companies, owners, pipelines, onDone, onCancel }: 
           {message}
         </p>
       ))}
-      <div className="svc-actions">
+      <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Create task

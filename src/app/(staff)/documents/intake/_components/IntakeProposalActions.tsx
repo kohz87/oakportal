@@ -46,7 +46,7 @@ export function IntakeProposalActions({ proposalId, acceptedCount, total, needDe
     <span className="stack intake-actions">
       <span className="acts">
         <span className="foot-note">{acceptedCount} of {total} changes accepted</span>
-        <Button size="sm" variant="danger" disabled={pending} onClick={() => run(() => rejectProposalAction(proposalId), true)}>
+        <Button disabled={pending} onClick={() => run(() => rejectProposalAction(proposalId), true)}>
           Reject all
         </Button>
         <Button variant="primary" disabled={pending || acceptedCount === 0 || needDecision > 0} onClick={() => run(applyAccepted, true)}>

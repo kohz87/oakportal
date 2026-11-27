@@ -18,7 +18,7 @@ export function FeeLineDialog({ companyId, clientServiceId, line }: FeeLineDialo
   const title = line ? "Change fee" : "Add fee";
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" variant={line ? "ghost" : "default"} onClick={() => setOpen(true)}>
         {line ? "Change" : "Add fee"}
       </Button>
       <Dialog open={open} onClose={close} label={title}>

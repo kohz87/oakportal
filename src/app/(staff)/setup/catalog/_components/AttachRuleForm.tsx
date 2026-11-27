@@ -50,7 +50,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
       )}
       <FieldMessages messages={errors.parameterDefaults} />
       <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
-      <div className="svc-actions">
+      <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Attach rule
         </Button>

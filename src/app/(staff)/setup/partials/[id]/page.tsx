@@ -35,7 +35,11 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/setup/partials">Partials</Link>}
+        breadcrumb={
+          <>
+            <Link href="/setup/partials">Partials</Link> / {label}
+          </>
+        }
         title={label}
         actions={
           <>

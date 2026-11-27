@@ -21,9 +21,11 @@ export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <form action={formAction} ref={formRef} className="stack">
-      <label className="row-center">
+      <label className="li">
+        <span className="a">
+          <b>Back up on a schedule</b>
+        </span>
         <input type="checkbox" name="enabled" defaultChecked={initial.enabled} onChange={save} />
-        <span>Back up on a schedule</span>
       </label>
       <div className="grid min-120 sched-grid">
         <Field label="How often">

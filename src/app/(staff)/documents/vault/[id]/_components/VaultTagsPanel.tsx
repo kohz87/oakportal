@@ -11,7 +11,7 @@ export interface VaultTagsPanelProps {
   tags: VaultTagView[];
 }
 
-// The category and tags of the document as one row of chips, and the form to add a tag.
+// The category and tags of the document as one row of chips, ending with the Add tag chip.
 export function VaultTagsPanel({ documentId, category, tags }: VaultTagsPanelProps) {
   return (
     <div className="stack vault-panel">
@@ -20,8 +20,8 @@ export function VaultTagsPanel({ documentId, category, tags }: VaultTagsPanelPro
         {tags.map((tag) => (
           <VaultTagChip key={tag.tagId} documentId={documentId} tagId={tag.tagId} name={tag.name} tone={tagTone(tag.color)} />
         ))}
+        <VaultTagForm documentId={documentId} />
       </div>
-      <VaultTagForm documentId={documentId} />
     </div>
   );
 }

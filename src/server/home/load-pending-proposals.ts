@@ -1,10 +1,10 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import { fallbackIntakeTitle } from "@/server/intake/fallback-intake-title";
 import { loadCompanyNames } from "@/server/intake/company-names";
 import { emptySection } from "./empty-section";
-import { formatDayKey } from "./format-day-key";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
@@ -33,7 +33,7 @@ export async function loadPendingProposals(ctx: Ctx, companyId?: string): Promis
         id: "proposal-" + row.id,
         source: "pending-approval" as const,
         title: row.title ?? fallbackIntakeTitle(row.resource),
-        context: proposalSourceLabel(row.source) + " · waiting since " + formatDayKey(instantDayKey(row.createdAt)),
+        context: proposalSourceLabel(row.source) + " · " + formatRelativeDateTime(row.createdAt),
         href: "/documents/intake",
         tone: "amber" as const,
         companyId: row.companyId,

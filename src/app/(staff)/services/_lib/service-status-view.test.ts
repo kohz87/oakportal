@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applicabilityView } from "./applicability-view";
-import { cadenceLabel } from "./cadence-label";
+import { cadenceLabel } from "../../setup/catalog/_lib/cadence-label";
 import { serviceStatusView } from "./service-status";
 
 describe("service status view", () => {
@@ -11,7 +11,7 @@ describe("service status view", () => {
 
   it("labels rule applicability and cadence", () => {
     expect(applicabilityView("MISSING_INPUT")).toEqual({ label: "Missing input", tone: "amber" });
-    expect(cadenceLabel("SEMI_ANNUALLY")).toBe("Half-yearly");
-    expect(cadenceLabel("UNKNOWN")).toBe("UNKNOWN");
+    expect(cadenceLabel("SEMI_ANNUALLY", null)).toBe("Semi-annually");
+    expect(cadenceLabel("UNKNOWN", null)).toBe("UNKNOWN");
   });
 });

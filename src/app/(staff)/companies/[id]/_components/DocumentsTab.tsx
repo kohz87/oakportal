@@ -7,11 +7,11 @@ import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { loadCompanyGenerated } from "./documents/load-company-generated";
 import { DocumentDropZone } from "./documents/DocumentDropZone";
-import { GeneratedDocumentsCard } from "./documents/GeneratedDocumentsCard";
 import { RequestDocumentsButton } from "./documents/RequestDocumentsButton";
 import { RequestsCard } from "./documents/RequestsCard";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { SharePointFolderCard } from "./documents/SharePointFolderCard";
+import { toGeneratedRows } from "./documents/to-generated-rows";
 import { toVaultRows } from "./documents/to-vault-rows";
 import { VaultDocumentsTable } from "./documents/VaultDocumentsTable";
 
@@ -22,7 +22,7 @@ export interface DocumentsTabProps {
   folderName: string | null;
 }
 
-// The company's Documents tab: the vault with its drop zone and request button, then open requests and generated documents.
+// The company's Documents tab: the vault with its drop zone and request button, then open requests and the SharePoint folder. Generated documents sit in the same table.
 export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabProps) {
   try {
     const [vault, requests, contacts, generated, envelopes] = await Promise.all([
@@ -32,14 +32,14 @@ export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabP
       loadCompanyGenerated(ctx, companyId),
       loadIfPermitted(() => listEnvelopes(ctx, { companyId, status: "COMPLETED" })),
     ]);
-    const rows = toVaultRows(vault.rows);
+    const rows = [...toVaultRows(vault.rows), ...toGeneratedRows(generated ?? [])];
     const inCategory = (category: string) => vault.rows.filter((doc) => doc.category === category).length;
     return (
       <div className="row">
         <div className="grow">
           <Card
             title="Documents"
-            subtitle={vault.total + " in the vault for this client"}
+            subtitle={rows.length + " in the vault and generated for this client"}
             actions={<RequestDocumentsButton companyId={companyId} contacts={contacts} />}
           >
             <DocumentDropZone companyId={companyId} />
@@ -47,8 +47,7 @@ export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabP
           </Card>
         </div>
         <div className="side-col">
-          <RequestsCard companyId={companyId} requests={requests} />
-          <GeneratedDocumentsCard rows={generated} />
+          <RequestsCard companyId={companyId} requests={requests} contacts={contacts} />
           <SharePointFolderCard
             folderName={folderName}
             statements={inCategory("TREASURY")}

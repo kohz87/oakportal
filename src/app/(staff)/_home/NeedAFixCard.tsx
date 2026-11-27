@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SectionResult } from "@/server/home/home-item";
 import { HomeItemRow } from "./HomeItemRow";
 import { HomeSummaryCard } from "./HomeSummaryCard";
+import { needAFixRow } from "./need-a-fix-row";
 
 export interface NeedAFixCardProps {
   section: SectionResult;
@@ -25,7 +26,7 @@ export function NeedAFixCard({ section, connected, hasTop }: NeedAFixCardProps) 
       }
     >
       {section.items.map((item) => (
-        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Fix" />
+        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel={needAFixRow(item).action} context={needAFixRow(item).context} />
       ))}
     </HomeSummaryCard>
   );

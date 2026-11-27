@@ -12,23 +12,32 @@ const base: RosterServiceRow = {
   customCadenceLabel: null,
   startDay: "2024-04-01",
   nextDeadlineDay: "2026-12-31",
+  nextDeadlineRuleCode: "SG_AGM_DUE",
+  nextDeadlineRuleName: "AGM due",
   warnings: [],
   billing: null,
 };
+const TODAY = "2026-11-27";
 
 describe("toServiceTableRow", () => {
   it("formats the days and builds the links", () => {
-    const row = toServiceTableRow(base, { q: "Kopi" });
-    expect(row.next).toBe("31 Dec 2026");
+    const row = toServiceTableRow(base, { q: "Kopi" }, TODAY);
+    expect(row.company).toBe("Kopi Lane Holdings");
+    expect(row.next).toBe("AGM, 31 Dec 2026");
     expect(row.start).toBe("1 Apr 2024");
-    expect(row.cadence).toBe("Yearly");
+    expect(row.cadence).toBe("Annually");
     expect(row.companyHref).toBe("/companies/c1");
     expect(row.editHref).toBe("/services?q=Kopi&service=s1");
   });
 
-  it("shows a dash when no deadline is open and the custom cadence label when there is one", () => {
-    const row = toServiceTableRow({ ...base, nextDeadlineDay: null, cadence: "CUSTOM", customCadenceLabel: "Every 18 months" }, {});
-    expect(row.next).toBe("—");
+  it("says None when no deadline is open and uses the custom cadence label when there is one", () => {
+    const row = toServiceTableRow({ ...base, nextDeadlineDay: null, nextDeadlineRuleCode: null, cadence: "CUSTOM", customCadenceLabel: "Every 18 months" }, {}, TODAY);
+    expect(row.next).toBe("None");
     expect(row.cadence).toBe("Every 18 months");
+  });
+
+  it("says overdue instead of the date once the deadline is past", () => {
+    const row = toServiceTableRow({ ...base, nextDeadlineDay: "2026-10-31", nextDeadlineRuleCode: "SG_ANNUAL_RETURN" }, {}, TODAY);
+    expect(row.next).toBe("AR overdue");
   });
 });

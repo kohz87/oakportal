@@ -41,7 +41,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/documents/generated">Document generation</Link>}
+        breadcrumb={<Link href="/documents/generated">Generated documents</Link>}
         title={doc.title}
         subtitle={doc.templateName ? "From template " + doc.templateName : undefined}
         actions={

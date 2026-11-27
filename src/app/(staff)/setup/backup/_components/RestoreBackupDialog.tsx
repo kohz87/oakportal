@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, DeferredControl, Dialog } from "@/components/ui";
+import { Button, DeferredControl, Dialog, Field, TextInput } from "@/components/ui";
 import { RestorePreviewPanel } from "./RestorePreviewPanel";
 
 export interface RestoreBackupDialogProps {
@@ -19,6 +19,9 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
       <h2>Restore {name}?</h2>
       <p className="mut">Restoring replaces every record and file in this installation with the backup. Preview what would change first.</p>
       <RestorePreviewPanel backupId={backupId} locked={locked} />
+      <Field label="Type RESTORE to confirm">
+        <TextInput name="confirmRestore" placeholder="RESTORE" disabled autoComplete="off" />
+      </Field>
       <div className="acts">
         <Button onClick={onClose}>Cancel</Button>
         <DeferredControl label="Restore" variant="danger" />

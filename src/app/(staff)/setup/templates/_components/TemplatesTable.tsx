@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { TemplateListRow } from "../_lib/template-rows";
 
@@ -13,7 +13,7 @@ const COLUMNS: DataColumn<TemplateListRow>[] = [
   { key: "version", label: "Version", render: (row) => "v" + row.version },
   { key: "documents", label: "Documents", numeric: true },
   { key: "fieldCount", label: "Fields", numeric: true },
-  { key: "updatedAt", label: "Updated", render: (row) => formatDate(row.updatedAt) },
+  { key: "updatedAt", label: "Updated", render: (row) => formatRelativeDate(row.updatedAt) },
 ];
 
 const TABLE_ID = "templates";

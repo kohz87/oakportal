@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cellContent } from "./cell-content";
+import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
@@ -18,7 +19,9 @@ export interface DataTableProps<T> {
   visibleKeys?: readonly string[];
   /** Buttons for the last cell of each row, such as Edit. */
   rowActions?: (row: T) => ReactNode;
+  /** The bold title of the empty table. */
   emptyText?: string;
+  /** The line under the title, for example "Change the filters or the company selector to see more." */
   emptyHint?: string;
   /** false keeps the page scroll position when a row link opens a drawer (Link scroll={false}). */
   scroll?: boolean;
@@ -53,7 +56,7 @@ export function DataTable<T>({
         {rows.length === 0 ? (
           <tr>
             <td colSpan={span}>
-              <div className="empty">{emptyHint ? emptyText + ". " + emptyHint : emptyText}</div>
+              <EmptyState table title={emptyText} description={emptyHint} />
             </td>
           </tr>
         ) : (

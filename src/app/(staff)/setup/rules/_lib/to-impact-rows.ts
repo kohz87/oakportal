@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
 import { periodLabel } from "@/app/(staff)/deadlines/_lib/period-label";
 
@@ -16,7 +17,7 @@ type ImpactSourceRow = {
 export function toImpactRows(rows: readonly ImpactSourceRow[], ruleCode: string): ImpactRowView[] {
   return rows.map((row) => ({
     id: row.id,
-    companyName: row.companyName,
+    companyName: shortCompanyName(row.companyName),
     period: periodLabel(row.periodKey, row.yearOfAssessment, ruleCode),
     due: formatDate(new Date(row.dueDay + "T00:00:00.000Z")),
     unconfirmed: row.unconfirmed,

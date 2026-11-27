@@ -10,11 +10,13 @@ export interface RichEditorProps {
   initialJson: unknown;
   onChange: (json: JSONContent) => void;
   partials: readonly PartialOption[];
+  /** The short toolbar the partial editor uses. */
+  compact?: boolean;
 }
 
 // The Word-style editor: a sticky toolbar above an A4-width page. The page scrolls with the screen;
 // nothing inside the editor scrolls on its own.
-export function RichEditor({ initialJson, onChange, partials }: RichEditorProps) {
+export function RichEditor({ initialJson, onChange, partials, compact = false }: RichEditorProps) {
   const editor = useEditor({
     extensions: buildEditorExtensions(),
     content: isTiptapNode(initialJson) ? (initialJson as JSONContent) : undefined,
@@ -25,7 +27,7 @@ export function RichEditor({ initialJson, onChange, partials }: RichEditorProps)
   });
   return (
     <div className="tpl-editor">
-      <EditorToolbar editor={editor} partials={partials} />
+      <EditorToolbar editor={editor} partials={partials} compact={compact} />
       <div className="tpl-paper">
         <EditorContent editor={editor} />
       </div>

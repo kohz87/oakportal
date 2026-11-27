@@ -34,6 +34,8 @@ export interface HomeItem {
   scoreDrafted: boolean;
   // True on an attention envelope a signer declined (an expired one cannot be handed to Score).
   declined?: boolean;
+  // True on the one row that stands for several Form C deadlines (shown on a dark grey mark).
+  folded?: boolean;
 }
 
 export interface SectionResult {

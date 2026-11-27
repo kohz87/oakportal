@@ -83,7 +83,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
         <TextArea name="message" rows={4} defaultValue={DEFAULT_REQUEST_MESSAGE} />
       </Field>
       <FieldErrorText errors={errors.message} />
-      <div className="co-actions">
+      <div className="acts co-end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" icon="send" disabled={pending || noRecipients}>
           Send request

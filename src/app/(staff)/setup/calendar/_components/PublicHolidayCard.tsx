@@ -1,6 +1,6 @@
 import { Card, KeyValue, Pill } from "@/components/ui";
 import { SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF } from "@/lib/deadlines/sg-public-holidays";
-import { formatDateTime } from "@/lib/time/format";
+import { formatRelativeDateTime } from "@/lib/time/format";
 import type { CalendarDto } from "@/server/calendar/to-calendar-dto";
 import { formatDayKey } from "../_lib/format-day-key";
 
@@ -21,7 +21,7 @@ export function PublicHolidayCard({ calendar }: PublicHolidayCardProps) {
         pairs={[
           ["Source", "Ministry of Manpower public holidays"],
           ["Official data updated", formatDayKey(SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF)],
-          ["Last checked", checked ? formatDateTime(checked) : "Not yet"],
+          ["Last checked", checked ? formatRelativeDateTime(checked) : "Not yet"],
           ["Status", imported.length > 0 ? <Pill key="status" tone="green">Up to date</Pill> : <Pill key="status" tone="amber">Not imported yet</Pill>],
         ]}
       />

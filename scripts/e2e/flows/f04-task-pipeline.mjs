@@ -20,14 +20,18 @@ export async function f04TaskPipeline(page) {
   await page.locator('main a[href*="task=c"]').first().click();
   await page.waitForURL(/[?&]task=c[a-z0-9]+/);
   const drawer = page.getByRole("dialog", { name: "Task" });
-  await drawer.getByText(title).waitFor();
+  await drawer.getByText(state.companyName).waitFor();
   check((await drawer.innerText()).includes("1. Company Profile"), "the pipeline stages are listed");
-  const ticks = drawer.locator('input[type="checkbox"]');
+  // Stage 1 produces a company record, so the drawer's button opens the full page, which asks for it.
+  await drawer.getByRole("link", { name: "Complete this stage" }).click();
+  await page.waitForURL(/\/tasks\/c[a-z0-9]+$/);
+  const main = page.locator("main");
+  const ticks = main.locator('input[type="checkbox"]');
   for (let i = 0; i < (await ticks.count()); i++) await ticks.nth(i).check();
-  await drawer.locator('select[name="recordId"]').selectOption(state.companyId);
-  await drawer.getByRole("button", { name: "Complete this stage" }).click();
-  await drawer.getByText("Done", { exact: true }).first().waitFor({ timeout: 15000 });
-  const text = await drawer.innerText();
+  await main.locator('select[name="recordId"]').selectOption(state.companyId);
+  await main.getByRole("button", { name: "Complete this stage" }).click();
+  await main.getByText("Done", { exact: true }).first().waitFor({ timeout: 15000 });
+  const text = await main.innerText();
   check(/1\. Company Profile\s+Done/.test(text), "stage 1 shows Done");
   check(/2\. Generate Resolution[\s\S]*In progress/.test(text), "stage 2 is in progress");
   return "stage 1 completed, stage 2 in progress";

@@ -56,7 +56,7 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <div className="co-tools-r">
           <CompanyMoreMenu selecting={false} onSelecting={() => undefined} canSelect={false} activeCount={typeActive ? 1 : 0}>
             {typeFilter}
@@ -72,6 +72,7 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
         rowHref={(row) => "/contacts/" + row.id}
         rowActions={(row) => <EditRowLink href={"/contacts/" + row.id + "/edit"} label={"Edit " + row.fullName} />}
         emptyText="No contacts match"
+        emptyHint="Change the filters or the company selector to see more."
       />
     </>
   );

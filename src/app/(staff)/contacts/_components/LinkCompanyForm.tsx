@@ -20,18 +20,18 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
 
   const message = state && !state.ok ? (Object.values(state.fieldErrors).flat()[0] ?? state.error) : null;
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />
       <SelectInput name="companyId" aria-label="Company" options={companies} />
       <TextInput name="relationship" aria-label="Role" placeholder="Role, e.g. Director or Shareholder" required maxLength={60} />
-      <label className="contact-check">
+      <label className="tgl">
         <input type="checkbox" name="isPrimary" /> Primary
       </label>
-      <label className="contact-check">
+      <label className="tgl">
         <input type="checkbox" name="isPoc" /> Point of contact
       </label>
       {message ? <p className="form-error" role="alert">{message}</p> : null}
-      <div className="contact-inline contact-actions-end">
+      <div className="contact-inline co-end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Link company

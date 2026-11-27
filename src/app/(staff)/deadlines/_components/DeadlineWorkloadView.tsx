@@ -21,7 +21,7 @@ export function DeadlineWorkloadView({ data }: { data: WorkloadData; search: Dea
             <div key={owner.ownerId ?? "unassigned"} className="wl-row">
               <span className="wl-head">
                 <b>{owner.ownerName}</b>
-                <span className="wl-count">{owner.open} open, {overdue} overdue</span>
+                <span className="wl-count">{owner.open + " open" + (overdue > 0 ? ", " + overdue + " overdue" : "")}</span>
               </span>
               <div className="bar" role="img" aria-label={owner.ownerName + ": " + String(owner.open) + " open"}>
                 <span className={overdue > 0 ? "wl-red" : undefined} style={{ width: width + "%" }} />

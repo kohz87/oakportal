@@ -43,12 +43,16 @@ export const deadlineRangeSchema = z
     path: ["to"],
   });
 
-// The matrix and the workload view cover every open deadline, so they take filters but no date range.
+// The matrix and the workload view cover every open deadline, so they take filters but no date range. The stat tiles narrow
+// them in place: overdue, unconfirmed (both open only) or one status (the matrix then leaves out the other side).
 export const deadlineMatrixSchema = z.object({
   companyId: idInput.optional(),
   ownerId: idInput.optional(),
   serviceId: idInput.optional(),
   ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
+  overdue: z.boolean().optional(),
+  unconfirmed: z.boolean().optional(),
+  status: z.array(z.enum(DEADLINE_STATUSES)).optional(),
 });
 export const deadlineWorkloadSchema = deadlineMatrixSchema;
 

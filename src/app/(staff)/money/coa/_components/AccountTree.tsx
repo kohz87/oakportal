@@ -25,7 +25,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
         const open = openId === root.id;
         return (
           <div key={root.id} className="coa-group">
-            <div className="li coa-row">
+            <div className="li boxed coa-row">
               <button
                 type="button"
                 className="coa-head"

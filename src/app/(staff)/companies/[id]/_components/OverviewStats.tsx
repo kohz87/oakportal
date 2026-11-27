@@ -1,4 +1,5 @@
 import { Stat, StatRow } from "@/components/ui";
+import { shortFilingName } from "@/lib/labels/short-filing-name";
 import { dateText } from "@/lib/labels/date-text";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
 import type { OverviewData } from "./load-overview-data";
@@ -26,7 +27,7 @@ export function OverviewStats({ companyId, data }: OverviewStatsProps) {
         hero
         label="Next filing"
         value={data.deadlines ? (next ? dateText(next.dueDay) : "None") : DASH}
-        sub={next ? (next.ruleName ?? "Deadline") + (next.periodKey ? ", " + next.periodKey : "") : ""}
+        sub={next ? shortFilingName(next.ruleName ?? "Deadline") + (next.periodKey ? ", " + next.periodKey : "") : ""}
         href={base + "services"}
       />
       <Stat label="Open tasks" value={openTasks ?? DASH} sub="In pipelines" href={"/tasks?company=" + companyId} />

@@ -74,7 +74,7 @@ export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
       </fieldset>
       <FieldMessages messages={errors.monitoringProfiles} />
       <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
-      <div className="svc-actions">
+      <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {variant ? "Save variant" : "Add variant"}

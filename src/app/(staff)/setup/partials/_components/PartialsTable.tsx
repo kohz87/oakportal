@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { PartialListRow } from "../_lib/partial-rows";
 
@@ -10,7 +10,7 @@ const COLUMNS: DataColumn<PartialListRow>[] = [
   { key: "name", label: "Reference", render: (row) => <code className="mono">{"{{> " + row.name + "}}"}</code> },
   { key: "category", label: "Category", render: (row) => <Pill tone="grey">{PARTIAL_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
   { key: "usedIn", label: "Used in", numeric: true, render: (row) => row.usedIn + (row.usedIn === 1 ? " template" : " templates") },
-  { key: "updatedAt", label: "Updated", render: (row) => formatDate(row.updatedAt) },
+  { key: "updatedAt", label: "Updated", render: (row) => formatRelativeDate(row.updatedAt) },
 ];
 
 const TABLE_ID = "partials";

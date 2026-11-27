@@ -21,7 +21,7 @@ export function UnlinkContactButton({ companyId, contactId, relationship }: Unli
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="contactId" value={contactId} />
       <input type="hidden" name="relationship" value={relationship} />
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" size="sm" variant="ghost" disabled={pending}>
         Unlink
       </Button>
       <FormMessage message={formErrorText(state)} />

@@ -11,7 +11,7 @@ export interface TaskFailureNoteProps {
 export function TaskFailureNote({ taskId, status, reason }: TaskFailureNoteProps) {
   if (status !== "FAILED") return null;
   return (
-    <div className="li fail-note">
+    <div className="li boxed fail-note">
       <span className="a">
         <b>Why it failed</b>
         <span>{reason ?? "No reason given"}</span>

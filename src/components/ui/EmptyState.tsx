@@ -1,16 +1,22 @@
-import type { ReactNode } from "react";
+import { Icon } from "./Icon";
+import { emptyLine } from "./empty-line";
 
 export interface EmptyStateProps {
-  title: ReactNode;
-  description?: ReactNode;
+  title: string;
+  description?: string;
+  /** Inside a table: the mockup's icon, bold title and hint. Everywhere else it is one muted line. */
+  table?: boolean;
 }
 
-// The mockup's empty state: a single muted line.
-export function EmptyState({ title, description }: EmptyStateProps) {
-  return (
-    <div className="empty">
-      {title}
-      {description ? <> {description}</> : null}
-    </div>
-  );
+export function EmptyState({ title, description, table = false }: EmptyStateProps) {
+  if (table) {
+    return (
+      <div className="empty">
+        <Icon name="inbox" size={22} />
+        <b>{title}</b>
+        {description ? <span>{description}</span> : null}
+      </div>
+    );
+  }
+  return <div className="empty">{emptyLine(title, description)}</div>;
 }

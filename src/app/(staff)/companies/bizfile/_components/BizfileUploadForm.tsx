@@ -15,7 +15,7 @@ export function BizfileUploadForm({ companies }: BizfileUploadFormProps) {
   const [state, formAction, pending] = useActionState(uploadBizfileAction, IDLE_BIZFILE_STATE);
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   return (
-    <form id="bizfile-form" action={formAction} className="stack">
+    <form id="bizfile-form" action={formAction} className="co-form">
       <label className="drop">
         <Icon name="upload" size={26} />
         <b>Drop a BizFile here, or choose a file</b>

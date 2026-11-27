@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { foldFormCItems } from "./fold-form-c-items";
 import { groupItemsByDay, type DayGroup } from "./group-items-by-day";
 import type { HomeClock } from "./home-clock";
 import { loadWeekDeadlineItems } from "./load-week-deadline-items";
@@ -23,6 +24,6 @@ export async function listDueThisWeek(ctx: Ctx, clock: HomeClock, companyId?: st
   ]);
   return {
     count: deadlines.count + tasks.count,
-    groups: groupItemsByDay([...deadlines.items, ...tasks.items]),
+    groups: groupItemsByDay(foldFormCItems([...deadlines.items, ...tasks.items])),
   };
 }

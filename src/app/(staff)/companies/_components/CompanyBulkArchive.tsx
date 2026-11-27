@@ -39,7 +39,7 @@ export function CompanyBulkArchive({ ids, onDone }: CompanyBulkArchiveProps) {
           ))}
           <p>They are hidden from the list and from pickers. Nothing is deleted, and each one can be restored later.</p>
           {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
-          <div className="co-actions">
+          <div className="acts co-end">
             <Button onClick={close}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={pending}>
               Archive

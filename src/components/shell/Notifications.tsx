@@ -23,22 +23,28 @@ export function Notifications({ items }: NotificationsProps) {
         {items.length > 0 ? <span className="bell-n" aria-label={items.length + " notifications"}>{items.length}</span> : null}
       </button>
       {open ? (
-        <div className="pop">
-          <b>Notifications</b>
-          {items.length === 0 ? <span>Nothing needs your attention.</span> : null}
-          {items.map((item) =>
-            item.href ? (
-              <Link key={item.id} href={item.href} className="pop-i" onClick={() => setOpen(false)}>
-                <span>{item.title}</span>
-                {item.detail ? <small>{item.detail}</small> : null}
-              </Link>
-            ) : (
-              <div key={item.id} className="pop-i">
-                <span>{item.title}</span>
-                {item.detail ? <small>{item.detail}</small> : null}
-              </div>
-            ),
-          )}
+        <div className="card notif-card">
+          <h3>Notifications</h3>
+          <div className="list">
+            {items.length === 0 ? <span className="mut">Nothing needs your attention.</span> : null}
+            {items.map((item) => {
+              const text = (
+                <span className="a">
+                  <b>{item.title}</b>
+                  {item.detail ? <span>{item.detail}</span> : null}
+                </span>
+              );
+              return item.href ? (
+                <Link key={item.id} href={item.href} className="li" onClick={() => setOpen(false)}>
+                  {text}
+                </Link>
+              ) : (
+                <div key={item.id} className="li">
+                  {text}
+                </div>
+              );
+            })}
+          </div>
         </div>
       ) : null}
     </span>

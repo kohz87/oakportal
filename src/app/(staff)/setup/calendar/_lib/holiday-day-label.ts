@@ -1,9 +1,6 @@
 import { formatDayKey } from "./format-day-key";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-// "Sun 9 Aug 2026". The weekday is read from the calendar day itself, not from the machine clock.
+// The holiday date as the mockup shows it, "27 May 2026" (the weekday is not shown: it wrapped the narrow cells).
 export function holidayDayLabel(dayKey: string): string {
-  const weekday = WEEKDAYS[new Date(dayKey + "T00:00:00Z").getUTCDay()];
-  return weekday + " " + formatDayKey(dayKey);
+  return formatDayKey(dayKey);
 }

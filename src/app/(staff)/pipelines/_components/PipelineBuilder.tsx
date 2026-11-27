@@ -37,7 +37,7 @@ export function PipelineBuilder({ pipeline }: PipelineBuilderProps) {
       <aside className="side-col">
         <Card title="Add a stage" subtitle="Click to add it to the end">
           <AddStageChips pipelineId={pipeline.id} />
-          <span className="foot-note">Set the time limit of each stage with Edit. The chart above turns red when the average is over it.</span>
+          <span className="foot-note">Agent steps start a Score job and wait for its report (after launch).</span>
         </Card>
       </aside>
     </div>

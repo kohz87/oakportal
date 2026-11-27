@@ -2,17 +2,37 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
-// The earliest open deadline day (YYYY-MM-DD) of each service, by service id. Services with none are left out.
-export async function loadNextDeadlineDays(ctx: Ctx, serviceIds: readonly string[]): Promise<Map<string, string>> {
+export type NextDeadline = { day: string; ruleCode: string | null; ruleName: string | null };
+
+// The earliest open deadline of each service, by service id: its day (YYYY-MM-DD) and the rule it comes from.
+// Services with none are left out. The rule is found through the cycle with its own scoped queries.
+export async function loadNextDeadlineDays(ctx: Ctx, serviceIds: readonly string[]): Promise<Map<string, NextDeadline>> {
   if (serviceIds.length === 0) return new Map();
-  const rows = await getScopedDb(ctx).deadlineOccurrence.groupBy({
-    by: ["clientServiceId"],
+  const scoped = getScopedDb(ctx);
+  const rows = await scoped.deadlineOccurrence.findMany({
     where: { clientServiceId: { in: [...serviceIds] }, status: "OPEN" },
-    _min: { operativeDueDate: true },
+    orderBy: [{ operativeDueDate: "asc" }, { id: "asc" }],
+    select: { clientServiceId: true, operativeDueDate: true, cycleId: true },
   });
-  const days = new Map<string, string>();
+  const first = new Map<string, { day: string; cycleId: string }>();
   for (const row of rows) {
-    if (row.clientServiceId && row._min.operativeDueDate) days.set(row.clientServiceId, storedDayKey(row._min.operativeDueDate));
+    if (row.clientServiceId && !first.has(row.clientServiceId)) {
+      first.set(row.clientServiceId, { day: storedDayKey(row.operativeDueDate), cycleId: row.cycleId });
+    }
   }
-  return days;
+  const cycles = await scoped.serviceCycle.findMany({
+    where: { id: { in: [...new Set([...first.values()].map((entry) => entry.cycleId))] } },
+    select: { id: true, ruleId: true },
+  });
+  const rules = await scoped.deadlineRule.findMany({
+    where: { id: { in: [...new Set(cycles.map((cycle) => cycle.ruleId))] } },
+    select: { id: true, code: true, name: true },
+  });
+  const ruleByCycle = new Map(cycles.map((cycle) => [cycle.id, rules.find((rule) => rule.id === cycle.ruleId)]));
+  const next = new Map<string, NextDeadline>();
+  for (const [serviceId, entry] of first) {
+    const rule = ruleByCycle.get(entry.cycleId);
+    next.set(serviceId, { day: entry.day, ruleCode: rule?.code ?? null, ruleName: rule?.name ?? null });
+  }
+  return next;
 }

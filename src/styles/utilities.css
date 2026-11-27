@@ -6,6 +6,11 @@
   gap: 2px;
 }
 
+/* Tools row above a table: the mockup puts 8px between the toolbar and the header row. */
+.stack > .tools {
+  margin-bottom: 6px;
+}
+
 .row-center {
   display: flex;
   align-items: center;

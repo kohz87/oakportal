@@ -58,7 +58,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
         ))}
         </fieldset>
       </details>
-      <Button type="submit" variant="primary" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         Save corrections
       </Button>
       <VaultFormMessage state={state} />

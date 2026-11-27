@@ -1,8 +1,9 @@
 "use client";
 
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
 import { ColumnsChooser, DataTable, type DataColumn, StatusPill, useColumnVisibility } from "@/components/ui";
-import { formatDate } from "@/lib/time/format-date";
+import { formatRelativeDate } from "@/lib/time/format";
 
 export interface GeneratedRow {
   id: string;
@@ -17,12 +18,12 @@ export interface GeneratedRow {
 
 const COLUMNS: DataColumn<GeneratedRow>[] = [
   { key: "title", label: "Document", width: "grow", render: (row) => <b>{row.title}</b> },
-  { key: "companyName", label: "Company", width: "nowrap" },
+  { key: "companyName", label: "Company", width: "nowrap", render: (row) => shortCompanyName(row.companyName) },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
   { key: "createdByName", label: "Created by", width: "nowrap" },
-  { key: "updatedAt", label: "Updated", width: "nowrap", render: (row) => formatDate(row.updatedAt) },
+  { key: "updatedAt", label: "Updated", width: "nowrap", render: (row) => formatRelativeDate(row.updatedAt) },
   { key: "templateName", label: "Template", width: "nowrap", render: (row) => row.templateName || "—" },
-  { key: "finalizedAt", label: "Signed on", width: "nowrap", render: (row) => (row.finalizedAt ? formatDate(row.finalizedAt) : "—") },
+  { key: "finalizedAt", label: "Signed on", width: "nowrap", render: (row) => (row.finalizedAt ? formatRelativeDate(row.finalizedAt) : "—") },
 ];
 
 const TABLE_ID = "generated";

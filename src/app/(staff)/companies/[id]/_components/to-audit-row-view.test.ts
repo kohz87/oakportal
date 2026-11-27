@@ -24,7 +24,7 @@ describe("toAuditRowView", () => {
       channel: "MCP",
     });
     expect(view.when).toBe("Wed 25 Nov 11:24");
-    expect(view.actionLabel).toBe("ADDED");
+    expect(view.actionLabel).toBe("ADD");
     expect(view.tone).toBe("green");
     expect(view.through).toBe("Agent (MCP)");
   });

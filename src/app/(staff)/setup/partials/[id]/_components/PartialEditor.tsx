@@ -33,8 +33,8 @@ export function PartialEditor({ partial, partials }: PartialEditorProps) {
     <form id="partial-form" action={formAction} className="stack tpl-partial">
       <input type="hidden" name="id" value={partial.id} />
       <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
-      <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} />
-      <p className="foot-note">Fields are filled in from the company record when a document is generated.</p>
+      <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} compact />
+      <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
       <div className="tpl-form-grid">
         <Field label="Reference name">
           <TextInput name="name" defaultValue={state.values?.name ?? partial.name} required maxLength={100} pattern="[a-z][a-z0-9_-]*" />

@@ -1,6 +1,7 @@
 /* E-signing screens: layout helpers that replace inline styles. Signer colours arrive as the custom property --c. */
 
 .esg-col { display: flex; flex-direction: column; gap: 20px; }
+.esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
 .esg-block { display: block; }
 .esg-contents { display: contents; }
@@ -41,6 +42,7 @@
 .esg-muted { color: var(--muted); }
 .esg-bar > span { width: var(--w); }
 .esg-drop-strip { flex-direction: row; justify-content: center; padding: 16px; }
+.esg-drop-strip.over { border-color: var(--ink); background: var(--soft); }
 .esg-views { position: relative; }
 .esg-views > summary { list-style: none; cursor: pointer; }
 .esg-views > summary::-webkit-details-marker { display: none; }

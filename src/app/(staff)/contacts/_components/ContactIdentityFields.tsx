@@ -19,7 +19,7 @@ export function ContactIdentityFields({ contactType, initial, errors }: ContactI
   const nationalityDefault = initial ? initial.nationality : corporate ? "Singapore" : "Singaporean";
   const idPlaceholder = initial?.idNumberMasked ? "Unchanged (" + initial.idNumberMasked + "); type to replace" : "";
   return (
-    <div className="grid">
+    <div className="grid contact-fields">
       <Field label={corporate ? "Name" : "Full name"}>
         <TextInput name="fullName" defaultValue={initial?.fullName ?? ""} required maxLength={200} autoComplete="off" />
         <FieldErrors messages={errors.fullName} />

@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { Card, EmptyState, ListRow, Pill } from "@/components/ui";
 import type { OutsideEngagementRow } from "@/server/billing/outside/list-outside-engagement";
 
@@ -17,7 +18,7 @@ export function OutsideEngagementCard({ rows }: OutsideEngagementCardProps) {
             <ListRow
               key={row.companyId}
               href={"/companies/" + row.companyId + "?tab=billing"}
-              title={row.companyName}
+              title={shortCompanyName(row.companyName)}
               subtitle={row.documents + " document" + (row.documents === 1 ? "" : "s") + " and " + row.tasks + " completed task" + (row.tasks === 1 ? "" : "s") + " in the last 12 months"}
               right={<Pill tone={row.action === "Add fee" ? "violet" : "grey"}>{row.action}</Pill>}
             />

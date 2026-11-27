@@ -49,8 +49,6 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid light-dark(#F1F1F3,#222227);background:none;border-radius:0}
 .list>.li:last-child{border-bottom:0}
 .list:has(>.card),.list:has(>details),.list:has(>section){gap:14px}
-.li[style*="background"],.li[style*="border:"],.li[style*="border-left"]{padding:12px 14px;border-radius:14px;border-bottom:0}
-.list:has(>.li[style*="background"]),.list:has(>.li[style*="border:"]){gap:8px}
 .li.boxed{padding:12px 14px;border-radius:14px;border-bottom:0}
 .list:has(>.li.boxed){gap:8px}
 a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
@@ -87,5 +85,6 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.act::before{content:none}
  table.t td[colspan]{display:block;text-align:center}
  table.t td[colspan]::before{content:none}
+ table.t tr:has(>td[colspan]){border-bottom:0}
  h1{font-size:25px}
 }

@@ -81,7 +81,9 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
         cadence: s.serviceCadence,
         customCadenceLabel: s.customCadenceLabel,
         startDay: storedDayKey(s.startDate),
-        nextDeadlineDay: nextDays.get(s.id) ?? null,
+        nextDeadlineDay: nextDays.get(s.id)?.day ?? null,
+        nextDeadlineRuleCode: nextDays.get(s.id)?.ruleCode ?? null,
+        nextDeadlineRuleName: nextDays.get(s.id)?.ruleName ?? null,
         warnings: signal?.warnings ?? [],
         billing: signal?.billing ?? null,
       };

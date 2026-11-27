@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { EmptyState, Pill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
@@ -39,7 +40,7 @@ export function IntakeList({ items, selectedId, source }: IntakeListProps) {
             </span>
             <b>{item.title}</b>
             <span className="s">
-              {item.companyName ? item.companyName + " · " : ""}
+              {item.companyName ? shortCompanyName(item.companyName) + " · " : ""}
               {item.fieldCount} {item.fieldCount === 1 ? "field" : "fields"}
             </span>
           </Link>

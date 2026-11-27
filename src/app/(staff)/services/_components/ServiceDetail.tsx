@@ -2,13 +2,12 @@ import { Card, EmptyState, KeyValue, Pill } from "@/components/ui";
 import { formatDate } from "@/lib/time/format";
 import type { listClientServices } from "@/server/client-services/list-client-services";
 import { applicabilityView } from "../_lib/applicability-view";
-import { cadenceLabel } from "../_lib/cadence-label";
+import { cadenceLabel } from "../../setup/catalog/_lib/cadence-label";
 import { serviceStatusView } from "../_lib/service-status";
 import type { ServiceCycleGroup } from "../_lib/group-service-cycles";
 import { EndServiceForm } from "./EndServiceForm";
-import { FormActionButton } from "../../_shared/FormActionButton";
-import { pauseServiceAction } from "../actions/pause-service-action";
-import { resumeServiceAction } from "../actions/resume-service-action";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
+import { EditServiceDialog } from "./EditServiceDialog";
 import { FoldPanel } from "../../_shared/FoldPanel";
 import { ServiceCycles } from "./ServiceCycles";
 import { ServiceNextDeadlines, type NextDeadline } from "./ServiceNextDeadlines";
@@ -44,25 +43,25 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
       </div>
       {!readOnly && (service.status === "ACTIVE" || service.status === "PAUSED") ? (
         <div className="acts">
-          {service.status === "ACTIVE" ? (
-            <FormActionButton label="Pause service" action={pauseServiceAction} fields={{ clientServiceId: service.id }} />
-          ) : (
-            <FormActionButton label="Resume service" action={resumeServiceAction} fields={{ clientServiceId: service.id }} variant="primary" />
-          )}
-          <span className="foot-note">Pausing stops new deadlines and billing; ending keeps the history.</span>
+          <EditServiceDialog
+            clientServiceId={service.id}
+            serviceName={service.serviceName}
+            status={service.status}
+            startDay={storedDayKey(service.startDate)}
+          />
         </div>
       ) : null}
       <KeyValue
         pairs={[
           ["Family", service.familyName],
-          ["Cadence", cadenceLabel(service.serviceCadence)],
+          ["Cadence", cadenceLabel(service.serviceCadence, service.customCadenceLabel ?? null)],
           ["Start", formatDate(service.startDate)],
           ["End", service.endDate ? formatDate(service.endDate) : "Open-ended"],
         ]}
       />
       <Card title="Deadline rules" subtitle="Which rules this service runs">
         {service.rules.length === 0 ? (
-          <EmptyState title="No rules" description="This service has no deadline rules." />
+          <EmptyState title="This service has no deadline rules" />
         ) : (
           <div className="list">
             {service.rules.map((rule) => {

@@ -6,7 +6,7 @@ export interface TaskStageSegsProps {
 }
 
 const SEGMENTS = 4;
-const HELD = ["PAUSED", "WAITING_ON_CLIENT", "FAILED"];
+const HELD = ["PAUSED", "WAITING_ON_CLIENT"];
 
 // The four-segment progress bar of the Stage column (mockup segs()).
 export function TaskStageSegs({ position, completed, status }: TaskStageSegsProps) {
@@ -18,7 +18,7 @@ export function TaskStageSegs({ position, completed, status }: TaskStageSegsProp
         const step = index + 1;
         let tone = "";
         if (completed || step < reached) tone = "d";
-        else if (step === reached) tone = HELD.includes(status) ? "c w" : "c";
+        else if (step === reached) tone = status === "FAILED" ? "c f" : HELD.includes(status) ? "c w" : "c";
         return <i key={step} className={tone} />;
       })}
     </span>

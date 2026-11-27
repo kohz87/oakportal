@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate, formatMoneyCents } from "@/lib/time/format";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { PillTone } from "@/components/ui";
@@ -35,7 +36,7 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
   return {
     id: row.id,
     fileName: row.fileName,
-    companyName: row.companyName ?? "No company",
+    companyName: row.companyName ? shortCompanyName(row.companyName) : "No company",
     statusLabel,
     statusTone: queueStatusTone(statusLabel),
     duplicate: row.duplicateStatus === "SUSPECTED",

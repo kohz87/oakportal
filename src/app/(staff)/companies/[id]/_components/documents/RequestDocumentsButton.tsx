@@ -8,16 +8,18 @@ import { RequestDocumentsForm } from "./RequestDocumentsForm";
 export interface RequestDocumentsButtonProps {
   companyId: string;
   contacts: RequestContact[];
+  label?: string;
+  icon?: "link" | "plus";
 }
 
 // Opens the request form in a drawer, as the mockup does.
-export function RequestDocumentsButton({ companyId, contacts }: RequestDocumentsButtonProps) {
+export function RequestDocumentsButton({ companyId, contacts, label = "Request from client", icon = "link" }: RequestDocumentsButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" icon="link" onClick={() => setOpen(true)}>
-        Request from client
+      <Button size="sm" icon={icon} onClick={() => setOpen(true)}>
+        {label}
       </Button>
       <Drawer open={open} onClose={close} label="Request documents">
         <RequestDocumentsForm companyId={companyId} contacts={contacts} onDone={close} />

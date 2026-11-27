@@ -3,6 +3,7 @@ import type { listRuleImpact } from "@/server/rules/list-rule-impact";
 import { formatDate } from "@/lib/time/format";
 import type { getRule } from "@/server/rules/get-rule";
 import { describeApplicability } from "../_lib/describe-applicability";
+import { describeBusinessDay } from "../_lib/describe-business-day";
 import { describeRecurrence } from "../_lib/describe-recurrence";
 import { recurrenceDraftOf } from "../_lib/recurrence-draft-of";
 import type { RuleListRow } from "../_lib/rule-list-row";
@@ -51,6 +52,7 @@ export function RuleDetail({ row, view, impact }: RuleDetailProps) {
           ["Due date", row.plainRule],
           ["Recurrence", describeRecurrence(recurrenceDraftOf(shown?.recurrence))],
           ["Applies to", describeApplicability(shown?.applicability)],
+          ["Business-day adjustment", describeBusinessDay(shown?.milestones ?? [])],
         ]}
       />
       <h3>Revision history</h3>
@@ -62,7 +64,7 @@ export function RuleDetail({ row, view, impact }: RuleDetailProps) {
               key={version.id}
               title={isDraft ? "Draft" : "Published v" + version.version}
               subtitle={version.publishedAt ? formatDate(version.publishedAt) : "Not published yet"}
-              right={<Pill tone={isDraft ? "amber" : "green"}>{isDraft ? "Draft" : "Published"}</Pill>}
+              right={isDraft ? <Pill tone="amber">Draft</Pill> : undefined}
             />
           );
         })}

@@ -24,7 +24,7 @@ export function WorkspaceSwitcher({ workspaces, currentId, onSwitch }: Workspace
   }
 
   return (
-    <select className="cosel" aria-label="Workspace" value={currentId} onChange={handleChange} disabled={pending}>
+    <select className="cosel ws-sel" aria-label="Workspace" value={currentId} onChange={handleChange} disabled={pending}>
       {workspaces.map((workspace) => (
         <option key={workspace.id} value={workspace.id}>
           {workspace.name}

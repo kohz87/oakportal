@@ -1,7 +1,11 @@
+import { sgToday } from "@/lib/deadlines/sg-today";
+import { storedDayKey } from "@/lib/deadlines/stored-day-key";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
 import type { NextBilling } from "@/server/client-services/pick-next-billing";
+import { cadenceLabel } from "../../setup/catalog/_lib/cadence-label";
 import { dayDate } from "./day-date";
-import { cadenceLabel } from "./cadence-label";
+import { nextDeadlineLabel } from "./next-deadline-label";
 import { servicesHref } from "./services-href";
 import type { ServicesSearch } from "./services-search";
 
@@ -17,6 +21,8 @@ export type RosterServiceRow = {
   customCadenceLabel: string | null;
   startDay: string;
   nextDeadlineDay: string | null;
+  nextDeadlineRuleCode: string | null;
+  nextDeadlineRuleName: string | null;
   warnings: string[];
   billing: NextBilling | null;
 };
@@ -37,17 +43,17 @@ export type ServiceTableRow = {
   billing: NextBilling | null;
 };
 
-export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch): ServiceTableRow {
+export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch, todayKey: string = storedDayKey(sgToday())): ServiceTableRow {
   return {
     id: row.id,
     companyHref: "/companies/" + row.companyId,
     editHref: servicesHref(search, { service: row.id }),
-    company: row.companyName,
+    company: shortCompanyName(row.companyName),
     family: row.familyName,
     service: row.serviceName,
     status: row.status,
-    cadence: row.cadence === "CUSTOM" && row.customCadenceLabel ? row.customCadenceLabel : cadenceLabel(row.cadence),
-    next: row.nextDeadlineDay ? formatDate(dayDate(row.nextDeadlineDay)) : "—",
+    cadence: cadenceLabel(row.cadence, row.customCadenceLabel),
+    next: nextDeadlineLabel(row, todayKey),
     start: formatDate(dayDate(row.startDay)),
     warnings: row.warnings,
     billing: row.billing,

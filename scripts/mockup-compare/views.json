@@ -1662,12 +1662,16 @@
       }
     ],
     "app": "/documents/vault/[id]",
-    "appSteps": [],
+    "appSteps": [
+      {
+        "click": "[role=\"tab\"]:has-text(\"Tags\")"
+      }
+    ],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "Tags is a side-column panel in the app, not a tab."
+    "note": "Tags is a tab of the side column in the app; the capture clicks it."
   },
   {
     "id": "vaultdoc-linked",
@@ -1680,12 +1684,16 @@
       }
     ],
     "app": "/documents/vault/[id]",
-    "appSteps": [],
+    "appSteps": [
+      {
+        "click": "[role=\"tab\"]:has-text(\"Linked\")"
+      }
+    ],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "Linked is a side-column panel in the app, not a tab."
+    "note": "Linked is a tab of the side column in the app; the capture clicks it."
   },
   {
     "id": "vaultdoc-history",
@@ -1698,12 +1706,16 @@
       }
     ],
     "app": "/documents/vault/[id]",
-    "appSteps": [],
+    "appSteps": [
+      {
+        "click": "[role=\"tab\"]:has-text(\"History\")"
+      }
+    ],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "History is a side-column panel in the app, not a tab."
+    "note": "History is a tab of the side column in the app; the capture clicks it."
   },
   {
     "id": "envelope-void",
@@ -1721,14 +1733,14 @@
         "click": "a[href^=\"/documents/esigning/\"]:not([href=\"/documents/esigning/new\"])"
       },
       {
-        "click": "summary:has-text(\"Void\")"
+        "click": "button:has-text(\"Void\")"
       }
     ],
     "appUndoSteps": [],
     "signedOut": false,
     "public": false,
     "theme": "light",
-    "note": "Mockup Void is on envelope e9 (In progress). The app opens the first live envelope on the Waiting tab, then its Void form."
+    "note": "Mockup Void is on envelope e9 (In progress). The app opens the first live envelope on the Waiting tab, then clicks its Void button, which opens the confirmation dialog."
   },
   {
     "id": "shell-search",
@@ -1971,6 +1983,62 @@
     "mock": "#company--kl",
     "mockSteps": [],
     "app": "/companies/[id]",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "billing-dark",
+    "label": "Billing (dark)",
+    "kind": "dark",
+    "mock": "#billing",
+    "mockSteps": [],
+    "app": "/money/billing",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "fx-dark",
+    "label": "Exchange rates (dark)",
+    "kind": "dark",
+    "mock": "#fx",
+    "mockSteps": [],
+    "app": "/money/fx",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "mcp-dark",
+    "label": "MCP and agents (dark)",
+    "kind": "dark",
+    "mock": "#mcp",
+    "mockSteps": [],
+    "app": "/setup/mcp",
+    "appSteps": [],
+    "appUndoSteps": [],
+    "signedOut": false,
+    "public": false,
+    "theme": "dark",
+    "note": ""
+  },
+  {
+    "id": "audit-dark",
+    "label": "Audit logs (dark)",
+    "kind": "dark",
+    "mock": "#audit",
+    "mockSteps": [],
+    "app": "/setup/audit",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,

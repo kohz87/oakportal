@@ -32,7 +32,8 @@
 .segs i.d{background:var(--oak)}
 .segs i.c{background:light-dark(#9FC9B4,#3E7A60)}
 .segs i.c.w{background:var(--amber)}
-.drawer-bar{justify-content:flex-end}
+.segs i.c.f{background:var(--red)}
+.drawer-head{align-items:flex-start}
 .drawer-head h2{font-size:20px}
 /* Pipelines */
 .stage-line{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
@@ -63,22 +64,23 @@
 .cal-chip.tbc{background:var(--blueBg);color:var(--blue)}
 .mx-h{font-size:12.5px;font-weight:700;color:var(--muted)}
 .mx-h.mx-first{font-weight:600}
-.mx-co{font-weight:700;font-size:13.5px;align-self:center;color:var(--ink)}
+.mx-co{font-weight:700;font-size:13.5px;align-self:center}
 .mx-cell.none{background:var(--bg);color:var(--faint)}
 .mx-cell.overdue{background:var(--redBg);color:var(--red)}
 .mx-cell.due_soon{background:var(--amberBg);color:var(--amber)}
 .mx-cell.upcoming{background:var(--blueBg);color:var(--blue)}
 .mx-cell.filed{background:var(--oakSoft);color:var(--oakDeep)}
-.matrix.mx-1{grid-template-columns:minmax(120px,1.3fr) repeat(1,minmax(0,1fr))}
-.matrix.mx-2{grid-template-columns:minmax(120px,1.3fr) repeat(2,minmax(0,1fr))}
-.matrix.mx-3{grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(0,1fr))}
-.matrix.mx-4{grid-template-columns:minmax(120px,1.3fr) repeat(4,minmax(0,1fr))}
-.matrix.mx-5{grid-template-columns:minmax(120px,1.3fr) repeat(5,minmax(0,1fr))}
-.matrix.mx-6{grid-template-columns:minmax(120px,1.3fr) repeat(6,minmax(0,1fr))}
-.matrix.mx-7{grid-template-columns:minmax(120px,1.3fr) repeat(7,minmax(0,1fr))}
-.matrix.mx-8{grid-template-columns:minmax(120px,1.3fr) repeat(8,minmax(0,1fr))}
-.matrix.mx-9{grid-template-columns:minmax(120px,1.3fr) repeat(9,minmax(0,1fr))}
-.matrix.mx-10{grid-template-columns:minmax(120px,1.3fr) repeat(10,minmax(0,1fr))}
+.matrix{grid-template-columns:minmax(120px,1.3fr) repeat(var(--cols,4),minmax(0,1fr))}
+.matrix.mx-1{--cols:1}
+.matrix.mx-2{--cols:2}
+.matrix.mx-3{--cols:3}
+.matrix.mx-4{--cols:4}
+.matrix.mx-5{--cols:5}
+.matrix.mx-6{--cols:6}
+.matrix.mx-7{--cols:7}
+.matrix.mx-8{--cols:8}
+.matrix.mx-9{--cols:9}
+.matrix.mx-10{--cols:10}
 /* Setup calendar */
 .cal-top{--min:340px}
 .hol-grid{--min:200px;gap:8px}
@@ -88,7 +90,7 @@
 .more-menu>summary{list-style:none;cursor:pointer}
 .more-menu>summary::-webkit-details-marker{display:none}
 .more-menu .pop{top:36px;min-width:190px}
-.li.fail-note{background:var(--redBg);border-radius:12px;padding:12px}
+.li.fail-note{background:var(--redBg)}
 .stage-days.over{color:var(--red)}
 .bar>span.stage-bar.over{background:var(--red)}
 .hol-remove{position:absolute;top:50%;right:8px;transform:translateY(-50%);opacity:0;background:var(--card);border-radius:999px}

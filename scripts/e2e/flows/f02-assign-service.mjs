@@ -16,7 +16,7 @@ export async function f02AssignService(page) {
   await dialog(page).waitFor({ state: "detached", timeout: 20000 });
   await go(page, "/services?q=" + encodeURIComponent(state.stamp));
   const text = await page.locator("main").innerText();
-  check(text.includes(state.companyName), "company on the services roster");
+  check(text.includes(state.shortName), "company on the services roster");
   check(/Active/.test(text), "an active service for the company");
   return "service assigned";
 }

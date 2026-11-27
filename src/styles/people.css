@@ -3,7 +3,7 @@
 .who{display:flex;gap:10px;align-items:center}
 .who>span:last-child{display:flex;flex-direction:column;min-width:0}
 .avatar.sm{width:30px;height:30px}
-.perm.perm-5{grid-template-columns:minmax(96px,1.5fr) repeat(5,minmax(40px,1fr))}
+.perm.perm-5{grid-template-columns:minmax(110px,1.6fr) repeat(5,minmax(40px,1fr))}
 .perm.perm-5>:not(:nth-child(6n+1)){justify-content:center}
 .perm.perm-5>:nth-child(6n+1){justify-content:flex-start}
 .roles-side{flex:1 1 280px;max-width:360px;gap:6px;padding:12px}
@@ -12,7 +12,6 @@
 .roles-form{display:flex;flex-direction:column;gap:12px}
 /* Signature specimen: one typed-signature card; drawing pads and initials sit in a "more ways" fold. */
 .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
-.spec-card{max-width:720px}
 .spec-preview{justify-content:center;min-height:110px;background:var(--card);border:1px solid var(--hair);padding:12px 14px;border-radius:14px}
 .spec-sig{font-size:46px}
 .spec-more{max-width:720px}
@@ -68,4 +67,4 @@ code.wrap{overflow-wrap:anywhere}
 /* Audit logs and filter popovers: a plain time inside the row link, and the stacked filter form. */
 .t a.row-link .audit-t{font-weight:400}
 .filter-form{display:flex;flex-direction:column;gap:12px}
-@media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(84px,1.2fr) repeat(5,minmax(46px,1fr))}.perm.perm-5>b{font-size:11px}}
+@media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(96px,1.4fr) repeat(5,minmax(38px,1fr))}.perm.perm-5>b{font-size:11px}}

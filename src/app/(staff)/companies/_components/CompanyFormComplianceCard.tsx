@@ -14,7 +14,7 @@ export interface CompanyFormComplianceCardProps extends CompanyFormCardProps {
   actions?: ReactNode;
 }
 
-// "Compliance and capital" (mockup): financial year end, owner and paid-up capital.
+// "Compliance and capital" (mockup): financial year end, paid-up capital, issued shares and owner, in the mockup's order.
 export function CompanyFormComplianceCard({ values, errors, editing, ownerOptions, actions }: CompanyFormComplianceCardProps) {
   return (
     <Card title="Compliance and capital">
@@ -23,12 +23,12 @@ export function CompanyFormComplianceCard({ values, errors, editing, ownerOption
           <SelectInput name="fye" options={FYE_WITH_BLANK} defaultValue={values.fye} />
           <FieldError message={firstFieldError(errors, ["financialYearEndDay", "financialYearEndMonth"])} />
         </Field>
+        <CompanyFormCapitalFields values={values} errors={errors} editing={editing} />
         <Field label="Owner">
           <SelectInput name="ownerUserId" options={ownerOptions} defaultValue={values.ownerUserId} />
           <FieldError message={firstFieldError(errors, ["ownerUserId"])} />
         </Field>
       </div>
-      <CompanyFormCapitalFields values={values} errors={errors} editing={editing} />
       {actions}
     </Card>
   );

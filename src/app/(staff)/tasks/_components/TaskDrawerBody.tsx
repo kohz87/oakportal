@@ -1,22 +1,19 @@
-import { ButtonLink, EmptyState, Pill } from "@/components/ui";
-import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
+import { EmptyState, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
-import { hasPermission } from "@/lib/permissions/has-permission";
-import { listCompanies } from "@/server/companies/list-companies";
 import { getTask } from "@/server/tasks/get-task";
+import { latestNote } from "../_lib/latest-note";
 import { taskStatusView } from "../_lib/task-status-view";
-import { CurrentStageCard } from "../[id]/_components/CurrentStageCard";
 import { TaskFailureNote } from "../[id]/_components/TaskFailureNote";
 import { StageList } from "../[id]/_components/StageList";
-import { TaskStatusActions } from "../[id]/_components/TaskStatusActions";
 import { findCurrentStage } from "../[id]/_lib/find-current-stage";
 import type { TaskDetail } from "../[id]/_lib/task-detail-types";
+import { TaskDrawerActions } from "./TaskDrawerActions";
+import { TaskDrawerClose } from "./TaskDrawerClose";
 
-const OPEN_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED"];
-
-// Loads one task for the drawer. A stale or foreign id shows a plain message instead of an error page.
-export async function TaskDrawerBody({ taskId }: { taskId: string }) {
+// Loads one task for the drawer (mockup taskDrawer): header with Close, the stage list, one action row, and for a failed task
+// the reason. A stale or foreign id shows a plain message instead of an error page.
+export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; closeHref: string }) {
   const ctx = await requireCtx();
   let detail: TaskDetail;
   try {
@@ -28,31 +25,29 @@ export async function TaskDrawerBody({ taskId }: { taskId: string }) {
   const { task, stages } = detail;
   const status = taskStatusView(task.status);
   const current = findCurrentStage(stages);
-  const canCompanies = await hasPermission(ctx, "companies", "read");
-  const companies = canCompanies ? await listCompanies(ctx, { limit: 500 }) : null;
-  const companyOptions = companies ? companies.rows.map((row) => ({ value: row.id, label: row.name })) : null;
+  const note = latestNote({
+    status: task.status,
+    failureReason: task.failureReason,
+    stageName: current?.name ?? null,
+    createdAt: task.createdAt,
+    updatedAt: task.updatedAt,
+  });
   return (
     <>
-      <div className="stack drawer-head">
-        <span className="mut">{task.pipeline?.name ?? "Ad hoc task"}</span>
-        <h2>{task.company?.name ?? "No company"}</h2>
-        <span>
-          <Pill tone={status.tone}>{status.label}</Pill>
-        </span>
-        <p className="mut">{task.title}</p>
+      <div className="card-h drawer-head">
+        <div className="stack">
+          <span className="mut">{task.pipeline?.name ?? "Ad hoc task"}</span>
+          <h2>{task.company?.name ?? "No company"}</h2>
+          <span>
+            <Pill tone={status.tone}>{status.label}</Pill>
+          </span>
+          <p className="mut">{note}</p>
+        </div>
+        <TaskDrawerClose href={closeHref} />
       </div>
+      <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} taskStatus={status} />
+      <TaskDrawerActions taskId={task.id} status={task.status} current={current ?? null} stageCount={stages.length} />
       <TaskFailureNote taskId={task.id} status={task.status} reason={task.failureReason} />
-      <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} />
-      {current && OPEN_STATUSES.includes(task.status) ? (
-        <CurrentStageCard stage={current} companies={companyOptions} />
-      ) : null}
-      <div className="acts">
-        <TaskStatusActions taskId={task.id} status={task.status} />
-        <HandToScoreSlot kind="PIPELINE_STEP" resource="tasks" resourceId={task.id} />
-        <ButtonLink size="sm" href={"/tasks/" + task.id}>
-          Open full page
-        </ButtonLink>
-      </div>
     </>
   );
 }

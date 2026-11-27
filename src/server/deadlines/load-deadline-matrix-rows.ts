@@ -6,7 +6,15 @@ import { assembleDeadlineRows } from "./assemble-deadline-rows";
 import { buildDeadlineWhere } from "./build-deadline-where";
 import { OPEN_ROW_CAP } from "./load-open-deadline-rows";
 
-type Filters = { companyId?: string; ownerId?: string; serviceId?: string; ruleCodes?: string[] };
+type Filters = {
+  companyId?: string;
+  ownerId?: string;
+  serviceId?: string;
+  ruleCodes?: string[];
+  overdue?: boolean;
+  unconfirmed?: boolean;
+  status?: ("OPEN" | "COMPLETED" | "WAIVED" | "CANCELLED")[];
+};
 
 // Rows for the matrix: every open deadline, plus the most recent completed one for each client and filing type.
 // Sorted by due date ascending, so the next open deadline of a cell comes first. Completed history is read newest first
@@ -14,17 +22,24 @@ type Filters = { companyId?: string; ownerId?: string; serviceId?: string; ruleC
 export async function loadDeadlineMatrixRows(ctx: Ctx, filters: Filters) {
   const scoped = getScopedDb(ctx);
   const todayKey = storedDayKey(sgToday());
+  const { overdue, unconfirmed, status, ...scope } = filters;
+  // A stat tile narrows the matrix to one side: overdue, unconfirmed and Open are open work, Completed is filed work.
+  const only = overdue || unconfirmed || (status?.length === 1 && status[0] === "OPEN") ? "open" : status?.length === 1 && status[0] === "COMPLETED" ? "done" : null;
   const [open, completed] = await Promise.all([
-    scoped.deadlineOccurrence.findMany({
-      where: buildDeadlineWhere({ ...filters, status: ["OPEN"] }),
-      orderBy: [{ operativeDueDate: "asc" }, { id: "asc" }],
-      take: OPEN_ROW_CAP + 1,
-    }),
-    scoped.deadlineOccurrence.findMany({
-      where: buildDeadlineWhere({ ...filters, status: ["COMPLETED"] }),
-      orderBy: [{ operativeDueDate: "desc" }, { id: "asc" }],
-      take: OPEN_ROW_CAP,
-    }),
+    only === "done"
+      ? Promise.resolve([])
+      : scoped.deadlineOccurrence.findMany({
+          where: buildDeadlineWhere({ ...scope, overdue, unconfirmed, status: ["OPEN"] }),
+          orderBy: [{ operativeDueDate: "asc" }, { id: "asc" }],
+          take: OPEN_ROW_CAP + 1,
+        }),
+    only === "open"
+      ? Promise.resolve([])
+      : scoped.deadlineOccurrence.findMany({
+          where: buildDeadlineWhere({ ...scope, status: ["COMPLETED"] }),
+          orderBy: [{ operativeDueDate: "desc" }, { id: "asc" }],
+          take: OPEN_ROW_CAP,
+        }),
   ]);
   const [openRows, completedRows] = await Promise.all([
     assembleDeadlineRows(ctx, scoped, open.slice(0, OPEN_ROW_CAP), todayKey),

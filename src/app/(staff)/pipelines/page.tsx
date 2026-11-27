@@ -9,7 +9,9 @@ import { getPipeline } from "@/server/pipelines/get-pipeline";
 import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { ArchivedPipelineList } from "./_components/ArchivedPipelineList";
+import { duplicatePipelineAction } from "./actions/duplicate-pipeline-action";
 import { NewPipelineButton } from "./_components/NewPipelineButton";
+import { PipelineActionButton } from "./_components/PipelineActionButton";
 import { PipelineBuilder } from "./_components/PipelineBuilder";
 import { PipelineCard } from "./_components/PipelineCard";
 import { PipelineChartCard } from "./_components/PipelineChartCard";
@@ -27,12 +29,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     hasPermission(ctx, "pipelines", "create"),
     hasPermission(ctx, "pipelines", "update"),
   ]);
+  const selectedId = pipelines.find((pipeline) => pipeline.id === picked)?.id ?? pipelines[0]?.id;
   const header = (
     <>
       <PageHead
         title="Pipelines"
         subtitle="Reusable stage templates. Published versions never change; edits apply to new tasks only."
-        actions={<NewPipelineButton />}
+        actions={
+          <>
+            {canCreate && selectedId && !archived ? (
+              <PipelineActionButton action={duplicatePipelineAction} pipelineId={selectedId} label="Duplicate" size="md" />
+            ) : null}
+            <NewPipelineButton />
+          </>
+        }
       />
       <div className="tools">
         <PipelinesViewSwitch archived={archived} />
@@ -84,7 +94,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 canCreate={canCreate}
                 canUpdate={canUpdate}
               />
-              <PipelineChartCard name={item.name} health={item.health} />
+              <PipelineChartCard health={item.health} />
             </Fragment>
           ))}
         </div>

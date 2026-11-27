@@ -13,7 +13,9 @@ src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by
 src/server/audit-history/audit-kind-rules.ts — History kinds and the channel and action prefixes that define them
 src/server/audit-history/audit-kind-where.ts — Prisma filter for one audit history kind
 src/server/audit-history/classify-audit-kind.ts — Classifies an audit row into a history kind
-src/server/audit-history/list-audit-for-company.ts — Service: audit history for a company
+src/server/audit-history/list-audit-for-company.ts — Service: first page of a company's history, as plain rows
+src/server/audit-history/list-company-history.ts — Service: a company's history page by page, merging its vault and e-signing audit rows by time
+src/server/audit-history/load-company-resource-ids.ts — ids of a company's vault documents and envelopes the caller may read
 src/server/audit-history/list-audit-for-contact.ts — Service: audit history for a contact
 src/server/audit-history/list-audit-for-resource.ts — Service: audit history for any resource, filtered by kind
 src/server/audit-history/schemas.ts — Zod schemas for audit history input
@@ -925,6 +927,7 @@ src/server/home/day-key-difference.ts — whole days between two day keys
 src/server/home/empty-section.ts — empty SectionResult
 src/server/home/format-day-key.test.ts — unit test for the date label
 src/server/home/format-day-key.ts — day key to "25 Nov 2026" and "Wed 25 Nov 2026"
+src/server/home/fold-form-c-items.ts — folds several Form C deadlines of the week into one "Form C · N clients" row
 src/server/home/format-day-label.ts — "Wed 25 Nov 2026" for a "YYYY-MM-DD" day key
 src/server/home/greeting-for-hour.test.ts — unit test for greetings
 src/server/home/greeting-for-hour.ts — Good morning/afternoon/evening by Singapore hour

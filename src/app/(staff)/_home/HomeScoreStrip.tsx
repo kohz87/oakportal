@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ScoreWorkingStrip } from "@/components/score/ScoreWorkingStrip";
+import { ScoreJobsList } from "@/components/score/home/ScoreJobsList";
 import type { ScoreJobView } from "@/lib/score/score-job-view";
 import { HomeAskScoreButton } from "./HomeAskScoreButton";
 
@@ -22,7 +22,7 @@ export function HomeScoreStrip({ jobs }: HomeScoreStripProps) {
           )}
         </div>
       </div>
-      {jobs.length > 0 ? <ScoreWorkingStrip jobs={jobs} /> : null}
+      {jobs.length > 0 ? <ScoreJobsList jobs={jobs} /> : null}
       <HomeAskScoreButton />
     </section>
   );

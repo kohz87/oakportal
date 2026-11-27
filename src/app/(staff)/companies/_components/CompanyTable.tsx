@@ -1,5 +1,6 @@
 "use client";
 
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, useColumnVisibility, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
@@ -16,7 +17,7 @@ import { CompanyMoreMenu } from "./CompanyMoreMenu";
 export type CompanyListRow = Awaited<ReturnType<typeof listCompanies>>["rows"][number];
 
 const COLUMNS: DataColumn<CompanyRowView>[] = [
-  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => row.uen },
+  { key: "name", label: "Company", render: (row) => shortCompanyName(row.name), sub: (row) => row.uen },
   {
     key: "stage",
     label: "Stage",
@@ -86,7 +87,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <div className="co-tools-r">
           {showSelect ? (
             <Button size="sm" variant="ghost" onClick={() => setSelected(allTicked ? [] : views.map((row) => row.id))} disabled={views.length === 0}>
@@ -118,6 +119,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         rowHref={(row) => "/companies/" + row.id}
         rowActions={(row) => <EditRowLink href={`/companies/${row.id}/edit`} label={`Edit ${row.name}`} />}
         emptyText="No companies match"
+        emptyHint="Change the filters or the company selector to see more."
       />
     </>
   );

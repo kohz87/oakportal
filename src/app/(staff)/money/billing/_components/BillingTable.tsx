@@ -1,5 +1,6 @@
 "use client";
 
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { useMemo, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, Pill, type DataColumn } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
@@ -13,13 +14,14 @@ import { BillingRowActions } from "./BillingRowActions";
 export interface BillingTableProps {
   rows: OccurrenceDto[];
   emptyText: string;
+  emptyHint?: string;
   /** The search box and the filters button, shown at the left of the card's toolbar. */
   filters: ReactNode;
 }
 
 // The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
 // pill, Waive and a More menu per row.
-export function BillingTable({ rows, emptyText, filters }: BillingTableProps) {
+export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
   const { selected, toggle } = useBillingSelection();
@@ -40,7 +42,7 @@ export function BillingTable({ rows, emptyText, filters }: BillingTableProps) {
       ) : null),
     },
     { key: "timingLabel", label: "Timing" },
-    { key: "companyName", label: "Company", render: (row) => <b>{row.companyName}</b> },
+    { key: "companyName", label: "Company", render: (row) => <b>{shortCompanyName(row.companyName)}</b> },
     { key: "familyName", label: "Family" },
     { key: "serviceName", label: "Service" },
     { key: "feeDescription", label: "Fee line", sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
@@ -63,6 +65,7 @@ export function BillingTable({ rows, emptyText, filters }: BillingTableProps) {
         rowKey={(row) => row.id}
         visibleKeys={["select", ...visible]}
         emptyText={emptyText}
+        emptyHint={emptyHint}
         rowActions={(row) => <BillingRowActions row={row} />}
       />
     </div>

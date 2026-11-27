@@ -10,9 +10,11 @@ export function SignerPreviewCard({ envelope }: { envelope: EnvelopeView }) {
     <Card title="What the signer sees" subtitle="Public signing page, no account">
       <ListRow title={"Oaktree Solutions has sent you " + envelope.title + " to review and sign."} subtitle={access} />
       {canPreview ? (
-        <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm" icon="eye">
-          Preview on a phone
-        </ButtonLink>
+        <div className="acts">
+          <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm" icon="eye">
+            Preview on a phone
+          </ButtonLink>
+        </div>
       ) : null}
     </Card>
   );

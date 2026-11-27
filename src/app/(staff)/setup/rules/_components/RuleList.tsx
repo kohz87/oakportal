@@ -12,7 +12,7 @@ export function RuleList({ rows, selectedId }: { rows: RuleListRow[]; selectedId
           key={row.id}
           href={"/setup/rules?rule=" + row.id}
           scroll={false}
-          className={row.id === selectedId ? "li rule-pick on" : "li rule-pick"}
+          className={row.id === selectedId ? "li boxed rule-pick on" : "li boxed rule-pick"}
           aria-current={row.id === selectedId ? "true" : undefined}
         >
           <b>{row.name}</b>

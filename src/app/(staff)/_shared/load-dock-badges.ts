@@ -6,7 +6,7 @@ import { zeroOnError } from "./zero-on-error";
 
 // Counts for the dock (Work, Documents) and the section tabs (keyed by a page's badgeKey). A count that cannot be
 // read, for example without permission, is left out, so the shell never fails because of a badge.
-// Documents = envelopes needing attention + forms to finish + pending intake items.
+// Documents = the pending intake items (the mockup's Documents badge); envelopes and forms count on their own tabs.
 export async function loadDockBadges(ctx: Ctx): Promise<BadgeMap> {
   const [counts, tasks] = await Promise.all([
     loadTabCounts(ctx),
@@ -20,7 +20,6 @@ export async function loadDockBadges(ctx: Ctx): Promise<BadgeMap> {
   if (counts.mcp > 0) badges.mcp = { count: counts.mcp };
   const work = counts.overdue + tasks;
   if (work > 0) badges.work = { count: work, tone: "red" };
-  const docs = counts.envelopeAttention + counts.forms + counts.intake;
-  if (docs > 0) badges.docs = { count: docs, tone: "red" };
+  if (counts.intake > 0) badges.docs = { count: counts.intake, tone: "red" };
   return badges;
 }

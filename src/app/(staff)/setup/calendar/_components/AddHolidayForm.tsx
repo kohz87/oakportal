@@ -34,7 +34,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
       </Field>
       <FieldMessages messages={errors.description} />
       <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
-      <div className="svc-actions">
+      <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add holiday

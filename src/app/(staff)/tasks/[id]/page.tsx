@@ -70,7 +70,7 @@ export default async function Page({ params }: PageProps) {
       <div className="row">
         <Card title="Stages" subtitle={stages.length + " stages"} className="grow">
           <TaskFailureNote taskId={task.id} status={task.status} reason={task.failureReason} />
-          <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} />
+          <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} taskStatus={status} />
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (

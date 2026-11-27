@@ -76,11 +76,11 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
       <Field label="Address">
         <TextArea name="address" rows={2} />
       </Field>
-      <label className="co-check">
+      <label className="tgl">
         <input type="checkbox" name="isNominee" />
         Holds as a nominee
       </label>
-      <div className="co-actions">
+      <div className="acts co-end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add shareholder

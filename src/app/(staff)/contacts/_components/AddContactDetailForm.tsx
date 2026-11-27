@@ -21,13 +21,13 @@ export function AddContactDetailForm({ contactId, onDone }: { contactId: string;
 
   const message = state && !state.ok ? (Object.values(state.fieldErrors).flat()[0] ?? state.error) : null;
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />
       <SelectInput name="detailType" aria-label="Detail type" options={DETAIL_TYPES} />
       <TextInput name="value" aria-label="Email, phone or web address" placeholder="Email, phone or web address" required maxLength={200} />
       <TextInput name="label" aria-label="Purpose" placeholder="Purpose, e.g. Work (optional)" maxLength={60} />
       {message ? <p className="form-error" role="alert">{message}</p> : null}
-      <div className="contact-inline contact-actions-end">
+      <div className="contact-inline co-end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add detail

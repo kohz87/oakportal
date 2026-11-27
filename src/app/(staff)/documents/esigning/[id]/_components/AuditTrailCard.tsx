@@ -21,7 +21,7 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   return (
     <Card title="Audit trail" subtitle="Kept with the completion certificate">
       {envelope.events.length === 0 ? (
-        <EmptyState title="Nothing yet" />
+        <EmptyState title="No activity yet" />
       ) : (
         <div className="list">
           {shown.map(row)}

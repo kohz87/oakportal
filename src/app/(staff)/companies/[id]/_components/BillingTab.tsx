@@ -1,9 +1,10 @@
-import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listCompanyBilling } from "@/server/billing/list/list-company-billing";
 import { toBillingRowView, type BillingRowView } from "@/app/(staff)/money/billing/_lib/to-billing-row-view";
 import { QuantityDialog } from "@/app/(staff)/money/billing/_components/QuantityDialog";
+import { AgreementsCard } from "./AgreementsCard";
 import { FeeLineList } from "./fee-lines/FeeLineList";
 
 export interface BillingTabProps {
@@ -11,26 +12,22 @@ export interface BillingTabProps {
 }
 
 const COLUMNS: DataColumn<BillingRowView>[] = [
-  { key: "feeDescription", label: "Fee line", render: (row) => <span className="stack"><b>{row.serviceName}</b><span className="mut">{row.feeDescription}</span></span> },
+  { key: "feeDescription", label: "Fee line", render: (row) => <b>{row.serviceName}</b>, sub: (row) => row.feeDescription },
   { key: "periodLabel", label: "Period" },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },
 ];
 
-// The company's Billing tab (mockup): one Billing card with fee line, period, status and amount, then the fee lines of
-// each service (add, change, remove) underneath. Cards sit in a column with the page gap. Tiered rows still open keep
-// their quantity entry.
+// The company's Billing tab (mockup): the Billing card with fee line, period, status and amount. Below it one card
+// holds the fee lines of every service (add, change, remove), then the service agreements. Tiered rows still open
+// keep their quantity entry.
 export async function BillingTab({ companyId }: BillingTabProps) {
   const ctx = await requireCtx();
   const [{ items }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
   const rows = items.map(toBillingRowView);
   return (
     <div className="co-stack">
-      <Card
-        title="Billing"
-        subtitle="Occurrences for this company"
-        actions={<ButtonLink href={"/money/billing?companyId=" + companyId + "&tab=all"} size="sm">Open billing</ButtonLink>}
-      >
+      <Card title="Billing" subtitle="Occurrences for this company">
         {rows.length === 0 ? (
           <EmptyState title="No billing yet" description="Fee lines on this company's services make billing occurrences." />
         ) : (
@@ -47,11 +44,17 @@ export async function BillingTab({ companyId }: BillingTabProps) {
           />
         )}
       </Card>
-      {services.map((service) => (
-        <Card key={service.clientServiceId} title={service.serviceName} subtitle="Fees on this service">
-          <FeeLineList companyId={companyId} clientServiceId={service.clientServiceId} lines={service.lines} />
+      {services.length > 0 ? (
+        <Card title="Fee lines" subtitle="What each service bills">
+          {services.map((service) => (
+            <div key={service.clientServiceId} className="stack co-gap12">
+              <b>{service.serviceName}</b>
+              <FeeLineList companyId={companyId} clientServiceId={service.clientServiceId} lines={service.lines} />
+            </div>
+          ))}
         </Card>
-      ))}
+      ) : null}
+      <AgreementsCard companyId={companyId} ctx={ctx} />
     </div>
   );
 }

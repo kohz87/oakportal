@@ -42,7 +42,7 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
   return (
     <>
       <div className="tools">
-        {search}
+        <>{search}</>
         <div className="co-tools-r">
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
         </div>

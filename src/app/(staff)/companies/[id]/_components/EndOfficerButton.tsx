@@ -15,7 +15,7 @@ export function EndOfficerButton({ companyId, officerId, name }: EndOfficerButto
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
         End appointment
       </Button>
       <Dialog open={open} onClose={close} label="End appointment">

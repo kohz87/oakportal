@@ -12,7 +12,7 @@ export function ResponseAttachmentsCard({ formId, submissionId, files }: Respons
   return (
     <Card title="Attachments">
       {files.length === 0 ? (
-        <EmptyState title="No files" description="No files were sent with this response." />
+        <EmptyState title="No files" description="None were sent with this response." />
       ) : (
         <div className="list">
           {files.map((file) => (

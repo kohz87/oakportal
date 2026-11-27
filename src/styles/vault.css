@@ -15,9 +15,10 @@
 .vault-find{flex:0 1 220px}.vault-find .filter{height:32px;max-width:none}
 .vault-contacts-more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
 .vpage canvas{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
+.vault-toolbar .filter{flex:1 1 220px;min-width:200px}
 .vault-dup{color:var(--violet);font-size:12.5px}
 .vault-bin{color:var(--red)}
-@media(max-width:600px){.vthumbs{position:static}}
+@media(max-width:600px){.vthumbs{position:static}.vpage canvas{display:none}}
 .vault-stage{background:var(--soft)}
 .vault-panel{gap:12px}
 .vault-form{gap:10px}

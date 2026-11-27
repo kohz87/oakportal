@@ -7,7 +7,16 @@ import { revealIdNumberAction } from "../actions/reveal-id-number-action";
 const REVEAL_MS = 30000;
 
 // Shows the masked ID number. Reveal fetches the full number (an audited call) and hides it again after 30 seconds.
-export function RevealIdNumberButton({ contactId, maskedValue }: { contactId: string; maskedValue: string | null }) {
+export function RevealIdNumberButton({
+  contactId,
+  maskedValue,
+  typeLabel,
+}: {
+  contactId: string;
+  maskedValue: string | null;
+  /** The ID type (NRIC, Passport), shown in front of the number so the two read as one value. */
+  typeLabel?: string;
+}) {
   const [revealed, setRevealed] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -31,7 +40,7 @@ export function RevealIdNumberButton({ contactId, maskedValue }: { contactId: st
 
   return (
     <span className="contact-inline">
-      <span className="contact-id">{revealed ?? maskedValue}</span>
+      <span className="contact-id">{(typeLabel ? typeLabel + " " : "") + (revealed ?? maskedValue)}</span>
       {revealed ? (
         <Button size="sm" icon="lock" onClick={() => setRevealed(null)}>
           Hide

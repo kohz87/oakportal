@@ -5,6 +5,7 @@ import { archiveFamilyAction } from "../actions/archive-family-action";
 import { ArchiveButton } from "./ArchiveButton";
 import { FamilyFormDialog } from "./FamilyFormDialog";
 import { VariantFormDialog } from "./VariantFormDialog";
+import { VariantMoreMenu } from "./VariantMoreMenu";
 import { VariantRow } from "./VariantRow";
 
 export interface FamilySectionProps {
@@ -24,27 +25,28 @@ export function FamilySection({ family, rules }: FamilySectionProps) {
       subtitle={family.description ?? undefined}
       actions={
         <span className="svc-inline">
-          <FamilyFormDialog
-            family={{
-              id: family.id,
-              code: family.code,
-              name: family.name,
-              description: family.description,
-              displayColor: family.displayColor,
-              displayOrder: family.displayOrder,
-            }}
-            triggerLabel="Edit"
-            triggerIcon="pen"
-            size="sm"
-          />
           <VariantFormDialog familyId={family.id} triggerLabel="Add variant" triggerIcon="plus" size="sm" />
-          <ArchiveButton
-            action={archiveFamilyAction}
-            name="familyId"
-            value={family.id}
-            label="Archive"
-            confirmText={"Archive " + family.name + "? Its variants must be archived first."}
-          />
+          <VariantMoreMenu>
+            <FamilyFormDialog
+              family={{
+                id: family.id,
+                code: family.code,
+                name: family.name,
+                description: family.description,
+                displayColor: family.displayColor,
+                displayOrder: family.displayOrder,
+              }}
+              triggerLabel="Edit family"
+              size="sm"
+            />
+            <ArchiveButton
+              action={archiveFamilyAction}
+              name="familyId"
+              value={family.id}
+              label="Archive"
+              confirmText={"Archive " + family.name + "? Its variants must be archived first."}
+            />
+          </VariantMoreMenu>
         </span>
       }
     >

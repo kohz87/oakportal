@@ -44,7 +44,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
   const messages = Object.values(state.fieldErrors ?? {}).flat();
 
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="co-form">
       {companyOptions ? (
         <Field label="Company">
           <SelectInput name="companyId" options={companyOptions} required />

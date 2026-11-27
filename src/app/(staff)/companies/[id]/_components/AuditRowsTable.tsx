@@ -8,6 +8,7 @@ import { toAuditRowView, type AuditRowView } from "./to-audit-row-view";
 export interface AuditRowsTableProps {
   rows: readonly AuditRowInput[];
   emptyText?: string;
+  emptyHint?: string;
   /** Chips or other filters, left of the Columns chooser. */
   filters?: React.ReactNode;
 }
@@ -24,7 +25,7 @@ const TABLE_ID = "company-audit";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "what" }));
 
 // Audit entries as a table (mockup): when, the action word, what happened, who and how, with the Columns chooser.
-export function AuditRowsTable({ rows, emptyText, filters }: AuditRowsTableProps) {
+export function AuditRowsTable({ rows, emptyText, emptyHint, filters }: AuditRowsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
   const views = rows.map(toAuditRowView);
   return (
@@ -35,7 +36,7 @@ export function AuditRowsTable({ rows, emptyText, filters }: AuditRowsTableProps
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
         </div>
       </div>
-      <DataTable columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} />
+      <DataTable columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} emptyHint={emptyHint} />
     </>
   );
 }

@@ -35,16 +35,16 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
       return <DeadlineTableView data={data} search={search} />;
     }
     if (search.view === "calendar") {
-      const data = await getDeadlineCalendar(ctx, { ...filters, ...range });
+      const data = await getDeadlineCalendar(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, ...range });
       const holidays = await loadHolidayNames(ctx);
       return <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} holidays={holidays} todayKey={storedDayKey(sgToday())} />;
     }
     if (search.view === "workload") {
       // Workload counts every open deadline by owner; it takes no date range.
-      const data = await getDeadlineWorkload(ctx, { ...filters, status: ["OPEN"] });
+      const data = await getDeadlineWorkload(ctx, { ...filters, ...unconfirmedOnly, ...(search.overdue ? { overdue: true } : {}), status: ["OPEN"] });
       return <DeadlineWorkloadView data={data} search={search} />;
     }
-    const data = await getDeadlineMatrix(ctx, { ...filters, ...range });
+    const data = await getDeadlineMatrix(ctx, { ...filters, ...unconfirmedOnly, ...(search.overdue ? { overdue: true } : {}) });
     return <DeadlineMatrixView data={data} search={search} />;
   } catch (err) {
     if (err instanceof AppError) return <ViewError message={err.message} />;

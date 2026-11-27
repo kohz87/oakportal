@@ -5,7 +5,7 @@
 .phone{width:min(390px,100%);margin:0 auto;border-radius:40px;border:10px solid light-dark(#18181B,#2C2C33);background:var(--bg);overflow:hidden}
 .pdf{background:#FFFFFF;color:#1A1A1A;border-radius:10px;padding:28px 30px;font:13px/1.6 Georgia,"Times New Roman",serif;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
 .pdf h4{font:700 14px/1.4 Arial,sans-serif;text-align:center;margin:0 0 10px}
-.hl{background:#FFF0B3}
+.hl{background:#FFF0B3;color:#18181B}
 .vview{display:flex;gap:16px;align-items:flex-start}
 .vthumbs{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
 .vthumb{width:64px;height:84px;border-radius:8px;border:0;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08);padding:10px 8px;display:flex;flex-direction:column;gap:5px;cursor:pointer;position:relative}

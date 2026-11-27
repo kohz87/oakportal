@@ -57,7 +57,7 @@ export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) 
         emptyText="This company has no current officers."
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
-      <div className="co-actions">
+      <div className="acts co-end">
         <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
           {pending ? "Creating…" : "Create draft"}
         </Button>

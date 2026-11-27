@@ -52,7 +52,7 @@ export function FamilyForm({ family, onDone }: FamilyFormProps) {
       </div>
       <FieldMessages messages={[...(errors.displayColor ?? []), ...(errors.displayOrder ?? [])]} />
       <p className="form-error" role="alert">{state && !state.ok ? state.error : ""}</p>
-      <div className="svc-actions">
+      <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           {family ? "Save family" : "Add family"}

@@ -46,7 +46,7 @@ export function VariantRulesDialog({ variantId, variantName, links, rules }: Var
           )}
         </div>
         <AttachRuleForm variantId={variantId} rules={available} />
-        <div className="svc-actions">
+        <div className="acts">
           <Button onClick={close}>Close</Button>
         </div>
       </Dialog>

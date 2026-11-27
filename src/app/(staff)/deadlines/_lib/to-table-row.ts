@@ -1,3 +1,4 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
 import type { PillTone } from "@/components/ui";
 import { deadlineHref } from "./deadline-href";
@@ -50,7 +51,7 @@ export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch)
     status: row.status,
     action: row.status,
     href: deadlineHref(search, { deadline: row.id }),
-    company: row.companyName ?? "Unknown client",
+    company: row.companyName ? shortCompanyName(row.companyName) : "Unknown client",
     service: row.serviceName ?? "No service",
     deadline: row.ruleCode || row.ruleName ? shortFilingLabel(row.ruleCode ?? null, row.ruleName ?? null) : row.milestoneKey,
     period: periodLabel(row.periodKey, row.yearOfAssessment, row.ruleCode ?? null),

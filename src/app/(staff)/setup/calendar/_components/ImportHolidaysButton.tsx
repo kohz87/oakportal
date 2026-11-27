@@ -16,7 +16,7 @@ export function ImportHolidaysButton({ calendarId }: ImportHolidaysButtonProps) 
   return (
     <form action={formAction} className="svc-inline">
       <input type="hidden" name="calendarId" value={calendarId} />
-      <Button type="submit" icon="cal" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         Check for updates
       </Button>
       {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}

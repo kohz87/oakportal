@@ -10,6 +10,8 @@ describe("auditActionTone", () => {
     expect(auditActionTone("COMPANY_UPDATED", "change")).toBe("blue");
     expect(auditActionTone("CONTACT_LINKED", "agent")).toBe("violet");
     expect(auditActionTone("SIGNED", "sign")).toBe("green");
+    expect(auditActionTone("ENVELOPE_SENT", "sign")).toBe("violet");
+    expect(auditActionTone("FORM_SUBMITTED", "change")).toBe("violet");
   });
   it("covers the contact actions when no kind is given", () => {
     expect(auditActionTone("VIEW")).toBe("amber");

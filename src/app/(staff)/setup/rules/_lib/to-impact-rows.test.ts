@@ -7,6 +7,6 @@ describe("toImpactRows", () => {
       [{ id: "d1", companyName: "Harbourline Logistics Pte. Ltd.", periodKey: "FY2025", yearOfAssessment: 2026, dueDay: "2026-11-30", unconfirmed: false }],
       "SG_FORM_C",
     );
-    expect(rows).toEqual([{ id: "d1", companyName: "Harbourline Logistics Pte. Ltd.", period: "YA 2026", due: "30 Nov 2026", unconfirmed: false }]);
+    expect(rows).toEqual([{ id: "d1", companyName: "Harbourline Logistics", period: "YA 2026", due: "30 Nov 2026", unconfirmed: false }]);
   });
 });

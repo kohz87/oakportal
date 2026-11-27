@@ -13,13 +13,13 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J or the open event); knows the open company from the path
-src/components/shell/CompanySelect.tsx — Top-bar company picker; the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
+src/components/shell/CompanySelect.tsx — Top-bar company picker (names without the legal suffix); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
-src/components/shell/Notifications.tsx — Bell popover listing notification items; each item links to its record when it has an href
+src/components/shell/Notifications.tsx — Bell popover in the mockup's card style: a heading and a list of rows (bold title, muted detail); each row links to its record when it has an href
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
-src/components/shell/ScorePanel.tsx — Ask Score window with the question form
+src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, minimise and "Close and clear"; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -31,7 +31,7 @@ src/components/shell/ThemeScript.tsx — Inline script that applies the saved th
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar, in step with the profile menu toggle
 
 src/components/shell/TopBar.tsx — Top bar: brand, pickers, search, New, theme, bell, profile
-src/components/shell/WorkspaceSwitcher.tsx — Workspace picker calling a switch action
+src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cosel.ws-sel select, so search keeps its row at 768) calling a switch action
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
@@ -53,7 +53,7 @@ src/components/shell/useDismiss.ts — Hook: close popover on outside click, Esc
 src/components/ui/Avatar.tsx — Initials circle
 src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
-src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later, with a quiet "Comes after launch" or "Needs the X connector" note
+src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later; the note ("Comes after launch" or "Needs the X connector") is a tooltip and the accessible description, never a visible line
 src/components/ui/ButtonLink.tsx — Link styled as a button
 src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
 src/components/ui/Chip.tsx — Toggle chip
@@ -63,10 +63,11 @@ src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with wh
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and a one-line empty state
+src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/Dialog.tsx — Modal dialog
 src/components/ui/Drawer.tsx — Side drawer
-src/components/ui/EmptyState.tsx — Empty state: the mockup single muted line
+src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
+src/components/ui/empty-line.ts — The one-line empty text: title and description as two sentences
 src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
 src/components/ui/KeyValue.tsx — Label/value pair list
@@ -82,7 +83,7 @@ src/components/ui/StatRow.tsx — Responsive row of Stat tiles
 src/components/ui/StatusPill.tsx — Pill coloured by status
 src/components/ui/Stepper.tsx — Step indicator
 src/components/ui/Tabs.tsx — Tab bar
-src/components/ui/TextArea.tsx — Styled textarea
+src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
 src/components/ui/Toast.tsx — ToastProvider and toast display
 src/components/ui/ToastContext.ts — Toast context and ToastApi type
@@ -111,7 +112,7 @@ src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel a
 src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape and focus
 src/components/ui/useToast.ts — Hook to show a toast
 
-## src/styles
+## src/components/ui (filters and URL state)
 src/components/ui/write-stored-columns.ts — Saves column keys for a table
 src/components/ui/with-search-param.ts — Returns a query string with one parameter set, or removed when blank
 src/components/ui/with-search-param.test.ts — Tests for withSearchParam
@@ -119,25 +120,27 @@ src/components/ui/use-url-filter.ts — Hook returning setFilter(key, value): ch
 src/components/ui/InlineSearch.tsx — Compact search box for the .tools row; submits to the URL on Enter
 src/components/ui/FilterPopover.tsx — The "Filters" pill button with an active count that opens a small popover of filter fields
 src/components/ui/ActiveFilterChips.tsx — Row of removable chips for active filters; each chip links to the same page without that filter
+
+## src/styles
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Client page head, company form grid and fields, and the Companies list split layout with its sticky side column
 src/styles/contacts.css — Contact page layout helpers
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
-src/styles/data.css — Tables (whole-row link, one 900px phone layout), lists (boxed rows), stats, bars, empty states, company marks, steppers
+src/styles/data.css — Tables (whole-row link, one 900px phone layout, table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — Viewer, field placement, wizard, signing and PDF preview styles
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
-src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head and rows
-src/styles/nav.css — Dock, top bar, profile popover, section tabs and the search palette
+src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
+src/styles/nav.css — Dock, top bar (workspace and company pickers that shrink at 900px), profile popover, notifications card, section tabs and the search palette
 src/styles/overlays.css — Scrim, modal, drawer, toast
-src/styles/score.css — Ask Score window, hand-to-Score button and working strip
+src/styles/score.css — Ask Score window (not-connected block, chips, bubbles, question box), hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/esigning.css — E-signing layout helpers, signer colours (--c) and the touch overrides for the field page and boxes
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
-## src/styles
+## src/styles (work and filters)
 src/styles/work.css — Work screens: tasks, pipelines, deadlines, services, and the Setup > Services screens (rules, catalog, calendar)
 src/styles/filters.css — Styles for the Filters popover, inline search and active filter chips
 
@@ -158,14 +161,14 @@ src/styles/vault.css — Document vault: sticky page thumbnails, PDF page canvas
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
-src/styles/billing.css — Billing coverage banner tints and the bulk-action row
+src/styles/billing.css — Billing coverage banner tints and the row actions
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
-src/styles/people.css — Users and roles screens (five-column permission matrix, roles list) and the signature specimen cards and drawing pad
+src/styles/people.css — Users and roles screens (permission matrix, roles list), MCP and backup rules, and the signature specimen cards
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
-src/components/score/ScoreWorkingStrip.tsx — "Score is working on" strip of recent jobs.
+src/components/score/ScoreWorkingStrip.tsx — "Score is working on" strip of recent jobs on a record page (the home strip uses ScoreJobsList)
 src/components/score/home/HomeApproveButton.tsx — Approve and send button for Score's draft on the Start here card.
 src/components/score/home/HomeHandButton.tsx — Let Score prepare it button on the Start here card.
 src/components/score/home/HomeManualButton.tsx — Do it myself button that remembers the choice per person and item.
@@ -175,11 +178,17 @@ src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Op
 src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
 src/components/score/home/plain-box-label.ts — Action label for the plain box by item source
-src/components/shell/ask-score/AskScoreAskedNote.tsx — "Asked Score" note with a link to Score.
-src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question form that calls the action.
-
-## src/components/shell
+src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source
+src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
+## src/components/shell/ask-score
+src/components/shell/ask-score/AskScoreAskedNote.tsx — Score's bubble after a question is sent: the answer appears in Score, drafts come back for approval; link to Score
+src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the questions asked here with Score's note, question chips and the question box
+src/components/shell/ask-score/AskScoreMessages.tsx — The questions asked in the Ask Score window, each with Score's note under it
+src/components/shell/ask-score/AskScoreSuggestions.tsx — Question chips under the Ask Score window; one tap asks
+src/components/shell/ask-score/ask-score-suggestions.ts — Which question chips to offer for the page or client being looked at
+src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action and reports the question asked
 
 ## Preview as client
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
+src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing

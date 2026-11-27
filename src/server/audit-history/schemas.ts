@@ -18,6 +18,10 @@ export const listAuditForCompanySchema = z.object({
   limit,
 });
 
+export const listCompanyHistorySchema = listAuditForCompanySchema.extend({
+  page: z.number().int().min(1).max(1000).default(1),
+});
+
 export const listAuditForContactSchema = z.object({
   contactId: z.string().min(1).max(64),
   kind: auditKind.optional(),

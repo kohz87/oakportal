@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
 import type { HomeItem } from "@/server/home/home-item";
+import { plainBoxHint } from "./plain-box-hint";
 import { plainBoxLabel } from "./plain-box-label";
 
 export interface ScorePlainBoxProps {
@@ -15,7 +16,7 @@ export function ScorePlainBox({ item, connected }: ScorePlainBoxProps) {
       <div className="sbox-h">
         <div>
           <b>Next step</b>
-          <span>{item.context}</span>
+          <span>{plainBoxHint(item)}</span>
         </div>
       </div>
       <div className="acts">

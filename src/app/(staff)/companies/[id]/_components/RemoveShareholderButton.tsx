@@ -15,7 +15,7 @@ export function RemoveShareholderButton({ companyId, shareholderId, name }: Remo
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
         Remove
       </Button>
       <Dialog open={open} onClose={close} label="Remove shareholder">

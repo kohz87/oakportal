@@ -1,6 +1,8 @@
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Metadata } from "next";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { firstParam } from "@/lib/url/first-param";
 import { contactTypeSchema } from "@/server/contacts/schemas";
 import { countContacts } from "@/server/contacts/count-contacts";
@@ -30,11 +32,11 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
     id: row.id,
     fullName: row.fullName,
     contactType: row.contactType,
-    idNumber: row.idNumberMasked ? (row.identificationType ? row.identificationType + " " : "") + row.idNumberMasked : null,
+    idNumber: row.idNumberMasked ? (row.identificationType ? humanizeEnum(row.identificationType) + " " : "") + row.idNumberMasked : null,
     nationality: row.nationality,
     email: row.email,
     phone: row.phone,
-    companies: row.companies.map((company) => company.name),
+    companies: row.companies.map((company) => shortCompanyName(company.name)),
   }));
   const subtitle = total + " individual and corporate contacts";
   const dupCount = duplicates?.length ?? 0;
