@@ -4,22 +4,26 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { completeTaskStage } from "../complete-task-stage";
+import { completeTaskStageInTx } from "../complete-task-stage-in-tx";
 import { assertStageRunPerson } from "./assert-stage-run-person";
 import { loadRunnableStage } from "./load-runnable-stage";
-import { runStageSchema } from "./stage-run-schemas";
+import { confirmReportSchema } from "./stage-run-schemas";
 
 // Agent step stage: a person confirms Score's "done" report with one click ("Confirm and complete"). Only a person may
-// do it (an agent is refused, so no agent confirms its own work). It needs tasks:update, runs the normal complete path
-// (completeTaskStage, which is permission-checked) and writes its own audit row.
+// do it (an agent is refused, so no agent confirms its own work). It needs tasks:update. The person sends back the time of
+// the report they were shown; if the report changed since (a newer one overwrote it), nothing is confirmed. The completion
+// and the confirm audit row are one transaction.
 export async function confirmAgentStageReport(ctx: Ctx, input: unknown): Promise<{ stageId: string }> {
-  const { stageId } = parseOrThrow(runStageSchema, input);
+  const { stageId, reportedAt } = parseOrThrow(confirmReportSchema, input);
   await requirePermission(ctx, "tasks", "update");
   assertStageRunPerson(ctx);
   const { stage, task } = await loadRunnableStage(ctx, stageId, "AGENT_STEP");
   if (stage.decidedAt === null) throw new ConflictError("Score has not reported this stage done.");
-  await completeTaskStage(ctx, { stageId });
+  if (stage.decidedAt.getTime() !== new Date(reportedAt).getTime()) {
+    throw new ConflictError("Score's report changed after you opened this page. Read it again, then confirm.");
+  }
   await getScopedDb(ctx).$transaction(async (tx) => {
+    await completeTaskStageInTx(tx, ctx, { stageId });
     await writeAudit(tx, ctx, {
       action: "TASK_STAGE_AGENT_REPORT_CONFIRMED",
       resource: "tasks",

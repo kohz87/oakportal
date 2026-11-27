@@ -7,6 +7,7 @@ import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
 import { makeWorkspace } from "./helpers/make-workspace";
+import { getIntakeItem } from "@/server/intake/get-intake-item";
 import { personCtx } from "./helpers/person-ctx";
 
 describe("communication sender address", () => {
@@ -24,6 +25,31 @@ describe("communication sender address", () => {
     const note = rows.find((row) => row.channel === "NOTE");
     expect(email?.fromEmail).toBe("ahmad@kopilane.example");
     expect(note?.fromEmail).toBeNull();
+  });
+
+  it("trims and lower-cases the address so one sender is one address", async () => {
+    const ws = await makeWorkspace("comm-from-email-case");
+    const role = await makeRole(ws.id, [["communication", "CREATE"], ["communication", "READ"]]);
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    await makeMembership(user.id, ws.id, role.id);
+    const ctx = personCtx(user.id, ws.id, role.id);
+    const company = await db.company.create({ data: { workspaceId: ws.id, uen: "201812345K", name: "Kopi Lane Holdings Pte. Ltd." } });
+    await logCommunication(ctx, { companyId: company.id, channel: "EMAIL_CHANNEL", direction: "INBOUND", body: "Attached.", fromEmail: "  Ahmad@KopiLane.Example " });
+    expect((await listCommunications(ctx, {}))[0]?.fromEmail).toBe("ahmad@kopilane.example");
+  });
+
+  it("shows an agent-proposed sender address to the intake reviewer as a read-only line", async () => {
+    const ws = await makeWorkspace("comm-from-email-intake");
+    const role = await makeRole(ws.id, [["communication", "CREATE"], ["intake", "READ"]]);
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    await makeMembership(user.id, ws.id, role.id);
+    const ctx = personCtx(user.id, ws.id, role.id);
+    const company = await db.company.create({ data: { workspaceId: ws.id, uen: "201812345K", name: "Kopi Lane Holdings Pte. Ltd." } });
+    const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
+    const proposal = await logCommunication(agent, { companyId: company.id, channel: "EMAIL_CHANNEL", direction: "INBOUND", body: "Attached.", fromEmail: "Ahmad@KopiLane.example" });
+    const item = await getIntakeItem(ctx, { proposalId: proposal.id });
+    expect(item?.fields).toHaveLength(0);
+    expect(item?.summary).toContainEqual({ label: "From (sender address)", value: "ahmad@kopilane.example" });
   });
 
   it("refuses an address that is not an email", async () => {

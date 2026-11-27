@@ -19,6 +19,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
     companyId: args.companyId ?? null,
     tagId: args.tagId ?? null,
     q: args.q,
+    folderMatch: args.folderMatch,
   });
   const scoped = getScopedDb(ctx);
   const [found, total, counts] = await Promise.all([

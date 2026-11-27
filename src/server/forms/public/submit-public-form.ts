@@ -59,7 +59,8 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
       draftId: input.draftId,
       contactLinkId: input.contactLinkId,
     });
-    if (input.contactLinkId) await completeStagesLinkedTo(ctx.workspaceId, "FORM_REQUEST", input.contactLinkId, "Form response");
+    // The link submitFormAnswers actually used up: the one on the post, or the one a resumed draft was started from.
+    if (result.linkId) await completeStagesLinkedTo(ctx.workspaceId, "FORM_REQUEST", result.linkId, "Form response");
     return { submissionId: result.submissionId };
   } catch (err) {
     for (const upload of kept) await discardFormUpload(ctx, upload);

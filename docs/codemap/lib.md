@@ -663,3 +663,17 @@ src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and mar
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
+src/lib/crypto/derive-subkey.test.ts — Tests subkey derivation
+src/lib/crypto/derive-subkey.ts — Derives a purpose-specific 32-byte key from ENCRYPTION_KEY with HKDF and a label
+src/lib/http/build-security-headers.test.ts — Tests the header builder, the secure rule and the build input check
+src/lib/http/build-security-headers.ts — Builds the CSP, COOP, CORP, HSTS and other response headers from the environment for next.config.ts
+src/lib/http/check-build-inputs.ts — Build-time log lines and errors for APP_SURFACE, COOKIE_SECURE and APP_URL
+src/lib/http/ip-bucket.test.ts — Tests IPv4 and IPv6 bucketing
+src/lib/http/ip-bucket.ts — The rate-limit bucket of an address (an IPv6 visitor is one /64)
+src/lib/http/is-cross-site-embed.test.ts — Tests cross-site embed detection
+src/lib/http/is-cross-site-embed.ts — True when an image is loaded by another site or opened as a page (Sec-Fetch headers)
+src/lib/http/is-prefetch-request.test.ts — Tests prefetch detection
+src/lib/http/is-prefetch-request.ts — True for a prefetch, prerender or Next router prefetch request
+src/lib/http/secure-from-env.ts — One rule for \"served over HTTPS\" (COOKIE_SECURE, else an https APP_URL) shared by cookies and HSTS
+src/lib/permissions/member-has-permission.ts — Whether an active member holds one permission through their role
+src/lib/permissions/role-has-permission.ts — Whether a workspace role holds one permission

@@ -30,25 +30,27 @@ export async function runFormPost(request: Request, publicId: string, handle: Fo
   if (Number(header) > FORM_MAX_BODY_BYTES) return new Response("Payload too large", { status: 413 });
   const found = await resolveFormByPublicId(publicId);
   if (!found) return new Response("Not found", { status: 404 });
-  if (!(await checkFormPostRate(clientIp(request.headers), publicId))) {
-    return seeOther(formPagePath(publicId, { msg: "rate" }));
+  // From here on only the canonical id from the lookup is used.
+  const canonicalId = found.publicId;
+  if (!(await checkFormPostRate(clientIp(request.headers), canonicalId))) {
+    return seeOther(formPagePath(canonicalId, { msg: "rate" }));
   }
   const ctx = makeFormPublicCtx(found.workspaceId, found.formId);
   const access = await formAccessFor(ctx, found.formId);
   if (access === "hidden") return new Response("Not found", { status: 404 });
-  if (access === "closed") return seeOther(formPagePath(publicId, { msg: "closed" }));
+  if (access === "closed") return seeOther(formPagePath(canonicalId, { msg: "closed" }));
   const capped = await readCappedForm(request, FORM_MAX_BODY_BYTES);
   if (!capped.ok) {
     if (capped.status === 413) return new Response("Payload too large", { status: 413 });
-    return seeOther(formPagePath(publicId, { msg: "invalid" }));
+    return seeOther(formPagePath(canonicalId, { msg: "invalid" }));
   }
   const draft = draftTokenFromForm(capped.form);
   const link = formString(capped.form, "link");
-  const target: FormPostTarget = { publicId, workspaceId: found.workspaceId, formId: found.formId };
+  const target: FormPostTarget = { publicId: canonicalId, workspaceId: found.workspaceId, formId: found.formId };
   try {
     return seeOther(await handle(ctx, capped.form, target));
   } catch (err) {
     if (!(err instanceof AppError)) console.error("Public form post failed", err);
-    return seeOther(formPagePath(publicId, { draft, link, msg: noticeCodeOfFormError(err) }));
+    return seeOther(formPagePath(canonicalId, { draft, link, msg: noticeCodeOfFormError(err) }));
   }
 }

@@ -25,7 +25,8 @@ const baseConfigShape = {
   branches: z.array(branchSchema).max(10).optional(),
 };
 
-const dayKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date as YYYY-MM-DD.");
+// A real calendar day as YYYY-MM-DD (2026-13-45 and 2026-02-30 are refused).
+const dayKeySchema = z.iso.date("Use a real date as YYYY-MM-DD.");
 
 // Settings allowed per stage action type. Anything else is rejected. Every setting is optional so a bare stage (one
 // added by a chip) saves; publishing checks that the settings a type needs are filled in and exist.

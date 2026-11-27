@@ -1,6 +1,6 @@
+import { secureFromEnv } from "@/lib/http/secure-from-env";
+
+// Secure flag for the session and form-view cookies; the HSTS header (next.config.ts) follows the same rule.
 export function isCookieSecure(): boolean {
-  const flag = process.env.COOKIE_SECURE;
-  if (flag === "true") return true;
-  if (flag === "false") return false;
-  return (process.env.APP_URL ?? "").startsWith("https://");
+  return secureFromEnv(process.env);
 }

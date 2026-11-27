@@ -21,7 +21,8 @@ export const logCommunicationSchema = z.object({
   subject: z.string().trim().min(1).max(200).optional(),
   body: z.string().trim().min(1).max(20000),
   // The sender address of an email; shown as "From" in Matched emails. Left out for calls, meetings and notes.
-  fromEmail: z.email().max(254).optional(),
+  // Stored in lower case, so the same sender is one address however it was typed.
+  fromEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)).optional(),
   toEmails: z.array(z.email().max(254)).max(50).default([]),
   sentAt: z.coerce.date().optional(),
 });

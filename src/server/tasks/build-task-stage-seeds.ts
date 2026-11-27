@@ -40,7 +40,8 @@ export function buildTaskStageSeeds(stages: readonly SeedSourceStage[]): TaskSta
       position: stage.position,
       actionType: stage.actionType,
       icon: stage.icon,
-      isRequired: stage.isRequired,
+      // An Approval stage is always required, even in a version published before that rule.
+      isRequired: stage.isRequired || stage.actionType === "APPROVAL",
       checklist: config.checklistItems.map((item) => item.label),
       actionConfig: { ...config, branches },
     };

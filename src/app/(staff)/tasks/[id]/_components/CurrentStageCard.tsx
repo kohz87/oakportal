@@ -11,10 +11,12 @@ export interface CurrentStageCardProps {
   stage: TaskDetailStage;
   companies: SelectOption[] | null;
   scoreOn?: boolean;
+  approvalMode?: "APPROVER" | "MANAGER" | "NONE";
+  taskHasDueDate?: boolean;
 }
 
 // The stage the task is on now: its checklist and the form that completes it.
-export function CurrentStageCard({ stage, companies, scoreOn = false }: CurrentStageCardProps) {
+export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMode = "NONE", taskHasDueDate = true }: CurrentStageCardProps) {
   const view = stageStatusView(stage.status);
   const outcome = outcomeForActionType(stage.actionType);
   return (
@@ -29,7 +31,7 @@ export function CurrentStageCard({ stage, companies, scoreOn = false }: CurrentS
           <ChecklistTick key={item.id} id={item.id} label={item.label} done={item.isCompleted} />
         ))}
       </div>
-      <StageActionPanel stage={stage} scoreOn={scoreOn} />
+      <StageActionPanel stage={stage} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={taskHasDueDate} />
       {stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} />}
     </Card>
   );

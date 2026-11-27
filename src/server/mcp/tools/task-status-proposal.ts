@@ -23,7 +23,7 @@ export const taskStatusProposalTool = defineMcpTool({
       select: { id: true, title: true, status: true, companyId: true },
     });
     if (!task) throw new NotFoundError("Task not found.");
-    const stages = await scoped.taskStage.findMany({ where: { taskId: task.id }, select: { status: true, isRequired: true } });
+    const stages = await scoped.taskStage.findMany({ where: { taskId: task.id }, select: { status: true, isRequired: true, actionType: true, decision: true } });
     return createAgentProposal(ctx, buildTaskStatusProposal(task, stages, args.action, args.reason ?? null));
   },
 });

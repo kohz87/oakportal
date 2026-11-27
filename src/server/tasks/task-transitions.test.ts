@@ -51,6 +51,20 @@ describe("nextTaskStatus", () => {
   });
 });
 
+describe("nextTaskStatus and approvals", () => {
+  const undecided = [{ status: TaskStageStatus.NOT_STARTED, isRequired: false, actionType: "APPROVAL", decision: null }];
+  it("refuses to complete a task while an approval is undecided, even when the stage is not required", () => {
+    expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "complete", undecided)).toThrow(ValidationError);
+    const rejected = [{ status: TaskStageStatus.WAITING, isRequired: false, actionType: "APPROVAL", decision: "REJECTED" }];
+    expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "complete", rejected)).toThrow(ValidationError);
+  });
+
+  it("completes once the approval is approved and closed", () => {
+    const approved = [{ status: TaskStageStatus.COMPLETED, isRequired: false, actionType: "APPROVAL", decision: "APPROVED" }];
+    expect(nextTaskStatus(TaskStatus.IN_PROGRESS, "complete", approved)).toBe(TaskStatus.COMPLETED);
+  });
+});
+
 describe("assertTaskAcceptsStageChange", () => {
   it("refuses stage changes on paused, waiting, failed, cancelled and completed tasks", () => {
     expect(() => assertTaskAcceptsStageChange(TaskStatus.WAITING_ON_CLIENT)).toThrow(ValidationError);

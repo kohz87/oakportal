@@ -3,7 +3,7 @@ import { ValidationError } from "@/lib/errors";
 import { deriveTaskStatus } from "./status";
 
 export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete" | "waitClient" | "fail" | "retry";
-export type TransitionStage = { status: TaskStageStatus; isRequired: boolean };
+export type TransitionStage = { status: TaskStageStatus; isRequired: boolean; actionType?: string; decision?: string | null };
 
 // Returns the status a task moves to, or throws ValidationError when the move is not allowed.
 export function nextTaskStatus(
@@ -48,6 +48,11 @@ export function nextTaskStatus(
   if (current !== TaskStatus.NOT_STARTED && current !== TaskStatus.IN_PROGRESS) {
     throw new ValidationError("Cannot complete a " + current + " task.");
   }
+  // An Approval stage is never skipped past: while one is open and undecided the task cannot be completed, required or not.
+  const undecidedApproval = stages.some(
+    (stage) => stage.actionType === "APPROVAL" && stage.status !== TaskStageStatus.COMPLETED && stage.status !== TaskStageStatus.SKIPPED && stage.decision !== "APPROVED",
+  );
+  if (undecidedApproval) throw new ValidationError("An approval is still waiting for its approver.");
   const open = stages.some((stage) => stage.isRequired && stage.status !== TaskStageStatus.COMPLETED && stage.status !== TaskStageStatus.SKIPPED);
   if (open) throw new ValidationError("Required stages are still open.");
   return TaskStatus.COMPLETED;

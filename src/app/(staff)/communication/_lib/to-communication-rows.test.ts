@@ -51,6 +51,13 @@ describe("toCommunicationRows", () => {
     expect(row?.from).toBe("mei.ling@kopilane.example");
   });
 
+  it("shows the staff name, not a typed address, as From on an outbound message", () => {
+    const outbound = { ...base, channel: "EMAIL_CHANNEL", direction: "OUTBOUND", fromUserId: "u1", fromEmail: "someone.else@example.test" };
+    const [row] = toCommunicationRows([outbound], new Map(), new Map([["u1", "Mei Ling Tan"]]));
+    expect(row?.from).toBe("Mei Ling Tan");
+    expect(toCommunicationRows([{ ...outbound, fromUserId: null }], new Map())[0]?.from).toBe("Oaktree");
+  });
+
   it("shortens long bodies", () => {
     const [row] = toCommunicationRows([{ ...base, body: "word ".repeat(100) }], new Map());
     expect(row?.summary.length).toBe(140);

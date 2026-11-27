@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { buildSecurityHeaders } from "./build-security-headers";
+import { checkBuildInputs } from "./check-build-inputs";
+import { secureFromEnv } from "./secure-from-env";
+
+const names = (env: Record<string, string | undefined>, isDev = false) => buildSecurityHeaders(env, isDev).map((header) => header.key);
+const valueOf = (env: Record<string, string | undefined>, key: string) => buildSecurityHeaders(env, false).find((header) => header.key === key)?.value;
+
+describe("secureFromEnv", () => {
+  it("follows COOKIE_SECURE when set and the APP_URL scheme otherwise", () => {
+    expect(secureFromEnv({ COOKIE_SECURE: "true" })).toBe(true);
+    expect(secureFromEnv({ COOKIE_SECURE: "false", APP_URL: "https://portal.example.test" })).toBe(false);
+    expect(secureFromEnv({ APP_URL: "https://portal.example.test" })).toBe(true);
+    expect(secureFromEnv({ APP_URL: "http://localhost:3100" })).toBe(false);
+    expect(secureFromEnv({})).toBe(false);
+  });
+});
+
+describe("buildSecurityHeaders", () => {
+  it("sends HSTS under the same condition as Secure cookies, including the https APP_URL default", () => {
+    expect(names({ APP_URL: "https://portal.example.test" })).toContain("Strict-Transport-Security");
+    expect(names({ COOKIE_SECURE: "true" })).toContain("Strict-Transport-Security");
+    expect(names({ COOKIE_SECURE: "false", APP_URL: "https://portal.example.test" })).not.toContain("Strict-Transport-Security");
+    expect(names({ APP_URL: "http://localhost:3100" })).not.toContain("Strict-Transport-Security");
+  });
+
+  it("sends COOP on both surfaces and CORP same-origin on the public one only", () => {
+    expect(valueOf({}, "Cross-Origin-Opener-Policy")).toBe("same-origin");
+    expect(valueOf({ APP_SURFACE: "public" }, "Cross-Origin-Opener-Policy")).toBe("same-origin");
+    expect(valueOf({ APP_SURFACE: "public" }, "Cross-Origin-Resource-Policy")).toBe("same-origin");
+    expect(valueOf({}, "Cross-Origin-Resource-Policy")).toBeUndefined();
+  });
+
+  it("uses no-referrer on the public surface and same-origin on staff", () => {
+    expect(valueOf({ APP_SURFACE: "public" }, "Referrer-Policy")).toBe("no-referrer");
+    expect(valueOf({}, "Referrer-Policy")).toBe("same-origin");
+  });
+
+  it("allows eval only in development", () => {
+    expect(valueOf({}, "Content-Security-Policy")).not.toContain("unsafe-eval");
+    expect(buildSecurityHeaders({}, true).find((header) => header.key === "Content-Security-Policy")?.value).toContain("'unsafe-eval'");
+  });
+});
+
+describe("checkBuildInputs", () => {
+  it("logs the surface and HSTS decision and says the headers are fixed at build time", () => {
+    const { lines, errors } = checkBuildInputs({ APP_SURFACE: "public", APP_URL: "https://forms.example.test" });
+    expect(errors).toEqual([]);
+    expect(lines.join("\n")).toContain("surface=public");
+    expect(lines.join("\n")).toContain("HSTS ON");
+    expect(lines.join("\n")).toContain("fixed at build time");
+  });
+
+  it("warns when no HSTS will be sent and stops on an unknown surface", () => {
+    expect(checkBuildInputs({}).lines.join("\n")).toContain("WARNING");
+    expect(checkBuildInputs({ APP_SURFACE: "pubic" }).errors).toHaveLength(1);
+    expect(checkBuildInputs({ APP_SURFACE: "staff" }).errors).toEqual([]);
+  });
+});

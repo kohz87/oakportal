@@ -8,6 +8,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { REQUEST_RESOURCE } from "./request-resource";
 import { itemIdSchema } from "./schemas";
 import { settleRequestAfterReceipt } from "./settle-request-after-receipt";
+import { completeStagesLinkedTo } from "@/server/tasks/stages/complete-stages-linked-to";
 
 // Staff mark a checklist item received without a file (for example, a document that came by post or email).
 // Only a sent request takes receipts: a draft has no link out yet, so nothing can have arrived for it.
@@ -15,7 +16,7 @@ export async function markItemReceived(ctx: Ctx, itemId: string): Promise<{ id: 
   assertPersonWrite(ctx);
   const id = parseOrThrow(itemIdSchema, itemId);
   await requirePermission(ctx, REQUEST_RESOURCE, "update");
-  return getScopedDb(ctx).$transaction(async (tx) => {
+  const result = await getScopedDb(ctx).$transaction(async (tx) => {
     const item = await tx.documentRequestItem.findFirst({
       where: { id },
       select: { requestId: true, title: true, status: true },
@@ -37,6 +38,9 @@ export async function markItemReceived(ctx: Ctx, itemId: string): Promise<{ id: 
       resourceId: item.requestId,
       summary: "Marked \"" + item.title + "\" received",
     });
-    return { id, requestStatus };
+    return { id, requestId: item.requestId, requestStatus };
   });
+  // The last item may have resolved the request: complete the Document request stage that sent it (never throws).
+  await completeStagesLinkedTo(ctx.workspaceId, "DOCUMENT_REQUEST", result.requestId, "Document request");
+  return { id: result.id, requestStatus: result.requestStatus };
 }

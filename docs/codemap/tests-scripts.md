@@ -676,3 +676,28 @@ tests/integration/helpers/stage-workspace-type.ts — the type of makeStageWorks
 tests/integration/stage-types-approval-service.test.ts — integration tests for the Approval and Create service stage types
 tests/integration/stage-types-requests.test.ts — integration tests for the Form request and Document request stage types
 tests/integration/stage-types-wait-agent.test.ts — integration tests for the Wait until a date and Agent step stage types, publishing checks and immutability
+scripts/setup/create-first-admin.ts — CLI: creates the first workspace, system roles and Admin on an empty install
+scripts/setup/lib/setup-first-admin.ts — Orchestrates workspace, roles, Admin user, membership and audit in one transaction
+scripts/setup/lib/parse-setup-args.ts — Command-line parsing and zod validation of setup arguments
+scripts/setup/lib/setup-usage.ts — Usage text printed by `--help` and on argument errors
+scripts/setup/lib/first-admin-types.ts — Shared types for the setup request, password and result
+scripts/setup/lib/generate-password.ts — Random password that passes the app's rules (for `--generate-password`)
+scripts/setup/lib/read-admin-password.ts — Prompts for the Admin password (twice on a terminal) or reads it from stdin
+scripts/setup/lib/assert-admin-password.ts — Checks a password against the app's rules before anything is written
+scripts/setup/lib/prepare-password.ts — Gets, checks and bcrypt-hashes the Admin password
+scripts/setup/lib/count-identity-rows.ts — Counts users and workspaces for the empty-install check
+scripts/setup/lib/assert-setup-allowed.ts — Refuses unless the database is empty or `--allow-existing` is set
+scripts/setup/lib/find-workspace-by-slug.ts — Looks up a workspace by slug
+scripts/setup/lib/find-user-by-email.ts — Looks up a user by normalised email
+scripts/setup/lib/has-membership.ts — Checks whether a user is a member of a workspace
+scripts/setup/lib/create-workspace.ts — Creates a workspace row
+scripts/setup/lib/ensure-admin-role.ts — Returns the Admin role, creating the system roles only for a new workspace
+scripts/setup/lib/create-admin-user.ts — Creates the ACTIVE user with must-change flag and first password history row
+scripts/setup/lib/create-admin-membership.ts — Creates the ACTIVE Admin membership
+scripts/setup/lib/write-setup-audit.ts — Writes an AuditLog row for setup actions without loading the app DB client
+scripts/setup/lib/print-setup-summary.ts — Prints the setup result, with the generated password only when one was made
+tests/integration/create-first-admin.test.ts — Integration tests: refusal, Admin sign-in, idempotence, password rules
+tests/integration/forms-views-fixes.test.ts — Tests padded public ids, prefetch and cross-site views, and the atomic view limit
+tests/integration/stage-fixes.test.ts — Tests the Create service race, claims, approval races, publish checks and the manager override
+tests/integration/stage-hooks-fixes.test.ts — Tests the draft link and mark-received hooks and the single send of a form
+tests/integration/vault-folder-counts.test.ts — Tests vault folder counts past 500 documents and the folder listing

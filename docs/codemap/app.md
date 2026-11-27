@@ -1679,3 +1679,4 @@ src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for va
 src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted
 src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the short audit action labels (whole-word matching)
 src/app/(public)/f/[publicId]/seen/route.ts — GET route the public form page loads as a one-pixel image; counts one view per browser session.
+src/app/(staff)/communication/_lib/communication-from.ts — Who a logged communication shows as From (staff name for outbound, address for inbound)

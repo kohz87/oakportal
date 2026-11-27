@@ -4,9 +4,12 @@ import type { Ctx } from "@/lib/ctx/types";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { formatDate } from "@/lib/time/format";
+import type { DocumentCategory } from "@/generated/prisma/enums";
 import { countVaultFolders } from "@/server/vault/count-vault-folders";
+import { folderMatchOf } from "@/server/vault/folder-match-of";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
-import { vaultFolderOf } from "@/server/vault/vault-folder-of";
+import { loadVaultFolderGroups } from "@/server/vault/load-vault-folder-groups";
+import type { VaultFolderKey } from "@/server/vault/vault-folder-map";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { buildVaultHref } from "../_lib/vault-href";
@@ -23,10 +26,13 @@ export interface VaultFoldersViewProps {
 export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersViewProps) {
   // The client comes from the company picked in the top bar (or ?companyId=); with none picked, the first client.
   const companyId = params.companyId || (await readCompanyScope(ctx)) || companies[0]?.value || "";
-  const list = companyId ? await listVaultDocuments(ctx, { companyId, limit: 500 }) : { rows: [] };
-  const folders = countVaultFolders(list.rows);
+  // The folder counts come from one grouped count over every document of the client; only the open folder's documents are listed.
+  const groups = companyId ? await loadVaultFolderGroups(ctx, companyId) : [];
+  const folders = countVaultFolders(groups);
   const open = params.folder || folders.find((entry) => entry.count > 0)?.folder || folders[0].folder;
-  const docs = list.rows.filter((row) => vaultFolderOf(row) === open);
+  const match = folderMatchOf(groups, open as VaultFolderKey).map((entry) => ({ category: entry.category as DocumentCategory | null, documentType: entry.documentType }));
+  const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: 200 }) : { rows: [], total: 0 };
+  const docs = list.rows;
   const companyName = shortCompanyName(companies.find((company) => company.value === companyId)?.label ?? "Client");
   return (
     <div className="row">
@@ -68,6 +74,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
           })}
         </div>
         {docs.length === 0 ? <div className="empty">No documents in this folder</div> : null}
+        {list.total > docs.length ? <p className="foot-note">Showing the first {docs.length} of {list.total} documents in this folder.</p> : null}
       </section>
     </div>
   );

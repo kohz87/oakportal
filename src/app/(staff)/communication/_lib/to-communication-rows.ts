@@ -1,6 +1,7 @@
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
+import { communicationFrom } from "./communication-from";
 
 export interface CommunicationSource {
   id: string;
@@ -24,13 +25,14 @@ export interface CommunicationRow {
   channel: string;
   direction: string;
   outbound: boolean;
-  /** Who sent it: the sender address when there is one, else the staff member for an outbound message, otherwise the client side. */
+  /** Who sent it: the staff member for an outbound message (never an address typed on the entry), the sender address for an inbound one when it has one, otherwise the client side. */
   from: string;
   subject: string | null;
   summary: string;
 }
 
 const SUMMARY_LENGTH = 140;
+
 
 // Turns logged communications into display rows. Dates are shown in Asia/Singapore.
 export function toCommunicationRows(
@@ -48,7 +50,7 @@ export function toCommunicationRows(
       channel: channelLabel(item.channel),
       direction: directionLabel(item.direction),
       outbound: item.direction === "OUTBOUND",
-      from: item.fromEmail || ((item.fromUserId ? senderNames.get(item.fromUserId) : undefined) ?? (item.direction === "OUTBOUND" ? "Oaktree" : "Client")),
+      from: communicationFrom(item, senderNames),
       subject: item.subject,
       summary: text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH - 1) + "…" : text,
     };

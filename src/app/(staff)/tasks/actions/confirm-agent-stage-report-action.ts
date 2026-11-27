@@ -11,7 +11,7 @@ import { mapActionError } from "../../_shared/map-action-error";
 export async function confirmAgentStageReportAction(_previous: ActionState, formData: FormData): Promise<ActionResult> {
   try {
     const ctx = await requireCtx();
-    await confirmAgentStageReport(ctx, { stageId: formText(formData, "stageId") ?? "" });
+    await confirmAgentStageReport(ctx, { stageId: formText(formData, "stageId") ?? "", reportedAt: formText(formData, "reportedAt") ?? "" });
     revalidatePath("/tasks", "layout");
     return { ok: true };
   } catch (err) {

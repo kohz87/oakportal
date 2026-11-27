@@ -27,6 +27,8 @@ export interface SubmitFormAnswersResult {
   submissionId: string;
   // Null when no answer maps onto a record, so no intake item was needed.
   proposalId: string | null;
+  // The personal link this response used up (from the post or from the resumed draft), or null.
+  linkId: string | null;
 }
 
 // The one path for a finished response. Validates the answers, stores the submission (ID numbers encrypted), attaches
@@ -130,6 +132,6 @@ export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<Submi
       summary: "Response received for " + form.title,
       proposalId: proposalId ?? undefined,
     });
-    return { submissionId, proposalId };
+    return { submissionId, proposalId, linkId: link?.id ?? null };
   });
 }

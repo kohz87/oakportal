@@ -15,6 +15,7 @@ export async function decideStageApprovalAction(_previous: ActionState, formData
       stageId: formText(formData, "stageId") ?? "",
       decision: formText(formData, "decision") ?? "",
       note: formText(formData, "note") ?? null,
+      asManager: formText(formData, "asManager") === "1",
     });
     revalidatePath("/tasks", "layout");
     return { ok: true };

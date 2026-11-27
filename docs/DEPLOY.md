@@ -1,0 +1,41 @@
+# Deploying Oakportal
+
+## The two processes
+
+One codebase, two processes (docs/CONTRACTS.md section 6). The staff process serves the portal; the public process serves only the client pages (signing, forms, document requests, certificate check). Each is built and started on its own.
+
+```
+# staff process (builds into .next)
+npm run build
+npm start
+
+# public process (builds into .next-public)
+APP_SURFACE=public npm run build
+npm run start:public
+```
+
+## Security headers are fixed at build time
+
+`next.config.ts` computes the response headers once, while `next build` runs, and the build keeps them. Changing an environment variable and restarting does not change them. These three values must be in the environment of the **build**, the same values the deployed process runs with:
+
+| Variable | What it fixes in the build |
+| --- | --- |
+| `APP_SURFACE` | `public` gives the public process its headers (Referrer-Policy no-referrer, Cross-Origin-Resource-Policy same-origin) and its own `.next-public` folder. Empty or `staff` is the staff process. |
+| `COOKIE_SECURE` | `true` turns on the Secure cookie flag and the Strict-Transport-Security header; `false` turns both off. |
+| `APP_URL` | When `COOKIE_SECURE` is empty, an `https://` APP_URL turns both on. |
+
+Cookies and HSTS follow one rule (`src/lib/http/secure-from-env.ts`), so they never disagree. The cookie flag is also read when the process runs; the header is not.
+
+A build prints what it saw:
+
+```
+[oakportal build] surface=public (Referrer-Policy no-referrer, CORP same-origin)
+[oakportal build] HSTS ON (APP_URL is https)
+[oakportal build] These headers are fixed at build time: build with the deploy .env values ...
+```
+
+A build with `HSTS OFF` prints a warning. That is right for a local or LAN-only HTTP install and wrong for an internet-facing HTTPS one: rebuild with the deploy values. A build with an `APP_SURFACE` other than `staff`, `public` or empty stops with an error, because it would silently build the staff headers.
+
+Build in an environment that has the deploy `.env` (or export the three values), for example in CI: `APP_URL=https://portal.example.com APP_SURFACE=public npm run build`.
+
+`includeSubDomains` is part of the HSTS header: do not serve any plain-HTTP site under the portal host name.

@@ -591,3 +591,4 @@ src/app/(staff)/tasks/actions/hand-stage-to-score-action.ts — server action: A
 src/app/(staff)/tasks/actions/send-stage-form-action.ts — server action: Form request stage sends the form link
 src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Document request stage sends the request
 src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage
+src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)

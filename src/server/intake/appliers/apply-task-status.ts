@@ -33,7 +33,7 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
     });
     if (!task) throw new NotFoundError("This task was not found.");
     if (task.status !== change.fromStatus) throw new ConflictError(STALE);
-    const stages = await tx.taskStage.findMany({ where: { taskId: change.taskId }, select: { status: true, isRequired: true } });
+    const stages = await tx.taskStage.findMany({ where: { taskId: change.taskId }, select: { status: true, isRequired: true, actionType: true, decision: true } });
     const status = nextTaskStatus(task.status, change.action, stages);
     if (status !== target) {
       throw new ConflictError("The stages of this task changed after the proposal was made. Propose the change again.");

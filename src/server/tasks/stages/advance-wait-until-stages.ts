@@ -26,7 +26,7 @@ export async function advanceWaitUntilStages(workspaceId: string, now: Date): Pr
         ? await scoped.deadlineOccurrence.findFirst({ where: { id: task.deadlineOccurrenceId }, select: { operativeDueDate: true } })
         : null;
       const target = computeWaitTarget(stage.actionConfig, task?.dueDate ?? null, deadline?.operativeDueDate ?? null);
-      if (target !== null && target <= today && (await autoCompleteStage(workspaceId, stage.id, "Wait until a date"))) done++;
+      if (target !== null && target <= today && (await autoCompleteStage(workspaceId, stage.id, "Wait until a date", "WAIT_UNTIL"))) done++;
     } catch {
       // One stage failing does not stop the rest.
     }

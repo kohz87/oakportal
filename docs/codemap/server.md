@@ -1451,3 +1451,13 @@ src/server/vault/count-vault-folders.ts — Counts documents per mockup folder, 
 src/server/vault/vault-folder-map.ts — The seven mockup vault folders and the table mapping the eleven categories onto them.
 src/server/vault/vault-folder-of.test.ts — Tests for the vault folder mapping and counts.
 src/server/vault/vault-folder-of.ts — The folder a vault document shows in (signed and screening by type, the rest by category).
+src/server/intake/summarize-changes.test.ts — Tests that the intake summary shows the proposed sender address
+src/server/tasks/complete-task-stage-in-tx.ts — Completes a stage inside an open transaction, with a conditional close that refuses a second completion
+src/server/tasks/stages/approval-decision-mode.ts — What the current person may do on an Approval stage (approver, manager or nothing)
+src/server/tasks/stages/find-or-create-service.ts — Links the service a company already has or creates it, for the Create service stage
+src/server/tasks/stages/is-stage-claim.ts — Whether a linkedRecordId is only a claim marker
+src/server/tasks/stages/stage-claim-marker.ts — The claim marker value and expiry for a stage's linkedRecordId
+src/server/tasks/stages/sync-linked-stages.test.ts — Tests that one failing stage does not stop the stage sync
+src/server/tasks/stages/with-stage-claim.ts — Claims a stage with a conditional update before an action with outside effects, and releases it on failure
+src/server/vault/folder-match-of.ts — The category and type pairs that file into one vault folder
+src/server/vault/load-vault-folder-groups.ts — Counts one client's documents by category and type in a grouped query

@@ -25,11 +25,11 @@ export async function assignServiceVariant(ctx: Ctx, input: unknown) {
   if (!company) throw new NotFoundError("Company not found.");
   if (!variant) throw new NotFoundError("Service variant not found or not active.");
   const family = await scoped.serviceFamily.findFirst({ where: { id: variant.familyId }, select: { name: true } });
-  const existing = await scoped.clientService.findFirst({
-    where: { companyId: company.id, serviceVariantId: variant.id, deletedAt: null, status: { not: "ENDED" } },
-    select: { id: true },
-  });
-  if (existing) throw new ConflictError("This company already has an active service of this variant.");
+  const activeServiceWhere = { companyId: company.id, serviceVariantId: variant.id, deletedAt: null, status: { not: "ENDED" as const } };
+  // A quick refusal before the work; the same check runs again under the lock below, which is the one that counts.
+  if (await scoped.clientService.findFirst({ where: activeServiceWhere, select: { id: true } })) {
+    throw new ConflictError("This company already has an active service of this variant.");
+  }
   const links = await scoped.serviceVariantDeadlineRule.findMany({
     where: { serviceVariantId: variant.id, archivedAt: null },
     orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
@@ -55,6 +55,12 @@ export async function assignServiceVariant(ctx: Ctx, input: unknown) {
   }
 
   return scoped.$transaction(async (tx) => {
+    // One lock per company and variant: two requests assigning the same service at the same moment line up here, and the
+    // second sees the first one's service and is refused (there is no unique index to stop a duplicate).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"assign-service:" + ctx.workspaceId + ":" + company.id + ":" + variant.id}))`;
+    if (await tx.clientService.findFirst({ where: activeServiceWhere, select: { id: true } })) {
+      throw new ConflictError("This company already has an active service of this variant.");
+    }
     const service = await tx.clientService.create({
       data: {
         id: serviceId,

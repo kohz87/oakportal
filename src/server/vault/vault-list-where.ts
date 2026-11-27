@@ -7,6 +7,7 @@ export interface VaultListFilters {
   companyId?: string | null;
   tagId?: string | null;
   q?: string;
+  folderMatch?: { category: DocumentCategory | null; documentType: string }[];
 }
 
 // The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
@@ -22,6 +23,9 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
   }
   if (filters.category) clauses.push({ category: filters.category });
   if (filters.companyId) clauses.push({ companyId: filters.companyId });
+  if (filters.folderMatch) {
+    clauses.push({ OR: filters.folderMatch.map((match) => ({ category: match.category, documentType: match.documentType })) });
+  }
   if (filters.tagId) {
     clauses.push({ processingDocument: { is: { documentTags: { some: { tagId: filters.tagId } } } } });
   }

@@ -20,7 +20,7 @@ export async function completeStagesLinkedTo(
       select: { id: true },
     });
     let done = 0;
-    for (const stage of stages) if (await autoCompleteStage(workspaceId, stage.id, actorName)) done++;
+    for (const stage of stages) if (await autoCompleteStage(workspaceId, stage.id, actorName, actionType)) done++;
     return done;
   } catch {
     return 0;

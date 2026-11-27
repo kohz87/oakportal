@@ -69,6 +69,18 @@ describe("Wait until a date stage", () => {
     expect(await stageStatus(task.stageId)).not.toBe("COMPLETED");
   });
 
+  it("refuses impossible dates when a stage is configured", async () => {
+    const pipeline = (await createPipeline(env.ctx, { name: "Bad dates" })) as { draftVersionId: string };
+    for (const date of ["2026-13-45", "2026-02-30"]) {
+      await expect(
+        addPipelineStage(env.ctx, { versionId: pipeline.draftVersionId, stage: { name: "Wait", actionType: "WAIT_UNTIL", actionConfig: { mode: "DATE", date } } }),
+      ).rejects.toBeInstanceOf(ValidationError);
+    }
+    await expect(
+      addPipelineStage(env.ctx, { versionId: pipeline.draftVersionId, stage: { name: "Wait", actionType: "WAIT_UNTIL", actionConfig: { mode: "DATE", date: "2030-02-28" } } }),
+    ).resolves.toBeDefined();
+  });
+
   it("is registered as a job", () => {
     registerCoreJobs();
     expect(getJob("task-stages-advance")).toBeDefined();
@@ -102,18 +114,39 @@ describe("Agent step stage", () => {
     expect(reported.decidedByName).toBe("Score");
     expect(reported.decisionNote).toBe("Cover letter drafted for Kopi Lane Holdings");
     // An agent cannot confirm its own report; a person confirms and the stage completes, audited.
-    await expect(confirmAgentStageReport(score, { stageId })).rejects.toBeInstanceOf(PermissionError);
+    const reportedAt = reported.decidedAt!.toISOString();
+    await expect(confirmAgentStageReport(score, { stageId, reportedAt })).rejects.toBeInstanceOf(PermissionError);
     expect(await stageStatus(stageId)).not.toBe("COMPLETED");
-    await confirmAgentStageReport(env.ctx, { stageId });
+    // A person who was shown an older report cannot confirm a newer one they never saw.
+    await expect(confirmAgentStageReport(env.ctx, { stageId, reportedAt: new Date(reported.decidedAt!.getTime() - 60_000).toISOString() })).rejects.toBeInstanceOf(ConflictError);
+    expect(await stageStatus(stageId)).not.toBe("COMPLETED");
+    await confirmAgentStageReport(env.ctx, { stageId, reportedAt });
     expect(await stageStatus(stageId)).toBe("COMPLETED");
     expect(await db.auditLog.count({ where: { workspaceId: env.ws.id, action: "TASK_STAGE_AGENT_REPORT_CONFIRMED", resourceId: taskId } })).toBe(1);
     expect(await report("DONE")).toBe(false);
-    await expect(confirmAgentStageReport(env.ctx, { stageId })).rejects.toBeInstanceOf(ConflictError);
+    await expect(confirmAgentStageReport(env.ctx, { stageId, reportedAt })).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("records no report on an Agent step that was never handed to Score", async () => {
+    const { taskId, stageId } = await startStageTask(env, { name: "Draft", actionType: "AGENT_STEP" });
+    const score = { ...env.ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
+    expect(await recordAgentStageReport(score, { taskId, outcome: "DONE", summary: "Stray report" })).toBe(false);
+    expect((await db.taskStage.findUniqueOrThrow({ where: { id: stageId } })).decidedAt).toBeNull();
+  });
+
+  it("sends what Score should do in the trigger body", async () => {
+    await enableTrigger();
+    const { stageId } = await startStageTask(env, { name: "Draft the notice", actionType: "AGENT_STEP", actionConfig: { instruction: "Draft the AGM notice for Kopi Lane Holdings" } });
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_77"}', { status: 200 }));
+    await handStageToScore(env.ctx, { stageId });
+    const sent = String((fetchMock.mock.calls[0]?.[1] as { body?: unknown } | undefined)?.body ?? "");
+    expect(sent).toContain("What Score should do");
+    expect(sent).toContain("Draft the AGM notice for Kopi Lane Holdings");
   });
 
   it("refuses to confirm an Agent step that has not reported done", async () => {
     const { stageId } = await startStageTask(env, { name: "Draft", actionType: "AGENT_STEP" });
-    await expect(confirmAgentStageReport(env.ctx, { stageId })).rejects.toBeInstanceOf(ConflictError);
+    await expect(confirmAgentStageReport(env.ctx, { stageId, reportedAt: new Date().toISOString() })).rejects.toBeInstanceOf(ConflictError);
     expect(await stageStatus(stageId)).not.toBe("COMPLETED");
   });
 
