@@ -62,6 +62,8 @@
 code.wrap{overflow-wrap:anywhere}
 /* Backup and restore: the full-width card button and the schedule grid. */
 .block-btn{width:100%}
+/* A button standing in a field's place (Backup password card) matches the input boxes beside it. */
+.btn.field-btn{height:42px;border-radius:12px}
 .sched-grid{gap:10px;margin-top:8px}
 /* Audit logs and filter popovers: a plain time inside the row link, and the stacked filter form. */
 .t a.row-link .audit-t{font-weight:400}
