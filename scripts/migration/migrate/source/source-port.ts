@@ -19,6 +19,8 @@ export interface TableRead {
 
 export interface SourcePort {
   readonly kind: "pg" | "backup";
+  /** Plain-text report warnings gathered while reading (a backup from an older Oakcloud lacks some tables and columns). Each text once. */
+  readonly notices?: ReadonlySet<string>;
   /** Rows of one table, each keyed by Oakcloud column name, with Postgres-equivalent JavaScript values. */
   readTable(read: TableRead): Promise<Record<string, unknown>[]>;
   /** The plain text of a connector secret. Throws when the value is locked or no key is available. */

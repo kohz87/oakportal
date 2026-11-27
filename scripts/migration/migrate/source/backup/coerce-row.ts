@@ -1,7 +1,7 @@
 import { coerceBackupValue } from "./coerce-backup-value";
 import type { SourceValueKind } from "./source-value-kind";
 
-// Coerces the listed columns of one raw row. A column the row lacks is an error.
+// Coerces the listed columns of one row (already seen under today's column names, see viewBackupRow). A column the row lacks is an error.
 export function coerceRow(
   raw: Record<string, unknown>,
   columns: string[],

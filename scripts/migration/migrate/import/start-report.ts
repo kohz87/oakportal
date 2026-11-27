@@ -1,15 +1,21 @@
 import type { FullBackupManifest } from "@/server/migration-import/oakcloud-backup/manifest-schema";
 import type { OakcloudImportReport } from "../report/oakcloud-import-report";
 import type { SchemaCheck } from "./check-oakcloud-schema";
+import { describeMissingChanges } from "./describe-missing-changes";
 
 // The report before any workspace is copied: what the backup says about itself, and the schema check.
 export function startReport(manifest: FullBackupManifest, dryRun: boolean, schemaCheck: SchemaCheck): OakcloudImportReport {
   const warnings: string[] = [];
   if (schemaCheck.missingMigrations.length > 0) {
+    const names = schemaCheck.missingMigrations;
+    const listed = names.length > 5 ? names.slice(0, 5).join(", ") + " and " + (names.length - 5) + " more" : names.join(", ");
     warnings.push(
-      schemaCheck.missingMigrations.length +
-        " Oakcloud update(s) this importer knows are not in the backup (an older Oakcloud); its data is brought across as it is.",
+      names.length +
+        " Oakcloud update(s) this importer knows are not in the backup (an older Oakcloud): " +
+        listed +
+        ". Its data is brought across as it is; the tables those updates create are read as empty and the columns they add as empty or their default, each named below.",
     );
+    warnings.push(...describeMissingChanges(manifest, names));
   }
   warnings.push("Oakcloud leaves the ACRA register and its sync state out of a backup, so none is imported; Oakportal's ACRA sync downloads them again.");
   if (manifest.lockedSecrets > 0) warnings.push(manifest.lockedSecrets + " connector secret(s) are locked in the backup; those connectors cannot be migrated.");

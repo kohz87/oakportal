@@ -40,9 +40,10 @@ export async function runOakcloudImport(input: OakcloudImportInput): Promise<Oak
   const handle = await openOakcloudBackup(resolve(input.backupPath), input.password, { stagingRoot: input.stagingRoot });
   const source = createBackupSourcePort(handle);
   const files = createBackupFilesPort(handle);
+  // Pure: it only reads the manifest. Made before the try so the notices can be added to it after any outcome.
+  const report = startReport(handle.manifest, input.dryRun, checkOakcloudSchema(handle.manifest.migrations));
   try {
     progress({ phase: "extract", done: 1, total: 1 });
-    const report = startReport(handle.manifest, input.dryRun, checkOakcloudSchema(handle.manifest.migrations));
     const wanted = handle.manifest.workspaces;
     report.workspaces = wanted.map((w) => ({ id: w.id, name: w.name, slug: "", modules: [] }));
     if (report.blockers.length > 0) return report;
@@ -88,6 +89,8 @@ export async function runOakcloudImport(input: OakcloudImportInput): Promise<Oak
     progress({ phase: "verify", done: migrated.length, total: migrated.length });
     return report;
   } finally {
+    // What reading an older backup filled in (tables read as empty, columns read as their default), once each, after the run.
+    report.warnings.push(...(source.notices ?? []));
     await source.close();
   }
 }

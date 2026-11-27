@@ -3,28 +3,46 @@ import type { TableRead } from "../source-port";
 import { coerceRow } from "./coerce-row";
 import { columnKindsFor } from "./column-kinds-for";
 import { EXCLUDED_TABLES } from "./excluded-tables";
+import type { GapPlan } from "./gap-plan-types";
 import { matchesRead } from "./matches-read";
 import { neededColumns } from "./needed-columns";
 import { orderRows } from "./order-rows";
+import { planBackupColumns } from "./plan-backup-columns";
 import { projectRow } from "./project-row";
+import { viewBackupRow } from "./view-backup-row";
 
 // Reads one table from the backup the way the pg source reads it: filter, sort, then return the requested columns.
-export async function readBackupTable(handle: OakcloudBackupHandle, read: TableRead): Promise<Record<string, unknown>[]> {
-  const entry = handle.manifest.tables.find((table) => table.name === read.table);
+// A backup from an older Oakcloud lacks what the migrations it has not had create or add. A table such a migration creates reads as
+// empty and a column it adds reads as its default; each adds a notice. Any other missing table or column throws (a blocker).
+export async function readBackupTable(
+  handle: OakcloudBackupHandle,
+  read: TableRead,
+  plan: GapPlan,
+  notices: Set<string>,
+): Promise<Record<string, unknown>[]> {
+  const traced = plan.trace(read.table, null);
+  const entry = handle.manifest.tables.find((table) => table.name === traced.table || table.name === read.table);
   if (entry === undefined) {
     // Oakcloud leaves these tables out of a backup on purpose (the ACRA register is downloaded again by its sync).
     if (EXCLUDED_TABLES.has(read.table)) return [];
-    throw new Error("The backup has no table " + read.table);
+    if (traced.tableCreatedBy !== null) {
+      notices.add("Table " + read.table + " is created by Oakcloud update " + traced.tableCreatedBy + ", which this backup does not have; it is read as empty.");
+      return [];
+    }
+    throw new Error(
+      "The backup has no table " + read.table + ", and no Oakcloud update missing from it creates it: the backup does not match this importer.",
+    );
   }
   const columns = neededColumns(read);
-  for (const column of columns) {
-    if (!entry.columns.includes(column)) throw new Error("The backup table " + read.table + " has no column " + column);
-  }
+  const sources = planBackupColumns(read.table, entry.name, entry.columns, columns, plan, notices);
   const kinds = columnKindsFor(read.table);
-  const exact = new Set(columns.filter((column) => kinds[column] === "numeric" || kinds[column] === "bigint"));
+  const exact = new Set(
+    sources.flatMap(({ column, source }) => (source !== null && (kinds[column] === "numeric" || kinds[column] === "bigint") ? [source] : [])),
+  );
   const matched: Record<string, unknown>[] = [];
-  for await (const raw of handle.readTableRows(read.table, exact)) {
-    if (matchesRead(raw, read)) matched.push(coerceRow(raw, columns, kinds));
+  for await (const raw of handle.readTableRows(entry.name, exact)) {
+    const view = viewBackupRow(raw, sources);
+    if (matchesRead(view, read)) matched.push(coerceRow(view, columns, kinds));
   }
   orderRows(matched, read.orderBy ?? []);
   return matched.map((row) => projectRow(row, read.columns));

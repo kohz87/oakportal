@@ -2,12 +2,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildColumnMap } from "./build-column-map";
 import { listMigrationNames } from "./list-migration-names";
+import { readMigrationChanges } from "./read-migration-changes";
 import { renderColumnMap } from "./render-column-map";
 import { renderKnownMigrations } from "./render-known-migrations";
+import { renderMigrationChanges } from "./render-migration-changes";
 
-// Regenerates the backup source's column map and its list of known Oakcloud migrations from Oakcloud's Prisma folder.
+// Regenerates the backup source's column map, its list of known Oakcloud migrations and what each one changes from Oakcloud's Prisma folder.
 // Usage: npx tsx scripts/migration/column-map/generate-column-map.ts <path to Oakcloud's prisma folder>
-// Reads schema.prisma and the names in migrations/ only. It never connects to a database and never runs Oakcloud's code.
+// Reads schema.prisma, the names in migrations/ and each migration.sql (as text) only. It never connects to a database and never runs Oakcloud's code.
 function main(): void {
   const prismaDir = process.argv[2] ? resolve(process.argv[2]) : null;
   if (prismaDir === null) throw new Error("Give the path to Oakcloud's prisma folder");
@@ -16,6 +18,8 @@ function main(): void {
   const names = listMigrationNames(join(prismaDir, "migrations"));
   writeFileSync(join(out, "source-column-types.ts"), renderColumnMap(map));
   writeFileSync(join(out, "known-oakcloud-migrations.ts"), renderKnownMigrations(names));
+  const changes = readMigrationChanges(join(prismaDir, "migrations"), names);
+  writeFileSync(join(out, "migration-changes.ts"), renderMigrationChanges(changes));
   console.log("tables: " + Object.keys(map).length + ", migrations: " + names.length);
 }
 

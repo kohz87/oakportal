@@ -8,6 +8,7 @@ import { buildBackupManifest } from "./build-backup-manifest";
 import { dumpFixtureTable } from "./dump-fixture-table";
 import { listFixtureFiles } from "./list-fixture-files";
 import { listFixtureTables } from "./list-fixture-tables";
+import { olderBackupShape } from "./older-backup-shape";
 import { readFixtureMigrations } from "./read-fixture-migrations";
 import { readFixtureWorkspaces } from "./read-fixture-workspaces";
 
@@ -22,6 +23,10 @@ export interface FixtureBackupOptions {
   workDir: string;
   backupId?: string;
   name?: string;
+  /** Makes the backup look like one from an Oakcloud without these migrations: it lists no such migration and has none of the tables and columns they add. */
+  omitMigrations?: readonly string[];
+  /** Tables to leave out although no migration explains it (a damaged or mismatched backup). */
+  omitTables?: readonly string[];
 }
 
 export interface FixtureBackupResult {
@@ -37,12 +42,14 @@ export async function makeFixtureBackup(options: FixtureBackupOptions): Promise<
   const dbDir = join(options.workDir, "db");
   mkdirSync(dbDir, { recursive: true });
   try {
-    const tables = await listFixtureTables(options.client);
+    const older = olderBackupShape(options.omitMigrations ?? []);
+    const tables = (await listFixtureTables(options.client)).filter((table) => !older.omitTables.has(table.name) && !(options.omitTables ?? []).includes(table.name));
     const dumped: Array<{ name: string; columns: string[]; rows: number }> = [];
     let lockedSecrets = 0;
     for (const table of tables) {
-      const dump = await dumpFixtureTable(options.client, table.name, join(dbDir, table.name + ".jsonl"), options.keyText);
-      dumped.push({ name: table.name, columns: table.columns, rows: dump.rows });
+      const omitted = older.omitColumns.get(table.name) ?? [];
+      const dump = await dumpFixtureTable(options.client, table.name, join(dbDir, table.name + ".jsonl"), options.keyText, omitted);
+      dumped.push({ name: table.name, columns: table.columns.filter((column) => !omitted.includes(column)), rows: dump.rows });
       lockedSecrets += dump.lockedSecrets;
     }
     const files = listFixtureFiles(options.uploadRoot);
@@ -50,7 +57,7 @@ export async function makeFixtureBackup(options: FixtureBackupOptions): Promise<
       backupId: options.backupId ?? "fixture-backup-0001",
       name: options.name ?? "Made-up fixture backup",
       createdAt: new Date().toISOString(),
-      migrations: await readFixtureMigrations(options.client),
+      migrations: (await readFixtureMigrations(options.client)).filter((name) => !(options.omitMigrations ?? []).includes(name)),
       workspaces: await readFixtureWorkspaces(options.client),
       tables: dumped,
       files: files.map(({ key, size, contentType, sha256 }) => ({ key, size, contentType, sha256 })),

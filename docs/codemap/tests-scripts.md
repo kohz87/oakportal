@@ -702,3 +702,25 @@ tests/integration/stage-fixes.test.ts — Tests the Create service race, claims,
 tests/integration/stage-hooks-fixes.test.ts — Tests the draft link and mark-received hooks and the single send of a form
 tests/integration/vault-folder-counts.test.ts — Tests vault folder counts past 500 documents and the folder listing
 scripts/e2e/lib/check-copy-link.mjs — E2E step: on the LAN address (insecure context) clicks Copy link and checks the toast
+scripts/migration/column-map/is-empty-change.ts — True when a migration changes no table or column
+scripts/migration/column-map/parse-default-literal.ts — Reads a plain DEFAULT literal
+scripts/migration/column-map/parse-migration-sql.ts — Reads creates, adds, renames and drops from one migration.sql
+scripts/migration/column-map/read-migration-changes.ts — Reads every migration folder's changes
+scripts/migration/column-map/render-migration-changes.ts — Renders migration-changes.ts
+scripts/migration/column-map/split-top-level.ts — Splits ALTER clauses at top-level commas
+scripts/migration/column-map/strip-sql-comments.ts — Removes SQL comments
+scripts/migration/fixture/backup/older-backup-shape.ts — Tables and columns an older Oakcloud backup lacks
+scripts/migration/migrate/import/describe-missing-changes.ts — Warnings for renames and drops in missing migrations
+scripts/migration/migrate/source/backup/column-source.ts — Type: which backup column feeds a read column, and its fallback
+scripts/migration/migrate/source/backup/create-gap-plan.ts — Builds the plan for the migrations a backup lacks
+scripts/migration/migrate/source/backup/describe-absent-column.ts — Warning text for a column read as its default
+scripts/migration/migrate/source/backup/gap-plan-types.ts — Types for tracing a table or column through missing migrations
+scripts/migration/migrate/source/backup/migration-change.ts — Type of what one Oakcloud migration creates, adds, renames and drops
+scripts/migration/migrate/source/backup/migration-changes.ts — GENERATED per-migration table and column changes
+scripts/migration/migrate/source/backup/plan-backup-columns.ts — Picks each read column's source, allows only gaps a missing migration explains
+scripts/migration/migrate/source/backup/trace-source-name.ts — Follows a table or column back to its name in an older backup and the missing migration that adds it
+scripts/migration/migrate/source/backup/view-backup-row.ts — Shows a raw backup row under today's column names
+tests/migration/migration-changes.test.ts — Parser, checked-in map and replay tests
+tests/migration/oakcloud-backup/fake-backup-handle.ts — In-memory backup handle for tests
+tests/migration/oakcloud-backup/older-backup-source.test.ts — Table, column, filter and blocker cases for an older backup
+tests/migration/older-oakcloud-import.test.ts — Fixture dry-run import of an older backup and a mismatched one

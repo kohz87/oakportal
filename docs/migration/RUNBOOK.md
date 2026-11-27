@@ -12,7 +12,7 @@ Never put a real URL, key, password or ID number in this file, in a ticket or in
 - The only input is an Oakcloud full backup (format "oakcloud-full-backup", version 1). Oakportal reads it read only: it decrypts and checks the whole file first, extracts it into a staging folder, and removes that folder when the import ends, whatever the outcome. Nothing in it is trusted until the file's authentication tag checks out, and every entry name is checked against path traversal.
 - The migrator has no way to open a connection to an Oakcloud database. The one database connection it can open is to the made-up fixture (oakcloud_fixture on 127.0.0.1 or localhost, port 5434), for tests only. There is no override switch.
 - Every workspace in the backup is imported, each into the Oakportal workspace with the same id. A repeat import changes nothing that is already copied.
-- A backup that lists an Oakcloud database update this Oakportal build does not know (a newer Oakcloud) is refused, and the report names each unknown update. Ask for the importer to be updated (the column map is regenerated from Oakcloud's schema; see README.md) and try again. A known update the backup lacks (an older Oakcloud) is only a warning.
+- A backup that lists an Oakcloud database update this Oakportal build does not know (a newer Oakcloud) is refused, and the report names each unknown update. Ask for the importer to be updated (the column map is regenerated from Oakcloud's schema; see README.md) and try again. A known update the backup lacks (an older Oakcloud) is not refused: see "Older Oakcloud backups" in section 5.
 - The backup password is typed each time. It is never stored, never an argument and never an environment variable. A wrong password or a damaged file is refused with a plain message and leaves no files behind.
 - Reports (scripts/migration/reports/) hold ids, counts and reasons from real data; never row values, ID numbers or secrets. They are git-ignored. Keep them on the machine.
 - Connection URLs for Oakportal (DATABASE_URL) must spell out the host, port, database and user, and may carry only the query parameters sslmode, application_name and schema (review B2).
@@ -75,6 +75,14 @@ What the import does, in order: opens the backup and checks the password and the
 - Settle every open decision in docs/migration/MAPPING.md section 4 before the real run (D-01 password hashes first).
 - Stop after the preview if a count is far from what you expect, or if there is a blocker.
 - Safe to repeat: rows are matched by id, users by email, and files by a stable id from the workspace and the source path.
+
+**Older Oakcloud backups.** A backup made by an Oakcloud that lacks some of the updates this importer knows is supported, within the known migration history (scripts/migration/migrate/source/backup/known-oakcloud-migrations.ts). The report's first warning says how many updates the backup lacks and names them. The importer knows what each update creates, adds, renames and drops (migration-changes.ts, generated from Oakcloud's migration.sql files with scripts/migration/column-map/generate-column-map.ts, read only):
+- A table that a missing update creates is read as empty. A warning names the table and the update (for example document_template_presets, created by 20261119130000_document_template_presets).
+- A column that a missing update adds is read as its default (for example version 1 on document_template_presets), or empty when it has none. A warning names the column and the update.
+- A table or column that a missing update renames is read under its older name. A table or column that a missing update drops, and that the backup still holds, is not imported, and a warning says so.
+- A table or column that is missing for any other reason is a blocker. The message names the table (or column) and says the backup does not match this importer. Nothing is guessed; get a new backup or ask for the importer to be fixed.
+- A backup from a newer Oakcloud (an update this importer does not know) is still refused.
+So an "empty" count in the report for those tables is expected, not a loss: the older Oakcloud had no such data. To rehearse, `npx tsx scripts/migration/fixture/make-oakcloud-backup.ts --older 2 --out <file>` makes a made-up fixture backup that lacks what the last 2 updates add.
 
 ## 6. Verify
 
