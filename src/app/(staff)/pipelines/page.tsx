@@ -78,7 +78,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       {header}
       {details.length === 0 ? (
-        <EmptyState title="No pipelines yet" description="Create a pipeline, add its stages and publish it." />
+        <>
+          <EmptyState title="No pipelines yet" description="Create a pipeline, add its stages and publish it." />
+          <PipelinesViewSwitch archived={false} />
+        </>
       ) : (
         <div className="grid min-280">
           {details.map((item) => (
@@ -111,7 +114,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <PipelineBuilder pipeline={builder} />
         </>
       ) : null}
-      <PipelinesViewSwitch archived={false} />
     </>
   );
 }

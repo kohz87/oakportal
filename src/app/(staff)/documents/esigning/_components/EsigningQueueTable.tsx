@@ -39,8 +39,8 @@ export function EsigningQueueTable({ rows, search, views }: EsigningQueueTablePr
       <div className="tools">
         {search}
         <span className="acts">
-          {views}
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
+          {views}
         </span>
       </div>
       <DataTable

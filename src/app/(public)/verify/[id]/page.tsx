@@ -13,6 +13,7 @@ import { allowVerifyView } from "./_lib/allow-verify-view";
 import { CertificateLookupForm } from "./_components/CertificateLookupForm";
 import { CertificateSummary } from "./_components/CertificateSummary";
 import { CertificateDownloadButton } from "./_components/CertificateDownloadButton";
+import { CertificateCheckMenu } from "./_components/CertificateCheckMenu";
 import { CertificateCheckUpload } from "./_components/CertificateCheckUpload";
 import { CheckResultNotice } from "./_components/CheckResultNotice";
 
@@ -48,8 +49,11 @@ export default async function VerifyPage(props: {
         <>
           <AuthNotice tone="ok" title="This certificate is genuine" text="Issued by Oaktree Solutions through Oakportal" />
           <CertificateSummary view={view} />
-          <CertificateDownloadButton />
-          <CertificateCheckUpload certificateId={id} />
+          <CertificateDownloadButton>
+            <CertificateCheckMenu>
+              <CertificateCheckUpload certificateId={id} />
+            </CertificateCheckMenu>
+          </CertificateDownloadButton>
           <CheckResultNotice check={check} />
         </>
       ) : (

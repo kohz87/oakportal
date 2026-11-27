@@ -6,6 +6,7 @@ export const ROLE_SUMMARY_SELECT = {
   description: true,
   isSystem: true,
   _count: { select: { memberships: true, permissions: true } },
+  permissions: { select: { resource: true } },
 } as const;
 
 export type RoleSummary = {
@@ -15,6 +16,8 @@ export type RoleSummary = {
   isSystem: boolean;
   memberCount: number;
   permissionCount: number;
+  /** How many different resources the role has at least one permission on. */
+  resourceCount: number;
 };
 
 type RoleSummaryRow = {
@@ -23,6 +26,7 @@ type RoleSummaryRow = {
   description: string;
   isSystem: boolean;
   _count: { memberships: number; permissions: number };
+  permissions: { resource: string }[];
 };
 
 export function toRoleSummary(row: RoleSummaryRow): RoleSummary {
@@ -33,5 +37,6 @@ export function toRoleSummary(row: RoleSummaryRow): RoleSummary {
     isSystem: row.isSystem,
     memberCount: row._count.memberships,
     permissionCount: row._count.permissions,
+    resourceCount: new Set(row.permissions.map((permission) => permission.resource)).size,
   };
 }

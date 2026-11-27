@@ -1,4 +1,4 @@
-import { ButtonLink, Card, ListRow } from "@/components/ui";
+import { ButtonLink, Card } from "@/components/ui";
 import type { EnvelopeView } from "../_lib/envelope-types";
 
 // What the signer sees on the public page, with a preview button. The signing page has no account and no staff names.
@@ -8,14 +8,17 @@ export function SignerPreviewCard({ envelope }: { envelope: EnvelopeView }) {
   const canPreview = envelope.recipients.some((recipient) => recipient.type === "SIGNER");
   return (
     <Card title="What the signer sees" subtitle="Public signing page, no account">
-      <ListRow title={"Oaktree Solutions has sent you " + envelope.title + " to review and sign."} subtitle={access} />
-      {canPreview ? (
-        <div className="acts">
+      <div className="li esg-preview">
+        <span>
+          Oaktree Solutions has sent you <b>{envelope.title}</b> to review and sign.
+        </span>
+        <span className="esg-preview-access">{access}</span>
+        {canPreview ? (
           <ButtonLink href={"/preview/envelope/" + envelope.id} size="sm">
             Preview on a phone
           </ButtonLink>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </Card>
   );
 }

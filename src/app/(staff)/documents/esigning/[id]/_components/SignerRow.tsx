@@ -1,14 +1,11 @@
 import { StatusPill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
-import type { EnvelopeRecipientView, EnvelopeView } from "../_lib/envelope-types";
+import type { EnvelopeRecipientView } from "../_lib/envelope-types";
 import { recipientDetailText } from "../_lib/recipient-detail-text";
-import { SignerActionsMenu } from "./SignerActionsMenu";
 
-// One signer: a signature line with the status pill, the name and role, and the actions that still apply.
-export function SignerRow({ envelope, recipient }: { envelope: EnvelopeView; recipient: EnvelopeRecipientView }) {
-  const live = LIVE_STATUSES.includes(envelope.status);
-  const open = recipient.status !== "SIGNED" && recipient.status !== "DECLINED";
+// One signer: a signature line with the status pill, then the name, role and detail. The actions that still apply are in
+// the header "…", labelled with the signer's name.
+export function SignerRow({ recipient }: { recipient: EnvelopeRecipientView }) {
   const declined = recipient.status === "DECLINED";
   return (
     <div className="stack">
@@ -22,16 +19,6 @@ export function SignerRow({ envelope, recipient }: { envelope: EnvelopeView; rec
         </b>
         <span className="esg-signer-end">
           <span className={declined ? "esg-declined" : "esg-muted"}>{recipientDetailText(recipient)}</span>
-          {live && open ? (
-            <SignerActionsMenu
-              envelopeId={envelope.id}
-              recipientId={recipient.id}
-              name={recipient.name}
-              email={recipient.email}
-              canRemind={recipient.status === "NOTIFIED" || recipient.status === "VIEWED"}
-              locked={recipient.accessCodeLocked}
-            />
-          ) : null}
         </span>
       </span>
     </div>

@@ -2,6 +2,7 @@ import { sgToday } from "@/lib/deadlines/sg-today";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
+import type { BillingSchedule } from "@/server/client-services/billing-schedule";
 import type { NextBilling } from "@/server/client-services/pick-next-billing";
 import { cadenceLabel } from "../../setup/catalog/_lib/cadence-label";
 import { dayDate } from "./day-date";
@@ -25,6 +26,7 @@ export type RosterServiceRow = {
   nextDeadlineRuleName: string | null;
   warnings: string[];
   billing: NextBilling | null;
+  billingSchedule: BillingSchedule;
 };
 
 // What the Services table shows for one service: plain text and ids, safe to hand to a client component.
@@ -41,6 +43,7 @@ export type ServiceTableRow = {
   start: string;
   warnings: string[];
   billing: NextBilling | null;
+  billingSchedule: BillingSchedule;
 };
 
 export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch, todayKey: string = storedDayKey(sgToday())): ServiceTableRow {
@@ -57,5 +60,6 @@ export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch,
     start: formatDate(dayDate(row.startDay)),
     warnings: row.warnings,
     billing: row.billing,
+    billingSchedule: row.billingSchedule,
   };
 }

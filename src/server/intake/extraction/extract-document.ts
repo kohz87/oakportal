@@ -13,6 +13,7 @@ import { maskIdNumbers } from "./mask-id-numbers";
 import { parseBizfileReply } from "./parse-bizfile-reply";
 import { recordBizfileExtraction } from "./record-bizfile-extraction";
 import { recordFailedExtraction } from "./record-failed-extraction";
+import { resolveBizfileModel } from "./resolve-bizfile-model";
 
 const NO_TEXT = "No text could be read from this file. Scanned images are not read yet.";
 const BAD_REPLY = "The AI reply could not be read as BizFile details. Try again.";
@@ -21,7 +22,7 @@ const REQUEST_FAILED = "The AI request failed. Try again in a few minutes.";
 // Reads a vault BizFile: page text, then the AI connector, then a company Proposal for review.
 // No connector means NOT_CONFIGURED and no row is written. The model is never asked about an empty document.
 export async function extractDocument(ctx: Ctx, input: unknown): Promise<ExtractDocumentResult> {
-  const { documentId, additionalContext } = parseOrThrow(extractDocumentSchema, input);
+  const { documentId, additionalContext, aiModel } = parseOrThrow(extractDocumentSchema, input);
   await requirePermission(ctx, "vault", "update");
   await requirePermission(ctx, "intake", "create");
   const document = await getScopedDb(ctx).document.findFirst({
@@ -32,6 +33,8 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
   if (!document.companyId) {
     throw new ValidationError("Link the BizFile to a company first.", { companyId: ["Choose the company this BizFile is for."] });
   }
+  // A model the connector does not have stops the read before anything is asked of the AI.
+  const model = await resolveBizfileModel(ctx, aiModel);
   const rawText = await loadDocumentText(ctx, documentId);
   if (!rawText) {
     await recordFailedExtraction(ctx, documentId, NO_TEXT, "");
@@ -45,6 +48,7 @@ export async function extractDocument(ctx: Ctx, input: unknown): Promise<Extract
     reply = await complete(ctx, {
       purpose: "bizfile-extraction",
       messages: buildBizfileMessages(text, note),
+      model,
       maxTokens: 2000,
     });
   } catch (err) {

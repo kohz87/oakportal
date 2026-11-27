@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { firstParam } from "@/lib/url/first-param";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { ClientLinkPhone } from "./_components/ClientLinkPhone";
@@ -31,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       />
       <PreviewCompanySearch />
       {company ? (
-        <ClientLinkPhone firmName={firm.name} companyName={company.name} items={items} />
+        <ClientLinkPhone firmName={firm.name} companyName={shortCompanyName(company.name)} items={items} />
       ) : (
         <p className="foot-note">{target ? "That company was not found." : "Search for a company to preview its client link."}</p>
       )}

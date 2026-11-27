@@ -484,3 +484,5 @@ src/server/migration-import/oakcloud-backup/write-all.ts — writes a full buffe
 src/server/pipelines/stage-limit-key.ts — Position and name key used to match a stage's time limit
 src/server/rules/list-rule-impact.ts — Open deadlines a rule change would recalculate
 src/server/tasks/build-task-status-proposal.ts — the one agent task-status proposal shape, shared by the MCP tool and changeTaskStatus
+src/server/client-services/billing-schedule.test.ts — Its test
+src/server/client-services/billing-schedule.ts — Whether a service has a billing schedule (Scheduled, none, not required) for the roster Billing cell

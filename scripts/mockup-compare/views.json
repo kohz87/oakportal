@@ -705,7 +705,7 @@
     "kind": "page",
     "mock": "#clientlink",
     "mockSteps": [],
-    "app": "/preview?company=[company]",
+    "app": "/preview?company=[previewcompany]",
     "appSteps": [],
     "appUndoSteps": [],
     "signedOut": false,

@@ -9,29 +9,29 @@ export interface AuditRowsTableProps {
   rows: readonly AuditRowInput[];
   emptyText?: string;
   emptyHint?: string;
-  /** Chips or other filters, left of the Columns chooser. */
+  /** Chips or other filters, on their own row above the Columns chooser. */
   filters?: React.ReactNode;
 }
 
 const COLUMNS: DataColumn<AuditRowView>[] = [
-  { key: "when", label: "When" },
+  { key: "when", label: "When", width: "nowrap" },
   { key: "actionLabel", label: "Action", render: (row) => <Pill tone={row.tone}>{row.actionLabel}</Pill> },
   { key: "what", label: "What happened", render: (row) => <b>{row.what}</b> },
-  { key: "who", label: "Who" },
+  { key: "who", label: "Who", width: "nowrap" },
   { key: "channel", label: "Through", render: (row) => <AuditThrough channel={row.channel} kind={row.kind} /> },
 ];
 
 const TABLE_ID = "company-audit";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "what" }));
 
-// Audit entries as a table (mockup): when, the action word, what happened, who and how, with the Columns chooser.
+// Audit entries as a table (mockup): when, the action word, what happened, who and how, with the Columns chooser on a row of its own under the chips.
 export function AuditRowsTable({ rows, emptyText, emptyHint, filters }: AuditRowsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
   const views = rows.map((row) => toAuditRowView(row, true));
   return (
     <>
+      {filters}
       <div className="tools">
-        {filters ?? <span />}
         <div className="co-tools-r">
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
         </div>

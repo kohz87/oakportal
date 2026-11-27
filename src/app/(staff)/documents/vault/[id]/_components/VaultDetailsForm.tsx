@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
-import { DocumentCategory, DocumentSubCategory } from "@/generated/prisma/enums";
+import { DocumentSubCategory } from "@/generated/prisma/enums";
 import { updateVaultDocumentAction } from "../../actions/update-vault-document-action";
 import { enumOptions } from "../../_lib/enum-options";
 import { IDLE_VAULT_STATE } from "../../_lib/vault-action-state";
@@ -14,40 +14,26 @@ export interface VaultDetailsFormProps {
   category: string | null;
   subCategory: string | null;
   companyId: string | null;
-  companies: { id: string; name: string }[];
   contacts: { id: string; fullName: string }[];
   contactIds: string[];
 }
 
-// Corrects the name, category, sub-category, company and contact links of a document.
+// The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. The category and
+// company are corrected in the Extracted tab, so they travel along unchanged.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
   return (
     <form action={formAction} className="stack vault-form">
       <input type="hidden" name="documentId" value={props.documentId} />
+      <input type="hidden" name="category" value={props.category ?? ""} />
+      <input type="hidden" name="companyId" value={props.companyId ?? ""} />
       <Field label="File name">
         <TextInput name="name" defaultValue={props.fileName} required maxLength={255} />
       </Field>
-      <Field label="Category">
-        <SelectInput name="category" defaultValue={props.category ?? ""} options={enumOptions(Object.values(DocumentCategory))} />
-      </Field>
       <Field label="Sub-category">
-        <SelectInput
-          name="subCategory"
-          defaultValue={props.subCategory ?? ""}
-          options={enumOptions(Object.values(DocumentSubCategory))}
-        />
+        <SelectInput name="subCategory" defaultValue={props.subCategory ?? ""} options={enumOptions(Object.values(DocumentSubCategory))} />
       </Field>
-      <Field label="Company">
-        <SelectInput
-          name="companyId"
-          defaultValue={props.companyId ?? ""}
-          options={[{ value: "", label: "No company" }, ...props.companies.map((c) => ({ value: c.id, label: c.name }))]}
-        />
-      </Field>
-      <details className="vault-contacts-more">
-        <summary>Change linked contacts ({props.contactIds.length})</summary>
-        <fieldset className="vault-contacts">
+      <fieldset className="vault-contacts">
         <legend>Linked contacts</legend>
         {props.contacts.length === 0 ? <p className="foot-note">No contacts to link yet.</p> : null}
         {props.contacts.map((contact) => (
@@ -56,10 +42,9 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
             <span>{contact.fullName}</span>
           </label>
         ))}
-        </fieldset>
-      </details>
+      </fieldset>
       <Button type="submit" disabled={pending}>
-        Save corrections
+        Save details
       </Button>
       <VaultFormMessage state={state} />
     </form>

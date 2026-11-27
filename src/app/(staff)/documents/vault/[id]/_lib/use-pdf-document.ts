@@ -17,7 +17,7 @@ export function usePdfDocument(url: string | null): PdfDocumentState {
     void (async () => {
       try {
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
         const task = pdfjs.getDocument({ url, withCredentials: true });
         destroy = () => task.destroy();
         const doc = await task.promise;

@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, ValidationError } from "@/lib/errors";
+import { bizfileModelChoiceSchema } from "@/server/intake/extraction/bizfile-model-choice";
+import { resolveBizfileModel } from "@/server/intake/extraction/resolve-bizfile-model";
 import { extractDocument } from "@/server/intake/extraction/extract-document";
 import type { ExtractDocumentResult } from "@/server/intake/extraction/extract-document-result";
 import { updateVaultDocument } from "@/server/vault/update-vault-document";
@@ -24,11 +26,17 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
   if (!companyId) {
     return { status: "error", error: "Choose the company first.", fieldErrors: { companyId: ["Choose the company this BizFile is for."] } };
   }
+  const choice = bizfileModelChoiceSchema.safeParse(textFormField(formData, "aiModel") || "auto");
+  if (!choice.success) {
+    return { status: "error", error: "Choose one of the listed AI models.", fieldErrors: { aiModel: ["Choose one of the listed AI models."] } };
+  }
   const additionalContext = textFormField(formData, "additionalContext") || null;
   let documentId = "";
   let result: ExtractDocumentResult;
   try {
     const ctx = await requireCtx();
+    // The chosen model is checked against the AI connector before the file is stored.
+    await resolveBizfileModel(ctx, choice.data);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const uploaded = await uploadVaultDocument(ctx, {
       file: { name: file.name, type: file.type, bytes },
@@ -44,7 +52,7 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
       subCategory: "BIZFILE",
       companyId,
     });
-    result = await extractDocument(ctx, { documentId, additionalContext });
+    result = await extractDocument(ctx, { documentId, additionalContext, aiModel: choice.data });
   } catch (err) {
     if (err instanceof ValidationError || err instanceof AppError) {
       return { status: "error", error: err.message, fieldErrors: err instanceof ValidationError ? err.fieldErrors : {} };

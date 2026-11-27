@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import { useActionState, useState } from "react";
+import { Button, Field, MoreMenu, TextArea, TextInput } from "@/components/ui";
 import { RemoveLogoButton } from "./RemoveLogoButton";
 import type { ActionState } from "../../../_shared/action-result";
 import { FieldMessages } from "../../../_shared/FieldMessages";
@@ -15,10 +15,12 @@ export interface WorkspaceSettingsFormProps {
   firmUen: string;
 }
 
-// The workspace name, firm address and UEN (used in document letterheads), the fixed time zone, and the logo. The logo preview reads the stored file.
+// The workspace name, firm address and UEN (used in document letterheads), the fixed time zone, and the logo. The logo preview reads the stored file. Address, UEN and time zone show from the card's "…".
 export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress, firmUen }: WorkspaceSettingsFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveWorkspaceAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
+  const [showFirm, setShowFirm] = useState(false);
+  const firmOpen = showFirm || Boolean(errors.firmAddress || errors.firmUen);
   return (
     <form action={formAction} className="card ws-form">
       <Field label="Workspace name">
@@ -37,8 +39,7 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
           <span className="mut">Logo preview</span>
         )}
       </div>
-      <details className="ws-more" open={Boolean(errors.firmAddress || errors.firmUen) || undefined}>
-        <summary>Firm details: address, UEN and time zone</summary>
+      <div className="ws-more stack" hidden={!firmOpen}>
         <div className="stack">
           <Field label="Firm address">
             <TextArea name="firmAddress" defaultValue={firmAddress} rows={3} maxLength={300} />
@@ -52,9 +53,22 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
             <TextInput value={timezone} readOnly />
           </Field>
         </div>
-      </details>
+      </div>
       <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
       <div className="acts">
+        <MoreMenu label="More workspace settings">
+          {(close) => (
+            <button
+              type="button"
+              onClick={() => {
+                setShowFirm((shown) => !shown);
+                close();
+              }}
+            >
+              {firmOpen ? "Hide firm details" : "Firm details…"}
+            </button>
+          )}
+        </MoreMenu>
         <RemoveLogoButton disabled={!logoFileId} />
         <Button type="submit" variant="primary" disabled={pending}>
           Save changes

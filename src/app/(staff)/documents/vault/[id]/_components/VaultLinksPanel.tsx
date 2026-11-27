@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ListRow } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { VaultLinkView } from "@/server/vault/load-vault-links";
-import { VaultLinkForm } from "./VaultLinkForm";
 import { VaultUnlinkButton } from "./VaultUnlinkButton";
 
 export interface VaultLinksPanelProps {
@@ -11,11 +10,10 @@ export interface VaultLinksPanelProps {
   companyId: string | null;
   companyName: string | null;
   contacts: { contactId: string; fullName: string }[];
-  others: { id: string; fileName: string }[];
 }
 
-// The records the document belongs to (company and contacts), the documents linked to it, and the form to link another.
-export function VaultLinksPanel({ documentId, links, others, companyId, companyName, contacts }: VaultLinksPanelProps) {
+// The records the document belongs to (company and contacts), and the documents linked to it. Linking another document is in the header "…".
+export function VaultLinksPanel({ documentId, links, companyId, companyName, contacts }: VaultLinksPanelProps) {
   return (
     <div className="stack vault-panel">
       <div className="list">
@@ -38,7 +36,6 @@ export function VaultLinksPanel({ documentId, links, others, companyId, companyN
           </div>
         ))}
       </div>
-      <VaultLinkForm documentId={documentId} others={others} />
     </div>
   );
 }

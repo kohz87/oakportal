@@ -18,10 +18,8 @@ import type { PipelineStatus } from "@/generated/prisma/enums";
 import { VaultBinButton } from "./_components/VaultBinButton";
 import { VaultMoreMenu } from "./_components/VaultMoreMenu";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
-import { VaultDetailsForm } from "./_components/VaultDetailsForm";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
 import { VaultExtractedPanel } from "./_components/VaultExtractedPanel";
-import { VaultFacts } from "./_components/VaultFacts";
 import { VaultHistoryList } from "./_components/VaultHistoryList";
 import { VaultLinksPanel } from "./_components/VaultLinksPanel";
 import { VaultTagsPanel } from "./_components/VaultTagsPanel";
@@ -43,6 +41,8 @@ export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
   const query = await searchParams;
   const term = (firstParam(query.q) ?? "").trim().slice(0, 200);
+  // The page text opens from the header "…", or by itself when the person came here from a search.
+  const showText = firstParam(query.text) === "1" || term !== "";
   const ctx = await requireCtx();
   let detail;
   try {
@@ -92,7 +92,30 @@ export default async function Page({ params, searchParams }: PageProps) {
                 ) : null}
               </>
             )}
-            {doc.deletedAt ? <VaultBinButton documentId={doc.id} deleted /> : <VaultMoreMenu documentId={doc.id} />}
+            {doc.deletedAt ? <VaultBinButton documentId={doc.id} deleted /> : (
+              <VaultMoreMenu
+                documentId={doc.id}
+                term={term}
+                showText={showText}
+                others={linkCandidates}
+                details={{
+                  documentId: doc.id,
+                  fileName: doc.fileName,
+                  category: doc.category,
+                  subCategory: doc.subCategory,
+                  companyId: doc.companyId,
+                  contacts: mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName }))),
+                  contactIds,
+                }}
+                facts={{
+                  documentType: doc.documentType,
+                  pageCount: processing.pageCount,
+                  uploadedByName: doc.uploadedByName,
+                  createdAt: doc.createdAt,
+                  sizeBytes: detail.file?.sizeBytes ?? null,
+                }}
+              />
+            )}
           </>
         }
       />
@@ -117,6 +140,7 @@ export default async function Page({ params, searchParams }: PageProps) {
             fileUrl={"/documents/vault/" + doc.id + "/file"}
             pages={detail.pages.map((page) => ({ pageNumber: page.pageNumber, text: page.text }))}
             highlight={term}
+            showText={showText}
             aiTerms={[view?.vendorName, view?.documentNumber].filter((value): value is string => Boolean(value))}
           />
         </section>
@@ -132,16 +156,15 @@ export default async function Page({ params, searchParams }: PageProps) {
               panels={{
                 details: (
                   <div className="stack vault-panel">
-                    <VaultExtractedPanel category={doc.category} subCategory={doc.subCategory} companyName={detail.companyName} reading={view} />
-                    <VaultDetailsForm
+                    <VaultExtractedPanel
                       documentId={doc.id}
                       fileName={doc.fileName}
                       category={doc.category}
                       subCategory={doc.subCategory}
                       companyId={doc.companyId}
                       companies={mergeOptionList(companies, detail.companyName && doc.companyId ? [{ id: doc.companyId, name: detail.companyName }] : [])}
-                      contacts={mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName })))}
                       contactIds={contactIds}
+                      reading={view}
                     />
                   </div>
                 ),
@@ -150,7 +173,6 @@ export default async function Page({ params, searchParams }: PageProps) {
                   <VaultLinksPanel
                     documentId={doc.id}
                     links={detail.links}
-                    others={linkCandidates}
                     companyId={doc.companyId}
                     companyName={detail.companyName}
                     contacts={detail.contacts}
@@ -158,13 +180,6 @@ export default async function Page({ params, searchParams }: PageProps) {
                 ),
                 history: (
                   <div className="stack vault-panel">
-                    <VaultFacts
-                      documentType={doc.documentType}
-                      pageCount={processing.pageCount}
-                      uploadedByName={doc.uploadedByName}
-                      createdAt={doc.createdAt}
-                      sizeBytes={detail.file?.sizeBytes ?? null}
-                    />
                     <VaultHistoryList history={detail.history} />
                   </div>
                 ),

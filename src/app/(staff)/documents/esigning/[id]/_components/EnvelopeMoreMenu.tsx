@@ -1,0 +1,84 @@
+"use client";
+
+import { MoreMenu } from "@/components/ui";
+import { startTransition, useActionState, useState } from "react";
+import { resendRecipientAction } from "../actions/resend-recipient-action";
+import { unlockRecipientAction } from "../actions/unlock-recipient-action";
+import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
+import { EsigningMessage } from "./EsigningMessage";
+import { FixRecipientEmailForm } from "./FixRecipientEmailForm";
+import type { IssuedMenuItem } from "./issued-menu-item";
+
+export interface MenuSigner {
+  id: string;
+  name: string;
+  email: string | null;
+  canRemind: boolean;
+  locked: boolean;
+}
+
+export interface EnvelopeMoreMenuProps {
+  envelopeId: string;
+  /** Every issued file (signed copy or certificate), with its version. */
+  items: IssuedMenuItem[];
+  /** The signers who have not signed yet; each gets its own items, labelled with the signer's name. */
+  signers: MenuSigner[];
+}
+
+// The one "…" in the envelope header: the issued files, and for each signer still to sign: send the reminder, fix the
+// email and resend, or unlock a signer who typed the access code wrong too many times (a resend does not lift that lock).
+export function EnvelopeMoreMenu({ envelopeId, items, signers }: EnvelopeMoreMenuProps) {
+  const [remindState, remind] = useActionState(resendRecipientAction, IDLE_ESIGNING_STATE);
+  const [unlockState, unlock] = useActionState(unlockRecipientAction, IDLE_ESIGNING_STATE);
+  const [fixing, setFixing] = useState<MenuSigner | null>(null);
+  if (items.length === 0 && signers.length === 0) return null;
+  function run(dispatch: (formData: FormData) => void, recipientId: string) {
+    const formData = new FormData();
+    formData.set("envelopeId", envelopeId);
+    formData.set("recipientId", recipientId);
+    startTransition(() => dispatch(formData));
+  }
+  return (
+    <>
+      <MoreMenu label="More actions">
+        {(close) => (
+          <>
+            {items.map((item) => (
+              <a key={item.id} href={item.href} title={item.title}>
+                {item.label}
+              </a>
+            ))}
+            {signers.map((signer) => (
+              <span key={signer.id} className="stack">
+                {signer.canRemind ? (
+                  <button type="button" onClick={() => { close(); run(remind, signer.id); }}>
+                    Send reminder to {signer.name}
+                  </button>
+                ) : null}
+                <button type="button" onClick={() => { close(); setFixing(signer); }}>
+                  Fix email and resend for {signer.name}
+                </button>
+                {signer.locked ? (
+                  <button type="button" onClick={() => { close(); run(unlock, signer.id); }}>
+                    Unlock {signer.name}
+                  </button>
+                ) : null}
+              </span>
+            ))}
+          </>
+        )}
+      </MoreMenu>
+      <EsigningMessage state={remindState} />
+      <EsigningMessage state={unlockState} />
+      {fixing ? (
+        <FixRecipientEmailForm
+          open
+          onClose={() => setFixing(null)}
+          envelopeId={envelopeId}
+          recipientId={fixing.id}
+          currentEmail={fixing.email}
+        />
+      ) : null}
+    </>
+  );
+}

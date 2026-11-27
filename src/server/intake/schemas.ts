@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bizfileModelChoiceSchema } from "./extraction/bizfile-model-choice";
 import { INTAKE_KINDS } from "./intake-kind";
 
 const id = z.string().trim().min(1).max(64);
@@ -17,6 +18,7 @@ export const decideFieldSchema = z.object({
 
 export const extractDocumentSchema = z.object({
   documentId: id,
+  aiModel: bizfileModelChoiceSchema.default("auto"),
   additionalContext: z
     .string()
     .trim()

@@ -1,5 +1,6 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
+import { isMissingFileError } from "../../../_lib/is-missing-file-error";
 import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
 
 // The PDF of a generated document, shown inline (the preview) or saved by the browser.
@@ -18,6 +19,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     });
   } catch (err) {
     if (err instanceof AppError) return new Response(err.message, { status: err.httpStatus });
+    if (isMissingFileError(err)) return new Response("The stored file is missing.", { status: 404 });
     console.error("Generated PDF download failed", err);
     return new Response("Something went wrong.", { status: 500 });
   }

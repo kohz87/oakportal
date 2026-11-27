@@ -12,7 +12,7 @@ import { removeSignatureSpecimen } from "@/server/profile/remove-signature-speci
 import { saveSignatureSpecimen } from "@/server/profile/save-signature-specimen";
 import { declinedEnvelopeNotices } from "@/server/shell/declined-envelope-notices";
 import { listNotifications } from "@/server/shell/list-notifications";
-import { overdueTaskNotices } from "@/server/shell/overdue-task-notices";
+import { overdueDeadlineNotices } from "@/server/shell/overdue-deadline-notices";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
@@ -126,9 +126,9 @@ describe("the bell", () => {
 });
 
 describe("the bell's other sources", () => {
-  it("lists a recently declined envelope and runs the overdue task query", async () => {
+  it("lists a recently declined envelope and runs the overdue filings count", async () => {
     const ws = await makeWorkspace("bell-sources");
-    const role = await makeRole(ws.id, [["tasks", "READ"], ["esigning", "READ"]]);
+    const role = await makeRole(ws.id, [["deadlines", "READ"], ["esigning", "READ"]]);
     const user = await makeUser({ name: "Mei Ling Tan" });
     await makeMembership(user.id, ws.id, role.id);
     const ctx = personCtx(user.id, ws.id, role.id);
@@ -137,9 +137,9 @@ describe("the bell's other sources", () => {
     });
     const declined = await declinedEnvelopeNotices(ctx);
     expect(declined).toHaveLength(1);
-    expect(declined[0]?.title).toBe("Declined: Appointment of Corp Sec");
-    expect(await overdueTaskNotices(ctx)).toEqual([]);
+    expect(declined[0]?.title).toBe("A signer declined an envelope");
+    expect(await overdueDeadlineNotices(ctx)).toEqual([]);
     const all = await listNotifications(ctx);
-    expect(all.map((item) => item.title)).toContain("Declined: Appointment of Corp Sec");
+    expect(all.map((item) => item.title)).toContain("A signer declined an envelope");
   });
 });

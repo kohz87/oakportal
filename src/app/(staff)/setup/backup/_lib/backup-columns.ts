@@ -10,6 +10,7 @@ export const BACKUP_COLUMN_OPTIONS: ColumnOption[] = [
   { key: "files", label: "Files" },
   { key: "created", label: "Created" },
   { key: "sharepoint", label: "SharePoint" },
+  { key: "actions", label: "", required: true },
 ];
 
 // Records and Files start hidden, as in the mockup.

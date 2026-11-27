@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { ButtonLink, DeferredControl, InlineSearch, PageHead } from "@/components/ui";
+import { DeferredControl, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { firstParam } from "@/lib/url/first-param";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
 import { getAcraSyncState } from "@/server/acra/get-acra-sync-state";
 import { searchAcraEntities } from "@/server/acra/search-acra-entities";
+import { AcraProspectDialog } from "./_components/AcraProspectDialog";
 import { AcraTable, type AcraRow } from "./_components/AcraTable";
-import { AddAsProspectButton } from "./_components/AddAsProspectButton";
 import { describeAcraSync } from "./_lib/describe-acra-sync";
+import { formatAcraDate } from "./_lib/format-acra-date";
 
 export const metadata: Metadata = { title: "ACRA records · Oakportal" };
 
@@ -14,14 +16,15 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const raw = await searchParams;
-  const queryValue = Array.isArray(raw.q) ? raw.q[0] : raw.q;
-  const typed = (queryValue ?? "").trim().slice(0, 100);
+  const typed = (firstParam(raw.q) ?? "").trim().slice(0, 100);
   // One character is too short to search on, so it shows the unfiltered list.
   const query = typed.length >= 2 ? typed : "";
+  const adding = (firstParam(raw.add) ?? "").trim().slice(0, 40);
   const ctx = await requireCtx();
   const syncState = await getAcraSyncState(ctx);
   const found = await searchAcraEntities(ctx, { query });
   const clientIds = await findClientCompanyIds(ctx, found.map((row) => row.uen));
+  const listHref = "/acra" + (query ? "?q=" + encodeURIComponent(query) : "");
   const rows: AcraRow[] = found.map((row) => {
     const clientId = clientIds.get(row.uen) ?? null;
     return {
@@ -31,20 +34,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       entityStatus: row.entityStatus,
       registrationIncorporateDate: row.registrationIncorporateDate,
       primarySsic: [row.primarySsicCode, row.primarySsicDescription].filter(Boolean).join(" "),
-      action: clientId ? (
-        <ButtonLink href={"/companies/" + clientId} size="sm">
-          Open client
-        </ButtonLink>
-      ) : (
-        <AddAsProspectButton
-          uen={row.uen}
-          name={row.entityName}
-          entityType={row.entityType}
-          companyTypeDescription={row.companyTypeDescription}
-        />
-      ),
+      href: clientId ? "/companies/" + clientId : listHref + (query ? "&" : "?") + "add=" + encodeURIComponent(row.uen),
     };
   });
+  const prospect = adding ? found.find((row) => row.uen === adding && !clientIds.has(row.uen)) : undefined;
   const sync = describeAcraSync(syncState);
   return (
     <>
@@ -66,6 +59,16 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           emptyHint={query ? "Try part of the name or the first digits of the UEN." : "They appear here once the ACRA collection has been synced."}
         />
       </section>
+      {prospect ? (
+        <AcraProspectDialog
+          uen={prospect.uen}
+          name={prospect.entityName}
+          entityType={prospect.entityType}
+          companyTypeDescription={prospect.companyTypeDescription}
+          closeHref={listHref}
+          facts={[prospect.entityType, prospect.entityStatus, formatAcraDate(prospect.registrationIncorporateDate)].filter(Boolean).join(" · ")}
+        />
+      ) : null}
     </>
   );
 }

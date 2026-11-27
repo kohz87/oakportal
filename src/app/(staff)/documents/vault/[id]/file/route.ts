@@ -1,5 +1,6 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
+import { isMissingFileError } from "../../../_lib/is-missing-file-error";
 import { getVaultDocumentFile } from "@/server/vault/get-vault-document-file";
 import { buildVaultFileHeaders } from "./_lib/build-vault-file-headers";
 import { vaultTextResponse } from "./_lib/vault-text-response";
@@ -25,6 +26,7 @@ export async function GET(_request: Request, { params }: RouteContext): Promise<
       if (err.httpStatus === 403) return vaultTextResponse(403, "You do not have access to this file.");
       return vaultTextResponse(err.httpStatus, "Sign in to open this file.");
     }
+    if (isMissingFileError(err)) return vaultTextResponse(404, "The stored file is missing.");
     return vaultTextResponse(500, "This file could not be opened.");
   }
 }

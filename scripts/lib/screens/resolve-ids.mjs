@@ -20,7 +20,7 @@ export async function resolveIds(page) {
     generated: ["/documents/generated", "/documents/generated/"],
     envelope: ["/documents/esigning", "/documents/esigning/"],
     form: ["/documents/forms", "/documents/forms/"],
-    template: ["/setup/templates", "/setup/templates/"],
+    template: ["/setup/templates", "/documents/generate?template="],
     partial: ["/setup/partials", "/setup/partials/"],
   };
   for (const [kind, [url, prefix, opener]] of Object.entries(lists)) {

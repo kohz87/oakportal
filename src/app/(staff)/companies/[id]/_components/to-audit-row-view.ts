@@ -1,9 +1,9 @@
 import type { PillTone } from "@/components/ui";
 import { formatRelativeDateTime } from "@/lib/time/format";
-import { formatDateTime } from "@/lib/time/format-date-time";
 import { auditActionTone } from "@/lib/labels/audit-action-tone";
 import { auditChannelLabel } from "@/lib/labels/audit-channel-label";
 import type { AuditRowInput } from "./audit-row-input";
+import { formatAuditWhen } from "./format-audit-when";
 import { auditActionWord } from "@/lib/labels/audit-action-word";
 
 export type AuditRowView = {
@@ -21,11 +21,11 @@ export type AuditRowView = {
 };
 
 // Table row for one audit entry: the time, the action in words, what changed, who and how.
-// The history tables show the time in full ("25 Nov 2026, 11:24"); the Activity list keeps it relative.
+// The history tables show the time in full ("25 Nov 2026 11:24"); the Activity list keeps it relative.
 export function toAuditRowView(row: AuditRowInput, absolute = false): AuditRowView {
   return {
     id: row.id,
-    when: absolute ? formatDateTime(row.at) : formatRelativeDateTime(row.at),
+    when: absolute ? formatAuditWhen(row.at) : formatRelativeDateTime(row.at),
     actionLabel: auditActionWord(row.action),
     tone: auditActionTone(row.action, row.kind),
     what: row.summary,

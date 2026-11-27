@@ -16,6 +16,7 @@ const base: RosterServiceRow = {
   nextDeadlineRuleName: "AGM due",
   warnings: [],
   billing: null,
+  billingSchedule: "SCHEDULED",
 };
 const TODAY = "2026-11-27";
 

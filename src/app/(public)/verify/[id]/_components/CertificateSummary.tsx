@@ -20,7 +20,6 @@ export function CertificateSummary({ view }: { view: CertificateView }) {
             {d.fileName}: SHA-256 {d.signedSha256 ?? "not issued"}
           </span>
         ))],
-        ["Certificate ID", <span key="cid" className="mono">{view.certificateId}</span>],
       ]}
     />
   );

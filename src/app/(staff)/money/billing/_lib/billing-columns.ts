@@ -14,6 +14,7 @@ export const BILLING_COLUMN_OPTIONS: ColumnOption[] = [
   { key: "amountLabel", label: "Amount", required: true },
   { key: "statusLabel", label: "Status", required: true },
   { key: "billedLabel", label: "Billed date" },
+  { key: "actions", label: "", required: true },
 ];
 
 export const BILLING_DEFAULT_COLUMNS = ["timingLabel", "companyName", "serviceName", "feeDescription", "expectedLabel", "amountLabel", "statusLabel"];

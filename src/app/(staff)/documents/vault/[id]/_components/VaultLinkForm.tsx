@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
 import { DocumentLinkType } from "@/generated/prisma/enums";
 import { linkVaultDocumentAction } from "../../actions/link-vault-document-action";
@@ -13,19 +13,9 @@ export interface VaultLinkFormProps {
   others: { id: string; fileName: string }[];
 }
 
-// Links this document to another vault document, with the kind of link.
+// Links this document to another vault document, with the kind of link. It sits in the dialog opened from the header "…".
 export function VaultLinkForm({ documentId, others }: VaultLinkFormProps) {
   const [state, formAction, pending] = useActionState(linkVaultDocumentAction, IDLE_VAULT_STATE);
-  const [open, setOpen] = useState(false);
-  if (!open) {
-    return (
-      <div className="acts">
-        <Button size="sm" icon="link" onClick={() => setOpen(true)}>
-          Link document
-        </Button>
-      </div>
-    );
-  }
   return (
     <form action={formAction} className="stack vault-form-tight">
       <input type="hidden" name="documentId" value={documentId} />

@@ -16,4 +16,10 @@ describe("computeDropoff", () => {
     const rows = computeDropoff(fields, [{ name: "x", email: "no", note: "y" }, { name: "x", email: "yes", uen: "201912345A", note: "y" }]);
     expect(rows.every((row) => row.stopped === 0)).toBe(true);
   });
+  it("counts how many people reached each question, submissions included", () => {
+    const rows = computeDropoff(fields, [{ name: "Mei Ling Tan" }, { name: "Arun Nair", email: "a@harbourline.example" }, {}], 2);
+    // Two submitted; one draft stopped at email, one at note (uen is hidden for it), and the empty draft at name.
+    expect(rows.map((row) => row.reached)).toEqual([5, 4, 3, 3]);
+    expect(rows.map((row) => row.stopped)).toEqual([1, 1, 0, 1]);
+  });
 });

@@ -5,7 +5,9 @@
 .svc-inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 .svc-check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink)}
 .svc-check input{width:18px;height:18px;accent-color:var(--ink)}
-.li.svc-row{flex-wrap:wrap;row-gap:8px}
+.li.svc-row{flex-wrap:nowrap;row-gap:8px}
+/* The row's buttons stay on the line beside the text at every width (mockup .li with .acts on the right). */
+.li.svc-row>.svc-inline{flex:0 0 auto;flex-wrap:nowrap}
 /* Filter row: one .tools row with chips, inline search, the Filters pill and active filter chips. */
 .tools-l{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
 .work-filter{display:flex;flex-direction:column;gap:10px}

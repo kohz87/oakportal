@@ -35,7 +35,7 @@ export function CopyLinkButton({
   };
   return (
     <span className="stack">
-      <Button type="button" size={size} icon="copy" onClick={copy} disabled={pending}>
+      <Button type="button" size={size} icon={size === "sm" ? "copy" : undefined} onClick={copy} disabled={pending}>
         {label}
       </Button>
       {message ? <span className="foot-note">{message}</span> : null}

@@ -42,6 +42,17 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
       <span className="intake-row-top">
         <Pill tone={intakeKindTone(item.kind)}>{intakeKindLabel(item.kind)}</Pill>
         <Pill tone="grey">{resourceLabel(item.resource)}</Pill>
+        {open && (item.needsCompany || item.needsContact) ? (
+          <IntakeLinkRecord
+            key={item.id + (item.companyName ?? "") + (item.contactName ?? "")}
+            proposalId={item.id}
+            companyName={item.companyName}
+            contactName={item.contactName}
+            companies={linkOptions?.companies ?? []}
+            contacts={linkOptions?.contacts ?? []}
+            disabled={false}
+          />
+        ) : null}
       </span>
       <h2 className="intake-title">{item.title}</h2>
       {open ? <HandToScoreSlot kind="INTAKE_ITEM" resource="intake" resourceId={item.id} /> : null}
@@ -62,17 +73,6 @@ export function IntakeDetail({ item, linkOptions }: IntakeDetailProps) {
       ) : null}
       {item.fields.length > 0 ? (
         <>
-          {open && (item.needsCompany || item.needsContact) ? (
-            <IntakeLinkRecord
-              key={item.id + (item.companyName ?? "") + (item.contactName ?? "")}
-              proposalId={item.id}
-              companyName={item.companyName}
-              contactName={item.contactName}
-              companies={linkOptions?.companies ?? []}
-              contacts={linkOptions?.contacts ?? []}
-              disabled={false}
-            />
-          ) : null}
           <div className="list">
             {item.fields.map((field) => (
               <IntakeFieldRow key={field.id} field={field} open={open} />

@@ -6,7 +6,7 @@ import { computeDropoff } from "./compute-dropoff";
 import { loadFormOrThrow } from "./load-form-or-throw";
 import { toAnswerFields } from "./to-answer-fields";
 
-// Where people stop: how many saved drafts last stopped at each question, beside the finished responses.
+// Where people stop: how many people reached each question (finished responses plus saved drafts), and how many drafts last stopped there.
 // It is built from the drafts still kept (they expire), so it shows recent behaviour only.
 export async function getFormDropoff(ctx: Ctx, formId: string) {
   await requirePermission(ctx, "forms", "read");
@@ -16,6 +16,6 @@ export async function getFormDropoff(ctx: Ctx, formId: string) {
     scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" } }),
     scoped.formDraft.findMany({ where: { formId: form.id, expiresAt: { gt: new Date() } }, select: { answers: true } }),
   ]);
-  const rows = computeDropoff(toAnswerFields(fields), drafts.map((draft) => asJsonRecord(draft.answers)));
+  const rows = computeDropoff(toAnswerFields(fields), drafts.map((draft) => asJsonRecord(draft.answers)), form.submissionsCount);
   return { submitted: form.submissionsCount, drafts: drafts.length, rows };
 }

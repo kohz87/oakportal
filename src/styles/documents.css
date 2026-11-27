@@ -43,7 +43,7 @@ select.grp-sel{height:32px;width:auto;padding:0 28px 0 12px;font-size:13px;borde
 .ftool:hover{background:var(--oakSoft)}
 .gen-side{position:sticky;top:16px;align-self:flex-start}.wiz-pick{cursor:pointer}
 .gen-stage{background:var(--soft)}.gen-caption{font-size:13px;color:var(--muted)}
-.gen-side .acts{flex-wrap:nowrap}.gen-side .acts .btn.primary{flex:1 1 auto;justify-content:center}
+.gen-side .acts{flex-wrap:nowrap}.gen-side .acts .btn.p{flex:1 1 auto;justify-content:center}
 .gen-stage [aria-label="Document pages"]{overflow-x:auto;min-width:0}
 .pop-form{display:flex;flex-direction:column;gap:8px;padding:6px}.pop-form form{display:flex;flex-direction:column;gap:8px}
 .fpage{position:relative;min-height:560px;cursor:crosshair;user-select:none;touch-action:none}

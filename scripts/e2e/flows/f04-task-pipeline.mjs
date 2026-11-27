@@ -11,6 +11,8 @@ export async function f04TaskPipeline(page) {
   const title = "Client Onboarding - " + state.companyName;
   await go(page, "/tasks");
   await openDialog(page, page.getByRole("button", { name: "Create task" }));
+  // The Owner starts as the signed-in person, not Unassigned.
+  check(!(await dialog(page).locator('[name="ownerId"] option:checked').innerText()).includes("Unassigned"), "the owner defaults to the signed-in person");
   await dialog(page).locator('[name="companyId"]').selectOption(state.companyId);
   await dialog(page).locator('[name="pipelineVersionId"]').selectOption({ label: "Client Onboarding" });
   await dialog(page).locator('button[type="submit"]').click();

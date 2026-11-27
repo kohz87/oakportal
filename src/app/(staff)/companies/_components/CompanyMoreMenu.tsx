@@ -14,8 +14,8 @@ export interface CompanyMoreMenuProps {
   children: ReactNode;
 }
 
-// "More" button next to Columns: holds the extras the mockup does not show by default, namely "My companies",
-// saved views and bulk selection. Same popover look as the Columns chooser.
+// The toolbar's single "…" next to Columns: holds the extras the mockup does not show by default, namely "My companies",
+// the type filter, saved views and bulk selection. Same popover look as the Columns chooser.
 export function CompanyMoreMenu({ selecting, onSelecting, canSelect, activeCount = 0, children }: CompanyMoreMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -34,11 +34,12 @@ export function CompanyMoreMenu({ selecting, onSelecting, canSelect, activeCount
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+  const label = activeCount > 0 ? "More options, " + activeCount + " filter set" : "More options";
   return (
     <div className="colsel co-more" ref={rootRef}>
-      <button type="button" className="btn sm" aria-expanded={open} aria-controls="co-more-pop" onClick={() => setOpen((v) => !v)}>
-        <Icon name="filter" size={15} />
-        {activeCount > 0 ? "Views " + activeCount : "Views"}
+      <button type="button" className="btn sm" aria-label={label} title="More options" aria-expanded={open} aria-controls="co-more-pop" onClick={() => setOpen((v) => !v)}>
+        <Icon name="more" size={16} />
+        {activeCount > 0 ? activeCount : null}
       </button>
       {open ? (
         <div className="pop co-more-pop" id="co-more-pop">

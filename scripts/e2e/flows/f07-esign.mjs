@@ -26,8 +26,8 @@ export async function f07Esign(page) {
     text = await page.locator("main").innerText();
   }
   check(/Completed/.test(text), "the envelope shows Completed");
-  await page.getByRole("button", { name: "Issued documents" }).click();
-  check(/Signed document · version 1/.test(await page.locator("main").innerText()), "the signed copy is listed in the Issued documents menu");
+  await page.getByRole("button", { name: "More actions", exact: true }).click();
+  check(/Signed document · version 1/.test(await page.locator("main").innerText()), "the signed copy is listed in the header \"…\" menu");
   await go(page, "/documents/vault?q=" + encodeURIComponent(state.stamp));
   const names = await page.locator('main a[href^="/documents/vault/c"]').allInnerTexts();
   check(names.some((name) => name.includes("(signed)")), "the signed copy in the vault");

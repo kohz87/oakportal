@@ -41,7 +41,7 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
   { key: "next", label: "Next deadline", width: "nowrap" },
   { key: "start", label: "Start", width: "nowrap" },
   { key: "warnings", label: "Warnings", render: (row) => <RosterWarningsCell warnings={row.warnings} /> },
-  { key: "billing", label: "Billing", width: "nowrap", render: (row) => <RosterBillingCell billing={row.billing} ended={row.status === "ENDED"} /> },
+  { key: "billing", label: "Billing", width: "nowrap", render: (row) => <RosterBillingCell schedule={row.billingSchedule} ended={row.status === "ENDED"} /> },
 ];
 
 export interface ServicesTableProps {

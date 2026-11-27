@@ -6,7 +6,7 @@ import { EsigningCards } from "./_components/EsigningCards";
 import { EsigningPager } from "./_components/EsigningPager";
 import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import { EsigningTabs } from "./_components/EsigningTabs";
-import { EsigningSavedViews } from "./_components/EsigningSavedViews";
+import { EsigningMoreMenu } from "./_components/EsigningMoreMenu";
 import { savedViewsKey } from "./_lib/saved-views-key";
 import { EsigningDropStrip } from "./_components/EsigningDropStrip";
 import { EsigningViewToggle } from "./_components/EsigningViewToggle";
@@ -19,7 +19,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// The e-signing list: tabs with counts, search, saved views, a table or cards view, and paging.
+// The e-signing list: tabs with counts, search, a table or cards view, and a "…" with the saved views, and paging.
 export default async function Page({ searchParams }: PageProps) {
   const params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
@@ -47,14 +47,7 @@ export default async function Page({ searchParams }: PageProps) {
           <EsigningQueueTable
             rows={rows}
             search={<InlineSearch placeholder="Search envelopes, documents, recipients" />}
-            views={
-              <details className="esg-views">
-                <summary className="btn sm">Saved views</summary>
-                <div className="esg-views-pop">
-                  <EsigningSavedViews params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />
-                </div>
-              </details>
-            }
+            views={<EsigningMoreMenu params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />}
           />
         </section>
       ) : (

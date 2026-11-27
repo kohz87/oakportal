@@ -9,7 +9,7 @@ export interface VaultFactsProps {
   sizeBytes: number | null;
 }
 
-// The facts about the file, read-only. The editable fields sit under them.
+// The facts about the file, read-only: shown at the top of the File details dialog.
 export function VaultFacts(props: VaultFactsProps) {
   const size = props.sizeBytes === null ? "—" : Math.max(1, Math.round(props.sizeBytes / 1024)) + " KB";
   return (

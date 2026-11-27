@@ -32,6 +32,9 @@ export async function f06GenerateDocument(page) {
   await go(page, state.generatedPath);
   const text = await page.locator("main").innerText();
   check(/Finalized/.test(text), "the document shows as finalised");
+  // Regression: the preview once drew nothing (a missing file, or a pdf.js worker that did not match its API).
+  await page.locator('[aria-label="Document pages"] canvas').first().waitFor({ timeout: 30000 });
+  check(!/preview could not be drawn/i.test(await page.locator("main").innerText()), "the PDF preview is drawn");
   await page.getByRole("button", { name: "More actions" }).click();
   check((await page.getByRole("link", { name: "Open the vault copy" }).count()) > 0, "the vault copy is filed");
   return "draft edited and finalised";

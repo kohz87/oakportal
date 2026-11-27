@@ -58,7 +58,7 @@ src/components/ui/ButtonLink.tsx — Link styled as a button
 src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
 src/components/ui/Chip.tsx — Toggle chip
 src/components/ui/ChipGroup.tsx — Single or multi-select chip set
-src/components/ui/ColumnsChooser.tsx — Columns n/total button and checkbox popover
+src/components/ui/ColumnsChooser.tsx — Columns n/total button and checkbox popover (an empty-label option is the counted, unlisted action column)
 src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with white text (mockup .cmk)
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
 src/components/ui/column-class.test.ts — Tests for column-class

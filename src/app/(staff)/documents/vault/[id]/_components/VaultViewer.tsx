@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, SearchBox } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { clampPage } from "../_lib/clamp-page";
 import { usePdfDocument } from "../_lib/use-pdf-document";
 import { PageImage } from "./PageImage";
@@ -21,19 +21,18 @@ export interface VaultViewerProps {
   fileUrl: string;
   pages: ViewerPage[];
   highlight: string;
+  /** Whether the page text card shows under each page (opened from the header "…"). */
+  showText: boolean;
   /** Values the AI read from the document; marked when there is no search term. */
   aiTerms: readonly string[];
 }
 
 // The document viewer: one page at a time with thumbnails, or all pages in a column. PDFs are drawn in the browser;
 // images show as they are; Word and Excel files have no pages here and are offered as downloads.
-export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms }: VaultViewerProps) {
+export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, showText, aiTerms }: VaultViewerProps) {
   const [page, setPage] = useState(1);
   const [allPages, setAllPages] = useState(false);
   const [showMarks, setShowMarks] = useState(true);
-  const searching = highlight.trim().length > 0;
-  // The page text card is behind a button; it opens by itself when the person came here from a search.
-  const [showText, setShowText] = useState(searching);
   const isPdf = kind === "PDF";
   const pdf = usePdfDocument(isPdf ? fileUrl : null);
   const count = pages.length;
@@ -53,14 +52,8 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, aiTerms
       <div className="tools">
         <span className="mut">{hasTerm ? "Highlights show your search" : "Highlights show what the AI read"}</span>
         <span className="acts">
-          <form method="get" className="vault-find">
-            <SearchBox type="search" name="q" placeholder="Find in this document" defaultValue={highlight} autoComplete="off" />
-          </form>
           <Button size="sm" onClick={() => setShowMarks(!showMarks)} aria-pressed={showMarks}>
             {showMarks ? "Hide highlights" : "Show highlights"}
-          </Button>
-          <Button size="sm" onClick={() => setShowText(!showText)} aria-pressed={showText}>
-            {showText ? "Hide page text" : "Page text"}
           </Button>
           <Button size="sm" onClick={() => setAllPages(!allPages)} aria-pressed={allPages}>
             {allPages ? "One page" : "All pages"}

@@ -806,7 +806,7 @@ src/server/admin-identity/parse-grant-keys.ts — validates posted grants agains
 src/server/admin-identity/reactivate-member.ts — Lifts a suspension in this workspace (Membership.status back to ACTIVE), audited
 src/server/admin-identity/remove-member.ts — locks Admin memberships first; revokes the person agent tokens on remove
 src/server/admin-identity/rename-role.ts — renames a custom role, audited
-src/server/admin-identity/role-summary.ts — role list select and mapper
+src/server/admin-identity/role-summary.ts — role list select and mapper (member, permission and distinct resource counts)
 src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
 src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
 src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
@@ -1137,7 +1137,7 @@ src/server/forms/build-response-pdf-html.test.ts — tests for build response pd
 src/server/forms/render-response-pdf.ts — A PDF of one response (answers masked, attachment names) via htmlToPdf; forms read applies
 src/server/forms/response-answer-text.ts — One stored answer as plain text (files as a count, ID numbers as their mask)
 src/server/forms/read-submission-upload.ts — Bytes of one file sent with a response, checked against form and response, forms read
-src/server/forms/compute-dropoff.ts — Counts, per question, the saved drafts whose first unanswered visible question it is
+src/server/forms/compute-dropoff.ts — Per question: how many people reached it (submissions plus drafts that got there) and how many drafts stopped there
 src/server/forms/compute-dropoff.test.ts — tests for compute dropoff
 src/server/forms/is-answered.ts — True when a stored draft answer holds something (an ID number object counts)
 src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the drafts still kept, plus submitted count
@@ -1175,9 +1175,9 @@ src/server/profile/discard-specimen-file.ts — deletes a replaced or removed sp
 
 ## src/server/shell
 src/server/shell/notification-cap.ts — caps for the bell: ten in all, five per source
-src/server/shell/list-notifications.ts — the bell's items: approvals, my overdue tasks, declined envelopes, at most ten
+src/server/shell/list-notifications.ts — the bell's items: intake inbox count, filings overdue, declined envelopes, at most ten
 src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
-src/server/shell/overdue-task-notices.ts — my open tasks past their due date, oldest first
+src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line opening the deadlines matrix
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
 src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
 src/server/shell/search-palette.ts — Clients and people matching the typed text for the search palette, through the list services
@@ -1433,3 +1433,7 @@ src/server/esigning/public/access-code-locked-message.ts — The signer-facing l
 src/server/esigning/public/certificate-event-label.test.ts — Certificate wording test
 src/server/esigning/public/lock-access-code.ts — Guarded lock write that an unlock cannot be undone by
 src/server/tasks/build-task-title.ts — Builds the task title from the checked pipeline and company names
+src/server/intake/extraction/bizfile-model-choice.ts — The BizFile AI model choices (Auto, Mistral, GPT, Claude, Gemini), their labels and zod schema
+src/server/intake/extraction/pick-configured-model.test.ts — Its test
+src/server/intake/extraction/pick-configured-model.ts — Picks the connector model that names the chosen family
+src/server/intake/extraction/resolve-bizfile-model.ts — Checks the chosen BizFile AI model against the AI connector and returns its model id

@@ -638,8 +638,9 @@ scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for o
 scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
 scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
-scripts/mockup-compare/lib/resolve-app-url.mjs — also fills `[company]` in a view route
-scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links
+scripts/mockup-compare/lib/resolve-app-url.mjs — also fills `[company]` and `[previewcompany]` in a view route
+scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links and a company with open client-link items
+scripts/mockup-compare/lib/resolve-preview-company.mjs — finds, at run time, a company whose client-link preview has open item cards
 scripts/mockup-compare/lib/run-clicks.mjs — clicks step selectors, reports the first one not found
 scripts/mockup-compare/lib/visit-side.mjs — opens one side, reads styles, takes a full-page screenshot
 scripts/mockup-compare/lib/capture-mock.mjs — captures a mockup view at one width in a fresh context

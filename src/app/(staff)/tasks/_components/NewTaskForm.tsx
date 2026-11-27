@@ -12,13 +12,15 @@ export interface NewTaskFormProps {
   pipelines: SelectOption[];
   /** The company picked in the top bar, if any. */
   defaultCompanyId?: string;
+  /** The signed-in person: the Owner starts as them. */
+  defaultOwnerId?: string;
   onDone: () => void;
   onCancel: () => void;
 }
 
 // Create task form (mockup: Company, Pipeline, Owner, Due). The server builds the title from the pipeline and the company and the
 // priority starts at Medium; both can be edited on the task's page. Without a pipeline the task is an ad hoc task.
-export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, onDone, onCancel }: NewTaskFormProps) {
+export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, onDone, onCancel }: NewTaskFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createTaskAction, null);
   const [companyId, setCompanyId] = useState(defaultCompanyId ?? "");
   const [pipelineId, setPipelineId] = useState(() => {
@@ -50,7 +52,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, on
         />
       </Field>
       <Field label="Owner">
-        <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...owners]} defaultValue="" />
+        <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...owners]} defaultValue={defaultOwnerId ?? ""} />
       </Field>
       <Field label="Due">
         <TextInput name="dueDate" type="date" />

@@ -11,12 +11,21 @@ export interface HolidayListProps {
   holidays: readonly CalendarHolidayDto[];
 }
 
-// Named holidays of one year, with the add control and links to the other years.
+// Named holidays of one year, with the add control and the other years in a "…" menu.
 export function HolidayList({ calendarId, years, year, holidays }: HolidayListProps) {
   const title = year === undefined ? "Named holidays" : "Named holidays, " + year;
   const count = holidays.length === 1 ? "1 day" : holidays.length + " days";
   return (
-    <Card title={title} subtitle={count} actions={<AddHolidayDialog calendarId={calendarId} />}>
+    <Card
+      title={title}
+      subtitle={count}
+      actions={
+        <span className="acts">
+          <AddHolidayDialog calendarId={calendarId} />
+          {years.length > 0 ? <YearChips calendarId={calendarId} years={years} selected={year} /> : null}
+        </span>
+      }
+    >
       {holidays.length === 0 ? (
         <EmptyState title="No holidays in this year" description="Import the Singapore public holidays, or add one by hand." />
       ) : (
@@ -26,7 +35,6 @@ export function HolidayList({ calendarId, years, year, holidays }: HolidayListPr
           ))}
         </div>
       )}
-      {years.length > 0 ? <YearChips calendarId={calendarId} years={years} selected={year} /> : null}
     </Card>
   );
 }

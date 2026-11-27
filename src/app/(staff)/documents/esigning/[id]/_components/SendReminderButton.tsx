@@ -12,7 +12,7 @@ export function SendReminderButton({ envelopeId }: { envelopeId: string }) {
   return (
     <form action={formAction} className="stack">
       <input type="hidden" name="envelopeId" value={envelopeId} />
-      <Button type="submit" variant="primary" icon="send" disabled={pending}>
+      <Button type="submit" variant="primary" disabled={pending}>
         Send reminder
       </Button>
       <EsigningMessage state={state} />

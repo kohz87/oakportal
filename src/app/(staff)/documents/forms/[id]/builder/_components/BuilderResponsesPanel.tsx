@@ -15,7 +15,7 @@ export interface BuilderResponsesPanelProps {
 export function BuilderResponsesPanel({ formId, rows, dropoff }: BuilderResponsesPanelProps) {
   return (
     <div className="row">
-      <FormDropoffCard drafts={dropoff.drafts} rows={dropoff.rows} />
+      <FormDropoffCard rows={dropoff.rows} />
       <aside className="side-col">
         <Card title="Recent responses" subtitle="Link each person to a contact">
           <div className="list">

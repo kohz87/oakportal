@@ -86,6 +86,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
         nextDeadlineRuleName: nextDays.get(s.id)?.ruleName ?? null,
         warnings: signal?.warnings ?? [],
         billing: signal?.billing ?? null,
+        billingSchedule: signals.scheduleByService.get(s.id) ?? "NONE",
       };
     })
     .sort((a, b) => a.companyName.localeCompare(b.companyName) || a.serviceName.localeCompare(b.serviceName));

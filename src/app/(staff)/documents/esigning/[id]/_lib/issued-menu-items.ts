@@ -1,5 +1,5 @@
 import { formatDateTime } from "@/lib/time/format";
-import type { IssuedMenuItem } from "../_components/IssuedDocumentsMenu";
+import type { IssuedMenuItem } from "../_components/issued-menu-item";
 import { artifactKindLabel } from "./artifact-kind-label";
 import type { EnvelopeView } from "./envelope-types";
 

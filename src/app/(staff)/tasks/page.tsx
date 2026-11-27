@@ -61,6 +61,8 @@ export default async function Page({ searchParams }: PageProps) {
   );
   // Only a company that is in the dropdown can be preselected (a stale or unreadable one would show no option).
   const defaultCompanyId = companyOptions?.some((option) => typeof option !== "string" && option.value === filters.companyId) ? filters.companyId : undefined;
+  // The signed-in person owns a new task unless someone else is picked (mockup: Owner defaults to the signed-in user).
+  const defaultOwnerId = ownerOptions.some((option) => typeof option !== "string" && option.value === ctx.userId) ? (ctx.userId ?? undefined) : undefined;
   const hrefBase = buildTaskListHref(filters);
   const search = (
     <Suspense fallback={null}>
@@ -80,7 +82,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href="/pipelines">Manage pipelines</ButtonLink>
-            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={defaultCompanyId} />
+            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={defaultCompanyId} defaultOwnerId={defaultOwnerId} />
           </>
         }
       />

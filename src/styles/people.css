@@ -10,13 +10,10 @@
 .roles-side a.role-i{text-decoration:none}
 .roles-title{display:flex;flex-direction:column;gap:2px}
 .roles-form{display:flex;flex-direction:column;gap:12px}
-/* Signature specimen: one typed-signature card; drawing pads and initials sit in a "more ways" fold. */
+/* Signature specimen: one typed-signature card; drawing pads and initials open from the card's "…". */
 .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
 .spec-preview{justify-content:center;min-height:110px;background:var(--card);border:1px solid var(--hair);padding:12px 14px;border-radius:14px}
 .spec-sig{font-size:46px}
-.spec-more{max-width:720px}
-.spec-more summary{cursor:pointer;font-weight:600;color:var(--muted);margin-bottom:14px}
-.spec-more[open] summary{color:var(--ink)}
 .spec-current{display:flex;align-items:center;justify-content:center;min-height:120px;padding:12px;margin-bottom:14px;border-radius:14px;background:var(--card);border:1px solid var(--hair)}
 .spec-img{display:block;max-width:100%;height:auto;background:#fff;border-radius:8px}
 .spec-form{display:flex;flex-direction:column;gap:12px}
@@ -28,8 +25,7 @@
 .spec-remove{margin-top:10px}
 /* Workspace settings form */
 .ws-form{max-width:720px}
-.ws-more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
-.ws-more>.stack{margin-top:10px}
+.ws-more[hidden]{display:none}
 .logo-prev{justify-content:center;min-height:90px}
 .logo-prev img{max-height:70px}
 /* Preview a client link (staff): the phone frame content */
@@ -72,6 +68,6 @@ code.wrap{overflow-wrap:anywhere}
 .filter-form{display:flex;flex-direction:column;gap:12px}
 @media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(96px,1.4fr) repeat(5,minmax(38px,1fr))}.perm.perm-5>b{font-size:11px}}
 /* A deferred button that fills its card, like the mockup's full-width card buttons. */
-.deferred-block .deferred{display:flex;width:100%}.deferred-block .deferred .btn{flex:1;justify-content:center}
+.deferred-block .deferred{display:flex;width:100%}.deferred-block .deferred .btn{flex:1;justify-content:flex-start}
 .mcp-trigger button.cell-link{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
 .mcp-trigger button.cell-link b{color:var(--ink)}.mcp-trigger button.cell-link span{color:var(--muted);font-size:13px}

@@ -5,6 +5,7 @@
 .intake-row-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .intake-detail { gap: 12px; }
 .intake-detail .intake-row-top { justify-content: flex-start; gap: 6px; }
+.intake-detail .intake-row-top .colsel { margin-left: auto; }
 .intake-title { font-size: 19px; }
 .intake-flags { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--amberBg); }
 .intake-flag { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { Button, Icon } from "@/components/ui";
+import { Dialog, Icon, MoreMenu } from "@/components/ui";
 import type { LinkOption } from "@/server/intake/list-link-options";
 import { linkRecordAction } from "../actions/link-record-action";
 
@@ -15,7 +15,8 @@ export interface IntakeLinkRecordProps {
   disabled: boolean;
 }
 
-// Links the item to a company and a contact by name, using the datalist pattern of the e-signing company picker.
+// The item card's "…" menu: Link to a record opens a dialog that links the item to a company and a contact by name, using the
+// datalist pattern of the e-signing company picker.
 // A blank box clears that link; a name that is not in the list is refused.
 export function IntakeLinkRecord({ proposalId, companyName, contactName, companies, contacts, disabled }: IntakeLinkRecordProps) {
   const router = useRouter();
@@ -53,18 +54,16 @@ export function IntakeLinkRecord({ proposalId, companyName, contactName, compani
     commit(kind, event.currentTarget.value);
   }
 
-  if (!open) {
-    return (
-      <span className="acts">
-        <Button size="sm" icon="link" onClick={() => setOpen(true)}>
-          Link to a record
-        </Button>
-      </span>
-    );
-  }
-
   return (
-    <span className="stack">
+    <>
+      <MoreMenu label="More actions for this item">
+        {(closeMenu) => (
+          <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link to a record</button>
+        )}
+      </MoreMenu>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Link to a record">
+        <h2>Link to a record</h2>
+        <span className="stack">
       <label className="field cofield">
         Company
         <span className="filter">
@@ -108,6 +107,8 @@ export function IntakeLinkRecord({ proposalId, companyName, contactName, compani
         </datalist>
       </label>
       {error ? <span role="alert" className="foot-note">{error}</span> : null}
-    </span>
+        </span>
+      </Dialog>
+    </>
   );
 }

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ButtonLink, Card, ListRow, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
-import { formatDate } from "@/lib/time/format";
 import { getForm } from "@/server/forms/get-form";
 import { listDrafts } from "@/server/forms/list-drafts";
 import { listSubmissions } from "@/server/forms/list-submissions";
@@ -21,6 +20,7 @@ import { withSubmissionTimes } from "./_lib/with-submission-times";
 import { FormTabNav } from "../_components/FormTabNav";
 import { FORM_STATUS_LABEL } from "../_lib/form-status-tone";
 import { readTab } from "../_lib/read-tab";
+import { formatUpdatedAgo } from "../_lib/format-updated-ago";
 
 export const metadata: Metadata = { title: "Form · Oakportal" };
 
@@ -60,7 +60,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           </>
         }
         title={form.title}
-        subtitle={form.fields.length + " fields · updated " + formatDate(form.updatedAt) + " · " + FORM_STATUS_LABEL[form.status]}
+        subtitle={form.fields.length + " fields · updated " + formatUpdatedAgo(form.updatedAt) + " · " + FORM_STATUS_LABEL[form.status]}
         actions={
           <>
             <CopyLinkButton url={url} />

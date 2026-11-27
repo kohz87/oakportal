@@ -11,7 +11,8 @@ export interface ColumnsChooserProps {
   onChange: (next: string[]) => void;
 }
 
-// "Columns n/total" pill button. Opens a small popover with one checkbox per column; required columns stay on.
+// "Columns n/total" pill button. Opens a small popover with one checkbox per column; required columns stay on. A column
+// with an empty label is the unlabelled action column: it is counted (as in the mockup) but has no checkbox.
 export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsChooserProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsCho
       </button>
       {open ? (
         <div className="pop" id={popId}>
-          {columns.map((column) => (
+          {columns.filter((column) => column.label !== "").map((column) => (
             <label key={column.key}>
               <input
                 type="checkbox"

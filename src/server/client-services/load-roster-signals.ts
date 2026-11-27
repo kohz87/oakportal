@@ -5,6 +5,7 @@ import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { computeServiceWarnings } from "./compute-service-warnings";
+import { billingScheduleOf, type BillingSchedule } from "./billing-schedule";
 import { pickNextBilling, type NextBilling } from "./pick-next-billing";
 
 export interface RosterService {
@@ -19,6 +20,8 @@ export interface RosterSignals {
   /** False when the person cannot read billing: the Billing column is then left out. */
   showBilling: boolean;
   byCompany: Map<string, { warnings: string[]; billing: NextBilling | null }>;
+  /** Each service's billing schedule, for the Billing column of the Services table. */
+  scheduleByService: Map<string, BillingSchedule>;
 }
 
 // What the roster's Warnings and Billing columns show for each company. Warnings come from the company's active
@@ -36,7 +39,7 @@ export async function loadRosterSignals(
   const companyIds = [...new Set(services.map((service) => service.companyId))];
   const [feeLines, overdue, occurrences] = await Promise.all([
     scoped.clientServiceFeeLine.findMany({
-      where: { clientServiceId: { in: ids }, isActive: true, deletedAt: null },
+      where: { clientServiceId: { in: services.map((service) => service.id) }, isActive: true, deletedAt: null },
       select: { clientServiceId: true },
     }),
     scoped.deadlineOccurrence.groupBy({
@@ -76,5 +79,6 @@ export async function loadRosterSignals(
       today,
     );
   }
-  return { showBilling, byCompany };
+  const scheduleByService = new Map(services.map((service) => [service.id, billingScheduleOf(withFeeLine.has(service.id), service.billingDisposition)]));
+  return { showBilling, byCompany, scheduleByService };
 }

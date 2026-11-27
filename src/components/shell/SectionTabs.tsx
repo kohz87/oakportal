@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/cx";
-import { normalizePath, pagesInSection } from "@/lib/nav/routes";
+import { normalizePath, pageForPath, pagesInSection } from "@/lib/nav/routes";
 import { currentTabPage } from "./resolve-tab-page";
 import { pageBadge } from "./page-badge";
 import { SetupTabs } from "./SetupTabs";
@@ -18,6 +18,8 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
   const pathname = usePathname();
   if (normalizePath(pathname) === "/") return null;
   const current = currentTabPage(pathname);
+  // The client-link preview sits in Clients (its tabs show) but, as in the mockup, none of them is the active one.
+  const noneOn = pageForPath(pathname)?.id === "clientlink";
   if (!current || current.section === "home" || current.section === "profile") return null;
   if (current.section === "setup") return <SetupTabs current={current} badges={badges} />;
 
@@ -25,7 +27,7 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
     <nav className="subnav" aria-label="Section pages">
       <div className="sn-tabs">
         {pagesInSection(current.section).map((page) => {
-          const on = page.id === current.id;
+          const on = !noneOn && page.id === current.id;
           const badge = pageBadge(page, badges);
           return (
             <Link key={page.id} href={page.path} className={cx("sn", on && "on")} aria-current={on ? "page" : undefined}>

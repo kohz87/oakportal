@@ -5,7 +5,7 @@ import { ButtonLink, PageHead, StatusPill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { formatDate } from "@/lib/time/format";
+import { formatRelativeDate } from "@/lib/time/format";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
@@ -13,7 +13,7 @@ import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
-import { IssuedDocumentsMenu } from "./_components/IssuedDocumentsMenu";
+import { EnvelopeMoreMenu } from "./_components/EnvelopeMoreMenu";
 import { CopyLinkButton } from "./_components/CopyLinkButton";
 import { SendReminderButton } from "./_components/SendReminderButton";
 import { SendEnvelopeButton } from "./_components/SendEnvelopeButton";
@@ -53,8 +53,8 @@ export default async function Page({ params, searchParams }: PageProps) {
   const subtitle = [
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
-    envelope.sentAt ? "sent " + formatDate(envelope.sentAt) : null,
-    envelope.expiresAt ? "expires " + formatDate(envelope.expiresAt) : null,
+    envelope.sentAt ? "sent " + formatRelativeDate(envelope.sentAt) : null,
+    envelope.expiresAt ? "expires " + formatRelativeDate(envelope.expiresAt) : null,
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
@@ -88,7 +88,23 @@ export default async function Page({ params, searchParams }: PageProps) {
                 Open certificate
               </ButtonLink>
             ) : null}
-            <IssuedDocumentsMenu items={issuedMenuItems(envelope)} />
+            <EnvelopeMoreMenu
+              envelopeId={envelope.id}
+              items={issuedMenuItems(envelope)}
+              signers={
+                live
+                  ? envelope.recipients
+                      .filter((recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED")
+                      .map((recipient) => ({
+                        id: recipient.id,
+                        name: recipient.name,
+                        email: recipient.email,
+                        canRemind: recipient.status === "NOTIFIED" || recipient.status === "VIEWED",
+                        locked: recipient.accessCodeLocked,
+                      }))
+                  : []
+              }
+            />
             {envelope.status === "DECLINED" ? (
               <HandToScoreSlot kind="DECLINED_ENVELOPE" resource="esigning" resourceId={envelope.id} />
             ) : null}

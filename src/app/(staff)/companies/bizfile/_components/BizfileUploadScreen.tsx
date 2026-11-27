@@ -2,18 +2,21 @@
 
 import { useRef, useState } from "react";
 import { Card, Field, SelectInput, TextArea } from "@/components/ui";
+import { BIZFILE_MODEL_CHOICES, BIZFILE_MODEL_LABELS } from "@/server/intake/extraction/bizfile-model-choice";
 import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
 import { BizfileUploadForm } from "./BizfileUploadForm";
 
 export interface BizfileUploadScreenProps {
   companies: { id: string; name: string }[];
+  /** The company chosen in the top bar; the upload is for it and the settings card has no company picker. */
+  scopeCompanyId: string | null;
 }
 
-// The upload card and the Extraction settings card. They share the company: a file chosen before the company waits,
-// and choosing the company then sends it.
-export function BizfileUploadScreen({ companies }: BizfileUploadScreenProps) {
+// The upload card and the Extraction settings card. The company is the top-bar company; only with none set does the
+// card ask for one, and a file chosen before it waits until it is picked.
+export function BizfileUploadScreen({ companies, scopeCompanyId }: BizfileUploadScreenProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [companyId, setCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState(scopeCompanyId ?? "");
   const [waitingFile, setWaitingFile] = useState<string | null>(null);
 
   function pickCompany(value: string) {
@@ -31,31 +34,29 @@ export function BizfileUploadScreen({ companies }: BizfileUploadScreenProps) {
       </section>
       <aside className="side-col">
         <Card title="Extraction settings">
-          <Field label="Company">
-            <SelectInput
-              name="companyId"
-              form="bizfile-form"
-              required
-              value={companyId}
-              onChange={(event) => pickCompany(event.target.value)}
-              options={[{ value: "", label: "Choose a company" }, ...companies.map((company) => ({ value: company.id, label: company.name }))]}
-            />
-          </Field>
+          {scopeCompanyId ? (
+            <input type="hidden" name="companyId" form="bizfile-form" value={scopeCompanyId} />
+          ) : (
+            <Field label="Company">
+              <SelectInput
+                name="companyId"
+                form="bizfile-form"
+                required
+                value={companyId}
+                onChange={(event) => pickCompany(event.target.value)}
+                options={[{ value: "", label: "Choose a company" }, ...companies.map((company) => ({ value: company.id, label: company.name }))]}
+              />
+            </Field>
+          )}
           <Field label="AI model">
             <SelectInput
               name="aiModel"
-              disabled
+              form="bizfile-form"
               defaultValue="auto"
-              options={[
-                { value: "auto", label: "Auto (recommended)" },
-                { value: "mistral", label: "Mistral OCR" },
-                { value: "gpt", label: "GPT" },
-                { value: "claude", label: "Claude" },
-                { value: "gemini", label: "Gemini" },
-              ]}
+              options={BIZFILE_MODEL_CHOICES.map((choice) => ({ value: choice, label: BIZFILE_MODEL_LABELS[choice] }))}
             />
           </Field>
-          <p className="foot-note">The model is chosen in Setup › Connectors. Picking one here comes after launch.</p>
+          <p className="foot-note">Auto uses the model set in Setup › Connectors. Choose a model before the file; it must be one the AI connector has set up.</p>
           <Field label="Additional context (optional)">
             <TextArea name="additionalContext" form="bizfile-form" rows={3} maxLength={500} placeholder="For example: focus on shareholder details" />
           </Field>

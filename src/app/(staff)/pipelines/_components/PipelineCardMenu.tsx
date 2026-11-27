@@ -14,7 +14,7 @@ export interface PipelineCardMenuProps {
   canUpdate: boolean;
 }
 
-// The card's "..." menu: open the pipeline's own page, duplicate it or archive it.
+// The card's "..." menu: open the pipeline's own page, duplicate it or archive it, or go to the archived pipelines.
 export function PipelineCardMenu({ id, name, canCreate, canUpdate }: PipelineCardMenuProps) {
   return (
     <MoreMenu label={"More for " + name}>
@@ -25,6 +25,9 @@ export function PipelineCardMenu({ id, name, canCreate, canUpdate }: PipelineCar
           </Link>
           {canCreate ? <PipelineActionButton action={duplicatePipelineAction} pipelineId={id} label="Duplicate" /> : null}
           {canUpdate ? <PipelineActionButton action={archivePipelineAction} pipelineId={id} label="Archive" /> : null}
+          <Link href="/pipelines?show=archived" onClick={close}>
+            Show archived pipelines
+          </Link>
         </>
       )}
     </MoreMenu>

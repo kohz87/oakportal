@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, MoreMenu, DataTable, StatusPill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, StatusPill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { formatAcraDate } from "../_lib/format-acra-date";
 
 export interface AcraRow {
@@ -11,8 +11,8 @@ export interface AcraRow {
   entityStatus: string;
   registrationIncorporateDate: string | null;
   primarySsic: string;
-  /** The row's action, shown in the row's More menu: Open client or Add as prospect. */
-  action: ReactNode;
+  /** The row click: the client's page, or the Add as prospect dialog (/acra?add=<UEN>). */
+  href: string;
 }
 
 const COLUMNS: readonly DataColumn<AcraRow>[] = [
@@ -36,7 +36,8 @@ export interface AcraTableProps {
   emptyHint?: string;
 }
 
-// The ACRA entity table (mockup): search left, Columns right (Primary SSIC starts hidden).
+// The ACRA entity table (mockup): search left, Columns right (Primary SSIC starts hidden). A row click opens the row's
+// action: the client for an entity that is one, otherwise the Add as prospect dialog.
 export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
@@ -52,7 +53,8 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.uen}
-        rowActions={(row) => <MoreMenu label={"More actions for " + row.entityName}>{() => row.action}</MoreMenu>}
+        rowHref={(row) => row.href}
+        scroll={false}
         emptyText={emptyText}
         emptyHint={emptyHint}
       />
