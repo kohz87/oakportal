@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "@/components/shell/useDismiss";
 import { Icon } from "@/components/ui";
 
 export interface PartialOption {
@@ -16,8 +17,11 @@ export interface PartialMenuProps {
 // Insert menu for partial references ({{> name}}). Each partial is inserted as its own paragraph.
 export function PartialMenu({ partials, onPick }: PartialMenuProps) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
   return (
-    <div className="tpl-pop-anchor">
+    <div className="tpl-pop-anchor" ref={ref}>
       <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="docs" size={15} />
         Insert partial

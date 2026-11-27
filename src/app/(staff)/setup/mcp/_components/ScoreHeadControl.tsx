@@ -14,10 +14,7 @@ export function ScoreHeadControl(props: ScoreConnectionPanelProps) {
       {props.connected ? <DisconnectScoreButton /> : <Button onClick={() => setOpen(true)}>Connect Score</Button>}
       <Dialog open={open} onClose={() => setOpen(false)} label="Score connection">
         <h2>Score connection</h2>
-        <ScoreConnectionPanel {...props} />
-        <div className="acts">
-          <Button onClick={() => setOpen(false)}>Close</Button>
-        </div>
+        <ScoreConnectionPanel {...props} onClose={() => setOpen(false)} />
       </Dialog>
     </>
   );

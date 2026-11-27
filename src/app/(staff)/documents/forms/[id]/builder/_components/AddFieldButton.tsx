@@ -14,10 +14,7 @@ export function AddFieldButton({ formId }: { formId: string }) {
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Add a question">
         <h2>Add a question</h2>
-        <AddFieldForm formId={formId} />
-        <div className="acts">
-          <Button onClick={() => setOpen(false)}>Close</Button>
-        </div>
+        <AddFieldForm formId={formId} onClose={() => setOpen(false)} />
       </Dialog>
     </>
   );

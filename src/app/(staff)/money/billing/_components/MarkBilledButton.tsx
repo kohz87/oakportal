@@ -22,9 +22,12 @@ export function MarkBilledButton({ defaultBilledDate }: MarkBilledButtonProps) {
   const label = selected.length > 0 ? "Mark " + selected.length + " as billed" : "Mark as billed";
   return (
     <>
-      <Button variant="primary" icon="receipt" disabled={selected.length === 0} onClick={() => setOpen(true)}>
-        {label}
-      </Button>
+      {/* A disabled button gets no hover, so the reason sits on the span around it. */}
+      <span className="deferred" title={selected.length === 0 ? "Tick one or more rows below first" : undefined}>
+        <Button variant="primary" icon="receipt" disabled={selected.length === 0} onClick={() => setOpen(true)}>
+          {label}
+        </Button>
+      </span>
       <Dialog open={open} onClose={close} label="Mark as billed">
         <h2>{label}</h2>
         <BillingBulkBar ids={selected} defaultBilledDate={defaultBilledDate} onDone={done} onCancel={close} />

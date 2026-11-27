@@ -11,19 +11,16 @@ export function GeneratedPdfPreview({ src }: { src: string }) {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    let cancelled = false;
-    renderPdfPages(src, host).then(
+    const controller = new AbortController();
+    renderPdfPages(src, host, controller.signal).then(
       (count) => {
-        if (!cancelled) setPages(count);
+        if (!controller.signal.aborted) setPages(count);
       },
       () => {
-        if (!cancelled) setError("The preview could not be drawn. Download the PDF instead.");
+        if (!controller.signal.aborted) setError("The preview could not be drawn. Download the PDF instead.");
       },
     );
-    return () => {
-      cancelled = true;
-      host.replaceChildren();
-    };
+    return () => controller.abort();
   }, [src]);
   return (
     <div className="stack">

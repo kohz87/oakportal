@@ -26,8 +26,8 @@ export function VariantFormDialog({ familyId, variant, triggerLabel, triggerIcon
       </Button>
       <Dialog open={open} onClose={close} label={title}>
         <h2>{title}</h2>
-        <VariantForm familyId={familyId} variant={variant} onDone={close} />
         {variant && extras ? <div className="acts">{extras}</div> : null}
+        <VariantForm familyId={familyId} variant={variant} onDone={close} />
       </Dialog>
     </>
   );

@@ -13,5 +13,7 @@ h3{font-size:15px;font-weight:600}
 .flex-fill{flex:1;min-width:0}
 a.li-link{color:inherit}
 .mono{font-family:var(--font-geist-mono),"Geist Mono",ui-monospace,monospace}
-.input:focus,.btn:focus-visible,.chip:focus-visible,.dk:focus-visible,.sn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.input:focus,.btn:focus-visible,.chip:focus-visible,.dk:focus-visible,.sn:focus-visible,a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.filter:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+/* Strips that scroll sideways would clip a ring drawn outside the item, so draw it inside. */
+.ssn a:focus-visible,.tabs a:focus-visible,.tabs button:focus-visible{outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

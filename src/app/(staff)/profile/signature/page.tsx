@@ -23,7 +23,7 @@ export default async function Page() {
       <Card
         className="spec-card"
         title="Saved signature"
-        subtitle={specimen.updatedAt ? "Last updated " + formatDate(specimen.updatedAt) : "Not saved yet"}
+        subtitle={specimen.signature && specimen.updatedAt ? "Last updated " + formatDate(specimen.updatedAt) : "Not saved yet"}
         actions={
           <SpecimenMoreMenu>
             <SpecimenCard kind="signature" title="Signature" image={specimen.signature} width={600} height={180} />

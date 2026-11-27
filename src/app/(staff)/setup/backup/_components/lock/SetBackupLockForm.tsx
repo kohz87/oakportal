@@ -8,7 +8,7 @@ import type { BackupActionState } from "../../_lib/backup-action-state";
 const INITIAL: BackupActionState = {};
 
 // Sets the backup password for the first time.
-export function SetBackupLockForm() {
+export function SetBackupLockForm({ onClose }: { onClose: () => void }) {
   const [state, formAction, pending] = useActionState(setBackupLockAction, INITIAL);
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
@@ -20,6 +20,7 @@ export function SetBackupLockForm() {
         <TextInput name="confirmPassword" type="password" autoComplete="new-password" required />
       </Field>
       <div className="acts">
+        <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Set backup password</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}
       </div>

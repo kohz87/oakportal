@@ -8,7 +8,7 @@ import type { BackupActionState } from "../../_lib/backup-action-state";
 const INITIAL: BackupActionState = {};
 
 // Changes the backup password. Needs the current one. Says that earlier backups keep the old password.
-export function ChangeBackupLockForm() {
+export function ChangeBackupLockForm({ onClose }: { onClose: () => void }) {
   const [state, formAction, pending] = useActionState(changeBackupLockAction, INITIAL);
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
@@ -24,7 +24,8 @@ export function ChangeBackupLockForm() {
         <TextInput name="confirmPassword" type="password" autoComplete="new-password" required />
       </Field>
       <div className="acts">
-        <Button type="submit" disabled={pending}>Change password</Button>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button type="submit" variant="primary" disabled={pending}>Change password</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}
       </div>
       {state.error ? <p role="alert" className="notice">{state.error}</p> : null}

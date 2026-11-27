@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
 import { AskScore } from "./AskScore";
 import { Dock } from "./Dock";
+import { PopClamp } from "./PopClamp";
 import { SearchPalette } from "./SearchPalette";
 import { SectionTabs } from "./SectionTabs";
 import { TopBar } from "./TopBar";
@@ -67,6 +68,7 @@ export function AppShell({
         </main>
         <AskScore connected={connectedScore} scoreBaseUrl={scoreBaseUrl} />
         <SearchPalette search={searchAction} />
+        <PopClamp />
       </div>
     </ToastProvider>
   );

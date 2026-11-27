@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { signFieldLabel } from "../_lib/sign-field-label";
 import { PdfPageCanvas } from "@/app/(staff)/documents/esigning/new/_components/PdfPageCanvas";
 
 export interface SignDocumentField {
@@ -49,6 +50,7 @@ export function SignDocumentPages({ documents }: SignDocumentPagesProps) {
                     key={field.id}
                     className="sgn-box"
                     data-type={field.type}
+                    title={signFieldLabel(field.type, field.label)}
                     style={
                       {
                         "--x": field.x * 100 + "%",
@@ -58,7 +60,7 @@ export function SignDocumentPages({ documents }: SignDocumentPagesProps) {
                       } as CSSProperties
                     }
                   >
-                    <span className="sgn-box-label">{field.label ?? "Field"}</span>
+                    <span className="sgn-box-label">{signFieldLabel(field.type, field.label)}</span>
                   </div>
                 ))}
             </div>

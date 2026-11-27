@@ -19,11 +19,13 @@ export interface EditMemberDialogProps {
 // here; the server refuses it too.
 export function EditMemberDialog({ member, roles, canUpdate, canRemove, onClose, onRemove }: EditMemberDialogProps) {
   const suspended = member.status === "SUSPENDED";
+  const hasRoleForm = canUpdate && roles.length > 0;
+  const showActs = !hasRoleForm || (!member.isSelf && (canUpdate || canRemove));
   return (
     <Dialog open onClose={onClose} label={"Edit " + member.name}>
       <h2>Edit user</h2>
       <p className="foot-note">{member.name} · {member.email} · Status: {member.statusLabel}</p>
-      {canUpdate && roles.length > 0 ? <ChangeRoleForm member={member} roles={roles} onDone={onClose} /> : null}
+      {showActs ? (
       <div className="acts">
         {canUpdate && !member.isSelf ? (
           <FormActionButton
@@ -33,8 +35,10 @@ export function EditMemberDialog({ member, roles, canUpdate, canRemove, onClose,
           />
         ) : null}
         {canRemove && !member.isSelf ? <Button variant="danger" onClick={onRemove}>Remove</Button> : null}
-        <Button onClick={onClose}>Close</Button>
+        {hasRoleForm ? null : <Button onClick={onClose}>Close</Button>}
       </div>
+      ) : null}
+      {hasRoleForm ? <ChangeRoleForm member={member} roles={roles} onDone={onClose} /> : null}
     </Dialog>
   );
 }

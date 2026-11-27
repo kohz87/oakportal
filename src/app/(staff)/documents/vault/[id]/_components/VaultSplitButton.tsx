@@ -39,17 +39,25 @@ export function VaultSplitButton({ documentId, fileName, pageCount, blockedReaso
       <Dialog open={open} onClose={close} label="Split document">
         <h2>Split {fileName}</h2>
         {blockedReason ? (
-          <p className="mut">{blockedReason}</p>
+          <>
+            <p className="mut">{blockedReason}</p>
+            <div className="acts">
+              <Button onClick={close}>Close</Button>
+            </div>
+          </>
         ) : (
           <form action={formAction} className="stack vault-form-tight">
             <p className="mut">Pick where to cut. Each part becomes a new document with the same company and category; this one stays and links to them.</p>
             <input type="hidden" name="documentId" value={documentId} />
             <input type="hidden" name="ranges" value={ranges.map(formatPageRange).join(",")} />
             <VaultSplitPicker pageCount={pageCount} cuts={cuts} ranges={ranges} onToggle={toggle} />
-            <Button type="submit" variant="primary" disabled={pending || cuts.size === 0}>
-              {cuts.size === 0 ? "Split" : "Split into " + ranges.length + " documents"}
-            </Button>
             <VaultFormMessage state={state} />
+            <div className="acts">
+              <Button onClick={close}>Cancel</Button>
+              <Button type="submit" variant="primary" disabled={pending || cuts.size === 0}>
+                {cuts.size === 0 ? "Split" : "Split into " + ranges.length + " documents"}
+              </Button>
+            </div>
           </form>
         )}
       </Dialog>

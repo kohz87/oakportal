@@ -6,12 +6,13 @@ export interface PublicFormFileControlProps {
   field: PublicFormField;
   storedName: string | null;
   uploadUrl: string;
+  id: string;
 }
 
 // A file question. A file kept on the draft is listed; a new file can be uploaded now or sent with the submission.
-export function PublicFormFileControl({ field, storedName, uploadUrl }: PublicFormFileControlProps) {
+export function PublicFormFileControl({ field, storedName, uploadUrl, id }: PublicFormFileControlProps) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div className="pub-file">
       {storedName ? (
         <div className="li">
           <span className="a">
@@ -21,6 +22,7 @@ export function PublicFormFileControl({ field, storedName, uploadUrl }: PublicFo
         </div>
       ) : null}
       <input
+        id={id}
         type="file"
         className="input"
         name={fileInputName(field.key)}
@@ -28,7 +30,7 @@ export function PublicFormFileControl({ field, storedName, uploadUrl }: PublicFo
         required={field.isRequired && storedName === null}
       />
       <p className="foot-note">PDF, PNG, JPEG, DOCX or XLSX, up to 25 MB. A phone photo works.</p>
-      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} formNoValidate size="sm" icon="upload" style={{ alignSelf: "flex-start" }}>
+      <Button type="submit" name="fieldKey" value={field.key} formAction={uploadUrl} formNoValidate size="sm" icon="upload">
         Upload this file
       </Button>
     </div>

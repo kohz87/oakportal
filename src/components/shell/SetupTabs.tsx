@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { cx } from "@/components/ui/cx";
 import { setupGroups, type NavPage } from "@/lib/nav/routes";
 import { SubPagePills } from "./SubPagePills";
 import type { BadgeMap } from "./types";
+import { useScrollActiveIntoView } from "./use-scroll-active-into-view";
 
 export interface SetupTabsProps {
   current: NavPage;
@@ -14,10 +17,11 @@ export function SetupTabs({ current, badges }: SetupTabsProps) {
   const groups = setupGroups();
   const activeGroup = current.setupGroup;
   const groupInfo = groups.find((info) => info.group === activeGroup);
+  const strip = useScrollActiveIntoView<HTMLDivElement>(".sn.on", String(activeGroup));
   return (
     <>
       <nav className="subnav" aria-label="Setup">
-        <div className="sn-tabs">
+        <div className="sn-tabs" ref={strip}>
           {groups.map((info) => (
             <Link
               key={info.group}

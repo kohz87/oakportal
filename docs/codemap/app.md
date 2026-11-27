@@ -1724,3 +1724,13 @@ src/app/(staff)/setup/backup/_components/RestoreDoneSummary.tsx — Short summar
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
+src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
+src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
+src/app/(public)/not-found.tsx — Public \"link not valid\" page.
+src/app/(public)/s/[token]/_lib/sign-field-label.test.ts — Tests for the above.
+src/app/(public)/s/[token]/_lib/sign-field-label.ts — Default names for unlabelled signing fields.
+src/app/(staff)/not-found.tsx — Staff not-found inside the shell.
+src/app/(staff)/profile/signature/_lib/primary-family.ts — First family of a font-family list.
+src/app/(staff)/profile/signature/_lib/render-typed-signature.test.ts — Tests for loaded, failed, missing and timed-out font.
+src/app/(staff)/profile/signature/_lib/signature-font-loaded.ts — Waits for the real font face with a timeout.
+src/app/not-found.tsx — Root 404 using the auth card.

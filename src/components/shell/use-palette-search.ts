@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { schedulePaletteSearch } from "./schedule-palette-search";
 import type { SearchExtraItem } from "./types";
 
 const DELAY_MS = 180;
@@ -15,20 +16,7 @@ export function usePaletteSearch(
 
   useEffect(() => {
     if (!search || text === "") return;
-    let current = true;
-    const timer = setTimeout(() => {
-      search(text)
-        .then((items) => {
-          if (current) setFound({ query: text, items });
-        })
-        .catch(() => {
-          if (current) setFound({ query: text, items: [] });
-        });
-    }, DELAY_MS);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
+    return schedulePaletteSearch(text, search, DELAY_MS, (query, items) => setFound({ query, items }));
   }, [text, search]);
 
   return text !== "" && found.query === text ? found.items : [];

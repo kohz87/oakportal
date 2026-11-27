@@ -7,6 +7,12 @@
 .sgn-docs { display: flex; flex-direction: column; gap: 16px; }
 .sgn-doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .sgn-open { text-decoration: none; }
+/* Your signature: Draw or Type, the pad, Clear. The active way shows as filled, and Clear sits clear of the pad. */
+.signature-box { display: flex; flex-direction: column; gap: 10px; }
+.signature-box > .btn { align-self: flex-start; }
+.signature-box .card-h { align-items: center; }
+.signature-box .btn[aria-pressed="true"] { background: var(--ink); color: var(--onOak); box-shadow: none; }
+.esg-sig-typed { min-height: 56px; display: flex; align-items: center; padding: 0 16px; border-radius: 12px; background: #FFFFFF; color: #18181B; font: italic 28px cursive; box-shadow: inset 0 0 0 1.5px light-dark(#A1A1AA, #71717A); overflow: hidden; }
 .sgn-page { position: relative; width: 100%; }
 .sgn-box {
   position: absolute;
@@ -17,9 +23,9 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  border: 2px dashed var(--oak);
+  border: 2px dashed #18181B; /* The page under the box is always white, so the box keeps light-theme ink in dark mode too. */
   border-radius: 8px;
-  background: color-mix(in srgb, var(--oak) 8%, transparent);
+  background: rgba(24, 24, 27, 0.08);
   pointer-events: none;
 }
-.sgn-box-label { padding: 0 6px; font: 600 12px Geist, sans-serif; color: var(--oak); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgn-box-label { padding: 0 6px; font: 600 12px Geist, sans-serif; color: #18181B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

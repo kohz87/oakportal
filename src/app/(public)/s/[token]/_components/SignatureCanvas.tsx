@@ -49,6 +49,14 @@ export function SignatureCanvas() {
     if (canvas) setDataUrl(canvas.toDataURL("image/png"));
   }
 
+  // Drawing and typing make different pictures, so changing the way clears the one not shown.
+  function switchMode(next: "draw" | "type") {
+    if (next === mode) return;
+    setMode(next);
+    setTyped("");
+    setDataUrl("");
+  }
+
   function clear() {
     const canvas = canvasRef.current;
     canvas?.getContext("2d")?.clearRect(0, 0, 600, 180);
@@ -75,8 +83,8 @@ export function SignatureCanvas() {
       <div className="card-h">
         <b>Your signature</b>
         <span className="s">
-          <button type="button" className="btn sm" aria-pressed={mode === "draw"} onClick={() => setMode("draw")}>Draw</button>{" "}
-          <button type="button" className="btn sm" aria-pressed={mode === "type"} onClick={() => setMode("type")}>Type</button>
+          <button type="button" className="btn sm" aria-pressed={mode === "draw"} onClick={() => switchMode("draw")}>Draw</button>{" "}
+          <button type="button" className="btn sm" aria-pressed={mode === "type"} onClick={() => switchMode("type")}>Type</button>
         </span>
       </div>
       {mode === "draw" ? (
@@ -85,20 +93,28 @@ export function SignatureCanvas() {
           width={600}
           height={180}
           className="esg-sig-canvas"
+          role="img"
+          aria-label="Signature drawing area. Draw with your finger or mouse, or choose Type to enter your name instead."
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={end}
           onPointerLeave={end}
         />
       ) : (
-        <input
-          type="text"
-          className="input"
-          value={typed}
-          onChange={(event) => renderTyped(event.target.value)}
-          placeholder="Type your full name"
-          aria-label="Type your full name"
-        />
+        <>
+          <input
+            type="text"
+            className="input"
+            value={typed}
+            onChange={(event) => renderTyped(event.target.value)}
+            placeholder="Type your full name"
+            aria-label="Type your full name"
+            autoComplete="name"
+          />
+          <span className="esg-sig-typed" aria-hidden="true">
+            {typed || "Your signature will look like this"}
+          </span>
+        </>
       )}
       <button type="button" className="btn sm" onClick={clear}>Clear</button>
       <input type="hidden" name="signature" value={dataUrl} />

@@ -44,7 +44,7 @@ export default async function VerifyPage(props: {
     : null;
   return (
     <AuthCard title="Check a signing certificate" subtitle="Enter the ID printed at the bottom of the certificate">
-      <CertificateLookupForm defaultId={id} />
+      <CertificateLookupForm defaultId={id === "UNKNOWN" ? "" : id} />
       {view ? (
         <>
           <AuthNotice tone="ok" title="This certificate is genuine" text="Issued by Oaktree Solutions through Oakportal" />

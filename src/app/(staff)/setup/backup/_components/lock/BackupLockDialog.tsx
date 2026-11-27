@@ -11,6 +11,7 @@ import { SetBackupLockForm } from "./SetBackupLockForm";
 // behind it. Passwords are never shown back.
 export function BackupLockDialog({ locked }: { locked: boolean }) {
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   const label = locked ? "Change password" : "Set password";
   return (
     <>
@@ -24,18 +25,15 @@ export function BackupLockDialog({ locked }: { locked: boolean }) {
           {locked ? (
             <>
               <p className="s">Earlier backups keep the password they were made with. A locked backup can be opened with its password alone, offline.</p>
-              <ChangeBackupLockForm />
               <RemoveBackupLockForm />
+              <ChangeBackupLockForm onClose={close} />
             </>
           ) : (
             <>
               <p className="s">Once a password is set, every backup made after that is encrypted with it.</p>
-              <SetBackupLockForm />
+              <SetBackupLockForm onClose={close} />
             </>
           )}
-        </div>
-        <div className="acts">
-          <Button onClick={() => setOpen(false)}>Close</Button>
         </div>
       </Dialog>
     </>

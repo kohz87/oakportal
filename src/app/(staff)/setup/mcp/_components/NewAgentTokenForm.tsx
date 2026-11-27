@@ -20,10 +20,10 @@ const EXPIRY_OPTIONS = [
 ];
 
 // Makes an agent token. The token is shown once after it is made; the form is replaced by it until the dialog closes.
-export function NewAgentTokenForm({ tools }: { tools: readonly ToolOption[] }) {
+export function NewAgentTokenForm({ tools, onClose }: { tools: readonly ToolOption[]; onClose: () => void }) {
   const [state, formAction, pending] = useActionState(createAgentTokenAction, INITIAL);
   if (state.revealed) {
-    return <TokenReveal token={state.revealed.token} message={"Token made for " + state.revealed.label + "."} />;
+    return <TokenReveal token={state.revealed.token} message={"Token made for " + state.revealed.label + "."} onClose={onClose} />;
   }
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
@@ -44,6 +44,7 @@ export function NewAgentTokenForm({ tools }: { tools: readonly ToolOption[] }) {
         ))}
       </fieldset>
       <div className="acts">
+        <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Make token
         </Button>

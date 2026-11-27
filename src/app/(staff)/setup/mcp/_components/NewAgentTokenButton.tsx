@@ -14,7 +14,7 @@ export function NewAgentTokenButton({ tools }: { tools: readonly ToolOption[] })
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Connect an agent">
         <h2>Connect an agent</h2>
-        <NewAgentTokenForm tools={tools} />
+        <NewAgentTokenForm tools={tools} onClose={() => setOpen(false)} />
       </Dialog>
     </>
   );

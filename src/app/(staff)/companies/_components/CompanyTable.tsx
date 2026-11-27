@@ -33,7 +33,7 @@ const COLUMNS: DataColumn<CompanyRowView>[] = [
     width: "nowrap",
     render: (row) => fyeLabel(row.financialYearEnd.day, row.financialYearEnd.month) ?? "—",
   },
-  { key: "ownerName", label: "Owner", render: (row) => row.ownerName ?? "—" },
+  { key: "ownerName", label: "Owner", width: "nowrap", render: (row) => row.ownerName ?? "—" },
   { key: "status", label: "ACRA status", render: (row) => humanizeEnum(row.status) },
   { key: "address", label: "Address", render: (row) => row.address ?? "—" },
   { key: "entityType", label: "Type", render: (row) => humanizeEnum(row.entityType) },

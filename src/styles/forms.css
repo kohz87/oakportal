@@ -23,3 +23,13 @@
 /* A fieldset of fields spaces them like a form (14px); a grid of fields keeps equal columns whatever the count. */
 fieldset.fs.form-gap { gap: 14px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+/* Public form: one question (label, help, control), a file control, a choice list and the Submit row. */
+.pub-form { display: flex; flex-direction: column; gap: 16px; }
+.pub-seen { position: absolute; opacity: 0; }
+.pub-row { display: flex; flex-direction: column; gap: 6px; }
+.pub-label { font-weight: 600; display: block; }
+.pub-file { display: flex; flex-direction: column; gap: 10px; }
+.pub-file .btn { align-self: flex-start; }
+fieldset.fs.pub-choice { gap: 0; }
+.pub-acts { justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 480px) { .pub-acts .btn { flex: 1 1 100%; justify-content: center; } }

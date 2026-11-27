@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDismiss } from "@/components/shell/useDismiss";
 import { PLACEHOLDER_CATALOGUE, REPEAT_BLOCKS, type PlaceholderEntry, type RepeatBlock } from "@/lib/templates/placeholder-catalogue";
 import { Icon } from "@/components/ui";
 
@@ -14,12 +15,15 @@ const GROUPS = ["Company", "Contact", "Firm", "Date"] as const;
 // Insert menu for field placeholders and repeat blocks, from the same catalogue the data builder uses.
 export function PlaceholderMenu({ onPickField, onPickRepeat }: PlaceholderMenuProps) {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
   const pick = (action: () => void) => {
     action();
     setOpen(false);
   };
   return (
-    <div className="tpl-pop-anchor">
+    <div className="tpl-pop-anchor" ref={ref}>
       <button type="button" className="btn sm" aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="plus" size={15} />
         Insert field

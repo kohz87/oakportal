@@ -28,14 +28,17 @@
 
 /* Companies list: the tools row (search left, Views and Columns right) and the Views menu. */
 .co-tools-r { display: flex; gap: 8px; align-items: center; margin-left: auto; }
-.co-more-pop { min-width: 260px; max-width: calc(100vw - 32px); }
+.co-more-pop { width: 320px; min-width: 260px; max-width: min(340px, calc(100vw - 32px)); }
 @media (max-width: 600px) {
   /* Anchor to the right-hand tool group (not the narrow Views button) so the menu stays inside the card. */
   .co-tools-r { position: relative; }
   .co-tools-r > .co-more { position: static; }
-  .co-more-pop { right: 0; left: auto; min-width: 0; width: min(280px, calc(100vw - 64px)); }
+  .co-tools-r .co-more-pop { right: 0; left: auto; min-width: 0; width: min(280px, calc(100vw - 64px)); }
 }
-.co-views { display: flex; flex-direction: column; gap: 10px; }
+.co-views { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.co-views > form { flex-wrap: nowrap; }
+.co-views > form > :first-child { flex: 1 1 auto; min-width: 0; }
+.co-views .chips { flex-wrap: wrap; }
 .co-bulk { margin-bottom: 8px; gap: 10px; }
 .co-bulk > * { min-width: 0; }
 /* Documents tab: the inline drop strip and the request form's tight grid. */

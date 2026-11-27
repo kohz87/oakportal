@@ -9,7 +9,7 @@ export interface PublicFormActionsProps {
 // Submit comes first in the markup so Enter submits; saving keeps the answers for later.
 export function PublicFormActions({ submitUrl, saveUrl, canSave }: PublicFormActionsProps) {
   return (
-    <div className="acts" style={{ justifyContent: "flex-end", flexWrap: "wrap" }}>
+    <div className="acts pub-acts">
       <Button type="submit" variant="primary" formAction={submitUrl} icon="send">
         Submit
       </Button>

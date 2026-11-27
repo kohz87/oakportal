@@ -1,0 +1,16 @@
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Icon } from "@/components/ui/Icon";
+
+// A staff page or record that does not exist in this workspace. Rendered inside the app shell.
+export default function StaffNotFound() {
+  return (
+    <div className="empty">
+      <Icon name="inbox" size={22} />
+      <b>Not found</b>
+      <span>This page or record does not exist, or it is not in this workspace.</span>
+      <ButtonLink href="/" variant="primary">
+        Back to Home
+      </ButtonLink>
+    </div>
+  );
+}

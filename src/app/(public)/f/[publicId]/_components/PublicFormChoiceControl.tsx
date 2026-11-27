@@ -11,7 +11,7 @@ export function PublicFormChoiceControl({ field, chosen }: PublicFormChoiceContr
   const multiple = field.type === "MULTIPLE_CHOICE";
   const name = answerInputName(field.key);
   return (
-    <fieldset className="fs" style={{ gap: 0 }}>
+    <fieldset className="fs pub-choice">
       {field.options.map((option) => (
         <label key={option.value} className="tgl">
           <input

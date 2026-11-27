@@ -195,3 +195,7 @@ src/components/public/PreviewFreeze.tsx — Switches off every control inside a 
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
 src/components/ui/register-overlay.test.ts — Its test
 src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one
+src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the viewport (observers).
+src/components/shell/schedule-palette-search.test.ts — Tests that a slow answer for an older query is dropped and that a cancelled timer never searches.
+src/components/shell/schedule-palette-search.ts — Runs one palette search after a pause and delivers the answer only while it is the newest; returns a cancel function.
+src/components/shell/use-scroll-active-into-view.ts — Hook: scrolls the active item of a sideways strip to its middle.

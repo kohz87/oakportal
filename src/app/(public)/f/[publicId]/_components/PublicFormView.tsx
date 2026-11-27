@@ -24,13 +24,13 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
       {/* A one-pixel image counts the view once per browser session; the server sets the cookie. Not in the staff preview. */}
       {preview ? null : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={base + "/seen"} alt="" width={1} height={1} aria-hidden="true" style={{ position: "absolute", opacity: 0 }} />
+        <img src={base + "/seen"} alt="" width={1} height={1} aria-hidden="true" className="pub-seen" />
       )}
       {form.notice ? <PublicFormNotice code={form.notice} /> : null}
       {form.resumeUrl ? <PublicFormResumeLink url={form.resumeUrl} /> : null}
-      <form method="post" encType="multipart/form-data" action={submitUrl} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <form method="post" encType="multipart/form-data" action={submitUrl} className="pub-form">
         {/* The first submit button in the form is the one Enter presses; this keeps Enter from triggering an upload. */}
-        <button type="submit" tabIndex={-1} aria-hidden="true" style={{ display: "none" }} />
+        <button type="submit" tabIndex={-1} aria-hidden="true" hidden />
         {form.draftToken ? <input type="hidden" name="draft" value={form.draftToken} /> : null}
         {form.linkToken ? <input type="hidden" name="link" value={form.linkToken} /> : null}
         {form.fields.map((field) => (
@@ -40,6 +40,7 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
             value={form.answers[field.key]}
             storedName={storedByKey.get(field.key) ?? null}
             uploadUrl={uploadUrl}
+            onDraft={form.draftToken !== null}
           />
         ))}
         <PublicFormActions submitUrl={submitUrl} saveUrl={saveUrl} canSave={form.canSave} />

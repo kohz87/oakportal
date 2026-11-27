@@ -15,7 +15,7 @@ export function NewAgreementButton({ companyId, options }: { companyId: string; 
       </Button>
       <Dialog open={open} onClose={close} label="New service agreement">
         <h2>New service agreement</h2>
-        <NewAgreementForm companyId={companyId} options={options} />
+        <NewAgreementForm companyId={companyId} options={options} onCancel={close} />
       </Dialog>
     </>
   );

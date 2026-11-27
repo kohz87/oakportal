@@ -11,10 +11,12 @@ import { CheckGroup } from "./CheckGroup";
 export interface NewAgreementFormProps {
   companyId: string;
   options: AgreementFormOptions;
+  /** Closes the dialog; the Cancel button shows only when this is given. */
+  onCancel?: () => void;
 }
 
 // Starts a draft agreement. On success the server opens the agreement page, where fees and field values are completed.
-export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) {
+export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createAgreementAction, null);
   const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
   return (
@@ -57,12 +59,13 @@ export function NewAgreementForm({ companyId, options }: NewAgreementFormProps) 
         emptyText="This company has no current officers."
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
+      <FormError state={state} />
       <div className="acts co-end">
+        {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
         <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
           {pending ? "Creating…" : "Create draft"}
         </Button>
       </div>
-      <FormError state={state} />
     </form>
   );
 }

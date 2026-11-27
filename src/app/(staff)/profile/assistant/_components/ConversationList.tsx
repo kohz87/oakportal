@@ -18,7 +18,7 @@ export function ConversationList({ items }: { items: ConversationSummary[] }) {
               <ButtonLink href={"/profile/assistant?open=" + encodeURIComponent(item.id)} size="sm">
                 Open
               </ButtonLink>
-              <DeleteConversationButton id={item.id} />
+              <DeleteConversationButton id={item.id} title={item.title} />
             </span>
           }
         />

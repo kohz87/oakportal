@@ -7,7 +7,7 @@ import type { FormActionState } from "../../../_lib/form-action-state";
 import { FIELD_TYPE_OPTIONS } from "../../../_lib/field-type-label";
 
 // Adds a question at the end of the form. Choices are read only for choice types.
-export function AddFieldForm({ formId }: { formId: string }) {
+export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () => void }) {
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(addFormFieldAction, null);
   return (
     <form action={formAction} className="stack">
@@ -26,6 +26,7 @@ export function AddFieldForm({ formId }: { formId: string }) {
       </Field>
       {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
       <div className="acts">
+        <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Add question</Button>
       </div>
     </form>
