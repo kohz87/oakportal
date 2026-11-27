@@ -53,6 +53,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
                     />
                   </Field>
                 ))}
+                {Object.keys(item.fieldValues).length === 0 ? <span aria-hidden="true" /> : null}
               </div>
               {item.fees.map((fee, feeIndex) => (
                 <div key={fee.id} className="grid min-200">

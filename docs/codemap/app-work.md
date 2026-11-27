@@ -593,3 +593,9 @@ src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Do
 src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage
 src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
+src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
+src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above
+src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field (undefined, null or id)
+src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an \"(archived)\" mark
+src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
+src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial

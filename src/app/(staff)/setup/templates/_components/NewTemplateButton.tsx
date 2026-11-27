@@ -1,30 +1,21 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
-import { createTemplateAction } from "../actions/create-template-action";
+import { useState } from "react";
+import { Button, Dialog } from "@/components/ui";
+import { NewTemplateForm } from "./NewTemplateForm";
 
-// Creates an empty template and opens its editor.
+// The New Word template button and its name dialog. Cancelling creates nothing.
 export function NewTemplateButton() {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const create = () =>
-    start(async () => {
-      const result = await createTemplateAction({});
-      if (result.ok && result.id) {
-        router.push("/setup/templates/" + result.id);
-        return;
-      }
-      setError(result.error ?? "The template could not be created.");
-    });
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" icon="plus" disabled={pending} onClick={create}>
+      <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
         New Word template
       </Button>
-      {error ? <span role="alert" className="notice">{error}</span> : null}
+      <Dialog open={open} onClose={() => setOpen(false)} label="New Word template">
+        <h2>New Word template</h2>
+        <NewTemplateForm onCancel={() => setOpen(false)} />
+      </Dialog>
     </>
   );
 }

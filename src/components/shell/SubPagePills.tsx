@@ -5,7 +5,7 @@ import { cx } from "@/components/ui/cx";
 import type { NavPage } from "@/lib/nav/routes";
 import { pageBadge } from "./page-badge";
 import type { BadgeMap } from "./types";
-import { useScrollActiveIntoView } from "./use-scroll-active-into-view";
+import { PriorityNav } from "./PriorityNav";
 
 export interface SubPagePillsProps {
   group: string;
@@ -16,19 +16,25 @@ export interface SubPagePillsProps {
 
 /** The pill switcher listing the pages inside the current Setup group. */
 export function SubPagePills({ group, pages, currentId, badges }: SubPagePillsProps) {
-  const strip = useScrollActiveIntoView<HTMLElement>("a.on", currentId);
   return (
-    <nav className="ssn" aria-label={group + " settings"} ref={strip}>
-      {pages.map((page) => {
+    <PriorityNav
+      as="nav"
+      className="ssn"
+      aria-label={group + " settings"}
+      items={pages.map((page) => {
         const on = page.id === currentId;
         const badge = pageBadge(page, badges);
-        return (
-          <Link key={page.id} href={page.path} className={cx(on && "on")} aria-current={on ? "page" : undefined}>
-            {page.label}
-            {badge ? <span className="n">{badge.count}</span> : null}
-          </Link>
-        );
+        return {
+          key: page.id,
+          active: on,
+          render: (inMenu: boolean) => (
+            <Link href={page.path} className={cx(!inMenu && on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
+              {page.label}
+              {badge ? <span className="n">{badge.count}</span> : null}
+            </Link>
+          ),
+        };
       })}
-    </nav>
+    />
   );
 }

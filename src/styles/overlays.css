@@ -1,7 +1,7 @@
 /* Oakportal overlays: scrim, modal, drawer, toast */
 .toast-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
 .toast{background:var(--ink);color:var(--onOak);padding:11px 18px;border-radius:22px;max-width:100%;text-align:center;overflow-wrap:anywhere;font-weight:600;font-size:14px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-@media(max-width:900px){.toast-wrap{bottom:calc(136px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:900px){.toast-wrap{bottom:calc(var(--dock-h) + var(--fab-h) + 6px + env(safe-area-inset-bottom,0px))}}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(15,15,20,.35);backdrop-filter:blur(2px);display:flex;justify-content:center;align-items:flex-start;padding:max(60px,8vh) 16px 16px;overflow-y:auto}
 .modal{width:min(640px,100%);margin-bottom:auto;background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
 /* One button row in every dialog and drawer: Cancel or Close first, the primary last, pushed right as in the mockup. */

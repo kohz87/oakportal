@@ -12,5 +12,5 @@ export interface CalendarChipProps {
 // One filing on a calendar day: its short name and the client, toned by status.
 export function CalendarChip({ item, day, todayKey }: CalendarChipProps) {
   const label = shortFilingLabel(item.ruleCode, item.ruleName) + " " + (item.companyName ? shortCompanyName(item.companyName) : "");
-  return <span className={"cal-chip " + calendarChipTone(item, day, todayKey)}>{label}</span>;
+  return <span className={"cal-chip " + calendarChipTone(item, day, todayKey)} title={label}>{label}</span>;
 }

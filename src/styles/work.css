@@ -63,8 +63,11 @@
 .cal-day{min-height:64px;padding:4px;border-radius:8px;display:flex;flex-direction:column;gap:2px;background:var(--bg);color:var(--ink);overflow:hidden}
 .cal-day.hol{background:var(--amberBg)}
 .cal-n{font-size:12px;font-weight:700}
-.cal-hol{font-size:11px;color:var(--amber)}
-.cal-more{font-size:11px;color:var(--muted)}
+.cal-hol{font-size:11px;color:var(--amber);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-more{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.cal-grid{gap:3px}.cal-day{padding:3px;min-height:58px}.cal-hol,.cal-more{font-size:10px}.cal-more-w{display:none}
+/* A day cell is about 45px wide: filings become toned bars (the full name stays in the chip title and the drawer) and "+N" counts the rest. */
+.cal-day .cal-chip.cal-chip{height:5px;padding:0;font-size:0;border-radius:3px;background:currentColor}}
 .cal-chip{font-size:11px;padding:1px 4px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal-chip.filed{background:var(--oakSoft);color:var(--oakDeep)}
 .cal-chip.overdue{background:var(--redBg);color:var(--red)}

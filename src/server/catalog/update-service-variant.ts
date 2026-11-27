@@ -28,7 +28,8 @@ export async function updateServiceVariant(ctx: Ctx, input: unknown) {
         const family = await tx.serviceFamily.findFirst({ where: { id: patch.familyId, deletedAt: null }, select: { id: true } });
         if (!family) throw new NotFoundError("Service family not found.");
       }
-      if (patch.sowPartialId) {
+      // Only a changed scope is checked: a variant may keep a partial that was archived after it was chosen.
+      if (patch.sowPartialId && patch.sowPartialId !== before.sowPartialId) {
         const partial = await tx.templatePartial.findFirst({ where: { id: patch.sowPartialId, deletedAt: null }, select: { id: true } });
         if (!partial) throw new NotFoundError("Scope of work not found.");
       }

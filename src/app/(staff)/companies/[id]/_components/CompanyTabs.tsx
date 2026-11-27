@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { PriorityNav } from "@/components/shell/PriorityNav";
 import { cx } from "@/components/ui/cx";
 import { COMPANY_TABS, type CompanyTab } from "./company-tabs";
 
@@ -7,27 +10,33 @@ export interface CompanyTabsProps {
   value: CompanyTab;
 }
 
-// The client page's tabs: the mockup's .tabs row, which wraps onto more lines on a narrow screen instead of scrolling.
-// Each tab is a link to ?tab=.
+// The client page's tabs: the mockup's .tabs row on one line. Tabs that do not fit collapse into a More menu and the open
+// tab always stays visible. Each tab is a link to ?tab=.
 export function CompanyTabs({ companyId, value }: CompanyTabsProps) {
   return (
-    <div className="tabs" role="tablist" aria-label="Client page sections">
-      {COMPANY_TABS.map((tab) => {
+    <PriorityNav
+      className="tabs"
+      role="tablist"
+      aria-label="Client page sections"
+      items={COMPANY_TABS.map((tab) => {
         const on = tab.value === value;
-        return (
-          <Link
-            key={tab.value}
-            href={"/companies/" + companyId + "?tab=" + tab.value}
-            replace
-            scroll={false}
-            role="tab"
-            className={cx(on && "on")}
-            aria-selected={on}
-          >
-            {tab.label}
-          </Link>
-        );
+        return {
+          key: tab.value,
+          active: on,
+          render: (inMenu: boolean) => (
+            <Link
+              href={"/companies/" + companyId + "?tab=" + tab.value}
+              replace
+              scroll={false}
+              role={inMenu ? "menuitem" : "tab"}
+              className={cx(on && !inMenu && "on")}
+              aria-selected={inMenu ? undefined : on}
+            >
+              {tab.label}
+            </Link>
+          ),
+        };
       })}
-    </div>
+    />
   );
 }

@@ -42,7 +42,10 @@ export function buildCertificateInput(
         ip: r.signedIp ?? r.consentIp,
         userAgent: r.signedUserAgent ?? r.consentUserAgent,
       })),
-    events: bundle.events.map((e) => ({
+    // The envelope-level "sent" event repeats the per-signer ones, so it is left out when signers have their own.
+    events: bundle.events
+      .filter((e) => !(e.action === "SENT" && !e.recipientId && bundle.events.some((o) => o.action === "SENT" && o.recipientId)))
+      .map((e) => ({
       at: e.createdAt,
       label: certificateEventLabel(e.action, eventChange(e.metadata)),
       who: recipientName(e.recipientId),

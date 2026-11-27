@@ -1,24 +1,72 @@
+"use client";
+
+import { useState } from "react";
+import { TextInput } from "@/components/ui";
+
 export interface CheckGroupProps {
   name: string;
   legend: string;
   options: readonly { value: string; label: string }[];
   emptyText: string;
+  /** For a long list: a search box above it, the ticked rows first, and only a few of the others until the person types. */
+  searchable?: boolean;
 }
 
+const SHOWN_UNTICKED = 8;
+
 // A set of checkboxes that post under one name. Used by the new-agreement form (mockup .fs and .tgl).
-export function CheckGroup({ name, legend, options, emptyText }: CheckGroupProps) {
+export function CheckGroup({ name, legend, options, emptyText, searchable = false }: CheckGroupProps) {
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  let rows = options;
+  let hidden = 0;
+  if (searchable) {
+    const chosen = options.filter((o) => ticked.has(o.value));
+    const others = options.filter((o) => !ticked.has(o.value) && (needle === "" || o.label.toLowerCase().includes(needle)));
+    const limit = needle === "" ? SHOWN_UNTICKED : others.length;
+    rows = [...chosen, ...others.slice(0, limit)];
+    hidden = others.length - Math.min(limit, others.length);
+  }
+  function toggle(value: string, on: boolean) {
+    setTicked((cur) => {
+      const next = new Set(cur);
+      if (on) next.add(value);
+      else next.delete(value);
+      return next;
+    });
+  }
   return (
     <fieldset className="fs field">
       <legend>{legend}</legend>
       {options.length === 0 ? <p className="foot-note">{emptyText}</p> : null}
-      {options.map((option) => (
+      {searchable && options.length > SHOWN_UNTICKED ? (
+        <TextInput
+          type="search"
+          value={query}
+          placeholder="Search by name"
+          aria-label={"Search: " + legend}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+        />
+      ) : null}
+      {rows.map((option) => (
         <label key={option.value} className="tgl">
-          <input type="checkbox" name={name} value={option.value} />
+          <input
+            type="checkbox"
+            name={name}
+            value={option.value}
+            {...(searchable ? { checked: ticked.has(option.value), onChange: (e: React.ChangeEvent<HTMLInputElement>) => toggle(option.value, e.target.checked) } : {})}
+          />
           <span>
             <b>{option.label}</b>
           </span>
         </label>
       ))}
+      {searchable && hidden > 0 ? <p className="foot-note">{needle === "" ? hidden + " more. Type a name to find them." : hidden + " more"}</p> : null}
+      {searchable && needle !== "" && rows.length === 0 ? <p className="foot-note">No company matches.</p> : null}
     </fieldset>
   );
 }

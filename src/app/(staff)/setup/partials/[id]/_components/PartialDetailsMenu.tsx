@@ -42,7 +42,7 @@ export function PartialDetailsMenu({ value, onChange }: PartialDetailsMenuProps)
           <Field label="Description">
             <TextInput value={value.description} onChange={(event) => onChange({ ...value, description: event.target.value })} maxLength={1000} />
           </Field>
-          <div className="acts">
+          <div className="acts end">
             <Button variant="primary" onClick={() => setOpen(false)}>Done</Button>
           </div>
           <span className="foot-note">The details are saved when you publish the version.</span>

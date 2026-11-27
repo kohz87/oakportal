@@ -5,6 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { createServiceVariant } from "@/server/catalog/create-service-variant";
 import { updateServiceVariant } from "@/server/catalog/update-service-variant";
 import { readDisplayOrder } from "../_lib/read-display-order";
+import { readScopeField } from "../_lib/read-scope-field";
 import { readFormText } from "../../../_shared/read-form-text";
 import { readOptionalText } from "../../../_shared/read-optional-text";
 import type { ActionResult, ActionState } from "../../../_shared/action-result";
@@ -21,7 +22,7 @@ export async function saveVariantAction(_previous: ActionState, formData: FormDa
     customCadenceLabel: readOptionalText(formData, "customCadenceLabel"),
     displayOrder: readDisplayOrder(readFormText(formData, "displayOrder")),
     monitoringProfiles: formData.getAll("monitoringProfiles").map(String),
-    sowPartialId: readOptionalText(formData, "sowPartialId"),
+    sowPartialId: readScopeField(formData),
   };
   try {
     const ctx = await requireCtx();

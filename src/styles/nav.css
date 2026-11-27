@@ -46,10 +46,12 @@
 .pal-item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer}
 .pal-item.on,.pal-item:hover{background:var(--soft);text-decoration:none}
 .pal-item>span:last-child{color:var(--muted);font-size:12.5px}
+/* Phone dock and the Ask Score button above it: the content padding, the button and the toast offset all derive from these. */
+:root{--dock-h:84px;--fab-h:46px}
 @media(max-width:900px){
  .side{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;flex-direction:row;justify-content:space-around;border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
  .side .dk{flex:1}.side .dk.x{display:none}
- .main{padding:14px 16px 150px}
+ .main{padding:14px 16px calc(var(--dock-h) + var(--fab-h) + 20px)}
  .notice{display:none}
 }
 .search span:not(.kbd){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -58,19 +60,29 @@
 @media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}.brand b{display:none}}
 /* Phones: brand and actions on the first row, the two pickers share the second, search takes the third. */
 @media(max-width:600px){.top{gap:8px}.brand{order:1;flex:1 1 auto}.top .sp{order:2}.top>.cosel{order:3;flex:1 1 calc(50% - 4px);max-width:none;font-size:13px;padding-left:12px}.top>.search{order:4;flex:1 1 100%;max-width:none}}
-@media(max-width:900px){.ssn{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:8px}.ssn a{flex:0 0 auto;scroll-snap-align:start}.sn-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-inline-end:32px;mask-image:var(--strip-mask);scroll-snap-type:x proximity;scroll-padding-inline:8px}.sn{flex:0 0 auto;scroll-snap-align:start}}
 /* On phones the four section tabs share one line. */
 @media(max-width:600px){.sn-tabs{column-gap:16px}.sn{font-size:14px}}
 /* Narrow phones: the six dock labels must fit their pill ("Documents" is the longest). */
 @media(max-width:480px){.side{gap:2px;padding-inline:4px}.dk{font-size:11px;letter-spacing:-.02em}}
 @media(max-width:360px){.side{gap:0;padding-inline:2px}.dk{font-size:10px;letter-spacing:-.04em}}
-/* Setup pills: a little tighter on tablets so they fit; on phones they scroll and fade out at the right edge like the section tabs. */
+/* Setup pills: a little tighter on tablets so they fit; what still does not fit goes into the More menu (PriorityNav). */
 @media(max-width:900px){.ssn a{padding:0 11px}}
-@media(max-width:600px){.ssn{box-shadow:inset 0 0 0 1px var(--hair);padding-inline-end:28px;mask-image:var(--strip-mask)}}
-/* A strip that scrolls sideways fades the edge that has more behind it (use-scroll-active-into-view sets data-start / data-end). */
-.sn-tabs,.ssn,.tabs{--fl:0px;--fr:30px;--strip-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
-.sn-tabs[data-start="false"],.ssn[data-start="false"],.tabs[data-start="false"]{--fl:28px}
-.sn-tabs[data-end="true"],.ssn[data-end="true"],.tabs[data-end="true"]{--fr:0px}
+@media(max-width:600px){.ssn{box-shadow:inset 0 0 0 1px var(--hair)}}
+/* Priority+ strips (PriorityNav): one line, never sideways scrolling. A tab that does not fit is moved out of sight (still
+   measurable) and listed in the trailing More menu; the active tab always stays. Before the first measure the strip clips. */
+.pn.pn{position:relative;flex-wrap:nowrap;max-width:100%}
+.pn:not([data-ready]){overflow:hidden}
+.pn-i{display:contents}
+.pn-i>*{flex:0 0 auto;white-space:nowrap}
+.pn-i[data-off],.pn-more[data-off]{display:block;position:absolute;left:0;top:0;width:max-content;visibility:hidden;pointer-events:none}
+.pn-more{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
+.pn-btn{cursor:pointer;border:0;background:none;font-family:inherit;white-space:nowrap}
+.pn-btn span{font-size:11px;margin-left:5px}
+.ssn .pn-btn{display:inline-flex;align-items:center;height:32px;padding:0 11px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.ssn .pn-btn:hover,.ssn .pn-btn[aria-expanded="true"]{color:var(--ink)}
+.pn-more .pop.pn-pop{top:100%;margin-top:6px;right:0}
+.pn .pn-pop a,.pn .pn-pop button{height:auto;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none;white-space:nowrap}
+.pn .pn-pop .n{margin-left:auto;font-size:12px;color:var(--muted);opacity:1}
 /* Notifications: the mockup's card with a list of rows. On phones it anchors to the top bar, not the bell, so it never runs off the left edge. */
 @media(max-width:600px){.top{position:relative}.top .rel:has(>.notif-card){position:static}.card.notif-card{width:min(340px,100%)}}
 .card.notif-card{background:var(--card);position:absolute;right:0;top:46px;z-index:45;width:min(340px,86vw);padding:14px 16px}

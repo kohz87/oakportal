@@ -1,7 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError } from "@/lib/errors";
+import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { requirePersonWriter } from "./require-person-writer";
@@ -13,6 +13,11 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
   await getScopedDb(ctx).$transaction(async (tx) => {
     const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
     if (!existing) throw new NotFoundError("Partial not found.");
+    // A service variant keeps a plain id for its scope of work, so the check is here.
+    const users = await tx.serviceVariant.findMany({ where: { sowPartialId: id, deletedAt: null }, select: { name: true }, take: 3 });
+    if (users.length > 0) {
+      throw new ConflictError("This partial is the scope of work of " + users.map((v) => v.name).join(", ") + ". Choose another scope there first.");
+    }
     await tx.templatePartial.update({ where: { id }, data: { deletedAt: new Date() } });
     await writeAudit(tx, ctx, {
       action: "PARTIAL_ARCHIVED",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Button, Dialog, Field, TextInput } from "@/components/ui";
+import { Button, Dialog, Field, TextInput, useToast } from "@/components/ui";
 import { fixRecipientEmailAction } from "../actions/fix-recipient-email-action";
 import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
 import { EsigningMessage } from "./EsigningMessage";
@@ -17,9 +17,13 @@ export interface FixRecipientEmailFormProps {
 // A dialog that corrects a waiting signer's email and sends the link to the new address.
 export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, currentEmail }: FixRecipientEmailFormProps) {
   const [state, formAction, pending] = useActionState(fixRecipientEmailAction, IDLE_ESIGNING_STATE);
+  const { toast } = useToast();
   useEffect(() => {
-    if (state.ok && state.message) onClose();
-  }, [state, onClose]);
+    if (state.ok && state.message) {
+      toast(state.message);
+      onClose();
+    }
+  }, [state, onClose, toast]);
   return (
     <Dialog open={open} onClose={onClose} label="Fix and resend">
       <h2>Fix and resend</h2>

@@ -12,7 +12,7 @@ export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
       {signers.length === 0 ? (
         <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />
       ) : (
-        signers.map((recipient) => <SignerRow key={recipient.id} recipient={recipient} />)
+        signers.map((recipient) => <SignerRow key={recipient.id} recipient={recipient} envelopeStatus={envelope.status} />)
       )}
       {copies.length > 0 ? (
         <div className="list">

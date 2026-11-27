@@ -1736,3 +1736,5 @@ src/app/(staff)/profile/signature/_lib/signature-font-loaded.ts — Waits for th
 src/app/not-found.tsx — Root 404 using the auth card.
 src/app/(public)/s/[token]/_lib/fit-font-size.test.ts — Tests for `fitFontSize`.
 src/app/(public)/s/[token]/_lib/fit-font-size.ts — Largest font size that fits a width.
+src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form inside the dialog
+src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog

@@ -198,5 +198,7 @@ src/components/ui/register-overlay.ts — Overlay stack so Escape closes only th
 src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the viewport (observers).
 src/components/shell/schedule-palette-search.test.ts — Tests that a slow answer for an older query is dropped and that a cancelled timer never searches.
 src/components/shell/schedule-palette-search.ts — Runs one palette search after a pause and delivers the answer only while it is the newest; returns a cancel function.
-src/components/shell/use-scroll-active-into-view.ts — Hook: scrolls the active item of a sideways strip to its middle.
 src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.
+src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
+src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible.
+src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.

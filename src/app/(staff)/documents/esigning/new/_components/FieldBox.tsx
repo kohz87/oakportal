@@ -40,8 +40,6 @@ export function FieldBox({ field, colour, label, selected, readOnly, onSelect, o
     "--w": field.rect.width * 100 + "%",
     "--h": field.rect.height * 100 + "%",
     "--c": colour,
-    // A read-only box is a thumbnail on the review step: scale its text and border down with the page.
-    ...(readOnly ? { fontSize: 7, padding: "0 3px", borderWidth: 1, borderRadius: 3 } : {}),
   } as CSSProperties;
   return (
     <div

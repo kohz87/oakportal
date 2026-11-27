@@ -799,3 +799,4 @@ tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outc
 ## tests/helpers
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
+tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules

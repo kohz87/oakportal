@@ -1,30 +1,21 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui";
-import { createPartialAction } from "../actions/create-partial-action";
+import { useState } from "react";
+import { Button, Dialog } from "@/components/ui";
+import { NewPartialForm } from "./NewPartialForm";
 
-// Creates an empty partial and opens its editor.
+// The New Word partial button and its name dialog. Cancelling creates nothing.
 export function NewPartialButton() {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const create = () =>
-    start(async () => {
-      const result = await createPartialAction();
-      if (result.ok && result.id) {
-        router.push("/setup/partials/" + result.id);
-        return;
-      }
-      setError(result.error ?? "The partial could not be created.");
-    });
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="primary" icon="plus" disabled={pending} onClick={create}>
+      <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
         New Word partial
       </Button>
-      {error ? <span role="alert" className="notice">{error}</span> : null}
+      <Dialog open={open} onClose={() => setOpen(false)} label="New Word partial">
+        <h2>New Word partial</h2>
+        <NewPartialForm onCancel={() => setOpen(false)} />
+      </Dialog>
     </>
   );
 }

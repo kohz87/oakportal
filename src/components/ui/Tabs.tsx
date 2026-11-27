@@ -1,5 +1,7 @@
 "use client";
 
+import { PriorityNav } from "@/components/shell/PriorityNav";
+
 export interface TabItem {
   value: string;
   label: string;
@@ -12,24 +14,31 @@ export interface TabsProps {
   label?: string;
 }
 
+// A tab row on one line; tabs that do not fit collapse into a More menu (the open tab always stays visible).
 export function Tabs({ items, value, onChange, label }: TabsProps) {
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
-      {items.map((item) => {
+    <PriorityNav
+      className="tabs"
+      role="tablist"
+      aria-label={label}
+      items={items.map((item) => {
         const on = item.value === value;
-        return (
-          <button
-            key={item.value}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            className={on ? "on" : undefined}
-            onClick={() => onChange(item.value)}
-          >
-            {item.label}
-          </button>
-        );
+        return {
+          key: item.value,
+          active: on,
+          render: (inMenu: boolean) => (
+            <button
+              type="button"
+              role={inMenu ? "menuitem" : "tab"}
+              aria-selected={inMenu ? undefined : on}
+              className={on && !inMenu ? "on" : undefined}
+              onClick={() => onChange(item.value)}
+            >
+              {item.label}
+            </button>
+          ),
+        };
       })}
-    </div>
+    />
   );
 }

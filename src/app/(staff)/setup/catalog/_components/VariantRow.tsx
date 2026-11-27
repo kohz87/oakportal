@@ -1,11 +1,12 @@
 import { ButtonLink } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { PermissionError } from "@/lib/errors";
-import { listPartials } from "@/server/templates/list-partials";
 import { listFeeTemplates } from "@/server/billing/fee-templates/list-fee-templates";
 import type { ServiceVariantDto } from "@/server/catalog/to-service-variant-dto";
 import { defaultFeeText } from "../_lib/default-fee-text";
 import { cadenceLabel } from "../_lib/cadence-label";
+import { loadScopePartials } from "../_lib/load-scope-partials";
+import { scopeLabel } from "../_lib/scope-label";
+import { scopeSelectOptions } from "../_lib/scope-select-options";
 import type { AttachableRule } from "../_lib/list-attachable-rules";
 import { archiveVariantAction } from "../actions/archive-variant-action";
 import { ArchiveButton } from "./ArchiveButton";
@@ -23,11 +24,8 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
   const ctx = await requireCtx();
   const [templates, partials] = await Promise.all([
     listFeeTemplates(ctx, variant.id),
-    // Without access to partials the scope field is left out of the Edit dialog.
-    listPartials(ctx).catch((err: unknown) => {
-      if (err instanceof PermissionError) return null;
-      throw err;
-    }),
+    // One read per request for the whole page. Without access to partials the scope field is left out of the Edit dialog.
+    loadScopePartials(),
   ]);
   const scope = partials?.find((partial) => partial.id === variant.sowPartialId);
   const cadence = cadenceLabel(variant.serviceCadence, variant.customCadenceLabel);
@@ -35,7 +33,7 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
     <div className="li svc-row">
       <span className="a">
         <b>{variant.name + " · v" + variant.version}</b>
-        <span>{cadence + " · " + defaultFeeText(templates) + " · " + (scope ? "scope: " + (scope.displayName || scope.name) : "no scope of work yet")}</span>
+        <span>{cadence + " · " + defaultFeeText(templates) + " · " + (scope ? "scope: " + scopeLabel(scope) : "no scope of work yet")}</span>
       </span>
       <span className="svc-inline">
         <ButtonLink href="/setup/partials" size="sm">
@@ -54,7 +52,7 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
             monitoringProfiles: variant.monitoringProfiles,
             sowPartialId: variant.sowPartialId,
           }}
-          scopeOptions={partials?.map((partial) => ({ value: partial.id, label: partial.displayName || partial.name }))}
+          scopeOptions={partials ? scopeSelectOptions(partials, variant.sowPartialId) : undefined}
           triggerLabel="Edit"
           size="sm"
           extras={

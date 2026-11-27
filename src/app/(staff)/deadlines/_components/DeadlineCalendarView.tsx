@@ -44,12 +44,12 @@ export function DeadlineCalendarView({ data, months, search, holidays, todayKey 
               const body = (
                 <>
                   <span className="cal-n">{Number(cell.day.slice(8, 10))}</span>
-                  {holiday ? <span className="cal-hol">{holiday}</span> : null}
+                  {holiday ? <span className="cal-hol" title={holiday}>{holiday}</span> : null}
                   {entry?.items.slice(0, CHIPS_PER_DAY).map((item) => (
                     <CalendarChip key={item.id} item={item} day={cell.day} todayKey={todayKey} />
                   ))}
                   {entry && entry.items.length > CHIPS_PER_DAY ? (
-                    <span className="cal-more">+{entry.items.length - CHIPS_PER_DAY} more</span>
+                    <span className="cal-more">+{entry.items.length - CHIPS_PER_DAY}<span className="cal-more-w"> more</span></span>
                   ) : null}
                 </>
               );

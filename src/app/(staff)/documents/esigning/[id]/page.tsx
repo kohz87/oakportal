@@ -75,8 +75,9 @@ export default async function Page({ params, searchParams }: PageProps) {
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
             {envelope.status === "DECLINED" ? (
-              <ButtonLink href="#signers" variant="primary">
-                Fix and resend
+              // A declined envelope is closed for good (its links are gone), so the way on is a new envelope.
+              <ButtonLink href="/documents/esigning/new" variant="primary">
+                Start a new envelope
               </ButtonLink>
             ) : null}
             {envelope.status === "COMPLETED" && signedPdf ? (

@@ -8,7 +8,7 @@ import { currentTabPage } from "./resolve-tab-page";
 import { pageBadge } from "./page-badge";
 import { SetupTabs } from "./SetupTabs";
 import type { BadgeMap } from "./types";
-import { useScrollActiveIntoView } from "./use-scroll-active-into-view";
+import { PriorityNav } from "./PriorityNav";
 
 export interface SectionTabsProps {
   badges?: BadgeMap;
@@ -17,7 +17,6 @@ export interface SectionTabsProps {
 /** Underline tabs for the current section's visible pages. Renders nothing on Home and the profile pages. */
 export function SectionTabs({ badges = {} }: SectionTabsProps) {
   const pathname = usePathname();
-  const strip = useScrollActiveIntoView<HTMLDivElement>(".sn.on", pathname);
   if (normalizePath(pathname) === "/") return null;
   const current = currentTabPage(pathname);
   // The client-link preview sits in Clients (its tabs show) but, as in the mockup, none of them is the active one.
@@ -27,18 +26,24 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
 
   return (
     <nav className="subnav" aria-label="Section pages">
-      <div className="sn-tabs" ref={strip}>
-        {pagesInSection(current.section).map((page) => {
+      <PriorityNav
+        className="sn-tabs"
+        moreClass="sn"
+        items={pagesInSection(current.section).map((page) => {
           const on = !noneOn && page.id === current.id;
           const badge = pageBadge(page, badges);
-          return (
-            <Link key={page.id} href={page.path} className={cx("sn", on && "on")} aria-current={on ? "page" : undefined}>
-              {page.label}
-              {badge ? <span className={cx("n", badge.tone === "red" && "red")}>{badge.count}</span> : null}
-            </Link>
-          );
+          return {
+            key: page.id,
+            active: on,
+            render: (inMenu: boolean) => (
+              <Link href={page.path} className={inMenu ? undefined : cx("sn", on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
+                {page.label}
+                {badge ? <span className={cx("n", badge.tone === "red" && "red")}>{badge.count}</span> : null}
+              </Link>
+            ),
+          };
         })}
-      </div>
+      />
     </nav>
   );
 }
