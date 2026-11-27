@@ -57,6 +57,7 @@ export const createServiceVariantSchema = z
     customCadenceLabel: customLabel,
     displayOrder: z.number().int().min(0).default(0),
     monitoringProfiles: monitoring.default([]),
+    sowPartialId: id.nullable().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.serviceCadence === "CUSTOM" && !value.customCadenceLabel) {
@@ -74,6 +75,7 @@ export const updateServiceVariantSchema = z.object({
   customCadenceLabel: customLabel,
   displayOrder: z.number().int().min(0).optional(),
   monitoringProfiles: monitoring.optional(),
+  sowPartialId: id.nullable().optional(),
 });
 
 export const archiveServiceVariantSchema = z.object({ variantId: id, reason: z.string().trim().max(500).optional() });

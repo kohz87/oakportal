@@ -28,7 +28,7 @@ export function OwnerForm({ companyId, ownerUserId, ownerOptions, onDone }: Owne
         <SelectInput name="owner" options={ownerOptions} defaultValue={ownerUserId ?? ""} />
       </Field>
       <FormMessage message={formErrorText(state)} />
-      <div className="acts co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Save owner

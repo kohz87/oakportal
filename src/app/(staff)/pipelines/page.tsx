@@ -95,7 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 canCreate={canCreate}
                 canUpdate={canUpdate}
               />
-              <PipelineChartCard health={item.health} />
+              {item.health.stages.length > 0 ? <PipelineChartCard name={item.name} health={item.health} /> : null}
             </Fragment>
           ))}
         </div>

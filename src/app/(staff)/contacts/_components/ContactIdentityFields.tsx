@@ -17,7 +17,7 @@ export function ContactIdentityFields({ contactType, initial, errors }: ContactI
   const edit = initial && sameType ? { storedType: initial.identificationType || null } : null;
   const idTypeDefault = edit ? (edit.storedType ?? "") : corporate ? "UEN" : "NRIC";
   const nationalityDefault = initial ? initial.nationality : corporate ? "Singapore" : "Singaporean";
-  const idPlaceholder = initial?.idNumberMasked ? "Unchanged (" + initial.idNumberMasked + "); type to replace" : "";
+  const idPlaceholder = initial?.idNumberMasked ? "Unchanged (" + initial.idNumberMasked + ")" : "";
   return (
     <div className="grid contact-fields">
       <Field label={corporate ? "Name" : "Full name"}>

@@ -80,7 +80,7 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
         <input type="checkbox" name="isNominee" />
         Holds as a nominee
       </label>
-      <div className="acts co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add shareholder

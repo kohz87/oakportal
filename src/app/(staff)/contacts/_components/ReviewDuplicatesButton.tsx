@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { Button, ButtonLink, Dialog } from "@/components/ui";
 
 export interface ReviewDuplicatesButtonProps {
   count: number;
@@ -32,8 +32,8 @@ export function ReviewDuplicatesButton({ count, more = 0, children }: ReviewDupl
             Showing the first {count - more} of {count}. <Link href="/contacts/duplicates">Show all {count}</Link>
           </p>
         ) : null}
-        <div className="contact-inline co-end">
-          <Link href="/contacts/duplicates">Open as a page</Link>
+        <div className="acts end">
+          <ButtonLink href="/contacts/duplicates">Open as a page</ButtonLink>
           <Button onClick={close}>Close</Button>
         </div>
       </Dialog>

@@ -11,12 +11,19 @@ export function PopClamp() {
     function fit(pop: HTMLElement) {
       pop.style.translate = "";
       const box = pop.getBoundingClientRect();
+      const width = document.documentElement.clientWidth; // without a classic scrollbar
       let shift = 0;
       if (box.left < MARGIN) shift = MARGIN - box.left;
-      else if (box.right > window.innerWidth - MARGIN) shift = window.innerWidth - MARGIN - box.right;
+      else if (box.right > width - MARGIN) shift = width - MARGIN - box.right;
       if (shift) pop.style.translate = String(Math.round(shift)) + "px 0";
     }
-    const sizes = new ResizeObserver((entries) => entries.forEach((entry) => fit(entry.target as HTMLElement)));
+    const sizes = new ResizeObserver((entries) =>
+      entries.forEach((entry) => {
+        const pop = entry.target as HTMLElement;
+        if (pop.isConnected) fit(pop);
+        else sizes.unobserve(pop);
+      }),
+    );
     function watch(node: Node) {
       if (!(node instanceof HTMLElement)) return;
       const pops = node.matches(".pop") ? [node] : [];
@@ -26,7 +33,17 @@ export function PopClamp() {
         sizes.observe(pop);
       });
     }
-    const added = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(watch)));
+    function forget(node: Node) {
+      if (!(node instanceof HTMLElement)) return;
+      if (node.matches(".pop")) sizes.unobserve(node);
+      node.querySelectorAll<HTMLElement>(".pop").forEach((pop) => sizes.unobserve(pop));
+    }
+    const added = new MutationObserver((records) =>
+      records.forEach((record) => {
+        record.removedNodes.forEach(forget);
+        record.addedNodes.forEach(watch);
+      }),
+    );
     added.observe(document.body, { childList: true, subtree: true });
     const onResize = () => document.querySelectorAll<HTMLElement>(".pop").forEach(fit);
     window.addEventListener("resize", onResize);

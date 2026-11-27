@@ -60,7 +60,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
       <FormError state={state} />
-      <div className="acts co-end">
+      <div className="acts end">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
         <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
           {pending ? "Creating…" : "Create draft"}

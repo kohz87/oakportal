@@ -30,7 +30,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
       <Field label="Search contacts">
         <TextInput name="search" placeholder="Name, email or phone" autoComplete="off" />
       </Field>
-      <div className="acts co-end">
+      <div className="acts end">
         <Button type="submit" name="intent" value="search" formNoValidate disabled={pending}>
           Search
         </Button>
@@ -64,7 +64,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
         <input type="checkbox" name="isPoc" />
         Point of contact for the firm
       </label>
-      <div className="acts co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" name="intent" value="link" variant="primary" disabled={pending}>
           Link contact

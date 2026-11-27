@@ -1734,3 +1734,5 @@ src/app/(staff)/profile/signature/_lib/primary-family.ts — First family of a f
 src/app/(staff)/profile/signature/_lib/render-typed-signature.test.ts — Tests for loaded, failed, missing and timed-out font.
 src/app/(staff)/profile/signature/_lib/signature-font-loaded.ts — Waits for the real font face with a timeout.
 src/app/not-found.tsx — Root 404 using the auth card.
+src/app/(public)/s/[token]/_lib/fit-font-size.test.ts — Tests for `fitFontSize`.
+src/app/(public)/s/[token]/_lib/fit-font-size.ts — Largest font size that fits a width.

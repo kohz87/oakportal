@@ -18,18 +18,21 @@ export interface VariantEditValues {
   customCadenceLabel: string | null;
   displayOrder: number;
   monitoringProfiles: string[];
+  sowPartialId: string | null;
 }
 
 export interface VariantFormProps {
   familyId: string;
   variant?: VariantEditValues;
+  /** Partials an agreement can pin as this service's scope of work; the field shows only when given. */
+  scopeOptions?: { value: string; label: string }[];
   onDone: () => void;
 }
 
 const CADENCE_OPTIONS = SERVICE_CADENCE_VALUES.map((value) => ({ value, label: cadenceLabel(value, null) }));
 
 // Create or edit a service variant. Errors stay on the form.
-export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
+export function VariantForm({ familyId, variant, scopeOptions, onDone }: VariantFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveVariantAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
@@ -63,6 +66,12 @@ export function VariantForm({ familyId, variant, onDone }: VariantFormProps) {
         </Field>
       </div>
       <FieldMessages messages={[...(errors.serviceCadence ?? []), ...(errors.customCadenceLabel ?? []), ...(errors.displayOrder ?? [])]} />
+      {scopeOptions ? (
+        <Field label="Scope of work (wording used in agreements)">
+          <SelectInput name="sowPartialId" options={[{ value: "", label: "None yet" }, ...scopeOptions]} defaultValue={variant?.sowPartialId ?? ""} />
+        </Field>
+      ) : null}
+      <FieldMessages messages={errors.sowPartialId} />
       <fieldset className="svc-form fieldset-plain">
         <legend className="foot-note">Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (

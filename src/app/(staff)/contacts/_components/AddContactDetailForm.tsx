@@ -27,7 +27,7 @@ export function AddContactDetailForm({ contactId, onDone }: { contactId: string;
       <TextInput name="value" aria-label="Email, phone or web address" placeholder="Email, phone or web address" required maxLength={200} />
       <TextInput name="label" aria-label="Purpose" placeholder="Purpose, e.g. Work (optional)" maxLength={60} />
       {message ? <p className="form-error" role="alert">{message}</p> : null}
-      <div className="contact-inline co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add detail

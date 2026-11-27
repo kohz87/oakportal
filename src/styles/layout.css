@@ -5,6 +5,8 @@
 .head .crumb{font-size:13.5px;color:var(--muted)}
 .head .sub{font-size:15px;color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* A button row pushed to the right, as at the foot of a dialog or form. */
+.acts.end{justify-content:flex-end}
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(var(--min,340px),100%),1fr));align-items:stretch}
 .grid.eq{align-items:stretch}
 .fill{flex:1}

@@ -11,6 +11,8 @@ export type ServiceVariantDto = {
   customCadenceLabel: string | null;
   displayOrder: number;
   monitoringProfiles: string[];
+  /** The scope-of-work partial an agreement pins for this service; null when none is chosen. */
+  sowPartialId: string | null;
   version: number;
   isActive: boolean;
   archivedAt: Date | null;
@@ -28,6 +30,7 @@ export function toServiceVariantDto(row: ServiceVariant, ruleLinks: VariantRuleL
     customCadenceLabel: row.customCadenceLabel,
     displayOrder: row.displayOrder,
     monitoringProfiles: [...row.monitoringProfiles],
+    sowPartialId: row.sowPartialId,
     version: row.version,
     isActive: row.isActive,
     archivedAt: row.deletedAt,

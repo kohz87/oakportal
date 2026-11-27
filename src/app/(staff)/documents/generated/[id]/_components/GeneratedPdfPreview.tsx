@@ -12,15 +12,19 @@ export function GeneratedPdfPreview({ src }: { src: string }) {
     const host = hostRef.current;
     if (!host) return;
     const controller = new AbortController();
-    renderPdfPages(src, host, controller.signal).then(
+    const failed = () => {
+      if (!controller.signal.aborted) setError("The preview could not be drawn. Download the PDF instead.");
+    };
+    renderPdfPages(src, host, controller.signal, failed).then(
       (count) => {
         if (!controller.signal.aborted) setPages(count);
       },
-      () => {
-        if (!controller.signal.aborted) setError("The preview could not be drawn. Download the PDF instead.");
-      },
+      failed,
     );
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      host.replaceChildren();
+    };
   }, [src]);
   return (
     <div className="stack">

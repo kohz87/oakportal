@@ -60,7 +60,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <Field label="Address">
         <TextArea name="address" rows={2} />
       </Field>
-      <div className="acts co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Add officer

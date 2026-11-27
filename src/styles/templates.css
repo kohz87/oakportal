@@ -4,7 +4,6 @@
 .tpl-toolbar-flat{position:static;padding:0;background:none;box-shadow:none;border-radius:0}
 .tpl-toolbar .tpl-sep{width:1px;align-self:stretch;background:var(--hair);margin:0 4px}
 .tpl-toolbar select.input{height:34px;width:auto;min-width:132px;padding:0 10px;font-size:13px}
-.tpl-toolbar .btn[aria-pressed="true"]{background:var(--ink);color:var(--onOak);box-shadow:none}
 .tpl-pop-anchor{position:relative}
 .tpl-pop-list{min-width:260px;max-width:min(360px,calc(100vw - 48px));max-height:none}
 .tpl-pop-group{font-size:12px;color:var(--muted);font-weight:600;padding:8px 12px 2px}

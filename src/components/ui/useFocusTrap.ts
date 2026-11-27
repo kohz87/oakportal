@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import { visibleFocusables } from "./visible-focusables";
 
 // The app-root siblings that are made inert while a trapped panel is open.
 const ROOT_SIBLINGS = "#main, main, [data-app-root-sibling], nav.side, header.top";
@@ -23,7 +21,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      const focusables = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const focusables = visibleFocusables(container);
       if (focusables.length === 0) {
         event.preventDefault();
         container.focus();

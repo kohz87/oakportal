@@ -32,7 +32,7 @@ export function LinkCompanyButton({ contactId, companies, children }: LinkCompan
         {companies === null || companies.length === 0 ? (
           <>
             <p className="foot-note">Add a company before linking this contact to one.</p>
-            <div className="contact-inline co-end">
+            <div className="acts end">
               <Button onClick={close}>Close</Button>
             </div>
           </>

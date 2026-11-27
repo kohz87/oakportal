@@ -7,6 +7,7 @@ import { VariantForm, type VariantEditValues } from "./VariantForm";
 export interface VariantFormDialogProps {
   familyId: string;
   variant?: VariantEditValues;
+  scopeOptions?: { value: string; label: string }[];
   triggerLabel: string;
   triggerIcon?: IconName;
   size?: "md" | "sm";
@@ -15,7 +16,7 @@ export interface VariantFormDialogProps {
 }
 
 // Opens the variant form as a dialog: a new variant under the family, or the variant passed in.
-export function VariantFormDialog({ familyId, variant, triggerLabel, triggerIcon, size = "md", extras }: VariantFormDialogProps) {
+export function VariantFormDialog({ familyId, variant, scopeOptions, triggerLabel, triggerIcon, size = "md", extras }: VariantFormDialogProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const title = variant ? "Edit " + variant.name : "Add variant";
@@ -27,7 +28,7 @@ export function VariantFormDialog({ familyId, variant, triggerLabel, triggerIcon
       <Dialog open={open} onClose={close} label={title}>
         <h2>{title}</h2>
         {variant && extras ? <div className="acts">{extras}</div> : null}
-        <VariantForm familyId={familyId} variant={variant} onDone={close} />
+        <VariantForm familyId={familyId} variant={variant} scopeOptions={scopeOptions} onDone={close} />
       </Dialog>
     </>
   );

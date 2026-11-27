@@ -6,5 +6,5 @@ export interface PublicThanksCardProps {
 
 // Shown once every item on the checklist has been received.
 export function PublicThanksCard({ companyName }: PublicThanksCardProps) {
-  return <AuthCard title="Thank you" subtitle={"We have everything we need for " + companyName + "."} />;
+  return <AuthCard title="Thank you" subtitle={"We have everything we need for " + companyName.replace(/\.+$/, "") + "."} />;
 }

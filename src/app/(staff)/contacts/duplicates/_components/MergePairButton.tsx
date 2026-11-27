@@ -67,7 +67,7 @@ export function MergePairButton({ masterContactId, masterName, sourceContactId, 
             {error}
           </p>
         ) : null}
-        <div className="acts co-end">
+        <div className="acts end">
           <Button onClick={() => setOpen(false)} disabled={pending}>
             Cancel
           </Button>

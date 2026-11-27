@@ -15,25 +15,35 @@ export function DeleteConversationButton({ id, title }: { id: string; title: str
     const formData = new FormData();
     formData.set("id", id);
     start(async () => {
-      const result = await deleteConversationAction(null, formData);
-      if (result.ok) {
-        setError(null);
-        setOpen(false);
-      } else {
-        setError(result.error);
+      try {
+        const result = await deleteConversationAction(null, formData);
+        if (result.ok) {
+          setError(null);
+          setOpen(false);
+        } else {
+          setError(result.error);
+        }
+      } catch {
+        setError("The conversation could not be deleted. Try again.");
       }
     });
   }
 
   return (
     <>
-      <Button variant="danger" onClick={() => setOpen(true)}>
+      <Button
+        variant="danger"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
         Delete
       </Button>
       <Dialog open={open} onClose={close} label="Delete saved conversation">
         <h2>Delete this conversation?</h2>
         <p className="foot-note">{"“" + title + "” will be removed from your saved conversations. This cannot be undone."}</p>
-        <div className="acts co-end">
+        <div className="acts end">
           <Button onClick={close}>Cancel</Button>
           <Button variant="danger" disabled={pending} onClick={run}>
             {pending ? "Deleting..." : "Delete conversation"}

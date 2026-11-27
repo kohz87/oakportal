@@ -24,6 +24,10 @@ export async function createServiceVariant(ctx: Ctx, input: unknown) {
     return await getScopedDb(ctx).$transaction(async (tx) => {
       const family = await tx.serviceFamily.findFirst({ where: { id: data.familyId, deletedAt: null }, select: { id: true } });
       if (!family) throw new NotFoundError("Service family not found.");
+      if (data.sowPartialId) {
+        const partial = await tx.templatePartial.findFirst({ where: { id: data.sowPartialId, deletedAt: null }, select: { id: true } });
+        if (!partial) throw new NotFoundError("Scope of work not found.");
+      }
       const row = await tx.serviceVariant.create({
         data: {
           ...data,

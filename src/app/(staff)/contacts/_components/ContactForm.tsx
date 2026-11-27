@@ -26,7 +26,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
   const errors = state && !state.ok ? state.fieldErrors : {};
   const corporate = contactType === "CORPORATE";
   const actions = (
-    <div className="acts co-end">
+    <div className="acts end">
       {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
       <button type="submit" className="btn p" disabled={pending}>

@@ -31,7 +31,7 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
         <input type="checkbox" name="isPoc" /> Point of contact
       </label>
       {message ? <p className="form-error" role="alert">{message}</p> : null}
-      <div className="contact-inline co-end">
+      <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
           Link company

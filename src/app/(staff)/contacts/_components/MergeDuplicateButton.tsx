@@ -55,7 +55,7 @@ export function MergeDuplicateButton({ masterContactId, masterName, sourceContac
           Company links and contact details move to {masterName}. {sourceName} is archived. The audit log keeps both records.
         </p>
         {error ? <p className="form-error" role="alert">{error}</p> : null}
-        <div className="acts co-end">
+        <div className="acts end">
           <Button onClick={() => setOpen(false)} disabled={pending}>
             Cancel
           </Button>

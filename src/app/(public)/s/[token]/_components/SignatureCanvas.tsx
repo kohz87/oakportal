@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { fitFontSize } from "../_lib/fit-font-size";
 
 // Draw a signature on a canvas, or type a name and render it in a script font. Either way the PNG goes into the hidden
 // "signature" field as a data URL. No network call: the form posts normally.
@@ -72,7 +73,12 @@ export function SignatureCanvas() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.fillStyle = "#18181b";
-    ctx.font = "italic 64px cursive";
+    // Shrink long names so the whole name stays inside the 600 px bitmap, with a 24 px margin each side.
+    const size = fitFontSize((px) => {
+      ctx.font = "italic " + px + "px cursive";
+      return ctx.measureText(value).width;
+    }, canvas.width - 48, 64, 16);
+    ctx.font = "italic " + size + "px cursive";
     ctx.textBaseline = "middle";
     ctx.fillText(value, 24, 90);
     setDataUrl(value.trim() ? canvas.toDataURL("image/png") : "");
@@ -112,7 +118,13 @@ export function SignatureCanvas() {
             autoComplete="name"
           />
           <span className="esg-sig-typed" aria-hidden="true">
-            {typed || "Your signature will look like this"}
+            {/* The preview is the stored image itself, so what is shown is what is signed. */}
+            {dataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser, nothing to optimise
+              <img src={dataUrl} alt="" className="esg-canvas" />
+            ) : (
+              "Your signature will look like this"
+            )}
           </span>
         </>
       )}

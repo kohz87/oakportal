@@ -1534,5 +1534,5 @@ src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the ca
 src/server/generation/discard-replaced-docx.ts — Deletes the old stored DOCX row and bytes after commit when a document's content or PDF is rewritten
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
-src/server/shell/rank-palette-matches.test.ts — Tests for `rankPaletteMatches`.
-src/server/shell/rank-palette-matches.ts — Puts rows whose own label contains the query before side-field matches, keeping order within each group.
+src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to 6.
+src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.

@@ -199,3 +199,4 @@ src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the vi
 src/components/shell/schedule-palette-search.test.ts — Tests that a slow answer for an older query is dropped and that a cancelled timer never searches.
 src/components/shell/schedule-palette-search.ts — Runs one palette search after a pause and delivers the answer only while it is the newest; returns a cancel function.
 src/components/shell/use-scroll-active-into-view.ts — Hook: scrolls the active item of a sideways strip to its middle.
+src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.

@@ -1,5 +1,7 @@
 import { ButtonLink } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { PermissionError } from "@/lib/errors";
+import { listPartials } from "@/server/templates/list-partials";
 import { listFeeTemplates } from "@/server/billing/fee-templates/list-fee-templates";
 import type { ServiceVariantDto } from "@/server/catalog/to-service-variant-dto";
 import { defaultFeeText } from "../_lib/default-fee-text";
@@ -18,13 +20,22 @@ export interface VariantRowProps {
 
 // One variant of a family: cadence, version and fee, with Edit wording and Edit on the row; rules, fee and archive sit inside the Edit dialog.
 export async function VariantRow({ variant, rules }: VariantRowProps) {
-  const templates = await listFeeTemplates(await requireCtx(), variant.id);
+  const ctx = await requireCtx();
+  const [templates, partials] = await Promise.all([
+    listFeeTemplates(ctx, variant.id),
+    // Without access to partials the scope field is left out of the Edit dialog.
+    listPartials(ctx).catch((err: unknown) => {
+      if (err instanceof PermissionError) return null;
+      throw err;
+    }),
+  ]);
+  const scope = partials?.find((partial) => partial.id === variant.sowPartialId);
   const cadence = cadenceLabel(variant.serviceCadence, variant.customCadenceLabel);
   return (
     <div className="li svc-row">
       <span className="a">
         <b>{variant.name + " · v" + variant.version}</b>
-        <span>{cadence + " · " + defaultFeeText(templates) + " · scope from partial SOW"}</span>
+        <span>{cadence + " · " + defaultFeeText(templates) + " · " + (scope ? "scope: " + (scope.displayName || scope.name) : "no scope of work yet")}</span>
       </span>
       <span className="svc-inline">
         <ButtonLink href="/setup/partials" size="sm">
@@ -41,7 +52,9 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
             customCadenceLabel: variant.customCadenceLabel,
             displayOrder: variant.displayOrder,
             monitoringProfiles: variant.monitoringProfiles,
+            sowPartialId: variant.sowPartialId,
           }}
+          scopeOptions={partials?.map((partial) => ({ value: partial.id, label: partial.displayName || partial.name }))}
           triggerLabel="Edit"
           size="sm"
           extras={

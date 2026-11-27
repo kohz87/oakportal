@@ -79,6 +79,6 @@ fieldset.fs.fs-checks{gap:6px}
 .filter-form{display:flex;flex-direction:column;gap:12px}
 @media(max-width:520px){.perm.perm-5{grid-template-columns:minmax(96px,1.4fr) repeat(5,minmax(38px,1fr))}.perm.perm-5>b{font-size:11px}}
 /* A deferred button that fills its card, like the mockup's full-width card buttons. */
-.deferred-block .deferred{display:flex;width:100%}.deferred-block .deferred .btn{flex:1;justify-content:flex-start}
+.deferred-block .btn{display:flex;width:100%;justify-content:flex-start}
 .mcp-trigger button.cell-link{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
 .mcp-trigger button.cell-link b{color:var(--ink)}.mcp-trigger button.cell-link span{color:var(--muted);font-size:13px}

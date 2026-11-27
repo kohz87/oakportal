@@ -66,7 +66,7 @@ export default async function Page(props: {
       <section className="card">
         <AuditRowsTable rows={rows} emptyText="Nothing in this filter" emptyHint="Pick another kind of change to see more." filters={<KindFilterChips kind={kind} />} />
         {page > 1 || hasMore ? (
-          <div className="acts co-end">
+          <div className="acts end">
             {page > 1 ? <ButtonLink href={pageHref(page - 1)} size="sm">Newer</ButtonLink> : null}
             {hasMore ? <ButtonLink href={pageHref(page + 1)} size="sm">Older</ButtonLink> : null}
           </div>

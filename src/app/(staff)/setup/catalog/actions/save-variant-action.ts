@@ -21,6 +21,7 @@ export async function saveVariantAction(_previous: ActionState, formData: FormDa
     customCadenceLabel: readOptionalText(formData, "customCadenceLabel"),
     displayOrder: readDisplayOrder(readFormText(formData, "displayOrder")),
     monitoringProfiles: formData.getAll("monitoringProfiles").map(String),
+    sowPartialId: readOptionalText(formData, "sowPartialId"),
   };
   try {
     const ctx = await requireCtx();

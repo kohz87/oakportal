@@ -31,7 +31,7 @@ export function CopyLinkButton({
         return;
       }
       const ok = await copyText(result.url, "Signer link copied");
-      setMessage(ok ? "Copied" : null);
+      setMessage(null);
       setManual(ok ? null : result.url);
     });
   };

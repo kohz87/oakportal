@@ -7,7 +7,14 @@ export async function signatureFontLoaded(family: string): Promise<boolean> {
   const primary = primaryFamily(family);
   const face = [...document.fonts].find((f) => f.family.replace(/["']/g, "") === primary);
   if (!face) return false;
-  const timeout = new Promise<void>((resolve) => setTimeout(resolve, FONT_WAIT_MS));
-  await Promise.race([face.load().then(() => undefined, () => undefined), timeout]);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, FONT_WAIT_MS);
+  });
+  try {
+    await Promise.race([face.load().then(() => undefined, () => undefined), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
   return face.status === "loaded";
 }

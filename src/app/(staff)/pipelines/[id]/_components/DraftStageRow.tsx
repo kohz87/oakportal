@@ -6,6 +6,7 @@ import type { ActionResult } from "../../../_shared/action-result";
 import { moveStageAction } from "../../actions/move-stage-action";
 import { removeStageAction } from "../../actions/remove-stage-action";
 import type { DraftRow } from "../_lib/to-draft-rows";
+import { RemoveStageButton } from "./RemoveStageButton";
 import { StageDialog } from "./StageDialog";
 
 export interface DraftStageRowProps {
@@ -70,9 +71,7 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
             Down
           </Button>
           <StageDialog versionId={versionId} stage={row} options={row.branchOptions} label="Edit" />
-          <Button size="sm" variant="danger" disabled={pending} onClick={remove}>
-            Remove
-          </Button>
+          <RemoveStageButton name={row.name} disabled={pending} onConfirm={remove} />
         </span>
       </div>
       {error ? <p role="alert" className="form-error full">{error}</p> : null}

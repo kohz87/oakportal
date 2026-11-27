@@ -38,7 +38,7 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   const partyValues = ["officers", "shareholders", "charges"].some((kind) => partyRowCount(state.values, kind as "officers") > 0);
   const more = withParties && (moreChosen || partyValues || Boolean(state.fieldErrors?.["paidUpCapital.numberOfShares"]));
   const buttons = (
-    <div className="acts co-end co-full">
+    <div className="acts end co-full">
       {withParties ? (
         <MoreMenu label="More options for the new company">
           {(close) => (

@@ -28,6 +28,10 @@ export async function updateServiceVariant(ctx: Ctx, input: unknown) {
         const family = await tx.serviceFamily.findFirst({ where: { id: patch.familyId, deletedAt: null }, select: { id: true } });
         if (!family) throw new NotFoundError("Service family not found.");
       }
+      if (patch.sowPartialId) {
+        const partial = await tx.templatePartial.findFirst({ where: { id: patch.sowPartialId, deletedAt: null }, select: { id: true } });
+        if (!partial) throw new NotFoundError("Scope of work not found.");
+      }
       const cadence = patch.serviceCadence ?? before.serviceCadence;
       const label = cadence === "CUSTOM" ? (patch.customCadenceLabel !== undefined ? patch.customCadenceLabel : before.customCadenceLabel) : null;
       if (cadence === "CUSTOM" && !label) {
