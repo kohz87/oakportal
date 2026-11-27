@@ -10,6 +10,7 @@ import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
 import { listContacts } from "@/server/contacts/list-contacts";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
 import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
+import { duplicatePairsPreview } from "./_components/duplicate-pairs-preview";
 import { ContactSearch } from "./_components/ContactSearch";
 import { ContactTypeChips } from "./_components/ContactTypeChips";
 import { ReviewDuplicatesButton } from "./_components/ReviewDuplicatesButton";
@@ -42,6 +43,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   }));
   const subtitle = total + " individual and corporate contacts";
   const dupCount = duplicates?.length ?? 0;
+  const preview = duplicatePairsPreview(duplicates ?? []);
 
   return (
     <>
@@ -50,8 +52,8 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
         subtitle={subtitle}
         actions={
           <>
-            <ReviewDuplicatesButton count={dupCount}>
-              {(duplicates ?? []).map((pair) => (
+            <ReviewDuplicatesButton count={dupCount} more={preview.more}>
+              {preview.shown.map((pair) => (
                 <DuplicatePairRow key={pair.leftContactId + "|" + pair.rightContactId} pair={pair} />
               ))}
             </ReviewDuplicatesButton>

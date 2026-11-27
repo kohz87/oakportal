@@ -22,7 +22,10 @@ export function RemoveDetailButton({ contactId, detailId, label }: RemoveDetailB
     startTransition(async () => {
       const result = await removeContactDetailAction({ detailId, contactId });
       if (result.ok) toast("Detail removed");
-      else setError(result.error);
+      else {
+        setError(result.error);
+        toast(result.error); // the menu may have closed by now, so the inline message alone could be lost
+      }
     });
   }
 

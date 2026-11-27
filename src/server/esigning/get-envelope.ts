@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { envelopeOnlySchema } from "./schemas";
 import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
+import { eventChange } from "./event-change";
 
 // Full view of one envelope for the envelope page and for the wizard to resume a draft. Removed signers are left out. Link tokens, hashes and ciphertexts never leave this function:
 // a recipient only says whether a link is available.
@@ -52,7 +53,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     }),
     scoped.esigningEnvelopeEvent.findMany({
       where: { envelopeId: envelope.id },
-      select: { action: true, createdAt: true, recipientId: true },
+      select: { action: true, createdAt: true, recipientId: true, metadata: true },
       orderBy: { createdAt: "asc" },
     }),
     scoped.esigningIssuedArtifact.findMany({
@@ -96,7 +97,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       documentIds: recipientDocuments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId),
     })),
     fields,
-    events,
+    events: events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, change: eventChange(event.metadata) })),
     artifacts,
   };
 }

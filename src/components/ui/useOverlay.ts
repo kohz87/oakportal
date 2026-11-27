@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { registerOverlay } from "./register-overlay";
 import { useFocusTrap } from "./useFocusTrap";
 
 const FOCUSABLE =
@@ -22,11 +23,14 @@ export function useOverlay(open: boolean, panelRef: RefObject<HTMLElement | null
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
     (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel)?.focus();
+    // With dialogs open inside dialogs, Escape closes only the top one.
+    const entry = registerOverlay();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeRef.current();
+      if (event.key === "Escape" && entry.isTop()) closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
+      entry.release();
       document.removeEventListener("keydown", onKey);
       previous?.focus();
     };

@@ -40,7 +40,9 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
               </button>
               <span className="pills">
                 <Pill tone={accountTypeTone(root.accountType)}>{accountTypeLabel(root.accountType)}</Pill>
-                {root.isSystem ? <Pill tone="violet">System</Pill> : <AccountRowActions account={root} accounts={accounts} companies={companies} />}
+                {root.isSystem ? <Pill tone="violet">System</Pill> : null}
+                {/* A system heading can be renamed (the server allows it); its edit dialog has no Delete. */}
+                <AccountRowActions account={root} accounts={accounts} companies={companies} />
               </span>
             </div>
             {open

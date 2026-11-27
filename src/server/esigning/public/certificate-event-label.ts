@@ -16,6 +16,7 @@ const LABELS: Record<string, string> = {
   ACCESS_CODE_LOCKED: "One-time code locked after too many tries",
 };
 
-export function certificateEventLabel(action: string): string {
+export function certificateEventLabel(action: string, change?: string | null): string {
+  if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   return LABELS[action] ?? action;
 }

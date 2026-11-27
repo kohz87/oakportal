@@ -122,7 +122,8 @@ export const recipientRefSchema = z.object({ envelopeId: id, recipientId: id });
 
 export const voidEnvelopeSchema = z.object({
   envelopeId: id,
-  reason: z.string().trim().min(1, "Say why the envelope is being voided.").max(500),
+  // Optional: a blank reason is stored as null and shown as "No reason given".
+  reason: z.string().trim().max(500).optional().transform((value) => (value ? value : null)),
 });
 
 export const fixRecipientEmailSchema = z.object({

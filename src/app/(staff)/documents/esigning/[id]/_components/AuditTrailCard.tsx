@@ -6,12 +6,13 @@ import { eventLabel } from "../_lib/envelope-event-label";
 // Signer events, oldest first, with the signer each concerns. Repeated draft edits are folded away behind "Show all".
 export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
   const names = new Map(envelope.recipients.map((recipient) => [recipient.id, recipient.name]));
-  const shown = envelope.events.filter((event) => event.action !== "CORRECTED");
+  const isDraftChange = (event: EnvelopeEventView) => event.action === "CORRECTED" && event.change !== "unlocked";
+  const shown = envelope.events.filter((event) => !isDraftChange(event));
   const hidden = envelope.events.length - shown.length;
   const row = (event: EnvelopeEventView, index: number) => (
     <ListRow
       key={index}
-      title={eventLabel(event.action)}
+      title={eventLabel(event.action, event.change)}
       subtitle={
         formatDateTime(event.createdAt) +
         (event.recipientId && names.get(event.recipientId) ? " · " + names.get(event.recipientId) : "")
@@ -28,7 +29,7 @@ export function AuditTrailCard({ envelope }: { envelope: EnvelopeView }) {
           {hidden > 0 ? (
             <details className="esg-more">
               <summary className="foot-note">Show all ({hidden} draft changes)</summary>
-              {envelope.events.filter((event) => event.action === "CORRECTED").map(row)}
+              {envelope.events.filter(isDraftChange).map(row)}
             </details>
           ) : null}
         </div>

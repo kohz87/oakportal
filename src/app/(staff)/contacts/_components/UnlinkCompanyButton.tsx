@@ -23,7 +23,10 @@ export function UnlinkCompanyButton({ contactId, companyId, relationship, name }
     startTransition(async () => {
       const result = await unlinkContactAction({ contactId, companyId, relationship });
       if (result.ok) toast("Link ended");
-      else setError(result.error);
+      else {
+        setError(result.error);
+        toast(result.error); // the menu may have closed by now, so the inline message alone could be lost
+      }
     });
   }
 

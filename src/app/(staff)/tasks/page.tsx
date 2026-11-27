@@ -4,6 +4,7 @@ import { ButtonLink, InlineSearch, PageHead, type SelectOption } from "@/compone
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { liveCompanyId } from "../_shared/live-company-id";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { listCompanies } from "@/server/companies/list-companies";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
@@ -34,7 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
   const parsed = readTaskListFilters(rawSearch);
   const taskId = firstParam(rawSearch.task)?.trim() || undefined;
   const ctx = await requireCtx();
-  const filters = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
+  const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
   const [canCompanies, canPipelines] = await Promise.all([
     hasPermission(ctx, "companies", "read"),
     hasPermission(ctx, "pipelines", "read"),
@@ -58,6 +59,8 @@ export default async function Page({ searchParams }: PageProps) {
   const pipelineOptions: SelectOption[] = pipelines.flatMap((pipeline) =>
     pipeline.liveVersion ? [{ value: pipeline.liveVersion.id, label: pipeline.name }] : [],
   );
+  // Only a company that is in the dropdown can be preselected (a stale or unreadable one would show no option).
+  const defaultCompanyId = companyOptions?.some((option) => typeof option !== "string" && option.value === filters.companyId) ? filters.companyId : undefined;
   const hrefBase = buildTaskListHref(filters);
   const search = (
     <Suspense fallback={null}>
@@ -77,7 +80,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href="/pipelines">Manage pipelines</ButtonLink>
-            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={filters.companyId} />
+            <NewTaskButton companies={companyOptions} owners={ownerOptions} pipelines={pipelineOptions} defaultCompanyId={defaultCompanyId} />
           </>
         }
       />

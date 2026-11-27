@@ -193,3 +193,5 @@ src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question b
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
+src/components/ui/register-overlay.test.ts — Its test
+src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one

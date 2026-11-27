@@ -1428,3 +1428,8 @@ src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and it
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
 src/server/intake/settle-after-apply.ts — phase 3 of accept-and-apply: settles the item with retries and never releases it after changes were applied
+src/server/esigning/event-change.ts — Reads the \"change\" note from event metadata
+src/server/esigning/public/access-code-locked-message.ts — The signer-facing locked text
+src/server/esigning/public/certificate-event-label.test.ts — Certificate wording test
+src/server/esigning/public/lock-access-code.ts — Guarded lock write that an unlock cannot be undone by
+src/server/tasks/build-task-title.ts — Builds the task title from the checked pipeline and company names

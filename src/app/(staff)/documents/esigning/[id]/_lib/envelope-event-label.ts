@@ -16,6 +16,8 @@ const EVENT_LABELS: Record<string, string> = {
   ACCESS_CODE_LOCKED: "Access code locked",
 };
 
-export function eventLabel(action: string): string {
+// A CORRECTED event with change "unlocked" is a staff unlock, not a draft edit.
+export function eventLabel(action: string, change?: string | null): string {
+  if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   return EVENT_LABELS[action] ?? action;
 }

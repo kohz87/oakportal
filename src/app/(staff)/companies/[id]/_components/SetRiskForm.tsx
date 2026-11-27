@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { Button, SelectInput, MoreMenu } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { actionFailureText } from "../../../_shared/action-failure-text";
+import { useToastedAction } from "../../../_shared/use-toasted-action";
 import { setCompanyRiskAction } from "../actions/set-company-risk-action";
 import { formErrorText } from "./form-error-text";
 import { formErrors } from "./form-errors";
@@ -18,7 +20,7 @@ export interface SetRiskFormProps {
 
 // The screening card's More menu: sets the risk rating by hand (label, select, small button); the change is recorded in the audit history.
 export function SetRiskForm({ companyId, riskRating }: SetRiskFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(setCompanyRiskAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(useToastedAction(setCompanyRiskAction, actionFailureText), null);
   const errors = formErrors(state);
   return (
     <MoreMenu label="More actions for screening">

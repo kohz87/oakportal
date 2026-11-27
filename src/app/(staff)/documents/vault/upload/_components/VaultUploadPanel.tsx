@@ -6,6 +6,7 @@ import type { FinancialModelOptions } from "@/server/vault/financial/financial-t
 import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
 import { runUploadQueue } from "../_lib/run-upload-queue";
 import { toPickedFile, type PickedFile } from "../_lib/add-picked-file";
+import { shouldAutoStartUpload } from "../_lib/should-auto-start-upload";
 import { waitingBytes } from "../_lib/waiting-bytes";
 import { MAX_MERGE_BATCH_BYTES } from "@/server/vault/financial/financial-constants";
 import { UploadChoiceChips } from "./UploadChoiceChips";
@@ -33,13 +34,15 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
   });
   const [running, setRunning] = useState(false);
 
-  // Picked files are queued and sent at once, as the mockup does. Files that cannot go together stay waiting for the button below.
+  // Picked files are sent at once only when a company is chosen (the category and reading options are checked first).
+  // With no company they wait for Start upload, so nothing is filed or read by AI without the client being named.
+  // Files that cannot go together also stay waiting for the button below.
   function addFiles(list: File[]) {
     const stamp = Date.now();
     const picked = list.map((file, index) => toPickedFile(file, stamp + "-" + index + "-" + file.name));
     setFiles((current) => [...current, ...picked]);
     const tooBig = options.merge && waitingBytes(picked) > MAX_MERGE_BATCH_BYTES && picked.filter((item) => item.status === "waiting").length > 1;
-    if (!tooBig) void start(picked);
+    if (shouldAutoStartUpload(companyId, tooBig)) void start(picked);
   }
 
   function patch(key: string, change: Partial<PickedFile>) {
@@ -81,6 +84,11 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
             <VaultFileRow key={item.key} file={item} />
           ))}
         </div>
+      ) : null}
+      {waiting > 0 && !running && !companyId ? (
+        <p className="foot-note" role="status">
+          Pick the client first, or press Start upload to file these without one.
+        </p>
       ) : null}
       {mergeTooBig ? (
         <div className="stack" role="alert">

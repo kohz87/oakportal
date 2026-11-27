@@ -1637,3 +1637,17 @@ src/app/(staff)/documents/esigning/_lib/pending-upload-slot.ts — the in-memory
 src/app/(staff)/documents/esigning/_lib/clear-pending-upload.ts — forgets a held PDF (sign-out and workspace switch)
 src/app/(staff)/documents/forms/[id]/_lib/with-draft-times.ts — expiry uses the short weekday date
 src/app/(staff)/documents/forms/[id]/_lib/with-submission-times.ts — adds server-formatted date text to form response rows
+src/app/(staff)/_shared/action-failure-text.ts — Gets the failure message from an action result
+src/app/(staff)/_shared/live-company-id.ts — Checks a company id is live and readable
+src/app/(staff)/_shared/toast-on-failure.test.ts — Its test
+src/app/(staff)/_shared/toast-on-failure.ts — Runs a form action and toasts a failure
+src/app/(staff)/_shared/use-toasted-action.ts — Hook wrapping a form action with a failure toast
+src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Shares the company between the upload card and the settings card
+src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.test.ts — Its test
+src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.ts — Decides when a BizFile is sent
+src/app/(staff)/contacts/_components/duplicate-pairs-preview.test.ts — Its test
+src/app/(staff)/contacts/_components/duplicate-pairs-preview.ts — Caps the duplicates dialog at 50 pairs
+src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.test.ts — Its test
+src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.ts — Decides when vault files start on their own
+src/app/(staff)/setup/backup/_lib/read-schedule-frequency.test.ts — Its test
+src/app/(staff)/setup/backup/_lib/read-schedule-frequency.ts — Reads Off, Every day or Every week and refuses anything else

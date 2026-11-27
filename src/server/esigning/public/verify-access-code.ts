@@ -2,7 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { ACCESS_CODE_MAX_ATTEMPTS, accessCodeMatches } from "./access-code";
-import { writeSigningEvent } from "./write-signing-event";
+import { lockAccessCode } from "./lock-access-code";
 
 export type AccessCodeResult =
   | { kind: "ok" }
@@ -11,7 +11,7 @@ export type AccessCodeResult =
   | { kind: "locked" };
 
 // Checks the one-time code. Every try is counted atomically before the code is compared; five tries lock the code
-// (ACCESS_CODE_LOCKED) and the sender must send a new link. A correct code is used up on the spot.
+// (ACCESS_CODE_LOCKED) and the sender must unlock the signer. A correct code is used up on the spot.
 export async function verifyAccessCode(
   ctx: Ctx,
   input: { recipientId: string; code: string; ip: string | null; userAgent: string | null; now: Date },
@@ -50,21 +50,16 @@ export async function verifyAccessCode(
   const after = await db.esigningEnvelopeRecipient.findFirst({ where: { id: recipient.id } });
   const attempts = Math.max(after?.accessCodeAttempts ?? 0, recipient.accessCodeAttempts + 1);
   if (attempts >= ACCESS_CODE_MAX_ATTEMPTS) {
-    await db.$transaction(async (tx) => {
-      await tx.esigningEnvelopeRecipient.updateMany({
-        where: { id: recipient.id, workspaceId: ctx.workspaceId },
-        data: { accessCodeHash: null, accessCodeExpiresAt: null, accessCodeAttempts: attempts, sessionVersion: { increment: 1 } },
-      });
-      await writeSigningEvent(tx, ctx, {
-        envelopeId: recipient.envelopeId,
-        recipientId: recipient.id,
-        action: "ACCESS_CODE_LOCKED",
-        ip: input.ip,
-        userAgent: input.userAgent,
-        metadata: { attempts },
-      });
+    const locked = await lockAccessCode(ctx, {
+      recipientId: recipient.id,
+      envelopeId: recipient.envelopeId,
+      accessCodeHash: recipient.accessCodeHash,
+      attempts,
+      ip: input.ip,
+      userAgent: input.userAgent,
     });
-    return { kind: "locked" };
+    // Not locked means staff unlocked the signer after this try was counted: the code is gone, so ask for a new one.
+    return locked ? { kind: "locked" } : { kind: "expired" };
   }
   return { kind: "wrong", attemptsLeft: ACCESS_CODE_MAX_ATTEMPTS - attempts };
 }

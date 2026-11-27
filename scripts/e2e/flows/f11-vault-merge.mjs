@@ -16,7 +16,9 @@ export async function f11VaultMerge(page) {
     { name: "E2E-merge-a-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: first },
     { name: "E2E-merge-b-" + state.stamp + ".pdf", mimeType: "application/pdf", buffer: second },
   ]);
-  // The files are queued and sent as soon as they are picked.
+  // With no client picked the files wait; the hint says so, and Start upload files them without one.
+  await page.getByText("Pick the client first, or press Start upload").waitFor();
+  await page.getByRole("button", { name: "Start upload" }).click();
   const open = page.getByRole("link", { name: "Open in the vault" }).first();
   await open.waitFor({ timeout: 60000 });
   const body = await page.locator("main").innerText();

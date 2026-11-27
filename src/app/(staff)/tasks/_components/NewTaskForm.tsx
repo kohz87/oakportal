@@ -4,7 +4,6 @@ import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { failureMessages } from "../../_shared/field-error-messages";
-import { optionLabel } from "../../_shared/option-label";
 import { createTaskAction } from "../actions/create-task-action";
 
 export interface NewTaskFormProps {
@@ -17,7 +16,7 @@ export interface NewTaskFormProps {
   onCancel: () => void;
 }
 
-// Create task form (mockup: Company, Pipeline, Owner, Due). The title comes from the pipeline and the company and the
+// Create task form (mockup: Company, Pipeline, Owner, Due). The server builds the title from the pipeline and the company and the
 // priority starts at Medium; both can be edited on the task's page. Without a pipeline the task is an ad hoc task.
 export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, onDone, onCancel }: NewTaskFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createTaskAction, null);
@@ -30,12 +29,8 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, on
     if (state?.ok) onDone();
   }, [state, onDone]);
   const messages = failureMessages(state);
-  const base = pipelineId ? optionLabel(pipelines, pipelineId) : "Ad hoc task";
-  const company = companyId ? optionLabel(companies, companyId) : "";
-  const title = (company ? base + " - " + company : base).slice(0, 300);
   return (
     <form action={formAction} className="svc-form">
-      <input type="hidden" name="title" value={title} />
       {companies ? (
         <Field label="Company">
           <SelectInput

@@ -8,6 +8,11 @@ describe("envelope wording", () => {
     expect(eventLabel("SOMETHING_NEW")).toBe("SOMETHING_NEW");
   });
 
+  it("shows a staff unlock as Signer unlocked, not as a draft change", () => {
+    expect(eventLabel("CORRECTED")).toBe("Draft changed");
+    expect(eventLabel("CORRECTED", "unlocked")).toBe("Signer unlocked");
+  });
+
   it("names each issued artifact kind", () => {
     expect(artifactKindLabel("CERTIFICATE")).toBe("Certificate");
     expect(artifactKindLabel("PACKAGE_DOCUMENTS")).toBe("Package of documents");

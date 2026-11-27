@@ -30,7 +30,7 @@ export const SIGNING_NOTICE_TEXT: Record<SigningNoticeCode, string> = {
   "code-sent": "We sent a six-digit code to your email. It expires in 10 minutes.",
   "code-ok": "Code accepted.",
   "code-wrong": "That code is not right. Check the email and try again.",
-  "code-locked": "Too many wrong codes, so this link is locked. Ask the sender for a new link.",
+  "code-locked": "Too many wrong codes, so this link is locked. Ask the sender to unlock your link.",
   "code-expired": "That code has expired. Ask for a new one.",
   signed: "Signed. Thank you.",
   declined: "You declined to sign. The sender has been told.",

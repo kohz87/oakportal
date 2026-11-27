@@ -9,6 +9,7 @@ import { ConflictError, PermissionError } from "@/lib/errors";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { unlockRecipient } from "@/server/esigning/unlock-recipient";
+import { lockAccessCode } from "@/server/esigning/public/lock-access-code";
 import { voidEnvelope } from "@/server/esigning/void-envelope";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
@@ -84,6 +85,37 @@ describe("unlock recipient", () => {
     await expect(unlockRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toBeInstanceOf(ConflictError);
   });
 
+  it("unlocks once when clicked twice at the same time (one audit row, one session bump)", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope();
+    await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: LOCKED });
+    const before = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } });
+    const results = await Promise.allSettled([unlockRecipient(staff.ctx, { envelopeId, recipientId }), unlockRecipient(staff.ctx, { envelopeId, recipientId })]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((r) => r.status === "rejected")).toHaveLength(1);
+    const after = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } });
+    expect(after.sessionVersion).toBe(before.sessionVersion + 1);
+    const audits = await db.auditLog.findMany({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_SIGNER_UNLOCKED", resourceId: envelopeId } });
+    expect(audits).toHaveLength(1);
+    expect(audits[0]!.summary).toContain("Signer unlocked");
+    const events = await db.esigningEnvelopeEvent.findMany({ where: { envelopeId, action: "CORRECTED" } });
+    expect(events.filter((e) => (e.metadata as { change?: string } | null)?.change === "unlocked")).toHaveLength(1);
+  });
+
+  it("a lock write that was already in flight cannot re-lock the signer after an unlock", async () => {
+    const { envelopeId, recipientId } = await sentEnvelope();
+    await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: LOCKED });
+    const lockInput = { recipientId, envelopeId, accessCodeHash: LOCKED.accessCodeHash, attempts: 5, ip: null, userAgent: null };
+    await unlockRecipient(staff.ctx, { envelopeId, recipientId });
+    expect(await lockAccessCode(staff.ctx, lockInput)).toBe(false);
+    const after = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } });
+    expect(after.accessCodeAttempts).toBe(0);
+    expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "ACCESS_CODE_LOCKED" } })).toBe(0);
+    // With the counter at the limit and the same code stored, the lock does go through.
+    await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: LOCKED });
+    expect(await lockAccessCode(staff.ctx, lockInput)).toBe(true);
+    expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } })).accessCodeHash).toBeNull();
+  });
+
   it("refuses a signer who is not locked out", async () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     await expect(unlockRecipient(staff.ctx, { envelopeId, recipientId })).rejects.toBeInstanceOf(ConflictError);
@@ -104,6 +136,18 @@ describe("unlock recipient", () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: LOCKED });
     await expect(unlockRecipient({ ...staff.ctx, actor: "agent", channel: "mcp" }, { envelopeId, recipientId })).rejects.toBeInstanceOf(PermissionError);
+  });
+
+  it("stores a blank void reason as null", async () => {
+    const { envelopeId } = await sentEnvelope();
+    await voidEnvelope(staff.ctx, { envelopeId, reason: "   " });
+    expect((await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId } })).voidReason).toBeNull();
+    const second = await sentEnvelope();
+    await voidEnvelope(staff.ctx, { envelopeId: second.envelopeId });
+    expect((await db.esigningEnvelope.findFirstOrThrow({ where: { id: second.envelopeId } })).voidReason).toBeNull();
+    const third = await sentEnvelope();
+    await voidEnvelope(staff.ctx, { envelopeId: third.envelopeId, reason: "Wrong version" });
+    expect((await db.esigningEnvelope.findFirstOrThrow({ where: { id: third.envelopeId } })).voidReason).toBe("Wrong version");
   });
 
   it("refuses an envelope that is no longer live", async () => {

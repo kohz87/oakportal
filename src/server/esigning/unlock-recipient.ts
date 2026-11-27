@@ -31,16 +31,18 @@ export async function unlockRecipient(ctx: Ctx, input: unknown): Promise<{ ok: t
       throw new ConflictError("This signer has already responded, so there is nothing to unlock.");
     }
     if (recipient.accessCodeAttempts < ACCESS_CODE_MAX_ATTEMPTS) throw new ConflictError("This signer is not locked out.");
-    await tx.esigningEnvelopeRecipient.update({
-      where: { id: recipient.id },
+    // Conditional, so a double click (or a second staff member) unlocks once and writes one audit row.
+    const unlocked = await tx.esigningEnvelopeRecipient.updateMany({
+      where: { id: recipient.id, workspaceId: ctx.workspaceId, accessCodeAttempts: { gte: ACCESS_CODE_MAX_ATTEMPTS } },
       data: { accessCodeHash: null, accessCodeExpiresAt: null, accessCodeAttempts: 0, sessionVersion: { increment: 1 } },
     });
+    if (unlocked.count !== 1) throw new ConflictError("This signer is not locked out.");
     await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "CORRECTED", recipientId: recipient.id, metadata: { change: "unlocked" } });
     await writeAudit(tx, ctx, {
       action: "ESIGNING_SIGNER_UNLOCKED",
       resource: "esigning",
       resourceId: envelope.id,
-      summary: "Unlocked " + recipient.name + " after too many wrong access codes",
+      summary: "Signer unlocked: " + recipient.name + " (too many wrong access codes)",
     });
   });
   return { ok: true };

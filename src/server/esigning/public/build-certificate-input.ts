@@ -1,4 +1,5 @@
 import type { CompletionBundle } from "./load-completion-bundle";
+import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { accessModeLabel } from "./access-mode-label";
 import type { CertificateInput } from "./build-certificate-pdf";
@@ -43,7 +44,7 @@ export function buildCertificateInput(
       })),
     events: bundle.events.map((e) => ({
       at: e.createdAt,
-      label: certificateEventLabel(e.action),
+      label: certificateEventLabel(e.action, eventChange(e.metadata)),
       who: recipientName(e.recipientId),
       ip: e.ipAddress,
     })),

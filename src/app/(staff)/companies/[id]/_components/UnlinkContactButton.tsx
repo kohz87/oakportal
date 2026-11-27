@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import type { ActionState } from "../../../_shared/action-result";
+import { actionFailureText } from "../../../_shared/action-failure-text";
+import { useToastedAction } from "../../../_shared/use-toasted-action";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
 import { formErrorText } from "./form-error-text";
 import { FormMessage } from "./FormMessage";
@@ -16,7 +18,7 @@ export interface UnlinkContactButtonProps {
 
 // Ends one role of a contact at this company (an item in the contacts card's More menu). The link row stays in the database.
 export function UnlinkContactButton({ companyId, contactId, relationship, name }: UnlinkContactButtonProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(unlinkContactAction, null);
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(useToastedAction(unlinkContactAction, actionFailureText), null);
   return (
     <form action={formAction}>
       <input type="hidden" name="companyId" value={companyId} />

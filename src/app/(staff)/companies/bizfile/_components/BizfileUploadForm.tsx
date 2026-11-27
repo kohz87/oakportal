@@ -1,19 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type RefObject } from "react";
 import { Icon } from "@/components/ui";
 import { uploadBizfileAction } from "../actions/upload-bizfile-action";
+import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
 import { IDLE_BIZFILE_STATE } from "../_lib/bizfile-upload-state";
 
 // The drop zone (mockup): choosing a file uploads and reads it straight away, for the company picked in the Extraction
-// settings card (a field of this form through its form attribute). The result shows here only when the file cannot be
+// settings card (a field of this form through its form attribute). With no company yet the file waits, and choosing the
+// company sends it (see BizfileUploadScreen). The result shows here only when the file cannot be
 // read; a read opens the intake item.
-export function BizfileUploadForm() {
+export interface BizfileUploadFormProps {
+  formRef: RefObject<HTMLFormElement | null>;
+  /** True when a company is picked, so a chosen file can be sent now. */
+  hasCompany: boolean;
+  /** The name of a file that is waiting for a company, if any. */
+  waitingFile: string | null;
+  onWaiting: (name: string | null) => void;
+}
+
+export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting }: BizfileUploadFormProps) {
   const [state, formAction, pending] = useActionState(uploadBizfileAction, IDLE_BIZFILE_STATE);
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   return (
-    <form id="bizfile-form" action={formAction} className="co-form">
+    <form id="bizfile-form" ref={formRef} action={formAction} className="co-form">
       <label className="drop">
         <Icon name="upload" size={26} />
         <b>{pending ? "Reading the file" : "Drop a BizFile here, or choose a file"}</b>
@@ -26,10 +37,18 @@ export function BizfileUploadForm() {
           disabled={pending}
           className="intake-file-input"
           onChange={(event) => {
-            if (event.currentTarget.files?.length) event.currentTarget.form?.requestSubmit();
+            const picked = event.currentTarget.files?.[0];
+            if (!picked) return onWaiting(null);
+            if (shouldSubmitBizfile(hasCompany ? "yes" : "", true)) event.currentTarget.form?.requestSubmit();
+            else onWaiting(picked.name);
           }}
         />
       </label>
+      {waitingFile && !hasCompany ? (
+        <span role="status" className="foot-note">
+          {waitingFile} is ready. Choose the company in Extraction settings and the file will be read.
+        </span>
+      ) : null}
       {fieldErrors.companyId ? <span role="alert" className="foot-note">{fieldErrors.companyId.join(" ")}</span> : null}
       {state.status === "error" ? <p role="alert" className="foot-note">{state.error}</p> : null}
       {state.status === "failed" ? (

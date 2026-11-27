@@ -5,6 +5,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { ACCESS_CODE_MAX_ATTEMPTS, ACCESS_CODE_TTL_MS, generateAccessCode, hashAccessCode } from "./access-code";
+import { ACCESS_CODE_LOCKED_MESSAGE } from "./access-code-locked-message";
 import { CODE_REQUEST_RULE, codeRequestKey } from "./code-request-rate";
 import { writeSigningEvent } from "./write-signing-event";
 
@@ -17,7 +18,7 @@ export async function requestAccessCode(ctx: Ctx, input: { recipientId: string; 
   if (!recipient.email) throw new ConflictError("There is no email address for this signer. Ask the sender for a new link.");
   if (recipient.status === "SIGNED" || recipient.status === "DECLINED") throw new ConflictError("This link is no longer active.");
   if (recipient.accessCodeAttempts >= ACCESS_CODE_MAX_ATTEMPTS) {
-    throw new ConflictError("This code is locked after too many wrong tries. Ask the sender for a new link.");
+    throw new ConflictError(ACCESS_CODE_LOCKED_MESSAGE);
   }
   const key = codeRequestKey(recipient.id);
   const limit = await checkRateLimit([{ key, ...CODE_REQUEST_RULE }]);
@@ -34,7 +35,7 @@ export async function requestAccessCode(ctx: Ctx, input: { recipientId: string; 
         sessionVersion: { increment: 1 },
       },
     });
-    if (updated.count !== 1) throw new ConflictError("This code is locked after too many wrong tries. Ask the sender for a new link.");
+    if (updated.count !== 1) throw new ConflictError(ACCESS_CODE_LOCKED_MESSAGE);
     await writeSigningEvent(tx, ctx, {
       envelopeId: recipient.envelopeId,
       recipientId: recipient.id,

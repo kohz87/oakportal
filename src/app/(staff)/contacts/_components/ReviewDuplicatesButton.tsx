@@ -6,12 +6,14 @@ import { Button, Dialog } from "@/components/ui";
 
 export interface ReviewDuplicatesButtonProps {
   count: number;
+  /** Pairs left out of the dialog (it shows the first 50); the page lists them all. */
+  more?: number;
   /** The server-rendered pair rows. */
   children: ReactNode;
 }
 
 // The "Review duplicates" button on the contacts page: opens the possible duplicate pairs in a dialog. The full page stays at /contacts/duplicates.
-export function ReviewDuplicatesButton({ count, children }: ReviewDuplicatesButtonProps) {
+export function ReviewDuplicatesButton({ count, more = 0, children }: ReviewDuplicatesButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -25,6 +27,11 @@ export function ReviewDuplicatesButton({ count, children }: ReviewDuplicatesButt
         ) : (
           <div className="list">{children}</div>
         )}
+        {more > 0 ? (
+          <p className="foot-note">
+            Showing the first {count - more} of {count}. <Link href="/contacts/duplicates">Show all {count}</Link>
+          </p>
+        ) : null}
         <div className="contact-inline co-end">
           <Link href="/contacts/duplicates">Open as a page</Link>
           <Button onClick={close}>Close</Button>

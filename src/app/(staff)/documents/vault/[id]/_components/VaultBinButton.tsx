@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui";
+import { useToastedAction } from "../../../../_shared/use-toasted-action";
 import { setVaultDeletedAction } from "../../actions/set-vault-deleted-action";
 import { IDLE_VAULT_STATE } from "../../_lib/vault-action-state";
 
@@ -12,7 +13,7 @@ export interface VaultBinButtonProps {
 
 // Moves the document to the bin, or restores it from the bin.
 export function VaultBinButton({ documentId, deleted }: VaultBinButtonProps) {
-  const [state, formAction, pending] = useActionState(setVaultDeletedAction, IDLE_VAULT_STATE);
+  const [state, formAction, pending] = useActionState(useToastedAction(setVaultDeletedAction, (result) => (result.ok ? null : result.error)), IDLE_VAULT_STATE);
   return (
     <form action={formAction} className="acts">
       <input type="hidden" name="documentId" value={documentId} />

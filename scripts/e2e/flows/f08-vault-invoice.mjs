@@ -12,7 +12,8 @@ export async function f08VaultInvoice(page) {
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
   if (state.companyName) await page.locator("select").filter({ hasText: "No company" }).selectOption({ label: state.companyName });
   await page.locator('input[type="file"]').setInputFiles({ name: fileName, mimeType: "application/pdf", buffer: bytes });
-  // The files are queued and sent as soon as they are picked.
+  // With a client picked the file is sent as soon as it is picked; without one it waits for Start upload.
+  if (!state.companyName) await page.getByRole("button", { name: "Start upload" }).click();
   const open = page.getByRole("link", { name: "Open in the vault" });
   await open.waitFor({ timeout: 40000 });
   await open.click();
