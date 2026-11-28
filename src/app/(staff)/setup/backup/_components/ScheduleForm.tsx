@@ -6,6 +6,7 @@ import { saveBackupScheduleAction } from "../actions/save-backup-schedule-action
 import type { BackupActionState } from "../_lib/backup-action-state";
 import type { ScheduleFormValues } from "../_lib/schedule-form-values";
 import { formSummaryText } from "../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../_shared/failed-field-keys";
 
 const INITIAL: BackupActionState = {};
 const FREQUENCY_OPTIONS = [
@@ -35,7 +36,7 @@ export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
         </Field>
       </div>
       {state.message ? <span className="foot-note" role="status">{state.message}</span> : null}
-      {formSummaryText(state) ? <p role="alert" className="form-error">{formSummaryText(state)}</p> : null}
+      {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="form-error">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="form-error">{message}</p>
       ))}

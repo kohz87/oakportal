@@ -26,7 +26,7 @@ export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPos
       contactLinkId,
     });
   } catch (err) {
-    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, uploads, contactLinkId });
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId });
     throw err;
   }
   return formPagePath(target.publicId, { done: true });

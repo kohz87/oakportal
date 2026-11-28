@@ -1,5 +1,6 @@
 "use server";
 
+import { summariseFieldErrors } from "@/lib/validation/summarise-field-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -24,7 +25,7 @@ export async function createContactAction(_state: ActionState, formData: FormDat
     const field = input.detailType === "EMAIL" ? "email" : "phone";
     for (const issue of parsed.error.issues) (fieldErrors[field] ??= []).push(issue.message);
   }
-  if (Object.keys(fieldErrors).length > 0) return { ok: false, error: "Some fields are invalid", fieldErrors };
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, error: summariseFieldErrors(fieldErrors), fieldErrors };
 
   let contactId = "";
   try {

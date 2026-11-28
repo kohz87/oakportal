@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Form · Oakportal" };
 // A public form, opened from /f/<publicId>. Plain HTML: every post goes to a route handler under this page.
 export default async function Page(props: {
   params: Promise<{ publicId: string }>;
-  searchParams: Promise<{ draft?: string | string[]; link?: string | string[]; msg?: string | string[]; done?: string | string[] }>;
+  searchParams: Promise<{ draft?: string | string[]; link?: string | string[]; msg?: string | string[]; bad?: string | string[]; done?: string | string[] }>;
 }) {
   const { publicId } = await props.params;
   const search = await props.searchParams;
@@ -26,6 +26,7 @@ export default async function Page(props: {
     link: firstParam(search.link) ?? null,
     done: firstParam(search.done) === "1",
     msg: parseFormNotice(firstParam(search.msg)),
+    bad: firstParam(search.bad),
   });
   if (state.kind === "hidden") notFound();
   if (state.kind === "closed") return <PublicFormStateCard kind="closed" title={state.title} />;

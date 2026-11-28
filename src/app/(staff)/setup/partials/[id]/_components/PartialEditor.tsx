@@ -8,6 +8,7 @@ import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { savePartialAction } from "../actions/save-partial-action";
 import { PartialDetailsMenu, type PartialDetails } from "./PartialDetailsMenu";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../../_shared/failed-field-keys";
 
 export interface PartialEditorProps {
   // The side cards (preview, used in, versions).
@@ -56,7 +57,7 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
               {state.savedAt ? (state.saved === "draft" ? "Draft saved " : "Published ") + state.savedAt : ""}
             </span>
           </div>
-          {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
+          {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
           {messages.map((message, index) => (
             <p key={index} role="alert" className="notice">{message}</p>
           ))}

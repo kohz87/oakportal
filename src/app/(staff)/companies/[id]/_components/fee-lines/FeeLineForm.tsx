@@ -6,6 +6,7 @@ import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing
 import { FieldMessages } from "../../../../_shared/FieldMessages";
 import type { ActionState } from "../../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
+import { failedFieldKeys } from "@/app/(staff)/_shared/failed-field-keys";
 import { createFeeLineAction } from "../../actions/create-fee-line-action";
 import { updateFeeLineAction } from "../../actions/update-fee-line-action";
 import { FEE_FREQUENCY_OPTIONS, FEE_TIMING_OPTIONS, FEE_TRIGGER_OPTIONS } from "./fee-line-options";
@@ -68,7 +69,7 @@ export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLin
       </label>
       {tiered ? <FeeLineTiers tiers={tiers} /> : null}
       <FieldMessages messages={allErrors} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, failedFieldKeys(state))}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>{line ? "Save fee" : "Add fee"}</Button>

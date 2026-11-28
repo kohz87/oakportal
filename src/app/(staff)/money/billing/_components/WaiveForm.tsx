@@ -26,7 +26,7 @@ export function WaiveForm({ occurrenceId, onDone }: WaiveFormProps) {
         <TextArea name="reason" required rows={3} maxLength={1000} placeholder="For example: goodwill after the late filing" />
       </Field>
       <FieldMessages messages={errors.reason} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["reason"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Waive</Button>

@@ -1,3 +1,7 @@
+import { summariseFieldErrors } from "@/lib/validation/summarise-field-errors";
+
+const GENERIC_VALIDATION_MESSAGE = "Some fields are invalid";
+
 // Typed application errors. Services throw these; route handlers and
 // server actions map them to HTTP status codes or form errors.
 
@@ -28,8 +32,10 @@ export class PermissionError extends AppError {
 export class ValidationError extends AppError {
   readonly fieldErrors: Record<string, string[]>;
 
-  constructor(message = "Some fields are invalid", fieldErrors: Record<string, string[]> = {}) {
-    super(message, "VALIDATION_FAILED", 422);
+  // The generic line (the default) is replaced by the real summary when field messages exist: the one wrong field's own
+  // message, or "N fields need attention", so no thrower has to count.
+  constructor(message = GENERIC_VALIDATION_MESSAGE, fieldErrors: Record<string, string[]> = {}) {
+    super(message === GENERIC_VALIDATION_MESSAGE && Object.keys(fieldErrors).length > 0 ? summariseFieldErrors(fieldErrors) : message, "VALIDATION_FAILED", 422);
     this.fieldErrors = fieldErrors;
   }
 }

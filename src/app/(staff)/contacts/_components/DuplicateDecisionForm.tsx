@@ -1,5 +1,6 @@
 "use client";
 
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect, useRef } from "react";
 import { TextInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
@@ -14,7 +15,7 @@ export function DuplicateDecisionForm({ contactId, candidateId }: { contactId: s
     if (state?.ok) formRef.current?.reset();
   }, [state]);
 
-  const message = state && !state.ok ? (Object.values(state.fieldErrors).flat()[0] ?? state.error) : null;
+  const message = formSummaryText(state, []) || null;
   return (
     <form ref={formRef} action={formAction} className="contact-inline">
       <input type="hidden" name="contactId" value={contactId} />

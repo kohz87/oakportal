@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { FormFieldType } from "@/generated/prisma/enums";
@@ -59,7 +60,7 @@ export function FieldGeneralForm({ formId, field, earlierFields }: FieldGeneralF
           ) : null}
         </>
       ) : null}
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
+      <FormError state={state} />
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>Save question</Button>
       </div>

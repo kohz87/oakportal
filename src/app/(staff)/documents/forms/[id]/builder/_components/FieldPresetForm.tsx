@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
 import { setFieldPresetAction } from "../actions/set-field-preset-action";
@@ -26,7 +27,7 @@ export function FieldPresetForm({ formId, field, presets }: FieldPresetFormProps
       <Field label="Option list">
         <SelectInput name="presetId" options={options} defaultValue={field.presetId ?? ""} />
       </Field>
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
+      <FormError state={state} />
       <div className="acts">
         <Button type="submit" disabled={pending}>Use this list</Button>
       </div>

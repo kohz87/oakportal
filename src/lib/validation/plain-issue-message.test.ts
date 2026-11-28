@@ -53,17 +53,10 @@ describe("plain zod messages", () => {
     expect(all).not.toMatch(/Too small|Invalid input|expected string|Invalid option/);
   });
 
-  it("summarises two or more wrong fields as a count, never as the joined messages", () => {
-    try {
-      parseOrThrow(schema, { name: "", dueDate: "x", companyId: "c", kind: "A", email: "a@b.co", count: 2, tags: ["a"], note: "n" });
-    } catch (err) {
-      expect((err as ValidationError).message).toBe("Some fields are invalid");
-    }
-    try {
-      parseOrThrow(schema, { name: "", dueDate: "", companyId: "c", kind: "A", email: "a@b.co", count: 2, tags: ["a"], note: "n" });
-    } catch (err) {
-      expect((err as ValidationError).message).toBe("2 fields need attention");
-    }
+  it("summarises one wrong field as its own message and two or more as a count", () => {
+    const good = { name: "ok", dueDate: "2026-01-01", companyId: "c", kind: "A", email: "a@b.co", count: 2, tags: ["a"], note: "n" };
+    expect(() => parseOrThrow(schema, { ...good, name: "" })).toThrow("Enter a name.");
+    expect(() => parseOrThrow(schema, { ...good, name: "", dueDate: "" })).toThrow("2 fields need attention");
   });
 
   it("words an exclusive bound as above or below", () => {

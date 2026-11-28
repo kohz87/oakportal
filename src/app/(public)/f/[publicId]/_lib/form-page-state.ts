@@ -17,6 +17,8 @@ export interface PublicFormPageForm {
   /** One plain line per question that still needs fixing, keyed by question key. Empty unless the page follows a failed submit. */
   fieldErrors: Record<string, string>;
   resumeUrl: string | null;
+  /** The ID number questions for which the draft really holds an ID (so a blank input keeps it). */
+  storedIdKeys: string[];
 }
 
 export type FormPageState =

@@ -7,6 +7,7 @@ import type { McpActionState } from "../_lib/mcp-action-state";
 import { scoreStatusText } from "../_lib/score-status-text";
 import { TokenReveal } from "./TokenReveal";
 import { formSummaryText } from "../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../_shared/failed-field-keys";
 
 export interface ScoreConnectionPanelProps {
   connected: boolean;
@@ -39,7 +40,7 @@ export function ScoreConnectionPanel({ connected, baseUrl, connectedAt, tokenPre
           <Field label="Score address">
             <TextInput name="baseUrl" type="url" required maxLength={300} placeholder="https://score.example.com" />
           </Field>
-          {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
+          {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
           {messages.map((message, index) => (
             <p key={index} role="alert" className="notice">{message}</p>
           ))}

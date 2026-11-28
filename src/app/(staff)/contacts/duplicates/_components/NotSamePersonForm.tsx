@@ -1,5 +1,6 @@
 "use client";
 
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TextInput } from "@/components/ui";
@@ -21,7 +22,7 @@ export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormP
     if (state?.ok) router.refresh();
   }, [state, router]);
 
-  const message = state && !state.ok ? (Object.values(state.fieldErrors).flat()[0] ?? state.error) : null;
+  const message = formSummaryText(state, []) || null;
   return (
     <form action={formAction} className="contact-inline">
       <input type="hidden" name="contactId" value={contactId} />

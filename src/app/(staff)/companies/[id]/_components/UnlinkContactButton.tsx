@@ -27,7 +27,7 @@ export function UnlinkContactButton({ companyId, contactId, relationship, name }
       <button type="submit" disabled={pending}>
         {"Unlink " + name + (relationship ? " (" + relationship + ")" : "")}
       </button>
-      <FormMessage message={formErrorText(state)} />
+      <FormMessage message={formErrorText(state, [])} />
     </form>
   );
 }

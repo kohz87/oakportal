@@ -29,6 +29,20 @@ describe("pageFieldErrors", () => {
     const id = field("n", { isIdNumber: true });
     expect(pageFieldErrors([id, field("a")], { n: { masked: "****567D", encrypted: "x" } }, [])).toEqual({ a: "This question is required." });
   });
+  it("marks a wrong optional answer with its format reason, and one the validator cannot flag with a plain line", () => {
+    const email = field("email", { isRequired: false });
+    const kept = field("note", { isRequired: false });
+    expect(pageFieldErrors([email, kept], { email: "mei@" }, [], ["email"])).toEqual({ email: "Enter a valid email address." });
+    expect(pageFieldErrors([email, kept], {}, [], ["note"])).toEqual({ note: "Check this answer and enter it again." });
+    const typed = field("when", { type: "DATE", isRequired: false });
+    expect(pageFieldErrors([typed], { when: "tomorrow" }, [], ["when"]).when).toBeDefined();
+    expect(pageFieldErrors([email, kept], {}, [], [])).toEqual({});
+  });
+  it("marks a wrong ID number even though the stored one was cleared, and never counts a stored one for it", () => {
+    const id = field("n", { isIdNumber: true, isRequired: false });
+    expect(pageFieldErrors([id], {}, [], ["n"])).toEqual({ n: "This ID number was not valid. Enter it again." });
+    expect(pageFieldErrors([id], { n: { masked: "****567D", encrypted: "x" } }, [], ["n"]).n).toBe("This ID number was not valid. Enter it again.");
+  });
   it("is empty when everything is fine", () => {
     expect(pageFieldErrors([field("a")], { a: "ok" }, [])).toEqual({});
   });

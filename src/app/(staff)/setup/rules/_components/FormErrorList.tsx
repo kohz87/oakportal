@@ -1,6 +1,5 @@
 import type { ActionState } from "../../../_shared/action-result";
-import { formSummaryText } from "../../../_shared/form-summary-text";
-import { unmatchedErrorLines } from "../_lib/unmatched-error-lines";
+import { formSummaryLines } from "../../../_shared/form-summary-lines";
 
 export interface FormErrorListProps {
   state: ActionState<object>;
@@ -8,15 +7,16 @@ export interface FormErrorListProps {
   inlinePrefixes?: readonly string[];
 }
 
-// The form-level error and any field messages that are not shown beside a field, as one alert so it scrolls into view whole.
+// The summary and any field messages that are not shown beside a field, as one alert so it scrolls into view whole.
 export function FormErrorList({ state, inlinePrefixes = [] }: FormErrorListProps) {
   if (!state || state.ok) return null;
-  const lines = [formSummaryText(state), ...unmatchedErrorLines(state.fieldErrors, inlinePrefixes)].filter((line) => line !== "");
+  const inline = Object.keys(state.fieldErrors).filter((key) => inlinePrefixes.some((prefix) => key.startsWith(prefix)));
+  const lines = formSummaryLines(state, inline);
   if (lines.length === 0) return null;
   return (
     <div className="form-error full" role="alert">
-      {lines.map((line, index) => (
-        <div key={index}>{line}</div>
+      {lines.map((line) => (
+        <div key={line}>{line}</div>
       ))}
     </div>
   );

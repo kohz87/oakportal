@@ -7,6 +7,8 @@ import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
 import { omitIdNumberAnswers } from "@/server/forms/public/omit-id-number-answers";
 import { pageFieldErrors } from "@/server/forms/public/page-field-errors";
 import { visiblePageFields } from "@/server/forms/public/visible-page-fields";
+import { storedIdState } from "@/server/forms/public/stored-id-state";
+import { parseBadKeys } from "@/server/forms/public/parse-bad-keys";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { loadPageDraft } from "./load-page-draft";
 import { loadPageLink } from "./load-page-link";
@@ -19,6 +21,8 @@ export interface FormPageInput {
   link: string | null;
   done: boolean;
   msg: FormNoticeCode | null;
+  /** The wrong-question keys from the query (only used after a failed submit); checked against the form's own keys here. */
+  bad?: string | undefined;
 }
 
 // Decides what the public page shows: hidden (404), closed, thank-you, an invalid personal link, or the form itself
@@ -40,10 +44,14 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   const draftToken = draft.loaded ? draft.token : null;
   const notice: FormNoticeCode | null =
     input.msg ?? (draft.expired ? "draft-expired" : draft.loaded ? "resumed" : null);
-  const fieldErrors =
+  const idState = storedIdState(allFields, draft.loaded?.answers ?? {});
+  const invalidErrors =
     input.msg === "invalid" && draft.loaded
-      ? pageFieldErrors(allFields, draft.loaded.answers, draft.storedFiles.map((file) => file.fieldKey))
+      ? pageFieldErrors(allFields, draft.loaded.answers, draft.storedFiles.map((file) => file.fieldKey), parseBadKeys(input.bad, allFields.map((field) => field.key)))
       : {};
+  // A wrong ID that was cleared stays marked on a plain resume link too (the marker lives on the draft).
+  const fieldErrors: Record<string, string> = { ...invalidErrors };
+  for (const key of idState.clearedIdKeys) fieldErrors[key] ??= "Enter your ID number again.";
   return {
     kind: "form",
     form: {
@@ -58,6 +66,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
       linkToken: link.token,
       notice,
       fieldErrors,
+      storedIdKeys: idState.storedIdKeys,
       resumeUrl: input.msg === "saved" && draftToken ? buildFormPublicUrl(row.publicId, { kind: "draft", value: draftToken }) : null,
     },
   };

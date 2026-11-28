@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { Button, Dialog, useToast } from "@/components/ui";
 import type { BulkCompanyResult } from "@/server/companies/run-bulk-companies";
@@ -38,7 +39,7 @@ export function CompanyBulkArchive({ ids, onDone }: CompanyBulkArchiveProps) {
             <input key={id} type="hidden" name="ids" value={id} />
           ))}
           <p>They are hidden from the list and from pickers. Nothing is deleted, and each one can be restored later.</p>
-          {state && !state.ok ? <p className="form-error" role="alert">{state.error}</p> : null}
+          <FormError state={state} />
           <div className="acts end">
             <Button onClick={close}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={pending}>

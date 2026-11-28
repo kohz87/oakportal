@@ -2,6 +2,7 @@
 
 import { useActionState, type KeyboardEvent, type RefObject } from "react";
 import { Button, TextArea } from "@/components/ui";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { askScoreAction } from "@/app/(staff)/_score/actions/ask-score-action";
 import type { ScoreActionState } from "@/lib/score/score-action-state";
 
@@ -52,9 +53,9 @@ export function AskScoreQuestionForm({ path, title, companyId, placeholder, form
         <Button type="submit" variant="primary" size="sm" disabled={pending}>
           {pending ? "Asking…" : "Ask"}
         </Button>
-        {state.error ? (
+        {formSummaryText(state, []) ? (
           <span className="s" role="alert">
-            {state.error}
+            {formSummaryText(state, [])}
           </span>
         ) : null}
       </form>

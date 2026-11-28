@@ -52,7 +52,7 @@ export function FamilyForm({ family, onDone }: FamilyFormProps) {
         </Field>
       </div>
       <FieldMessages messages={[...(errors.displayColor ?? []), ...(errors.displayOrder ?? [])]} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["code", "name", "description", "displayColor", "displayOrder"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

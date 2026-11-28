@@ -50,7 +50,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
         <p className="foot-note">This rule has no parameters.</p>
       )}
       <FieldMessages messages={errors.parameterDefaults} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["ruleId", "parameterDefaults"])}</p>
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Attach rule

@@ -22,6 +22,6 @@ describe("buildNewRuleDefinition", () => {
     ]);
   });
   it("throws a ValidationError when the date rule is out of range", () => {
-    expect(() => buildNewRuleDefinition({ ...values, simple: { ...values.simple, day: "45" } })).toThrow("Some fields are invalid");
+    expect(() => buildNewRuleDefinition({ ...values, simple: { ...values.simple, day: "45" } })).toThrow("Check the numbers in the date rule.");
   });
 });

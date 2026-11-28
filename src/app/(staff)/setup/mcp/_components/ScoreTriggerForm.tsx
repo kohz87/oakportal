@@ -6,6 +6,7 @@ import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
 import type { McpActionState } from "../_lib/mcp-action-state";
 import type { ScoreTriggerView } from "@/server/score/score-trigger-view";
 import { formSummaryText } from "../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../_shared/failed-field-keys";
 
 export interface ScoreTriggerFormProps {
   trigger: ScoreTriggerView;
@@ -35,7 +36,7 @@ export function ScoreTriggerForm({ trigger, onDone }: ScoreTriggerFormProps) {
         <span className="s">Switched on</span>
       </label>
       {trigger.lastStatus ? <span className="foot-note">Last call: {trigger.lastStatus}</span> : null}
-      {formSummaryText(state) ? <span className="form-error" role="alert">{formSummaryText(state)}</span> : null}
+      {formSummaryText(state, failedFieldKeys(state)) ? <span className="form-error" role="alert">{formSummaryText(state, failedFieldKeys(state))}</span> : null}
       {fieldErrors.map((message) => (
         <span key={message} className="form-error" role="alert">{message}</span>
       ))}

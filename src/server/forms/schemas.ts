@@ -97,6 +97,8 @@ export const saveFormDraftSchema = z.object({
   // The personal contact link the draft was started from, kept so submitting later still names that contact.
   contactLinkId: idField.nullable().optional(),
   answers: z.record(z.string(), z.unknown()),
+  // ID-number questions whose saved value must be dropped rather than carried over (a wrong one was just typed).
+  clearStoredKeys: z.array(z.string().max(200)).max(500).optional(),
 });
 
 export const createContactFormLinkSchema = z.object({ formId: idField, contactId: idField });

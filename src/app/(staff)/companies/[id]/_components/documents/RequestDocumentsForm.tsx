@@ -89,7 +89,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
           Send request
         </Button>
       </div>
-      <FormMessage message={formErrorText(state)} />
+      <FormMessage message={formErrorText(state, ["recipientContactIds", "items", "dueDate", "message"])} />
     </form>
   );
 }

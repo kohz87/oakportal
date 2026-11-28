@@ -9,6 +9,7 @@ import { PAGE_SIZE_OPTIONS, TEMPLATE_CATEGORY_OPTIONS } from "../../../_lib/temp
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { saveTemplateAction } from "../actions/save-template-action";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../../_shared/failed-field-keys";
 
 export interface TemplateEditorProps {
   template: {
@@ -64,7 +65,7 @@ export function TemplateEditor({ template, partials }: TemplateEditorProps) {
           Save
         </Button>
       </div>
-      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
+      {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

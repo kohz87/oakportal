@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Card, Field, SelectInput, type SelectOption } from "@/components/ui";
 import { FYE_OPTIONS } from "../_lib/company-options";
 import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
+import { allFieldErrors } from "../_lib/all-field-errors";
 import { firstFieldError } from "../_lib/first-field-error";
 import { CompanyFormCapitalFields } from "./CompanyFormCapitalFields";
 import { FieldError } from "./FieldError";
@@ -23,7 +24,7 @@ export function CompanyFormComplianceCard({ values, errors, editing, ownerOption
       <div className="grid co-field-grid">
         <Field label="Financial year end">
           <SelectInput name="fye" options={FYE_WITH_BLANK} defaultValue={values.fye} />
-          <FieldError message={firstFieldError(errors, ["financialYearEndDay", "financialYearEndMonth"])} />
+          <FieldError message={allFieldErrors(errors, ["financialYearEndDay", "financialYearEndMonth"])} />
         </Field>
         <CompanyFormCapitalFields values={values} errors={errors} editing={editing} showShares={showShares} />
         <Field label="Owner">

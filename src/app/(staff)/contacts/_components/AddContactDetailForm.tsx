@@ -1,5 +1,6 @@
 "use client";
 
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect } from "react";
 import { Button, SelectInput, TextInput } from "@/components/ui";
 import { addContactDetailAction } from "../actions/add-contact-detail-action";
@@ -19,7 +20,7 @@ export function AddContactDetailForm({ contactId, onDone }: { contactId: string;
     if (state?.ok) onDone();
   }, [state, onDone]);
 
-  const message = state && !state.ok ? (Object.values(state.fieldErrors).flat()[0] ?? state.error) : null;
+  const message = formSummaryText(state, []) || null;
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />

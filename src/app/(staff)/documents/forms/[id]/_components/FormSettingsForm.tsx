@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import { updateFormSettingsAction } from "../actions/update-form-settings-action";
@@ -27,7 +28,7 @@ export function FormSettingsForm({ formId, title, description, tags }: FormSetti
       <Field label="Tags">
         <TextInput name="tags" maxLength={300} defaultValue={tags} placeholder="kyc, cdd" />
       </Field>
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
+      <FormError state={state} />
       {state?.ok ? <p className="foot-note">Saved.</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>Save changes</Button>

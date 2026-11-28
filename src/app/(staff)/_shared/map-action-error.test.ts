@@ -5,7 +5,7 @@ import { mapActionError } from "./map-action-error";
 describe("mapActionError", () => {
   it("keeps field errors from validation", () => {
     const result = mapActionError(new ValidationError("Some fields are invalid", { name: ["Required"] }));
-    expect(result).toEqual({ ok: false, error: "Some fields are invalid", fieldErrors: { name: ["Required"] } });
+    expect(result).toEqual({ ok: false, error: "Required", fieldErrors: { name: ["Required"] } });
   });
   it("shows the message of an app error", () => {
     expect(mapActionError(new NotFoundError("Company not found.")).error).toBe("Company not found.");

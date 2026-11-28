@@ -1560,3 +1560,9 @@ src/server/esigning/public/is-draft-edit.test.ts — Tests for it
 src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit
 src/server/forms/public/page-field-errors.test.ts — Tests it.
 src/server/forms/public/page-field-errors.ts — Which questions a draft's answers still get wrong, one line each.
+src/server/forms/public/keep-typed-answers.ts — Writes a wrong answer's typed text back onto the draft (never an ID)
+src/server/forms/public/parse-bad-keys.test.ts — Test
+src/server/forms/public/parse-bad-keys.ts — Checks bad keys against the form's keys
+src/server/mcp/error-message-for-agent.test.ts — Tests
+src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
+src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared

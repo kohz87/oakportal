@@ -41,7 +41,7 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
             value={form.answers[field.key]}
             storedName={storedByKey.get(field.key) ?? null}
             uploadUrl={uploadUrl}
-            onDraft={form.draftToken !== null}
+            hasStoredId={form.storedIdKeys.includes(field.key)}
             error={form.fieldErrors[field.key] ?? null}
             focusFirst={field.key === firstWrong}
           />

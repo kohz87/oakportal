@@ -5,7 +5,7 @@ import { toCompanyActionState } from "./to-company-action-state";
 describe("toCompanyActionState", () => {
   it("keeps field errors from validation", () => {
     const state = toCompanyActionState(new ValidationError("Some fields are invalid", { uen: ["Enter a valid UEN."] }));
-    expect(state).toEqual({ ok: false, error: "Some fields are invalid", fieldErrors: { uen: ["Enter a valid UEN."] } });
+    expect(state).toEqual({ ok: false, error: "Enter a valid UEN.", fieldErrors: { uen: ["Enter a valid UEN."] } });
   });
   it("shows the message of other known errors", () => {
     expect(toCompanyActionState(new ConflictError("A company with this UEN already exists in this workspace.")).error).toBe(

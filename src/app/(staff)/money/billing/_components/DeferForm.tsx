@@ -31,7 +31,7 @@ export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps)
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />
       </Field>
       <FieldMessages messages={errors.reason} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["date", "reason"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Defer</Button>

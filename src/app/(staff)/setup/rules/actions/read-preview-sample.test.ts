@@ -15,6 +15,6 @@ describe("readPreviewSample", () => {
   it("needs both parts of the financial year end", () => {
     const data = new FormData();
     data.set("fyeDay", "31");
-    expect(() => readPreviewSample(data)).toThrow("Some fields are invalid");
+    expect(() => readPreviewSample(data)).toThrow("Enter both a day and a month for the financial year end.");
   });
 });

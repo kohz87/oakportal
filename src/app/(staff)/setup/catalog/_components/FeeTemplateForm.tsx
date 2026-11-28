@@ -9,6 +9,7 @@ import { TIERED_PRICING_MODE_LABELS } from "@/server/billing/tiered/tiered-prici
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
+import { failedFieldKeys } from "@/app/(staff)/_shared/failed-field-keys";
 import { saveFeeTemplateAction } from "../actions/save-fee-template-action";
 
 export interface FeeTemplateFormProps {
@@ -96,7 +97,7 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
         </fieldset>
       ) : null}
       <FieldMessages messages={allErrors} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, failedFieldKeys(state))}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>{template ? "Save default fee" : "Add default fee"}</Button>

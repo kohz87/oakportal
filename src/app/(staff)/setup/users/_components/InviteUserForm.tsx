@@ -41,7 +41,7 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
           The invitation is saved, but the email could not be sent. The person can use Forgot password on the sign-in page to set a password.
         </p>
       ) : null}
-      <FormError state={state} />
+      <FormError state={state} summaryOnly />
       <div className="svc-actions">
         {notSent ? (
           <Button variant="primary" onClick={onDone}>Done</Button>

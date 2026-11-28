@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useEffect, useState } from "react";
 import { Button, SelectInput, useToast, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
@@ -42,7 +43,7 @@ export function CompanyBulkOwnerForm({ ids, ownerOptions, onDone }: CompanyBulkO
       <Button type="submit" disabled={pending || owner === CHOOSE}>
         Set owner
       </Button>
-      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
+      <FormError state={state} />
     </form>
   );
 }

@@ -4,8 +4,7 @@ import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { assignCompanyOwnerAction } from "../actions/assign-company-owner-action";
-import { formErrorText } from "./form-error-text";
-import { FormMessage } from "./FormMessage";
+import { FormError } from "../../../_shared/FormError";
 
 export interface OwnerFormProps {
   companyId: string;
@@ -27,7 +26,7 @@ export function OwnerForm({ companyId, ownerUserId, ownerOptions, onDone }: Owne
       <Field label="Owner">
         <SelectInput name="owner" options={ownerOptions} defaultValue={ownerUserId ?? ""} />
       </Field>
-      <FormMessage message={formErrorText(state)} />
+      <FormError state={state} />
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

@@ -6,6 +6,7 @@ import { logCommunicationAction, type LogCommunicationState } from "../actions/l
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
 import { formSummaryText } from "../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../_shared/failed-field-keys";
 
 export interface LogCompanyOption {
   value: string;
@@ -69,7 +70,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
       <Field label="Notes">
         <TextArea name="body" rows={4} maxLength={20000} required />
       </Field>
-      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
+      {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

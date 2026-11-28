@@ -8,5 +8,7 @@ describe("formPagePath", () => {
       "/f/kopi-lane-onboarding?draft=abc_DEF-123&msg=saved",
     );
     expect(formPagePath("kopi-lane-onboarding", { done: true })).toBe("/f/kopi-lane-onboarding?done=1");
+    expect(formPagePath("kopi-lane-onboarding", { msg: "invalid", bad: ["email", "nric"] })).toBe("/f/kopi-lane-onboarding?msg=invalid&bad=email%2Cnric");
+    expect(formPagePath("kopi-lane-onboarding", { msg: "invalid", bad: [] })).toBe("/f/kopi-lane-onboarding?msg=invalid");
   });
 });

@@ -4,8 +4,7 @@ import { useActionState } from "react";
 import { Chip, useToast } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { setCompanyStageAction } from "../actions/set-company-stage-action";
-import { formErrorText } from "./form-error-text";
-import { FormMessage } from "./FormMessage";
+import { FormError } from "../../../_shared/FormError";
 import { STAGE_STEPS } from "./stage-steps";
 
 export interface StageChipsProps {
@@ -41,7 +40,7 @@ export function StageChips({ companyId, stage }: StageChipsProps) {
           {step.label}
         </Chip>
       ))}
-      <FormMessage message={formErrorText(state)} />
+      <FormError state={state} />
     </form>
   );
 }

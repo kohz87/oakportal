@@ -8,6 +8,7 @@ import { linkContactAction } from "../actions/link-contact-action";
 import { formErrors } from "./form-errors";
 import { FieldErrorText } from "./FieldErrorText";
 import { FormMessage } from "./FormMessage";
+import { formErrorText } from "./form-error-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 
 export interface LinkContactFormProps {
@@ -53,7 +54,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
       ) : null}
       <FieldErrorText errors={errors.contactId} />
       <Field label="Role at the company">
-        <TextInput name="relationship" required placeholder="Director, Secretary, Accountant" />
+        <TextInput name="relationship" required maxLength={60} placeholder="Director, Secretary, Accountant" />
       </Field>
       <FieldErrorText errors={errors.relationship} />
       <label className="tgl">
@@ -64,7 +65,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
         <input type="checkbox" name="isPoc" />
         Point of contact for the firm
       </label>
-      <FormMessage message={result && !result.ok ? result.error : null} />
+      <FormMessage message={formErrorText(state, ["contactId", "relationship"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" name="intent" value="link" variant="primary" disabled={pending}>

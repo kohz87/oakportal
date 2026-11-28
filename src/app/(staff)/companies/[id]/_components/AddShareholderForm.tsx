@@ -51,7 +51,7 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
       <FieldErrorText errors={errors.numberOfShares} />
       <FieldErrorText errors={errors.percentageHeld} />
       <Field label="Share class">
-        <TextInput name="shareClass" placeholder="Ordinary" />
+        <TextInput name="shareClass" placeholder="Ordinary" maxLength={40} />
       </Field>
       <Field label="Allotment date">
         <TextInput name="allotmentDate" type="date" />
@@ -71,16 +71,16 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />
       <Field label="Nationality">
-        <TextInput name="nationality" />
+        <TextInput name="nationality" maxLength={200} />
       </Field>
       <Field label="Address">
-        <TextArea name="address" rows={2} />
+        <TextArea name="address" rows={2} maxLength={2000} />
       </Field>
       <label className="tgl">
         <input type="checkbox" name="isNominee" />
         Holds as a nominee
       </label>
-      <FormMessage message={formErrorText(state)} />
+      <FormMessage message={formErrorText(state, ["name", "numberOfShares", "percentageHeld", "idNumber"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

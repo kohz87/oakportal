@@ -5,6 +5,7 @@ import { useActionState, type RefObject } from "react";
 import { Icon } from "@/components/ui";
 import { uploadBizfileAction } from "../actions/upload-bizfile-action";
 import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
+import { formSummaryText } from "../../../_shared/form-summary-text";
 import { IDLE_BIZFILE_STATE } from "../_lib/bizfile-upload-state";
 
 // The drop zone (mockup): choosing a file uploads and reads it straight away, for the company picked in the Extraction
@@ -23,6 +24,8 @@ export interface BizfileUploadFormProps {
 export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting }: BizfileUploadFormProps) {
   const [state, formAction, pending] = useActionState(uploadBizfileAction, IDLE_BIZFILE_STATE);
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
+  // The company line is shown above; the form message adds only what that line does not already say.
+  const errorText = state.status === "error" ? formSummaryText({ ok: false, error: state.error, fieldErrors }, ["companyId"]) : "";
   return (
     <form id="bizfile-form" ref={formRef} action={formAction} className="co-form">
       <label className="drop">
@@ -50,7 +53,7 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting 
         </span>
       ) : null}
       {fieldErrors.companyId ? <span role="alert" className="foot-note">{fieldErrors.companyId.join(" ")}</span> : null}
-      {state.status === "error" ? <p role="alert" className="foot-note">{state.error}</p> : null}
+      {state.status === "error" && errorText ? <p role="alert" className="foot-note">{errorText}</p> : null}
       {state.status === "failed" ? (
         <p role="alert" className="foot-note">
           {state.error} The file is kept in the{" "}

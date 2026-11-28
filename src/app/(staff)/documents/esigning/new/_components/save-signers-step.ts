@@ -1,3 +1,4 @@
+import { formSummaryText } from "../../../../_shared/form-summary-text";
 import { saveSignersAction } from "../actions/save-signers-action";
 import { recipientInputs } from "../_lib/payload-inputs";
 import type { WizardState } from "../_lib/wizard-types";
@@ -12,6 +13,6 @@ export async function saveSignersStep(
     signingOrder: state.order,
     recipients: recipientInputs(state.signers, state.copyTo, state.delivery.access),
   });
-  if (!result.ok) return { ok: false, error: result.error };
+  if (!result.ok) return { ok: false, error: formSummaryText(result, []) || result.error };
   return { ok: true, ids: result.recipients.map((recipient) => recipient.id) };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
 import { setFieldMappingAction } from "../actions/set-field-mapping-action";
@@ -23,7 +24,7 @@ export function FieldMappingForm({ formId, field }: FieldMappingFormProps) {
         <SelectInput name="mapTo" options={MAPPING_SELECT_OPTIONS} defaultValue={field.mapTo ?? ""} />
       </Field>
       <p className="foot-note">Answers go to intake first. Nothing on the record changes until someone accepts it.</p>
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
+      <FormError state={state} />
       <div className="acts">
         <Button type="submit" disabled={pending}>Save mapping</Button>
       </div>

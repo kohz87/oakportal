@@ -34,7 +34,7 @@ export function CreateRoleForm({ onDone }: CreateRoleFormProps) {
         <TextArea name="description" rows={2} maxLength={200} />
       </Field>
       <FieldMessages messages={errors.description} />
-      <FormError state={state} />
+      <FormError state={state} summaryOnly />
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Create role</Button>

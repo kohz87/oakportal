@@ -8,6 +8,7 @@ import { formString } from "./form-string";
 import type { FormPostTarget } from "./form-post-target";
 import { loadFormFields } from "./load-form-fields";
 import { readAttachedUploads } from "./read-attached-uploads";
+import { saveDraftAfterInvalid } from "./save-draft-after-invalid";
 import { saveFormDraft } from "@/server/forms/save-form-draft";
 import { storeFormUpload } from "@/server/forms/store-form-upload";
 
@@ -18,12 +19,16 @@ export async function handleUploadPost(ctx: Ctx, form: FormData, target: FormPos
   const fields = await loadFormFields(ctx, target.formId);
   const uploads = await readAttachedUploads(form, fields, fieldKey);
   if (uploads.length === 0) throw new ValidationError("Choose a file to upload.", { file: ["Choose a file to upload."] });
-  const saved = await saveFormDraft(ctx, {
-    formId: target.formId,
-    draftToken: draftTokenFromForm(form),
-    contactLinkId: await contactLinkIdFromForm(form, target),
-    answers: answersFromFormData(form, fields),
-  });
+  const answers = answersFromFormData(form, fields);
+  const contactLinkId = await contactLinkIdFromForm(form, target);
+  let saved;
+  try {
+    saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers });
+  } catch (err) {
+    // A wrong answer must not lose the valid ones or the file: same path as a failed submit.
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId });
+    throw err;
+  }
   for (const upload of uploads) {
     await storeFormUpload(ctx, { formId: target.formId, fieldKey: upload.fieldKey, draftId: saved.draftId, file: upload.file });
   }

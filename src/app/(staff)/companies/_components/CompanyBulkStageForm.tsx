@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useEffect, useState } from "react";
 import { Button, SelectInput, useToast } from "@/components/ui";
 import { stageLabel } from "@/lib/labels/stage-label";
@@ -46,7 +47,7 @@ export function CompanyBulkStageForm({ ids, onDone }: CompanyBulkStageFormProps)
       <Button type="submit" disabled={pending || stage === CHOOSE}>
         Set stage
       </Button>
-      {state && !state.ok ? <span className="form-error" role="alert">{state.error}</span> : null}
+      <FormError state={state} />
     </form>
   );
 }

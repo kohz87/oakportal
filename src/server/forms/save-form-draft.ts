@@ -38,9 +38,12 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
   await verifyUploadAnswers(ctx, { formId: form.id, draftId, fields, values });
   const stored = encodeAnswers(fields, values);
   // The page never shows an ID number back, so a blank ID input means "keep what is saved": carry the stored value over.
+  // Except for an ID the person just typed wrongly: the old one is cleared, so it can never be submitted in its place.
   if (existing) {
     const before = asJsonRecord(existing.answers);
+    const cleared = new Set(data.clearStoredKeys ?? []);
     for (const field of fields) {
+      if (cleared.has(field.key)) continue;
       if (field.isIdNumber && stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key];
     }
   }

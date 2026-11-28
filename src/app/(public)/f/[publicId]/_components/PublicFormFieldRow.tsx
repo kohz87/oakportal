@@ -10,8 +10,8 @@ export interface PublicFormFieldRowProps {
   value: unknown;
   storedName: string | null;
   uploadUrl: string;
-  /** True when the page was opened from a saved draft. */
-  onDraft?: boolean;
+  /** True when the draft really holds an ID number for this question. */
+  hasStoredId?: boolean;
   /** The plain line saying what is wrong with this answer, when the last submit failed on it. */
   error?: string | null;
   /** True for the first wrong question: it takes focus when the page opens. */
@@ -19,7 +19,7 @@ export interface PublicFormFieldRowProps {
 }
 
 // One question: its label and help text, then the control for its type.
-export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraft = false, error = null, focusFirst = false }: PublicFormFieldRowProps) {
+export function PublicFormFieldRow({ field, value, storedName, uploadUrl, hasStoredId = false, error = null, focusFirst = false }: PublicFormFieldRowProps) {
   if (field.type === "HIDDEN") return null;
   if (isStaticField(field.type)) return <PublicFormStaticBlock field={field} />;
   const id = publicFieldId(field.key);
@@ -32,7 +32,7 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraf
     </>
   );
   return (
-    <section
+    <div
       className="pub-row"
       role={choice ? (field.type === "SINGLE_CHOICE" ? "radiogroup" : "group") : undefined}
       aria-labelledby={choice && labelText ? id + "-label" : undefined}
@@ -50,8 +50,8 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraf
         )
       ) : null}
       {field.helpText ? <p className="foot-note">{field.helpText}</p> : null}
-      {onDraft && field.isIdNumber ? (
-        <p className="foot-note">For your safety an ID number is not kept on a saved draft. Enter it again before you submit.</p>
+      {hasStoredId && field.isIdNumber ? (
+        <p className="foot-note">For your safety the page never shows an ID number back. A saved draft keeps the one you gave: leave this blank to keep it, or type it again to replace it.</p>
       ) : null}
       <PublicFormControl field={field} value={value} storedName={storedName} uploadUrl={uploadUrl} id={id} aria={aria} />
       {error ? (
@@ -59,6 +59,6 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, onDraf
           {error}
         </p>
       ) : null}
-    </section>
+    </div>
   );
 }

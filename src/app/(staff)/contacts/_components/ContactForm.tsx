@@ -29,7 +29,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
   const corporate = contactType === "CORPORATE";
   const actions = (
     <div className="acts end">
-      {formSummaryText(state) ? <p className="form-error" role="alert">{formSummaryText(state)}</p> : null}
+      {formSummaryText(state, mode === "create" ? ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"] : ["fullName", "nationality", "identificationType", "idNumber"]) ? <p className="form-error" role="alert">{formSummaryText(state, mode === "create" ? ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"] : ["fullName", "nationality", "identificationType", "idNumber"])}</p> : null}
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
       <button type="submit" className="btn p" disabled={pending}>
         {mode === "create" ? "Create contact" : "Save changes"}

@@ -6,6 +6,7 @@ import { createAgentTokenAction } from "../actions/create-agent-token-action";
 import type { McpActionState } from "../_lib/mcp-action-state";
 import { TokenReveal } from "./TokenReveal";
 import { formSummaryText } from "../../../_shared/form-summary-text";
+import { failedFieldKeys } from "../../../_shared/failed-field-keys";
 
 export interface ToolOption {
   name: string;
@@ -44,7 +45,7 @@ export function NewAgentTokenForm({ tools, onClose }: { tools: readonly ToolOpti
           </label>
         ))}
       </fieldset>
-      {formSummaryText(state) ? <p role="alert" className="notice">{formSummaryText(state)}</p> : null}
+      {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
       {messages.map((message, index) => (
         <p key={index} role="alert" className="notice">{message}</p>
       ))}

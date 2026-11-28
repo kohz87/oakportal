@@ -1750,3 +1750,10 @@ src/app/(public)/f/[publicId]/_components/public-field-aria.test.ts — Tests it
 src/app/(public)/f/[publicId]/_components/public-field-aria.ts — Aria-invalid, describedby and autoFocus attributes for a wrong field.
 src/app/(staff)/_shared/field-error-messages.test.ts — Tests that file and `actionFailureText`.
 src/app/(staff)/_shared/form-summary-text.ts — Form-level error line: "N fields need attention" for 2+ wrong fields; the generic line is dropped when field messages show
+src/app/(staff)/_shared/FormError.test.tsx — FormError tests
+src/app/(staff)/_shared/failed-field-keys.ts — Every field key of a failed result
+src/app/(staff)/_shared/form-state-like.ts — Loose form-result type for the summary helpers
+src/app/(staff)/_shared/form-summary-lines.ts — Summary plus unshown field messages, each once
+src/app/(staff)/_shared/form-summary-text.test.ts — Tests for the summary lines, text and failed keys
+src/app/(staff)/companies/_lib/company-form-shown-keys.ts — Field keys the company form shows inline
+src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messages for the given fields

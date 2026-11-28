@@ -55,12 +55,12 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />
       <Field label="Nationality">
-        <TextInput name="nationality" />
+        <TextInput name="nationality" maxLength={200} />
       </Field>
       <Field label="Address">
-        <TextArea name="address" rows={2} />
+        <TextArea name="address" rows={2} maxLength={2000} />
       </Field>
-      <FormMessage message={formErrorText(state)} />
+      <FormMessage message={formErrorText(state, ["name", "role", "appointmentDate", "idNumber"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

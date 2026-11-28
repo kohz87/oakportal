@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { addFormFieldAction } from "../actions/add-form-field-action";
@@ -24,7 +25,7 @@ export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () 
       <Field label="Choices, one per line (choice questions only)">
         <TextArea name="choices" rows={3} />
       </Field>
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
+      <FormError state={state} />
       <div className="acts">
         <Button onClick={onClose}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Add question</Button>

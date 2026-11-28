@@ -34,7 +34,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
         <TextArea name="description" rows={2} />
       </Field>
       <FieldMessages messages={errors.description} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["date", "name", "description"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

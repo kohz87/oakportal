@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ButtonLink, Card, ListRow, useToast } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
+import { actionFailureText } from "../../../_shared/action-failure-text";
 import { deleteWizardDraftAction } from "../actions/delete-wizard-draft-action";
 
 export interface DraftListItem {
@@ -32,7 +33,7 @@ export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
     const result = await deleteWizardDraftAction(id);
     setBusyId(null);
     if (!result.ok) {
-      toast(result.error);
+      toast(actionFailureText(result) ?? result.error);
       return;
     }
     toast("Draft deleted");

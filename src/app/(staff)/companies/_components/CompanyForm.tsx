@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button, ButtonLink, MoreMenu, type SelectOption } from "@/components/ui";
 import {
@@ -8,6 +9,7 @@ import {
   INITIAL_COMPANY_ACTION_STATE,
 } from "../_lib/company-action-state";
 import type { CompanyFormDefaults } from "../_lib/company-types";
+import { companyFormShownKeys } from "../_lib/company-form-shown-keys";
 import { partyRowCount } from "../_lib/party-row-count";
 import { CompanyFormAddressCard } from "./CompanyFormAddressCard";
 import { CompanyFormComplianceCard } from "./CompanyFormComplianceCard";
@@ -37,6 +39,8 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   const [moreChosen, setMoreChosen] = useState(false);
   const partyValues = ["officers", "shareholders", "charges"].some((kind) => partyRowCount(state.values, kind as "officers") > 0);
   const more = withParties && (moreChosen || partyValues || Boolean(state.fieldErrors?.["paidUpCapital.numberOfShares"]));
+  // The summary: the count (or a message no field shows), without repeating what a field already says beside its input.
+  const summary = formSummaryText(state, companyFormShownKeys(state.fieldErrors, more));
   const buttons = (
     <div className="acts end co-full">
       {withParties ? (
@@ -68,9 +72,9 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
         showShares={!withParties || more}
       />
       {more ? <CompanyFormParties key={state.attempt ?? 0} state={state} /> : null}
-      {state.error ? (
+      {summary ? (
         <div className="co-full">
-          <AuthNotice tone="bad" title={state.error} />
+          <AuthNotice tone="bad" title={summary} />
         </div>
       ) : null}
     </form>

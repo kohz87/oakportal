@@ -783,3 +783,4 @@ src/lib/validation/required-message.ts — "Enter a name." / "Enter a date." / "
 src/lib/validation/summarise-field-errors.ts — One summary line from the field errors.
 src/lib/validation/valid-subject-message.ts — "Enter a valid <field>." fallback.
 src/lib/validation/with-article.ts — "a" or "an" before a field name.
+src/lib/validation/parse-or-throw.test.ts — Tests for parseOrThrow, summariseFieldErrors and ValidationError

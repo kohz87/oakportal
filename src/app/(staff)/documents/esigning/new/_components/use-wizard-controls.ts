@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { formSummaryText } from "../../../../_shared/form-summary-text";
 import { addDocumentAction } from "../actions/add-document-action";
 import { autoPlaceAction } from "../actions/auto-place-action";
 import { removeDocumentAction } from "../actions/remove-document-action";
@@ -234,7 +235,7 @@ export function useWizardControls({ initial, pickers, prefill }: WizardControlsI
   async function persistFields(envelopeId: string, fields: WizardField[]): Promise<boolean> {
     const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) });
     if (!result.ok) {
-      setError(result.error);
+      setError(formSummaryText(result, []) || result.error);
       return false;
     }
     setProblems(result.problems);

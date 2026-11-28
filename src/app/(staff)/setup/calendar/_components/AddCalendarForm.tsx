@@ -30,7 +30,7 @@ export function AddCalendarForm({ onDone }: AddCalendarFormProps) {
         <TextInput name="name" required maxLength={100} autoComplete="off" placeholder="Singapore Business Calendar" />
       </Field>
       <FieldMessages messages={errors.name} />
-      <p className="form-error" role="alert">{formSummaryText(state)}</p>
+      <p className="form-error" role="alert">{formSummaryText(state, ["name"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>

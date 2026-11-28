@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { POST as saveDraftPost } from "@/app/(public)/f/[publicId]/save-draft/route";
 import { POST as submitPost } from "@/app/(public)/f/[publicId]/submit/route";
+import { loadFormPageState } from "@/app/(public)/f/[publicId]/_lib/load-form-page-state";
 import { createTestWorkspace } from "./helpers/create-test-workspace";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { socketIpHeaders } from "./helpers/socket-ip-headers";
@@ -91,6 +92,81 @@ describe("public forms: fixes", () => {
     const row = await db.formDraft.findFirstOrThrow({ where: { formId: made.form.id } });
     const stored = (row.answers as Record<string, { masked?: string; encrypted?: string }>).nric;
     expect(typeof stored?.encrypted).toBe("string");
+  });
+
+  it("a wrong ID on a resumed draft clears the stored ID, marks the question, and keeps the other typed text", async () => {
+    const made = await publishedForm("forms-wrong-id");
+    await db.formField.create({ data: { workspaceId: made.workspaceId, formId: made.form.id, type: "SHORT_TEXT", key: "contact_email", label: "Contact email", position: 3, options: { choices: [], mapTo: null, presetId: null } } });
+    const ip = ipFor();
+    const first = await saveDraftPost(formPost("/f/" + made.form.publicId + "/save-draft", [["answer:full_name", "Mei Ling Tan"], ["answer:nric", "S1234567D"]], ip), params(made.form.publicId));
+    const token = locationOf(first).searchParams.get("draft") ?? "";
+    const res = await submitPost(
+      formPost("/f/" + made.form.publicId + "/submit", [["draft", token], ["answer:full_name", "Mei Ling Tan"], ["answer:nric", "bad id!"], ["answer:contact_email", "mei@"]], ip),
+      params(made.form.publicId),
+    );
+    const to = locationOf(res);
+    expect(to.searchParams.get("msg")).toBe("invalid");
+    const bad = (to.searchParams.get("bad") ?? "").split(",");
+    expect(bad).toContain("nric");
+    expect(bad).toContain("contact_email");
+    expect(to.search).not.toContain("bad+id");
+    const row = await db.formDraft.findFirstOrThrow({ where: { formId: made.form.id } });
+    const answers = row.answers as Record<string, unknown>;
+    // The stored ID is gone; only the "cleared" marker is left, so a later resume still marks the question.
+    expect(answers.nric).toEqual({ masked: "Not valid, asked again", cleared: true });
+    expect(answers.contact_email).toBe("mei@");
+    expect(JSON.stringify(answers)).not.toContain("bad id");
+    // The page marks both questions, with their own reasons.
+    const state = await loadFormPageState({ workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: "invalid", bad: to.searchParams.get("bad") ?? "" });
+    expect(state.kind).toBe("form");
+    if (state.kind !== "form") return;
+    expect(state.form.fieldErrors.nric).toBe("This ID number was not valid. Enter it again.");
+    expect(state.form.fieldErrors.contact_email).toBe("Enter a valid email address.");
+    expect(state.form.answers.contact_email).toBe("mei@");
+    expect(state.form.answers.nric).toBeUndefined();
+    // A later submit with the ID left blank does not bring the old ID back.
+    const again = await submitPost(formPost("/f/" + made.form.publicId + "/submit", [["draft", token], ["answer:full_name", "Mei Ling Tan"], ["answer:nric", ""]], ip), params(made.form.publicId));
+    expect(locationOf(again).searchParams.get("done")).toBe("1");
+    const submission = await db.formSubmission.findFirstOrThrow({ where: { formId: made.form.id } });
+    expect(JSON.stringify(submission.answers)).not.toContain("encrypted");
+  });
+
+  it("Save draft after a failed submit keeps the new answer and the wrong email stays marked", async () => {
+    const made = await publishedForm("forms-save-after-bad");
+    await db.formField.create({ data: { workspaceId: made.workspaceId, formId: made.form.id, type: "SHORT_TEXT", key: "contact_email", label: "Contact email", position: 3, options: { choices: [], mapTo: null, presetId: null } } });
+    const ip = ipFor();
+    const path = "/f/" + made.form.publicId;
+    const first = await submitPost(formPost(path + "/submit", [["answer:full_name", ""], ["answer:contact_email", "mei@"]], ip), params(made.form.publicId));
+    const token = locationOf(first).searchParams.get("draft") ?? "";
+    expect(token.length).toBeGreaterThan(20);
+    const res = await saveDraftPost(formPost(path + "/save-draft", [["draft", token], ["answer:full_name", "Mei Ling Tan"], ["answer:contact_email", "mei@"]], ip), params(made.form.publicId));
+    const to = locationOf(res);
+    expect(to.searchParams.get("msg")).toBe("invalid");
+    expect((to.searchParams.get("bad") ?? "").split(",")).toContain("contact_email");
+    const row = await db.formDraft.findFirstOrThrow({ where: { formId: made.form.id } });
+    expect((row.answers as Record<string, unknown>).full_name).toBe("Mei Ling Tan");
+    const state = await loadFormPageState({ workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: "invalid", bad: to.searchParams.get("bad") ?? "" });
+    if (state.kind !== "form") throw new Error("expected form");
+    expect(state.form.fieldErrors.contact_email).toBe("Enter a valid email address.");
+    expect(state.form.answers.full_name).toBe("Mei Ling Tan");
+  });
+
+  it("a cleared wrong ID stays marked on the plain resume link and the keep-it note needs a stored ID", async () => {
+    const made = await publishedForm("forms-cleared-id");
+    const ip = ipFor();
+    const path = "/f/" + made.form.publicId;
+    await db.formField.updateMany({ where: { formId: made.form.id, key: "nric" }, data: { type: "SHORT_TEXT" } });
+    const first = await saveDraftPost(formPost(path + "/save-draft", [["answer:full_name", "Mei Ling Tan"], ["answer:nric", "S1234567D"]], ip), params(made.form.publicId));
+    const token = locationOf(first).searchParams.get("draft") ?? "";
+    const input = { workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: null } as const;
+    const before = await loadFormPageState(input);
+    if (before.kind !== "form") throw new Error("expected form");
+    expect(before.form.storedIdKeys).toEqual(["nric"]);
+    await submitPost(formPost(path + "/submit", [["draft", token], ["answer:full_name", "Mei Ling Tan"], ["answer:nric", "bad id!"]], ip), params(made.form.publicId));
+    const plain = await loadFormPageState(input);
+    if (plain.kind !== "form") throw new Error("expected form");
+    expect(plain.form.storedIdKeys).toEqual([]);
+    expect(plain.form.fieldErrors.nric).toBe("Enter your ID number again.");
   });
 
   it("stores the personal link on the draft and carries it in the redirect", async () => {

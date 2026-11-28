@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, useToast } from "@/components/ui";
+import { actionFailureText } from "../../../_shared/action-failure-text";
 import { saveWizardDraftAction } from "../actions/save-wizard-draft-action";
 import type { WizardState } from "../_lib/wizard-types";
 
@@ -25,7 +26,7 @@ export function SaveDraftButton({ state, draftId, disabled, onSaved }: SaveDraft
       onSaved(result.id);
       toast("Draft saved");
     } else {
-      toast(result.error);
+      toast(actionFailureText(result) ?? result.error);
     }
   }
   return (
