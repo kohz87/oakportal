@@ -16,6 +16,9 @@ describe("isIdNumberField", () => {
     }
     expect(isIdNumberField({ type: "SHORT_TEXT", key: "id_no", label: null, options: null })).toBe(true);
     expect(isIdNumberField({ type: "SHORT_TEXT", key: "q1", label: "Invoice number", options: null })).toBe(false);
+    for (const label of ["Name as per IC", "Address as per IC", "Date of issue of IC"]) {
+      expect(isIdNumberField({ type: "SHORT_TEXT", key: "q2", label, options: null }), label).toBe(false);
+    }
     expect(isIdNumberField({ type: "SHORT_TEXT", key: "q1", label: "Idea", options: null })).toBe(false);
   });
 

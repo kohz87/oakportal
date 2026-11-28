@@ -83,11 +83,51 @@ describe("changing the financial year end", () => {
     expect(row.financialYearEndMonth).toBe(12);
   });
 
+  it("needs no choice when the year end goes from or to Not set", async () => {
+    const { ctx, company } = await fixture("fye-notset", "202699210M");
+    const opts = { requireFyeChoice: true };
+    await updateCompany(ctx, { companyId: company.id, financialYearEndDay: null, financialYearEndMonth: null }, opts);
+    let row = await db.company.findUniqueOrThrow({ where: { id: company.id } });
+    expect(row.financialYearEndMonth).toBeNull();
+    await updateCompany(ctx, { companyId: company.id, financialYearEndDay: 30, financialYearEndMonth: 6 }, opts);
+    row = await db.company.findUniqueOrThrow({ where: { id: company.id } });
+    expect(row.financialYearEndMonth).toBe(6);
+  });
+
   it("does not freeze a past period that has no deadline when the choice is not given", async () => {
     const { ctx, company } = await fixture("fye-nodeadline", "202699207M");
     await updateCompany(ctx, { companyId: company.id, financialYearEndDay: 30, financialYearEndMonth: 6 });
     const ends = (await db.companyFinancialPeriod.findMany({ where: { companyId: company.id } })).map((p) => p.periodEnd.toISOString().slice(0, 10));
     expect(ends).not.toContain("2023-12-31");
+  });
+
+  it("keeps the unconfirmed first period of a young company when the choice is changed", async () => {
+    const f = await makePeriodFixture(
+      "fye-young",
+      { uen: "202699208M", incorporationDate: "2025-02-10", financialYearEndDay: 31, financialYearEndMonth: 12 },
+      "2025-02-10",
+    );
+    await reconcileServiceDeadlines(f.ctx, { clientServiceId: f.service.id });
+    expect((await deadlineOfPeriod(f.service.id, "FY2025-12-31"))?.status).toBe("OPEN");
+
+    await updateCompany(f.ctx, { companyId: f.company.id, financialYearEndDay: 30, financialYearEndMonth: 6, fyeChange: "changed" });
+
+    expect((await deadlineOfPeriod(f.service.id, "FY2025-12-31"))?.status).toBe("OPEN");
+    expect(await deadlineOfPeriod(f.service.id, "FY2025-06-30")).toBeNull();
+    const kept = await db.companyFinancialPeriod.findMany({ where: { companyId: f.company.id } });
+    expect(kept.map((p) => p.periodEnd.toISOString().slice(0, 10))).toContain("2025-12-31");
+    expect(kept.every((p) => p.confirmedAt === null)).toBe(true);
+  });
+
+  it("keeps the first period without a choice when it has a live deadline", async () => {
+    const f = await makePeriodFixture(
+      "fye-young-nochoice",
+      { uen: "202699209M", incorporationDate: "2025-02-10", financialYearEndDay: 31, financialYearEndMonth: 12 },
+      "2025-02-10",
+    );
+    await reconcileServiceDeadlines(f.ctx, { clientServiceId: f.service.id });
+    await updateCompany(f.ctx, { companyId: f.company.id, financialYearEndDay: 30, financialYearEndMonth: 6 });
+    expect((await deadlineOfPeriod(f.service.id, "FY2025-12-31"))?.status).toBe("OPEN");
   });
 
   it("changes nothing on a second reconcile, also right after the change", async () => {

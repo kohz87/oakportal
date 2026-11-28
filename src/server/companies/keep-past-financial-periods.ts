@@ -52,8 +52,8 @@ export async function keepPastFinancialPeriods(
     fromEnd,
     toEnd,
   );
-  // An unconfirmed first period is only a guess from the incorporation date: it is never frozen here.
-  let derived = plan.periods.filter((p) => p.source === "DERIVED" && !p.reviewReasons.includes("FIRST_FINANCIAL_PERIOD_UNCONFIRMED"));
+  // The unconfirmed first period is kept too (its filing is real); it shows "Check the dates" on the Financial periods card.
+  let derived = plan.periods.filter((p) => p.source === "DERIVED");
   if (input.fyeChange === undefined) {
     // Callers that cannot ask (intake, agents): keep only periods that already have a live deadline (open, completed or waived).
     const live = await tx.deadlineOccurrence.findMany({

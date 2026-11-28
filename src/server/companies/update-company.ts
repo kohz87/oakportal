@@ -34,7 +34,12 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
     const fyeChanges =
       (patch.financialYearEndDay !== undefined && patch.financialYearEndDay !== before.financialYearEndDay) ||
       (patch.financialYearEndMonth !== undefined && patch.financialYearEndMonth !== before.financialYearEndMonth);
-    if (fyeChanges && options.requireFyeChoice && !fyeChange) {
+    // Setting a year end for the first time, or clearing it, is not a change or a correction: no choice is needed.
+    const nextDay = patch.financialYearEndDay !== undefined ? patch.financialYearEndDay : before.financialYearEndDay;
+    const nextMonth = patch.financialYearEndMonth !== undefined ? patch.financialYearEndMonth : before.financialYearEndMonth;
+    const hadFye = before.financialYearEndDay !== null && before.financialYearEndMonth !== null;
+    const willHaveFye = nextDay !== null && nextMonth !== null;
+    if (fyeChanges && hadFye && willHaveFye && options.requireFyeChoice && !fyeChange) {
       throw new ValidationError("Say whether the company changed its year end or the old one was wrong.", {
         financialYearEndDay: ["Choose whether the company changed its financial year end or the old year end was wrong."],
       });

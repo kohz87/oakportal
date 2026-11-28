@@ -1768,4 +1768,6 @@ src/app/(staff)/_shared/form-summary-text.test.ts — Tests for the summary line
 src/app/(staff)/companies/_lib/company-form-shown-keys.ts — Field keys the company form shows inline
 src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messages for the given fields
 src/app/(staff)/companies/_lib/read-fye-change.ts — Reads the year-end choice from the form
+src/app/(staff)/companies/_lib/fye-value-label.test.ts — Test for that label helper
+src/app/(staff)/companies/_lib/fye-value-label.ts — Label for an unlisted month-day year-end value
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.
