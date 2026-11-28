@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { validateEnv } from "./validate-env";
 
 const SESSION_SECRET = "s".repeat(40);
@@ -34,14 +34,8 @@ describe("validateEnv", () => {
     expect(() => validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "50GB" })).toThrow("OAKCLOUD_IMPORT_MAX_BYTES must be a whole number of bytes");
   });
 
-  it("accepts OAK_CHROME and warns when the file is missing", () => {
-    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
-    try {
-      expect(validateEnv({ ...GOOD_ENV, OAK_CHROME: "/definitely/not/here/chrome" })).toEqual({ ok: true });
-      expect(write.mock.calls.map((call) => String(call[0])).join("")).toContain("OAK_CHROME is set but no file exists");
-    } finally {
-      write.mockRestore();
-    }
+  it("accepts OAK_CHROME as an optional path", () => {
+    expect(validateEnv({ ...GOOD_ENV, OAK_CHROME: "/usr/bin/chromium" })).toEqual({ ok: true });
   });
 
   it("treats empty optional values as unset", () => {

@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs";
 import { z } from "zod";
-import { logger } from "@/lib/log/logger";
 import { assertOakportalDatabaseUrl } from "@/lib/db/assert-oakportal-db";
 
 const SESSION_SECRET_PLACEHOLDER = "change-me-32-bytes-min";
@@ -55,13 +53,9 @@ const schema = z.object({
 export function validateEnv(env: Record<string, string | undefined> = process.env): { ok: true } {
   const present = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ""));
   const result = schema.safeParse(present);
-  if (result.success) {
-    const chrome = present.OAK_CHROME?.trim();
-    if (chrome && !existsSync(chrome)) {
-      logger.warn("OAK_CHROME is set but no file exists at that path; PDF generation will fail. Set OAK_CHROME to a Chrome or Chromium binary.", { path: chrome });
-    }
-    return { ok: true };
-  }
+  // OAK_CHROME is only checked for being a string here: this file is also bundled for the edge middleware, so it cannot
+  // touch the file system. A missing binary is reported once, clearly, by report-chrome-missing when a PDF is first made.
+  if (result.success) return { ok: true };
 
   const problems = result.error.issues.map((issue) => {
     const key = issue.path.length > 0 ? issue.path.map(String).join(".") : "environment";

@@ -16,7 +16,7 @@ npm run start:public
 
 ## Chrome for PDFs
 
-PDF generation needs a Chrome or Chromium binary. Install one on the server (for example `apt install chromium`) and set `OAK_CHROME` in the .env of the **staff** process to its full path, for example `OAK_CHROME=/usr/bin/chromium`. If the file does not exist, start-up logs a warning, and the first PDF logs the error "Set OAK_CHROME to a Chrome or Chromium binary". Do not rely on a Playwright browser: updating Playwright can delete it.
+PDF generation needs a Chrome or Chromium binary. Install one on the server (for example `apt install chromium`) and set `OAK_CHROME` in the .env of the **staff** process to its full path, for example `OAK_CHROME=/usr/bin/chromium`. If the file does not exist, the first PDF logs the error "Set OAK_CHROME to a Chrome or Chromium binary". Do not rely on a Playwright browser: updating Playwright can delete it.
 
 ## Security headers are fixed at build time
 
