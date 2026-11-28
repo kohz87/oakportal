@@ -18,6 +18,7 @@ export async function listCompanies(ctx: Ctx, input: unknown) {
     scoped.company.findMany({
       where,
       orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip: ((args.page ?? 1) - 1) * (args.limit ?? 100),
       take: args.limit ?? 100,
       select: {
         id: true,

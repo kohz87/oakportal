@@ -19,7 +19,9 @@ export type AuditInput = {
 
 // Call inside the same transaction as the change it records. An entry is never skipped silently.
 export async function writeAudit(tx: AuditClient, ctx: Ctx, input: AuditInput): Promise<void> {
-  let actorName = input.actorName ?? (ctx.userId === null ? ctx.actorName : undefined);
+  // ctx.actorName (set by requireCtx and the system ctx) avoids a lookup through the base client, which would take a second
+  // pool connection while the caller's transaction holds one.
+  let actorName = input.actorName ?? ctx.actorName;
   if (actorName === undefined) {
     if (ctx.userId === null) throw new Error("Cannot write audit entry: ctx has no user and no actorName.");
     // Raw client on purpose: User is an identity table, not readable through the scoped client. Name only.

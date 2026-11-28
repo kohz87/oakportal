@@ -10,6 +10,7 @@ export interface MigrationContextInput {
   workspaceId: string;
   sourceTenantId: string;
   dryRun: boolean;
+  workspaceExisted?: boolean;
 }
 
 // A fresh context for one workspace: every map starts empty, so nothing leaks from one workspace into the next.

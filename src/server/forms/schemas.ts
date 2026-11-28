@@ -88,6 +88,8 @@ export const submitFormAnswersSchema = z.object({
   answers: z.record(z.string(), z.unknown()),
   draftId: idField.nullable().optional(),
   contactLinkId: idField.nullable().optional(),
+  // One-time token of the page render: a repeat of the same post answers with the first submission.
+  submitToken: z.string().min(1).max(200).nullable().optional(),
 });
 
 export const saveFormDraftSchema = z.object({

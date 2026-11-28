@@ -1,3 +1,4 @@
+import { ACTIVE_COMPANY } from "./active-company-filter";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -11,7 +12,7 @@ import { instantDayKey } from "./instant-day-key";
 export async function loadFailedExtractionItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "vault", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { extractionStatus: "FAILED", isLatest: true, deletedAt: null, ...(companyId ? { companyId } : {}) };
+  const where = { extractionStatus: "FAILED", isLatest: true, deletedAt: null, ...ACTIVE_COMPANY, ...(companyId ? { companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.document.count({ where }),
     scoped.document.findMany({

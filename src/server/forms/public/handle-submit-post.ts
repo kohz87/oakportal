@@ -8,6 +8,7 @@ import type { FormPostTarget } from "./form-post-target";
 import { loadFormFields } from "./load-form-fields";
 import { readAttachedUploads } from "./read-attached-uploads";
 import { saveDraftAfterInvalid } from "./save-draft-after-invalid";
+import { submitTokenFromForm } from "./submit-token-from-form";
 import { submitPublicForm } from "./submit-public-form";
 
 // Submit: stores the response through the one submit path, then the page shows the thank-you state. Answers that fail
@@ -26,6 +27,7 @@ export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPos
       uploads,
       draftId: await draftIdFromForm(form, target),
       contactLinkId,
+      submitToken: submitTokenFromForm(form),
     });
   } catch (err) {
     if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "invalid" });

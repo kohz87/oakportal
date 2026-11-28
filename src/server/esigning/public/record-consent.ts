@@ -6,9 +6,12 @@ import { writeSigningEvent } from "./write-signing-event";
 // Records that the signer agreed to the electronic-signature consent, with the time, IP and browser.
 export async function recordConsent(
   ctx: Ctx,
-  input: { recipientId: string; envelopeId: string; ip: string | null; userAgent: string | null; now: Date },
+  input: { recipientId: string; envelopeId: string; accessVerified?: boolean; ip: string | null; userAgent: string | null; now: Date },
 ): Promise<void> {
   const db = getScopedDb(ctx);
+  // Holding only the link is not enough where a code is required: consent is the signer's own act, so the code comes first.
+  const recipient = await db.esigningEnvelopeRecipient.findFirst({ where: { id: input.recipientId }, select: { requiresAccessCode: true } });
+  if (recipient?.requiresAccessCode && !input.accessVerified) throw new ConflictError("Enter the code we sent you first.");
   await db.$transaction(async (tx) => {
     const done = await tx.esigningEnvelopeRecipient.updateMany({
       where: { id: input.recipientId, workspaceId: ctx.workspaceId, consentedAt: null, status: { notIn: ["SIGNED", "DECLINED"] } },

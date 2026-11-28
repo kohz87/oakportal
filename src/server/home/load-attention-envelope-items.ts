@@ -1,3 +1,4 @@
+import { ACTIVE_COMPANY } from "./active-company-filter";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -13,7 +14,7 @@ import { instantDayKey } from "./instant-day-key";
 export async function loadAttentionEnvelopeItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "esigning", "read"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { ...effectiveStatusWhere(["DECLINED", "EXPIRED"], new Date()), deletedAt: null, ...(companyId ? { companyId } : {}) } as never;
+  const where = { ...effectiveStatusWhere(["DECLINED", "EXPIRED"], new Date()), deletedAt: null, ...ACTIVE_COMPANY, ...(companyId ? { companyId } : {}) } as never;
   const rows = await scoped.esigningEnvelope.findMany({
     where,
     orderBy: [{ updatedAt: "asc" }, { id: "asc" }],

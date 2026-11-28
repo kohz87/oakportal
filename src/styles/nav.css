@@ -23,7 +23,7 @@
 .notice{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .me{width:38px;height:38px;border-radius:50%;background:#6D5BD0;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;cursor:pointer;list-style:none}
 .me::-webkit-details-marker{display:none}
-.pop{position:absolute;right:0;top:46px;z-index:45;width:max-content;background:var(--card);border-radius:18px;box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column;min-width:230px;max-width:min(360px,calc(100vw - 16px))}
+.pop{position:absolute;right:0;top:46px;z-index:48;width:max-content;background:var(--card);border-radius:18px;box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35);padding:8px;display:flex;flex-direction:column;min-width:230px;max-width:min(360px,calc(100vw - 16px))}
 .pop a,.pop button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:0;background:none;text-align:left;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;text-decoration:none}
 .pop a:hover,.pop button:hover{background:var(--soft);text-decoration:none}
 .pop .pop-head{display:block;padding:8px 12px 10px;border-bottom:1px solid var(--hair);margin-bottom:4px}

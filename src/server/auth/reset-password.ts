@@ -10,7 +10,9 @@ import { ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { firstActiveCtx } from "@/lib/workspace/first-active-ctx";
 import { assertPasswordNotReused } from "./assert-password-not-reused";
+import { clearSignInAttempts } from "@/lib/auth/rate-limit/clear-sign-in-attempts";
 import { burnResetToken } from "./burn-reset-token";
+import { normalizeEmail } from "./normalize-email";
 import { recordPasswordHistory } from "./record-password-history";
 import { resetPasswordSchema } from "./schemas";
 
@@ -59,13 +61,15 @@ export async function resetPassword(input: unknown, options: { ip?: string } = {
       data: { usedAt: now },
     });
     if (claim.count !== 1) throw invalid();
-    const outgoing = await tx.user.findUnique({ where: { id: row.userId }, select: { passwordHash: true } });
+    const outgoing = await tx.user.findUnique({ where: { id: row.userId }, select: { passwordHash: true, email: true } });
     await tx.user.update({
       where: { id: row.userId },
       data: { passwordHash, mustChangePassword: false },
     });
     await recordPasswordHistory(tx, row.userId, passwordHash, outgoing?.passwordHash);
     await revokeUserSessions(row.userId, tx);
+    // A lockout from earlier typos must not outlive the reset.
+    if (outgoing) await clearSignInAttempts(tx, normalizeEmail(outgoing.email));
     if (ctx) {
       await writeAudit(tx, ctx, {
         action: "PASSWORD_RESET",

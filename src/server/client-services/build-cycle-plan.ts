@@ -26,6 +26,8 @@ export type PlannedOccurrence = {
   scheduleEntryKey: string;
   deadlineType: DeadlineTypeValue;
   dueDate: Date;
+  // True when the period is a first period nobody confirmed, or the gap after a year-end change. Not part of the evaluation hash.
+  periodProvisional: boolean;
 };
 // failures lists the rules whose dates could not be calculated (a missing input, say); the rest of the plan is still complete.
 export type CyclePlan = {
@@ -108,6 +110,7 @@ export function buildCyclePlan(input: PlanInput): CyclePlan {
               scheduleEntryKey: occ.key,
               deadlineType: (typeByMilestone.get(m.key) ?? "STATUTORY") as DeadlineTypeValue,
               dueDate,
+              periodProvisional: period.needsReview === true,
             });
           }
         }

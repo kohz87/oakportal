@@ -14,6 +14,10 @@ APP_SURFACE=public npm run build
 npm run start:public
 ```
 
+## Database connections
+
+Each process keeps a pool of at most 10 Postgres connections by default. Set `OAKPORTAL_DB_POOL_MAX` (a whole number from 1 to 200) in the .env to change it; leave it empty for 10. The staff and public processes each have their own pool, so keep twice the value (plus a few for jobs and tools) below the server's `max_connections`. A scheduled job takes one extra dedicated connection outside the pool while it runs, so long jobs do not use up the pool.
+
 ## Chrome for PDFs
 
 PDF generation needs a Chrome or Chromium binary. Install one on the server (for example `apt install chromium`) and set `OAK_CHROME` in the .env of the **staff** process to its full path, for example `OAK_CHROME=/usr/bin/chromium`. If the file does not exist, the first PDF logs the error "Set OAK_CHROME to a Chrome or Chromium binary". Do not rely on a Playwright browser: updating Playwright can delete it.

@@ -9,6 +9,7 @@ export async function listDueReminderRequests(ctx: Ctx, now: Date): Promise<{ id
   return getScopedDb(ctx).clientRequest.findMany({
     where: {
       remindersEnabled: true,
+      company: { deletedAt: null },
       sentAt: { not: null },
       nextReminderAt: { lte: now },
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],

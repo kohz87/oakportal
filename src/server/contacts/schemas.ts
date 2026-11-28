@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkIdNumber } from "./check-id-number";
 
 export const contactTypeSchema = z.enum(["INDIVIDUAL", "CORPORATE"]);
 export const identificationTypeSchema = z.enum(["NRIC", "FIN", "PASSPORT", "UEN", "OTHER"]);
@@ -14,6 +15,7 @@ export const listContactsSchema = z.object({
   search: z.string().trim().max(100).optional(),
   contactType: contactTypeSchema.optional(),
   limit: z.number().int().min(1).max(100).optional(),
+  page: z.number().int().min(1).max(100000).optional(),
 });
 
 export const getContactSchema = z.object({ contactId: id });
@@ -65,9 +67,10 @@ export const createContactSchema = contactFieldsSchema
   if (value.idNumber && !value.identificationType) {
     ctx.addIssue({ code: "custom", path: ["identificationType"], message: "Choose the ID type for this number." });
   }
+  checkIdNumber(value, ctx);
 });
 
-export const updateContactSchema = contactFieldsSchema.partial().extend({ contactId: id });
+export const updateContactSchema = contactFieldsSchema.partial().extend({ contactId: id }).superRefine(checkIdNumber);
 
 export const revealIdNumberSchema = z.object({ contactId: id });
 

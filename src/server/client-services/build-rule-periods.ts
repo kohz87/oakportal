@@ -8,7 +8,7 @@ import { buildCyclePeriods, type CyclePeriod } from "./build-cycle-periods";
 
 // A cycle period with its obligation metadata. Structurally a CyclePeriod, so the existing plan builder accepts it.
 // obligation is true for periods planned from the company's financial periods (the date engine then evaluates them as obligation periods).
-export type RulePeriod = CyclePeriod & { yearOfAssessment: number | null; provisional: boolean; obligation: boolean };
+export type RulePeriod = CyclePeriod & { yearOfAssessment: number | null; provisional: boolean; obligation: boolean; needsReview: boolean };
 
 export type BuildRulePeriodsInput = {
   basis: ObligationBasis | null;
@@ -20,7 +20,7 @@ export type BuildRulePeriodsInput = {
 
 // Periods ending this far before the service start are planned too: an obligation for a period that ended
 // just before the service began can still fall due after it (for example a Form C for the prior FYE).
-const LOOKBACK_MONTHS = 24;
+export const LOOKBACK_MONTHS = 24;
 
 // Basis null keeps the service cadence periods. Otherwise one period per planned obligation period, with
 // period ends from startDate minus 24 months up to horizonEnd. Callers filter by due date against the service start.
@@ -32,6 +32,7 @@ export function buildRulePeriods(input: BuildRulePeriodsInput): RulePeriod[] {
       yearOfAssessment: null,
       provisional: false,
       obligation: false,
+      needsReview: false,
     }));
   }
   const fromEnd = storedDayKey(addMonthsUtc(startDate, -LOOKBACK_MONTHS));
@@ -44,5 +45,7 @@ export function buildRulePeriods(input: BuildRulePeriodsInput): RulePeriod[] {
     yearOfAssessment: period.yearOfAssessment,
     provisional: period.provisional,
     obligation: true,
+    // Only a first period nobody confirmed, or the gap after a year-end change, asks for review. Ordinary derived periods do not.
+    needsReview: period.reviewReasons.some((r) => r === "FIRST_FINANCIAL_PERIOD_UNCONFIRMED" || r === "FINANCIAL_PERIOD_GAP_AFTER_FYE_CHANGE"),
   }));
 }

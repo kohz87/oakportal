@@ -1,4 +1,8 @@
 /* Oakportal controls: buttons, pills, segments, chips, fields, filters, tabs, toggles */
+/* A button with a reason (Button reason): the note is read out with the button and shows under it on hover, focus or tap. */
+.btn-reason{position:relative;display:inline-flex;align-items:flex-start;min-width:0;max-width:100%}
+.reason-note{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:30;width:max-content;padding:6px 9px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);font-size:12.5px;line-height:1.35;color:var(--muted);max-width:min(260px,calc(100vw - 32px));white-space:normal;text-align:left;font-weight:500}
+.btn-reason:hover>.reason-note,.btn-reason:focus-within>.reason-note{display:block}
 .badge{font-size:11.5px;font-weight:600;min-width:20px;text-align:center;padding:0 7px;line-height:18px;border-radius:9px;background:var(--oakSoft);color:var(--ink)}
 .badge.red{background:var(--red);color:var(--onOak)}
 .dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px light-dark(#DCFCE7,#14301F);display:inline-block}
@@ -72,4 +76,4 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 form:not(.acts)>.acts{margin-top:6px}
 .fs>.field+.field,.fs>.field+.tgl,.fs>.tgl+.field{margin-top:14px}
 /* A small button in a card head is centred on the title line instead of making the head taller than its neighbours' heads. */
-.card-h>.btn.sm,.card-h>.acts:has(>.btn.sm){align-self:flex-start;margin-block:-3px}
+.card-h>.btn.sm,.card-h>.btn-reason>.btn.sm,.card-h>.acts:has(>.btn.sm),.card-h>.acts:has(>.btn-reason>.btn.sm){align-self:flex-start;margin-block:-3px}

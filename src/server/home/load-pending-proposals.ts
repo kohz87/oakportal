@@ -1,3 +1,4 @@
+import { ACTIVE_COMPANY } from "./active-company-filter";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -14,7 +15,7 @@ import { proposalSourceLabel } from "./proposal-source-label";
 export async function loadPendingProposals(ctx: Ctx, companyId?: string): Promise<SectionResult> {
   if (!(await hasPermission(ctx, "intake", "approve"))) return emptySection();
   const scoped = getScopedDb(ctx);
-  const where = { status: "PENDING" as const, ...(companyId ? { companyId } : {}) };
+  const where = { status: "PENDING" as const, ...ACTIVE_COMPANY, ...(companyId ? { companyId } : {}) };
   const [count, rows] = await Promise.all([
     scoped.proposal.count({ where }),
     scoped.proposal.findMany({

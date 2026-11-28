@@ -27,6 +27,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
     scoped.document.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: ((args.page ?? 1) - 1) * (args.limit ?? 200),
       take: args.limit ?? 200,
       select: {
         id: true,

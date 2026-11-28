@@ -46,6 +46,6 @@
 .co-gap12{gap:12px}
 .co-path{font-size:12.5px;overflow-wrap:anywhere}
 /* A request line whose button wraps keeps the button under the text, not under the circle. */
-.req-i>form,.req-i>.btn{margin-left:28px}
+.req-i>form,.req-i>.btn,.req-i>.btn-reason{margin-left:28px}
 /* A card's More menu button (companies, contacts, communication, billing) must not make the card head taller than its neighbours'. */
 .card-h>.more-menu,.card-h>.colsel,.card-h>.acts:has(.colsel){align-self:flex-start;margin-block:-4px -8px}

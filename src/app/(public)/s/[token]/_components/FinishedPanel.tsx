@@ -11,13 +11,13 @@ const TEXT: Partial<Record<SigningPageState, [string, string]>> = {
   expired: ["This link has expired", "Ask the sender for a new link."],
 };
 
-export function FinishedPanel({ state, certificateId }: { state: SigningPageState; certificateId: string }) {
+export function FinishedPanel({ state, certificateId, showCertificate = true }: { state: SigningPageState; certificateId: string; showCertificate?: boolean }) {
   const [title, text] = TEXT[state] ?? ["This link is not active", "Ask the sender to check it."];
   return (
     <section className="card">
       <h2>{title}</h2>
       <p className="auth-sub">{text}</p>
-      {state === "completed" ? (
+      {state === "completed" && showCertificate ? (
         <ButtonLink href={"/verify/" + encodeURIComponent(certificateId)} variant="default">Check the certificate</ButtonLink>
       ) : null}
     </section>

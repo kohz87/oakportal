@@ -34,6 +34,7 @@ export async function runWorkspaceMigration(input: WorkspaceMigrationInput): Pro
     workspaceId: workspace.id,
     sourceTenantId: input.tenant.id,
     dryRun: input.dryRun,
+    workspaceExisted: workspace.existed,
   });
   const results: ModuleResult[] = [];
   for (const entry of MODULES) {

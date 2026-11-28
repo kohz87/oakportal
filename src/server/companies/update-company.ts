@@ -1,7 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { NotFoundError } from "@/lib/errors";
+import { NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadline-reconcile";
@@ -10,14 +10,16 @@ import { updateCompanySchema } from "./schemas";
 import { auditJson } from "./audit-json";
 import { pickFields } from "./pick-fields";
 import { toPlain } from "./to-plain";
+import { keepPastFinancialPeriods } from "./keep-past-financial-periods";
 import { writeCompanyAddress } from "./write-company-address";
 import { writeCompanyOwner } from "./write-company-owner";
 import { writePaidUpCapital } from "./write-paid-up-capital";
 
 // Changes profile fields, and in the same transaction the owner, registered address and paid-up capital when they
 // are given (undefined leaves them alone). Stage and deletion have their own services. UEN is not editable.
-export async function updateCompany(ctx: Ctx, input: unknown) {
-  const { companyId, ownerUserId, registeredAddress, paidUpCapital, ...patch } = parseOrThrow(
+// With requireFyeChoice (the staff form) a year-end change without fyeChange is refused: staff must say which it is.
+export async function updateCompany(ctx: Ctx, input: unknown, options: { requireFyeChoice?: boolean } = {}) {
+  const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, ...patch } = parseOrThrow(
     updateCompanySchema,
     input,
   );
@@ -29,19 +31,35 @@ export async function updateCompany(ctx: Ctx, input: unknown) {
     const before = await tx.company.findFirst({ where: { id: companyId, deletedAt: null } });
     if (!before) throw new NotFoundError("Company not found.");
     let row = before;
+    const fyeChanges =
+      (patch.financialYearEndDay !== undefined && patch.financialYearEndDay !== before.financialYearEndDay) ||
+      (patch.financialYearEndMonth !== undefined && patch.financialYearEndMonth !== before.financialYearEndMonth);
+    if (fyeChanges && options.requireFyeChoice && !fyeChange) {
+      throw new ValidationError("Say whether the company changed its year end or the old one was wrong.", {
+        financialYearEndDay: ["Choose whether the company changed its financial year end or the old year end was wrong."],
+      });
+    }
     if (keys.length > 0) {
       row = await tx.company.update({ where: { id: companyId }, data: patch });
       datesChanged =
         before.financialYearEndDay !== row.financialYearEndDay ||
         before.financialYearEndMonth !== row.financialYearEndMonth ||
         before.incorporationDate?.getTime() !== row.incorporationDate?.getTime();
+      // Periods that already ended under the old year end stay as they were; only later periods follow the new one.
+      await keepPastFinancialPeriods(tx, ctx, {
+        companyId,
+        companyName: row.name,
+        before: { financialYearEndDay: before.financialYearEndDay, financialYearEndMonth: before.financialYearEndMonth, incorporationDate: before.incorporationDate },
+        after: { financialYearEndDay: row.financialYearEndDay, financialYearEndMonth: row.financialYearEndMonth },
+        fyeChange,
+      });
       await writeAudit(tx, ctx, {
         action: "COMPANY_UPDATED",
         resource: "companies",
         resourceId: companyId,
         summary: "Updated profile of " + row.name,
         before: auditJson(pickFields(before, keys)),
-        after: auditJson(pickFields(row, keys)),
+        after: auditJson(fyeChanges && fyeChange ? { ...pickFields(row, keys), fyeChange } : pickFields(row, keys)),
       });
     }
     if (ownerUserId !== undefined) row = await writeCompanyOwner(tx, ctx, row, ownerUserId);

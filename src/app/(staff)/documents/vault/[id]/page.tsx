@@ -11,6 +11,7 @@ import { getFinancialExtraction } from "@/server/vault/financial/get-financial-e
 import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
 import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
+import { VAULT_CONTACT_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
@@ -54,7 +55,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     throw err;
   }
   const [companies, contacts, others] = await Promise.all([
-    listVaultCompanyOptions(ctx),
+    listVaultCompanyOptions(ctx, { includeIds: detail.document.companyId ? [detail.document.companyId] : [] }),
     listVaultContactOptions(ctx),
     listVaultDocuments(ctx, { limit: 200 }),
   ]);
@@ -112,6 +113,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                   subCategory: doc.subCategory,
                   contacts: mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName }))),
                   contactIds,
+                  contactsCapped: contacts.length >= VAULT_CONTACT_OPTION_CAP,
                 }}
                 facts={{
                   documentType: doc.documentType,

@@ -31,7 +31,7 @@
 .stack.vault-form{gap:10px}
 .stack.vault-form-tight{gap:8px}
 /* The save button under a tight form sits level with the 20px between fields. */
-.stack.vault-form>.btn{margin-top:8px}
+.stack.vault-form>.btn,.stack.vault-form>.btn-reason{margin-top:8px}
 .vault-viewer{gap:14px}
 .vault-tab-body{padding-top:14px}
 .vpage img{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF}

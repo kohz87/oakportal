@@ -24,6 +24,7 @@ export type DeadlineListRow = {
   filingResponsibility: string | null;
   status: string;
   timing: string | null;
+  periodProvisional?: boolean;
 };
 
 export type DeadlineTableRow = {
@@ -35,6 +36,7 @@ export type DeadlineTableRow = {
   service: string;
   deadline: string;
   period: string;
+  provisional: boolean;
   due: string;
   owner: string;
   responsibility: string;
@@ -55,6 +57,7 @@ export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch)
     service: row.serviceName ?? "No service",
     deadline: row.ruleCode || row.ruleName ? shortFilingLabel(row.ruleCode ?? null, row.ruleName ?? null) : row.milestoneKey,
     period: periodLabel(row.periodKey, row.yearOfAssessment, row.ruleCode ?? null),
+    provisional: row.periodProvisional === true,
     due: formatDate(new Date(row.dueDay + "T00:00:00.000Z")),
     owner: row.ownerName ?? "Unassigned",
     responsibility: responsibilityLabel(row.filingResponsibility),

@@ -33,6 +33,7 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
         {/* The first submit button in the form is the one Enter presses; this keeps Enter from triggering an upload. */}
         <button type="submit" tabIndex={-1} aria-hidden="true" hidden />
         {form.draftToken ? <input type="hidden" name="draft" value={form.draftToken} /> : null}
+        <input type="hidden" name="submit" value={form.submitToken} />
         {form.linkToken ? <input type="hidden" name="link" value={form.linkToken} /> : null}
         {form.fields.map((field) => (
           <PublicFormFieldRow

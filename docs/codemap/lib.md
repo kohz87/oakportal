@@ -315,6 +315,8 @@ src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
 src/lib/url/first-param.ts — First value of a query parameter that may repeat
+src/lib/url/read-page.test.ts — Unit test for readPage
+src/lib/url/read-page.ts — Reads ?page= as a whole number from 1, otherwise 1
 
 ## src/lib/deadlines
 src/lib/deadlines/add-business-days.ts — Moves by business days in either direction
@@ -417,6 +419,8 @@ src/lib/deadlines/presets/preset-sg-form-c.ts — IRAS Form C / C-S / C-S (Lite)
 src/lib/deadlines/presets/preset-types.ts — A rule definition as stored: a version's recurrence, applicability, parameters and milestones
 src/lib/deadlines/presets/shared-definition-parts.ts — Shared pieces of the statutory presets
 src/lib/deadlines/presets/starter-definitions.ts — Starter drafts seeded for a new workspace
+src/lib/deadlines/is-worked-on-deadline.test.ts — Unit test for the worked-on check
+src/lib/deadlines/is-worked-on-deadline.ts — Pure check for a worked-on deadline (override, notes, linked task)
 
 ## src/lib/proposals
 src/lib/proposals/is-proposed.ts — True when the write was sent for approval instead of being applied
@@ -656,10 +660,12 @@ src/lib/backup/lock/wrap-key-encryption-key.ts — KEK sealed with encryptText
 src/lib/backup/lock/scrypt-memory-bytes.ts — OpenSSL scrypt memory formula used for the header bound (new)
 src/lib/backup/lock/write-audit-in-all-workspaces.ts — writes one lock audit row into every workspace in one statement (new)
 src/lib/auth/rate-limit/reset-submit-key.ts — rate-limit key for password submissions from a reset link (per link or per address)
+src/lib/auth/rate-limit/clear-sign-in-attempts.ts — Deletes one account's sign-in attempt rows (after a successful sign-in or a password reset)
 src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep me signed in" (marker cookie)
 src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
 src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
+src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
@@ -697,6 +703,8 @@ src/lib/crypto/id-number/is-id-number-key.test.ts — Tests for the key matcher
 src/lib/crypto/id-number/is-id-number-key.ts — True when a JSON key names an ID number (whole-word match)
 src/lib/crypto/id-number/mask-id-value.ts — Masks a whole value known to be an ID number, whatever its shape
 src/lib/crypto/id-number/replace-id-numbers.ts — Masks NRIC/FIN numbers and labelled passports, reporting each original/mask pair
+src/lib/crypto/id-number/check-nric-fin.test.ts — Added an M-series case
+src/lib/crypto/id-number/check-nric-fin.ts — Source-cited check tables; M-series numbers accepted on shape only
 src/lib/docx/block-element.ts — Dispatches one block element (p, headings, lists, quote, pre, rule, table, container) and applies page breaks.
 src/lib/docx/block-nodes.ts — Turns sibling nodes into Word blocks, gathering loose inline content into paragraphs.
 src/lib/docx/build-docx.test.ts — Unit test: unzips the DOCX and checks the XML.
@@ -770,6 +778,8 @@ src/lib/db/restore-writer-store.ts — AsyncLocalStorage naming the restore that
 src/lib/db/run-as-restore-writer.ts — Runs the restore's own work as the allowed writer
 src/lib/db/escape-like.test.ts — Tests for `escapeLike`.
 src/lib/db/escape-like.ts — Escapes `%`, `_` and `\\` for LIKE/ILIKE patterns.
+src/lib/db/pool-max.ts — Reads OAKPORTAL_DB_POOL_MAX (1 to 200, default 10) for the pg pool size
+src/lib/db/scoped-tx-store.ts — Async-local store holding the transaction client of the current scoped $transaction
 src/lib/http/client-ip.test.ts — Tests for `clientIp`.
 src/lib/validation/format-issue-message.ts — Message for a format issue (email, url, date, id).
 src/lib/validation/install-zod-messages.ts — Registers the global zod `customError`; imported for its side effect.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { scrollPopIntoRoom } from "./scroll-pop-into-room";
 
 const MARGIN = 8;
 
@@ -30,6 +31,7 @@ export function PopClamp() {
       node.querySelectorAll<HTMLElement>(".pop").forEach((pop) => pops.push(pop));
       pops.forEach((pop) => {
         fit(pop);
+        scrollPopIntoRoom(pop);
         sizes.observe(pop);
       });
     }

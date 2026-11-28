@@ -381,7 +381,8 @@ describe("e-signing flow, from send to certificate check", () => {
       const token = tokenFrom(sent.links.find((l) => l.recipientId === meiId)!.url);
       const link = (await resolveSigningToken(token))!;
       const ctx = publicSigningCtx(link.workspaceId, "Mei Ling Tan", meiId);
-      await recordConsent(ctx, { recipientId: meiId, envelopeId, ip, userAgent, now: new Date() });
+      // Consent now needs the code too; this test is about the later steps, so it records consent as if the code had been passed.
+      await recordConsent(ctx, { recipientId: meiId, envelopeId, accessVerified: true, ip, userAgent, now: new Date() });
 
       const text = await db.esigningDocumentFieldDefinition.findFirstOrThrow({ where: { recipientId: meiId, type: "TEXT" } });
       const post = (form: Record<string, string>, cookie = "") => {

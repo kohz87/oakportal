@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { loadVaultDocumentRow } from "./load-vault-document-row";
 import { recordVaultEvent } from "./record-vault-event";
+import { syncVersionLatest } from "./sync-version-latest";
 
 // Soft-deletes (deleted = true) or restores (deleted = false) a document. Files and history are kept.
 export async function setVaultDeleted(
@@ -26,6 +27,7 @@ export async function setVaultDeleted(
         deletedById: deleted ? ctx.userId : null,
       },
     });
+    await syncVersionLatest(tx, document, deleted);
     await recordVaultEvent(tx, ctx, {
       processingDocumentId: processing.id,
       companyId: document.companyId,

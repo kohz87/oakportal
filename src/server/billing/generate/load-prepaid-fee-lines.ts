@@ -16,7 +16,7 @@ export type PrepaidFeeLine = {
 // and lines marked included in the fee make nothing.
 export async function loadPrepaidFeeLines(tx: ScopedTx): Promise<PrepaidFeeLine[]> {
   const services = await tx.clientService.findMany({
-    where: { deletedAt: null, status: "ACTIVE", billingDisposition: { not: "NOT_REQUIRED" } },
+    where: { deletedAt: null, company: { deletedAt: null }, status: "ACTIVE", billingDisposition: { not: "NOT_REQUIRED" } },
     select: { id: true, companyId: true, endDate: true },
   });
   if (services.length === 0) return [];

@@ -69,6 +69,10 @@ export const markBilledSchema = z.object({
   billedDate: dayKey,
   externalReference: optionalText(200),
 });
+export const setBillingDispositionSchema = z.discriminatedUnion("disposition", [
+  z.object({ clientServiceId: id, disposition: z.literal("NOT_REQUIRED"), reason }),
+  z.object({ clientServiceId: id, disposition: z.literal("REVIEW_AGAIN") }),
+]);
 export const waiveOccurrenceSchema = z.object({ id, reason });
 export const deferOccurrenceSchema = z.object({ id, date: dayKey, reason });
 export const reopenOccurrenceSchema = z.object({ id });

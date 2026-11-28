@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   if (!(await allowLinkPost(token, request.headers))) return redirectToLink(token, "rate");
   const info = clientInfo(request);
   try {
-    await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, ...info, now: link.now });
+    await recordConsent(link.ctx, { recipientId: link.recipientId, envelopeId: link.envelopeId, accessVerified: link.accessVerified, ...info, now: link.now });
     return redirectToLink(token, "consented");
   } catch (err) {
     return redirectToLink(token, noticeForError(err));

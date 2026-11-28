@@ -43,6 +43,10 @@ describe("planCompletionCopies", () => {
     expect(plan.find((p) => p.email === "mei.ling@kopi.example")?.documentIds).toEqual(["d1", "d2"]);
     expect(plan.find((p) => p.email === "accounts@kopi.example")?.documentIds).toEqual(["d1"]);
   });
+  it("marks signers, so only they are given the certificate", () => {
+    const plan = planCompletionCopies(base);
+    expect(plan.map((p) => [p.email, p.isSigner])).toEqual([["mei.ling@kopi.example", true], ["ravi@kopi.example", true], ["accounts@kopi.example", false]]);
+  });
   it("respects the notify and CC switches", () => {
     const plan = planCompletionCopies({ ...base, notifySignersOnCompletion: false, copyCcOnCompletion: false, completionCopyEmails: [] });
     expect(plan).toEqual([]);

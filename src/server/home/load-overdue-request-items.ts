@@ -20,6 +20,7 @@ export async function loadOverdueRequestItems(ctx: Ctx, clock: HomeClock, compan
   const where = {
     status: { in: [...OPEN_REQUEST_STATUSES] },
     cancelledAt: null,
+    company: { deletedAt: null },
     ...(companyId ? { companyId } : {}),
     sentAt: { not: null },
     dueDate: { lt: clock.today },

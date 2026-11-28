@@ -263,6 +263,7 @@ src/server/agreements/write-agreement-items.ts — Write agreement items (servic
 src/server/agreements/assert-no-signing-in-progress.ts — refuses manual activation while an envelope is SENT or IN_PROGRESS.
 src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETRYABLE with the error after an automatic activation fails.
 src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved.
+src/server/agreements/assert-distinct-signer-emails.ts — Refuses signers sharing an email before any envelope is created
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
@@ -291,6 +292,7 @@ src/server/billing/fee-lines/remove-fee-line.ts — removes a line, cancels its 
 src/server/billing/fee-lines/to-fee-line-data.ts — stored columns for a fee line
 src/server/billing/fee-lines/update-fee-line.ts — changes a fee line
 src/server/billing/fee-lines/list-company-fee-lines.ts — services of a company with their fee lines
+src/server/billing/fee-lines/set-billing-disposition.ts — Mark a service "Billing not required" with a reason, or reopen the review (permission and audit)
 src/server/billing/fee-templates/create-fee-template.ts — adds a variant default fee
 src/server/billing/fee-templates/delete-fee-template.ts — removes a default fee
 src/server/billing/fee-templates/list-fee-templates.ts — defaults of one variant
@@ -309,6 +311,8 @@ src/server/billing/generate/cancel-unmatched-occurrences.test.ts — tests for t
 src/server/billing/generate/cancel-unmatched-occurrences.ts — cancels future open rows of a fee line whose period key is no longer planned.
 src/server/billing/generate/expected-occurrence.ts — ExpectedOccurrence type and its key function
 src/server/billing/generate/realign-matched-occurrence-dates.ts — moves the date of future matched rows
+src/server/billing/generate/cancellation-reasons.ts — Reason constants for generator-made cancellations, and the list of reasons that may reopen
+src/server/billing/generate/reopen-cancelled-occurrences.ts — Reopens generator-cancelled rows the schedule expects again
 src/server/billing/json-input.ts — Json input (billing).
 src/server/billing/list/build-occurrence-where.ts — where clause for the list
 src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter

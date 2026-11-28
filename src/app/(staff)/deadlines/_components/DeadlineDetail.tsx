@@ -32,12 +32,17 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
       <KeyValue
         pairs={[
           ["Service", detail.serviceName ?? "No service"],
-          ["Period", periodLabel(detail.periodKey, detail.yearOfAssessment, detail.ruleCode ?? null)],
+          ["Period", periodLabel(detail.periodKey, detail.yearOfAssessment, detail.ruleCode ?? null) + (detail.periodProvisional ? " (to check)" : "")],
           ["Due", formatDate(new Date(detail.dueDay + "T00:00:00.000Z"))],
           ["Owner", detail.ownerName ?? "Unassigned"],
           ["Filed by", detail.filingProviderName ? responsibility + " · " + detail.filingProviderName : responsibility],
         ]}
       />
+      {detail.periodProvisional ? (
+        <p className="foot-note">
+          <Pill tone="amber">Check this deadline</Pill> Either its financial period is not confirmed yet, or the deadline no longer matches the current year end of the company but was kept because work had started on it. Check the financial periods on the company page (Services tab), then close, waive or keep it.
+        </p>
+      ) : null}
       {isClosed ? <DeadlineProof detail={detail} /> : null}
       {isOpen ? (
         <Card title="Record filing" subtitle="Closing needs a note, a file, or both">

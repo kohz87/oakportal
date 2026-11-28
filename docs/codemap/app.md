@@ -102,6 +102,8 @@ src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type sign
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
 src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
+src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
+src/app/(public)/s/[token]/_components/SignForm.tsx — Client form: blocks empty signature, keeps and restores answers, keepalive
 
 ## src/app/(public)/s/[token]/_lib
 src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
@@ -331,6 +333,8 @@ src/app/(staff)/companies/[id]/actions/set-company-stage-action.ts — Server ac
 src/app/(staff)/companies/[id]/actions/unlink-contact-action.ts — Server action: unlinks a contact
 src/app/(staff)/companies/[id]/actions/update-fee-line-action.ts — server action: change a fee line via updateFeeLine.
 src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
+src/app/(staff)/companies/[id]/actions/confirm-financial-period-action.ts — Server action for confirming a period
+src/app/(staff)/companies/[id]/actions/remove-financial-period-action.ts — Server action for removing a period
 
 ## src/app/(staff)/companies/[id]/audit
 src/app/(staff)/companies/[id]/audit/page.tsx — Company audit page; crumb uses the short company name.
@@ -362,6 +366,7 @@ src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: peopl
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
 src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
+src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes
 
 ## src/app/(staff)/companies/_lib
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
@@ -1706,6 +1711,7 @@ src/app/(staff)/documents/vault/[id]/_components/VaultSplitButton.tsx — Header
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitPicker.tsx — Thumbnails with split toggles and a parts list
 src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
 src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
+src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
 src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
 src/app/(staff)/profile/assistant/_components/ConversationList.tsx — List rows with Open and Delete
 src/app/(staff)/profile/assistant/_components/DeleteConversationButton.tsx — Delete button
@@ -1745,6 +1751,10 @@ src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for
 src/app/fonts/OFL-mrs-saint-delafield.txt — SIL OFL 1.1 licence for the signature font.
 src/app/(public)/s/[token]/_lib/render-ticket.test.ts — Tests for the render tickets with a slow font
 src/app/(public)/s/[token]/_lib/render-ticket.ts — Render tickets that let a typed signature render give way after Clear or a mode switch
+src/app/(public)/s/[token]/_lib/refreshed-access-headers.test.ts — Tests the cookie refresh
+src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refreshed access cookie header
+src/app/(public)/s/[token]/_lib/saved-answers-key.ts — SessionStorage key for kept answers
+src/app/(public)/s/[token]/keepalive/route.ts — Extends the code session while the signer is reading
 src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render test for the marked field and message.
 src/app/(public)/f/[publicId]/_components/public-field-aria.test.ts — Tests it.
 src/app/(public)/f/[publicId]/_components/public-field-aria.ts — Aria-invalid, describedby and autoFocus attributes for a wrong field.
@@ -1757,4 +1767,5 @@ src/app/(staff)/_shared/form-summary-lines.ts — Summary plus unshown field mes
 src/app/(staff)/_shared/form-summary-text.test.ts — Tests for the summary lines, text and failed keys
 src/app/(staff)/companies/_lib/company-form-shown-keys.ts — Field keys the company form shows inline
 src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messages for the given fields
+src/app/(staff)/companies/_lib/read-fye-change.ts — Reads the year-end choice from the form
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.

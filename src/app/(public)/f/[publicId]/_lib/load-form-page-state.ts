@@ -1,3 +1,4 @@
+import { newId } from "@/lib/ids/new-id";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
 import type { FormNoticeCode } from "@/server/forms/public/form-notice-code";
 import { formAccessState } from "@/server/forms/public/form-access-state";
@@ -66,6 +67,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
       storedFiles: draft.storedFiles,
       draftToken,
       linkToken: link.token,
+      submitToken: newId(),
       notice,
       fieldErrors,
       storedIdKeys: idState.storedIdKeys,

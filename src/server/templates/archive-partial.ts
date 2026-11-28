@@ -5,7 +5,9 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import type { WriteResult } from "@/lib/proposals/write-result";
 import { requirePersonWriter } from "./require-person-writer";
+import { liveTemplatesUsingPartial } from "./live-templates-using-partial";
 import { scopeUsersMessage } from "./scope-users-message";
+import { templateUsersMessage } from "./template-users-message";
 
 // Archives a partial. Its reference name stays reserved, so an archived partial cannot be recreated under it.
 export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<{ id: string }>> {
@@ -19,6 +21,9 @@ export async function archivePartial(ctx: Ctx, id: string): Promise<WriteResult<
     if (users.length > 0) {
       throw new ConflictError(scopeUsersMessage(users.map((v) => v.name)));
     }
+    // Archived partials are not expanded, so a live template that still references this one would print "[missing partial: ...]".
+    const templates = await liveTemplatesUsingPartial(tx, existing.name);
+    if (templates.length > 0) throw new ConflictError(templateUsersMessage(templates));
     await tx.templatePartial.update({ where: { id }, data: { deletedAt: new Date() } });
     await writeAudit(tx, ctx, {
       action: "PARTIAL_ARCHIVED",

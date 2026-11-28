@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, PageHead } from "@/components/ui";
+import { ButtonLink, PageHead, Pager } from "@/components/ui";
+import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
 import { loadShellCompanies } from "../_shared/load-shell-companies";
@@ -21,6 +22,8 @@ import { buildOwnerOptions } from "./_lib/build-owner-options";
 import { companySavedViewsKey } from "./_lib/company-saved-views-key";
 import { readCompanyListFilters } from "./_lib/read-company-list-filters";
 
+const COMPANIES_PAGE_SIZE = 50;
+
 export const metadata: Metadata = { title: "Companies · Oakportal" };
 
 type PageProps = {
@@ -28,7 +31,9 @@ type PageProps = {
 };
 
 export default async function Page({ searchParams }: PageProps) {
-  const filters = readCompanyListFilters(await searchParams);
+  const rawParams = await searchParams;
+  const filters = readCompanyListFilters(rawParams);
+  const page = readPage(rawParams.page);
   const ctx = await requireCtx();
   // The top-bar choice is shown as a chip but does not filter this list: it is where a company is picked from.
   const scopeId = await readCompanyScope(ctx);
@@ -36,6 +41,8 @@ export default async function Page({ searchParams }: PageProps) {
     search: filters.q || undefined,
     stage: filters.stage,
     ownerUserId: filters.mine ? (ctx.userId ?? undefined) : undefined,
+    limit: COMPANIES_PAGE_SIZE,
+    page,
   });
   const scopeName = scopeId ? (await loadShellCompanies(ctx, scopeId)).companies.find((c) => c.id === scopeId)?.name : undefined;
   const [canUpdate, canDelete] = await Promise.all([hasPermission(ctx, "companies", "update"), hasPermission(ctx, "companies", "delete")]);
@@ -76,11 +83,7 @@ export default async function Page({ searchParams }: PageProps) {
               </>
             }
           />
-          {result.total > result.rows.length ? (
-            <p className="foot-note">
-              Showing the first {result.rows.length} of {result.total} companies. Narrow the search to see the rest.
-            </p>
-          ) : null}
+          <Pager page={page} pageSize={COMPANIES_PAGE_SIZE} total={result.total} baseHref={buildCompaniesHref(filters)} noun={["company", "companies"]} />
         </section>
         <aside className="side-col" aria-label="Relationships and screening">
           <RelationshipsCard ctx={ctx} />

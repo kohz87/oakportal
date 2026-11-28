@@ -5,6 +5,7 @@ import { clientInfo } from "../_lib/client-info";
 import { loadLinkContext } from "../_lib/load-link-context";
 import { noticeForError } from "../_lib/signing-notice";
 import { redirectToLink } from "../_lib/redirect-to-link";
+import { refreshedAccessHeaders } from "../_lib/refreshed-access-headers";
 import { refused } from "../_lib/refused";
 import { tooLarge } from "../_lib/too-large";
 
@@ -37,6 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     });
     return redirectToLink(token, "signed");
   } catch (err) {
-    return redirectToLink(token, noticeForError(err));
+    // A failed attempt keeps the code session alive; the answers are kept in the browser (SignForm).
+    return redirectToLink(token, noticeForError(err), refreshedAccessHeaders(token, link));
   }
 }

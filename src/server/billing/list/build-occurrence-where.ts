@@ -30,6 +30,7 @@ const STATUS_BY_TAB = {
 export function buildOccurrenceWhere(input: OccurrenceWhereInput): Prisma.BillingOccurrenceWhereInput {
   const and: Prisma.BillingOccurrenceWhereInput[] = [];
   const where: Prisma.BillingOccurrenceWhereInput = { AND: and };
+  where.company = { deletedAt: null };
   if (input.companyId) where.companyId = input.companyId;
   if (input.familyServiceIds) and.push({ clientServiceId: { in: input.familyServiceIds } });
   if (input.search) {

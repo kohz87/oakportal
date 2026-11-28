@@ -10,6 +10,15 @@ describe("isIdNumberField", () => {
     expect(isIdNumberField({ type: "SHORT_TEXT", key: "nric_or_fin", label: "NRIC, FIN or passport number", options: null })).toBe(true);
   });
 
+  it("recognises the common ways of labelling an ID number question", () => {
+    for (const label of ["Identification Number", "ID No.", "IC No", "Identity no", "UIN", "ID number"]) {
+      expect(isIdNumberField({ type: "SHORT_TEXT", key: "q1", label, options: null }), label).toBe(true);
+    }
+    expect(isIdNumberField({ type: "SHORT_TEXT", key: "id_no", label: null, options: null })).toBe(true);
+    expect(isIdNumberField({ type: "SHORT_TEXT", key: "q1", label: "Invoice number", options: null })).toBe(false);
+    expect(isIdNumberField({ type: "SHORT_TEXT", key: "q1", label: "Idea", options: null })).toBe(false);
+  });
+
   it("does not treat a file upload named for a passport as an ID number", () => {
     expect(isIdNumberField({ type: "FILE_UPLOAD", key: "passport_image", label: "Passport image", options: null })).toBe(false);
   });

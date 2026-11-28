@@ -7,6 +7,7 @@ import { SignPanel } from "./SignPanel";
 import { SignerHeader } from "./SignerHeader";
 import { SigningNoticeBanner } from "./SigningNoticeBanner";
 import { FinishedPanel } from "./FinishedPanel";
+import { ClearSavedAnswers } from "./ClearSavedAnswers";
 
 export interface SigningPageViewProps {
   token: string;
@@ -28,11 +29,23 @@ export function SigningPageView({ token, link, notice, preview }: SigningPageVie
   );
   return (
     <div className="phone-page">
-      <SignerHeader companyName={session.envelope.companyName} title={session.envelope.title} signerName={session.recipient.name} />
+      <SignerHeader
+        companyName={session.envelope.companyName}
+        title={session.envelope.title}
+        signerName={session.recipient.name}
+        neutral={session.recipient.requiresAccessCode && !link.accessVerified}
+      />
       {notice && !(notice === "declined" && session.state === "declined-by-you") ? <SigningNoticeBanner notice={notice} /> : null}
       {preview ? <PreviewFreeze>{panels}</PreviewFreeze> : panels}
       {session.state !== "consent" && session.state !== "code" && session.state !== "sign" ? (
-        <FinishedPanel state={session.state} certificateId={session.envelope.certificateId} />
+        <>
+          <FinishedPanel
+            state={session.state}
+            certificateId={session.envelope.certificateId}
+            showCertificate={!session.recipient.requiresAccessCode || link.accessVerified}
+          />
+          <ClearSavedAnswers token={token} />
+        </>
       ) : null}
     </div>
   );

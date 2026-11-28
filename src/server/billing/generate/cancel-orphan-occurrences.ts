@@ -3,6 +3,8 @@ import { shiftDayKey } from "@/lib/deadlines/shift-day-key";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import type { ScopedTx } from "../scoped-tx";
+import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
+import { ORPHAN_REASON, PAUSED_REASON } from "./cancellation-reasons";
 
 // Open occurrences of a removed fee line or an ended service are cancelled, but only the ones not yet earned: expected today
 // or later, and (for an ended service) after its end date. Past-dated rows are fees already earned and stay open. Billed,
@@ -16,7 +18,7 @@ export async function cancelOrphanOccurrences(tx: ScopedTx): Promise<number> {
       select: { id: true, endDate: true },
     }),
   ]);
-  if (lines.length === 0 && services.length === 0) return 0;
+  if (lines.length === 0 && services.length === 0 && !(await tx.clientService.count({ where: { status: "PAUSED" } }))) return 0;
   const byCutoff = new Map<string, string[]>();
   for (const service of services) {
     const afterEnd = service.endDate ? shiftDayKey(storedDayKey(service.endDate), 1) : today;
@@ -27,9 +29,23 @@ export async function cancelOrphanOccurrences(tx: ScopedTx): Promise<number> {
     { feeLineId: { in: lines.map((line) => line.id) }, operativeExpectedDate: { gte: dayKeyToDbDate(today) } },
     ...[...byCutoff].map(([cutoff, ids]) => ({ clientServiceId: { in: ids }, operativeExpectedDate: { gte: dayKeyToDbDate(cutoff) } })),
   ];
+  const where = { status: "OPEN" as const, dateOverridden: false, valueOverridden: false };
   const result = await tx.billingOccurrence.updateMany({
-    where: { status: "OPEN", dateOverridden: false, valueOverridden: false, OR: conditions },
-    data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: "No longer billable: the fee line or service ended" },
+    where: { ...where, OR: conditions },
+    data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: ORPHAN_REASON },
   });
-  return result.count;
+  // A paused service raises no new fees: its open rows dated today or later are cancelled and come back when it resumes.
+  const paused = await tx.clientService.findMany({ where: { status: "PAUSED", deletedAt: null }, select: { id: true } });
+  if (paused.length === 0) return result.count;
+  const pausedResult = await tx.billingOccurrence.updateMany({
+    where: {
+      ...where,
+      clientServiceId: { in: paused.map((service) => service.id) },
+      operativeExpectedDate: { gte: dayKeyToDbDate(today) },
+      // Postpaid rows follow their filing and are never reopened, so a pause leaves them be.
+      NOT: { generationKey: { startsWith: POSTPAID_GENERATION_PREFIX } },
+    },
+    data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: PAUSED_REASON },
+  });
+  return result.count + pausedResult.count;
 }

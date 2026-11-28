@@ -43,6 +43,15 @@ describe("buildRulePeriods", () => {
     });
   });
 
+  it("marks only the unconfirmed first period for review", () => {
+    const facts = { ...fyeMay, incorporationDate: "2025-02-10" };
+    const periods = buildRulePeriods({ basis: "FINANCIAL_PERIOD", facts, cadence: "ANNUALLY", startDate: day("2025-02-10"), horizonEnd: day("2027-12-31") });
+    expect(periods.find((p) => p.periodKey === "FY2025-05-31")?.needsReview).toBe(true);
+    expect(periods.find((p) => p.periodKey === "FY2026-05-31")?.needsReview).toBe(false);
+    const cadence = buildRulePeriods({ basis: null, facts, cadence: "ANNUALLY", startDate: day("2025-01-01"), horizonEnd: day("2026-06-30") });
+    expect(cadence.every((p) => p.needsReview === false)).toBe(true);
+  });
+
   it("returns no periods when the FYE is missing", () => {
     expect(buildRulePeriods({ basis: "FINANCIAL_PERIOD", facts: {}, cadence: "ANNUALLY", startDate: day("2025-01-01"), horizonEnd: day("2026-12-31") })).toEqual([]);
   });

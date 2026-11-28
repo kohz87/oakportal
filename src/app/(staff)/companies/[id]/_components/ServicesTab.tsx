@@ -7,6 +7,7 @@ import { listClientServices } from "@/server/client-services/list-client-service
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
 import { cadenceLabel } from "./cadence-label";
+import { FinancialPeriodsCard } from "./FinancialPeriodsCard";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { serviceStatusView } from "../../../services/_lib/service-status";
 
@@ -67,6 +68,7 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     };
   });
   return (
+    <>
     <Card
       title="Services"
       subtitle="Active services create deadlines and billing"
@@ -84,5 +86,7 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
         emptyText="No services"
       />
     </Card>
+    <FinancialPeriodsCard companyId={companyId} ctx={ctx} />
+    </>
   );
 }

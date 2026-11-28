@@ -5,6 +5,7 @@ import { newId } from "@/lib/ids/new-id";
 import type { UploadFile } from "@/lib/uploads/upload-file";
 import { storeFile } from "@/lib/storage/store-file";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
+import { discardFormUpload } from "./discard-form-upload";
 import { loadPublishedForm } from "./load-published-form";
 
 export interface StoreFormUploadResult {
@@ -17,7 +18,7 @@ export interface StoreFormUploadResult {
 // form, the question and (when saving a draft) the draft. The caller has already checked the file's real type and size.
 export async function storeFormUpload(
   ctx: Ctx,
-  input: { formId: string; fieldKey: string; draftId: string | null; file: UploadFile },
+  input: { formId: string; fieldKey: string; draftId: string | null; file: UploadFile; keepEarlier?: boolean },
 ): Promise<StoreFormUploadResult> {
   await assertCanSubmitForm(ctx, input.formId);
   const form = await loadPublishedForm(ctx, input.formId);
@@ -41,5 +42,14 @@ export async function storeFormUpload(
       fileId: stored.id,
     },
   });
+  // One file per question on a draft: a new upload replaces the earlier one, so the page, the answers and the firm agree.
+  // keepEarlier: a submit in progress keeps the old file until the response is stored (the caller removes it then).
+  if (input.draftId && !input.keepEarlier) {
+    const earlier = await scoped.formUpload.findMany({
+      where: { draftId: input.draftId, fieldKey: input.fieldKey, submissionId: null, id: { not: uploadId } },
+      select: { id: true, fileId: true },
+    });
+    for (const old of earlier) await discardFormUpload(ctx, { uploadId: old.id, fileId: old.fileId });
+  }
   return { uploadId, fileId: stored.id, name: stored.name };
 }

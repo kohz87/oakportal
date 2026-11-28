@@ -13,7 +13,7 @@ import { loadCompletedFilings } from "./load-filings-by-rule";
 // Idempotent through the unique key.
 export async function generatePostpaidOccurrences(tx: ScopedTx, workspaceId: string, window: { from: string; to: string }): Promise<number> {
   const services = await tx.clientService.findMany({
-    where: { deletedAt: null, status: "ACTIVE", billingDisposition: { not: "NOT_REQUIRED" } },
+    where: { deletedAt: null, company: { deletedAt: null }, status: "ACTIVE", billingDisposition: { not: "NOT_REQUIRED" } },
     select: { id: true, companyId: true, startDate: true, engagementStartYearOfAssessment: true },
   });
   if (services.length === 0) return 0;

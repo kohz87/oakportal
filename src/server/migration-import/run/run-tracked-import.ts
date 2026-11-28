@@ -4,6 +4,7 @@ import type { OakcloudImportRow } from "../record/import-record-types";
 import type { InstallImportLock } from "../lock/acquire-install-import-lock";
 import { resolveImportFile } from "../upload/resolve-import-file";
 import { grantFailedRunWorkspaces } from "./grant-failed-run-workspaces";
+import { isActiveAdminOf } from "./is-active-admin-of";
 import { grantImporterAdmin } from "./grant-importer-admin";
 import { recordCreatedWorkspace } from "./record-created-workspace";
 import { finishImportRun } from "./finish-import-run";
@@ -41,6 +42,7 @@ export async function runTrackedImport(input: TrackedRunInput): Promise<void> {
       dryRun,
       stagingRoot,
       onProgress: writer.onProgress,
+      authoriseExistingWorkspace: (workspaceId) => isActiveAdminOf(ctx.userId, workspaceId),
       onWorkspaceCreated: async (workspaceId) => {
         createdIds.push(workspaceId);
         if (ctx.userId !== null) await recordCreatedWorkspace(record.id, workspaceId, ctx.userId);

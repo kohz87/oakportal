@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
+import { ButtonLink, InlineSearch, PageHead, Pager, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -9,6 +9,7 @@ import { readCompanyScope } from "../_shared/read-company-scope";
 import { listCompanies } from "@/server/companies/list-companies";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
+import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { NewTaskButton } from "./_components/NewTaskButton";
 import { TaskDrawerBody } from "./_components/TaskDrawerBody";
@@ -24,6 +25,9 @@ import { groupTasksForBoard } from "./_lib/group-tasks-for-board";
 import { readTaskListFilters } from "./_lib/read-task-list-filters";
 import { toTaskView } from "./_lib/to-task-view";
 
+const TABLE_PAGE_SIZE = 50;
+const BOARD_PAGE_SIZE = 200;
+
 export const metadata: Metadata = { title: "Tasks · Oakportal" };
 
 type PageProps = {
@@ -33,6 +37,7 @@ type PageProps = {
 export default async function Page({ searchParams }: PageProps) {
   const rawSearch = await searchParams;
   const parsed = readTaskListFilters(rawSearch);
+  const page = readPage(rawSearch.page);
   const taskId = firstParam(rawSearch.task)?.trim() || undefined;
   const ctx = await requireCtx();
   const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
@@ -40,6 +45,7 @@ export default async function Page({ searchParams }: PageProps) {
     hasPermission(ctx, "companies", "read"),
     hasPermission(ctx, "pipelines", "read"),
   ]);
+  const pageSize = filters.view === "board" ? BOARD_PAGE_SIZE : TABLE_PAGE_SIZE;
   const [list, companies, members, pipelines] = await Promise.all([
     listTasks(ctx, {
       quick: filters.quick,
@@ -47,7 +53,8 @@ export default async function Page({ searchParams }: PageProps) {
       companyId: filters.companyId,
       ownerId: filters.ownerId,
       search: filters.q || undefined,
-      limit: 200,
+      limit: pageSize,
+      page,
     }),
     canCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
     listWorkspaceMembers(ctx),
@@ -110,11 +117,7 @@ export default async function Page({ searchParams }: PageProps) {
           <TaskDrawerBody taskId={taskId} closeHref={hrefBase} />
         </TaskDrawerFrame>
       ) : null}
-      {list.total > list.rows.length ? (
-        <p className="foot-note">
-          Showing the first {list.rows.length} of {list.total} tasks. Narrow the filters to see the rest.
-        </p>
-      ) : null}
+      <Pager page={page} pageSize={pageSize} total={list.total} baseHref={hrefBase} noun={["task", "tasks"]} />
     </>
   );
 }

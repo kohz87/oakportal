@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { DocumentSubCategory } from "@/generated/prisma/enums";
+import { searchVaultContactsAction } from "../../actions/search-vault-contacts-action";
 import { updateVaultDocumentAction } from "../../actions/update-vault-document-action";
 import { enumOptions } from "../../_lib/enum-options";
 import { IDLE_VAULT_STATE } from "../../_lib/vault-action-state";
@@ -14,12 +15,27 @@ export interface VaultDetailsFormProps {
   subCategory: string | null;
   contacts: { id: string; fullName: string }[];
   contactIds: string[];
+  /** True when the list is cut at its cap, so a search is the way to the rest. */
+  contactsCapped?: boolean;
 }
 
 // The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. It sends only
 // those, so the category and company (corrected in the Extracted tab) are never touched from here.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
+  const [options, setOptions] = useState(props.contacts);
+  const [selected, setSelected] = useState(() => new Set(props.contactIds));
+  const [term, setTerm] = useState("");
+  const [searching, startSearch] = useTransition();
+  const runSearch = () => {
+    startSearch(async () => {
+      const found = await searchVaultContactsAction(term);
+      // Keep the ticked contacts in the list so a search never drops a link.
+      const kept = props.contacts.filter((c) => selected.has(c.id) && !found.some((f) => f.id === c.id));
+      setOptions([...found, ...kept]);
+    });
+  };
+  const hidden = [...selected].filter((id) => !options.some((o) => o.id === id));
   return (
     <form action={formAction} className="stack vault-form">
       <input type="hidden" name="documentId" value={props.documentId} />
@@ -32,12 +48,43 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
       </Field>
       <fieldset className="vault-contacts">
         <legend>Linked contacts</legend>
-        {props.contacts.length === 0 ? <p className="foot-note">No contacts to link yet.</p> : null}
-        {props.contacts.map((contact) => (
+        <TextInput
+          type="search"
+          aria-label="Search contacts"
+          placeholder="Type a name to search contacts"
+          value={term}
+          onChange={(event) => setTerm(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              runSearch();
+            }
+          }}
+        />
+        {props.contactsCapped ? <p className="foot-note">Showing the first {options.length} contacts. Type a name and press Enter to find others.</p> : null}
+        {searching ? <p className="foot-note">Searching...</p> : null}
+        {options.length === 0 && !searching ? <p className="foot-note">No contacts found.</p> : null}
+        {options.map((contact) => (
           <label key={contact.id} className="vault-contact-option">
-            <input type="checkbox" name="contactIds" value={contact.id} defaultChecked={props.contactIds.includes(contact.id)} />
+            <input
+              type="checkbox"
+              name="contactIds"
+              value={contact.id}
+              checked={selected.has(contact.id)}
+              onChange={(event) =>
+                setSelected((prev) => {
+                  const next = new Set(prev);
+                  if (event.target.checked) next.add(contact.id);
+                  else next.delete(contact.id);
+                  return next;
+                })
+              }
+            />
             <span>{contact.fullName}</span>
           </label>
+        ))}
+        {hidden.map((id) => (
+          <input key={id} type="hidden" name="contactIds" value={id} />
         ))}
       </fieldset>
       <Button type="submit" disabled={pending}>

@@ -24,6 +24,7 @@ export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form:
       storedFiles: [],
       draftToken: null,
       linkToken: null,
+      submitToken: "preview",
       notice: null,
       fieldErrors: {},
       resumeUrl: null,

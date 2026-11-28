@@ -17,6 +17,7 @@ import { personUserId } from "./person-user-id";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 import { envelopeOnlySchema } from "./schemas";
 import { signingBaseUrl } from "./signing-base-url";
+import { withSendGuard } from "./with-send-guard";
 
 export const REMINDER_ACTION = "ESIGNING_REMINDERS_SENT";
 const REMINDER_WINDOW_MS = 60 * 60 * 1000;
@@ -41,53 +42,67 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
   assertNotLapsed(envelope);
   if (envelope.deliveryMethod !== "EMAIL") throw new ConflictError("This envelope is not sent by email. Copy a signer's link and send it yourself.");
 
-  // The advisory lock stays held until the mail has gone out, so parallel clicks cannot all pass the check below, and the throttle
-  // row is written only if at least one reminder was delivered: a run where every mail failed does not use up the hour.
-  return getScopedDb(ctx).$transaction(
-    async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"remind-signers:" + envelope.id}))`;
-      const recent = await tx.auditLog.count({
-        where: { action: REMINDER_ACTION, resource: "esigning", resourceId: envelope.id, at: { gte: new Date(Date.now() - REMINDER_WINDOW_MS) } },
-      });
-      if (recent > 0) throw new ConflictError("Reminders for this envelope were already sent in the last hour.");
-      const waiting = await tx.esigningEnvelopeRecipient.findMany({
-        where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null, status: { in: ["NOTIFIED", "VIEWED"] }, email: { not: null } },
-        select: { id: true, name: true, email: true, status: true, accessTokenEncrypted: true },
-      });
-      if (waiting.length === 0) throw new ConflictError("No signer with an email address is waiting to sign.");
-      const emailFailed: string[] = [];
-      const deliveredIds: string[] = [];
-      for (const signer of waiting) {
-        const token = signer.accessTokenEncrypted ? decryptText(signer.accessTokenEncrypted) : await activateRecipient(tx, ctx, envelope.id, signer);
-        const mail = buildSigningMail({
-          title: envelope.title,
-          recipientName: signer.name,
-          subject: envelope.emailSubject,
-          message: envelope.message,
-          link: buildSigningLink(base, token),
-          expiresAt: envelope.expiresAt,
+  // Three short steps, with the mail outside any transaction: (1) check the hour and find or mint each link, (2) send, (3) record
+  // the outcome. The throttle row is written only if at least one reminder was delivered: a run where every mail failed does
+  // not use up the hour. withSendGuard stops a parallel click from sending the same reminders at once.
+  return withSendGuard("remind-signers:" + envelope.id, async () => {
+    const scoped = getScopedDb(ctx);
+    const prepared = await scoped.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"remind-signers:" + envelope.id}))`;
+        const recent = await tx.auditLog.count({
+          where: { action: REMINDER_ACTION, resource: "esigning", resourceId: envelope.id, at: { gte: new Date(Date.now() - REMINDER_WINDOW_MS) } },
         });
-        try {
-          await sendMail(ctx, { to: [signer.email ?? ""], subject: "Reminder: " + mail.subject, text: mail.text });
-          deliveredIds.push(signer.id);
-        } catch {
-          emailFailed.push(signer.name);
+        if (recent > 0) throw new ConflictError("Reminders for this envelope were already sent in the last hour.");
+        const waiting = await tx.esigningEnvelopeRecipient.findMany({
+          where: { envelopeId: envelope.id, type: "SIGNER", removedAt: null, status: { in: ["NOTIFIED", "VIEWED"] }, email: { not: null } },
+          select: { id: true, name: true, email: true, status: true, accessTokenEncrypted: true },
+        });
+        if (waiting.length === 0) throw new ConflictError("No signer with an email address is waiting to sign.");
+        const links: { id: string; name: string; email: string; link: string }[] = [];
+        for (const signer of waiting) {
+          const token = signer.accessTokenEncrypted ? decryptText(signer.accessTokenEncrypted) : await activateRecipient(tx, ctx, envelope.id, signer);
+          links.push({ id: signer.id, name: signer.name, email: signer.email ?? "", link: buildSigningLink(base, token) });
         }
+        return links;
+      },
+      { timeout: 30_000, maxWait: 10_000 },
+    );
+    const emailFailed: string[] = [];
+    const deliveredIds: string[] = [];
+    for (const signer of prepared) {
+      const mail = buildSigningMail({
+        title: envelope.title,
+        recipientName: signer.name,
+        subject: envelope.emailSubject,
+        message: envelope.message,
+        link: signer.link,
+        expiresAt: envelope.expiresAt,
+      });
+      try {
+        await sendMail(ctx, { to: [signer.email], subject: "Reminder: " + mail.subject, text: mail.text });
+        deliveredIds.push(signer.id);
+      } catch {
+        emailFailed.push(signer.name);
       }
-      if (deliveredIds.length > 0) {
-        await tx.esigningEnvelopeRecipient.updateMany({ where: { id: { in: deliveredIds } }, data: { lastReminderAt: new Date() } });
-        // A distinct event, so the envelope trail is complete while the automatic reminder cap (which counts REMINDER_SENT) is unchanged.
-        for (const recipientId of deliveredIds) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "MANUAL_REMINDER_SENT", recipientId });
-        await writeAudit(tx, ctx, {
-          action: REMINDER_ACTION,
-          resource: "esigning",
-          resourceId: envelope.id,
-          summary: "Sent a reminder to " + deliveredIds.length + " signer" + (deliveredIds.length === 1 ? "" : "s") + " of " + envelope.title,
-          after: { signers: deliveredIds.length },
-        });
-      }
-      return { reminded: deliveredIds.length, emailFailed };
-    },
-    { timeout: 60_000, maxWait: 10_000 },
-  );
+    }
+    if (deliveredIds.length > 0) {
+      await scoped.$transaction(
+        async (tx) => {
+          await tx.esigningEnvelopeRecipient.updateMany({ where: { id: { in: deliveredIds } }, data: { lastReminderAt: new Date() } });
+          // A distinct event, so the envelope trail is complete while the automatic reminder cap (which counts REMINDER_SENT) is unchanged.
+          for (const recipientId of deliveredIds) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "MANUAL_REMINDER_SENT", recipientId });
+          await writeAudit(tx, ctx, {
+            action: REMINDER_ACTION,
+            resource: "esigning",
+            resourceId: envelope.id,
+            summary: "Sent a reminder to " + deliveredIds.length + " signer" + (deliveredIds.length === 1 ? "" : "s") + " of " + envelope.title,
+            after: { signers: deliveredIds.length },
+          });
+        },
+        { timeout: 30_000, maxWait: 10_000 },
+      );
+    }
+    return { reminded: deliveredIds.length, emailFailed };
+  });
 }

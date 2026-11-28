@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { fitFontSize } from "../_lib/fit-font-size";
 import { createRenderTickets } from "../_lib/render-ticket";
 import { signatureFontLoaded } from "@/app/(staff)/profile/signature/_lib/signature-font-loaded";
@@ -17,6 +17,20 @@ export function SignatureCanvas() {
   const inked = useRef(false); // true once a pointer move has drawn a real stroke
   const fontProbe = useRef<HTMLSpanElement>(null);
   const tickets = useRef(createRenderTickets());
+
+  // SignForm puts back the signature typed before a failed attempt reloaded the page.
+  useEffect(() => {
+    function restore(event: Event) {
+      const url = (event as CustomEvent<string>).detail;
+      if (typeof url !== "string" || !url.startsWith("data:image/png;base64,")) return;
+      setDataUrl(url);
+      const image = new Image();
+      image.onload = () => canvasRef.current?.getContext("2d")?.drawImage(image, 0, 0, 600, 180);
+      image.src = url;
+    }
+    window.addEventListener("oak-sign-restore", restore);
+    return () => window.removeEventListener("oak-sign-restore", restore);
+  }, []);
 
   function point(event: ReactPointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;

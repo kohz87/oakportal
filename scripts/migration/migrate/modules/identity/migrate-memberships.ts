@@ -50,6 +50,36 @@ export async function migrateMemberships(ctx: MigrationContext): Promise<ModuleR
   const membership = delegateFor(ctx, "Membership");
   const roleDelegate = delegateFor(ctx, "Role");
   const unknownRoles = new Set<string>();
+  // H7: a workspace that was already in Oakportal never gets memberships from a run. A person an Admin removed must not come back,
+  // and a crafted backup must not make its uploader a member. They are listed in the report for an Admin to add by hand.
+  if (ctx.workspaceExisted === true) {
+    // People who are already members are kept as they are (counted as written, so a re-run verifies); only the missing ones are listed.
+    const missing: string[] = [];
+    let kept = 0;
+    for (const [userId] of best) {
+      const targetUser = ctx.copied.get("User")?.get(userId);
+      if (targetUser === undefined) {
+        result.skipped += 1;
+        continue;
+      }
+      const existing = await membership.findFirst({ where: { userId: targetUser, workspaceId: ctx.workspaceId }, select: { id: true } });
+      if (existing) kept += 1;
+      else missing.push(userId);
+    }
+    result.written += kept;
+    result.skipped += missing.length;
+    if (missing.length > 0) {
+      const shown = missing.slice(0, 20).join(", ") + (missing.length > 20 ? " and " + (missing.length - 20) + " more" : "");
+      ctx.warnings.push({
+        module: "identity",
+        table: "Membership",
+        sourceId: null,
+        message: missing.length + " member(s) in the backup were not added because this workspace already exists in Oakportal (Oakcloud user ids: " + shown + "). Add them in Settings, Members if they should be there.",
+      });
+    }
+    result.tables.Membership = { read: rows.length, written: kept, skipped: result.skipped, reasons: missing.length > 0 ? { "workspace already exists": missing.length } : {}, kept };
+    return result;
+  }
 
   for (const [userId, roleName] of best) {
     const targetUser = ctx.copied.get("User")?.get(userId);

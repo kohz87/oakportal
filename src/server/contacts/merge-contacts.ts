@@ -86,12 +86,14 @@ export async function mergeContacts(ctx: Ctx, input: unknown, options: { expecte
         linksMoved++;
         continue;
       }
-      if (target.deletedAt && !link.deletedAt) {
-        await tx.companyContact.update({
-          where: { id: target.id },
-          data: { deletedAt: null, isPrimary: target.isPrimary || link.isPrimary, isPoc: target.isPoc || link.isPoc },
-        });
-        masterLinks.set(key, { ...target, deletedAt: null });
+      if (!link.deletedAt) {
+        // The surviving link takes both flags from the folded one, so a company never loses its primary or point of contact.
+        const isPrimary = target.isPrimary || link.isPrimary;
+        const isPoc = target.isPoc || link.isPoc;
+        if (target.deletedAt || isPrimary !== target.isPrimary || isPoc !== target.isPoc) {
+          await tx.companyContact.update({ where: { id: target.id }, data: { deletedAt: null, isPrimary, isPoc } });
+          masterLinks.set(key, { ...target, deletedAt: null, isPrimary, isPoc });
+        }
       }
       if (!link.deletedAt) await tx.companyContact.update({ where: { id: link.id }, data: { deletedAt: new Date() } });
       linksFolded++;
@@ -114,6 +116,10 @@ export async function mergeContacts(ctx: Ctx, input: unknown, options: { expecte
       companyShareholders: references.shareholders,
       companyCharges: references.charges,
       noteTabs: references.notes,
+      contactFormLinks: references.formLinks,
+      pendingProposals: references.proposals,
+      requestRecipients: references.requestRecipients,
+      documentLinks: references.documentLinks,
       idNumber: idNumberMoved ? 1 : 0,
     };
     const operation = await tx.contactMergeOperation.create({

@@ -4,7 +4,9 @@ import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
 import type { ScopedTx } from "../scoped-tx";
 import { expectedOccurrenceKey, type ExpectedOccurrence } from "./expected-occurrence";
 
-export const SCHEDULE_REPLACED_REASON = "Schedule replaced";
+import { SCHEDULE_REPLACED_REASON } from "./cancellation-reasons";
+
+export { SCHEDULE_REPLACED_REASON };
 
 // When a fee line's schedule changes (a new cadence, start date or timing), the open rows that no longer match it are
 // cancelled so the new schedule does not bill beside them. Only future rows inside the generation window with no date or

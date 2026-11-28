@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { getScopedDb } from "@/lib/db/scoped";
+import { isWorkedOnDeadline } from "@/lib/deadlines/is-worked-on-deadline";
 import { newId } from "@/lib/ids/new-id";
 import type { CyclePlan } from "./build-cycle-plan";
 
@@ -19,7 +20,8 @@ export type ApplyCyclePlanDiffInput = {
   // Rules whose dates could not be calculated this run: their existing open deadlines are left as they are.
   keepRuleIds?: ReadonlySet<string>;
 };
-export type CyclePlanDiffCounts = { created: number; redated: number; cancelled: number };
+// kept: open deadlines that are no longer planned but were worked on, so they stay open for review.
+export type CyclePlanDiffCounts = { created: number; redated: number; cancelled: number; kept: number };
 // The transaction client of getScopedDb(ctx).$transaction(...): a plain Prisma.TransactionClient does not accept it.
 export type ScopedTransactionClient = Parameters<Parameters<ReturnType<typeof getScopedDb>["$transaction"]>[0]>[0];
 
@@ -74,6 +76,8 @@ export async function applyCyclePlanDiff(
       calculatedDueDate: true,
       operativeDueDate: true,
       dateOverridden: true,
+      notes: true,
+      periodProvisional: true,
       ruleVersionId: true,
       deadlineType: true,
     },
@@ -164,6 +168,7 @@ export async function applyCyclePlanDiff(
         operativeDueDate: o.dueDate,
         status: "OPEN",
         origin: "RULE",
+        periodProvisional: o.periodProvisional,
       });
       created++;
       continue;
@@ -173,12 +178,14 @@ export async function applyCyclePlanDiff(
     const calculatedChanged = existing.calculatedDueDate.getTime() !== o.dueDate.getTime();
     const operativeChanged = !existing.dateOverridden && existing.operativeDueDate.getTime() !== o.dueDate.getTime();
     const otherChanged = existing.ruleVersionId !== o.ruleVersionId || existing.deadlineType !== o.deadlineType;
-    if (!reinstate && !calculatedChanged && !operativeChanged && !otherChanged) continue;
+    const provisionalChanged = existing.periodProvisional !== o.periodProvisional;
+    if (!reinstate && !calculatedChanged && !operativeChanged && !otherChanged && !provisionalChanged) continue;
     await tx.deadlineOccurrence.update({
       where: { id: existing.id },
       data: {
         ruleVersionId: o.ruleVersionId,
         deadlineType: o.deadlineType,
+        periodProvisional: o.periodProvisional,
         calculatedDueDate: o.dueDate,
         ...(existing.dateOverridden ? {} : { operativeDueDate: o.dueDate }),
         ...(reinstate ? { status: "OPEN", cancelledAt: null, cancelledById: null, cancellationReason: null } : {}),
@@ -189,10 +196,23 @@ export async function applyCyclePlanDiff(
   }
   if (newRows.length > 0) await tx.deadlineOccurrence.createMany({ data: newRows });
 
-  // 3. OPEN deadlines whose cycle or milestone is no longer planned are cancelled.
-  const toCancel = existingOccurrences
-    .filter((o) => o.status === "OPEN" && !keepRuleIds?.has(existingCycleById.get(o.cycleId)?.ruleId ?? "") && !plannedKeys.has(occurrenceKey(cycleKeyById.get(o.cycleId) ?? "", o.milestoneKey, o.scheduleEntryKey)))
-    .map((o) => o.id);
+  // 3. OPEN deadlines whose cycle or milestone is no longer planned are cancelled, unless staff worked on them:
+  // those stay open and are flagged for review.
+  const notPlanned = existingOccurrences.filter(
+    (o) =>
+      o.status === "OPEN" &&
+      !keepRuleIds?.has(existingCycleById.get(o.cycleId)?.ruleId ?? "") &&
+      !plannedKeys.has(occurrenceKey(cycleKeyById.get(o.cycleId) ?? "", o.milestoneKey, o.scheduleEntryKey)),
+  );
+  const linked = notPlanned.length === 0
+    ? []
+    : await tx.task.findMany({
+        where: { deadlineOccurrenceId: { in: notPlanned.map((o) => o.id) }, deletedAt: null },
+        select: { deadlineOccurrenceId: true },
+      });
+  const linkedIds = new Set(linked.map((t) => t.deadlineOccurrenceId));
+  const workedOn = notPlanned.filter((o) => isWorkedOnDeadline(o, linkedIds.has(o.id)));
+  const toCancel = notPlanned.filter((o) => !workedOn.includes(o)).map((o) => o.id);
   let cancelled = 0;
   if (toCancel.length > 0) {
     const result = await tx.deadlineOccurrence.updateMany({
@@ -201,16 +221,21 @@ export async function applyCyclePlanDiff(
     });
     cancelled = result.count;
   }
+  const kept = workedOn.length;
+  const toFlag = workedOn.filter((o) => !o.periodProvisional).map((o) => o.id);
+  if (toFlag.length > 0) {
+    await tx.deadlineOccurrence.updateMany({ where: { id: { in: toFlag }, status: "OPEN" }, data: { periodProvisional: true } });
+  }
 
   const cyclesCreated = cycleRows.length;
-  if (created + redated + cancelled + cyclesCreated > 0) {
+  if (created + redated + cancelled + cyclesCreated + toFlag.length > 0) {
     await writeAudit(tx, ctx, {
       action: "SERVICE_DEADLINES_RECONCILED",
       resource: "services",
       resourceId: clientServiceId,
-      summary: "Deadlines reconciled: " + created + " added, " + redated + " re-dated, " + cancelled + " cancelled",
-      after: { created, redated, cancelled, cyclesCreated },
+      summary: "Deadlines reconciled: " + created + " added, " + redated + " re-dated, " + cancelled + " cancelled" + (kept > 0 ? ", " + kept + " kept for review" : ""),
+      after: { created, redated, cancelled, kept, cyclesCreated },
     });
   }
-  return { created, redated, cancelled };
+  return { created, redated, cancelled, kept };
 }

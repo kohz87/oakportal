@@ -5,6 +5,7 @@ import { createBackupSourcePort } from "./source/backup/backup-source-port";
 import { listSourceTenants } from "./source/list-source-tenants";
 import { MODULES } from "./modules/registry";
 import { checkOakcloudSchema } from "./import/check-oakcloud-schema";
+import { refuseUnauthorisedWorkspaces, type AuthoriseExistingWorkspace } from "./import/refuse-unauthorised-workspaces";
 import { importWorkspace } from "./import/import-workspace";
 import type { MigratedWorkspace } from "./import/migrated-workspace";
 import { safeReason } from "./import/safe-reason";
@@ -24,6 +25,8 @@ export interface OakcloudImportInput {
   onProgress?: (p: { phase: ImportPhase; workspace?: string; module?: string; done: number; total: number }) => void;
   /** Called, and awaited, right after a real run creates a workspace (its Oakportal id), before any module of it runs. */
   onWorkspaceCreated?: (workspaceId: string) => void | Promise<void>;
+  /** A real run asks this for each workspace of the backup that already exists; one refusal stops the run before anything is written. Omitted (command line): no check. */
+  authoriseExistingWorkspace?: AuthoriseExistingWorkspace;
 }
 
 // Imports every workspace of an Oakcloud full backup (.oakbackup) into Oakportal, then verifies each one. A dry run reads
@@ -56,6 +59,10 @@ export async function runOakcloudImport(input: OakcloudImportInput): Promise<Oak
     });
     if (report.blockers.length > 0) return report;
     const target = await loadTargetClient();
+    if (!input.dryRun && input.authoriseExistingWorkspace !== undefined) {
+      report.blockers.push(...(await refuseUnauthorisedWorkspaces(target, tenants, input.authoriseExistingWorkspace)));
+      if (report.blockers.length > 0) return report;
+    }
 
     const migrated: Array<{ done: MigratedWorkspace; index: number }> = [];
     let done = 0;

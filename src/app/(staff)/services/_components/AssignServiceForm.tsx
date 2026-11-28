@@ -46,6 +46,7 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
       </Field>
       <FormError state={state} />
       <div className="acts">
+        <Button onClick={onDone}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>Add service</Button>
       </div>
     </form>

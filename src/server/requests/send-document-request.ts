@@ -17,7 +17,7 @@ import { requestIdSchema } from "./schemas";
 
 // Marks a draft request as sent and emails each recipient the link. A request that is already sent, cancelled or
 // resolved is a conflict. sentAt is claimed first with a conditional update, so two clicks cannot both send; if no
-// mail goes out the claim is released, and if only some do, the request stays sent and the error says so.
+// mail goes out the claim is released, and if only some do, the request stays sent and the error says so. Every recipient is tried, even after one fails.
 export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<{ id: string; sent: number }> {
   assertPersonWrite(ctx);
   const id = parseOrThrow(requestIdSchema, requestId);
@@ -86,7 +86,6 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       delivered.push(recipient.email);
     } catch (err) {
       failure = err;
-      break;
     }
   }
   if (delivered.length === 0) {

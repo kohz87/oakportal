@@ -18,7 +18,7 @@ export interface CoverageSections {
 export async function loadCoverageItems(ctx: Ctx, companyId?: string): Promise<CoverageSections> {
   if (!(await hasPermission(ctx, "billing", "read"))) return { all: emptySection(), blocking: [] };
   const scoped = getScopedDb(ctx);
-  const scope = companyId ? { companyId } : {};
+  const scope = { company: { deletedAt: null }, ...(companyId ? { companyId } : {}) };
   const select = { id: true, type: true, severity: true, companyId: true, firstDetectedAt: true } as const;
   const orderBy = [{ firstDetectedAt: "asc" as const }, { id: "asc" as const }];
   const [count, rows, blockingRows] = await Promise.all([

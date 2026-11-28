@@ -30,4 +30,6 @@ export interface CompanyFormDefaults {
   capShares: string;
   capAmount: string;
   shareCapitalId: string;
+  /** The year-end choice echoed back after an error (edit only). */
+  fyeChange?: string;
 }

@@ -1,5 +1,6 @@
 import type { CompletionBundle } from "./load-completion-bundle";
 import { wasNotEmailed } from "./was-not-emailed";
+import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
 import { accessModeLabel } from "./access-mode-label";
@@ -41,8 +42,13 @@ export function buildCertificateInput(
     certificateId: env.certificateId,
     completedAt,
     companyName: bundle.companyName,
-    documents: bundle.documents.map((d) => ({
-      fileName: d.fileName,
+    // The one certificate goes to every signer, so a signers-only document is listed by a neutral label and its hashes; the
+    // signers of that document can match it by hash and page count, and staff see the real name in the portal.
+    documents: bundle.documents.map((d, index) => ({
+      fileName:
+        d.visibility === "SIGNERS_ONLY"
+          ? restrictedDocumentLabel(bundle.documents.slice(0, index).filter((o) => o.visibility === "SIGNERS_ONLY").length + 1)
+          : d.fileName,
       pageCount: d.pageCount,
       originalSha256: d.originalHash,
       signedSha256:

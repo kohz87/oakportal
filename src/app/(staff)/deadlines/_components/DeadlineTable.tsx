@@ -4,7 +4,15 @@ import type { DeadlineTableRow } from "../_lib/to-table-row";
 const COLUMNS: DataColumn<DeadlineTableRow>[] = [
   { key: "company", label: "Company", render: (row) => <b>{row.company}</b> },
   { key: "deadline", label: "Filing" },
-  { key: "period", label: "Period" },
+  {
+    key: "period",
+    label: "Period",
+    render: (row) => (
+      <>
+        {row.period} {row.provisional ? <Pill tone="amber">Check this deadline</Pill> : null}
+      </>
+    ),
+  },
   { key: "due", label: "Due", width: "nowrap" },
   { key: "statusLabel", label: "Status", width: "nowrap", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   {

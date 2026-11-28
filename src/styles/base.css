@@ -9,6 +9,8 @@ h1{font-size:30px;font-weight:600;line-height:1.12;letter-spacing:-.028em}
 h2{font-size:17px;font-weight:600}
 h3{font-size:15px;font-weight:600}
 .rel{position:relative}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--onOak);font-weight:600;text-decoration:none}.skip-link:focus{top:12px}
+#main:focus{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .flex-fill{flex:1;min-width:0}
 a.li-link{color:inherit}

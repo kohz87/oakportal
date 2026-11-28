@@ -1,3 +1,4 @@
+import { ACTIVE_COMPANY } from "./active-company-filter";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
@@ -17,6 +18,7 @@ export async function loadWeekTaskItems(ctx: Ctx, clock: HomeClock, companyId?: 
     ownerId: userId,
     ...(companyId ? { companyId } : {}),
     deletedAt: null,
+    ...ACTIVE_COMPANY,
     status: { notIn: [...CLOSED_TASK_STATUSES] },
     dueDate: { gte: clock.week.gte, lte: clock.week.lte },
   };

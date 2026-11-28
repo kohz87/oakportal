@@ -1,12 +1,14 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Metadata } from "next";
-import { ButtonLink, PageHead } from "@/components/ui";
+import { ButtonLink, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { contactTypeSchema } from "@/server/contacts/schemas";
 import { countContacts } from "@/server/contacts/count-contacts";
 import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
+import { countListedContacts } from "@/server/contacts/count-listed-contacts";
 import { listContacts } from "@/server/contacts/list-contacts";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
 import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
@@ -18,16 +20,19 @@ import { ContactsTable, type ContactListRow } from "./_components/ContactsTable"
 
 export const metadata: Metadata = { title: "Contacts · Oakportal" };
 
-const LIST_LIMIT = 100;
+const LIST_LIMIT = 50;
 
-export default async function Page(props: { searchParams: Promise<{ q?: string | string[]; type?: string | string[] }> }) {
+export default async function Page(props: { searchParams: Promise<{ q?: string | string[]; type?: string | string[]; page?: string | string[] }> }) {
   const params = await props.searchParams;
   const ctx = await requireCtx();
   const search = (firstParam(params.q) ?? "").trim().slice(0, 100);
   const typeParsed = contactTypeSchema.safeParse(firstParam(params.type));
   const contactType = typeParsed.success ? typeParsed.data : undefined;
-  const [found, total, duplicates] = await Promise.all([
-    listContacts(ctx, { search: search || undefined, contactType, limit: LIST_LIMIT }, { matchIdNumber: true }),
+  const page = readPage(params.page);
+  const filter = { search: search || undefined, contactType };
+  const [found, matching, total, duplicates] = await Promise.all([
+    listContacts(ctx, { ...filter, limit: LIST_LIMIT, page }, { matchIdNumber: true }),
+    countListedContacts(ctx, filter, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
   ]);
@@ -41,6 +46,10 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
     phone: row.phone,
     companies: row.companies.map((company) => shortCompanyName(company.name)),
   }));
+  const query = new URLSearchParams();
+  if (search) query.set("q", search);
+  if (contactType) query.set("type", contactType);
+  const contactsHref = query.size ? "/contacts?" + query.toString() : "/contacts";
   const subtitle = total + " individual and corporate contacts";
   const dupCount = duplicates?.length ?? 0;
   const preview = duplicatePairsPreview(duplicates ?? []);
@@ -70,9 +79,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           typeFilter={<ContactTypeChips search={search} contactType={contactType} />}
           typeActive={Boolean(contactType)}
         />
-        {rows.length === LIST_LIMIT ? (
-          <p className="foot-note">Showing the first {LIST_LIMIT} contacts. Narrow the search to see more.</p>
-        ) : null}
+        <Pager page={page} pageSize={LIST_LIMIT} total={matching} baseHref={contactsHref} noun={["contact", "contacts"]} />
       </section>
     </>
   );

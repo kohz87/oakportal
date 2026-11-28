@@ -54,6 +54,9 @@ export interface MigrationContext {
   workspaceId: string;
   sourceTenantId: string;
   dryRun: boolean;
+  // True when the workspace was already in Oakportal before this run (a re-run). Memberships are then never created: people an
+  // Admin removed must not come back. Unset counts as false.
+  workspaceExisted?: boolean;
   // When this run started. Rows that were soft-deleted in Oakcloud are put in the recycle bin with this time (S3).
   runAt: Date;
   // Stored files of the source (the backup's files, or the fixture's uploads folder). Null: files are not copied.

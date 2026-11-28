@@ -15,6 +15,8 @@ import { loadDraftForSubmit } from "./load-draft-for-submit";
 import { loadOpenContactLink } from "./load-open-contact-link";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
+import { isUniqueViolation } from "@/server/admin-identity/is-unique-violation";
+import { submissionIdForToken } from "./submission-id-for-token";
 import { submitFormAnswersSchema } from "./schemas";
 import { toAnswerFields } from "./to-answer-fields";
 import { toInputJson } from "./to-input-json";
@@ -29,19 +31,31 @@ export interface SubmitFormAnswersResult {
   proposalId: string | null;
   // The personal link this response used up (from the post or from the resumed draft), or null.
   linkId: string | null;
+  // True when this post repeated one already accepted (same submit token): nothing new was stored.
+  duplicate?: boolean;
 }
 
 // The one path for a finished response. Validates the answers, stores the submission (ID numbers encrypted), attaches
 // the files answered (a draft's files move from the draft), deletes the draft, marks a personal link used, and creates
 // the intake proposal for mapped answers. Nothing changes on a company or contact until a person accepts a field in intake.
-export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<SubmitFormAnswersResult> {
+export async function submitFormAnswers(
+  ctx: Ctx,
+  input: unknown,
+): Promise<SubmitFormAnswersResult> {
   const data = parseOrThrow(submitFormAnswersSchema, input);
   await assertCanSubmitForm(ctx, data.formId);
   const form = await loadPublishedForm(ctx, data.formId);
   const fields = toAnswerFields(form.fields);
   const values = validateFormAnswers(fields, data.answers);
-  const draft = data.draftId ? await loadDraftForSubmit(ctx, form.id, data.draftId) : null;
-  await verifyUploadAnswers(ctx, { formId: form.id, draftId: draft?.id ?? null, fields, values });
+  const draft = data.draftId
+    ? await loadDraftForSubmit(ctx, form.id, data.draftId)
+    : null;
+  await verifyUploadAnswers(ctx, {
+    formId: form.id,
+    draftId: draft?.id ?? null,
+    fields,
+    values,
+  });
   // The link on the post wins; a resumed draft keeps the link it was started from.
   const linkId = data.contactLinkId ?? draft?.contactLinkId ?? null;
   const link = linkId ? await loadOpenContactLink(ctx, form.id, linkId) : null;
@@ -49,7 +63,11 @@ export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<Submi
   const contactId = link?.contactId ?? null;
 
   const { mapped, clearByTarget } = collectMappedAnswers(form.fields, values);
-  const current = await loadCurrentValues(ctx, { companyId, contactId }, mapped.map((entry) => entry.target));
+  const current = await loadCurrentValues(
+    ctx,
+    { companyId, contactId },
+    mapped.map((entry) => entry.target),
+  );
   const rows = toProposalFieldRows(mapped, current);
   const flags = await buildSubmissionFlags(ctx, {
     fields: form.fields,
@@ -58,80 +76,123 @@ export async function submitFormAnswers(ctx: Ctx, input: unknown): Promise<Submi
     companyId,
     mapsCompany: mapped.some((entry) => entry.target.startsWith("company.")),
   });
-  const respondent = pickRespondent(clearByTarget, findRespondentEmail(fields, values));
+  const respondent = pickRespondent(
+    clearByTarget,
+    findRespondentEmail(fields, values),
+  );
   const answers = encodeAnswers(fields, values);
   const uploadIds = collectUploadFileIds(fields, values);
-  const submissionId = newId();
+  const submissionId = data.submitToken
+    ? submissionIdForToken(ctx.workspaceId, form.id, data.submitToken)
+    : newId();
   const proposalId = rows.length > 0 ? newId() : null;
 
-  return getScopedDb(ctx).$transaction(async (tx) => {
-    await tx.formSubmission.create({
-      data: {
-        id: submissionId,
-        workspaceId: ctx.workspaceId,
-        formId: form.id,
-        companyId,
-        status: "COMPLETED",
-        respondentName: respondent.name,
-        respondentEmail: respondent.email,
-        answers: toInputJson(answers),
-        submittedAt: new Date(),
-      },
+  if (data.submitToken) {
+    const earlier = await getScopedDb(ctx).formSubmission.findFirst({
+      where: { id: submissionId },
+      select: { id: true },
     });
-    await tx.form.updateMany({ where: { id: form.id }, data: { submissionsCount: { increment: 1 } } });
-    if (uploadIds.length > 0) {
-      await tx.formUpload.updateMany({ where: { formId: form.id, fileId: { in: uploadIds }, submissionId: null }, data: { submissionId } });
-    }
-    if (draft) {
-      // A draft's uploads are detached from the draft before the draft goes, so its cascade cannot delete them.
-      await tx.formUpload.updateMany({ where: { draftId: draft.id }, data: { draftId: null } });
-      // Conditional: a second submit of the same draft finds it gone and is refused, rolling this response back.
-      const consumed = await tx.formDraft.deleteMany({ where: { id: draft.id } });
-      if (consumed.count === 0) throw new ConflictError("This saved draft was already submitted.");
-    }
-    if (link) {
-      const claimed = await tx.contactFormLink.updateMany({
-        where: { id: link.id, submissionId: null, unlinkedAt: null },
-        data: { submissionId },
-      });
-      if (claimed.count === 0) throw new ConflictError("This link has already been used.");
-    }
-    if (proposalId) {
-      await tx.proposal.create({
+    if (earlier)
+      return { submissionId, proposalId: null, linkId: null, duplicate: true };
+  }
+  try {
+    return await storeSubmission();
+  } catch (err) {
+    // A parallel post of the same page won the race for this submission id: the response is already in.
+    if (data.submitToken && isUniqueViolation(err))
+      return { submissionId, proposalId: null, linkId: null, duplicate: true };
+    throw err;
+  }
+
+  function storeSubmission(): Promise<SubmitFormAnswersResult> {
+    return getScopedDb(ctx).$transaction(async (tx) => {
+      await tx.formSubmission.create({
         data: {
-          id: proposalId,
+          id: submissionId,
           workspaceId: ctx.workspaceId,
-          source: "FORM",
-          sourceName: form.title,
-          resource: "forms",
-          changes: toInputJson({ flags }),
-          sourceKind: "FORM",
-          title: respondent.name ? "Response from " + respondent.name : "Response to " + form.title,
-          sourceRef: submissionId,
+          formId: form.id,
           companyId,
-          contactId,
+          status: "COMPLETED",
+          respondentName: respondent.name,
+          respondentEmail: respondent.email,
+          answers: toInputJson(answers),
+          submittedAt: new Date(),
         },
       });
-      for (const row of rows) {
-        await tx.proposalField.create({
-          data: {
-            workspaceId: ctx.workspaceId,
-            proposalId,
-            fieldKey: row.fieldKey,
-            label: row.label,
-            currentValue: toJsonOrDbNull(row.currentValue),
-            incomingValue: toInputJson(row.incomingValue),
+      await tx.form.updateMany({
+        where: { id: form.id },
+        data: { submissionsCount: { increment: 1 } },
+      });
+      if (uploadIds.length > 0) {
+        await tx.formUpload.updateMany({
+          where: {
+            formId: form.id,
+            fileId: { in: uploadIds },
+            submissionId: null,
           },
+          data: { submissionId },
         });
       }
-    }
-    await writeAudit(tx, ctx, {
-      action: "FORM_SUBMITTED",
-      resource: "forms",
-      resourceId: submissionId,
-      summary: "Response received for " + form.title,
-      proposalId: proposalId ?? undefined,
+      if (draft) {
+        // A draft's uploads are detached from the draft before the draft goes, so its cascade cannot delete them.
+        await tx.formUpload.updateMany({
+          where: { draftId: draft.id },
+          data: { draftId: null },
+        });
+        // Conditional: a second submit of the same draft finds it gone and is refused, rolling this response back.
+        const consumed = await tx.formDraft.deleteMany({
+          where: { id: draft.id },
+        });
+        if (consumed.count === 0)
+          throw new ConflictError("This saved draft was already submitted.");
+      }
+      if (link) {
+        const claimed = await tx.contactFormLink.updateMany({
+          where: { id: link.id, submissionId: null, unlinkedAt: null },
+          data: { submissionId },
+        });
+        if (claimed.count === 0)
+          throw new ConflictError("This link has already been used.");
+      }
+      if (proposalId) {
+        await tx.proposal.create({
+          data: {
+            id: proposalId,
+            workspaceId: ctx.workspaceId,
+            source: "FORM",
+            sourceName: form.title,
+            resource: "forms",
+            changes: toInputJson({ flags }),
+            sourceKind: "FORM",
+            title: respondent.name
+              ? "Response from " + respondent.name
+              : "Response to " + form.title,
+            sourceRef: submissionId,
+            companyId,
+            contactId,
+          },
+        });
+        for (const row of rows) {
+          await tx.proposalField.create({
+            data: {
+              workspaceId: ctx.workspaceId,
+              proposalId,
+              fieldKey: row.fieldKey,
+              label: row.label,
+              currentValue: toJsonOrDbNull(row.currentValue),
+              incomingValue: toInputJson(row.incomingValue),
+            },
+          });
+        }
+      }
+      await writeAudit(tx, ctx, {
+        action: "FORM_SUBMITTED",
+        resource: "forms",
+        resourceId: submissionId,
+        summary: "Response received for " + form.title,
+        proposalId: proposalId ?? undefined,
+      });
+      return { submissionId, proposalId, linkId: link?.id ?? null };
     });
-    return { submissionId, proposalId, linkId: link?.id ?? null };
-  });
+  }
 }

@@ -9,6 +9,7 @@ import { createCompany } from "@/server/companies/create-company";
 import { activateAgreement } from "@/server/agreements/activate-agreement";
 import { assertNoSigningInProgress } from "@/server/agreements/assert-no-signing-in-progress";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
+import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
@@ -252,6 +253,43 @@ describe("agreement fixes", () => {
       const live = await db.clientService.count({ where: { agreementId: t.draft.agreementId, status: { not: "ENDED" } } });
       if (agreement.status === "CANCELLED") expect(live).toBe(0);
       else expect(agreement.status).toBe("EFFECTIVE");
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+  it("refuses two signers who share one email before it creates any envelope", async () => {
+    const t = await setup("agreements-fix-dup-email");
+    try {
+      const contact = await db.contact.create({ data: { workspaceId: t.ws.id, fullName: "Mei Ling Tan" } });
+      await db.contactDetail.create({ data: { workspaceId: t.ws.id, contactId: contact.id, detailType: "EMAIL", value: "family@kopilane.example", isPrimary: true } });
+      const second = await db.companyOfficer.create({
+        data: { workspaceId: t.ws.id, companyId: t.primary.id, role: "DIRECTOR", name: "Wei Jie Tan", isCurrent: true, contactId: contact.id },
+      });
+      await db.companyOfficer.update({ where: { id: t.officer.id }, data: { contactId: contact.id } });
+      await updateAgreementDraft(t.ctx, { ...(await t.bodyOf()), signerOfficerIds: [t.officer.id, second.id] });
+      await generateEngagementLetter(t.ctx, { agreementId: t.draft.agreementId });
+      await expect(sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId })).rejects.toThrow(/same email/);
+      expect(await db.esigningEnvelope.count({ where: { workspaceId: t.ws.id } })).toBe(0);
+      await updateAgreementDraft(t.ctx, await t.bodyOf());
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("stores the id of an envelope that already holds the letter, so its completion activates the agreement", async () => {
+    const t = await setup("agreements-fix-orphan");
+    try {
+      await generateEngagementLetter(t.ctx, { agreementId: t.draft.agreementId });
+      await finaliseGeneratedDocument(t.ctx, { documentId: t.draft.generatedDocumentId });
+      const orphan = await createEnvelopeDraft(t.ctx, { title: "Services agreement", companyId: t.primary.id });
+      await addEnvelopeDocument(t.ctx, {
+        envelopeId: orphan.envelopeId,
+        source: { kind: "GENERATED", generatedDocumentId: t.draft.generatedDocumentId },
+        visibility: "EVERYONE",
+      });
+      const result = await sendAgreementForSigning(t.ctx, { agreementId: t.draft.agreementId });
+      expect(result.envelopeId).toBe(orphan.envelopeId);
+      expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: t.draft.agreementId } })).signingEnvelopeId).toBe(orphan.envelopeId);
     } finally {
       await deleteTestWorkspace(db, t.ws.id);
     }

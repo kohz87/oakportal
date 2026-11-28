@@ -14,6 +14,7 @@ import { liveAgreementEnvelopeWhere } from "./live-agreement-envelope-where";
 import { loadAgreement } from "./load-agreement";
 import { resolveRepresentatives } from "./resolve-representatives";
 import { agreementRefSchema } from "./schemas";
+import { assertDistinctSignerEmails } from "./assert-distinct-signer-emails";
 
 // Prepares the signing envelope for an agreement: re-renders and finalises the letter, then creates a draft envelope
 // with the letter and the signers (current officers) pre-filled. The envelope is not sent; the e-signing wizard does
@@ -27,6 +28,8 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
   const view = await loadAgreement(ctx, data.agreementId);
   assertAgreementDraft(view);
   const scoped = getScopedDb(ctx);
+  const storeSigningEnvelope = (envelopeId: string) =>
+    scoped.$transaction((tx) => tx.serviceAgreement.update({ where: { id: view.id }, data: { signingEnvelopeId: envelopeId } }));
   const live = await scoped.esigningEnvelopeDocument.findFirst({
     where: {
       generatedDocumentId: view.generatedDocumentId,
@@ -34,7 +37,11 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     },
     select: { envelopeId: true },
   });
-  if (live) return { envelopeId: live.envelopeId };
+  if (live) {
+    // An envelope made by an earlier, half-finished send: link it, so its completion can activate the agreement.
+    await storeSigningEnvelope(live.envelopeId);
+    return { envelopeId: live.envelopeId };
+  }
 
   const problems = viewProblems(view);
   if (problems.length > 0) {
@@ -50,10 +57,13 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
     await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId });
   }
   const people = await resolveRepresentatives(ctx, view.primaryCompanyId, view.representatives.map((rep) => rep.id), view.signerOfficerIds);
+  assertDistinctSignerEmails(people.signers);
   const { envelopeId } = await createEnvelopeDraft(ctx, {
     title: "Services agreement - " + view.primaryCompanyName,
     companyId: view.primaryCompanyId,
   });
+  // Stored at once: if a later step fails, the envelope that now holds the letter is still the one that activates it.
+  await storeSigningEnvelope(envelopeId);
   const { envelopeDocumentId } = await addEnvelopeDocument(ctx, {
     envelopeId,
     source: { kind: "GENERATED", generatedDocumentId: view.generatedDocumentId },
@@ -76,8 +86,5 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
       documentIds: [envelopeDocumentId],
     })),
   });
-  await scoped.$transaction((tx) =>
-    tx.serviceAgreement.update({ where: { id: view.id }, data: { signingEnvelopeId: envelopeId } }),
-  );
   return { envelopeId };
 }

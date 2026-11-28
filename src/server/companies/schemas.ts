@@ -52,6 +52,7 @@ export const companyFilterSchema = z.object({
 export const listCompaniesSchema = companyFilterSchema.extend({
   stage: z.enum(COMPANY_STAGES).optional(),
   limit: z.number().int().min(1).max(500).optional(),
+  page: z.number().int().min(1).max(100000).optional(),
 });
 
 export const getCompanySchema = companyIdOnlySchema;
@@ -117,7 +118,20 @@ export const updateCompanySchema = companyProfileFields.extend({
   ownerUserId: idSchema.nullable().optional(),
   registeredAddress: registeredAddressSchema.nullable().optional(),
   paidUpCapital: paidUpCapitalSchema.nullable().optional(),
+  // Why the year end changes: the company changed it (past periods and deadlines stay) or the old one was wrong (nothing is kept).
+  fyeChange: z.enum(["changed", "corrected"]).optional(),
 });
+
+// A confirmed financial period: start and end days, optional years of assessment and a note.
+export const financialPeriodSchema = z.object({
+  companyId: idSchema,
+  periodStart: z.iso.date(),
+  periodEnd: z.iso.date(),
+  yearsOfAssessment: z.array(z.number().int().min(1990).max(2200)).max(3).optional(),
+  notes: z.string().trim().max(1000).nullable().optional(),
+});
+export const removeFinancialPeriodSchema = z.object({ companyId: idSchema, periodId: idSchema });
+export const listFinancialPeriodsSchema = z.object({ companyId: idSchema });
 
 export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.enum(COMPANY_STAGES) });
 

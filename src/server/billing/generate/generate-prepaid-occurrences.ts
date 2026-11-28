@@ -3,6 +3,7 @@ import type { ScopedTx } from "../scoped-tx";
 import { SCHEDULE_GENERATION_PREFIX, PREPAID_SCHEDULE_ENTRY_KEY } from "../billing-constants";
 import { enumeratePrepaidPeriods } from "../schedule/enumerate-prepaid-periods";
 import type { ExpectedOccurrence } from "./expected-occurrence";
+import { reopenCancelledOccurrences } from "./reopen-cancelled-occurrences";
 import { loadPrepaidFeeLines } from "./load-prepaid-fee-lines";
 
 // One open occurrence per fee line per prepaid period whose expected date is in the window. Existing rows
@@ -38,5 +39,6 @@ export async function generatePrepaidOccurrences(
   })));
   if (rows.length === 0) return { created: 0, expected: [] };
   const result = await tx.billingOccurrence.createMany({ data: rows, skipDuplicates: true });
-  return { created: result.count, expected: rows };
+  const reopened = await reopenCancelledOccurrences(tx, rows);
+  return { created: result.count + reopened, expected: rows };
 }

@@ -38,7 +38,8 @@ export async function notifyCompletion(
       const url = link(doc.artifactId);
       if (url) links.push({ label: doc.name, url });
     }
-    const certUrl = env.attachCertificate ? link(issued.certificate.artifactId) : null;
+    // The certificate lists every signer's email and IP, so only signers get it; the public check page serves the rest.
+    const certUrl = env.attachCertificate && copy.isSigner ? link(issued.certificate.artifactId) : null;
     if (certUrl) links.push({ label: issued.certificate.name, url: certUrl });
     const mail = buildCompletionMail({
       title: env.title,

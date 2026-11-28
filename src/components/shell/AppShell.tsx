@@ -51,8 +51,11 @@ export function AppShell({
   return (
     <ToastProvider>
       <div className="app">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <Dock badges={badges} />
-        <main className="main" id="main">
+        <main className="main" id="main" tabIndex={-1}>
           <TopBar
             user={user}
             workspaces={workspaces}

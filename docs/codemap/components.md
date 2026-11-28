@@ -166,6 +166,7 @@ src/styles/billing.css — Billing coverage banner tints and the row actions
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
+src/styles/cards.css — Generated per-tier stacked-card and table-layout rules
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
@@ -203,6 +204,7 @@ src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboa
 src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible.
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
+src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
 src/components/ui/cards-tier.ts — Estimates the room a table needs and picks the card-layout screen tier
@@ -214,3 +216,7 @@ src/components/ui/autosize-textarea.ts — JS autosize fallback for browsers wit
 src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
+src/components/ui/Pager.tsx — Shared Previous/Next pager with a "x-y of N · page p of n" summary
+src/components/ui/cards-tier.test.ts — Tests for the tier choice
+src/components/ui/pager-href.test.ts — Unit test for the pager link builder
+src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters

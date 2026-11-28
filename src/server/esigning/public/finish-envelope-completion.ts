@@ -1,11 +1,11 @@
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
-import { getScopedDb } from "@/lib/db/scoped";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { buildCertificateInput } from "./build-certificate-input";
 import { buildCertificatePdf } from "./build-certificate-pdf";
 import { claimCompletionRun } from "./claim-completion-run";
 import { fileVaultCopies, type VaultCopyInput } from "./file-vault-copies";
 import { loadCompletionBundle } from "./load-completion-bundle";
+import { LostCompletionClaim } from "./lost-completion-claim";
 import { markCompletionFailed } from "./mark-completion-failed";
 import { nextArtifactVersion } from "./next-artifact-version";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
@@ -20,7 +20,6 @@ export type CompletionOutcome = "done" | "skipped" | "failed";
 // On failure the envelope stays COMPLETED with status FAILED for a retry, which issues the next artifact version.
 export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: string): Promise<CompletionOutcome> {
   const ctx = makeSystemCtx(workspaceId, "E-signing", []);
-  const db = getScopedDb(ctx);
   const claimId = await claimCompletionRun(workspaceId, envelopeId);
   if (!claimId) return "skipped";
   try {
@@ -57,13 +56,22 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
       bytes: certBytes,
       sourceDigests: {},
     });
-    await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId });
-    // Done is recorded before any mail goes out: a retry would file the vault copies again and mail people twice.
-    const marked = await db.esigningEnvelope.updateMany({
-      where: { id: envelopeId, workspaceId, pdfGenerationClaimId: claimId },
-      data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },
+    // The vault copies and the "done" mark are one transaction: a failure between them files nothing, so a retry never
+    // files the copies twice. Done is recorded before any mail goes out: a retry would mail people twice.
+    let lostClaim = false;
+    await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId }, async (tx) => {
+      const marked = await tx.esigningEnvelope.updateMany({
+        where: { id: envelopeId, workspaceId, pdfGenerationClaimId: claimId },
+        data: { pdfGenerationStatus: "COMPLETED", currentArtifactVersion: version, pdfGenerationClaimId: null, pdfGenerationError: null },
+      });
+      if (marked.count !== 1) {
+        lostClaim = true;
+        throw new LostCompletionClaim();
+      }
+    }).catch((error: unknown) => {
+      if (!(error instanceof LostCompletionClaim)) throw error;
     });
-    if (marked.count !== 1) return "skipped";
+    if (lostClaim) return "skipped";
     // An agreement whose letter was in this envelope is activated now. A failure is logged and never fails the run: the
     // agreement stays a draft and can be activated by hand.
     try {

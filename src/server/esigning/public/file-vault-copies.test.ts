@@ -16,6 +16,7 @@ const ctx = { workspaceId: "w1", userId: null, roleId: null, actor: "system", ch
 const bundle = { envelope: { companyId: "kopi-lane" } } as never;
 
 beforeEach(() => {
+  scoped.$transaction.mockClear();
   documentCreate.mockReset();
   processingCreate.mockReset();
   let n = 0;
@@ -31,12 +32,23 @@ describe("fileVaultCopies", () => {
       { name: "Certificate.pdf", storedFileId: "f2" },
     );
     expect(documentCreate).toHaveBeenCalledTimes(2);
-    expect(scoped.$transaction).toHaveBeenCalledTimes(2);
+    expect(scoped.$transaction).toHaveBeenCalledTimes(1);
     expect(processingCreate).toHaveBeenNthCalledWith(1, {
       data: expect.objectContaining({ documentId: "doc1", fileHash: "hash-one", pipelineStatus: "EXTRACTION_DONE", uploadSource: "API" }),
     });
     expect(processingCreate).toHaveBeenNthCalledWith(2, {
       data: expect.objectContaining({ documentId: "doc2", fileHash: "hash-two", pipelineStatus: "EXTRACTION_DONE" }),
     });
+  });
+
+  it("runs the closing step inside the same transaction, and a failure there fails the whole filing", async () => {
+    const closing = vi.fn(async () => {
+      throw new Error("run no longer ours");
+    });
+    await expect(
+      fileVaultCopies(ctx, bundle, [], { name: "Certificate.pdf", storedFileId: "f2" }, closing),
+    ).rejects.toThrow("run no longer ours");
+    expect(scoped.$transaction).toHaveBeenCalledTimes(1);
+    expect(closing).toHaveBeenCalledWith(tx);
   });
 });

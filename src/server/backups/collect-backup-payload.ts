@@ -9,6 +9,9 @@ import { readStoredFile } from "@/lib/storage/read-file";
 import { readModelRows } from "./read-model-rows";
 import { redactBackupRows } from "./redact-backup-rows";
 
+// Upper bound for the snapshot transaction that reads every model.
+const BACKUP_READ_TIMEOUT_MS = 10 * 60 * 1000;
+
 export interface PackedFile {
   id: string;
   name: string;
@@ -33,12 +36,20 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
   const scoped = getScopedDb(ctx);
   const models: Record<string, number> = {};
   const dataEntries: BackupPayload["dataEntries"] = [];
-  for (const model of backupModelNames()) {
-    const rows = redactBackupRows(model, (await readModelRows(scoped, model)) as Record<string, unknown>[]);
-    models[model] = rows.length;
-    dataEntries.push({ name: dataEntryName(model), bytes: encodeNdjson(rows) });
-  }
-  const storedFiles = await scoped.storedFile.findMany({ where: { workspaceBackups: { none: {} } } });
+  // One read-only repeatable-read transaction: every model and the stored-file list come from the same snapshot, so a
+  // document row never points at a stored-file row the backup missed. Only the database reads are inside it; file bytes are read after.
+  const storedFiles = await scoped.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+      for (const model of backupModelNames()) {
+        const rows = redactBackupRows(model, (await readModelRows(tx, model)) as Record<string, unknown>[]);
+        models[model] = rows.length;
+        dataEntries.push({ name: dataEntryName(model), bytes: encodeNdjson(rows) });
+      }
+      return tx.storedFile.findMany({ where: { workspaceBackups: { none: {} } } });
+    },
+    { isolationLevel: "RepeatableRead", timeout: BACKUP_READ_TIMEOUT_MS, maxWait: 30_000 },
+  );
   const files: PackedFile[] = [];
   const missingFiles: BackupPayload["missingFiles"] = [];
   for (const row of storedFiles) {

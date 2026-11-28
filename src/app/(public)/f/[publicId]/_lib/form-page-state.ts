@@ -13,6 +13,8 @@ export interface PublicFormPageForm {
   storedFiles: DraftUpload[];
   draftToken: string | null;
   linkToken: string | null;
+  /** One-time token of this render, posted with the form so a double tap is stored once. */
+  submitToken: string;
   notice: FormNoticeCode | null;
   /** One plain line per question that still needs fixing, keyed by question key. Empty unless the page follows a failed submit. */
   fieldErrors: Record<string, string>;

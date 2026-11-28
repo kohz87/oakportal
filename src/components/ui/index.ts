@@ -38,6 +38,8 @@ export { ColumnsChooser, type ColumnsChooserProps } from "./ColumnsChooser";
 export { useColumnVisibility } from "./use-column-visibility";
 export { FilterPopover, type FilterPopoverProps } from "./FilterPopover";
 export { ActiveFilterChips, type ActiveFilterChipsProps, type ActiveFilterItem } from "./ActiveFilterChips";
+export { Pager, type PagerProps } from "./Pager";
+export { pagerHref } from "./pager-href";
 export { InlineSearch, type InlineSearchProps } from "./InlineSearch";
 export { useUrlFilter } from "./use-url-filter";
 export { withSearchParam } from "./with-search-param";

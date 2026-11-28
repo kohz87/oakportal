@@ -8,6 +8,7 @@ import { loadCompanyNames } from "./company-names";
 import { fallbackIntakeTitle } from "./fallback-intake-title";
 import { intakeLinkNeeds } from "./intake-link-needs";
 import { intakeKindOf, type IntakeKind } from "./intake-kind";
+import { refreshCurrentValues } from "./refresh-current-values";
 import { readIntakeFlags } from "./read-intake-flags";
 import { showRecipientFields } from "./show-recipient-fields";
 import { resolveResourceApplier } from "./appliers/resolve-resource-applier";
@@ -51,7 +52,7 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
   const scoped = getScopedDb(ctx);
   const row = await scoped.proposal.findFirst({ where: { id: proposalId } });
   if (!row) return null;
-  const [fields, names, contact] = await Promise.all([
+  const [loaded, names, contact] = await Promise.all([
     scoped.proposalField.findMany({
       where: { proposalId },
       orderBy: { id: "asc" },
@@ -62,6 +63,7 @@ export async function getIntakeItem(ctx: Ctx, input: unknown): Promise<IntakeIte
       ? scoped.contact.findFirst({ where: { id: row.contactId }, select: { fullName: true } })
       : Promise.resolve(null),
   ]);
+  const fields = await refreshCurrentValues(ctx, row, loaded);
   const needs = intakeLinkNeeds(fields);
   return {
     id: row.id,

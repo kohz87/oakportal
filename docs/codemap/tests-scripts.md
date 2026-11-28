@@ -733,6 +733,7 @@ scripts/migration/migrate/engine/apply-late-links.ts — Sets parent links once 
 scripts/migration/migrate/engine/optional-when-missing.ts — Says whether a missing parent leaves a nullable link empty: own earlier version, or a person on a creator-style or status link.
 scripts/migration/migrate/import/describe-skip-reasons.ts — One line per table that skipped rows, with reasons and counts, for the CLI.
 scripts/migration/migrate/import/find-schema-inconsistencies.ts — S2/S3 checks that a backup's migration list holds together.
+scripts/migration/migrate/import/refuse-unauthorised-workspaces.ts — Before a real run, blocks the import if the importer is not an Admin of an existing target workspace
 scripts/migration/migrate/rules/shape-agreement-fee-line-rows.ts — Agreement fee line billing timing from the client fee line.
 scripts/migration/migrate/rules/shape-document-rows.ts — Document category and sub-category from the current revision.
 scripts/migration/migrate/rules/shape-form-upload-rows.ts — FormUpload field key from the form field.
@@ -795,6 +796,7 @@ tests/integration/vault-split.test.ts — Integration tests for splitting, refus
 tests/integration/workspace-restore.test.ts — Restore integration tests.
 tests/migration/purge-guards.test.ts — Tests the two purge guards
 tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outcomes
+tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
 ## tests/helpers
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
@@ -806,6 +808,8 @@ scripts/lib/screens/run-axe.mjs — Injects axe-core into the page and returns s
 tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACRA and generated documents
 tests/integration/contacts-update-type-change.test.ts — Integration tests for that behaviour
 tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed socket-IP headers like server.mjs does
+tests/integration/helpers/deadline-of-period.ts — Finds the deadline of a period key
+tests/integration/helpers/make-period-fixture.ts — Company and service fixture planned from financial periods
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups

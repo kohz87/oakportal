@@ -83,6 +83,13 @@ src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-types.ts — FeeLi
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.test.ts — tests for the form reader.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.ts — reads fee line form fields from FormData into service input.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-tiers.ts — tier reader, 5 to 20 rows
+src/app/(staff)/companies/[id]/_components/ConfirmPeriodRowButton.tsx — One-click confirm of a shown period
+src/app/(staff)/companies/[id]/_components/FinancialPeriodsCard.tsx — Financial periods card on the Services tab
+src/app/(staff)/companies/[id]/_components/RemovePeriodButton.tsx — Remove button for a stored period
+src/app/(staff)/companies/[id]/_components/SetPeriodButton.tsx — Opens the "Set a period" dialog
+src/app/(staff)/companies/[id]/_components/SetPeriodForm.tsx — Form to set a period by hand
+src/app/(staff)/companies/[id]/_components/period-check-text.ts — Plain-English reason a period needs a check
+src/app/(staff)/companies/[id]/_components/period-source-text.ts — Plain-English source label of a period
 
 ## src/app/(staff)/company-scope/clear
 src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from

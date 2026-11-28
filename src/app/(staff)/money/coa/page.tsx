@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listAccounts } from "@/server/coa/list-accounts";
-import { listCompanyOptions } from "@/server/coa/list-company-options";
+import { COMPANY_OPTION_CAP, listCompanyOptions } from "@/server/coa/list-company-options";
 import { listMappings } from "@/server/coa/list-mappings";
 import { AccountTree } from "./_components/AccountTree";
 import { AddAccountButton } from "./_components/AddAccountButton";
@@ -33,6 +33,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <section className="card">
         <AccountTree groups={groups} accounts={accounts} companies={companies} />
       </section>
+      {companies.length >= COMPANY_OPTION_CAP ? (
+        <p className="foot-note">The company pickers list the first {COMPANY_OPTION_CAP} companies by name. Companies after them cannot be chosen here yet.</p>
+      ) : null}
       {showMappings ? <MappingsPanel mappings={mappings} accounts={accounts} companies={companies} /> : null}
     </>
   );

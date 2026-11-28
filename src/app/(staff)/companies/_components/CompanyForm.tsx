@@ -70,6 +70,7 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
         ownerOptions={ownerOptions}
         actions={buttons}
         showShares={!withParties || more}
+        originalFye={editing ? defaults.fye : undefined}
       />
       {more ? <CompanyFormParties key={state.attempt ?? 0} state={state} /> : null}
       {summary ? (

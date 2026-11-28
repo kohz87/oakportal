@@ -38,7 +38,7 @@ export function CompanyBulkArchive({ ids, onDone }: CompanyBulkArchiveProps) {
           {ids.map((id) => (
             <input key={id} type="hidden" name="ids" value={id} />
           ))}
-          <p>They are hidden from the list and from pickers. Nothing is deleted, and each one can be restored later.</p>
+          <p>They are hidden from the list and from pickers. Nothing is deleted, and each one can be restored later. Archiving also cancels their open document requests (the links stop working and no reminders go out) and pauses their active services. A restored company needs its services resumed by hand, and cancelled requests sent again.</p>
           <FormError state={state} />
           <div className="acts end">
             <Button onClick={close}>Cancel</Button>

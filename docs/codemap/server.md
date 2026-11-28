@@ -1208,6 +1208,12 @@ src/server/companies/bulk-assign-company-owner.ts — sets or clears the owner o
 src/server/companies/bulk-set-company-stage.ts — moves many companies to one stage
 src/server/companies/run-bulk-companies.test.ts — tests for the bulk runner
 src/server/companies/run-bulk-companies.ts — runs a single-company service over many ids, skipping missing ones
+src/server/companies/archive-company-work.ts — Cancels a company's open document requests and pauses its active services inside the archive transaction, with permission checks and audit
+src/server/companies/confirm-financial-period.ts — Staff confirm a financial period (validation, audit, re-plan)
+src/server/companies/keep-past-financial-periods.ts — Saves periods that ended under the old year end when the FYE changes
+src/server/companies/list-financial-periods.ts — Lists stored and derived periods with review flags
+src/server/companies/remove-financial-period.ts — Removes a stored period, audit, re-plan
+src/server/companies/resume-archived-services.ts — Resumes only the services the archive paused, found via audit rows
 
 ## src/server/vault/financial (financial reading of vault documents)
 src/server/vault/financial/ai-reply-schema.ts — What the model must return
@@ -1309,6 +1315,9 @@ src/server/intake/appliers/read-accepted-value.ts — returns an accepted field'
 src/server/intake/appliers/read-task-status-change.ts — parses a task-status proposal's changes
 src/server/intake/appliers/task-owner-applier.ts — applier object `taskOwnerApplier` (claims `task.owner`)
 src/server/intake/appliers/task-status-applier.ts — applier object `taskStatusApplier` (claims `task.status`)
+src/server/intake/appliers/assert-live-values-unchanged.ts — Refuses to apply FORM and BIZFILE fields whose record value changed since the item was made
+src/server/intake/appliers/load-live-field-values.ts — Reads current record values for intake field keys in the stored shapes
+src/server/intake/appliers/same-live-value.ts — Compares a stored current value with the live one (empty equals missing, address part by part)
 
 ## src/server/mcp/tools
 src/server/mcp/tools/assign-task-proposal.ts — MCP `assign_task_proposal`: proposes a task owner (an active member, or none)
@@ -1424,6 +1433,33 @@ tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in 
 tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password
 tests/integration/read-guards.test.ts — tests permission guards on service counts and template document counts
 tests/integration/esigning-unlock-recipient.test.ts — tests unlockRecipient lifts the lock, is audited, needs esigning:update and refuses non-live envelopes
+tests/integration/advisory-lock-pool.test.ts — A job under the lock can still query with a pool of one
+tests/integration/archive-company-stops-work.test.ts — Archive cancels requests and pauses services; refused without permission; reminders and Home skip archived companies
+tests/integration/backup-download-route.test.ts — GET /setup/backup/[id]/download route permission, workspace, locked and happy-path tests
+tests/integration/backup-snapshot.test.ts — A row committed mid-backup does not appear in a later model read
+tests/integration/billing-regenerate.test.ts — Tests for H3, M15, M16 and H4 billing
+tests/integration/cancel-request.test.ts — CancelRequest service and cancelDocumentRequestAction tests
+tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
+tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references
+tests/integration/deadline-periods-first-period.test.ts — Confirm, remove and list periods; worked-on deadlines kept; validation and permissions
+tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past deadlines, flags the gap period, stays stable
+tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
+tests/integration/document-request-actions.test.ts — Create and send document-request action refusal and happy-path tests
+tests/integration/document-request-partial-send.test.ts — Partial mail failure on an agent request is not re-sent
+tests/integration/esigning-mail-outside-tx.test.ts — Tests that remind and resend hold no lock while the mail goes out
+tests/integration/esigning-public-privacy.test.ts — Consent needs the code; public certificate hides restricted names
+tests/integration/forms-public-double-submit.test.ts — Tests for M7 replace-on-reupload and M8 idempotent submit
+tests/integration/intake-stale-apply.test.ts — Tests for H6 and the M23 intake paths
+tests/integration/list-paging-and-pickers.test.ts — Covers paging, the merged-contact filter, search past 200, and the chosen company staying in the picker
+tests/integration/role-management.test.ts — Role create, rename, delete, assign and permission-matrix tests (services and actions)
+tests/integration/scoped-tx-pool.test.ts — Scoped transaction writes work with a pool of one and still refuse during a restore
+tests/integration/sign-in-lockout.test.ts — Tests for M9 and M10
+tests/integration/stage-service-deadlines.test.ts — Create service stage gives the service deadlines at once
+tests/integration/start-scheduler.test.ts — StartScheduler gate, core job registration and idempotence tests
+tests/integration/upload-route.test.ts — Public POST /r/[token]/upload route refusal and happy-path tests
+tests/integration/version-and-partial-fixes.test.ts — Tests for M20 (new version binned and restored) and M21 (archive refused while in use)
+tests/integration/forms-public-failed-submit-keeps-draft-file.test.ts — Failed submit keeps the draft file; successful submit removes the replaced one
+tests/integration/review-round-fixes.test.ts — Failing-first tests for the five review items
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
@@ -1452,6 +1488,7 @@ src/server/vault/vault-folder-map.ts — The seven mockup vault folders and the 
 src/server/vault/vault-folder-of.test.ts — Tests for the vault folder mapping and counts.
 src/server/vault/vault-folder-of.ts — The folder a vault document shows in (signed and screening by type, the rest by category).
 src/server/intake/summarize-changes.test.ts — Tests that the intake summary shows the proposed sender address
+src/server/intake/refresh-current-values.ts — Refreshes the stored current values of an open item when it is viewed
 src/server/tasks/complete-task-stage-in-tx.ts — Completes a stage inside an open transaction, with a conditional close that refuses a second completion
 src/server/tasks/stages/approval-decision-mode.ts — What the current person may do on an Approval stage (approver, manager or nothing)
 src/server/tasks/stages/find-or-create-service.ts — Links the service a company already has or creates it, for the Create service stage
@@ -1465,6 +1502,7 @@ src/server/migration-import/upload/is-same-origin-request.test.ts — Tests the 
 src/server/migration-import/remove/delete-oakcloud-import.ts — Deletes an import entry with its file and reports; refused while a run is going; imported data stays
 src/server/home/first-step.ts — Type for one line of the Home first-steps list
 src/server/home/load-first-steps.ts — What a brand-new firm still has to set up, shown per permission; null once it has a company or nothing is visible
+src/server/home/active-company-filter.ts — Where-fragments that hide rows of archived companies, keeping rows with no company
 src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
 src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
@@ -1525,6 +1563,8 @@ src/server/vault/split/split-schema.ts — Zod schema for the split input (2 to 
 src/server/vault/split/split-types.ts — PageRange and result types
 src/server/vault/split/split-vault-document.ts — Splits a PDF vault document into per-range documents (permissions, checks, files first, then rows, cleanup on failure)
 src/server/vault/split/write-split-rows.ts — One transaction: part documents, processing rows, pages, contacts, links, history, audit, original marked SPLIT_DONE
+src/server/vault/option-cap.ts — Caps for the vault company and contact pickers
+src/server/vault/sync-version-latest.ts — Keeps the isLatest flag of the replaced version right when a newer version is binned or restored
 src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
@@ -1534,6 +1574,7 @@ src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the ca
 src/server/generation/discard-replaced-docx.ts — Deletes the old stored DOCX row and bytes after commit when a document's content or PDF is rewritten
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
+src/server/migration-import/run/is-active-admin-of.ts — True when a person is an active Admin of a workspace
 src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to 6.
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
 src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
@@ -1549,6 +1590,8 @@ src/server/templates/partial-reference-name.test.ts — Tests for it.
 src/server/templates/partial-reference-name.ts — Reference name from a typed name, with random fallback.
 src/server/templates/scope-users-message.test.ts — Tests for it.
 src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
+src/server/templates/live-templates-using-partial.ts — Names of live templates that reference a partial, read inside a transaction
+src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
@@ -1556,6 +1599,9 @@ src/server/esigning/public/certificate-event-text.ts — Formats one audit line:
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`
 src/server/contacts/id-type-applies.test.ts — Tests
 src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a contact type
+src/server/contacts/build-contact-where.ts — Contact list where clause (type, search, ID hash), shared by the list and the count
+src/server/contacts/check-id-number.ts — Zod refinement that checks the NRIC/FIN check letter when the ID type is NRIC or FIN
+src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search and type as the list (pager total)
 src/server/esigning/public/is-draft-edit.test.ts — Tests for it
 src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit
 src/server/forms/public/page-field-errors.test.ts — Tests it.
@@ -1567,6 +1613,8 @@ src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
 src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.
+src/server/forms/public/submit-token-from-form.ts — Reads the hidden "submit" token from a posted public form
+src/server/forms/submission-id-for-token.ts — Derives a deterministic submission id from a one-time submit token
 src/server/backups/classify-backup-migration.ts — Classifies a backup's migration as same, older, newer or unknown
 src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
@@ -1575,3 +1623,8 @@ src/server/backups/check-backup-restorable.ts — File-only refusals before the 
 src/server/esigning/public/notify-completion.test.ts — Test that one bad address doesn't drop the rest.
 src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
 src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.
+src/server/esigning/public/build-certificate-input.test.ts — Restricted names withheld, hashes kept
+src/server/esigning/public/lost-completion-claim.ts — Error that rolls back the filing when the completion claim is lost
+src/server/esigning/public/notify-completion-certificate.test.ts — CC and extra copy get no certificate link
+src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
+src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer

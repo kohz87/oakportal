@@ -1,6 +1,8 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import { getScopedDb } from "@/lib/db/scoped";
-import { createAndSendDocumentRequest } from "@/server/requests/create-and-send-document-request";
+import { createDocumentRequest } from "@/server/requests/create-document-request";
+import { discardDraftRequest } from "@/server/requests/discard-draft-request";
+import { sendDocumentRequest } from "@/server/requests/send-document-request";
 import type { IntakeApplier } from "./intake-applier";
 import {
   DOCUMENT_REQUEST_DUE_DATE_KEY,
@@ -30,14 +32,30 @@ export const documentRequestApplier: IntakeApplier = {
     const scoped = getScopedDb(ctx);
     const already = await scoped.auditLog.findFirst({ where: { proposalId: proposal.id, action: DOCUMENT_REQUEST_SENT_ACTION }, select: { id: true } });
     if (already) return;
-    const sent = await createAndSendDocumentRequest(ctx, await toDocumentRequestInput(ctx, proposal, fields));
+    const created = await createDocumentRequest(ctx, await toDocumentRequestInput(ctx, proposal, fields));
+    let sentCount = 0;
+    let warning = "";
+    try {
+      sentCount = (await sendDocumentRequest(ctx, created.id)).sent;
+    } catch (err) {
+      const row = await scoped.clientRequest.findFirst({ where: { id: created.id }, select: { sentAt: true } });
+      if (!row?.sentAt) {
+        await discardDraftRequest(ctx, created.id).catch(() => false);
+        throw err;
+      }
+      // Partly sent: the request is live and some recipients have the link. Retrying would mail them again, so the
+      // proposal counts as applied and the audit row carries the warning.
+      const total = await scoped.documentRequestRecipient.count({ where: { requestId: created.id } });
+      sentCount = await scoped.documentRequestRecipient.count({ where: { requestId: created.id, notifiedAt: { not: null } } });
+      warning = " (warning: only " + sentCount + " of " + total + " recipients could be emailed; check the outbox)";
+    }
     await scoped.$transaction((tx) =>
       writeAudit(tx, ctx, {
         action: DOCUMENT_REQUEST_SENT_ACTION,
         resource: "intake",
         resourceId: proposal.id,
-        summary: "Sent the document request from " + (proposal.title ?? "an intake item") + " to " + sent.sent + " recipient(s)",
-        after: { requestId: sent.id },
+        summary: "Sent the document request from " + (proposal.title ?? "an intake item") + " to " + sentCount + " recipient(s)" + warning,
+        after: { requestId: created.id },
         proposalId: proposal.id,
       }),
     );

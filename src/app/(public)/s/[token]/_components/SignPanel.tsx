@@ -2,6 +2,7 @@ import type { SigningSessionView } from "@/server/esigning/public/load-signing-s
 import { Button } from "@/components/ui/Button";
 import { SignDocumentFields } from "./SignDocumentFields";
 import { SignDocumentPages, type SignDocumentView } from "./SignDocumentPages";
+import { SignForm } from "./SignForm";
 import { SignatureCanvas } from "./SignatureCanvas";
 import { DeclinePanel } from "./DeclinePanel";
 
@@ -36,13 +37,13 @@ export function SignPanel({ token, session, previewEnvelopeId }: { token: string
         </section>
       ) : null}
       <SignDocumentPages documents={pages} />
-      <form method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} className="card">
+      <SignForm token={token} needsSignature={signatureFields.length > 0}>
         {session.documents.map((doc) => (
           <SignDocumentFields key={doc.id} doc={doc} />
         ))}
         {signatureFields.length > 0 ? <SignatureCanvas /> : null}
         <Button type="submit" variant="primary">Sign</Button>
-      </form>
+      </SignForm>
       <DeclinePanel token={token} />
     </>
   );

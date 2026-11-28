@@ -32,7 +32,7 @@ export async function reconcileServiceDeadlines(ctx: Ctx, input: unknown): Promi
   const service = await scoped.clientService.findFirst({ where: { id: data.clientServiceId, deletedAt: null } });
   if (!service) throw new NotFoundError("Service not found.");
   const company = await scoped.company.findFirst({
-    where: { id: service.companyId },
+    where: { id: service.companyId, deletedAt: null },
     select: { financialYearEndDay: true, financialYearEndMonth: true, incorporationDate: true },
   });
   if (!company) throw new NotFoundError("Company not found.");
