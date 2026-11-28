@@ -59,6 +59,16 @@ describe("changing a contact's type in update-contact", () => {
     expect(row.idNumberLast4).toBe("567D");
   });
 
+  it("clears the company name when a company becomes an individual, and the audit lists it", async () => {
+    const ctx = await setup("contacts-type-corpname");
+    const company = await createContact(ctx, { contactType: "CORPORATE", fullName: "Kopi Lane Holdings Pte Ltd", corporateName: "Kopi Lane Holdings Pte Ltd" });
+    await updateContact(ctx, { contactId: company.id, contactType: "INDIVIDUAL", fullName: "Mei Ling Tan", identificationType: "NRIC" });
+    const row = await db.contact.findUniqueOrThrow({ where: { id: company.id } });
+    expect(row.corporateName).toBeNull();
+    const audit = await db.auditLog.findFirstOrThrow({ where: { resourceId: company.id, action: "CONTACT_UPDATED" }, orderBy: { at: "desc" } });
+    expect(JSON.stringify(audit.after)).toContain('"corporateName"');
+  });
+
   it("records a cleared ID number as changed in the audit entry", async () => {
     const ctx = await setup("contacts-type-audit");
     const person = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: "S1234567D" });

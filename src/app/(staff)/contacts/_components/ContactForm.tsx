@@ -47,7 +47,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
             {corporate
               ? "A company or organisation, such as a corporate shareholder."
               : "A person, such as a director or shareholder."}{" "}
-            {mode === "edit" ? "Changing the type resets nationality and ID type and clears the saved ID number; type a new one if you have it." : "The fields below follow your choice."}
+            {mode === "edit" ? "Changing the type resets nationality and ID type and clears the saved ID number (and the company name when switching to an individual); type a new one if you have it." : "The fields below follow your choice."}
           </p>
         </Card>
         <Card title={corporate ? "Organisation" : "Personal information"}>

@@ -51,8 +51,11 @@ export async function updateContact(ctx: Ctx, input: unknown) {
     const typedType = typeChanged && !normalized && keepSaved ? undefined : patch.identificationType;
     const nextType = clearSaved ? (patch.identificationType ?? null) : (typedType ?? before.identificationType);
     if (typedType !== undefined || clearSaved) data.identificationType = nextType;
-    // A contact that becomes an individual never keeps a company UEN, whether or not a new number is typed with the save.
-    if (typeChanged && patch.contactType === "INDIVIDUAL") data.corporateUen = null;
+    // A contact that becomes an individual never keeps a company UEN or company name, whether or not a new number is typed.
+    if (typeChanged && patch.contactType === "INDIVIDUAL") {
+      data.corporateUen = null;
+      data.corporateName = null;
+    }
     if (clearSaved) {
       data.idNumberEncrypted = null;
       data.idNumberPrefix = null;
