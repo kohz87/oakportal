@@ -2,7 +2,8 @@
 
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect } from "react";
-import { Button, SelectInput, TextInput } from "@/components/ui";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
+import { Button, TextInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { linkContactAction } from "../actions/link-contact-action";
 
@@ -23,7 +24,7 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />
-      <SelectInput name="companyId" aria-label="Company" options={companies} />
+      <CompanyPicker name="companyId" aria-label="Company" options={companies} required />
       <TextInput name="relationship" aria-label="Role" placeholder="Role, e.g. Director or Shareholder" required maxLength={60} />
       <label className="tgl">
         <input type="checkbox" name="isPrimary" /> Primary

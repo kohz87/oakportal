@@ -30,7 +30,7 @@ export function NewFormForm({ onCancel }: { onCancel: () => void }) {
   return (
     <form onSubmit={submit} className="stack">
       <Field label="Name">
-        <TextInput name="title" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} autoFocus />
+        <TextInput name="title" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
       {error ? <p role="alert" className="form-error full">{error}</p> : null}
       <div className="acts">

@@ -6,6 +6,7 @@ import { notifySenderOfDecline } from "./notify-sender-of-decline";
 import { loadSigningSession } from "./load-signing-session";
 import { signerCtx } from "./signer-ctx";
 import { writeSigningEvent } from "./write-signing-event";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 // A signer declines with a reason. The whole envelope stops: its status becomes DECLINED, and the sender is told by email.
 export async function declineToSign(
@@ -54,6 +55,6 @@ export async function declineToSign(
   try {
     await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
   } catch (error) {
-    console.error("E-signing decline notice failed", error);
+    logUnexpectedError("E-signing decline notice failed", error);
   }
 }

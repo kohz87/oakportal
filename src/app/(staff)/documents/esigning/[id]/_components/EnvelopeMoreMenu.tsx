@@ -4,7 +4,7 @@ import { MoreMenu } from "@/components/ui";
 import { startTransition, useActionState, useState } from "react";
 import { resendRecipientAction } from "../actions/resend-recipient-action";
 import { unlockRecipientAction } from "../actions/unlock-recipient-action";
-import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
+import { IDLE_ESIGNING_STATE } from "../_lib/esigning-idle-state";
 import { EsigningMessage } from "./EsigningMessage";
 import { FixRecipientEmailForm } from "./FixRecipientEmailForm";
 import type { IssuedMenuItem } from "./issued-menu-item";

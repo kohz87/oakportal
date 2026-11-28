@@ -1,4 +1,5 @@
 import type { SigningPageState } from "@/server/esigning/public/signing-page-state";
+import { DEAD_LINK_TEXT, DEAD_LINK_TITLE } from "@/lib/labels/dead-link-text";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
 const TEXT: Partial<Record<SigningPageState, [string, string]>> = {
@@ -12,7 +13,7 @@ const TEXT: Partial<Record<SigningPageState, [string, string]>> = {
 };
 
 export function FinishedPanel({ state, certificateId, showCertificate = true }: { state: SigningPageState; certificateId: string; showCertificate?: boolean }) {
-  const [title, text] = TEXT[state] ?? ["This link is not active", "Ask the sender to check it."];
+  const [title, text] = TEXT[state] ?? [DEAD_LINK_TITLE, DEAD_LINK_TEXT];
   return (
     <section className="card">
       <h2>{title}</h2>

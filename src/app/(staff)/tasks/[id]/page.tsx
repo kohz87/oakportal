@@ -8,9 +8,8 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format";
-import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { canHandToScore } from "@/server/score/can-hand-to-score";
 import { getTask } from "@/server/tasks/get-task";
 import { approvalDecisionMode } from "@/server/tasks/stages/approval-decision-mode";
@@ -43,14 +42,12 @@ export default async function Page({ params }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const [canCompanies, members] = await Promise.all([hasPermission(ctx, "companies", "read"), listWorkspaceMembers(ctx)]);
-  const companies = canCompanies ? await listCompanies(ctx, { limit: 500 }) : null;
+  const [companyList, members] = await Promise.all([loadCompanyChoices(ctx, [detail.task.company?.id]), listWorkspaceMembers(ctx)]);
   const { task, stages } = detail;
   const scoreOn = await canHandToScore(ctx, "PIPELINE_STEP");
   const status = taskStatusView(task.status);
   const current = findCurrentStage(stages);
   const approvalMode = current?.actionType === "APPROVAL" ? await approvalDecisionMode(ctx, current.id) : "NONE";
-  const companyList = companies ? companies.rows.map((row) => ({ value: row.id, label: row.name })) : null;
   const companyOptions = companyList ? withCurrentOption(companyList, task.company) : null;
   const ownerOptions = withCurrentOption(
     members.map((member) => ({ value: member.id, label: member.name })),

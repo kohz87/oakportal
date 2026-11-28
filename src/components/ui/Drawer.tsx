@@ -11,15 +11,15 @@ export interface DrawerProps {
 }
 
 export function Drawer({ open, onClose, label, children }: DrawerProps) {
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   useOverlay(open, panelRef, onClose);
   if (!open) return null;
   return (
     <>
       <div className="overlay overlay-soft" onClick={onClose} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
+      <div className="drawer" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
         {children}
-      </aside>
+      </div>
     </>
   );
 }

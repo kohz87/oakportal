@@ -4,7 +4,8 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { listCommunications } from "@/server/communication/list-communications";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../_shared/load-company-choices";
+import { loadCompanyNames } from "../_shared/load-company-names";
 import { CommunicationFilters } from "./_components/CommunicationFilters";
 import { LogCommunicationButton } from "./_components/LogCommunicationButton";
 import { MailboxSettingsCard } from "./_components/MailboxSettingsCard";
@@ -29,10 +30,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
   const [communications, companies] = await Promise.all([
     listCommunications(ctx, canReadCompanies ? filters : { ...filters, companyId: undefined }),
-    canReadCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
+    loadCompanyChoices(ctx, [filters.companyId]),
   ]);
-  const companyOptions = companies ? companies.rows.map((company) => ({ value: company.id, label: company.name })) : null;
-  const names = new Map((companies?.rows ?? []).map((company) => [company.id, company.name] as const));
+  const companyOptions = companies;
+  const names = await loadCompanyNames(ctx, [...new Set(communications.map((item) => item.companyId))]);
   const senders = await loadUserNames(ctx, communications.flatMap((item) => (item.fromUserId ? [item.fromUserId] : [])));
   const emails = toCommunicationRows(communications.filter((item) => item.channel === "EMAIL_CHANNEL"), names, senders);
   const logged = toCommunicationRows(communications.filter((item) => item.channel !== "EMAIL_CHANNEL"), names, senders);

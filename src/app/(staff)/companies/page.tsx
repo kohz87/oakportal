@@ -14,6 +14,7 @@ import { CompanyOwnerChip } from "./_components/CompanyOwnerChip";
 import { CompanySavedViews } from "./_components/CompanySavedViews";
 import { CompanySearch } from "./_components/CompanySearch";
 import { CompanyStageChips } from "./_components/CompanyStageChips";
+import { companySubtitleCount } from "./_lib/company-subtitle-count";
 import { CompanyTable } from "./_components/CompanyTable";
 import { RelationshipsCard } from "./_components/RelationshipsCard";
 import { ScreeningKycCard } from "./_components/ScreeningKycCard";
@@ -53,7 +54,7 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       <PageHead
         title="Companies"
-        subtitle={`${total} ${total === 1 ? "company" : "companies"}${contactCount === null ? "" : ` · ${contactCount} ${contactCount === 1 ? "contact" : "contacts"}`}`}
+        subtitle={`${companySubtitleCount(total, filters.q)}${contactCount === null ? "" : ` · ${contactCount} ${contactCount === 1 ? "contact" : "contacts"}`}`}
         actions={
           <>
             <ButtonLink href="/companies/bizfile" icon="upload">
@@ -76,6 +77,7 @@ export default async function Page({ searchParams }: PageProps) {
             canDelete={canDelete}
             search={<CompanySearch filters={filters} />}
             viewsActive={filters.mine ? 1 : 0}
+            searchText={filters.q}
             views={
               <>
                 <CompanyOwnerChip filters={filters} />

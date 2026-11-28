@@ -14,7 +14,7 @@ export interface TaskActiveFiltersProps {
 // One removable chip per active filter from the popover and the search box.
 export function TaskActiveFilters({ filters, companies, owners }: TaskActiveFiltersProps) {
   const items: ActiveFilterItem[] = [];
-  if (filters.q) items.push({ key: "q", label: "Search: " + filters.q, href: buildTaskListHref({ ...filters, q: "" }) });
+  // The search text already shows in the search box, so it gets no chip of its own.
   if (filters.quick === "waitingOnClient" || filters.quick === "overdue") {
     items.push({ key: "quick", label: filters.quick === "overdue" ? "Overdue" : "Waiting on client", href: buildTaskListHref({ ...filters, quick: undefined }) });
   }

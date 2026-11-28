@@ -5,7 +5,7 @@ import { Button, Dialog, type SelectOption } from "@/components/ui";
 import { AssignServiceForm } from "./AssignServiceForm";
 
 export interface AssignServiceDialogProps {
-  companies: SelectOption[];
+  companies: SelectOption[] | null;
   variants: SelectOption[];
 }
 

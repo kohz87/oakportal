@@ -53,6 +53,14 @@ src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after
 src/app/(staff)/_shared/safe-next-path.test.ts — Tests for safeNextPath
 src/app/(staff)/_shared/safe-next-path.ts — A same-site path to redirect to, or "/" for anything else (another site, a protocol-relative address, a backslash trick)
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
+src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices
+src/app/(staff)/_shared/CompanyPicker.tsx — Shared type-ahead company picker for staff forms and filters (chosen company always shown)
+src/app/(staff)/_shared/load-company-choices.ts — Initial company picker options (the chosen company plus the first 20), null without permission
+src/app/(staff)/_shared/load-company-names.ts — Id-to-name map for the companies a page already lists
+src/app/(staff)/_shared/search-company-options-action.ts — Server action for the company picker's type-ahead search
+src/app/(staff)/_shared/company-picker-key-action.test.ts — Tests for it
+src/app/(staff)/_shared/company-picker-key-action.ts — What the picker does with a key (Enter only picks while open)
+src/app/(staff)/_shared/search-company-options-action.test.ts — Tests for it
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
@@ -83,6 +91,10 @@ src/app/(staff)/companies/[id]/_components/fee-lines/fee-line-types.ts — FeeLi
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.test.ts — tests for the form reader.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-form.ts — reads fee line form fields from FormData into service input.
 src/app/(staff)/companies/[id]/_components/fee-lines/read-fee-line-tiers.ts — tier reader, 5 to 20 rows
+src/app/(staff)/companies/[id]/_components/fee-lines/BillingDispositionControl.tsx — Shows the disposition and the right button for one service
+src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredDialog.tsx — Button and dialog for Billing not required
+src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredForm.tsx — Reason form for Billing not required
+src/app/(staff)/companies/[id]/_components/fee-lines/ReviewAgainButton.tsx — Review again button
 src/app/(staff)/companies/[id]/_components/ConfirmPeriodRowButton.tsx — One-click confirm of a shown period
 src/app/(staff)/companies/[id]/_components/FinancialPeriodsCard.tsx — Financial periods card on the Services tab
 src/app/(staff)/companies/[id]/_components/RemovePeriodButton.tsx — Remove button for a stored period
@@ -122,6 +134,7 @@ src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadline
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
+src/app/(staff)/deadlines/_components/DeadlineCalendarView.test.tsx — Test for the count
 
 ## src/app/(staff)/deadlines/_lib
 src/app/(staff)/deadlines/_lib/calendar-chip-tone.test.ts — test
@@ -467,6 +480,7 @@ src/app/(staff)/setup/rules/actions/rule-id-from-result.test.ts — Tests for ru
 src/app/(staff)/setup/rules/actions/rule-id-from-result.ts — The rule id from a service result
 src/app/(staff)/setup/rules/actions/start-draft-action.ts — Opens a draft of a rule by copying its published version
 src/app/(staff)/setup/rules/actions/update-draft-action.ts — Saves the open draft
+src/app/(staff)/setup/rules/actions/code-conflict.ts — Builds the code-field error result
 
 ## src/app/(staff)/setup/_components
 src/app/(staff)/setup/_components/TableTools.tsx — toolbar with left slot and Columns chooser
@@ -561,10 +575,14 @@ src/app/(staff)/pipelines/_lib/stage-chart-line.ts — Chart line text: average 
 src/app/(staff)/pipelines/_lib/stage-chart-line.test.ts — Tests for the chart line text
 src/app/(staff)/pipelines/actions/add-stage-chip-action.ts — Adds a stage from a chip, opening a draft first when none exists
 src/app/(staff)/setup/rules/_components/PreviewImpactButton.tsx — Preview impact modal listing open deadlines a rule change would recalculate
+src/app/(staff)/setup/rules/_components/ImpactRow.tsx — One impact row
 src/app/(staff)/setup/rules/_lib/to-impact-rows.ts — Text for the rule impact rows
 src/app/(staff)/setup/rules/_lib/to-impact-rows.test.ts — Tests for the impact rows
 src/app/(staff)/tasks/[id]/_lib/can-mark-failed.ts — Whether a task can be marked failed
 src/app/(staff)/tasks/_lib/board-column-label.ts — Label of a task board column (stage name when shared, else "Stage n")
+src/app/(staff)/tasks/_lib/pick-board-pipeline.test.ts — Tests for it
+src/app/(staff)/tasks/_lib/pick-board-pipeline.ts — Picks the pipeline the board shows and lists the options
+src/app/(staff)/tasks/_lib/task-board-pipeline-href.test.ts — Link and filter tests
 src/app/(staff)/services/_components/EditServiceDialog.tsx — Edit service button and its dialog
 src/app/(staff)/services/_components/EditServiceForm.tsx — Edit service form: status change and the hint
 src/app/(staff)/services/_components/ServicesArchivedMenu.tsx — "…" menu in the services card toolbar holding the Archived view link
@@ -572,10 +590,17 @@ src/app/(staff)/services/actions/change-service-status-action.ts — saves the E
 src/app/(staff)/services/_lib/next-deadline-label.ts — Next deadline cell text: "AGM, 31 Dec 2026", "AR overdue" or "None"
 src/app/(staff)/setup/rules/_lib/describe-business-day.test.ts — Tests for describeBusinessDay
 src/app/(staff)/setup/rules/_lib/describe-business-day.ts — The Business-day adjustment line of a rule
+src/app/(staff)/setup/rules/_lib/derive-milestone-key.test.ts — Test for it
+src/app/(staff)/setup/rules/_lib/derive-milestone-key.ts — Milestone key made from the milestone name
+src/app/(staff)/setup/rules/_lib/derive-rule-code.test.ts — Test for it
+src/app/(staff)/setup/rules/_lib/derive-rule-code.ts — Rule code made from the rule name
+src/app/(staff)/setup/rules/_lib/choose-rule-code.test.ts — Tests the rule code choice
+src/app/(staff)/setup/rules/_lib/choose-rule-code.ts — Picks a unique rule code and reports typed-code conflicts
 src/app/(staff)/tasks/[id]/_lib/task-action-label.ts — Button wording of each task status change
 src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: one primary, Mark waiting, Hand to Score, More
 src/app/(staff)/tasks/_components/TaskDrawerClose.tsx — Close button in the drawer header
 src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer
+src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
 src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table
 src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps
 src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.ts — true when finishing the current stage finishes the task (optional and skipped stages ignored)

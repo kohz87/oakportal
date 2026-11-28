@@ -22,11 +22,11 @@ function row(id: string, status: string, stageName: string | null, stagePosition
 }
 
 describe("groupTasksForBoard", () => {
-  it("always has four stage columns and Completed, even with no tasks", () => {
-    expect(groupTasksForBoard([]).map((column) => column.label)).toEqual(["Stage 1", "Stage 2", "Stage 3", "Stage 4", "Completed"]);
+  it("has one stage column and Completed when there are no tasks", () => {
+    expect(groupTasksForBoard([]).map((column) => column.label)).toEqual(["Stage 1", "Completed"]);
   });
 
-  it("puts each task in the column of its stage position and names a column after its stage", () => {
+  it("makes a column per stage up to the furthest open task and names it after its stage", () => {
     const columns = groupTasksForBoard([
       row("a", "COMPLETED", null, null),
       row("b", "IN_PROGRESS", "E-signing", 4),
@@ -38,10 +38,11 @@ describe("groupTasksForBoard", () => {
     expect(columns[4]?.tasks.map((task) => task.id)).toEqual(["a"]);
   });
 
-  it("calls a column Stage n when its tasks are at stages with different names, and folds later stages into the fourth", () => {
-    const columns = groupTasksForBoard([row("x", "IN_PROGRESS", "Risk review", 2), row("y", "IN_PROGRESS", "Filing", 2), row("z", "IN_PROGRESS", "Archive", 6)]);
+  it("calls a column Stage n when its tasks are at stages with different names, and folds stages past the sixth into the sixth", () => {
+    const columns = groupTasksForBoard([row("x", "IN_PROGRESS", "Risk review", 2), row("y", "IN_PROGRESS", "Filing", 2), row("z", "IN_PROGRESS", "Archive", 9)]);
     expect(columns[1]?.label).toBe("Stage 2");
-    expect(columns[3]?.tasks.map((task) => task.id)).toEqual(["z"]);
+    expect(columns[5]?.tasks.map((task) => task.id)).toEqual(["z"]);
+    expect(columns).toHaveLength(7);
   });
 
   it("keeps cancelled tasks in their own column after Completed", () => {

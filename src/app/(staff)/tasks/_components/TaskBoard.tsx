@@ -9,7 +9,9 @@ export interface TaskBoardProps {
   hrefBase: string;
 }
 
-// Board view: one column per stage, with a card per task.
+const COLUMN_CAP = 10;
+
+// Board view: one column per stage of one pipeline, with a card per task. A long column shows its first ten; the rest sit under "Show all".
 export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
   if (columns.length === 0) {
     return <EmptyState title="No tasks to show" description="Create a task from a pipeline, or try another filter." />;
@@ -22,9 +24,17 @@ export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
             <h2>{column.label}</h2>
             <Pill tone="grey">{column.tasks.length}</Pill>
           </div>
-          {column.tasks.map((task) => (
+          {column.tasks.slice(0, COLUMN_CAP).map((task) => (
             <TaskBoardCard key={task.id} task={task} href={taskDrawerHref(hrefBase, task.id)} />
           ))}
+          {column.tasks.length > COLUMN_CAP ? (
+            <details className="board-more">
+              <summary>Show all {column.tasks.length}</summary>
+              {column.tasks.slice(COLUMN_CAP).map((task) => (
+                <TaskBoardCard key={task.id} task={task} href={taskDrawerHref(hrefBase, task.id)} />
+              ))}
+            </details>
+          ) : null}
         </section>
       ))}
     </div>

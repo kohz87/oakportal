@@ -1,4 +1,5 @@
 import { check } from "../lib/check.mjs";
+import { pickCompany } from "../lib/pick-company.mjs";
 import { dialog } from "../lib/dialog.mjs";
 import { openDialog } from "../lib/open-dialog.mjs";
 import { go } from "../lib/go.mjs";
@@ -9,7 +10,7 @@ export async function f02AssignService(page) {
   check(state.companyId, "company from step 1");
   await go(page, "/services");
   await openDialog(page, page.getByRole("button", { name: "Add service" }));
-  await dialog(page).locator('[name="companyId"]').selectOption(state.companyId);
+  await pickCompany(dialog(page), "companyId", state.stamp);
   await dialog(page).locator('[name="serviceVariantId"]').selectOption({ index: 0 });
   await dialog(page).locator('[name="startDate"]').fill("2026-01-01");
   await dialog(page).locator('button[type="submit"]').click();

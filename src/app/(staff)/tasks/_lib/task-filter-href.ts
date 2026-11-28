@@ -11,6 +11,7 @@ export function buildTaskListHref(filters: TaskFilterChange): string {
   if (filters.companyId) params.set("company", filters.companyId);
   if (filters.ownerId) params.set("owner", filters.ownerId);
   if (filters.q) params.set("q", filters.q);
+  if (filters.pipeline && filters.view === "board") params.set("pipeline", filters.pipeline);
   if (filters.taskId) params.set("task", filters.taskId);
   const query = params.toString();
   return query === "" ? "/tasks" : "/tasks?" + query;

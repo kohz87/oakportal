@@ -4,6 +4,11 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
+import { NOT_REQUIRED_REASON } from "../generate/cancellation-reasons";
+import { reopenPostpaidOccurrences } from "../generate/reopen-postpaid-occurrences";
 import { assertPersonCtx } from "../assert-person-ctx";
 import { setBillingDispositionSchema } from "../schemas";
 
@@ -27,13 +32,28 @@ export async function setBillingDisposition(ctx: Ctx, input: unknown): Promise<v
     }
     const reason = data.disposition === "NOT_REQUIRED" ? data.reason : null;
     await tx.clientService.update({ where: { id: service.id }, data: { billingDisposition: next, billingNotRequiredReason: reason } });
+    // Open postpaid rows not yet earned stop with the service; Review again brings back the ones this step cancelled.
+    let cancelledRows = 0;
+    let reopenedRows = 0;
+    if (next === "NOT_REQUIRED") {
+      const now = new Date();
+      cancelledRows = (await tx.billingOccurrence.updateMany({
+        where: {
+          clientServiceId: service.id, status: "OPEN", dateOverridden: false, valueOverridden: false,
+          generationKey: { startsWith: POSTPAID_GENERATION_PREFIX }, operativeExpectedDate: { gte: dayKeyToDbDate(singaporeDayKey(now)) },
+        },
+        data: { status: "CANCELLED", cancelledAt: now, cancellationReason: NOT_REQUIRED_REASON },
+      })).count;
+    } else {
+      reopenedRows = await reopenPostpaidOccurrences(tx, service.id);
+    }
     await writeAudit(tx, ctx, {
       action: "SERVICE_BILLING_DISPOSITION_SET",
       resource: "billing",
       resourceId: service.id,
       summary: next === "NOT_REQUIRED" ? "Marked " + service.serviceName + " as billing not required: " + reason : "Billing review reopened for " + service.serviceName,
       before: { billingDisposition: service.billingDisposition, reason: service.billingNotRequiredReason },
-      after: { billingDisposition: next, reason },
+      after: { billingDisposition: next, reason, cancelledPostpaidRows: cancelledRows, reopenedPostpaidRows: reopenedRows },
     });
   });
 }

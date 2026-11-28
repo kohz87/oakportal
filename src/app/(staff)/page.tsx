@@ -4,7 +4,9 @@ import { singaporeParts } from "@/lib/time/singapore-parts";
 import { greetingForHour } from "@/server/home/greeting-for-hour";
 import { homeSubtitle } from "@/server/home/home-subtitle";
 import { loadFirstSteps } from "@/server/home/load-first-steps";
+import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { loadHomeData } from "@/server/home/load-home-data";
+import { SystemNoticeStrip } from "./_shared/SystemNoticeStrip";
 import { givenNameOf } from "./_home/given-name-of";
 import { FirstStepsCard } from "./_home/FirstStepsCard";
 import { DueThisWeekCard } from "./_home/DueThisWeekCard";
@@ -20,6 +22,7 @@ export default async function StaffHomePage() {
   const now = new Date();
   const home = await loadHomeData(ctx, now, await readCompanyScope(ctx));
   const connected = home.scoreConnected;
+  const notices = await loadSystemNotices(ctx).catch(() => []);
   const firstSteps = home.startHere === null ? await loadFirstSteps(ctx) : null;
   return (
     <>
@@ -34,6 +37,7 @@ export default async function StaffHomePage() {
         })}
       />
       {firstSteps ? <FirstStepsCard steps={firstSteps} /> : <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />}
+      <SystemNoticeStrip notices={notices} />
       <div className="big3">
         <NeedAFixCard section={home.needAFix} connected={connected} hasTop={home.startHere !== null} />
         <ForApprovalCard section={home.forApproval} connected={connected} />

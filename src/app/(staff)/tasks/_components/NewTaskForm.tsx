@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { failureMessages } from "../../_shared/field-error-messages";
@@ -35,12 +36,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
     <form action={formAction} className="svc-form">
       {companies ? (
         <Field label="Company">
-          <SelectInput
-            name="companyId"
-            options={[{ value: "", label: "No company" }, ...companies]}
-            value={companyId}
-            onChange={(event) => setCompanyId(event.target.value)}
-          />
+          <CompanyPicker name="companyId" options={companies} value={companyId} onChange={setCompanyId} emptyLabel="No company" />
         </Field>
       ) : null}
       <Field label="Pipeline">

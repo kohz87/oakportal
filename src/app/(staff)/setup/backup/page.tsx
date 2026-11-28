@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ButtonLink, Card, DeferredControl, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
+import { loadSystemNotices } from "@/server/home/load-system-notices";
+import { SystemNoticeStrip } from "../../_shared/SystemNoticeStrip";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
 import { oakcloudImportEnabled } from "@/lib/env/oakcloud-import-enabled";
 import { getBackupSchedule } from "@/server/backups/get-backup-schedule";
@@ -33,6 +35,7 @@ export default async function Page() {
     throw err;
   }
   const rows = backupRows(backups);
+  const notices = await loadSystemNotices(ctx).catch(() => []);
   return (
     <>
       <PageHead
@@ -49,6 +52,7 @@ export default async function Page() {
           </>
         }
       />
+      <SystemNoticeStrip notices={notices} />
       <div className="grid min-300">
         <BackupLockCard status={lock} />
         <Card

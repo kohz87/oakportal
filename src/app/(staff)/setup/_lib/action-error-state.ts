@@ -1,9 +1,9 @@
-import { AppError, ValidationError } from "@/lib/errors";
+import { errorToForm } from "@/lib/error-to-form";
 import type { TemplateActionState } from "./template-action-state";
 
-// Maps a service error to the form state. Anything that is not an AppError is rethrown.
+// Maps a service error to the form state. Unexpected errors are logged and shown as a generic line with a reference.
 export function actionErrorState(err: unknown, values?: Record<string, string>): TemplateActionState {
-  if (err instanceof ValidationError) return { ok: false, error: err.message, fieldErrors: err.fieldErrors, values };
-  if (err instanceof AppError) return { ok: false, error: err.message, values };
-  throw err;
+  const mapped = errorToForm(err, "Template action failed");
+  if (mapped.isValidation) return { ok: false, error: mapped.error, fieldErrors: mapped.fieldErrors, values };
+  return { ok: false, error: mapped.error, values };
 }

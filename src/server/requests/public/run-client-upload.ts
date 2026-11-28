@@ -11,6 +11,7 @@ import { noticeCodeOf } from "./notice-code-of";
 import { resolveRequestByToken } from "./resolve-request-by-token";
 import { uploadRateKey } from "./upload-rate-key";
 import { UPLOAD_RATE_RULE } from "./upload-rate-rule";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 type FormSource = FormData | (() => Promise<FormData | null>);
 
@@ -38,7 +39,7 @@ export async function runClientUpload(token: string, source: FormSource, ip?: st
     await clientUploadForItem(ctx, { itemId, uploaderName: name, file });
     return base + "?msg=uploaded";
   } catch (err) {
-    if (!(err instanceof AppError)) console.error("Client upload failed", err);
+    if (!(err instanceof AppError)) logUnexpectedError("Client upload failed", err);
     return base + "?msg=" + noticeCodeOf(err);
   }
 }

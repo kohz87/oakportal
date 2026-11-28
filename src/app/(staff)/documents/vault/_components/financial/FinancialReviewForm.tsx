@@ -85,6 +85,7 @@ export function FinancialReviewForm({ documentId, initial, saveAction, approveAc
           Approve
         </Button>
       </div>
+      {status === null ? <p className="mut">Approve turns on once you have saved the details.</p> : null}
       {unsaved && !approved && status !== null ? <p className="mut">Save your changes before approving, so the approval covers what you see.</p> : null}
       {message ? <p role="status">{message}</p> : null}
     </section>

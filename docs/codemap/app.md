@@ -335,6 +335,7 @@ src/app/(staff)/companies/[id]/actions/update-fee-line-action.ts — server acti
 src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file into the vault
 src/app/(staff)/companies/[id]/actions/confirm-financial-period-action.ts — Server action for confirming a period
 src/app/(staff)/companies/[id]/actions/remove-financial-period-action.ts — Server action for removing a period
+src/app/(staff)/companies/[id]/actions/set-billing-disposition-action.ts — Server action for Billing not required and Review again
 
 ## src/app/(staff)/companies/[id]/audit
 src/app/(staff)/companies/[id]/audit/page.tsx — Company audit page; crumb uses the short company name.
@@ -1682,6 +1683,7 @@ src/app/(staff)/documents/vault/_lib/reading-values-changed.ts — Tells whether
 src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for vaultUpdateInput
 src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted
 src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the short audit action labels (whole-word matching)
+src/app/(staff)/setup/audit/_lib/audit-action-tone.test.ts — Tests for it
 src/app/(public)/f/[publicId]/seen/route.ts — GET route the public form page loads as a one-pixel image; counts one view per browser session.
 src/app/(staff)/communication/_lib/communication-from.ts — Who a logged communication shows as From (staff name for outbound, address for inbound)
 src/app/(staff)/setup/backup/import/_components/DeleteEntryButton.tsx — Delete entry button with a confirm dialog
@@ -1710,6 +1712,8 @@ src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downlo
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitButton.tsx — Header Split button and dialog
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitPicker.tsx — Thumbnails with split toggles and a parts list
 src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
+src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.test.ts — Tests for it
+src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.ts — Head action for a document pending review
 src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
 src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
 src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
@@ -1745,6 +1749,8 @@ src/app/(staff)/setup/partials/_components/NewPartialForm.tsx — Name form insi
 src/app/(staff)/setup/templates/_components/NewTemplateForm.tsx — Name form inside the dialog
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tests for it.
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
+src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.test.ts — Tests for it
+src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.ts — IDLE_ESIGNING_STATE in its own file
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.
@@ -1770,4 +1776,8 @@ src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messag
 src/app/(staff)/companies/_lib/read-fye-change.ts — Reads the year-end choice from the form
 src/app/(staff)/companies/_lib/fye-value-label.test.ts — Test for that label helper
 src/app/(staff)/companies/_lib/fye-value-label.ts — Label for an unlisted month-day year-end value
+src/app/(staff)/companies/_lib/company-empty-text.test.ts — Test for it
+src/app/(staff)/companies/_lib/company-empty-text.ts — Empty-table text, with a no-match version for searches
+src/app/(staff)/companies/_lib/company-subtitle-count.test.ts — Test for it
+src/app/(staff)/companies/_lib/company-subtitle-count.ts — Subtitle count (match count while searching)
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.

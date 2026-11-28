@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Field, Icon, SelectInput, type SelectOption } from "@/components/ui";
 import { COMMUNICATION_CHANNELS, COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
 import { channelLabel } from "@/lib/labels/channel-label";
@@ -33,7 +34,6 @@ export function CommunicationFilters({ companies, filters }: CommunicationFilter
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const active = [filters.companyId, filters.channel, filters.direction].filter(Boolean).length;
-  const companyOptions: SelectOption[] | null = companies ? [{ value: "", label: "All companies" }, ...companies] : null;
 
   useEffect(() => {
     if (!open) return;
@@ -51,13 +51,14 @@ export function CommunicationFilters({ companies, filters }: CommunicationFilter
     };
   }, [open]);
 
-  const change = (name: string) => (event: ChangeEvent<HTMLSelectElement>) => {
+  const setParam = (name: string, value: string) => {
     const next = new URLSearchParams(params.toString());
-    if (event.target.value) next.set(name, event.target.value);
+    if (value) next.set(name, value);
     else next.delete(name);
     const query = next.toString();
     router.replace(query ? pathname + "?" + query : pathname, { scroll: false });
   };
+  const change = (name: string) => (event: ChangeEvent<HTMLSelectElement>) => setParam(name, event.target.value);
 
   return (
     <div className="colsel co-more" ref={rootRef}>
@@ -67,9 +68,9 @@ export function CommunicationFilters({ companies, filters }: CommunicationFilter
       </button>
       {open ? (
         <div className="pop co-more-pop" id="comm-filter-pop" role="group" aria-label="Filter communications">
-          {companyOptions ? (
+          {companies ? (
             <Field label="Company">
-              <SelectInput name="company" options={companyOptions} value={filters.companyId ?? ""} onChange={change("company")} />
+              <CompanyPicker name="company" options={companies} value={filters.companyId ?? ""} onChange={(id) => setParam("company", id)} emptyLabel="All companies" />
             </Field>
           ) : null}
           <Field label="Channel">

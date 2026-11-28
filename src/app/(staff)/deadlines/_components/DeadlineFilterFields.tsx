@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Field, SelectInput, TextInput, useUrlFilter, type SelectOption } from "@/components/ui";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
@@ -29,12 +30,7 @@ export function DeadlineFilterFields({ search, companies, owners }: DeadlineFilt
         <SelectInput name="status" options={STATUS_OPTIONS} value={search.status ?? ""} onChange={(e) => setFilter("status", e.target.value, RESET)} />
       </Field>
       <Field label="Client">
-        <SelectInput
-          name="companyId"
-          options={[{ value: "", label: "All clients" }, ...companies]}
-          value={search.companyId ?? ""}
-          onChange={(e) => setFilter("companyId", e.target.value, RESET)}
-        />
+        <CompanyPicker name="companyId" options={companies} value={search.companyId ?? ""} onChange={(id) => setFilter("companyId", id, RESET)} emptyLabel="All clients" />
       </Field>
       <Field label="Owner">
         <SelectInput

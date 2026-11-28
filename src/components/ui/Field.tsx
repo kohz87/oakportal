@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { FieldLabelProvider } from "./FieldLabelProvider";
 
 export interface FieldProps {
   label: ReactNode;
@@ -6,10 +7,13 @@ export interface FieldProps {
 }
 
 export function Field({ label, children }: FieldProps) {
+  const labelId = useId();
   return (
     <label className="field">
-      {label}
-      {children}
+      <span id={labelId} style={{ display: "contents" }}>
+        {label}
+      </span>
+      <FieldLabelProvider id={labelId}>{children}</FieldLabelProvider>
     </label>
   );
 }

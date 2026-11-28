@@ -313,6 +313,7 @@ src/server/billing/generate/expected-occurrence.ts — ExpectedOccurrence type a
 src/server/billing/generate/realign-matched-occurrence-dates.ts — moves the date of future matched rows
 src/server/billing/generate/cancellation-reasons.ts — Reason constants for generator-made cancellations, and the list of reasons that may reopen
 src/server/billing/generate/reopen-cancelled-occurrences.ts — Reopens generator-cancelled rows the schedule expects again
+src/server/billing/generate/reopen-postpaid-occurrences.ts — Reopens generator-cancelled postpaid rows when their fee line and service are billable again
 src/server/billing/json-input.ts — Json input (billing).
 src/server/billing/list/build-occurrence-where.ts — where clause for the list
 src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter
@@ -516,3 +517,4 @@ src/server/tasks/stages/stage-run-schemas.ts — zod schemas for starting a stag
 src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and document request stages whose record was answered
 src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
 src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited
+src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips

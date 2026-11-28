@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, EditRowLink, Pill, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, type DataColumn } from "@/components/ui";
 import type { ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { resolveVisibleColumns } from "@/components/ui/resolve-visible-columns";
 import { serviceStatusView } from "../_lib/service-status";
@@ -45,7 +45,7 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { company: 15, family: 11, service: 18, status: "6.5rem", cadence: "7rem", next: 17, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
+const COLUMN_WIDTHS = { company: 15, family: 16, service: 18, status: "6.5rem", cadence: "7rem", next: 17, start: "6.75rem", warnings: "10rem", billing: "8.5rem" };
 
 export interface ServicesTableProps {
   rows: ServiceTableRow[];
@@ -66,13 +66,11 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
   const columns = COLUMNS.filter((column) => shown.includes(column.key));
   return (
     <>
-      <div className="tools">
-        <>{search}</>
-        <div className="tools-r">
-          <ServicesArchivedMenu archived={archived} href={archivedHref} />
-          <ColumnsChooser tableId="services" columns={options} value={chosen} onChange={setChosen} />
-        </div>
-      </div>
+      <TableToolbar
+        search={search}
+        more={<ServicesArchivedMenu archived={archived} href={archivedHref} />}
+        columns={<ColumnsChooser tableId="services" columns={options} value={chosen} onChange={setChosen} />}
+      />
       <DataTable
         columns={columns}
         columnWidths={COLUMN_WIDTHS}        rows={rows}

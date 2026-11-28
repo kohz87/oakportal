@@ -12,6 +12,7 @@ import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { notifyCompletion, type IssuedForMail } from "./notify-completion";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
 import { storeIssuedArtifact } from "./store-issued-artifact";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type CompletionOutcome = "done" | "skipped" | "failed";
 
@@ -77,7 +78,7 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
     try {
       await onEnvelopeCompleted(ctx, envelopeId);
     } catch (activationError) {
-      console.error("Agreement activation after e-signing failed", activationError);
+      logUnexpectedError("Agreement activation after e-signing failed", activationError);
     }
     try {
       const base = publicBaseUrl();
@@ -89,11 +90,11 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
         new Date(),
       );
     } catch (mailError) {
-      console.error("E-signing completion mail failed", mailError);
+      logUnexpectedError("E-signing completion mail failed", mailError);
     }
     return "done";
   } catch (error) {
-    console.error("E-signing completion failed", error);
+    logUnexpectedError("E-signing completion failed", error);
     await markCompletionFailed(ctx, envelopeId, claimId, error);
     return "failed";
   }

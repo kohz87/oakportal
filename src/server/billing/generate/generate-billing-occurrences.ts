@@ -9,6 +9,7 @@ import { assertPersonCtx } from "../assert-person-ctx";
 import { GENERATION_TRANSACTION_OPTIONS } from "../billing-limits";
 import { cancelOrphanOccurrences } from "./cancel-orphan-occurrences";
 import { cancelUnmatchedOccurrences } from "./cancel-unmatched-occurrences";
+import { reopenPostpaidOccurrences } from "./reopen-postpaid-occurrences";
 import { generatePostpaidOccurrences } from "./generate-postpaid-occurrences";
 import { generatePrepaidOccurrences } from "./generate-prepaid-occurrences";
 import { realignMatchedOccurrenceDates } from "./realign-matched-occurrence-dates";
@@ -28,7 +29,8 @@ export async function generateBillingOccurrences(ctx: Ctx, input: unknown): Prom
   return getScopedDb(ctx).$transaction(async (tx) => {
     const prepaid = await generatePrepaidOccurrences(tx, ctx.workspaceId, window);
     const created = prepaid.created + (await generatePostpaidOccurrences(tx, ctx.workspaceId, window));
-    const realigned = await realignMatchedOccurrenceDates(tx, prepaid.expected);
+    const reopenedPostpaid = await reopenPostpaidOccurrences(tx);
+    const realigned = reopenedPostpaid + (await realignMatchedOccurrenceDates(tx, prepaid.expected));
     const replaced = await cancelUnmatchedOccurrences(tx, prepaid.expected, window);
     const recalculated = realigned + (await syncOpenOccurrenceAmounts(tx));
     const cancelled = replaced + (await cancelOrphanOccurrences(tx));

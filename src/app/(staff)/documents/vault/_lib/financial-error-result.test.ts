@@ -11,6 +11,6 @@ describe("financialErrorResult", () => {
   });
 
   it("hides anything that is not an application error", () => {
-    expect(financialErrorResult(new Error("connection string leaked"))).toEqual({ ok: false, message: "Something went wrong. Try again." });
+    expect(financialErrorResult(new Error("connection string leaked"))).toEqual({ ok: false, message: expect.stringMatching(/^Something went wrong\. Try again\. \(Reference [0-9a-f]{8}\)$/) });
   });
 });

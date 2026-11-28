@@ -1,0 +1,16 @@
+/* Task board: pipeline chips and the "Show all" fold of a long column. */
+.board-pipelines{margin:0 0 12px}
+.board-more{display:grid;gap:10px}
+.board-more>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 2px}
+
+/* Deadline calendar: a phone day is about 45px wide, so it shows a count instead of unlabeled bars and clipped names. */
+.cal-count{display:none}
+@media(max-width:600px){
+  .cal-day .cal-chip.cal-chip.cal-chip,.cal-day .cal-more{display:none}
+  .cal-day .cal-count{display:inline-block;align-self:flex-start;min-width:18px;padding:0 5px;border-radius:9px;background:var(--oakSoft);color:var(--oakDeep);font-size:11px;font-weight:700;text-align:center}
+  .cal-day .cal-hol{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cal-day{position:relative}
+}
+
+/* Setup dialogs: a fold for the reference names. */
+.fold-more>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}

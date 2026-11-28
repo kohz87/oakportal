@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import { logCommunicationAction, type LogCommunicationState } from "../actions/log-communication-action";
 import { channelLabel } from "@/lib/labels/channel-label";
@@ -38,18 +39,13 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
     if (state.ok) onDone();
   }, [state, onDone]);
 
-  const companyOptions: SelectOption[] | null = companies
-    ? companies.length > 0
-      ? [...companies]
-      : [{ value: "", label: "No companies yet" }]
-    : null;
   const messages = Object.values(state.fieldErrors ?? {}).flat();
 
   return (
     <form action={formAction} className="co-form">
-      {companyOptions ? (
+      {companies ? (
         <Field label="Company">
-          <SelectInput name="companyId" options={companyOptions} required />
+          <CompanyPicker name="companyId" options={companies} required />
         </Field>
       ) : null}
       <Field label="Channel">

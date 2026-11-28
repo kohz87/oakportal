@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
@@ -36,11 +37,7 @@ export function EditTaskForm(props: EditTaskFormProps) {
       </Field>
       {props.companies ? (
         <Field label="Company">
-          <SelectInput
-            name="companyId"
-            options={[{ value: "", label: "No company" }, ...props.companies]}
-            defaultValue={props.companyId}
-          />
+          <CompanyPicker name="companyId" options={props.companies} defaultValue={props.companyId} emptyLabel="No company" />
         </Field>
       ) : null}
       <Field label="Owner">

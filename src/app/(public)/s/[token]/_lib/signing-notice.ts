@@ -1,4 +1,5 @@
 import { AppError } from "@/lib/errors";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type SigningNoticeCode =
   | "consented"
@@ -21,7 +22,7 @@ export function noticeForError(err: unknown): SigningNoticeCode {
     if (err.code === "CONFLICT") return "conflict";
     if (err.code === "NOT_FOUND") return "conflict";
   }
-  console.error("Signing action failed", err);
+  logUnexpectedError("Signing action failed", err);
   return "failed";
 }
 

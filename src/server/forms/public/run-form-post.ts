@@ -14,6 +14,7 @@ import type { FormPostTarget } from "./form-post-target";
 import { noticeCodeOfFormError } from "./notice-code-of-form-error";
 import { resolveFormByPublicId } from "./resolve-form-by-public-id";
 import { seeOther } from "./see-other";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export type FormPostHandler = (ctx: Ctx, form: FormData, target: FormPostTarget) => Promise<string>;
 
@@ -50,7 +51,7 @@ export async function runFormPost(request: Request, publicId: string, handle: Fo
   try {
     return seeOther(await handle(ctx, capped.form, target));
   } catch (err) {
-    if (!(err instanceof AppError)) console.error("Public form post failed", err);
+    if (!(err instanceof AppError)) logUnexpectedError("Public form post failed", err);
     return seeOther(formPagePath(canonicalId, { draft, link, msg: noticeCodeOfFormError(err) }));
   }
 }

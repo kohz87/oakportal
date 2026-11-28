@@ -10,6 +10,8 @@ export type ServiceStatusFilter = (typeof SERVICE_STATUS_FILTERS)[number];
 
 export const rosterSchema = z.object({
   limit: z.number().int().min(1).max(500).default(200),
+  /** The page of companies, from 1. */
+  page: z.number().int().min(1).max(100000).default(1),
   status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
   // Matches company name, UEN or service name.
   q: z.string().trim().max(100).optional(),

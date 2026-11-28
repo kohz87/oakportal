@@ -9,7 +9,7 @@ import { PermissionError } from "@/lib/errors";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { countOverdueDeadlines } from "@/server/deadlines/count-overdue-deadlines";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { deadlineHref } from "./_lib/deadline-href";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/parse-deadline-search";
@@ -39,14 +39,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     listDeadlines(ctx, { status: ["OPEN"], limit: 1 }),
     listDeadlines(ctx, { status: ["COMPLETED"], limit: 1 }),
     listDeadlines(ctx, { unconfirmed: true, limit: 1 }),
-    listCompanies(ctx, { limit: 500 }),
+    loadCompanyChoices(ctx, [search.companyId]),
     listWorkspaceMembers(ctx),
   ]);
   const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total, unconfirmed: unconfirmed.total };
   const viewHrefs = Object.fromEntries(
     DEADLINE_VIEWS.map((view) => [view, deadlineHref(search, { view, page: 1, deadline: undefined })]),
   );
-  const companyOptions = companies.rows.map((company) => ({ value: company.id, label: company.name }));
+  const companyOptions = companies ?? [];
   const ownerOptions = members.map((member) => ({ value: member.id, label: member.name }));
   return (
     <>

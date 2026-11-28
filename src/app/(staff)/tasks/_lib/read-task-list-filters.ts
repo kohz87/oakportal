@@ -12,6 +12,8 @@ export type TaskListFilters = {
   companyId: string | undefined;
   ownerId: string | undefined;
   q: string;
+  /** Board only: the pipeline (by name) whose stages are the columns. */
+  pipeline: string | undefined;
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -28,5 +30,6 @@ export function readTaskListFilters(params: SearchParams): TaskListFilters {
     companyId: cleanId(firstParam(params.company)),
     ownerId: cleanId(firstParam(params.owner)),
     q: (firstParam(params.q) ?? "").trim().slice(0, 200),
+    pipeline: (firstParam(params.pipeline) ?? "").trim().slice(0, 120) || undefined,
   };
 }

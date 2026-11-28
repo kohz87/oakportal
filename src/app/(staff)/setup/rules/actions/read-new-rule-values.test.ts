@@ -16,4 +16,13 @@ describe("readNewRuleValues", () => {
     expect(values.milestoneType).toBe("STATUTORY");
     expect(values.simple).toMatchObject({ kind: "ADD_MONTHS_MONTH_END", source: "accountsDueDate", amount: "6" });
   });
+
+  it("makes the rule code and milestone key from the names when they are left blank", () => {
+    const data = new FormData();
+    data.set("name", "Annual return");
+    data.set("milestoneName", "First reminder");
+    const values = readNewRuleValues(data);
+    expect(values.code).toBe("SG_ANNUAL_RETURN");
+    expect(values.milestoneKey).toBe("first-reminder");
+  });
 });

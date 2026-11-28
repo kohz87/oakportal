@@ -21,4 +21,15 @@ describe("services search", () => {
     expect(servicesHref({ status: "ended" }, { family: "Payroll" })).toBe("/services?status=ended&family=Payroll");
     expect(servicesHref({ status: "ended" }, { status: "active" })).toBe("/services");
   });
+
+  it("keeps the page when a service opens or closes, and starts at page 1 when the search, status or family changes", () => {
+    expect(parseServicesSearch({ page: "3" }).page).toBe(3);
+    expect(parseServicesSearch({ page: "x" }).page).toBeUndefined();
+    expect(servicesHref({ q: "Kopi", page: 2 }, { service: "s1" })).toBe("/services?q=Kopi&page=2&service=s1");
+    expect(servicesHref({ q: "Kopi", page: 2, service: "s1" }, { service: undefined })).toBe("/services?q=Kopi&page=2");
+    expect(servicesHref({ q: "Kopi", page: 2 }, { q: undefined })).toBe("/services");
+    expect(servicesHref({ page: 2 }, { status: "paused" })).toBe("/services?status=paused");
+    expect(servicesHref({ page: 2 }, { family: "Payroll" })).toBe("/services?family=Payroll");
+    expect(servicesHref({ page: 2 }, { page: undefined })).toBe("/services");
+  });
 });

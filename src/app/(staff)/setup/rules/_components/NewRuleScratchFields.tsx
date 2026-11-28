@@ -15,9 +15,6 @@ export function NewRuleScratchFields({ invalid }: { invalid: ReadonlySet<string>
   const [simple, setSimple] = useState<SimpleExpressionDraft>({ ...DEFAULT_SIMPLE_EXPRESSION });
   return (
     <div className="stack form-gap">
-      <Field label="Code">
-        <TextInput name="code" required autoComplete="off" placeholder="SG_EXAMPLE" aria-invalid={bad("code")} />
-      </Field>
       <Field label="Rule name">
         <TextInput name="name" required aria-invalid={bad("name")} />
       </Field>
@@ -25,10 +22,7 @@ export function NewRuleScratchFields({ invalid }: { invalid: ReadonlySet<string>
         <TextArea name="description" rows={2} />
       </Field>
       <RecurrenceFields value={recurrence} onChange={setRecurrence} />
-      <h3>First milestone</h3>
-      <Field label="Key">
-        <TextInput name="milestoneKey" required placeholder="due" aria-invalid={bad("milestoneKey")} />
-      </Field>
+      <h3>First date to track</h3>
       <Field label="Name">
         <TextInput name="milestoneName" required aria-invalid={bad("milestoneName")} />
       </Field>
@@ -36,6 +30,18 @@ export function NewRuleScratchFields({ invalid }: { invalid: ReadonlySet<string>
         <SelectInput name="milestoneType" options={MILESTONE_TYPE_OPTIONS} defaultValue="STATUTORY" />
       </Field>
       <MilestoneSimpleFields value={simple} onChange={setSimple} />
+      <details className="fold-more" open={bad("code") || bad("milestoneKey") ? true : undefined}>
+        <summary>Reference names (made from the names above)</summary>
+        <div className="stack form-gap">
+          <p className="foot-note">Left blank, these are made from the names above.</p>
+          <Field label="Rule reference (optional)">
+            <TextInput name="code" autoComplete="off" aria-invalid={bad("code")} />
+          </Field>
+          <Field label="Date reference (optional)">
+            <TextInput name="milestoneKey" autoComplete="off" aria-invalid={bad("milestoneKey")} />
+          </Field>
+        </div>
+      </details>
       <input type="hidden" name="recurrenceKind" value={recurrence.kind} />
       <input type="hidden" name="recurrenceInterval" value={recurrence.interval} />
       <input type="hidden" name="expressionKind" value={simple.kind} />

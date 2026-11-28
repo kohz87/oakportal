@@ -1,0 +1,28 @@
+/* The table toolbar (TableToolbar): search and filters on the left, "..." then Columns on the right, one row at every width. */
+.tbar{flex-wrap:nowrap;align-items:center;gap:10px}
+.tbar-l{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.tbar-l>.filter{flex:1 1 140px;min-width:0;max-width:360px}
+.tbar-r{flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
+.tbar-r>*{flex:0 0 auto}
+.tbar .btn,.tbar .chip,.tbar .pill{flex-shrink:0;white-space:nowrap}
+@media (max-width:600px){
+  /* On a phone the search takes its own full-width row above the filters and the "..." and Columns buttons. */
+  .tbar{flex-wrap:wrap}
+  .tbar-l{display:contents}
+  .tbar-l>:first-child{order:0;flex:1 1 100%;max-width:none;min-width:0}
+  .tbar-l>:not(:first-child){order:1}
+  .tbar-r{order:2}
+  /* The menu hangs from the right-hand group, not from the narrow "..." button, so it stays inside the card. */
+  .tbar-r{position:relative}
+  .tbar-r>.colsel,.tbar-r>.co-more{position:static}
+  .tbar-r .pop{right:0;left:auto;min-width:0;width:min(300px,calc(100vw - 48px))}
+}
+
+/* Company picker (CompanyPicker): the chosen name in a text field, matches in a list under it. */
+.cpick{position:relative;display:block;min-width:0}
+.cpick-list{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:49;display:flex;flex-direction:column;max-height:260px;overflow-y:auto;padding:6px;border-radius:14px;background:var(--card);box-shadow:var(--shadow),0 24px 48px -24px rgba(0,0,0,.35);font-weight:400}
+.cpick-opt{display:block;padding:8px 10px;border-radius:10px;font-size:14px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.cpick-opt.on,.cpick-opt:hover{background:var(--soft)}
+.cpick-opt[aria-selected=true]{font-weight:600}
+.cpick-opt.mut{color:var(--muted)}
+.cpick-note{display:block;padding:6px 10px;font-size:12.5px;color:var(--muted)}

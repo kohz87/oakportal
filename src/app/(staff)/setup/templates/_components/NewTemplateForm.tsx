@@ -26,7 +26,7 @@ export function NewTemplateForm({ onCancel }: { onCancel: () => void }) {
   return (
     <form onSubmit={submit} className="stack">
       <Field label="Name">
-        <TextInput name="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} autoFocus />
+        <TextInput name="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       {error ? <p role="alert" className="form-error full">{error}</p> : null}
       <div className="acts">

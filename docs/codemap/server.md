@@ -1214,6 +1214,7 @@ src/server/companies/keep-past-financial-periods.ts — Saves periods that ended
 src/server/companies/list-financial-periods.ts — Lists stored and derived periods with review flags
 src/server/companies/remove-financial-period.ts — Removes a stored period, audit, re-plan
 src/server/companies/resume-archived-services.ts — Resumes only the services the archive paused, found via audit rows
+src/server/companies/list-company-options.ts — Id and name company options for the picker: type-ahead search, chosen ids first, companies:read
 
 ## src/server/vault/financial (financial reading of vault documents)
 src/server/vault/financial/ai-reply-schema.ts — What the model must return
@@ -1460,6 +1461,9 @@ tests/integration/upload-route.test.ts — Public POST /r/[token]/upload route r
 tests/integration/version-and-partial-fixes.test.ts — Tests for M20 (new version binned and restored) and M21 (archive refused while in use)
 tests/integration/forms-public-failed-submit-keeps-draft-file.test.ts — Failed submit keeps the draft file; successful submit removes the replaced one
 tests/integration/review-round-fixes.test.ts — Failing-first tests for the five review items
+tests/integration/billing-postpaid-reopen.test.ts — Postpaid reopen and Not required tests
+tests/integration/company-picker.test.ts — Company options and Services roster paging tests
+tests/integration/task-board-pipelines.test.ts — Tests the per-pipeline counts and the pipelineId list filter
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
@@ -1503,6 +1507,9 @@ src/server/migration-import/remove/delete-oakcloud-import.ts — Deletes an impo
 src/server/home/first-step.ts — Type for one line of the Home first-steps list
 src/server/home/load-first-steps.ts — What a brand-new firm still has to set up, shown per permission; null once it has a company or nothing is visible
 src/server/home/active-company-filter.ts — Where-fragments that hide rows of archived companies, keeping rows with no company
+src/server/home/build-system-notices.test.ts — Unit test for the notice builder
+src/server/home/build-system-notices.ts — Builds the mail and scheduler notice texts
+src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update)
 src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
 src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)

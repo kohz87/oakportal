@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui";
 import { useToastedAction } from "../../../../_shared/use-toasted-action";
 import { remindSignersAction } from "../actions/remind-signers-action";
-import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
+import { IDLE_ESIGNING_STATE } from "../_lib/esigning-idle-state";
 
 // Header button: emails every waiting signer their existing link again (once an hour; links and access-code locks are untouched).
 // The outcome shows as a toast, so a long note never stretches the button in the page header.

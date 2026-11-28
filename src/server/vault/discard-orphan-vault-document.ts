@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 // Moves a vault document to the bin when the step after its upload failed (for example the request item could not be
 // marked received). Internal compensation, not a staff action: it needs no permission and never throws, so it
@@ -20,6 +21,6 @@ export async function discardOrphanVaultDocument(ctx: Ctx, documentId: string, r
       });
     });
   } catch (err) {
-    console.error("Could not bin an orphaned upload", documentId, err);
+    logUnexpectedError("Could not bin an orphaned upload", err);
   }
 }

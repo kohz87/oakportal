@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DataTable, Pill, type DataColumn, ColumnsChooser } from "@/components/ui";
+import { DataTable, Pill, type DataColumn, ColumnsChooser, TableToolbar } from "@/components/ui";
 import { resolveVisibleColumns, type ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { taskDrawerHref } from "../_lib/task-drawer-href";
 import type { TaskRowView } from "../_lib/to-task-view";
@@ -56,13 +56,7 @@ export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
   const columns = ALL_COLUMNS.filter((column) => shown.includes(column.key));
   return (
     <>
-      <div className="tools">
-        <>{search}</>
-        <div className="tools-r">
-          <>{filters}</>
-          <ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />
-        </div>
-      </div>
+      <TableToolbar search={search} more={filters} columns={<ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />} />
       <DataTable
         columns={columns}
         columnWidths={COLUMN_WIDTHS}

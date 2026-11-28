@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
+import { MenuPop } from "@/components/ui/MenuPop";
 import { initials } from "@/components/ui/initials";
 import { useDismiss } from "./useDismiss";
 import { useTheme } from "./use-theme";
@@ -33,7 +34,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
         {initials(user.name)}
       </button>
       {open ? (
-        <div className="pop">
+        <MenuPop label="Profile">
           <div className="pop-head">
             <b>{user.name}</b>
             <span>{user.role}</span>
@@ -64,7 +65,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
               Log out
             </button>
           </form>
-        </div>
+        </MenuPop>
       ) : null}
     </span>
   );

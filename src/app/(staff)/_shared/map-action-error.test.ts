@@ -11,9 +11,9 @@ describe("mapActionError", () => {
     expect(mapActionError(new NotFoundError("Company not found.")).error).toBe("Company not found.");
   });
   it("hides unknown errors behind a generic line", () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const spy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const result = mapActionError(new Error("database password leaked"));
-    expect(result.error).toBe("Something went wrong. Try again.");
+    expect(result.error).toMatch(/^Something went wrong\. Try again\. \(Reference [0-9a-f]{8}\)$/);
     expect(JSON.stringify(result)).not.toContain("leaked");
     spy.mockRestore();
   });

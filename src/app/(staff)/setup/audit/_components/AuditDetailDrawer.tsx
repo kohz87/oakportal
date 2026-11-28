@@ -36,7 +36,8 @@ export function AuditDetailDrawer({ detail, closeHref }: AuditDetailDrawerProps)
   return (
     <Drawer open label="Audit entry" onClose={() => router.replace(closeHref)}>
       <div className="stack">
-        <h2 title={detail.action}>{humanizeEnum(detail.action)}</h2>        <Pill tone="blue">{detail.source}</Pill>
+        <h2 title={detail.action}>{humanizeEnum(detail.action)}</h2>
+        <Pill tone="blue">{detail.source}</Pill>
         <p>{detail.summary}</p>
         <KeyValue
           pairs={[

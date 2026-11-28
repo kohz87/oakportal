@@ -1,9 +1,10 @@
+import { readPage } from "@/lib/url/read-page";
 import { first } from "./first-search-text";
 
 export const SERVICE_STATUS_VIEWS = ["active", "paused", "ended", "all", "archived"] as const;
 export type ServiceStatusView = (typeof SERVICE_STATUS_VIEWS)[number];
 
-export type ServicesSearch = { q?: string; service?: string; status?: ServiceStatusView; family?: string };
+export type ServicesSearch = { q?: string; service?: string; status?: ServiceStatusView; family?: string; page?: number };
 
 type RawSearch = Record<string, string | string[] | undefined>;
 
@@ -16,5 +17,6 @@ export function parseServicesSearch(raw: RawSearch): ServicesSearch {
     service: first(raw.service, 64),
     status: (SERVICE_STATUS_VIEWS as readonly string[]).includes(status ?? "") && status !== "active" ? (status as ServiceStatusView) : undefined,
     family: first(raw.family, 200),
+    page: readPage(raw.page) > 1 ? readPage(raw.page) : undefined,
   };
 }

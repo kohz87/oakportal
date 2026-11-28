@@ -26,6 +26,7 @@ import { VaultLinksPanel } from "./_components/VaultLinksPanel";
 import { VaultSplitButton } from "./_components/VaultSplitButton";
 import { VaultTagsPanel } from "./_components/VaultTagsPanel";
 import { VaultViewer } from "./_components/VaultViewer";
+import { pendingHeadAction } from "./_lib/pending-head-action";
 import { splitBlockedReason } from "./_lib/split-blocked-reason";
 import { mergeOptionList } from "./_lib/merge-option-list";
 import { queueStatusTone } from "../_lib/queue-status-tone";
@@ -70,6 +71,14 @@ export default async function Page({ params, searchParams }: PageProps) {
   });
   const models = financialMode === "none" ? null : await listFinancialModelOptions(ctx);
   const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
+  const headAction = pendingHeadAction({
+    documentId: doc.id,
+    pending: statusLabel === "Pending review",
+    deleted: Boolean(doc.deletedAt),
+    financialMode,
+    hasReading: view !== null,
+    approved: view?.reviewStatus === "APPROVED",
+  });
   const linkCandidates = others.rows.filter((row) => row.id !== doc.id).map((row) => ({ id: row.id, fileName: row.fileName }));
   const splitCount = detail.links.filter((link) => link.direction === "to" && (link.notes ?? "").startsWith("Split from")).length;
   const contactIds = detail.contacts.map((contact) => contact.contactId);
@@ -94,9 +103,9 @@ export default async function Page({ params, searchParams }: PageProps) {
                   Send for signing
                 </ButtonLink>
                 <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />
-                {financialMode !== "none" && view && view.reviewStatus !== "APPROVED" ? (
-                  <ButtonLink href="#financial" variant="primary">
-                    Review and approve
+                {headAction ? (
+                  <ButtonLink href={headAction.href} variant="primary">
+                    {headAction.label}
                   </ButtonLink>
                 ) : null}
               </>

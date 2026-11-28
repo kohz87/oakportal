@@ -6,6 +6,7 @@ import { allowDownloadGet } from "./_lib/allow-download-get";
 import { downloadHeaders } from "./_lib/download-headers";
 import { parseDownloadQuery } from "./_lib/parse-download-query";
 import { plainText } from "./_lib/plain-text";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 // Signed completion download: <base>/verify/<certificate id>/download?a=<artifact>&x=<expiry>&s=<signature>.
 // Order: server action and RSC refusal, certificate id, rate limit per IP and certificate, query check, then the signed read.
@@ -21,7 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   try {
     download = await readSignedDownload({ certificateId: id, ...query, now: new Date() });
   } catch (err) {
-    console.error("Signed download failed", err);
+    logUnexpectedError("Signed download failed", err);
     return plainText(404, "Not found");
   }
   if (!download) return plainText(404, "Not found");

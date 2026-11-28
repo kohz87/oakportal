@@ -181,6 +181,9 @@ src/lib/log/redact-value.ts — Copies a value for logging with sensitive keys r
 src/lib/log/redact.test.ts — Tests for redaction
 src/lib/log/redact.ts — Redacts sensitive keys in log data
 src/lib/log/should-log.ts — Whether a message at a level should be written
+src/lib/log/error-code-of.ts — Short string code of a thrown value, if any
+src/lib/log/first-line.ts — First non-empty line of a text, shortened, for safe logging
+src/lib/log/log-unexpected-error.ts — Logs an unexpected error once through the redacting logger and returns an 8-character error id
 
 ## src/lib/mail
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
@@ -311,6 +314,9 @@ src/lib/labels/stage-label.test.ts — Tests for stage-label
 src/lib/labels/stage-label.ts — Readable name for a company lifecycle stage
 src/lib/labels/stage-tone.test.ts — Tests for stage-tone
 src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
+src/lib/labels/dead-link-text.ts — One title and one sentence for every dead client link
+src/lib/labels/plain-audit-summary.test.ts — Tests for it
+src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
@@ -666,6 +672,7 @@ src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records 
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
 src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
 src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
+src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
@@ -802,5 +809,8 @@ src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a
 src/lib/http/content-disposition.test.ts — Tests for that helper.
 src/lib/http/content-disposition.ts — Shared Content-Disposition builder (ASCII fallback plus RFC 5987 UTF-8 name).
 src/lib/jobs/jobs/forms-cleanup.test.ts — New mocked test for M1.
+src/lib/jobs/scheduler-status.ts — Reports whether SCHEDULER_ENABLED is on
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
+src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
+src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)

@@ -4,6 +4,7 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
 import {
   ColumnsChooser,
+  TableToolbar,
   DataTable,
   StatusPill,
   type DataColumn,
@@ -39,13 +40,7 @@ export function EsigningQueueTable({ rows, search, views }: EsigningQueueTablePr
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="tools">
-        <>{search}</>
-        <span className="acts">
-          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-          <>{views}</>
-        </span>
-      </div>
+      <TableToolbar search={search} more={views} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}

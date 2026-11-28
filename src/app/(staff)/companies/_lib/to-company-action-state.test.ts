@@ -14,6 +14,6 @@ describe("toCompanyActionState", () => {
   });
   it("hides unknown errors behind a generic message", () => {
     const state = toCompanyActionState(new Error("connect ECONNREFUSED 10.0.0.5:5432"));
-    expect(state).toEqual({ ok: false, error: "Could not save the company. Try again." });
+    expect(state).toEqual({ ok: false, error: expect.stringMatching(/^Could not save the company\. Try again\. \(Reference [0-9a-f]{8}\)$/) });
   });
 });

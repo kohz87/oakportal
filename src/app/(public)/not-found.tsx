@@ -1,12 +1,8 @@
 import { AuthCard } from "@/components/auth/AuthCard";
+import { DEAD_LINK_TEXT, DEAD_LINK_TITLE } from "@/lib/labels/dead-link-text";
 
 // Shown when a client link (signing, form, request, certificate) does not match anything. Says nothing about why.
 // No button: clients have nowhere to go from here, and the sign-in page is not on the public host.
 export default function PublicNotFound() {
-  return (
-    <AuthCard
-      title="This link is not valid"
-      subtitle="It may have expired, been replaced or been typed incorrectly. Ask the person who sent it for a fresh link."
-    />
-  );
+  return <AuthCard title={DEAD_LINK_TITLE} subtitle={DEAD_LINK_TEXT} />;
 }

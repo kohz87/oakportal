@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { Button, Dialog, Field, TextInput, useToast } from "@/components/ui";
 import { fixRecipientEmailAction } from "../actions/fix-recipient-email-action";
-import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
+import { IDLE_ESIGNING_STATE } from "../_lib/esigning-idle-state";
 import { EsigningMessage } from "./EsigningMessage";
 
 export interface FixRecipientEmailFormProps {

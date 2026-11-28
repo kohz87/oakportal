@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import { assignServiceAction } from "../actions/assign-service-action";
 import type { ActionState } from "../../_shared/action-result";
 import { FormError } from "../../_shared/FormError";
 
 export interface AssignServiceFormProps {
-  companies: SelectOption[];
+  companies: SelectOption[] | null;
   variants: SelectOption[];
   onDone: () => void;
 }
@@ -19,7 +20,7 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
-  if (variants.length === 0 || companies.length === 0) {
+  if (variants.length === 0 || companies === null || companies.length === 0) {
     return (
       <div className="work-form">
         <p className="mut">
@@ -33,7 +34,7 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
   return (
     <form action={formAction} className="work-form">
       <Field label="Client">
-        <SelectInput name="companyId" options={companies} />
+        <CompanyPicker name="companyId" options={companies} required />
       </Field>
       <Field label="Service">
         <SelectInput name="serviceVariantId" options={variants} />

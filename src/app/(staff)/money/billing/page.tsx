@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { ButtonLink, EmptyState, PageHead, type SelectOption } from "@/components/ui";
+import { Suspense } from "react";
+import { ButtonLink, EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { listBillingOccurrences } from "@/server/billing/list/list-billing-occurrences";
 import { listBillingFamilies } from "@/server/billing/list/list-billing-families";
 import { listBillingCoverage } from "@/server/billing/coverage/list-billing-coverage";
@@ -38,17 +39,14 @@ export default async function Page({ searchParams }: PageProps) {
     return <EmptyState title="You cannot see billing" description="Ask an administrator for billing access." />;
   }
   const today = singaporeDayKey(new Date());
-  const canCompanies = await hasPermission(ctx, "companies", "read");
   const [list, banner, outside, companies, families] = await Promise.all([
     listBillingOccurrences(ctx, filter),
     listBillingCoverage(ctx),
     listOutsideEngagement(ctx, today),
-    canCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
+    loadCompanyChoices(ctx, [filter.companyId]),
     listBillingFamilies(ctx),
   ]);
-  const companyOptions: SelectOption[] | null = companies
-    ? companies.rows.map((row) => ({ value: row.id, label: row.name }))
-    : null;
+  const companyOptions: SelectOption[] | null = companies;
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   // The provider is keyed on the tab and filters (company scope included), so ticked rows never carry over to a view where they are not on screen.
   return (
@@ -79,7 +77,12 @@ export default async function Page({ searchParams }: PageProps) {
             rows={list.items}
             emptyText="No billing to show"
             emptyHint="Billing comes from the fee lines on client services. If you have some, change the filters or the company selector."
-            filters={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}
+            search={
+              <Suspense fallback={null}>
+                <InlineSearch placeholder="Search company or fee line" />
+              </Suspense>
+            }
+            more={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}
           />
         </section>
         <aside className="side-col">

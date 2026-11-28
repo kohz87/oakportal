@@ -3,6 +3,7 @@ import type { AuditPageFilter } from "@/server/audit-log/schemas";
 import { formatDateTime } from "@/lib/time/format";
 import { auditChannelLabel } from "./audit-channel-label";
 import { auditHref } from "./audit-href";
+import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { actionTone } from "./audit-action-tone";
 
 export interface AuditListRow {
@@ -34,7 +35,7 @@ export function toAuditRowView(row: AuditListRow, filter: AuditPageFilter): Audi
     time: formatDateTime(row.at).replace(", ", " "),
     action: row.action,
     tone: actionTone(row.action),
-    summary: row.summary,
+    summary: plainAuditSummary(row.summary),
     actor: row.actorName,
     source: auditChannelLabel(row.channel, row.resource),
     viaMcp: row.channel === "MCP",

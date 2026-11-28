@@ -1,4 +1,5 @@
 import { AuthCard } from "@/components/auth/AuthCard";
+import { DEAD_LINK_TEXT, DEAD_LINK_TITLE } from "@/lib/labels/dead-link-text";
 
 export interface PublicStateCardProps {
   state: "inactive" | "cancelled" | "expired";
@@ -23,9 +24,6 @@ export function PublicStateCard({ state }: PublicStateCardProps) {
     );
   }
   return (
-    <AuthCard
-      title="This link is not active"
-      subtitle="Ask the person who sent it to check the link and send it again."
-    />
+<AuthCard title={DEAD_LINK_TITLE} subtitle={DEAD_LINK_TEXT} />
   );
 }

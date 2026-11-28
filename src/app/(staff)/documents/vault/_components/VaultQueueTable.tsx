@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import {
   ColumnsChooser,
+  TableToolbar,
   DataTable,
   Pill,
   type DataColumn,
@@ -42,7 +43,7 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
-const COLUMN_WIDTHS = { fileName: 24, companyName: 16, statusLabel: "9.75rem", category: 12, vendor: 14, amount: "7.5rem", subCategory: 12, documentNumber: 11, documentDate: "7rem", financialStatus: "8.5rem", documentType: 10, pages: "5rem", uploaded: "7.5rem" };
+const COLUMN_WIDTHS = { fileName: 30, companyName: 16, statusLabel: "9.75rem", category: 12, vendor: 14, amount: "7.5rem", subCategory: 12, documentNumber: 11, documentDate: "7rem", financialStatus: "8.5rem", documentType: 10, pages: "5rem", uploaded: "7.5rem" };
 
 const TABLE_ID = "vault-v2";
 const OPTIONAL_KEYS: readonly string[] = ["subCategory", "documentNumber", "documentDate", "financialStatus", "documentType", "pages", "uploaded"];
@@ -55,7 +56,7 @@ export interface VaultQueueTableProps {
   q: string;
   /** The search and filters, shown on the left of the same row as the Columns button. */
   toolbar: ReactNode;
-  /** The "…" menu with the category and company filters, after the Columns button. */
+  /** The "…" menu with the category and company filters, before the Columns button. */
   more: ReactNode;
 }
 
@@ -64,13 +65,7 @@ export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="tools">
-        <>{toolbar}</>
-        <div className="co-tools-r">
-          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-          <>{more}</>
-        </div>
-      </div>
+      <TableToolbar search={toolbar} more={more} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}

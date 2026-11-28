@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, Pill, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { BILLING_BULK_LIMIT } from "@/server/billing/billing-limits";
@@ -18,13 +18,15 @@ export interface BillingTableProps {
   rows: OccurrenceDto[];
   emptyText: string;
   emptyHint?: string;
-  /** The search box and the filters button, shown at the left of the card's toolbar. */
-  filters: ReactNode;
+  /** The search box, at the left of the card's toolbar. */
+  search: ReactNode;
+  /** The "..." filters menu, at the right of the toolbar before Columns. */
+  more: ReactNode;
 }
 
 // The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
 // pill and Waive per row (other actions open from the company name).
-export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTableProps) {
+export function BillingTable({ rows, emptyText, emptyHint, search, more }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
   const { selected, toggle } = useBillingSelection();
@@ -58,10 +60,7 @@ export function BillingTable({ rows, emptyText, emptyHint, filters }: BillingTab
 
   return (
     <div className="stack billing-table">
-      <div className="tools">
-        <div className="tools-l fill">{filters}</div>
-        <ColumnsChooser tableId={BILLING_TABLE_ID} columns={BILLING_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
-      </div>
+      <TableToolbar search={search} more={more} columns={<ColumnsChooser tableId={BILLING_TABLE_ID} columns={BILLING_COLUMN_OPTIONS} value={visible} onChange={setVisible} />} />
       <DataTable
         columns={columns}
         rows={views}

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { Button, Dialog, Field, TextArea } from "@/components/ui";
 import { voidEnvelopeAction } from "../actions/void-envelope-action";
-import { IDLE_ESIGNING_STATE } from "../_lib/esigning-action-state";
+import { IDLE_ESIGNING_STATE } from "../_lib/esigning-idle-state";
 import { EsigningMessage } from "./EsigningMessage";
 
 // The Void button opens a confirmation. Signatures already given stay in the audit trail.

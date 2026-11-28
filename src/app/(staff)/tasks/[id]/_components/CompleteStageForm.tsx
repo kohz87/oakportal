@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
@@ -29,7 +30,7 @@ export function CompleteStageForm({ stageId, outcome, companies }: CompleteStage
           </Field>
           <Field label={recordLabel(outcome)}>
             {outcome === "COMPANY" && companies ? (
-              <SelectInput name="recordId" options={[{ value: "", label: "Choose a company" }, ...companies]} defaultValue="" />
+              <CompanyPicker name="recordId" options={companies} emptyLabel="Choose a company" />
             ) : (
               <TextInput name="recordId" autoComplete="off" />
             )}

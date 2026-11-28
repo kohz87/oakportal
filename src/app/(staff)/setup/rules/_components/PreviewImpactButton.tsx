@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ListRow, Pill } from "@/components/ui";
+import { Button, Dialog } from "@/components/ui";
+import { ImpactRow } from "./ImpactRow";
 import type { ImpactRowView } from "../_lib/to-impact-rows";
 
 export interface PreviewImpactButtonProps {
@@ -10,6 +11,8 @@ export interface PreviewImpactButtonProps {
   openCount: number;
   closedCount: number;
 }
+
+const SHOWN_FIRST = 10;
 
 // "Preview impact" (mockup): a dialog listing the open deadlines that publishing a change would recalculate.
 export function PreviewImpactButton({ ruleName, rows, openCount, closedCount }: PreviewImpactButtonProps) {
@@ -24,14 +27,13 @@ export function PreviewImpactButton({ ruleName, rows, openCount, closedCount }: 
         <p className="mut">If you publish a change to {ruleName}, these open deadlines are recalculated:</p>
         <div className="list">
           {rows.length === 0 ? <p className="mut">No open deadlines use this rule yet.</p> : null}
-          {rows.map((row) => (
-            <ListRow
-              key={row.id}
-              title={row.companyName}
-              subtitle={row.period + " · due " + row.due}
-              right={<Pill tone={row.unconfirmed ? "blue" : "amber"}>{row.unconfirmed ? "To be confirmed" : "Pending filing"}</Pill>}
-            />
-          ))}
+          {rows.slice(0, SHOWN_FIRST).map((row) => <ImpactRow key={row.id} row={row} />)}
+          {rows.length > SHOWN_FIRST ? (
+            <details className="board-more">
+              <summary>Show all {rows.length}</summary>
+              {rows.slice(SHOWN_FIRST).map((row) => <ImpactRow key={row.id} row={row} />)}
+            </details>
+          ) : null}
         </div>
         <p className="foot-note">
           {openCount + (openCount === 1 ? " deadline" : " deadlines")} · filed ones never change

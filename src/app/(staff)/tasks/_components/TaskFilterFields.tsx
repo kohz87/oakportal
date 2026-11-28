@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Field, SelectInput, useUrlFilter, type SelectOption } from "@/components/ui";
 import type { TaskListFilters } from "../_lib/read-task-list-filters";
 
@@ -41,12 +42,7 @@ export function TaskFilterFields({ filters, companies, owners }: TaskFilterField
       </Field>
       {companies ? (
         <Field label="Company">
-          <SelectInput
-            name="company"
-            options={[{ value: "", label: "Any company" }, ...companies]}
-            value={filters.companyId ?? ""}
-            onChange={(e) => setFilter("company", e.target.value)}
-          />
+          <CompanyPicker name="company" options={companies} value={filters.companyId ?? ""} onChange={(id) => setFilter("company", id)} emptyLabel="Any company" />
         </Field>
       ) : null}
       <Field label="Owner">

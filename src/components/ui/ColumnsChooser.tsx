@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { MenuPop } from "./MenuPop";
 import { resolveVisibleColumns, type ColumnOption } from "./resolve-visible-columns";
 
 export interface ColumnsChooserProps {
@@ -53,7 +54,7 @@ export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsCho
         Columns {shown.length}/{columns.length}
       </button>
       {open ? (
-        <div className="pop" id={popId}>
+        <MenuPop label="Columns" id={popId}>
           {columns.filter((column) => column.label !== "").map((column) => (
             <label key={column.key}>
               <input
@@ -65,7 +66,7 @@ export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsCho
               {column.label}
             </label>
           ))}
-        </div>
+        </MenuPop>
       ) : null}
     </div>
   );

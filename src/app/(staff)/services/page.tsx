@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
+import { EmptyState, InlineSearch, PageHead, Pager, type SelectOption } from "@/components/ui";
+import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
 import { listCatalog } from "@/server/catalog/list-catalog";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { getServiceOwner } from "@/server/client-services/get-service-owner";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
 import { servicesHref } from "./_lib/services-href";
@@ -19,10 +20,14 @@ import { toServiceTableRow } from "./_lib/to-service-table-row";
 import { ServicesSwitches } from "./_components/ServicesSwitches";
 import { ServicesSearchActive } from "./_components/ServicesSearchActive";
 
+const ROSTER_PAGE_SIZE = 200;
+
 export const metadata: Metadata = { title: "Services · Oakportal" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const search = parseServicesSearch(await searchParams);
+  const rawSearch = await searchParams;
+  const search = parseServicesSearch(rawSearch);
+  const page = readPage(rawSearch.page);
   let ctx: Awaited<ReturnType<typeof requireCtx>>;
   try {
     ctx = await requireCtx();
@@ -38,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   );
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    roster = await getServicesRoster(ctx, { limit: 200, status: search.status ?? "active", q: search.q });
+    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page, status: search.status ?? "active", q: search.q });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -50,8 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     }
     throw err;
   }
-  const [companies, catalog] = await Promise.all([listCompanies(ctx, { limit: 500 }), listCatalog(ctx)]);
-  const companyOptions: SelectOption[] = companies.rows.map((company) => ({ value: company.id, label: company.name }));
+  const [companyOptions, catalog] = await Promise.all([loadCompanyChoices(ctx), listCatalog(ctx)]);
   const variantOptions: SelectOption[] = catalog.families
     .filter((family) => family.isActive && !family.archivedAt)
     .flatMap((family) =>
@@ -89,6 +93,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           }
         />
       </section>
+      <Pager page={page} pageSize={roster.pageSize} total={roster.totalCompanies} baseHref={servicesHref(search, { service: undefined, page: undefined })} noun={["company", "companies"]} label="Company pages" />
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner ? (

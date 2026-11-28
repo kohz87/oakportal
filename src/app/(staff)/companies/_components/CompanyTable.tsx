@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, useColumnVisibility, type SelectOption } from "@/components/ui";
+import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { listCompanies } from "@/server/companies/list-companies";
 import { fyeLabel } from "@/lib/labels/fye-label";
@@ -9,6 +9,7 @@ import { riskLabel } from "@/lib/labels/risk-label";
 import { riskTone } from "@/lib/labels/risk-tone";
 import { stageLabel } from "@/lib/labels/stage-label";
 import { stageTone } from "@/lib/labels/stage-tone";
+import { companyEmptyText } from "../_lib/company-empty-text";
 import { toCompanyRowView, type CompanyRowView } from "../_lib/to-company-row-view";
 import { CompanyBulkBar } from "./CompanyBulkBar";
 import { CompanyMoreMenu } from "./CompanyMoreMenu";
@@ -65,12 +66,14 @@ export interface CompanyTableProps {
   views: ReactNode;
   /** How many of the Views menu filters are set ("My companies"). */
   viewsActive: number;
+  /** The search text, so an empty result says nothing matches it. */
+  searchText?: string;
 }
 
 // Companies list as in the mockup: company (bold name, UEN under it), stage, risk, FYE and owner by default; the other
 // nine columns come from Columns. The whole row opens the company; Edit opens the edit form. The Views menu holds
 // "My companies", saved views and bulk selection (a tick-box column at the end, then the bulk bar).
-export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, viewsActive }: CompanyTableProps) {
+export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, viewsActive, searchText }: CompanyTableProps) {
   const [selecting, setSelecting] = useState(false);
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const views = useMemo(() => rows.map(toCompanyRowView), [rows]);
@@ -87,28 +90,30 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
   const columns = showSelect ? [...COLUMNS, selectColumn] : COLUMNS;
   return (
     <>
-      <div className="tools">
-        <>{search}</>
-        <div className="co-tools-r">
-          {showSelect ? (
-            <Button size="sm" variant="ghost" onClick={() => setSelected(allTicked ? [] : views.map((row) => row.id))} disabled={views.length === 0}>
-              {allTicked ? "Clear selection" : "Select all shown"}
-            </Button>
-          ) : null}
-          <CompanyMoreMenu
-            selecting={selecting}
-            onSelecting={(next) => {
-              setSelecting(next);
-              if (!next) clearSelection();
-            }}
-            canSelect={bulk}
-            activeCount={viewsActive}
-          >
-            {viewsMenu}
-          </CompanyMoreMenu>
-          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-        </div>
-      </div>
+      <TableToolbar
+        search={search}
+        more={
+          <>
+            {showSelect ? (
+              <Button size="sm" variant="ghost" onClick={() => setSelected(allTicked ? [] : views.map((row) => row.id))} disabled={views.length === 0}>
+                {allTicked ? "Clear selection" : "Select all shown"}
+              </Button>
+            ) : null}
+            <CompanyMoreMenu
+              selecting={selecting}
+              onSelecting={(next) => {
+                setSelecting(next);
+                if (!next) clearSelection();
+              }}
+              canSelect={bulk}
+              activeCount={viewsActive}
+            >
+              {viewsMenu}
+            </CompanyMoreMenu>
+          </>
+        }
+        columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
+      />
       {showSelect && selected.length > 0 ? (
         <CompanyBulkBar ids={selected} ownerOptions={ownerOptions} canUpdate={canUpdate} canDelete={canDelete} onDone={clearSelection} />
       ) : null}
@@ -121,8 +126,8 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}
         rowActions={(row) => <EditRowLink href={`/companies/${row.id}/edit`} label={`Edit ${row.name}`} />}
-        emptyText="No companies to show"
-        emptyHint="Add a company or upload a BizFile to start. If you already have companies, change the filters or the company selector."
+        emptyText={companyEmptyText(searchText ?? "").text}
+        emptyHint={companyEmptyText(searchText ?? "").hint}
       />
     </>
   );

@@ -167,6 +167,8 @@ src/styles/money.css — Styles for the money screens (agreements, exchange rate
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
 src/styles/cards.css — Generated per-tier stacked-card and table-layout rules
+src/styles/work-ui.css — Board chips and fold, phone calendar count, rules fold
+src/styles/toolbar.css — Toolbar and company picker styles
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
@@ -193,6 +195,7 @@ src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question b
 ## Preview as client
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
 src/components/public/PreviewFreeze.tsx — Switches off every control inside a previewed client page
+src/components/public/dead-link-title.test.tsx — Checks all public dead-link screens show the same text
 src/components/editor/field-token-highlight.ts — editor extension that shows each {{field}} as a violet chip while editing
 src/components/ui/register-overlay.test.ts — Its test
 src/components/ui/register-overlay.ts — Overlay stack so Escape closes only the top one
@@ -220,3 +223,12 @@ src/components/ui/Pager.tsx — Shared Previous/Next pager with a "x-y of N · p
 src/components/ui/cards-tier.test.ts — Tests for the tier choice
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
 src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters
+src/components/ui/MenuPop.test.tsx — Test for it
+src/components/ui/MenuPop.tsx — Popover as a named group that takes and returns focus
+src/components/ui/dialog-forms-no-autofocus.test.ts — Guards the focus-return fix
+src/components/ui/useMenuFocus.ts — Focus handling for menus
+src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters on the left, "..." then Columns on the right
+src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
+src/components/ui/FieldLabelProvider.tsx — Client provider for that context
+src/components/ui/field-label-context.ts — React context holding the Field label id
+src/components/ui/use-field-label-id.ts — Hook that reads the Field label id

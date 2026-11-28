@@ -700,6 +700,7 @@ tests/integration/stage-fixes.test.ts — Tests the Create service race, claims,
 tests/integration/stage-hooks-fixes.test.ts — Tests the draft link and mark-received hooks and the single send of a form
 tests/integration/vault-folder-counts.test.ts — Tests vault folder counts past 500 documents and the folder listing
 scripts/e2e/lib/check-copy-link.mjs — E2E step: on the LAN address (insecure context) clicks Copy link and checks the toast
+scripts/e2e/lib/pick-company.mjs — E2E helper: chooses a company in the type-ahead company picker by typing and clicking the match
 scripts/migration/column-map/is-empty-change.ts — True when a migration changes no table or column
 scripts/migration/column-map/parse-default-literal.ts — Reads a plain DEFAULT literal
 scripts/migration/column-map/parse-migration-sql.ts — Reads creates, adds, renames and drops from one migration.sql

@@ -2,6 +2,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { contentDisposition } from "@/lib/http/content-disposition";
 import { AppError } from "@/lib/errors";
 import { renderResponsePdf } from "@/server/forms/render-response-pdf";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     });
   } catch (err) {
     if (err instanceof AppError) return new Response(err.message, { status: err.httpStatus });
-    console.error("Form response PDF failed", err);
+    logUnexpectedError("Form response PDF failed", err);
     return new Response("Something went wrong.", { status: 500 });
   }
 }

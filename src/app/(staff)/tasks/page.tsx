@@ -6,9 +6,10 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { liveCompanyId } from "../_shared/live-company-id";
 import { readCompanyScope } from "../_shared/read-company-scope";
-import { listCompanies } from "@/server/companies/list-companies";
+import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
+import { countTasksByPipeline } from "@/server/tasks/count-tasks-by-pipeline";
 import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { NewTaskButton } from "./_components/NewTaskButton";
@@ -21,6 +22,8 @@ import { TaskQuickChips } from "./_components/TaskQuickChips";
 import { TaskTable } from "./_components/TaskTable";
 import { TaskViewToggle } from "./_components/TaskViewToggle";
 import { buildTaskListHref } from "./_lib/task-filter-href";
+import { pickBoardPipeline } from "./_lib/pick-board-pipeline";
+import { TaskBoardPipelinePicker } from "./_components/TaskBoardPipelinePicker";
 import { groupTasksForBoard } from "./_lib/group-tasks-for-board";
 import { readTaskListFilters } from "./_lib/read-task-list-filters";
 import { toTaskView } from "./_lib/to-task-view";
@@ -41,13 +44,16 @@ export default async function Page({ searchParams }: PageProps) {
   const taskId = firstParam(rawSearch.task)?.trim() || undefined;
   const ctx = await requireCtx();
   const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
-  const [canCompanies, canPipelines] = await Promise.all([
-    hasPermission(ctx, "companies", "read"),
-    hasPermission(ctx, "pipelines", "read"),
-  ]);
+  const canPipelines = await hasPermission(ctx, "pipelines", "read");
   const pageSize = filters.view === "board" ? BOARD_PAGE_SIZE : TABLE_PAGE_SIZE;
+  // The board shows one pipeline: its chips count every matching task, and only that pipeline's tasks are paged.
+  const boardCounts = filters.view === "board"
+    ? await countTasksByPipeline(ctx, { quick: filters.quick, status: filters.status, companyId: filters.companyId, ownerId: filters.ownerId, search: filters.q || undefined })
+    : [];
+  const boardPick = pickBoardPipeline(boardCounts, filters.pipeline);
   const [list, companies, members, pipelines] = await Promise.all([
     listTasks(ctx, {
+      pipelineId: filters.view === "board" ? (boardPick.pipelineId ?? undefined) : undefined,
       quick: filters.quick,
       status: filters.status,
       companyId: filters.companyId,
@@ -56,12 +62,12 @@ export default async function Page({ searchParams }: PageProps) {
       limit: pageSize,
       page,
     }),
-    canCompanies ? listCompanies(ctx, { limit: 500 }) : Promise.resolve(null),
+    loadCompanyChoices(ctx, [filters.companyId]),
     listWorkspaceMembers(ctx),
     canPipelines ? listPipelines(ctx, {}) : Promise.resolve([]),
   ]);
   const rows = list.rows.map((row) => toTaskView(row));
-  const companyOptions: SelectOption[] | null = companies ? companies.rows.map((row) => ({ value: row.id, label: row.name })) : null;
+  const companyOptions: SelectOption[] | null = companies;
   const ownerOptions: SelectOption[] = members.map((member) => ({ value: member.id, label: member.name }));
   const pipelineOptions: SelectOption[] = pipelines.flatMap((pipeline) =>
     pipeline.liveVersion ? [{ value: pipeline.liveVersion.id, label: pipeline.name }] : [],
@@ -70,7 +76,7 @@ export default async function Page({ searchParams }: PageProps) {
   const defaultCompanyId = companyOptions?.some((option) => typeof option !== "string" && option.value === filters.companyId) ? filters.companyId : undefined;
   // The signed-in person owns a new task unless someone else is picked (mockup: Owner defaults to the signed-in user).
   const defaultOwnerId = ownerOptions.some((option) => typeof option !== "string" && option.value === ctx.userId) ? (ctx.userId ?? undefined) : undefined;
-  const hrefBase = buildTaskListHref(filters);
+  const hrefBase = buildTaskListHref(filters.view === "board" ? { ...filters, pipeline: boardPick.selected ?? undefined } : filters);
   const search = (
     <Suspense fallback={null}>
       <InlineSearch placeholder="Search tasks" />
@@ -106,7 +112,10 @@ export default async function Page({ searchParams }: PageProps) {
         </div>
       </div>
       {filters.view === "board" ? (
-        <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
+        <>
+          <TaskBoardPipelinePicker options={boardPick.options} selected={boardPick.selected} hrefFor={(name) => buildTaskListHref({ ...filters, pipeline: name })} />
+          <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
+        </>
       ) : (
         <section className="card" aria-label="Tasks">
           <TaskTable rows={rows} hrefBase={hrefBase} search={search} filters={filterBar} />

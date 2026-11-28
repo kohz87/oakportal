@@ -1,4 +1,5 @@
 import { check } from "../lib/check.mjs";
+import { pickCompany } from "../lib/pick-company.mjs";
 import { dialog } from "../lib/dialog.mjs";
 import { openDialog } from "../lib/open-dialog.mjs";
 import { go } from "../lib/go.mjs";
@@ -13,7 +14,7 @@ export async function f04TaskPipeline(page) {
   await openDialog(page, page.getByRole("button", { name: "Create task" }));
   // The Owner starts as the signed-in person, not Unassigned.
   check(!(await dialog(page).locator('[name="ownerId"] option:checked').innerText()).includes("Unassigned"), "the owner defaults to the signed-in person");
-  await dialog(page).locator('[name="companyId"]').selectOption(state.companyId);
+  await pickCompany(dialog(page), "companyId", state.stamp);
   await dialog(page).locator('[name="pipelineVersionId"]').selectOption({ label: "Client Onboarding" });
   await dialog(page).locator('button[type="submit"]').click();
   await dialog(page).waitFor({ state: "detached", timeout: 20000 });
@@ -30,7 +31,7 @@ export async function f04TaskPipeline(page) {
   const main = page.locator("main");
   const ticks = main.locator('input[type="checkbox"]');
   for (let i = 0; i < (await ticks.count()); i++) await ticks.nth(i).check();
-  await main.locator('select[name="recordId"]').selectOption(state.companyId);
+  await pickCompany(main, "recordId", state.stamp);
   await main.getByRole("button", { name: "Complete this stage" }).click();
   await main.getByText("Done", { exact: true }).first().waitFor({ timeout: 15000 });
   const text = await main.innerText();

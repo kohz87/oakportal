@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, MenuPop } from "@/components/ui";
 import { newMenuItems } from "./new-menu-items";
 import { useDismiss } from "./useDismiss";
 
@@ -19,13 +19,13 @@ export function NewMenu() {
         New
       </Button>
       {open ? (
-        <div className="pop">
+        <MenuPop label="New">
           {ITEMS.map((item) => (
             <Link key={item.href + item.label} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
-        </div>
+        </MenuPop>
       ) : null}
     </span>
   );

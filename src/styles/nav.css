@@ -15,8 +15,8 @@
 .iconbtn{position:relative;width:38px;height:38px;border-radius:999px;border:0;background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));box-shadow:0 0 0 1px var(--hair);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:0 0 auto}
 .iconbtn:hover{background:var(--card)}
 .cosel{height:38px;border-radius:999px;border:0;box-shadow:0 0 0 1px var(--hair);background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));padding:0 30px 0 14px;font-weight:500;font-size:13.5px;max-width:220px}
-/* Workspace picker: narrower than the company picker, so the search box keeps its row. */
-.cosel.ws-sel{max-width:170px}
+/* Workspace picker: sizes to the longest workspace name up to a sensible cap, so a name like "Oaktree Solutions" is not cut. */
+.cosel.ws-sel{max-width:260px}
 .search{flex:1 1 220px;max-width:380px;white-space:nowrap;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 14px;border-radius:999px;background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));border:0;box-shadow:0 0 0 1px var(--hair);color:var(--faint);cursor:pointer;text-align:left}
 .kbd{font-size:12px;padding:2px 7px;border-radius:7px;background:var(--soft);color:var(--muted);margin-left:auto}
 .top .sp{margin-left:auto;display:flex;align-items:center;gap:8px}

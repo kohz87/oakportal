@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
 import { CompanyMoreMenu } from "../../companies/_components/CompanyMoreMenu";
 
 export interface ContactListRow {
@@ -58,15 +58,15 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
-      <div className="tools">
-        <>{search}</>
-        <div className="co-tools-r">
+      <TableToolbar
+        search={search}
+        more={
           <CompanyMoreMenu selecting={false} onSelecting={() => undefined} canSelect={false} activeCount={typeActive ? 1 : 0}>
             {typeFilter}
           </CompanyMoreMenu>
-          <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-        </div>
-      </div>
+        }
+        columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
+      />
       <DataTable
         columns={columns}
         visibleKeys={visible}

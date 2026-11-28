@@ -15,7 +15,8 @@ import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 // Services page. The roster has one row per company and one column per active service family, each cell the company's
 // service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
 // Paused, Ended, Archived) and the search, which matches company name, UEN or service name. When a status other than
-// Active or a search is on, only companies with a matching service are listed.
+// Active or a search is on, only companies with a matching service are listed. Companies come a page at a time (limit per
+// page, from page 1); totalCompanies counts them all so the page can show a pager.
 export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(rosterSchema, input);
   await requirePermission(ctx, "services", "read");
@@ -39,7 +40,8 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
     return owner !== undefined && matchesServiceSearch(args.q, { serviceName: s.serviceName, companyName: owner.name, uen: owner.uen });
   });
   const withServices = new Set(services.map((s) => s.companyId));
-  const companies = allCompanies.filter((c) => !filtered || withServices.has(c.id)).slice(0, args.limit);
+  const matching = allCompanies.filter((c) => !filtered || withServices.has(c.id));
+  const companies = matching.slice((args.page - 1) * args.limit, args.page * args.limit);
   const shown = new Set(companies.map((c) => c.id));
   const variants = await scoped.serviceVariant.findMany({
     where: { id: { in: [...new Set(services.map((s) => s.serviceVariantId))] } },
@@ -90,5 +92,5 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
       };
     })
     .sort((a, b) => a.companyName.localeCompare(b.companyName) || a.serviceName.localeCompare(b.serviceName));
-  return { families, rows, byFamily, serviceRows, statusCounts, showBilling: signals.showBilling };
+  return { families, rows, byFamily, serviceRows, statusCounts, showBilling: signals.showBilling, totalCompanies: matching.length, pageSize: args.limit };
 }

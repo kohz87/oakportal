@@ -3,22 +3,22 @@ import type { TaskRowView } from "./to-task-view";
 
 export type BoardColumn = { label: string; tasks: TaskRowView[] };
 
-const STAGE_COLUMNS = 4;
+const MAX_STAGE_COLUMNS = 6;
 
-// The board always has four stage columns and then Completed. A task sits in the column of its current stage position
-// (positions start at 1; the fourth takes any later stage, and a task with no stage sits in the first). Cancelled tasks get a fifth column
-// only when there are some.
+// The rows are one pipeline's tasks. There is a column for each stage up to the furthest one an open task is at (at least one, at
+// most six; later stages fold into the sixth), then Completed. A task sits in the column of its current stage position (positions
+// start at 1; a task with no stage sits in the first). Cancelled tasks get a last column only when there are some.
 export function groupTasksForBoard(rows: readonly TaskRowView[]): BoardColumn[] {
-  const buckets: TaskRowView[][] = Array.from({ length: STAGE_COLUMNS }, () => []);
+  const open = rows.filter((row) => row.status !== "COMPLETED" && row.status !== "CANCELLED");
+  const furthest = Math.max(1, ...open.map((row) => row.stagePosition ?? 1));
+  const count = Math.min(furthest, MAX_STAGE_COLUMNS);
+  const buckets: TaskRowView[][] = Array.from({ length: count }, () => []);
   const completed: TaskRowView[] = [];
   const cancelled: TaskRowView[] = [];
   for (const row of rows) {
     if (row.status === "COMPLETED") completed.push(row);
     else if (row.status === "CANCELLED") cancelled.push(row);
-    else {
-      const index = Math.min(Math.max((row.stagePosition ?? 1) - 1, 0), STAGE_COLUMNS - 1);
-      buckets[index]?.push(row);
-    }
+    else buckets[Math.min(Math.max((row.stagePosition ?? 1) - 1, 0), count - 1)]?.push(row);
   }
   const columns: BoardColumn[] = buckets.map((tasks, index) => ({ label: boardColumnLabel(index, tasks), tasks }));
   columns.push({ label: "Completed", tasks: completed });

@@ -1,11 +1,13 @@
 import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listCompanyBilling } from "@/server/billing/list/list-company-billing";
 import { toBillingRowView, type BillingRowView } from "@/app/(staff)/money/billing/_lib/to-billing-row-view";
 import { QuantityDialog } from "@/app/(staff)/money/billing/_components/QuantityDialog";
 import { AgreementsCard } from "./AgreementsCard";
+import { BillingDispositionControl } from "./fee-lines/BillingDispositionControl";
 import { FeeLineList } from "./fee-lines/FeeLineList";
 
 export interface BillingTabProps {
@@ -27,6 +29,7 @@ const COLUMNS: DataColumn<BillingRowView>[] = [
 export async function BillingTab({ companyId, showMore = false }: BillingTabProps) {
   const ctx = await requireCtx();
   const [{ items }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
+  const canUpdate = await hasPermission(ctx, "billing", "update");
   const rows = items.map(toBillingRowView);
   return (
     <div className="co-stack">
@@ -63,6 +66,15 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
             <div key={service.clientServiceId} className="stack co-gap12">
               <b>{service.serviceName}</b>
               <FeeLineList companyId={companyId} clientServiceId={service.clientServiceId} lines={service.lines} />
+              {canUpdate ? (
+                <BillingDispositionControl
+                  companyId={companyId}
+                  clientServiceId={service.clientServiceId}
+                  serviceName={service.serviceName}
+                  disposition={service.billingDisposition}
+                  reason={service.billingNotRequiredReason}
+                />
+              ) : null}
             </div>
           ))}
         </Card>
