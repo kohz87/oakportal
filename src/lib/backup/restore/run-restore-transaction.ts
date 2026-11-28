@@ -12,9 +12,11 @@ import { captureRedactedValues } from "./capture-redacted-values";
 import { detachCycleColumns, type CycleFixup } from "./detach-cycle-columns";
 import { ensureRestorerMembership } from "./ensure-restorer-membership";
 import { insertModelRows } from "./insert-model-rows";
+import { pickInsertColumns } from "./pick-insert-columns";
+import { readTableColumns } from "./read-table-columns";
 import { KEPT_CREDENTIAL_MODELS, MERGE_FIRST, MERGE_LAST } from "./restore-model-sets";
 import { resolveMissingUsers } from "./resolve-missing-users";
-import type { RestoreModelCount, RestoreReport, RestoreRun, UserReference } from "./restore-types";
+import type { BackupRow, RestoreModelCount, RestoreReport, RestoreRun, UserReference } from "./restore-types";
 
 // An agent token whose creator's account is gone is skipped (it would come back revoked anyway).
 const TOKEN_CREATOR_REF: UserReference = { table: "AgentToken", column: "createdById", notNull: true, cascade: true };
@@ -40,25 +42,32 @@ export async function runRestoreTransaction(ctx: Ctx, run: RestoreRun): Promise<
       const linkCounts = carryLiveCredentials(archive.rows, liveCredentials, now, ctx.userId);
       prepareKeptCredentialRows(archive.rows, now);
       const secrets = applyRedactedValues(archive.rows, capture);
+      // An older backup: the columns to write are taken from the rows as they are NOW, so the values set above (revoked, cancelled, off) are never dropped.
+      const liveColumns = run.upgrade ? await readTableColumns(tx, Object.keys(archive.rows)) : null;
+      const columnsFor = (model: string, rows: BackupRow[]) => (liveColumns ? pickInsertColumns(rows, liveColumns.get(model)) : undefined);
       const removedCounts = await purgeRunSteps(tx, plan.steps, workspaceId, []);
       const models: RestoreModelCount[] = [];
       const fixups: [string, CycleFixup[]][] = [];
       let keptAdded = 0;
       for (const model of MERGE_FIRST) {
-        const added = await insertModelRows(tx, model, archive.rows[model] ?? [], true);
+        const mergeRows = archive.rows[model] ?? [];
+        const added = await insertModelRows(tx, model, mergeRows, true, columnsFor(model, mergeRows));
         if (KEPT_CREDENTIAL_MODELS.includes(model)) keptAdded += added;
       }
       for (const model of plan.insertOrder) {
         const rows = archive.rows[model] ?? [];
         const columns = plan.cycleColumns.get(model) ?? [];
         if (columns.length > 0) fixups.push([model, detachCycleColumns(rows, columns)]);
-        const restored = await insertModelRows(tx, model, rows, false);
+        const restored = await insertModelRows(tx, model, rows, false, columnsFor(model, rows));
         if (restored !== rows.length) throw new Error("Restored " + restored + " of " + rows.length + " rows of " + model + ".");
         const removed = removedCounts.deleted.find((entry) => entry.table === model)?.count ?? 0;
         models.push({ model, removed, restored });
       }
       for (const [model, list] of fixups) await applyCycleFixups(tx, model, list);
-      for (const model of MERGE_LAST) await insertModelRows(tx, model, archive.rows[model] ?? [], true);
+      for (const model of MERGE_LAST) {
+        const lastRows = archive.rows[model] ?? [];
+        await insertModelRows(tx, model, lastRows, true, columnsFor(model, lastRows));
+      }
       if (ctx.userId) await ensureRestorerMembership(tx, workspaceId, ctx.userId, membership);
       const newKeys = new Set((archive.rows.StoredFile ?? []).map((row) => String(row.storageKey)));
       const oldKeys = live.map((file) => file.storageKey).filter((key) => !newKeys.has(key));

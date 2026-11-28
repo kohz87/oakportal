@@ -1,0 +1,24 @@
+// Migrations a restore may cross: a backup made before one of these still restores, because the migration only adds schema (a
+// table or a column with a default, nullable or filled by the restore's upgrade) and changes no existing rows. A migration that
+// updates, inserts or deletes rows of a workspace-backup model, or reshapes data, is NOT safe: rows restored from before it would
+// silently miss that change. So a backup from before any migration missing from this list is refused, naming it.
+// EVERY NEW MIGRATION MUST BE ADDED HERE if it is additive (see docs/CONTRACTS.md, restore section). Migrations up to and
+// including 20261129110000_pipeline_stage_types are not listed: a backup from before them is not restorable.
+// OakcloudImport and BackupSettings are not workspace-backup models, so data fixes to them (oakcloud_import_creators) do not matter.
+export const SAFE_TO_CROSS: readonly string[] = [
+  "20261129120000_oakcloud_import_importer",
+  "20261130130000_save_drafts",
+  "20261130150000_saved_conversations",
+  "20261130160000_oakcloud_import_created_workspaces",
+  "20261130170000_workspace_restoring_since",
+  "20261130180000_oakcloud_import_creators",
+  "20261201090000_manual_reminder_event",
+  "20261201100000_link_resent_event",
+  "20261201110000_envelope_event_actor",
+];
+
+// The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.
+export function firstUnsafeMigration(applied: readonly string[], backup: string, current: string): string | null {
+  const gap = applied.filter((name) => name > backup && name <= current).sort();
+  return gap.find((name) => !SAFE_TO_CROSS.includes(name)) ?? null;
+}

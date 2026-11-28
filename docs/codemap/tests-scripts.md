@@ -808,3 +808,4 @@ tests/integration/contacts-update-type-change.test.ts — Integration tests for 
 tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed socket-IP headers like server.mjs does
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
+tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups

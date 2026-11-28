@@ -16,6 +16,14 @@ export function buildRestoreReport(
   if (missing > 0) {
     notices.push(missing + " stored files were already missing on disk when the backup was made; their records are restored and the files stay missing.");
   }
+  if (run.upgrade) notices.push(...run.upgrade.notices);
+  const cleared = models.filter((entry) => run.archive.absentModels.includes(entry.model) && entry.removed > 0);
+  if (run.upgrade && cleared.length > 0) {
+    notices.push(
+      "These records did not exist when the backup was made, so the current ones were cleared, as the backup holds none: " +
+        cleared.map((entry) => entry.model + " (" + entry.removed + ")").join(", ") + ". They are in the safety backup.",
+    );
+  }
   if (secrets.leftEmpty > 0) {
     notices.push(secrets.leftEmpty + " client links or message bodies could not be recovered (backups never keep them). Send the link again where one is needed.");
   }

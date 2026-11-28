@@ -1,3 +1,6 @@
+/** same: restorable as is. older: restorable, rows are upgraded. gap, newer or unknown: refused. */
+export type MigrationRelation = "same" | "older" | "gap" | "newer" | "unknown";
+
 export interface RestorePreviewModel {
   model: string;
   inBackup: number;
@@ -6,11 +9,19 @@ export interface RestorePreviewModel {
   change: number;
 }
 
+/** A record type the backup does not hold that the restore would clear, with how many records exist now. */
+export interface RestorePreviewCleared {
+  model: string;
+  current: number;
+}
+
 export interface RestorePreview {
   backupId: string;
   backupName: string;
   createdAt: Date;
-  schemaMigration: { backup: string | null; current: string | null };
+  schemaMigration: { backup: string | null; current: string | null; relation: MigrationRelation; message: string };
   models: RestorePreviewModel[];
+  /** Only for an older backup: record types it lacks (they did not exist then) whose current records would be cleared. */
+  cleared: RestorePreviewCleared[];
   files: { inBackup: number; current: number };
 }

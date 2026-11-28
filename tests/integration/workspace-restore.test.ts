@@ -200,7 +200,7 @@ describe("restoring a workspace backup", () => {
     const id = await storeFakeBackup(fx.ctx, gzipBytes(built.archive), BACKUP_MIME_TYPE, "Old schema backup");
     await db.company.update({ where: { id: fx.companyId }, data: { name: "Changed Name Pte Ltd" } });
     const before = await snapshot(fx.ctx);
-    await expect(restoreWorkspaceBackup(fx.ctx, { backupId: id, confirm: "RESTORE" })).rejects.toThrow(/different version/);
+    await expect(restoreWorkspaceBackup(fx.ctx, { backupId: id, confirm: "RESTORE" })).rejects.toThrow(/unrecognised version/);
     expect(await snapshot(fx.ctx)).toEqual(before);
     expect(await db.workspaceBackup.count({ where: { workspaceId: fx.workspaceId, name: { startsWith: "Before restore" } } })).toBe(0);
     // The same archive with the current migration is accepted, so it was the migration that was refused.

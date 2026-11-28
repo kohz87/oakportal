@@ -49,6 +49,6 @@ export function readRestoreArchive(gzipped: Uint8Array, workspaceId: string, max
     }
     files.set(file.id, bytes);
   }
-  return { schemaMigration: manifest.schemaMigration, createdAt: manifest.createdAt, rows, files, fileCount: manifest.files.length, missingFileIds: new Set(manifest.missingFiles.map((item) => item.storedFileId)) };
+  return { schemaMigration: manifest.schemaMigration, createdAt: manifest.createdAt, rows, files, fileCount: manifest.files.length, missingFileIds: new Set(manifest.missingFiles.map((item) => item.storedFileId)), absentModels: [...known].filter((model) => !(model in manifest.models)) };
 }
 

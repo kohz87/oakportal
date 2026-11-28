@@ -784,3 +784,8 @@ src/lib/validation/summarise-field-errors.ts — One summary line from the field
 src/lib/validation/valid-subject-message.ts — "Enter a valid <field>." fallback.
 src/lib/validation/with-article.ts — "a" or "an" before a field name.
 src/lib/validation/parse-or-throw.test.ts — Tests for parseOrThrow, summariseFieldErrors and ValidationError
+src/lib/backup/restore/build-row-upgrade.ts — Per-model columns to insert, refusals and notices
+src/lib/backup/restore/prepare-row-upgrade.ts — Works out the row upgrade for an older backup from the live tables
+src/lib/backup/restore/read-table-columns.ts — Live columns (nullable, default) from `information_schema`
+src/lib/backup/restore/pick-insert-columns.ts — Works out the insert columns from the rows at insert time
+src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a restore may cross, plus `firstUnsafeMigration`

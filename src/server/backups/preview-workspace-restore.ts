@@ -9,7 +9,9 @@ import { findWorkspaceBackup } from "./find-workspace-backup";
 import { restoreBackupSchema } from "./lock/lock-schemas";
 import { openBackupForRestore } from "./lock/open-backup-for-restore";
 import { countModelRows } from "./count-model-rows";
-import { readSchemaMigration } from "./read-schema-migration";
+import { classifyBackupMigration } from "./classify-backup-migration";
+import { describeBackupMigration } from "./describe-backup-migration";
+import { REPLACED_MODELS } from "@/lib/backup/restore/restore-model-sets";
 import type { RestorePreview } from "./restore-preview-types";
 
 // Compares a backup with the live workspace: row counts per model, stored files and the schema migration.
@@ -29,6 +31,7 @@ export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise
   if (manifest.workspaceId !== ctx.workspaceId) {
     throw new ValidationError("This backup belongs to another workspace.");
   }
+  const { relation, current, blockedBy } = await classifyBackupMigration(ctx, manifest.schemaMigration);
   const scoped = getScopedDb(ctx);
   const models: RestorePreview["models"] = [];
   for (const model of Object.keys(manifest.models).sort()) {
@@ -36,13 +39,21 @@ export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise
     const current = await countModelRows(scoped, model);
     models.push({ model, inBackup, current, change: inBackup - current });
   }
+  const cleared: RestorePreview["cleared"] = [];
+  if (relation === "older") {
+    for (const model of REPLACED_MODELS.filter((name) => !(name in manifest.models)).sort()) {
+      const count = await countModelRows(scoped, model);
+      if (count > 0) cleared.push({ model, current: count });
+    }
+  }
   const currentFiles = await scoped.storedFile.count({ where: { workspaceBackups: { none: {} } } });
   return {
     backupId: row.id,
     backupName: row.name ?? row.id,
     createdAt: new Date(manifest.createdAt),
-    schemaMigration: { backup: manifest.schemaMigration, current: await readSchemaMigration(ctx) },
+    schemaMigration: { backup: manifest.schemaMigration, current, relation, message: describeBackupMigration(relation, manifest.schemaMigration, blockedBy) },
     models,
+    cleared,
     files: { inBackup: manifest.files.length, current: currentFiles },
   };
 }

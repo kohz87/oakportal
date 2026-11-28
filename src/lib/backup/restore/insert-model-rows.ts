@@ -7,10 +7,14 @@ const BATCH_CHARS = 8_000_000;
 
 // Puts rows back into one table. Postgres reads each JSON batch against the table's own column types (jsonb_populate_recordset),
 // so dates, BigInt and Decimal text, enums, arrays and Json columns come back exactly as they were. merge keeps rows that
-// already exist (Role, AuditLog). Returns how many rows were written.
-export async function insertModelRows(tx: Prisma.TransactionClient, model: string, rows: BackupRow[], merge: boolean): Promise<number> {
+// already exist (Role, AuditLog). With columns (a backup from an earlier version) only those columns are written, so the others
+// take their default or NULL. Returns how many rows were written.
+export async function insertModelRows(tx: Prisma.TransactionClient, model: string, rows: BackupRow[], merge: boolean, columns?: string[]): Promise<number> {
   const table = purgeQuote(model);
-  const sql = "INSERT INTO " + table + " SELECT * FROM jsonb_populate_recordset(NULL::" + table + ", $1::jsonb)" + (merge ? " ON CONFLICT DO NOTHING" : "");
+  const list = columns ? columns.map(purgeQuote).join(", ") : null;
+  const sql =
+    "INSERT INTO " + table + (list ? " (" + list + ")" : "") + " SELECT " + (list ?? "*") + " FROM jsonb_populate_recordset(NULL::" + table + ", $1::jsonb)" +
+    (merge ? " ON CONFLICT DO NOTHING" : "");
   let written = 0;
   let batch: string[] = [];
   let chars = 0;

@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/log/logger";
 import { planRestoreSteps } from "./plan-restore-steps";
 import { removeStoredFiles } from "./remove-stored-files";
-import type { RestoreArchive, RestoreReport } from "./restore-types";
+import type { RestoreArchive, RestoreReport, RowUpgrade } from "./restore-types";
 import { runRestoreTransaction } from "./run-restore-transaction";
 import { stageRestoreFiles } from "./stage-restore-files";
 
@@ -12,6 +12,7 @@ export interface ExecuteRestoreInput {
   archive: RestoreArchive;
   backup: { id: string; name: string };
   safety: { id: string; name: string };
+  upgrade?: RowUpgrade | null;
 }
 
 // Replaces the workspace's records and stored files with the backup's. The caller has already checked permission, password,

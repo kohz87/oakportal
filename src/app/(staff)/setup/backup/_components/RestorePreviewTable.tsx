@@ -23,7 +23,10 @@ export function RestorePreviewTable({ preview }: { preview: RestorePreview }) {
     ["Backup", preview.backupName],
     ["Taken", formatDate(preview.createdAt)],
     ["Stored files", preview.files.inBackup + " in backup, " + preview.files.current + " now (" + formatChange(preview.files.inBackup - preview.files.current) + ")"],
-    ["Schema migration", preview.schemaMigration.backup === preview.schemaMigration.current ? "Same as now" : "Differs from now"],
+    ["Schema migration", preview.schemaMigration.message],
+    ...(preview.cleared.length > 0
+      ? ([["Cleared (not in this backup)", preview.cleared.map((row) => humanModelName(row.model) + " (" + String(row.current) + ")").join(", ")]] as [string, string][])
+      : []),
     ["Record types that change in count", String(changed.length) + " of " + String(preview.models.length)],
   ];
   return (

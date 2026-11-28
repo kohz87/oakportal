@@ -32,8 +32,9 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
   const [report, setReport] = useState<RestoreReport | null>(null);
   const [lastRestore, setLastRestore] = useState<LastRestore | null>(null);
   const [pending, start] = useTransition();
-  const sameSchema = preview !== null && preview.schemaMigration.backup === preview.schemaMigration.current && preview.schemaMigration.current !== null;
-  const canRestore = sameSchema && confirm === "RESTORE";
+  const relation = preview?.schemaMigration.relation;
+  const restorable = relation === "same" || relation === "older";
+  const canRestore = restorable && confirm === "RESTORE";
   const close = () => {
     if (pending) return;
     setPassword("");
@@ -100,8 +101,14 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
               Last restore recorded: {lastRestore.summary} ({new Date(lastRestore.at).toLocaleString("en-SG")}, by {lastRestore.by}). If it is not the one you started, the restore is still running.
             </p>
           ) : null}
-          {preview && !sameSchema ? (
-            <p role="alert" className="form-error">This backup was made on a different version of Oakportal, so it cannot be restored here.</p>
+          {relation === "older" ? (
+            <p role="status" className="mut">
+              This backup was made on an earlier version of Oakportal. It is upgraded while restoring: fields added since are given their defaults, fields
+              removed since are dropped, and record types that did not exist then are cleared.
+            </p>
+          ) : null}
+          {preview && !restorable ? (
+            <p role="alert" className="form-error">{relation === "gap" ? preview.schemaMigration.message + "." : "This backup was made on a different version of Oakportal, so it cannot be restored here."}</p>
           ) : null}
           {pending ? (
             <p role="status" className="mut">Taking a safety backup, then replacing records and files. Keep this window open until it finishes.</p>

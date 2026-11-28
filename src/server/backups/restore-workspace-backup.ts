@@ -10,11 +10,13 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { acquireInstallImportLock } from "@/server/migration-import/lock/acquire-install-import-lock";
 import { createWorkspaceBackup } from "./create-workspace-backup";
+import { classifyBackupMigration } from "./classify-backup-migration";
 import { findWorkspaceBackup } from "./find-workspace-backup";
 import { openBackupForRestore } from "./lock/open-backup-for-restore";
 import { readArchiveOrRefuse } from "./read-archive-or-refuse";
 import { readManifestOrRefuse } from "./read-manifest-or-refuse";
-import { readSchemaMigration } from "./read-schema-migration";
+import { checkBackupRestorable } from "./check-backup-restorable";
+import { refuseBackupMigration } from "./refuse-backup-migration";
 import { restoreWorkspaceSchema } from "./restore-schemas";
 
 const SAFETY_NAME_MAX = 120;
@@ -22,9 +24,9 @@ const SAFETY_NAME_MAX = 120;
 // Restores a workspace backup over the live data of the caller's workspace (only that workspace; other workspaces and
 // everyone's passwords are not touched). In order: a signed-in person with backup:update; the backup opens (the password for a
 // locked one); its manifest names this workspace, fits the size limit (RESTORE_MAX_BYTES) and is from the same schema migration
-// as now; the install-wide import lock is free; the workspace is marked as restoring (the scoped client refuses writes to it
+// as now or an earlier one this database has applied with only safe-to-cross migrations since (its rows are then upgraded to the current columns; a later, unknown or unsafe-gap one is refused); the file is read in full and checked (unknown record types, required columns an older backup lacks) so those refusals change nothing; the install-wide import lock is free; the workspace is marked as restoring (the scoped client refuses writes to it
 // until the end, in a finally); a safety backup of the current state is taken, and if that fails nothing is changed; only then is
-// the archive opened in full (so the safety backup and the archive are never in memory together); then one transaction replaces
+// the archive read again (the first read is dropped before the safety backup, so the two are never in memory together); then one transaction replaces
 // the rows and the files are swapped. Roles, memberships, the audit history, agent tokens, the Score connection and tool switches
 // stay; links, access codes and connector keys keep their live state (see credentials/).
 export async function restoreWorkspaceBackup(ctx: Ctx, input: unknown): Promise<RestoreReport> {
@@ -36,13 +38,10 @@ export async function restoreWorkspaceBackup(ctx: Ctx, input: unknown): Promise<
   const name = row.name ?? row.id;
   const manifest = readManifestOrRefuse(bytes);
   if (manifest.workspaceId !== ctx.workspaceId) throw new ValidationError("This backup belongs to another workspace.");
-  const current = await readSchemaMigration(ctx);
-  if (manifest.schemaMigration === null || current === null || manifest.schemaMigration !== current) {
-    throw new ValidationError(
-      "This backup was made on a different version of Oakportal (database " + (manifest.schemaMigration ?? "unknown") +
-        "; this installation is on " + (current ?? "unknown") + "), so it cannot be restored here.",
-    );
-  }
+  const { relation, current, blockedBy } = await classifyBackupMigration(ctx, manifest.schemaMigration);
+  refuseBackupMigration(relation, manifest.schemaMigration, current, blockedBy);
+  // Every refusal that can be known from the file comes before anything changes (no marker, no safety backup).
+  const upgrade = await checkBackupRestorable(bytes, ctx.workspaceId, relation === "older");
   const lock = await acquireInstallImportLock();
   if (lock === null) throw new ConflictError("An import, a restore or a preview is running. Wait for it to finish, then try again.");
   try {
@@ -54,7 +53,7 @@ export async function restoreWorkspaceBackup(ctx: Ctx, input: unknown): Promise<
         throw new ConflictError("The safety backup of the current data could not be made, so nothing was restored. " + (safety.errorMessage ?? ""));
       }
       const archive = readArchiveOrRefuse(bytes, ctx.workspaceId);
-      return executeRestore(ctx, { archive, backup: { id: row.id, name }, safety: { id: safety.id, name: safetyName } });
+      return executeRestore(ctx, { archive, backup: { id: row.id, name }, safety: { id: safety.id, name: safetyName }, upgrade });
     });
   } finally {
     try {

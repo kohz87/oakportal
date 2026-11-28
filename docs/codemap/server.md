@@ -1567,3 +1567,8 @@ src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
 src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.
+src/server/backups/classify-backup-migration.ts — Classifies a backup's migration as same, older, newer or unknown
+src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
+src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
+src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
+src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
