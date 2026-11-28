@@ -368,6 +368,9 @@ src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
 src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes
 src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
+src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible section with a count, open from the start when it has 3 items or fewer
+src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
+src/app/(staff)/companies/_components/SharedPersonItem.tsx — Collapsible person row with bullets grouped by relationship and an Open contact link
 
 ## src/app/(staff)/companies/_lib
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
@@ -390,8 +393,6 @@ src/app/(staff)/companies/_lib/company-saved-view-schema.ts — zod schema for a
 src/app/(staff)/companies/_lib/company-saved-views-key.ts — browser storage key per workspace and person
 src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved views
 src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
-src/app/(staff)/companies/_lib/describe-shared-person.test.ts — Tests for describeSharedPerson
-src/app/(staff)/companies/_lib/describe-shared-person.ts — One line naming a shared person's roles at their companies
 src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
 src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
 src/app/(staff)/companies/_lib/echo-form-values.test.ts — Tests for echo-form-values
@@ -400,7 +401,6 @@ src/app/(staff)/companies/_lib/first-field-error.test.ts — Tests for first-fie
 src/app/(staff)/companies/_lib/first-field-error.ts — First error message among given fields
 src/app/(staff)/companies/_lib/fye-option-value.test.ts — Tests for fye-option-value
 src/app/(staff)/companies/_lib/fye-option-value.ts — Builds the "month-day" select value for a year end
-src/app/(staff)/companies/_lib/join-with-and.ts — Joins words as "a, b and c"
 src/app/(staff)/companies/_lib/load-if-permitted.ts — Runs a loader, or returns null when the person lacks permission
 src/app/(staff)/companies/_lib/parse-fye-option-value.test.ts — Tests for parse-fye-option-value
 src/app/(staff)/companies/_lib/parse-fye-option-value.ts — Parses the "month-day" select value
@@ -1779,4 +1779,9 @@ src/app/(staff)/companies/_lib/company-empty-text.test.ts — Test for it
 src/app/(staff)/companies/_lib/company-empty-text.ts — Empty-table text, with a no-match version for searches
 src/app/(staff)/companies/_lib/company-subtitle-count.test.ts — Test for it
 src/app/(staff)/companies/_lib/company-subtitle-count.ts — Subtitle count (match count while searching)
+src/app/(staff)/companies/_lib/group-companies-by-relationship.test.ts — Unit tests for the grouping and for relationshipLabel
+src/app/(staff)/companies/_lib/group-companies-by-relationship.ts — Groups a person's companies under each relationship label
+src/app/(staff)/companies/_lib/relationship-label.ts — Plain English capitalised relationship label
+src/app/(staff)/companies/_lib/sort-by-client-count.test.ts — Unit test for the sort
+src/app/(staff)/companies/_lib/sort-by-client-count.ts — Sorts by client count descending, then by text
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.

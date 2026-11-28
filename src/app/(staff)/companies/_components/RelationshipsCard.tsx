@@ -1,9 +1,12 @@
-import { Card, EmptyState, ListRow } from "@/components/ui";
+import { Card, EmptyState } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { listSharedAddresses } from "@/server/relationships/list-shared-addresses";
 import { listSharedPeople } from "@/server/relationships/list-shared-people";
-import { describeSharedPerson } from "../_lib/describe-shared-person";
 import { loadIfPermitted } from "../_lib/load-if-permitted";
+import { sortByClientCount } from "../_lib/sort-by-client-count";
+import { RelationshipsSection } from "./RelationshipsSection";
+import { SharedAddressItem } from "./SharedAddressItem";
+import { SharedPersonItem } from "./SharedPersonItem";
 
 export interface RelationshipsCardProps {
   ctx: Ctx;
@@ -18,29 +21,26 @@ export async function RelationshipsCard({ ctx }: RelationshipsCardProps) {
     loadIfPermitted(() => listSharedAddresses(ctx)),
   ]);
   if (people === null && addresses === null) return null;
-  const rows = [
-    ...(people ?? []).map((person) => (
-      <ListRow
-        key={"person-" + person.contactId}
-        href={"/contacts/" + person.contactId}
-        title={person.fullName}
-        subtitle={describeSharedPerson(person.companies)}
-      />
-    )),
-    ...(addresses ?? []).map((address) => (
-      <ListRow
-        key={"address-" + address.address}
-        title={address.address}
-        subtitle={"Used by " + address.companies.length + " clients"}
-      />
-    )),
-  ];
+  const sortedPeople = sortByClientCount(people ?? [], (p) => p.companies.length, (p) => p.fullName);
+  const sortedAddresses = sortByClientCount(addresses ?? [], (a) => a.companies.length, (a) => a.address);
+  const empty = sortedPeople.length === 0 && sortedAddresses.length === 0;
   return (
     <Card title="Relationships" subtitle="People and addresses shared across clients">
-      {rows.length === 0 ? (
+      {empty ? (
         <EmptyState title="Nothing shared yet" description="People linked to two clients, and addresses used by two, appear here." />
       ) : (
-        <div className="list">{rows}</div>
+        <div className="rel-card">
+          {sortedPeople.length > 0 ? (
+            <RelationshipsSection title="People" count={sortedPeople.length}>
+              {sortedPeople.map((person) => <SharedPersonItem key={person.contactId} person={person} />)}
+            </RelationshipsSection>
+          ) : null}
+          {sortedAddresses.length > 0 ? (
+            <RelationshipsSection title="Shared addresses" count={sortedAddresses.length}>
+              {sortedAddresses.map((address) => <SharedAddressItem key={address.address} address={address} />)}
+            </RelationshipsSection>
+          ) : null}
+        </div>
       )}
     </Card>
   );

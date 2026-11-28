@@ -169,6 +169,7 @@ src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
 src/styles/cards.css — Generated per-tier stacked-card and table-layout rules
 src/styles/work-ui.css — Board chips and fold, phone calendar count, rules fold
 src/styles/toolbar.css — Toolbar and company picker styles
+src/styles/relationships.css — Styles for the collapsible Relationships card
 src/components/score/HandToScoreButton.tsx — Secondary button that hands a record to Score and shows the result.
 src/components/score/HandToScoreSlot.tsx — Server slot that shows the hand-to-Score button only when its trigger is on and the person is not an agent.
 src/components/score/ScoreWorkingSlot.tsx — Server slot that loads the recent Score jobs for a record and shows the working strip.
