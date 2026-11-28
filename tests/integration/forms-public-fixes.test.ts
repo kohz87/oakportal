@@ -141,12 +141,13 @@ describe("public forms: fixes", () => {
     expect(token.length).toBeGreaterThan(20);
     const res = await saveDraftPost(formPost(path + "/save-draft", [["draft", token], ["answer:full_name", "Mei Ling Tan"], ["answer:contact_email", "mei@"]], ip), params(made.form.publicId));
     const to = locationOf(res);
-    expect(to.searchParams.get("msg")).toBe("invalid");
+    expect(to.searchParams.get("msg")).toBe("saved-invalid");
     expect((to.searchParams.get("bad") ?? "").split(",")).toContain("contact_email");
     const row = await db.formDraft.findFirstOrThrow({ where: { formId: made.form.id } });
     expect((row.answers as Record<string, unknown>).full_name).toBe("Mei Ling Tan");
-    const state = await loadFormPageState({ workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: "invalid", bad: to.searchParams.get("bad") ?? "" });
+    const state = await loadFormPageState({ workspaceId: made.workspaceId, formId: made.form.id, draft: token, link: null, done: false, msg: "saved-invalid", bad: to.searchParams.get("bad") ?? "" });
     if (state.kind !== "form") throw new Error("expected form");
+    expect(state.form.resumeUrl).toContain(token);
     expect(state.form.fieldErrors.contact_email).toBe("Enter a valid email address.");
     expect(state.form.answers.full_name).toBe("Mei Ling Tan");
   });

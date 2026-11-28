@@ -17,13 +17,15 @@ export async function handleSaveDraftPost(ctx: Ctx, form: FormData, target: Form
   const fields = await loadFormFields(ctx, target.formId);
   const contactLinkId = await contactLinkIdFromForm(form, target);
   const answers = answersFromFormData(form, fields);
-  const uploads = await readAttachedUploads(form, fields, null);
+  const { uploads, rejected } = await readAttachedUploads(form, fields, null);
+  // A file that failed its check must not lose the answers: save them without it and mark its question.
+  if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid", rejectedKeys: rejected });
   let saved;
   try {
     saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers });
   } catch (err) {
     // A wrong answer must not lose the valid ones or the files: same path as a failed submit.
-    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId });
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid" });
     throw err;
   }
   for (const upload of uploads) {

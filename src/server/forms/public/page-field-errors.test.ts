@@ -43,6 +43,11 @@ describe("pageFieldErrors", () => {
     expect(pageFieldErrors([id], {}, [], ["n"])).toEqual({ n: "This ID number was not valid. Enter it again." });
     expect(pageFieldErrors([id], { n: { masked: "****567D", encrypted: "x" } }, [], ["n"]).n).toBe("This ID number was not valid. Enter it again.");
   });
+  it("marks a rejected file question with the upload reason, and onlyBad leaves the empty required ones unmarked", () => {
+    const file = field("f", { type: "FILE_UPLOAD" });
+    const lines = pageFieldErrors([field("a"), file, field("email", { isRequired: false })], { email: "mei@" }, [], ["f", "email"], true);
+    expect(lines).toEqual({ f: "Upload a PDF, PNG, JPEG, DOCX or XLSX under 25 MB.", email: "Enter a valid email address." });
+  });
   it("is empty when everything is fine", () => {
     expect(pageFieldErrors([field("a")], { a: "ok" }, [])).toEqual({});
   });

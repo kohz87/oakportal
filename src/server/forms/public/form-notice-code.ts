@@ -4,6 +4,8 @@ export type FormNoticeCode =
   | "uploaded"
   | "resumed"
   | "invalid"
+  | "saved-invalid"
+  | "uploaded-invalid"
   | "rate"
   | "closed"
   | "failed"
@@ -14,6 +16,8 @@ export const FORM_NOTICE_CODES: readonly FormNoticeCode[] = [
   "uploaded",
   "resumed",
   "invalid",
+  "saved-invalid",
+  "uploaded-invalid",
   "rate",
   "closed",
   "failed",

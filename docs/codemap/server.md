@@ -1566,3 +1566,4 @@ src/server/forms/public/parse-bad-keys.ts — Checks bad keys against the form's
 src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
+src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.

@@ -17,16 +17,18 @@ export async function handleUploadPost(ctx: Ctx, form: FormData, target: FormPos
   const fieldKey = formString(form, "fieldKey");
   if (fieldKey === null) throw new ValidationError("Choose a question to upload for.", {});
   const fields = await loadFormFields(ctx, target.formId);
-  const uploads = await readAttachedUploads(form, fields, fieldKey);
-  if (uploads.length === 0) throw new ValidationError("Choose a file to upload.", { file: ["Choose a file to upload."] });
+  const { uploads, rejected } = await readAttachedUploads(form, fields, fieldKey);
+  if (uploads.length === 0 && rejected.length === 0) throw new ValidationError("Choose a file to upload.", { file: ["Choose a file to upload."] });
   const answers = answersFromFormData(form, fields);
   const contactLinkId = await contactLinkIdFromForm(form, target);
+  // A file that failed its check must not lose the typed answers: save them and mark the question.
+  if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid", rejectedKeys: rejected });
   let saved;
   try {
     saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers });
   } catch (err) {
     // A wrong answer must not lose the valid ones or the file: same path as a failed submit.
-    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId });
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "uploaded-invalid" });
     throw err;
   }
   for (const upload of uploads) {

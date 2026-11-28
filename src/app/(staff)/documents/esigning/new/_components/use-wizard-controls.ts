@@ -284,7 +284,7 @@ export function useWizardControls({ initial, pickers, prefill }: WizardControlsI
       delivery: state.delivery,
     });
     setBusy(null);
-    if (!result.ok) return setError(result.error);
+    if (!result.ok) return setError(formSummaryText(result, []) || result.error);
     goTo(5);
     void validateNow(state.envelopeId);
   }
@@ -301,7 +301,7 @@ export function useWizardControls({ initial, pickers, prefill }: WizardControlsI
       delivery: state.delivery,
     });
     setBusy(null);
-    if (!result.ok) return setError(result.error);
+    if (!result.ok) return setError(formSummaryText(result, []) || result.error);
     if (!result.sent && mode === "send") {
       setProblems(result.problems);
       setChecked(true);

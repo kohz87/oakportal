@@ -45,9 +45,11 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   const notice: FormNoticeCode | null =
     input.msg ?? (draft.expired ? "draft-expired" : draft.loaded ? "resumed" : null);
   const idState = storedIdState(allFields, draft.loaded?.answers ?? {});
+  // After a submit every question is checked; after a save or upload only the questions named in bad are marked.
+  const savedInvalid = input.msg === "saved-invalid" || input.msg === "uploaded-invalid";
   const invalidErrors =
-    input.msg === "invalid" && draft.loaded
-      ? pageFieldErrors(allFields, draft.loaded.answers, draft.storedFiles.map((file) => file.fieldKey), parseBadKeys(input.bad, allFields.map((field) => field.key)))
+    (input.msg === "invalid" || savedInvalid) && draft.loaded
+      ? pageFieldErrors(allFields, draft.loaded.answers, draft.storedFiles.map((file) => file.fieldKey), parseBadKeys(input.bad, allFields.map((field) => field.key)), savedInvalid)
       : {};
   // A wrong ID that was cleared stays marked on a plain resume link too (the marker lives on the draft).
   const fieldErrors: Record<string, string> = { ...invalidErrors };
@@ -67,7 +69,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
       notice,
       fieldErrors,
       storedIdKeys: idState.storedIdKeys,
-      resumeUrl: input.msg === "saved" && draftToken ? buildFormPublicUrl(row.publicId, { kind: "draft", value: draftToken }) : null,
+      resumeUrl: (input.msg === "saved" || savedInvalid) && draftToken ? buildFormPublicUrl(row.publicId, { kind: "draft", value: draftToken }) : null,
     },
   };
 }

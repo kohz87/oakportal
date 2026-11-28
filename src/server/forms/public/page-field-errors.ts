@@ -3,6 +3,7 @@ import { ValidationError } from "@/lib/errors";
 import type { AnswerField } from "@/server/forms/answer-types";
 import { validateFormAnswers } from "@/server/forms/validate-form-answers";
 import type { PublicFormField } from "./public-form-view";
+import { UPLOAD_REJECTED_TEXT } from "./upload-rejected-text";
 
 // The questions a saved set of answers still gets wrong, with one plain line each, keyed by question key. Used to mark
 // the fields when the page opens again after a submit that failed. Files kept on the draft count as answered. bad lists
@@ -14,6 +15,7 @@ export function pageFieldErrors(
   answers: Record<string, unknown>,
   fileKeys: readonly string[],
   bad: readonly string[] = [],
+  onlyBad = false,
 ): Record<string, string> {
   // An ID number is kept encrypted on the draft ({ masked, encrypted }) and merged back when the form is submitted, so a stored one counts as answered.
   const kept = new Set(fields.filter((field) => !bad.includes(field.key) && field.isIdNumber && typeof answers[field.key] === "object" && answers[field.key] !== null && "encrypted" in (answers[field.key] as object)).map((field) => field.key));
@@ -37,10 +39,17 @@ export function pageFieldErrors(
     for (const [key, messages] of Object.entries(err.fieldErrors)) if (messages[0]) lines[key] = messages[0];
   }
   for (const key of bad) {
-    const isId = fields.find((field) => field.key === key)?.isIdNumber === true;
+    const badField = fields.find((field) => field.key === key);
+    const isId = badField?.isIdNumber === true;
+    if (badField?.type === "FILE_UPLOAD") {
+      lines[key] = UPLOAD_REJECTED_TEXT;
+      continue;
+    }
     // A wrong ID was cleared, so the validator can only say "required"; the real reason is that it was not valid.
     if (isId) lines[key] = "This ID number was not valid. Enter it again.";
     else if (!lines[key]) lines[key] = "Check this answer and enter it again.";
   }
+  // After a save or an upload only the wrong questions are marked, not every empty required one.
+  if (onlyBad) for (const key of Object.keys(lines)) if (!bad.includes(key)) delete lines[key];
   return lines;
 }

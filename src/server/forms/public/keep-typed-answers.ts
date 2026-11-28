@@ -25,6 +25,8 @@ export async function keepTypedAnswers(
       continue;
     }
     if (!field || field.type === "FILE_UPLOAD" || typeof value !== "string") continue;
+    // A choice that is not one of the options cannot be shown and would count as answered: leave it off.
+    if ((field.type === "DROPDOWN" || field.type === "SINGLE_CHOICE") && !field.options.some((option) => option.value === value)) continue;
     const text = clipAnswer(value);
     if (text !== "") keep[key] = text;
   }

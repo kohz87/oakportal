@@ -807,3 +807,4 @@ tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACR
 tests/integration/contacts-update-type-change.test.ts — Integration tests for that behaviour
 tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed socket-IP headers like server.mjs does
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
+tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.

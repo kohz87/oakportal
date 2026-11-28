@@ -15,8 +15,10 @@ import { submitPublicForm } from "./submit-public-form";
 export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPostTarget): Promise<string> {
   const fields = await loadFormFields(ctx, target.formId);
   const answers = answersFromFormData(form, fields);
-  const uploads = await readAttachedUploads(form, fields, null);
+  const { uploads, rejected } = await readAttachedUploads(form, fields, null);
   const contactLinkId = await contactLinkIdFromForm(form, target);
+  // A file that failed its check blocks the submit, but the answers are kept.
+  if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "invalid", rejectedKeys: rejected });
   try {
     await submitPublicForm(ctx, {
       formId: target.formId,
@@ -26,7 +28,7 @@ export async function handleSubmitPost(ctx: Ctx, form: FormData, target: FormPos
       contactLinkId,
     });
   } catch (err) {
-    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId });
+    if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "invalid" });
     throw err;
   }
   return formPagePath(target.publicId, { done: true });
