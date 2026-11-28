@@ -42,7 +42,7 @@ export async function cancelOrphanOccurrences(tx: ScopedTx): Promise<number> {
       ...where,
       clientServiceId: { in: paused.map((service) => service.id) },
       operativeExpectedDate: { gte: dayKeyToDbDate(today) },
-      // Postpaid rows follow their filing and are never reopened, so a pause leaves them be.
+      // Postpaid rows follow their filing (an earned fee stays earned), so a pause leaves them be.
       NOT: { generationKey: { startsWith: POSTPAID_GENERATION_PREFIX } },
     },
     data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: PAUSED_REASON },

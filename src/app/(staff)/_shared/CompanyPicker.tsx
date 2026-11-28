@@ -130,6 +130,9 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
           setText(event.target.value);
           setTyped(true);
           setOpen(true);
+          // Drop the last search's rows until the new search answers, so Enter can never pick a stale match.
+          setFound(null);
+          setActive(-1);
           if (event.target.value === "" && emptyLabel !== undefined && chosen !== "") {
             setPicked("");
             onChange?.("");
