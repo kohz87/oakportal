@@ -822,6 +822,8 @@ src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a
 src/lib/backup/restore/safe-migrations.test.ts — Test that the migration is listed
 src/lib/http/content-disposition.test.ts — Tests for that helper.
 src/lib/http/content-disposition.ts — Shared Content-Disposition builder (ASCII fallback plus RFC 5987 UTF-8 name).
+src/lib/http/extra-origins.test.ts — Tests for APP_EXTRA_ORIGINS parsing and redirects keeping a listed host
+src/lib/http/extra-origins.ts — Reads APP_EXTRA_ORIGINS: further addresses (host and scheme) a redirect may keep
 src/lib/jobs/jobs/forms-cleanup.test.ts — New mocked test for M1.
 src/lib/jobs/jobs/forms-cleanup-workspace.ts — Forms cleanup of one workspace (drafts, orphan uploads, files)
 src/lib/jobs/scheduler-status.ts — Reports whether SCHEDULER_ENABLED is on

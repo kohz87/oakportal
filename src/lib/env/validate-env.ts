@@ -52,6 +52,10 @@ const schema = z.object({
   LOG_LEVEL: logLevel.optional(),
   APP_URL: z.url({ error: "APP_URL must be a full URL such as http://localhost:3100" }).optional(),
   APP_PUBLIC_URL: z.url({ error: "APP_PUBLIC_URL must be a full URL such as https://docs.example.com" }).optional(),
+  APP_EXTRA_ORIGINS: z
+    .string()
+    .regex(/^\s*https?:\/\/[^\s,/]+\/?\s*(,\s*https?:\/\/[^\s,/]+\/?\s*)*$/, { error: "APP_EXTRA_ORIGINS must be full addresses such as http://portal.example.com:8443, separated by commas" })
+    .optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
   OAKCLOUD_IMPORT_ENABLED: z.enum(["true", "false"], { error: "OAKCLOUD_IMPORT_ENABLED must be true or false" }).optional(),
