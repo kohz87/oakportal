@@ -1,7 +1,7 @@
 import type { RuleDefinition } from "./schemas";
 import { milestoneRows } from "./milestone-rows";
 import { parameterRows } from "./parameter-rows";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Replaces the parameters and milestones of a draft version with the rows of a validated definition.
 export async function writeVersionChildren(db: ScopedTx, workspaceId: string, versionId: string, definition: RuleDefinition): Promise<void> {

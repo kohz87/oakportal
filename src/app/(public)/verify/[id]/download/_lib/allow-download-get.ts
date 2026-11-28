@@ -1,8 +1,8 @@
 import { checkRateLimit, type RateLimitKey } from "@/lib/auth/rate-limit/check-rate-limit";
 import { recordAttempt } from "@/lib/auth/rate-limit/record-attempt";
 import type { RateRule } from "@/lib/auth/rate-limit/limits";
+import { HOUR_MS } from "@/lib/time/ms-constants";
 
-const HOUR_MS = 60 * 60 * 1000;
 const IP_RULE: RateRule = { limit: 60, windowMs: HOUR_MS };
 const CERTIFICATE_RULE: RateRule = { limit: 600, windowMs: HOUR_MS };
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // The part of the scoped client the version needs (a transaction, or getScopedDb(ctx)).
 type VersionDb = Pick<ScopedTx, "contact" | "contactDetail" | "companyContact">;

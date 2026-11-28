@@ -2,8 +2,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { singaporeDayStart } from "./singapore-day-start";
 import type { AuditFilter } from "./schemas";
 import { escapeLike } from "@/lib/db/escape-like";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The Prisma where for the audit list and export. Dates are whole Singapore days, both ends included.
 // The workspace is added by the scoped client, so it is not set here.

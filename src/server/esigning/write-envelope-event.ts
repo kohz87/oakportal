@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { EsigningEnvelopeEventAction } from "@/generated/prisma/enums";
 import type { Ctx } from "@/lib/ctx/types";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 export interface EnvelopeEventInput {
   envelopeId: string;

@@ -2,7 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { Company } from "@/generated/prisma/client";
 import { auditJson } from "./audit-json";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Changes the owner of a company row already loaded inside the caller's transaction, with its audit entry.
 // Returns the updated row, or the same row when the owner is unchanged. The caller checks the owner is a member.

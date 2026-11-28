@@ -1,4 +1,4 @@
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Which of these recipients already have a trail: audit events, email deliveries or filled field values.
 // Such a recipient must never be hard-deleted, because the trail would go with it (or block the delete).

@@ -137,7 +137,6 @@ src/server/pipelines/reorder-pipeline-stages.ts — Sets the order of a draft's 
 src/server/pipelines/require-draft-stage.ts — Loads a stage and its version, which must be a draft
 src/server/pipelines/require-draft-version.ts — Loads a version with its stages (in order)
 src/server/pipelines/schemas.ts — Zod input schemas and stage config schemas for the pipeline services
-src/server/pipelines/scoped-tx.ts — The transaction client that callbacks of getScopedDb(ctx).$transaction receive
 src/server/pipelines/stage-action-config.test.ts — Tests for parseStageActionConfig
 src/server/pipelines/stage-action-config.ts — The one outcome a stage of each action type produces
 src/server/pipelines/update-pipeline-stage.ts — Changes one stage of a draft
@@ -162,7 +161,6 @@ src/server/rules/preview-rule-dates.ts — Runs the date engine over a sample pe
 src/server/rules/propose-rule-change.ts — Agent writes to rules never change a live rule
 src/server/rules/publish-rule-version.ts — Publishes the open draft: it becomes the next version number and the rule's single current version
 src/server/rules/schemas.ts — Zod input schemas for the rule services
-src/server/rules/scoped-tx.ts — The transaction (or scoped client) type that rule helpers accept, so they can run in or outside a transaction
 src/server/rules/sort-keys.ts — Copies a value with object keys sorted at every depth
 src/server/rules/stage-rule-preset.ts — Stages a reviewed preset as a draft of the rule with the same code
 src/server/rules/to-rule-definition-input.ts — A stored preset definition as the rule definition input
@@ -251,7 +249,6 @@ src/server/agreements/resolve-agreement-entities.ts — Resolve agreement entiti
 src/server/agreements/resolve-representatives.ts — Resolve representatives (service agreements).
 src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
-src/server/agreements/scoped-tx.ts — Type of the scoped transaction client used by service agreements helpers.
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements).
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
 src/server/agreements/terminate-agreement.ts — Terminate agreement (service agreements).
@@ -344,12 +341,10 @@ src/server/billing/schedule/enumerate-prepaid-periods.test.ts — period enumera
 src/server/billing/schedule/enumerate-prepaid-periods.ts — Enumerate prepaid periods (billing).
 src/server/billing/schedule/prepaid-period-key.ts — Prepaid period key (billing).
 src/server/billing/schemas.ts — Zod input schemas for billing.
-src/server/billing/scoped-tx.ts — Type of the scoped transaction client used by billing helpers.
 src/server/billing/tiered/default-tiered-pricing.ts — Default tiered pricing (tiered pricing).
 src/server/billing/tiered/describe-tiered-pricing.ts — Describe tiered pricing (tiered pricing).
 src/server/billing/tiered/hundredths-to-text.ts — Hundredths to text (tiered pricing).
 src/server/billing/tiered/hundredths.ts — Hundredths (tiered pricing).
-src/server/billing/tiered/money-text.ts — Money text (tiered pricing).
 src/server/billing/tiered/parse-tiered-pricing.ts — Parse tiered pricing (tiered pricing).
 src/server/billing/tiered/price-tiered-quantity.test.ts — Tests for price tiered quantity (tiered pricing).
 src/server/billing/tiered/price-tiered-quantity.ts — Price tiered quantity (tiered pricing).
@@ -357,6 +352,7 @@ src/server/billing/tiered/quantity-text.ts — Quantity text (tiered pricing).
 src/server/billing/tiered/tiered-pricing-errors.ts — Tiered pricing errors (tiered pricing).
 src/server/billing/tiered/tiered-pricing-types.ts — Tiered pricing types (tiered pricing).
 src/server/billing/tiered/units-cost.ts — Units cost (tiered pricing).
+src/server/billing/tiered/tiered-money-text.ts — TieredMoneyText (renamed from money-text.ts)
 src/server/billing/timing-rules.ts — Timing rules (billing).
 src/server/billing/timing/derive-billing-timing.test.ts — timing state tests
 src/server/billing/timing/derive-billing-timing.ts — Derive billing timing (billing).

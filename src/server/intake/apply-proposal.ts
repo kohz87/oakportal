@@ -7,6 +7,7 @@ import { applyOutcome, type ApplyOutcome } from "./apply-outcome";
 import { assertPersonDecision } from "./assert-person-decision";
 import { claimPendingProposal } from "./claim-pending-proposal";
 import { assertCanEndCompany } from "./assert-can-end-company";
+import { assertCanResumeCompany } from "./assert-can-resume-company";
 import { refuseApply } from "./refuse-apply";
 import { releaseProposalClaim } from "./release-proposal-claim";
 import { loadPendingProposal } from "./load-pending-proposal";
@@ -42,6 +43,7 @@ export async function applyProposal(ctx: Ctx, input: unknown): Promise<ApplyProp
   const accepted = proposal.fields.filter((field) => field.decision === "ACCEPTED");
   try {
     await assertCanEndCompany(ctx, proposal.companyId, accepted);
+    await assertCanResumeCompany(ctx, proposal.companyId, accepted);
   } catch (err) {
     await releaseProposalClaim(ctx, proposalId);
     throw err;

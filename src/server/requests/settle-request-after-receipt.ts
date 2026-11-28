@@ -1,6 +1,6 @@
 import { NotFoundError } from "@/lib/errors";
 import { nextRequestStatus } from "./next-request-status";
-import type { RequestTx } from "./request-tx";
+import type { ScopedTx as RequestTx } from "@/lib/db/scoped-types";
 
 // Moves the request to the status its checklist now implies, and records who resolved it. Returns the new status.
 export async function settleRequestAfterReceipt(

@@ -2,7 +2,7 @@ import type { PillTone } from "@/components/ui";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
 import { OCCURRENCE_STATUS_LABELS, TIMING_LABELS } from "@/server/billing/billing-constants";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
-import { formatDayKey } from "./format-day-key";
+import { formatDayKey } from "@/lib/time/format-day-key";
 
 export type BillingRowView = OccurrenceDto & {
   // A placeholder column key for the selection checkbox.

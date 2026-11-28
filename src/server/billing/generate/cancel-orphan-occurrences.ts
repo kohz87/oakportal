@@ -2,7 +2,7 @@ import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { shiftDayKey } from "@/lib/deadlines/shift-day-key";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
 import { ORPHAN_REASON, PAUSED_REASON } from "./cancellation-reasons";
 

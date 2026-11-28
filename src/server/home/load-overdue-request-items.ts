@@ -5,7 +5,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadCompanyNames } from "@/server/intake/company-names";
 import { dayKeyDifference } from "./day-key-difference";
 import { emptySection } from "./empty-section";
-import { formatDayKey } from "./format-day-key";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import type { HomeClock } from "./home-clock";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";

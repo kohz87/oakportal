@@ -47,6 +47,15 @@ describe("file a vault document without reading", () => {
     expect(again.documentId).toBe(documentId);
   });
 
+  it("records one history event and one audit row when two people file it at once", async () => {
+    const { ctx, workspaceId } = await makeVaultUser("filed-race", [["vault", "CREATE"], ["vault", "READ"], ["vault", "UPDATE"], ["vault", "APPROVE"]]);
+    const documentId = await pendingDoc(ctx, "race.pdf");
+    await Promise.all([fileVaultDocumentWithoutReading(ctx, { documentId }), fileVaultDocumentWithoutReading(ctx, { documentId })]);
+    const processing = await db.processingDocument.findFirstOrThrow({ where: { documentId } });
+    expect(await db.documentStateEvent.count({ where: { processingDocumentId: processing.id, eventType: "FILED_NOT_READ" } })).toBe(1);
+    expect(await db.auditLog.count({ where: { workspaceId, action: "DOCUMENT_FILED_NOT_READ" } })).toBe(1);
+  });
+
   it("needs the approve permission", async () => {
     const { ctx } = await makeVaultUser("filed-b", [["vault", "CREATE"], ["vault", "READ"], ["vault", "UPDATE"]]);
     const documentId = await pendingDoc(ctx, "certificate.pdf");

@@ -4,7 +4,7 @@ import { ValidationError } from "@/lib/errors";
 import { toJsonInput } from "@/server/billing/json-input";
 import { itemScalarData, snapshotColumns } from "./item-data";
 import { requireEntity } from "./require-entity";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { AgreementItemInput } from "./schemas";
 import type { VariantSnapshot } from "./variant-snapshot-types";
 

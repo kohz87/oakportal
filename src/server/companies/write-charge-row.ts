@@ -3,7 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import type { z } from "zod";
 import { auditJson } from "./audit-json";
 import type { addChargeSchema } from "./schemas";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { toPlain } from "./to-plain";
 
 export type ChargeRowInput = z.output<typeof addChargeSchema>;

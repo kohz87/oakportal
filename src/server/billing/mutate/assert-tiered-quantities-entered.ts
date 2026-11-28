@@ -1,5 +1,5 @@
 import { ValidationError } from "@/lib/errors";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // A tiered occurrence is priced by its quantity; billing it before the quantity is entered would bill it at zero.
 export async function assertTieredQuantitiesEntered(tx: ScopedTx, ids: string[]): Promise<void> {

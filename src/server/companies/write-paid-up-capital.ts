@@ -1,7 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import type { z } from "zod";
 import type { paidUpCapitalSchema } from "./schemas";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { writeShareCapital } from "./write-share-capital";
 
 export type PaidUpCapitalInput = z.output<typeof paidUpCapitalSchema>;

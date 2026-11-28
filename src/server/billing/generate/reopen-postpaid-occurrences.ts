@@ -1,5 +1,5 @@
 import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NOT_REQUIRED_REASON, ORPHAN_REASON } from "./cancellation-reasons";
 
 // A postpaid row the generator cancelled (its fee line was deactivated, or its service was marked billing not required)

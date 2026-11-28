@@ -1,7 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { writeAudit } from "@/lib/audit/write-audit";
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { BuiltAgentToken } from "@/lib/mcp/token/build-agent-token";
 
 export interface InsertAgentTokenInput {

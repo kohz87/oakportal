@@ -11,6 +11,7 @@ const LABEL_BY_EVENT: Record<string, string> = {
   LINKED: "Linked to another document",
   UNLINKED: "Link removed",
   FILED_NOT_READ: "Filed without reading",
+  MOVED_BACK_TO_REVIEW: "Moved back to review",
   DELETED: "Moved to the bin",
   RESTORED: "Restored from the bin",
   SPLIT: "Split into separate documents",

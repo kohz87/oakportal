@@ -4,6 +4,7 @@ import { answerLengthLimit } from "./answer-length-limit";
 import { answerRequiredMessage } from "./answer-required-message";
 import type { AnswerField, AnswerValue } from "./answer-types";
 import { isAnswerable } from "./answerable-types";
+import { isNricFinLabel } from "./is-nric-fin-label";
 import { validateListAnswer } from "./validate-list-answer";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,8 +29,8 @@ export function validateFieldAnswer(field: AnswerField, raw: unknown): FieldAnsw
   if (field.isIdNumber) {
     const normalized = normalizeIdNumber(text);
     if (!ID_NUMBER.test(normalized)) return { value: null, error: "Enter a valid ID number." };
-    // An answer shaped like an NRIC or FIN must pass its check letter; other shapes (passports) pass.
-    if (NRIC_FIN_SHAPE.test(normalized) && checkNricFin(normalized) === null) {
+    // Only a field that asks for an NRIC or FIN enforces the check letter; passport-only and generic ID fields accept any shape.
+    if (isNricFinLabel(field.label, field.key) && NRIC_FIN_SHAPE.test(normalized) && checkNricFin(normalized) === null) {
       return { value: null, error: "This ID number does not look right. Check the digits and the check letter at the end." };
     }
     return { value: normalized, error: null };

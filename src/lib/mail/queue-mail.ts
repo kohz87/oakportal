@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import type { ScopedTx } from "@/server/intake/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { mailMessageSchema } from "./mail-schema";
 import { recordOutbox } from "./record-outbox";
 import type { MailMessage } from "./types";

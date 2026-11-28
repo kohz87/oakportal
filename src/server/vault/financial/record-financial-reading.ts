@@ -7,6 +7,7 @@ import { checkFinancialTotals } from "./check-financial-totals";
 import { financialHeaderData } from "./financial-header-data";
 import { financialSnapshot } from "./financial-snapshot";
 import { financialValuesFromRow } from "./financial-values-from-row";
+import { leaveFiledNotRead } from "../leave-filed-not-read";
 import { flagsToJson } from "./flags-to-json";
 
 export interface RecordFinancialReadingInput {
@@ -65,6 +66,7 @@ export async function recordFinancialReading(ctx: Ctx, input: RecordFinancialRea
         })),
       });
     }
+    await leaveFiledNotRead(tx, ctx, documentId);
     await writeAudit(tx, ctx, {
       action: "FINANCIAL_EXTRACTED",
       resource: "vault",

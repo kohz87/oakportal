@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";

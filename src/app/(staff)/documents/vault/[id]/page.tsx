@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ButtonLink, Card, PageHead, Pill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { firstParam } from "@/lib/url/first-param";
@@ -20,6 +21,7 @@ import { VaultMoreMenu } from "./_components/VaultMoreMenu";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
 import { VaultFileWithoutReadingButton } from "./_components/VaultFileWithoutReadingButton";
+import { VaultMoveBackToReviewButton } from "./_components/VaultMoveBackToReviewButton";
 import { VaultExtractedPanel } from "./_components/VaultExtractedPanel";
 import { VaultHistoryList } from "./_components/VaultHistoryList";
 import { VaultLinksPanel } from "./_components/VaultLinksPanel";
@@ -56,7 +58,8 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const [companies, contacts, others] = await Promise.all([
+  const [canApprove, companies, contacts, others] = await Promise.all([
+    hasPermission(ctx, "vault", "approve"),
     loadCompanyChoices(ctx, [detail.document.companyId]),
     listVaultContactOptions(ctx),
     listVaultDocuments(ctx, { limit: 200 }),
@@ -104,7 +107,8 @@ export default async function Page({ params, searchParams }: PageProps) {
                   Send for signing
                 </ButtonLink>
                 <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />
-                {statusLabel === "Pending review" && view === null ? <VaultFileWithoutReadingButton documentId={doc.id} primary={headAction === null} /> : null}
+                {canApprove && statusLabel === "Pending review" && view === null ? <VaultFileWithoutReadingButton documentId={doc.id} primary={headAction === null} /> : null}
+                {canApprove && statusLabel === "Filed, not read" ? <VaultMoveBackToReviewButton documentId={doc.id} /> : null}
                 {headAction ? (
                   <ButtonLink href={headAction.href} variant="primary">
                     {headAction.label}

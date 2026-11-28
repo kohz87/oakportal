@@ -1,4 +1,4 @@
-import { formatDayKey } from "./format-day-key";
+import { formatDayKey } from "@/lib/time/format-day-key";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

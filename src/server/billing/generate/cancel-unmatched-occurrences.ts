@@ -1,7 +1,7 @@
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { POSTPAID_GENERATION_PREFIX } from "../billing-constants";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { expectedOccurrenceKey, type ExpectedOccurrence } from "./expected-occurrence";
 
 import { SCHEDULE_REPLACED_REASON } from "./cancellation-reasons";

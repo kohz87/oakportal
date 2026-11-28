@@ -102,6 +102,8 @@ src/app/(staff)/companies/[id]/_components/SetPeriodButton.tsx — Opens the "Se
 src/app/(staff)/companies/[id]/_components/SetPeriodForm.tsx — Form to set a period by hand
 src/app/(staff)/companies/[id]/_components/period-check-text.ts — Plain-English reason a period needs a check
 src/app/(staff)/companies/[id]/_components/period-source-text.ts — Plain-English source label of a period
+src/app/(staff)/companies/[id]/_components/money-text-or-not-set.test.ts — Its test (renamed)
+src/app/(staff)/companies/[id]/_components/money-text-or-not-set.ts — MoneyTextOrNotSet (renamed from money-text.ts)
 
 ## src/app/(staff)/company-scope/clear
 src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from
@@ -308,8 +310,6 @@ src/app/(staff)/setup/calendar/_components/YearChips.tsx — "Other years" links
 ## src/app/(staff)/setup/calendar/_lib
 src/app/(staff)/setup/calendar/_lib/calendar-href.test.ts — Tests for calendarHref
 src/app/(staff)/setup/calendar/_lib/calendar-href.ts — Link to the calendar screen for one calendar, optionally on one holiday year
-src/app/(staff)/setup/calendar/_lib/format-day-key.test.ts — Tests for formatDayKey
-src/app/(staff)/setup/calendar/_lib/format-day-key.ts — "9 Aug 2026" for a Singapore calendar day ("YYYY-MM-DD")
 src/app/(staff)/setup/calendar/_lib/group-holidays-by-year.test.ts — Tests for groupHolidaysByYear
 src/app/(staff)/setup/calendar/_lib/group-holidays-by-year.ts — Holidays grouped by calendar year, earliest year first, each year in date order
 src/app/(staff)/setup/calendar/_lib/holiday-day-label.test.ts — Tests for holidayDayLabel

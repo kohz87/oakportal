@@ -280,8 +280,6 @@ src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the compa
 src/app/(staff)/companies/[id]/_components/form-error-text.ts — Message text from a form result
 src/app/(staff)/companies/[id]/_components/form-errors.ts — Field errors from a form result
 src/app/(staff)/companies/[id]/_components/load-company.ts — Loads context and company for the client page; 404 for unknown ids
-src/app/(staff)/companies/[id]/_components/money-text.test.ts — Tests for money-text
-src/app/(staff)/companies/[id]/_components/money-text.ts — Money as "S$1,200.00"
 src/app/(staff)/companies/[id]/_components/option-lists.ts — Option lists for the client page forms
 src/app/(staff)/companies/[id]/_components/pick-registered-address.ts — Picks the current registered address
 src/app/(staff)/companies/[id]/_components/shares-text.ts — Share count as text
@@ -1034,9 +1032,8 @@ src/app/(staff)/documents/vault/[id]/file/route.ts — streams a vault file (GET
 
 ## src/app/(staff)/documents/vault/[id]/file/_lib
 src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.ts — headers for file responses
-src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.test.ts — unit tests for headers
-src/app/(staff)/documents/vault/[id]/file/_lib/content-disposition.ts — safe Content-Disposition with UTF-8 name
 src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed plain-text error responses
+src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.test.ts — Vault header test (renamed from content-disposition.test.ts)
 
 ## src/app/(staff)/documents/vault/_components
 src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
@@ -1163,9 +1160,9 @@ src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests fo
 src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/form-list.ts — Form list helper for the agreements screen.
-src/app/(staff)/money/agreements/_lib/parse-amount-cents.test.ts — Tests for parse amount cents (agreements).
-src/app/(staff)/money/agreements/_lib/parse-amount-cents.ts — Parse amount cents helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/revalidate-agreement.ts — Revalidate agreement helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/parse-agreement-fee-cents.test.ts — Its test (renamed)
+src/app/(staff)/money/agreements/_lib/parse-agreement-fee-cents.ts — Forgiving agreement fee parser (renamed from parse-amount-cents.ts)
 
 ## src/app/(staff)/money/billing
 src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs, search, bulk actions, the coverage banner and the accounting cards
@@ -1196,7 +1193,6 @@ src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and def
 src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
 src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
 src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection context
-src/app/(staff)/money/billing/_lib/format-day-key.ts — day key to "25 Nov 2026"
 src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
 src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
 src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
@@ -1342,7 +1338,6 @@ src/app/(staff)/setup/audit/export/route.ts — CSV download of the filtered aud
 src/app/(staff)/setup/backup/page.tsx — Restore from SharePoint fills the card width.
 
 ## src/app/(staff)/setup/backup/[id]/download
-src/app/(staff)/setup/backup/[id]/download/content-disposition.ts — safe attachment header
 src/app/(staff)/setup/backup/[id]/download/route.ts — downloads a completed backup
 
 ## src/app/(staff)/setup/backup/[id]/download-locked
@@ -1711,12 +1706,14 @@ src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downlo
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitButton.tsx — Header Split button and dialog
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitPicker.tsx — Thumbnails with split toggles and a parts list
 src/app/(staff)/documents/vault/[id]/_components/VaultFileWithoutReadingButton.tsx — Head button
+src/app/(staff)/documents/vault/[id]/_components/VaultMoveBackToReviewButton.tsx — Move back to review button
 src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.test.ts — Tests for it
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.ts — Head action for a document pending review
 src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
 src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
 src/app/(staff)/documents/vault/actions/file-without-reading-action.ts — Server action for the new service
+src/app/(staff)/documents/vault/actions/move-back-to-review-action.ts — Server action for Move back to review
 src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
 src/app/(staff)/profile/assistant/_components/ConversationList.tsx — List rows with Open and Delete
 src/app/(staff)/profile/assistant/_components/DeleteConversationButton.tsx — Delete button

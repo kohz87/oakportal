@@ -1,6 +1,6 @@
 import type { RateRule } from "@/lib/auth/rate-limit/limits";
+import { HOUR_MS } from "@/lib/time/ms-constants";
 
-const HOUR_MS = 60 * 60 * 1000;
 
 // Posts (save, upload, submit) per address and form in an hour.
 export const FORM_IP_RATE_RULE: RateRule = { limit: 60, windowMs: HOUR_MS };

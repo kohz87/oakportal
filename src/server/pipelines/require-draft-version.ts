@@ -1,5 +1,5 @@
 import { ConflictError, NotFoundError } from "@/lib/errors";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Loads a version with its stages (in order). Published versions are immutable, so only drafts pass.
 export async function requireDraftVersion(tx: ScopedTx, versionId: string) {

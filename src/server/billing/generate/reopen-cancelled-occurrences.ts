@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { SYSTEM_CANCELLATION_REASONS } from "./cancellation-reasons";
 import { expectedOccurrenceKey, type ExpectedOccurrence } from "./expected-occurrence";
 

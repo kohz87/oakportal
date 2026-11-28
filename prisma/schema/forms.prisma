@@ -160,6 +160,7 @@ model FormDraft {
   @@index([workspaceId, formId, expiresAt])
   @@index([workspaceId, expiresAt])
   @@index([workspaceId, contactLinkId])
+  @@index([workspaceId, companyId])
 }
 
 // A file answer. The bytes and metadata live in StoredFile.

@@ -1,5 +1,12 @@
 import "./load-test-env";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+
+// This file gets a global key of its own, so sign-ins from test files running in parallel cannot move its counts.
+const own = vi.hoisted(() => ({ key: "sign-in:global:test-" + Math.random().toString(36).slice(2) }));
+vi.mock("@/lib/auth/rate-limit/limits", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/rate-limit/limits")>()),
+  GLOBAL_SIGN_IN_KEY: own.key,
+}));
 import { GLOBAL_SIGN_IN_KEY, SIGN_IN_GLOBAL } from "@/lib/auth/rate-limit/limits";
 import { takeRateSlot } from "@/lib/auth/rate-limit/take-rate-slot";
 import { db } from "@/lib/db/client";
@@ -15,7 +22,7 @@ const TIMEOUT = 120_000;
 const burstKey = "test-burst:" + uniqueSuffix();
 
 afterAll(async () => {
-  await db.authAttempt.deleteMany({ where: { key: burstKey } });
+  await db.authAttempt.deleteMany({ where: { key: { in: [burstKey, own.key] } } });
 });
 
 const globalCount = () => db.authAttempt.count({ where: { key: GLOBAL_SIGN_IN_KEY } });

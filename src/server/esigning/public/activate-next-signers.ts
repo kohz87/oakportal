@@ -1,5 +1,5 @@
 import { mintRecipientToken } from "../mint-recipient-token";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { isMyTurn, type SigningOrderMode, type TurnRecipient } from "./is-my-turn";
 
 // Moves every queued signer whose turn has come to NOTIFIED and gives each a fresh link (staff can copy it, and the

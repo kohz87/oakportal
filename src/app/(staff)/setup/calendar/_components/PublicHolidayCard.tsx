@@ -2,7 +2,7 @@ import { Card, KeyValue, Pill } from "@/components/ui";
 import { SG_PUBLIC_HOLIDAYS_SOURCE_AS_OF } from "@/lib/deadlines/sg-public-holidays";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import type { CalendarDto } from "@/server/calendar/to-calendar-dto";
-import { formatDayKey } from "../_lib/format-day-key";
+import { formatDayKey } from "@/lib/time/format-day-key";
 
 export interface PublicHolidayCardProps {
   calendar: CalendarDto;

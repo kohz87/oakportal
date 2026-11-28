@@ -108,7 +108,7 @@ describe("GET /setup/backup/[id]/download", () => {
     const res = await call(backupId);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/gzip");
-    expect(res.headers.get("content-disposition")).toBe('attachment; filename="Monthly-backup.tar.gz"');
+    expect(res.headers.get("content-disposition")).toBe("attachment; filename=\"Monthly backup.tar.gz\"; filename*=UTF-8''Monthly%20backup.tar.gz");
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(new TextDecoder().decode(new Uint8Array(await res.arrayBuffer()))).toBe(new TextDecoder().decode(ARCHIVE));
     const audit = await db.auditLog.findFirst({

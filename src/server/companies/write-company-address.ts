@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { auditJson } from "./audit-json";
 import { fullAddressOf } from "./full-address-of";
 import type { registeredAddressSchema } from "./schemas";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { toPlain } from "./to-plain";
 
 export type AddressParts = z.output<typeof registeredAddressSchema>;

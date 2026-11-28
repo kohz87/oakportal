@@ -4,7 +4,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { PermissionError } from "@/lib/errors";
 import { ARCHIVE_PAUSE_SUFFIX } from "./archive-company-work";
 import { ENDED_PAUSE_SUFFIX } from "./terminal-company-status";
-import type { ScopedTx } from "../billing/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Resumes the services the archive paused, found through the audit row the archive wrote: a paused service is resumed only
 // when its latest pause entry says the company was archived, so one a person paused (before or after) stays paused.

@@ -1,5 +1,18 @@
 import fontkit from "@pdf-lib/fontkit";
-import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import {
+  LineJoinStyle,
+  PDFDocument,
+  StandardFonts,
+  popGraphicsState,
+  pushGraphicsState,
+  setLineJoin,
+  setLineWidth,
+  setStrokingColor,
+  setTextRenderingMode,
+  TextRenderingMode,
+  type PDFFont,
+  type PDFPage,
+} from "pdf-lib";
 import { installRegeneratorShim } from "./regenerator-shim";
 import { NOTO_ORDER, loadNotoBytes, type NotoKey } from "./font-files";
 import { notoCovers } from "./noto-covers";
@@ -53,7 +66,19 @@ export async function createPdfFontSet(doc: PDFDocument, report?: FontReport): P
       let y = o.y;
       for (const r of runsOf(text)) {
         const font = fontFor(r.font, o.bold ?? false);
+        // The bundled Noto fonts are regular-weight only: fake bold by filling then stroking in the same colour.
+        const faux = (o.bold ?? false) && noto.get(r.font as NotoKey) === font;
+        if (faux) {
+          page.pushOperators(
+            pushGraphicsState(),
+            setTextRenderingMode(TextRenderingMode.FillAndOutline),
+            setLineWidth(o.size * 0.035),
+            setStrokingColor(o.color),
+            setLineJoin(LineJoinStyle.Round),
+          );
+        }
         page.drawText(r.text, { x, y, size: o.size, font, color: o.color, rotate: o.rotate });
+        if (faux) page.pushOperators(popGraphicsState());
         const w = font.widthOfTextAtSize(r.text, o.size);
         x += w * Math.cos(angle);
         y += w * Math.sin(angle);

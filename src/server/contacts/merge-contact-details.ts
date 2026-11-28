@@ -1,5 +1,5 @@
 import { comparableValue } from "./comparable-value";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Moves the live details of the sources onto the master. Deleted details stay with the source.
 // A detail the master already has (same type and value) is folded in: purposes and point-of-contact are kept

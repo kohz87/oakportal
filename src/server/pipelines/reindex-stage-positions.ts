@@ -1,4 +1,4 @@
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Sets positions 1..n in the given order. Two passes keep the unique (versionId, position) index from clashing.
 export async function reindexStagePositions(tx: ScopedTx, orderedIds: string[]) {

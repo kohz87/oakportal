@@ -1,7 +1,7 @@
 import { readStoredConfig } from "./read-stored-config";
 import type { StoredStageConfig } from "./stage-action-config";
 import { jsonObject } from "./json-object";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Copies the stages of one version into another. Branches are re-pointed at the copied stage ids.
 export async function copyVersionStages(tx: ScopedTx, workspaceId: string, fromVersionId: string, toVersionId: string) {

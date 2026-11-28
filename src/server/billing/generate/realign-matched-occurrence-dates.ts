@@ -1,6 +1,6 @@
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { expectedOccurrenceKey, type ExpectedOccurrence } from "./expected-occurrence";
 
 // A scheduled row that still matches its fee line's schedule but carries a different date (the start day moved inside the

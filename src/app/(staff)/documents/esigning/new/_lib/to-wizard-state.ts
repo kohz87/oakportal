@@ -8,8 +8,8 @@ import { sourceLabel } from "./source-label";
 import { stripExtension } from "./strip-extension";
 import { toWizardFields } from "./to-wizard-fields";
 import type { CopyVisibility, DeliveryChoice, WizardState } from "./wizard-types";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The wizard's state for a saved envelope. Used on every load, so a refresh resumes where the draft was left.
 export function toWizardState(view: EnvelopeViewData, now: Date): WizardState {

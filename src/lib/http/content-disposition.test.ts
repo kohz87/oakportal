@@ -11,6 +11,12 @@ describe("contentDisposition", () => {
     expect(header).toMatch(/^attachment; filename="[\x20-\x7e]+"; filename\*=UTF-8''[A-Za-z0-9%._-]+$/);
     expect(decodeURIComponent(header.split("UTF-8''")[1] ?? "")).toBe(name);
   });
+  it("keeps a plain name with its UTF-8 form and encodes quotes in the full name", () => {
+    expect(contentDisposition("inline", "Receipt.png")).toBe("inline; filename=\"Receipt.png\"; filename*=UTF-8''Receipt.png");
+    const header = contentDisposition("attachment", 'Kopi "Lane" \u{5496}\u{5561}.docx');
+    expect(header.startsWith('attachment; filename="Kopi _Lane_ __.docx"')).toBe(true);
+    expect(header).toContain("filename*=UTF-8''Kopi%20%22Lane%22%20%E5%92%96%E5%95%A1.docx");
+  });
   it("strips quotes and line breaks", () => {
     const header = contentDisposition("inline", 'a"b\r\nc.pdf');
     expect(header).not.toMatch(/[\r\n]/);

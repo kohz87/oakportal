@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { deriveTaskStatus } from "./status";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
 import { normalizeStageOutcome } from "./stage-outcome-rules";

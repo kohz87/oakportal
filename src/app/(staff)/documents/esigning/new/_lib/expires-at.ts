@@ -1,4 +1,4 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from "@/lib/time/ms-constants";
 
 // The moment links expire, counted from now. Zero days means the links never expire.
 export function expiresAtFromDays(days: number, now: Date): Date | null {

@@ -1,5 +1,5 @@
+import { DAY_MS } from "@/lib/time/ms-constants";
 const EXPIRY_GRACE_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // When a request link expires: 30 days after the later of the due date and the moment it is created or sent.
 // A request with no due date therefore lasts 30 days from sending; a late send never starts out expired.

@@ -1,4 +1,4 @@
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { NormalizedOutcome } from "./stage-outcome-rules";
 
 // Stores the one outcome of a stage. A stage that completes again replaces its outcome.

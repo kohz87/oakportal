@@ -3,8 +3,8 @@ import { recordAttempt } from "@/lib/auth/rate-limit/record-attempt";
 import type { RateRule } from "@/lib/auth/rate-limit/limits";
 import { clientIp } from "@/lib/http/client-ip";
 import { hashAccessToken } from "@/server/esigning/public/hash-access-token";
+import { HOUR_MS } from "@/lib/time/ms-constants";
 
-const HOUR_MS = 60 * 60 * 1000;
 const TOKEN_RULE: RateRule = { limit: 120, windowMs: HOUR_MS };
 const IP_RULE: RateRule = { limit: 600, windowMs: HOUR_MS };
 

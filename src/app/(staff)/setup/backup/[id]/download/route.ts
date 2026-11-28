@@ -2,7 +2,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/log/logger";
 import { downloadWorkspaceBackup } from "@/server/backups/download-workspace-backup";
-import { contentDisposition } from "./content-disposition";
+import { contentDisposition } from "@/lib/http/content-disposition";
 
 // Streams a completed backup's gzipped archive. Needs backup:read; other workspaces' ids answer 404.
 export async function GET(_request: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
@@ -13,7 +13,7 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
     return new Response(file.bytes as unknown as BodyInit, {
       headers: {
         "Content-Type": file.mimeType,
-        "Content-Disposition": contentDisposition(file.fileName),
+        "Content-Disposition": contentDisposition("attachment", file.fileName),
         "Cache-Control": "no-store",
       },
     });

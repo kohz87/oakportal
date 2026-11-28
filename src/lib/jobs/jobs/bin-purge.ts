@@ -2,8 +2,8 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { purgeDeletedBefore } from "@/server/recycle-bin/purge-deleted-before";
 import type { JobContext } from "../types";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const BIN_RETENTION_DAYS = 30;
 
 // Hard-deletes bin records deleted more than 30 days ago, one workspace at a time. Idempotent: a purged record is gone,

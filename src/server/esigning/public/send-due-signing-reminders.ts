@@ -3,8 +3,8 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { sendMail } from "@/lib/mail/send-mail";
 import { signingLinkUrl } from "./signing-link-url";
 import { writeSigningEvent } from "./write-signing-event";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Reminds open signers of an envelope whose reminder interval has passed. Stops after reminderMaxCount reminders.
 // The ctx is a system ctx built by the job. Returns how many reminders were sent. A sent reminder is recorded as an event, so a second run does not repeat it.

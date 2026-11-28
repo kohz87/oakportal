@@ -1,4 +1,4 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from "@/lib/time/ms-constants";
 
 // The expiry moment for a token made now: null means it does not expire.
 export function expiryFromDays(days: number | null, now: Date): Date | null {

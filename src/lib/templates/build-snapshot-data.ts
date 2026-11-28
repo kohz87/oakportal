@@ -1,6 +1,6 @@
 import { dateText } from "./date-text";
 import { financialYearEndText } from "./financial-year-end-text";
-import { moneyText } from "./money-text";
+import { moneyTextOrNull } from "./money-text-or-null";
 import { officerRow } from "./officer-row";
 import { shareholderRow } from "./shareholder-row";
 import type { TemplateDataInput } from "./build-template-data-types";
@@ -21,8 +21,8 @@ export function buildSnapshotData(input: TemplateDataInput): Record<string, unkn
       incorporationDate: dateText(c.incorporationDate),
       registeredAddress: c.registeredAddress,
       homeCurrency: c.homeCurrency,
-      paidUpCapital: moneyText(c.paidUpCapitalCents, c.homeCurrency),
-      issuedCapital: moneyText(c.issuedCapitalCents, c.homeCurrency),
+      paidUpCapital: moneyTextOrNull(c.paidUpCapitalCents, c.homeCurrency),
+      issuedCapital: moneyTextOrNull(c.issuedCapitalCents, c.homeCurrency),
       financialYearEnd: financialYearEndText(c.financialYearEndDay, c.financialYearEndMonth),
       lastAgmDate: dateText(c.lastAgmDate),
     },

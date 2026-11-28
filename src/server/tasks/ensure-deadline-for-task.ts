@@ -1,5 +1,5 @@
 import { NotFoundError, ValidationError } from "@/lib/errors";
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // A task can only link a deadline of its own workspace; when the task has a company, the deadline must be that company's.
 export async function ensureDeadlineForTask(tx: ScopedTx, deadlineOccurrenceId: string, companyId: string | null): Promise<void> {

@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { findRecipientsWithHistory } from "./find-recipients-with-history";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Takes every active recipient that is not in keepIds off the envelope. A recipient with no trail is deleted. One with

@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { mergeApplyResult } from "./merge-apply-result";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Settles a claimed item as APPLIED or PARTIAL and writes the INTAKE_APPLIED audit row, inside the caller's transaction.
 export async function settleProposal(

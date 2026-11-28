@@ -4,7 +4,7 @@ import { NotFoundError } from "@/lib/errors";
 import type { z } from "zod";
 import { auditJson } from "./audit-json";
 import type { upsertShareCapitalSchema } from "./schemas";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { toPlain } from "./to-plain";
 
 export type ShareCapitalFields = Omit<z.output<typeof upsertShareCapitalSchema>, "companyId" | "shareCapitalId">;

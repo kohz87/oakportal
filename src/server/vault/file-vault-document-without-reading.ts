@@ -21,7 +21,9 @@ export async function fileVaultDocumentWithoutReading(ctx: Ctx, input: unknown):
     if (processing.pipelineStatus !== "EXTRACTION_DONE") throw new ConflictError("Only a document that is pending review can be filed without reading.");
     const reading = await tx.vaultFinancialExtraction.findFirst({ where: { documentId: document.id }, select: { id: true } });
     if (reading) throw new ConflictError("This document has a financial reading. Review and approve it instead.");
-    await tx.processingDocument.update({ where: { id: processing.id }, data: { pipelineStatus: "FILED_NOT_READ" } });
+    // Conditional on the status we read, so two people filing at once leave one history event and one audit row.
+    const moved = await tx.processingDocument.updateMany({ where: { id: processing.id, pipelineStatus: "EXTRACTION_DONE" }, data: { pipelineStatus: "FILED_NOT_READ" } });
+    if (moved.count === 0) return { documentId: document.id };
     await recordVaultEvent(tx, ctx, {
       processingDocumentId: processing.id,
       companyId: document.companyId,

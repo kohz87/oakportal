@@ -7,4 +7,10 @@ describe("safe migrations", () => {
     const applied = ["20261201110000_envelope_event_actor", "20261201120000_vault_filed_not_read"];
     expect(firstUnsafeMigration(applied, "20261201110000_envelope_event_actor", "20261201120000_vault_filed_not_read")).toBeNull();
   });
+
+  it("lists the query indexes migration (indexes only), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261201130000_query_indexes");
+    const applied = ["20261201120000_vault_filed_not_read", "20261201130000_query_indexes"];
+    expect(firstUnsafeMigration(applied, "20261201120000_vault_filed_not_read", "20261201130000_query_indexes")).toBeNull();
+  });
 });

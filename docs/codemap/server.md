@@ -71,7 +71,6 @@ src/server/companies/pick-primary-details.ts — Picks each contact's first emai
 src/server/companies/remove-shareholder.ts — Service: removes a shareholder
 src/server/companies/restore-company.ts — Service: restores a soft-deleted company
 src/server/companies/schemas.ts — Zod schemas and enum lists for all company services
-src/server/companies/scoped-tx.ts — Type of the client inside a scoped transaction
 src/server/companies/set-company-address.ts — Service: sets a company address of a given type
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
 src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
@@ -125,7 +124,6 @@ src/server/contacts/remove-contact-detail.ts — Service: soft-deletes a contact
 src/server/contacts/rethrow-unique-conflict.test.ts — Tests for rethrowUniqueConflict
 src/server/contacts/rethrow-unique-conflict.ts — Turns a Prisma unique violation (P2002) into a ConflictError
 src/server/contacts/reveal-id-number.ts — Service: decrypts and returns an ID number (needs contacts:update), with an audit row
-src/server/contacts/scoped-tx.ts — Type of the transaction client from a scoped $transaction
 src/server/contacts/schemas.ts — Zod schemas for all contact services, including create-time details
 src/server/contacts/shared-identity-ids.ts — Ids of contacts that share an identity value with another
 src/server/contacts/count-by.ts — Counts items per non-empty key
@@ -232,7 +230,6 @@ src/server/requests/request-expiry.ts — when a request link expires (30 days a
 src/server/requests/request-resource.ts — Document requests are checked against the vault permission
 src/server/requests/request-status-types.ts — States as the database stores them (ClientRequestStatus and DocumentRequestItemStatus)
 src/server/requests/request-summary.ts — Request summary
-src/server/requests/request-tx.ts — The client a scoped transaction callback receives, the same shape as companies/scoped-tx.ts
 src/server/requests/resolve-request-recipients.ts — The chosen people, each with the address the link goes to
 src/server/requests/schemas.ts — Input rules for document requests. Dates arrive as yyyy-mm-dd and are stored as UTC midnight of that day
 src/server/requests/send-document-request.ts — Marks a draft request as sent and emails each recipient the link
@@ -394,7 +391,6 @@ src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault do
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
 src/server/esigning/schemas.ts — E-signing: schemas
-src/server/esigning/scoped-tx.ts — The client a scoped interactive transaction receives
 src/server/esigning/send-envelope.ts — E-signing: send envelope
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
 src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery
@@ -922,8 +918,6 @@ src/server/home/closed-task-statuses.ts — task statuses that are finished
 src/server/home/day-key-difference.test.ts — unit test for day differences
 src/server/home/day-key-difference.ts — whole days between two day keys
 src/server/home/empty-section.ts — empty SectionResult
-src/server/home/format-day-key.test.ts — unit test for the date label
-src/server/home/format-day-key.ts — day key to "25 Nov 2026" and "Wed 25 Nov 2026"
 src/server/home/fold-form-c-items.ts — folds several Form C deadlines of the week into one "Form C · N clients" row
 src/server/home/format-day-label.ts — "Wed 25 Nov 2026" for a "YYYY-MM-DD" day key
 src/server/home/greeting-for-hour.test.ts — unit test for greetings
@@ -1424,7 +1418,6 @@ src/server/intake/format-agent-write-value.ts — readable text for merge and ow
 src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words
 src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline) that need their own Accept
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
-src/server/intake/scoped-tx.ts — type of the client a scoped interactive transaction receives, for intake helpers
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
 tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once per hour
@@ -1481,6 +1474,12 @@ tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict
 tests/integration/verify-public-routes.test.ts — Certificate check POST and signed download GET route tests
 tests/integration/proposal-result-shape.test.ts — Agent writes in four modules return { kind: "proposed", proposalId }
 tests/integration/round3-review-fixes.test.ts — Tests for SHOULD 5, 6, 7 and the task proposal shape
+tests/integration/esigning-access-code-routes.test.ts — Integration tests for the signing code request and verify-code routes
+tests/integration/esigning-signer-file-route.test.ts — Integration tests for the signer document file route
+tests/integration/intake-resume-precheck.test.ts — Integration tests for the resume pre-check
+tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal and happy-path tests for the staff Oakcloud upload route
+tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
+tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
@@ -1512,6 +1511,7 @@ src/server/vault/vault-folder-of.ts — The folder a vault document shows in (si
 src/server/intake/summarize-changes.test.ts — Tests that the intake summary shows the proposed sender address
 src/server/intake/refresh-current-values.ts — Refreshes the stored current values of an open item when it is viewed
 src/server/intake/assert-can-end-company.ts — Before applying, checks the approver holds the vault and services update permissions when accepted fields move a company into a terminal status
+src/server/intake/assert-can-resume-company.ts — Pre-check that refuses a whole intake apply when moving a company back to live would resume services without services:update
 src/server/tasks/complete-task-stage-in-tx.ts — Completes a stage inside an open transaction, with a conditional close that refuses a second completion
 src/server/tasks/stages/approval-decision-mode.ts — What the current person may do on an Approval stage (approver, manager or nothing)
 src/server/tasks/stages/find-or-create-service.ts — Links the service a company already has or creates it, for the Create service stage
@@ -1595,6 +1595,8 @@ src/server/vault/split/write-split-rows.ts — One transaction: part documents, 
 src/server/vault/option-cap.ts — Caps for the vault company and contact pickers
 src/server/vault/sync-version-latest.ts — Keeps the isLatest flag of the replaced version right when a newer version is binned or restored
 src/server/vault/file-vault-document-without-reading.ts — Service: file a pending document without reading (permission, audit, history)
+src/server/vault/leave-filed-not-read.ts — Helper: leaves FILED_NOT_READ for pending review when a financial reading is saved
+src/server/vault/move-vault-document-back-to-review.ts — Undo of File without reading: FILED_NOT_READ back to Pending review (vault:approve, audit, history event)
 src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
@@ -1649,6 +1651,8 @@ src/server/forms/public/submit-token-from-form.ts — Reads the hidden "submit" 
 src/server/forms/submission-id-for-token.ts — Derives a deterministic submission id from a one-time submit token
 src/server/forms/list-forms.test.ts — Test that counts use groupBy
 src/server/forms/validate-field-answer.test.ts — Unit tests for ID-number form answers
+src/server/forms/is-nric-fin-label.ts — True when a field label asks specifically for an NRIC or FIN, not a passport
+src/server/forms/validate-field-answer-nric.test.ts — Tests for NRIC/FIN versus passport and generic ID labels
 src/server/backups/classify-backup-migration.ts — Classifies a backup's migration as same, older, newer or unknown
 src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations

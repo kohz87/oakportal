@@ -1,5 +1,5 @@
 import { NotFoundError } from "@/lib/errors";
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { TASK_ROW_SELECT } from "./task-row-select";
 
 // Loads a live task row inside a transaction. Throws NotFoundError when it is missing or deleted.

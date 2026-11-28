@@ -813,6 +813,11 @@ tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed so
 tests/integration/helpers/deadline-of-period.ts — Finds the deadline of a period key
 tests/integration/helpers/make-period-fixture.ts — Company and service fixture planned from financial periods
 tests/integration/helpers/applied.ts — Test helper that narrows a write result to the applied value
+tests/integration/helpers/get-signing-document.ts — GETs one document of a signing link with an optional cookie
+tests/integration/helpers/post-signing-form.ts — Posts a urlencoded form to a signing route the way the page does
+tests/integration/helpers/sent-signing-envelope.ts — Builds a sent envelope with one made-up signer for the route tests
+tests/integration/helpers/signing-constants.ts — Shared origin, grants and route type for the signing route tests
+tests/integration/helpers/token-from-link.ts — Extracts the clear token from a signing link URL
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups

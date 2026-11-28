@@ -1,4 +1,4 @@
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { NotFoundError } from "@/lib/errors";
 
 // A linked company must be live in the caller's workspace.

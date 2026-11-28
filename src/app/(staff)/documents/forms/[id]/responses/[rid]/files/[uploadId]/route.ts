@@ -1,4 +1,4 @@
-import { contentDisposition } from "@/app/(staff)/documents/vault/[id]/file/_lib/content-disposition";
+import { contentDisposition } from "@/lib/http/content-disposition";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { readSubmissionUpload } from "@/server/forms/read-submission-upload";

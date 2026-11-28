@@ -1,7 +1,7 @@
 import type { BackupFrequency, BackupTime } from "./backup-schedule-types";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
 const SINGAPORE_OFFSET_MS = 8 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const SEARCH_DAYS = 15;
 const SUNDAY = 0;
 

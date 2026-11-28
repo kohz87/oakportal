@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Ids of the client services whose service family has this name, or null when no family is chosen.
 export async function findFamilyServiceIds(tx: ScopedTx, family: string | undefined): Promise<string[] | null> {

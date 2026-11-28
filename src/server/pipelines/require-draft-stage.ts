@@ -1,6 +1,6 @@
 import { NotFoundError } from "@/lib/errors";
 import { requireDraftVersion } from "./require-draft-version";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Loads a stage and its version, which must be a draft.
 export async function requireDraftStage(tx: ScopedTx, stageId: string) {

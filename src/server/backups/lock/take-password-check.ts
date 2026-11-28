@@ -1,9 +1,8 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { consumeRateLimit } from "@/lib/auth/rate-limit/consume-rate-limit";
 import { AppError } from "@/lib/errors";
+import { HOUR_MS, MINUTE_MS } from "@/lib/time/ms-constants";
 
-const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
 const RULES = [
   { suffix: "minute", limit: 5, windowMs: MINUTE_MS },
   { suffix: "hour", limit: 20, windowMs: HOUR_MS },

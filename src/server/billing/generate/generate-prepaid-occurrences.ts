@@ -1,5 +1,5 @@
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { SCHEDULE_GENERATION_PREFIX, PREPAID_SCHEDULE_ENTRY_KEY } from "../billing-constants";
 import { enumeratePrepaidPeriods } from "../schedule/enumerate-prepaid-periods";
 import type { ExpectedOccurrence } from "./expected-occurrence";

@@ -4,7 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError } from "@/lib/errors";
 import { newId } from "@/lib/ids/new-id";
 import type { ClientRuleRowDraft } from "@/server/client-services/build-client-rule-row";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 export type ActivationItem = {
   id: string;

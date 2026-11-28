@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { filedCopyProcessingData } from "@/server/vault/filed-copy-processing-data";
 import type { CompletionBundle } from "./load-completion-bundle";
 

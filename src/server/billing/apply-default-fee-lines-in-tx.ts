@@ -2,7 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError } from "@/lib/errors";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // The internal form of applyDefaultFeeLines: no permission check. Applying a variant's default fees is part of assigning
 // the service, so assignServiceVariant (which has checked services:create) calls this inside its own transaction.

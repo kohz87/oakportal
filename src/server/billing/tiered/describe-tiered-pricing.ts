@@ -1,6 +1,6 @@
 
 import { hundredths } from "./hundredths";
-import { moneyText } from "./money-text";
+import { tieredMoneyText } from "./tiered-money-text";
 import { quantityText } from "./quantity-text";
 import type { TieredPricing } from "./tiered-pricing-types";
 
@@ -13,8 +13,8 @@ export function describeTieredPricing(pricing: TieredPricing, currency: string):
       ? "Up to " + quantityText(tier.upTo)
       : previous != null ? "Above " + quantityText(previous) : "Any quantity";
     const parts: string[] = [];
-    if (hundredths(tier.flatAmount) > BigInt(0)) parts.push(moneyText(tier.flatAmount, currency));
-    if (hundredths(tier.unitAmount) > BigInt(0)) parts.push(moneyText(tier.unitAmount, currency) + " per " + unit);
-    return range + ": " + (parts.length > 0 ? parts.join(" + ") : moneyText("0", currency));
+    if (hundredths(tier.flatAmount) > BigInt(0)) parts.push(tieredMoneyText(tier.flatAmount, currency));
+    if (hundredths(tier.unitAmount) > BigInt(0)) parts.push(tieredMoneyText(tier.unitAmount, currency) + " per " + unit);
+    return range + ": " + (parts.length > 0 ? parts.join(" + ") : tieredMoneyText("0", currency));
   });
 }

@@ -1,4 +1,4 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from "@/lib/time/ms-constants";
 
 // The time of the next reminder, a whole number of days after the given moment.
 export function nextReminderAt(from: Date, everyDays: number): Date {

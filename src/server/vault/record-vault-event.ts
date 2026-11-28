@@ -1,5 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
-import type { ScopedTx } from "@/server/companies/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { VaultEventInput } from "./vault-types";
 
 // One history line for a vault document. Call inside the transaction that made the change.

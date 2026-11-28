@@ -2,7 +2,7 @@ import { ButtonLink, Card, KeyValue } from "@/components/ui";
 import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import type { CompanyView } from "./company-view";
 import { fyeLabel } from "@/lib/labels/fye-label";
-import { moneyText } from "./money-text";
+import { moneyTextOrNotSet } from "./money-text-or-not-set";
 
 export interface CapitalSummaryCardProps {
   view: CompanyView;
@@ -27,8 +27,8 @@ export function CapitalSummaryCard({ view, moreHref, showMore }: CapitalSummaryC
       <KeyValue
         pairs={[
           ["Financial year end", fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set"],
-          ["Paid-up capital", moneyText(c.paidUpCapitalCents, c.paidUpCapitalCurrency)],
-          ["Issued capital", moneyText(c.issuedCapitalCents, c.issuedCapitalCurrency)],
+          ["Paid-up capital", moneyTextOrNotSet(c.paidUpCapitalCents, c.paidUpCapitalCurrency)],
+          ["Issued capital", moneyTextOrNotSet(c.issuedCapitalCents, c.issuedCapitalCurrency)],
           ["Charges", charges === 0 ? "None registered" : charges + " registered"],
         ]}
       />

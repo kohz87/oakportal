@@ -1,7 +1,7 @@
 import { Card, EmptyState, ListRow, Pill } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { dateText } from "@/lib/labels/date-text";
-import { moneyText } from "./money-text";
+import { moneyTextOrNotSet } from "./money-text-or-not-set";
 
 export interface ChargesCardProps {
   view: CompanyView;
@@ -20,7 +20,7 @@ export function ChargesCard({ view }: ChargesCardProps) {
               title={charge.chargeHolderName}
               subtitle={[
                 charge.chargeType ?? "Charge",
-                charge.amountSecuredCents ? moneyText(charge.amountSecuredCents, charge.currency) : charge.amountSecuredText,
+                charge.amountSecuredCents ? moneyTextOrNotSet(charge.amountSecuredCents, charge.currency) : charge.amountSecuredText,
                 "registered " + dateText(charge.registrationDate),
               ]
                 .filter((part) => part)

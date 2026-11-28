@@ -2,7 +2,7 @@ import { Card, DataTable, type DataColumn } from "@/components/ui";
 import type { CompanyView } from "./company-view";
 import { dateText } from "@/lib/labels/date-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
-import { moneyText } from "./money-text";
+import { moneyTextOrNotSet } from "./money-text-or-not-set";
 import { sharesText } from "./shares-text";
 
 type CapitalRow = {
@@ -25,7 +25,7 @@ export function ShareCapitalCard({ view }: ShareCapitalCardProps) {
     shareClass: humanizeEnum(capital.shareClass),
     shares: sharesText(capital.numberOfShares),
     par: capital.parValue ? capital.currency + " " + capital.parValue : "Not set",
-    total: moneyText(capital.totalValueCents, capital.currency),
+    total: moneyTextOrNotSet(capital.totalValueCents, capital.currency),
     paid: capital.isTreasury ? "Treasury" : capital.isPaidUp ? "Paid up" : "Not paid up",
     effective: dateText(capital.effectiveDate),
   }));

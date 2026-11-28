@@ -1,4 +1,4 @@
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Re-points everything else that references a source contact to the master: officer and shareholder positions,
 // charges held (chargeHolder), note tabs, live form links, pending intake items, document request recipients and vault

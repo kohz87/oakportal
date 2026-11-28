@@ -2,8 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import type { StorageProvider } from "@/lib/storage/types";
 import type { JobContext } from "../types";
+import { HOUR_MS } from "@/lib/time/ms-constants";
 
-const HOUR_MS = 60 * 60 * 1000;
 const ORPHAN_AFTER_MS = 24 * HOUR_MS;
 
 export type FormsCleanupCounts = { drafts: number; uploads: number; files: number; kept: number };

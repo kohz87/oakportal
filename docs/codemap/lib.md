@@ -266,6 +266,9 @@ src/lib/time/relative-day-label.ts — Today, Yesterday, Tomorrow or weekday and
 src/lib/time/singapore-parts.ts — Calendar and clock fields of a moment in Singapore time
 src/lib/time/is-real-day-key.test.ts — Tests for isRealDayKey
 src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD that exists (2026-02-30 and 2026-13-01 do not)
+src/lib/time/format-day-key.test.ts — Tests for the shared formatDayKey
+src/lib/time/format-day-key.ts — Shared formatDayKey (day key to "25 Nov 2026", empty for null)
+src/lib/time/ms-constants.ts — Shared MINUTE_MS, HOUR_MS, DAY_MS constants
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
@@ -476,7 +479,6 @@ src/lib/templates/letterhead-band.ts — One band of the letterhead: the image, 
 src/lib/templates/letterhead-chrome.ts — The header and footer HTML the PDF renderer repeats on every page. Empty bands are ""
 src/lib/templates/lookup-path.ts — Resolves a token path against the scope. A first segment that names a repeat alias
 src/lib/templates/masked-id.ts — The ID number as shown in documents: the stored prefix, masked dots and the last four characters
-src/lib/templates/money-text.ts — "S$1,200.00" from integer cents, or null when there is no amount
 src/lib/templates/notice-block.ts — A paragraph that shows a notice instead of content, such as a missing partial
 src/lib/templates/officer-row.ts — One officer as a repeat-block item
 src/lib/templates/partial-map.ts — Partials by reference name, keeping only those whose stored JSON is a tiptap document
@@ -507,6 +509,7 @@ src/lib/templates/template-placeholders.ts — Every field and partial reference
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
+src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types
 src/lib/uploads/detect-upload-type.ts — MIME type from file content
 src/lib/uploads/max-upload-bytes.ts — 25 MB upload limit
@@ -844,4 +847,5 @@ src/lib/pdf-fonts/font-dir-candidates.ts — Font folder search order (`OAK_FONT
 src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding once per process
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
+src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing

@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { toJsonInput } from "../json-input";
 import type { CoverageCounts } from "./coverage-counts";
 import type { CoverageIssue } from "./coverage-types";

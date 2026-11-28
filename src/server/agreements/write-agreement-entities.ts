@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import type { AgreementEntity } from "./resolve-agreement-entities";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Replaces the companies of a draft. Items and fee lines reference these rows, so the caller rewrites items after this.
 export async function writeAgreementEntities(

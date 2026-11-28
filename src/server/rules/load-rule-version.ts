@@ -1,5 +1,5 @@
 import { NotFoundError } from "@/lib/errors";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // One version with its parameters and milestones, read through the given scoped client.
 export async function loadRuleVersion(db: ScopedTx, versionId: string) {

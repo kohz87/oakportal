@@ -1,4 +1,4 @@
-const DAY_MS = 86400000;
+import { DAY_MS } from "@/lib/time/ms-constants";
 
 // Whole days from one "YYYY-MM-DD" day key to another (negative when the second is earlier).
 export function dayKeyDifference(from: string, to: string): number {

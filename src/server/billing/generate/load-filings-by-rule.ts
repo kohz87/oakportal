@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
 export type CompletedFiling = {

@@ -1,5 +1,5 @@
 import type { Contact } from "@/generated/prisma/client";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Settles the ID number of a merge. Sources are soft-deleted, but the unique index (workspace, type, hash) still covers
 // deleted rows, so every source's ID columns are cleared. If the master has no ID number, it takes the first source's.

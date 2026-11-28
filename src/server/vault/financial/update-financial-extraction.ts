@@ -19,6 +19,7 @@ import { flagsToJson } from "./flags-to-json";
 import { createAgentFinancialProposal } from "./create-agent-financial-proposal";
 import { loadFinancialExtraction } from "./load-financial-extraction";
 import { loadFinancialView } from "./load-financial-view";
+import { leaveFiledNotRead } from "../leave-filed-not-read";
 import { loadLiveDocument } from "./load-live-document";
 import { staleReadingError } from "./stale-reading-error";
 import { writeFinancialLines } from "./write-financial-lines";
@@ -83,6 +84,7 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
       }
     }
     await writeFinancialLines(tx, ctx.workspaceId, rowId, next.lines);
+    await leaveFiledNotRead(tx, ctx, patch.documentId);
     await writeAudit(tx, ctx, {
       action: "FINANCIAL_UPDATED",
       resource: "vault",

@@ -1,5 +1,5 @@
 import type { EsigningEnvelopeEventAction, Prisma } from "@/generated/prisma/client";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import type { Ctx } from "@/lib/ctx/types";
 
 export interface SigningEventInput {

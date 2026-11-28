@@ -1,4 +1,4 @@
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Saving a draft changes what the letter must say, so a finalised letter goes back to DRAFT and the next send renders it
 // again. (A voided, declined or expired envelope leaves the letter finalised with the old terms.) A draft letter is left alone.

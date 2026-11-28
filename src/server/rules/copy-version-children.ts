@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Copies the parameters and milestones of one version onto another (used to start a draft from the current version).
 export async function copyVersionChildren(db: ScopedTx, workspaceId: string, fromVersionId: string, toVersionId: string): Promise<void> {

@@ -1,4 +1,4 @@
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { escapeLike } from "@/lib/db/escape-like";
 
 export type SearchIds = { companyIds: string[]; serviceIds: string[]; feeLineIds: string[] };

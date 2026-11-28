@@ -1,6 +1,6 @@
 import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
-import type { ScopedTx } from "@/server/rules/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Names of the live (not archived) templates whose document references the partial, read inside the caller's transaction.
 export async function liveTemplatesUsingPartial(tx: ScopedTx, key: string): Promise<string[]> {

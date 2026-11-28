@@ -1,5 +1,5 @@
 import { isInlineMime } from "@/server/vault/is-inline-mime";
-import { contentDisposition } from "./content-disposition";
+import { contentDisposition } from "@/lib/http/content-disposition";
 
 export interface VaultFileMeta {
   name: string;

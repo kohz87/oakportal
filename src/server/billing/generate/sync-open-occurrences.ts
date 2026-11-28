@@ -1,6 +1,6 @@
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Open fixed-amount occurrences expected today or later follow their fee line's amount. Past-dated, billed, waived
 // and value-overridden rows keep their amount; tiered rows are priced by their quantity. The currency follows the line too.

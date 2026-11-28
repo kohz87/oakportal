@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { mintRecipientToken } from "./mint-recipient-token";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 // Gives a signer a fresh link (the old one stops working) and marks them notified. Runs inside the caller's transaction.

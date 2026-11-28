@@ -4,7 +4,7 @@ import { logger } from "@/lib/log/logger";
 import { confirmLockedDownload } from "@/server/backups/lock/confirm-locked-download";
 import { downloadWorkspaceBackup } from "@/server/backups/download-workspace-backup";
 import type { LockedDownload } from "@/server/backups/lock/confirm-locked-download";
-import { contentDisposition } from "../download/content-disposition";
+import { contentDisposition } from "@/lib/http/content-disposition";
 
 // Downloads a backup after the person types its password again. The password is posted in the body, never in the URL.
 export async function POST(request: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
@@ -22,7 +22,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     return new Response(file.bytes as unknown as BodyInit, {
       headers: {
         "Content-Type": file.mimeType,
-        "Content-Disposition": contentDisposition(file.fileName),
+        "Content-Disposition": contentDisposition("attachment", file.fileName),
         "Cache-Control": "no-store",
       },
     });

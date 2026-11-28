@@ -6,7 +6,7 @@ import { isWorkspaceMember } from "@/lib/workspace/is-workspace-member";
 import { isWorkspaceRole } from "@/lib/workspace/is-workspace-role";
 import { findMissingStageSettings } from "./find-missing-stage-settings";
 import { readStageSetting } from "./read-stage-setting";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 type StageToCheck = { name: string; actionType: string; actionConfig: unknown; isRequired?: boolean };
 

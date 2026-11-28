@@ -1,6 +1,6 @@
 import { NotFoundError } from "@/lib/errors";
 import { loadRuleVersion } from "./load-rule-version";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // The rule with its current and draft versions and the version list, read through the given scoped client.
 export async function buildRuleView(db: ScopedTx, ruleId: string) {

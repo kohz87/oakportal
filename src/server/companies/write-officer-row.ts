@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { auditJson } from "./audit-json";
 import { idNumberFields } from "./id-number-fields";
 import type { addOfficerSchema } from "./schemas";
-import type { ScopedTx } from "./scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { toPlain } from "./to-plain";
 import { withoutIdSecrets } from "./without-id-secrets";
 

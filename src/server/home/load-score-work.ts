@@ -7,8 +7,8 @@ import type { HomeItem } from "./home-item";
 import { readProposals } from "./read-score-proposals";
 import { matchScoreWork } from "./match-score-work";
 import { SCORE_JOB_OPEN_HOURS, type ScoreWork } from "./score-work-types";
+import { HOUR_MS } from "@/lib/time/ms-constants";
 
-const HOUR_MS = 3_600_000;
 
 // Score's open jobs and pending agent drafts for the given rows, read with two queries. Only rows with something to
 // show are in the result. Agents and a failed read get an empty result; Home never breaks on this.

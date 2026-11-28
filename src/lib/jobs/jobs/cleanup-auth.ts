@@ -1,7 +1,7 @@
 import { db } from "@/lib/db/client";
 import type { JobContext } from "../types";
+import { DAY_MS } from "@/lib/time/ms-constants";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Idempotent: deleting rows that are already gone changes nothing.
 export async function cleanupAuthJob(ctx?: JobContext): Promise<string> {

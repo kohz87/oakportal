@@ -1,4 +1,4 @@
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // After a content save: records which placeholders are still unfilled on the document's latest batch item, the same
 // place assertNoMissingPlaceholders reads. An empty list clears the "missing placeholders" block on finalise.

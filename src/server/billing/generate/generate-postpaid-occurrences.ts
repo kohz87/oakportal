@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { POSTPAID_SCHEDULE_ENTRY_KEY, POSTPAID_TRIGGER_OBLIGATIONS } from "../billing-constants";
 import { isPostpaidTrigger } from "../postpaid/is-postpaid-trigger";
 import { postpaidGenerationKey } from "../postpaid/postpaid-generation-key";

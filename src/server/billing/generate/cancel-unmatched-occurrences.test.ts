@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ScopedTx } from "../scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 import { cancelUnmatchedOccurrences } from "./cancel-unmatched-occurrences";
 
 const WINDOW = { from: "2000-01-01", to: "2999-12-31" };

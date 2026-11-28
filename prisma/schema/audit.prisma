@@ -18,6 +18,7 @@ model AuditLog {
 
   @@index([workspaceId, at])
   @@index([workspaceId, resource, resourceId])
+  @@index([workspaceId, proposalId])
 }
 
 model Proposal {
@@ -47,4 +48,5 @@ model Proposal {
 
   @@unique([workspaceId, id])
   @@index([workspaceId, status])
+  @@index([workspaceId, companyId])
 }

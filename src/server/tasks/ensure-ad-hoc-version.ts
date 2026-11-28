@@ -1,6 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { AD_HOC_PIPELINE_NAME } from "@/server/pipelines/ad-hoc-pipeline-name";
-import type { ScopedTx } from "@/server/pipelines/scoped-tx";
+import type { ScopedTx } from "@/lib/db/scoped-types";
 
 // Returns the published version of the hand-started pipeline, creating the pipeline and version when missing.
 export async function ensureAdHocVersion(ctx: Ctx, tx: ScopedTx): Promise<string> {
