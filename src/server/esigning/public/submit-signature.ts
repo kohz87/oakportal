@@ -3,7 +3,9 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { storeFile } from "@/lib/storage/store-file";
 import { decodeSignaturePng } from "./decode-signature-png";
+import { logger } from "@/lib/log/logger";
 import { normaliseSignaturePng } from "./normalise-signature-png";
+import { rejectBlankSignature } from "./reject-blank-signature";
 import { finishEnvelopeCompletion } from "./finish-envelope-completion";
 import { loadSigningSession } from "./load-signing-session";
 import { notifyActivatedSigners } from "./notify-activated-signers";
@@ -47,6 +49,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   let signatureFileId: string | null = null;
   if (needsSignature && input.signatureDataUrl) {
     const bytes = normaliseSignaturePng(decodeSignaturePng(input.signatureDataUrl));
+    rejectBlankSignature(bytes);
     const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes });
     signatureFileId = stored.id;
   }
@@ -65,6 +68,11 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   if (outcome.completed) {
     await finishEnvelopeCompletion(sctx.workspaceId, input.envelopeId);
   }
-  await notifyActivatedSigners(sctx.workspaceId, input.envelopeId, outcome.activatedRecipientIds);
+  // The signature is already recorded: a mail failure must not fail this signer or hold back the next one.
+  try {
+    await notifyActivatedSigners(sctx.workspaceId, input.envelopeId, outcome.activatedRecipientIds);
+  } catch (err) {
+    logger.error("could not mail the next signers", { envelopeId: input.envelopeId, error: err instanceof Error ? err.message : "unknown" });
+  }
   return { completed: outcome.completed };
 }

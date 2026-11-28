@@ -23,9 +23,9 @@ const GRANTS: ["esigning", "CREATE" | "READ" | "UPDATE" | "APPROVE"][] = [
   ["esigning", "UPDATE"],
   ["esigning", "APPROVE"],
 ];
-// A real 1x1 PNG, so the signature can be stamped into the PDF.
+// A small real PNG with visible ink (a 50x10 bar), so it passes the blank-signature check and can be stamped into the PDF.
 const PNG_DATA_URL =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAAUCAYAAADRA14pAAAAKklEQVR4nO3PAQ0AAAzCMPyb/nVA2mQClgAMuJEMGzbcnWHDhrszDFDlAd9M8hwFonkOAAAAAElFTkSuQmCC";
 const ip = "203.0.113.7";
 const userAgent = "vitest";
 

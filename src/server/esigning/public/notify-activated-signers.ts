@@ -1,3 +1,4 @@
+import { logger } from "@/lib/log/logger";
 import { sendMail } from "@/lib/mail/send-mail";
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -17,10 +18,14 @@ export async function notifyActivatedSigners(workspaceId: string, envelopeId: st
   for (const r of recipients) {
     const url = signingLinkUrl(r.accessTokenEncrypted);
     if (!r.email || !url) continue;
-    await sendMail(ctx, {
-      to: [r.email],
-      subject: envelope.emailSubject ?? "Please sign: " + envelope.title,
-      text: (envelope.message ? envelope.message + "\n\n" : "") + "Hello " + r.name + ",\n\nPlease review and sign here: " + url,
-    });
+    try {
+      await sendMail(ctx, {
+        to: [r.email],
+        subject: envelope.emailSubject ?? "Please sign: " + envelope.title,
+        text: (envelope.message ? envelope.message + "\n\n" : "") + "Hello " + r.name + ",\n\nPlease review and sign here: " + url,
+      });
+    } catch (err) {
+      logger.error("signing mail failed", { envelopeId, error: err instanceof Error ? err.message : "unknown" });
+    }
   }
 }

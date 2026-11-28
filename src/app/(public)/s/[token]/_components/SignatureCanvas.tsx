@@ -14,6 +14,7 @@ export function SignatureCanvas() {
   const [dataUrl, setDataUrl] = useState("");
   const [fontError, setFontError] = useState("");
   const drawing = useRef(false);
+  const inked = useRef(false); // true once a pointer move has drawn a real stroke
   const fontProbe = useRef<HTMLSpanElement>(null);
   const tickets = useRef(createRenderTickets());
 
@@ -31,6 +32,7 @@ export function SignatureCanvas() {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     drawing.current = true;
+    inked.current = false;
     const p = point(event);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
@@ -46,13 +48,15 @@ export function SignatureCanvas() {
     ctx.strokeStyle = "#18181b";
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
+    inked.current = true;
   }
 
   function end() {
     if (!drawing.current) return;
     drawing.current = false;
     const canvas = canvasRef.current;
-    if (canvas) setDataUrl(canvas.toDataURL("image/png"));
+    // A tap with no movement draws nothing, so it must not set the value.
+    if (canvas && inked.current) setDataUrl(canvas.toDataURL("image/png"));
   }
 
   // Drawing and typing make different pictures, so changing the way clears the one not shown.

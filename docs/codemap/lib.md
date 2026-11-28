@@ -789,3 +789,8 @@ src/lib/backup/restore/prepare-row-upgrade.ts — Works out the row upgrade for 
 src/lib/backup/restore/read-table-columns.ts — Live columns (nullable, default) from `information_schema`
 src/lib/backup/restore/pick-insert-columns.ts — Works out the insert columns from the rows at insert time
 src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a restore may cross, plus `firstUnsafeMigration`
+src/lib/http/content-disposition.test.ts — Tests for that helper.
+src/lib/http/content-disposition.ts — Shared Content-Disposition builder (ASCII fallback plus RFC 5987 UTF-8 name).
+src/lib/jobs/jobs/forms-cleanup.test.ts — New mocked test for M1.
+src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
+src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.

@@ -48,6 +48,7 @@ Set these values in .env. Never commit it.
 | `TZ` | `Asia/Singapore` |
 | `MAIL_MODE` | `outbox` (default: mail is written to the database and `storage/outbox/`) or `smtp` (set the connector in Setup > Connectors). |
 | `STORAGE_PATH` | Folder for uploads and generated files, default `./storage`. Back it up with the database. |
+| `OAK_CHROME` | Full path to a Chrome or Chromium binary, for example `/usr/bin/chromium`. Needed to make PDFs (documents, engagement letters, form responses). Without it Oakportal tries a developer-machine default that will not exist on your server. A path that does not exist is warned about at start-up. |
 | `SCHEDULER_ENABLED` | `true` on exactly one staff process, so scheduled jobs run once. |
 | `OAKCLOUD_IMPORT_ENABLED` | Leave empty (the import is on). `false` switches it off after the switch-over. |
 

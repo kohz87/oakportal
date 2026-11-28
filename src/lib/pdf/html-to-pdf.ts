@@ -1,6 +1,7 @@
 import puppeteer from "puppeteer-core";
 import { chromePath } from "./chrome-path";
 import { htmlBand } from "./html-band";
+import { reportChromeMissing } from "./report-chrome-missing";
 
 export type HtmlToPdfInput = {
   html: string;
@@ -18,7 +19,11 @@ const LAUNCH_ARGS = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-
 // Renders an HTML document to PDF with headless Chromium. The browser is always closed, even when
 // rendering fails.
 export async function htmlToPdf(input: HtmlToPdfInput): Promise<Uint8Array> {
-  const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: LAUNCH_ARGS });
+  const executablePath = chromePath();
+  const browser = await puppeteer.launch({ executablePath, headless: true, args: LAUNCH_ARGS }).catch((err: unknown) => {
+    if (reportChromeMissing(executablePath)) throw new Error("Chrome was not found at " + executablePath + ". Set OAK_CHROME to a Chrome or Chromium binary.");
+    throw err;
+  });
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(RENDER_TIMEOUT_MS);

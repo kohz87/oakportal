@@ -1572,3 +1572,6 @@ src/server/backups/describe-backup-migration.ts — Preview line for the backup'
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations
 src/server/backups/refuse-backup-migration.ts — Refuses newer or unknown migrations with a message
 src/server/backups/check-backup-restorable.ts — File-only refusals before the safety backup
+src/server/esigning/public/notify-completion.test.ts — Test that one bad address doesn't drop the rest.
+src/server/esigning/public/reject-blank-signature.test.ts — Tests for the blank-signature check.
+src/server/esigning/public/reject-blank-signature.ts — Refuses a signature PNG with almost no ink.

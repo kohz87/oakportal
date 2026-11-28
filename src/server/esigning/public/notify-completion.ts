@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { logger } from "@/lib/log/logger";
 import { sendMail } from "@/lib/mail/send-mail";
 import { buildCompletionMail } from "./build-completion-mail";
 import { buildDownloadUrl, DOWNLOAD_TTL_MS } from "./build-download-url";
@@ -47,6 +48,10 @@ export async function notifyCompletion(
       checkUrl: base ? base.replace(/\/+$/, "") + "/verify/" + env.certificateId : null,
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
     });
-    await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+    try {
+      await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+    } catch (err) {
+      logger.error("completion mail failed", { certificateId: env.certificateId, error: err instanceof Error ? err.message : "unknown" });
+    }
   }
 }

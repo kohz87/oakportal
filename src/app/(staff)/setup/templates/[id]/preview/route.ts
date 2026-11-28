@@ -1,4 +1,5 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { contentDisposition } from "@/lib/http/content-disposition";
 import { AppError } from "@/lib/errors";
 import { renderTemplatePdf } from "@/server/templates/render-template-pdf";
 
@@ -12,7 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return new Response(body, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'inline; filename="' + fileName + '"',
+        "Content-Disposition": contentDisposition("inline", fileName),
         "Cache-Control": "no-store",
       },
     });

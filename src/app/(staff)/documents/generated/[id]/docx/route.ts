@@ -1,4 +1,5 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { contentDisposition } from "@/lib/http/content-disposition";
 import { AppError } from "@/lib/errors";
 import { isMissingFileError } from "../../../_lib/is-missing-file-error";
 import { DOCX_MIME_TYPE, readGeneratedDocx } from "@/server/generation/read-generated-docx";
@@ -12,7 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": DOCX_MIME_TYPE,
-        "Content-Disposition": 'attachment; filename="' + name.replace(/"/g, "") + '"',
+        "Content-Disposition": contentDisposition("attachment", name),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

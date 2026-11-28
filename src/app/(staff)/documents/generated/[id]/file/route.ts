@@ -1,4 +1,5 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { contentDisposition } from "@/lib/http/content-disposition";
 import { AppError } from "@/lib/errors";
 import { isMissingFileError } from "../../../_lib/is-missing-file-error";
 import { readGeneratedPdf } from "@/server/generation/read-generated-pdf";
@@ -12,7 +13,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'inline; filename="' + name.replace(/"/g, "") + '"',
+        "Content-Disposition": contentDisposition("inline", name),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },
