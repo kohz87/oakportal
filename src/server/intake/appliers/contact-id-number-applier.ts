@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { checkNricFin } from "@/lib/crypto/id-number/check-nric-fin";
 import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import { AppError } from "@/lib/errors";
+import { idNumberProblem } from "@/server/contacts/id-number-problem";
 import { updateContact } from "@/server/contacts/update-contact";
 import { readIdNumberValue } from "../read-id-number-value";
 import type { FieldForApply, IntakeApplier, ProposalForApply } from "./intake-applier";
@@ -27,7 +28,7 @@ export const contactIdNumberApplier: IntakeApplier = {
     if (!contact) throw new AppError("This contact was not found.", "NO_CONTACT", 422);
     const checked = checkNricFin(idNumber);
     const type = contact.identificationType;
-    if ((type === "NRIC" || type === "FIN") && checked === null) {
+    if (idNumberProblem(type, idNumber)) {
       throw new AppError("This is not a valid NRIC or FIN number. Check it for typing mistakes.", "ID_NUMBER_INVALID", 422);
     }
     const identificationType = type ?? checked;

@@ -1,3 +1,4 @@
+import { readCssToken } from "@/lib/ui/read-css-token";
 import { signatureFontLoaded } from "./signature-font-loaded";
 
 export const FONT_NOT_LOADED = "The signature font did not load; try again.";
@@ -12,7 +13,7 @@ export async function renderTypedSignature(text: string, family: string): Promis
   if (!context) throw new Error("The signature could not be drawn.");
   if (!(await signatureFontLoaded(family))) throw new Error(FONT_NOT_LOADED);
   context.font = "90px " + family;
-  context.fillStyle = "#1E2A5A";
+  context.fillStyle = readCssToken("--sig-ink-typed");
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - 40);

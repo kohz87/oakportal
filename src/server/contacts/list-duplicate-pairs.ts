@@ -22,8 +22,16 @@ export interface DuplicatePairView extends DuplicatePair {
 export async function listDuplicatePairs(ctx: Ctx): Promise<DuplicatePairView[]> {
   await requirePermission(ctx, "contacts", "read");
   const db = getScopedDb(ctx);
+  // The database finds the hashes and names held by more than one live contact; only those contacts are loaded.
+  const [sharedHashes, sharedNames] = await Promise.all([
+    db.contact.groupBy({ by: ["idNumberHash"], where: { deletedAt: null, idNumberHash: { not: null } }, having: { idNumberHash: { _count: { gt: 1 } } } }),
+    db.contact.groupBy({ by: ["canonicalName"], where: { deletedAt: null, canonicalName: { not: null } }, having: { canonicalName: { _count: { gt: 1 } } } }),
+  ]);
+  const hashes = sharedHashes.flatMap((row) => (row.idNumberHash === null ? [] : [row.idNumberHash]));
+  const names = sharedNames.flatMap((row) => (row.canonicalName === null ? [] : [row.canonicalName]));
+  if (hashes.length === 0 && names.length === 0) return [];
   const live = await db.contact.findMany({
-    where: { deletedAt: null, OR: [{ idNumberHash: { not: null } }, { canonicalName: { not: null } }] },
+    where: { deletedAt: null, OR: [{ idNumberHash: { in: hashes } }, { canonicalName: { in: names } }] },
     select: {
       id: true,
       fullName: true,

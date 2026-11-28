@@ -1,19 +1,19 @@
 import type { Ctx } from "@/lib/ctx/types";
-import { getScopedDb } from "@/lib/db/scoped";
+import { PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
-
-// How many companies the picker lists before the page says it is cut.
-export const COMPANY_OPTION_CAP = 500;
+import { listCompanyOptions as listPickerCompanies } from "@/server/companies/list-company-options";
 
 export type CompanyOption = { id: string; name: string };
 
-// Companies to pick from when an account or a mapping belongs to one company.
-export async function listCompanyOptions(ctx: Ctx): Promise<CompanyOption[]> {
+// The companies a chart-of-accounts picker starts with: the first few by name (plus includeIds). The picker itself finds any
+// other company by typing, so no company is out of reach. Empty for someone who may not read companies.
+export async function listCompanyOptions(ctx: Ctx, includeIds: readonly string[] = []): Promise<CompanyOption[]> {
   await requirePermission(ctx, "coa", "read");
-  return getScopedDb(ctx).company.findMany({
-    where: { deletedAt: null },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-    take: COMPANY_OPTION_CAP,
-  });
+  try {
+    const rows = await listPickerCompanies(ctx, { includeIds });
+    return rows.map((row) => ({ id: row.value, name: row.label }));
+  } catch (err) {
+    if (err instanceof PermissionError) return [];
+    throw err;
+  }
 }

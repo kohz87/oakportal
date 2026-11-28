@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { loadRolePermissions } from "@/lib/permissions/load-role-permissions";

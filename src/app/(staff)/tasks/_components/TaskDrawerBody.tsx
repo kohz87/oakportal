@@ -2,7 +2,7 @@ import { EmptyState, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { getTask } from "@/server/tasks/get-task";
-import { latestNote } from "../_lib/latest-note";
+import { drawerNote } from "../_lib/drawer-note";
 import { taskStatusView } from "../_lib/task-status-view";
 import { TaskFailureNote } from "../[id]/_components/TaskFailureNote";
 import { StageList } from "../[id]/_components/StageList";
@@ -26,7 +26,7 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
   const { task, stages } = detail;
   const status = taskStatusView(task.status);
   const current = findCurrentStage(stages);
-  const note = latestNote({
+  const note = drawerNote({
     status: task.status,
     failureReason: task.failureReason,
     stageName: current?.name ?? null,

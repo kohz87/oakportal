@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { ProposedResult } from "@/lib/proposals/write-result";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -24,6 +25,6 @@ export async function proposeTaskChange(ctx: Ctx, changes: Record<string, unknow
       proposalId: proposal.id,
       after: payload,
     });
-    return { proposalId: proposal.id, status: proposal.status };
+    return { kind: "proposed", proposalId: proposal.id } satisfies ProposedResult;
   });
 }

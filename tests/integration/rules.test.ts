@@ -125,7 +125,7 @@ describe("deadline rules: versions and publishing", () => {
     const { ws, ctx } = await tenant("rules-agent");
     const agentCtx = { ...ctx, actor: "agent" as const, actorName: "Score" };
     const proposal = await createRule(agentCtx, ECI);
-    expect(proposal).toHaveProperty("id");
+    expect(proposal).toMatchObject({ kind: "proposed", proposalId: expect.any(String) });
     const rules = await db.deadlineRule.findMany({ where: { workspaceId: ws.id } });
     expect(rules).toHaveLength(0);
   });

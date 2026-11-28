@@ -18,15 +18,15 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
     label: "Document",
     render: (row) => (
       <span className="stack">
-        <b>{row.fileName}</b>
+        <b title={row.fileName}>{row.fileName}</b>
         {row.duplicate ? <span className="vault-dup">Possible duplicate</span> : null}
       </span>
     ),
   },
-  { key: "companyName", label: "Company" },
+  { key: "companyName", label: "Company", render: (row) => <span title={row.companyFullName || undefined}>{row.companyName}</span> },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   { key: "category", label: "Category" },
-  { key: "vendor", label: "Vendor" },
+  { key: "vendor", label: "Vendor", render: (row) => <span title={row.vendor}>{row.vendor}</span> },
   { key: "amount", label: "Amount", numeric: true, width: "nowrap" },
   { key: "subCategory", label: "Sub-category" },
   { key: "documentNumber", label: "Doc #" },

@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import type { Ctx } from "@/lib/ctx/types";
 
 // What the invite branches need, resolved once by inviteUser.

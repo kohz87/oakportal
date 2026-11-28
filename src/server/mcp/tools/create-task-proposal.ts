@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { createTask } from "@/server/tasks/create-task";
 import { defineMcpTool } from "../define-mcp-tool";
 
@@ -14,6 +15,6 @@ export const createTaskProposalTool = defineMcpTool({
   },
   run: async (ctx, args) => {
     const result = await createTask(ctx, args);
-    return { proposed: true, proposalId: "proposalId" in result ? result.proposalId : null };
+    return { proposed: true, proposalId: isProposed(result) ? result.proposalId : null };
   },
 });

@@ -1,5 +1,6 @@
+import { MAX_UPLOAD_BYTES } from "@/lib/uploads/max-upload-bytes";
 // Accepted vault file kinds and their MIME types. The kind is detected from the bytes, never from the file name.
-export const MAX_VAULT_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_VAULT_FILE_BYTES = MAX_UPLOAD_BYTES;
 
 export const VAULT_KINDS = ["PDF", "PNG", "JPEG", "DOCX", "XLSX"] as const;
 export type VaultKind = (typeof VAULT_KINDS)[number];

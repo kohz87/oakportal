@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { NotFoundError } from "@/lib/errors";
 import type { IdentityClient } from "./identity-client";
 

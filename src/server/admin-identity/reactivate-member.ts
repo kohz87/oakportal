@@ -5,14 +5,14 @@ import { db } from "@/lib/db/client";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
 
 // Lifts a suspension in this workspace. The person can sign in again with the password they already have. An account
 // disabled before per-workspace suspension existed is switched back on too.
 export async function reactivateMember(ctx: Ctx, input: unknown): Promise<void> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const values = parseOrThrow(memberSchema, input);
   await requirePermission(ctx, "users", "update");
   await db.$transaction(async (tx) => {

@@ -4,8 +4,6 @@ import { DocumentCategory } from "@/generated/prisma/enums";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
-import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
-import { VAULT_COMPANY_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { VaultFilterForm } from "./_components/VaultFilterForm";
 import { VaultFoldersView } from "./_components/VaultFoldersView";
@@ -15,6 +13,7 @@ import { VaultRequestButton } from "./_components/VaultRequestButton";
 import { VaultSearchView } from "./_components/VaultSearchView";
 import { VaultStatusTiles } from "./_components/VaultStatusTiles";
 import { VaultViewTabs } from "./_components/VaultViewTabs";
+import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { readVaultListParams } from "./_lib/read-vault-list-params";
 import { buildVaultHref } from "./_lib/vault-href";
 import { toQueueRow } from "./_lib/to-queue-row";
@@ -44,9 +43,10 @@ export default async function Page({ searchParams }: PageProps) {
           page,
         })
       : Promise.resolve(null),
-    listVaultCompanyOptions(ctx, { includeIds: params.companyId ? [params.companyId] : [] }),
+    loadCompanyChoices(ctx, [params.companyId]),
   ]);
-  const companies = companyRows.map((company) => ({ value: company.id, label: company.name }));
+  // The first few companies plus the one filtered on; the pickers find any other company by typing.
+  const companies = companyRows ?? [];
   const categories = Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }));
   return (
     <>
@@ -76,9 +76,6 @@ export default async function Page({ searchParams }: PageProps) {
               more={<VaultMoreFilters params={params} companies={companies} categories={categories} />}
             />
             <Pager page={page} pageSize={VAULT_PAGE_SIZE} total={list.total} baseHref={buildVaultHref(params, {})} noun={["document", "documents"]} />
-            {companyRows.length >= VAULT_COMPANY_OPTION_CAP ? (
-              <p className="foot-note">The company filter lists the first {VAULT_COMPANY_OPTION_CAP} companies. To see the documents of another company, open its Documents tab.</p>
-            ) : null}
           </section>
         </>
       ) : params.view === "folders" ? (

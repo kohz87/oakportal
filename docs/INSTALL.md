@@ -18,6 +18,8 @@ From the app folder of the checkout:
 npm ci
 ```
 
+The repository has no `public/` folder and does not need one (fonts live in `src/app/fonts`); Next.js starts without it.
+
 `npm ci` also installs the dev dependencies (tsx, TypeScript), which the setup script and the build need. `src/generated` (the Prisma client) is git-ignored and nothing generates it during install, so create the .env file (step 3) and then generate it:
 
 ```bash

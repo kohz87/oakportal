@@ -37,6 +37,8 @@
 .segs i.c.f{background:var(--red)}
 .drawer-head{align-items:flex-start}
 .drawer-head h2{font-size:20px}
+/* The task drawer's action row sits on the left, as in the mockup (other drawers keep their buttons on the right). */
+.drawer>.acts.drawer-acts{justify-content:flex-start}
 .drawer-x{position:sticky;top:0;order:-1;align-self:flex-end;z-index:1;background:var(--card);padding-bottom:2px}
 /* Pipelines */
 .stage-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px}
@@ -106,6 +108,7 @@ details[open]>.ver-sum::before{transform:rotate(45deg)}
 /* Setup calendar */
 .cal-top{--min:340px}
 .hol-grid{--min:200px;gap:8px}
+.hol-card .card-h{flex-wrap:nowrap}.hol-card .card-h .stack{min-width:0}.hol-card .card-h .acts{flex-shrink:0}
 .hol-end{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .hol-row{position:relative}
 .more-menu{position:relative;display:inline-block}

@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
 import { Button } from "@/components/ui";
+import { readCssToken } from "@/lib/ui/read-css-token";
 import type { SpecimenKind } from "@/server/profile/schemas";
 import { FormError } from "../../../_shared/FormError";
 import { saveSpecimenAction } from "../actions/save-specimen-action";
@@ -45,7 +46,7 @@ export function SpecimenEditor({ kind, width, height, label }: SpecimenEditorPro
     const point = position(event);
     context.lineWidth = 2.5;
     context.lineCap = "round";
-    context.strokeStyle = "#18181b";
+    context.strokeStyle = readCssToken("--sig-ink");
     context.lineTo(point.x, point.y);
     context.stroke();
   }

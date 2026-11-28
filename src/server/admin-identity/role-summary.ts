@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 // The columns a role list needs, with its member and permission counts.
 export const ROLE_SUMMARY_SELECT = {
   id: true,

@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { toInputJson } from "@/lib/db/to-input-json";
 import type { Ctx } from "@/lib/ctx/types";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -40,7 +40,7 @@ export async function approveFinancialExtraction(ctx: Ctx, input: unknown): Prom
         op: "financialApprove",
         documentId: valid.documentId,
         expectedUpdatedAt: view.updatedAt,
-        snapshot: { ...snapshot, flags: view.flags as unknown as Prisma.InputJsonValue },
+        snapshot: { ...snapshot, flags: toInputJson(view.flags) },
       },
     });
   }
@@ -78,7 +78,7 @@ export async function approveFinancialExtraction(ctx: Ctx, input: unknown): Prom
         totalCents: view.totalCents,
         flags: view.flags.length,
         financialSnapshot: snapshot,
-        findings: view.flags as unknown as Prisma.InputJsonValue,
+        findings: toInputJson(view.flags),
       },
     });
   });

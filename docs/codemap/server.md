@@ -299,7 +299,6 @@ src/server/vault/is-inline-mime.ts — PDFs and images open in the browser; Word
 src/server/vault/jpeg-size.test.ts — tests: SOI, an APP0 segment (length 16), then a baseline SOF0 frame header for 320 wide and 200 high
 src/server/vault/jpeg-size.ts — Walks the JPEG segments to the first frame header (SOF0..SOF15, without DHT, JPG and DAC) and reads its size
 src/server/vault/link-vault-document.ts — Links two live vault documents (for example a purchase order to its invoice)
-src/server/vault/list-vault-company-options.ts — Live companies for the company pickers of the vault (upload and document details)
 src/server/vault/list-vault-contact-options.ts — Contacts for the contact picker of a document. Limited to 200 names, alphabetical
 src/server/vault/list-vault-documents.ts — The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text
 src/server/vault/load-company-names.ts — Company names for the given ids (live companies only), keyed by id
@@ -512,6 +511,7 @@ src/server/requests/discard-draft-request.ts — deletes an unsent draft request
 src/server/requests/public/check-upload-ip-limit.ts — per-IP upload rate rule; records the post and returns whether it is within the limit
 src/server/requests/public/read-limited-form.test.ts — tests for the above
 src/server/requests/public/read-limited-form.ts — Reads a multipart body as FormData, but gives up (null) once more than maxBytes have arrived, whatever the Content-Length header claimed
+src/server/requests/resend-failed-recipients.ts — "send again" only to recipients who were never emailed
 
 ## Forms and intake (added with the forms and intake build)
 src/server/forms/add-form-field.ts — Adds a question at the end of the form
@@ -527,7 +527,6 @@ src/server/forms/build-id-number-value.test.ts — Tests for the stored ID numbe
 src/server/forms/build-id-number-value.ts — What an ID number answer holds in storage: the mask for display and the encrypted value
 src/server/forms/build-proposal-flags.ts — Intake flags for a response, stored in Proposal.changes as { flags: string[] } (the intake inbox reads plain strings)
 src/server/forms/build-submission-flags.ts — Intake flags for one response: an ID number another contact already holds, and a company mapping with no company yet
-src/server/forms/check-form-url-health.ts — Link checker for form URLs; not built yet, so it answers "not checked" and sends nothing
 src/server/forms/completion-percent.test.ts — test for completion-percent
 src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
 src/server/forms/count-draft-forms.ts — Forms still in draft, for the Forms tab badge
@@ -767,7 +766,6 @@ src/server/admin-identity/all-grant-keys.ts — Every resource and action pair a
 src/server/admin-identity/assert-admin-remains.ts — Refuses a change that would leave the workspace with no active Admin who can sign in
 src/server/admin-identity/assert-holds-grants.ts — Nobody can give out, or manage, a permission they do not hold themselves
 src/server/admin-identity/assert-holds-role-grants.ts — A person may only manage someone whose role holds no more than they do
-src/server/admin-identity/assert-person.ts — Users and roles are managed by signed-in people only
 src/server/admin-identity/assert-role-name-free.ts — Role names are unique per workspace
 src/server/admin-identity/build-added-mail.ts — The notice for someone who already has an account and is added to another workspace
 src/server/admin-identity/build-invite-mail.ts — invite mail text, says 7 days
@@ -814,6 +812,7 @@ src/server/admin-identity/update-member-role.ts — locks Admin memberships befo
 src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 days)
 src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
 src/server/admin-identity/revoke-member-agent-tokens.ts — revokes a member agent tokens and disconnects Score if its token is among them
+src/server/admin-identity/assert-signed-in-person.ts — Renamed from assert-person.ts (assertSignedInPerson)
 src/server/audit-log/audit-select.ts — audit columns for list and export
 src/server/audit-log/build-audit-csv.test.ts — CSV tests
 src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or after values
@@ -865,7 +864,6 @@ src/server/connectors/connector-dto.ts — browser-safe connector and usage DTO 
 src/server/connectors/connector-network.test.ts — every connection test against mocked network
 src/server/connectors/connector-test-outcome.ts — type of a test result
 src/server/connectors/connector-types.ts — connector types in display order
-src/server/connectors/get-connector.ts — one redacted connector
 src/server/connectors/is-https-or-loopback.ts — An https address, or plain http only for this machine (localhost and 127.0.0.1), for development
 src/server/connectors/list-connector-model-ids.ts — model ids set up for one connector
 src/server/connectors/list-connector-usage.ts — usage log rows
@@ -1215,6 +1213,7 @@ src/server/companies/list-financial-periods.ts — Lists stored and derived peri
 src/server/companies/remove-financial-period.ts — Removes a stored period, audit, re-plan
 src/server/companies/resume-archived-services.ts — Resumes only the services the archive paused, found via audit rows
 src/server/companies/list-company-options.ts — Id and name company options for the picker: type-ahead search, chosen ids first, companies:read
+src/server/companies/terminal-company-status.ts — Terminal CompanyStatus set, isTerminalCompanyStatus, ENDED_PAUSE_SUFFIX marker
 
 ## src/server/vault/financial (financial reading of vault documents)
 src/server/vault/financial/ai-reply-schema.ts — What the model must return
@@ -1464,6 +1463,25 @@ tests/integration/review-round-fixes.test.ts — Failing-first tests for the fiv
 tests/integration/billing-postpaid-reopen.test.ts — Postpaid reopen and Not required tests
 tests/integration/company-picker.test.ts — Company options and Services roster paging tests
 tests/integration/task-board-pipelines.test.ts — Tests the per-pipeline counts and the pipelineId list filter
+tests/integration/actions-backup-restore.test.ts — Restore backup server action
+tests/integration/actions-companies-update.test.ts — Update company server action
+tests/integration/actions-connectors-save.test.ts — Save connector server action
+tests/integration/actions-contacts-merge.test.ts — Merge contacts server action
+tests/integration/actions-money-fx.test.ts — Create and delete manual rate server actions
+tests/integration/actions-users.test.ts — Invite user and remove member server actions
+tests/integration/contact-update-stored-type-check.test.ts — Update-contact check against the stored ID type
+tests/integration/csv-export-routes.test.ts — Five CSV export routes: refusal and attachment checks
+tests/integration/esigning-public-routes.test.ts — Decline, consent and keepalive route tests (refusal and happy path)
+tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
+tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
+tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
+tests/integration/sign-in-global-limit.test.ts — Burst and success-not-counted tests for the global limit
+tests/integration/terminal-company-status-stops-work.test.ts — Pause, resume and permission-refusal tests for terminal status changes
+tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict, counts, filter and audit tests
+tests/integration/verify-public-routes.test.ts — Certificate check POST and signed download GET route tests
+tests/integration/proposal-result-shape.test.ts — Agent writes in four modules return { kind: "proposed", proposalId }
+tests/integration/round3-review-fixes.test.ts — Tests for SHOULD 5, 6, 7 and the task proposal shape
+tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
 src/server/intake/undo-accept-and-claim.ts — compensating transaction: puts the item back to PENDING and the accepts back to undecided when nothing applied
@@ -1493,6 +1511,7 @@ src/server/vault/vault-folder-of.test.ts — Tests for the vault folder mapping 
 src/server/vault/vault-folder-of.ts — The folder a vault document shows in (signed and screening by type, the rest by category).
 src/server/intake/summarize-changes.test.ts — Tests that the intake summary shows the proposed sender address
 src/server/intake/refresh-current-values.ts — Refreshes the stored current values of an open item when it is viewed
+src/server/intake/assert-can-end-company.ts — Before applying, checks the approver holds the vault and services update permissions when accepted fields move a company into a terminal status
 src/server/tasks/complete-task-stage-in-tx.ts — Completes a stage inside an open transaction, with a conditional close that refuses a second completion
 src/server/tasks/stages/approval-decision-mode.ts — What the current person may do on an Approval stage (approver, manager or nothing)
 src/server/tasks/stages/find-or-create-service.ts — Links the service a company already has or creates it, for the Create service stage
@@ -1510,6 +1529,9 @@ src/server/home/active-company-filter.ts — Where-fragments that hide rows of a
 src/server/home/build-system-notices.test.ts — Unit test for the notice builder
 src/server/home/build-system-notices.ts — Builds the mail and scheduler notice texts
 src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update)
+src/server/home/build-job-notices.test.ts — Tests for the job notices
+src/server/home/build-job-notices.ts — Builds the failed/late job notices
+src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
 src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
 src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
@@ -1572,6 +1594,7 @@ src/server/vault/split/split-vault-document.ts — Splits a PDF vault document i
 src/server/vault/split/write-split-rows.ts — One transaction: part documents, processing rows, pages, contacts, links, history, audit, original marked SPLIT_DONE
 src/server/vault/option-cap.ts — Caps for the vault company and contact pickers
 src/server/vault/sync-version-latest.ts — Keeps the isLatest flag of the replaced version right when a newer version is binned or restored
+src/server/vault/file-vault-document-without-reading.ts — Service: file a pending document without reading (permission, audit, history)
 src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
@@ -1599,6 +1622,7 @@ src/server/templates/scope-users-message.test.ts — Tests for it.
 src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe, 3 plus "and N more").
 src/server/templates/live-templates-using-partial.ts — Names of live templates that reference a partial, read inside a transaction
 src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
+src/server/templates/partial-usage.test.ts — Test for paging
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input
@@ -1609,6 +1633,7 @@ src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a
 src/server/contacts/build-contact-where.ts — Contact list where clause (type, search, ID hash), shared by the list and the count
 src/server/contacts/check-id-number.ts — Zod refinement that checks the NRIC/FIN check letter when the ID type is NRIC or FIN
 src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search and type as the list (pager total)
+src/server/contacts/id-number-problem.ts — One shared rule: message for an NRIC/FIN number with a wrong check letter, or null
 src/server/esigning/public/is-draft-edit.test.ts — Tests for it
 src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit
 src/server/forms/public/page-field-errors.test.ts — Tests it.
@@ -1622,6 +1647,8 @@ src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft 
 src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.
 src/server/forms/public/submit-token-from-form.ts — Reads the hidden "submit" token from a posted public form
 src/server/forms/submission-id-for-token.ts — Derives a deterministic submission id from a one-time submit token
+src/server/forms/list-forms.test.ts — Test that counts use groupBy
+src/server/forms/validate-field-answer.test.ts — Unit tests for ID-number form answers
 src/server/backups/classify-backup-migration.ts — Classifies a backup's migration as same, older, newer or unknown
 src/server/backups/describe-backup-migration.ts — Preview line for the backup's migration
 src/server/backups/read-applied-migrations.ts — Names of all applied Prisma migrations

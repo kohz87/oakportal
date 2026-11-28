@@ -1,23 +1,33 @@
-
 import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
-import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { loadCompanyChoices } from "../../../../_shared/load-company-choices";
 import type { DocumentPickers } from "../_lib/picker-types";
 
-// The documents and companies the step 1 pickers offer. Each list is capped by its own service.
-// Generated documents come with the company name only, so they are matched to a company by name.
+// The documents and companies the step 1 pickers offer. The company list is only the first few (typing finds any other);
+// the document lists are capped by their own services.
+// Generated documents come with the company name only, so they are matched to a company by name (any live company, not
+// only the ones in the picker list).
 export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
-  const [companies, vault, generated] = await Promise.all([
-    listVaultCompanyOptions(ctx),
+  const [choices, vault, generated] = await Promise.all([
+    loadCompanyChoices(ctx),
     listVaultDocuments(ctx, { limit: 500 }),
     listGeneratedDocuments(ctx, {}),
   ]);
-  const idByName = new Map(companies.map((company) => [company.name, company.id]));
+  const companies = (choices ?? []).map((company) => ({ id: company.value, name: company.label }));
+  const names = [...new Set(generated.flatMap((row) => (row.companyName ? [row.companyName] : [])))];
+  const named = names.length === 0 ? [] : await getScopedDb(ctx).company.findMany({
+    where: { name: { in: names }, deletedAt: null },
+    select: { id: true, name: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  const idByName = new Map<string, string>();
+  for (const company of named) if (!idByName.has(company.name)) idByName.set(company.name, company.id);
   return {
-    companies: companies.map((company) => ({ id: company.id, name: company.name })),
+    companies,
     vault: vault.rows.map((row) => ({
       id: row.id,
       name: row.fileName,

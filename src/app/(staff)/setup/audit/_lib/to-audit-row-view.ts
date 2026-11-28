@@ -1,7 +1,7 @@
 import type { PillTone } from "@/components/ui";
 import type { AuditPageFilter } from "@/server/audit-log/schemas";
 import { formatDateTime } from "@/lib/time/format";
-import { auditChannelLabel } from "./audit-channel-label";
+import { auditChannelLabel } from "@/lib/labels/audit-channel-label";
 import { auditHref } from "./audit-href";
 import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { actionTone } from "./audit-action-tone";

@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import type { ProposedResult } from "@/lib/proposals/write-result";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { writeAudit } from "@/lib/audit/write-audit";
@@ -23,6 +24,6 @@ export async function proposeCalendarWrite(ctx: Ctx, changes: Prisma.InputJsonOb
       proposalId: proposal.id,
       after: changes,
     });
-    return proposal;
+    return { kind: "proposed", proposalId: proposal.id } satisfies ProposedResult;
   });
 }

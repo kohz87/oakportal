@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { unarchivePipeline } from "@/server/pipelines/unarchive-pipeline";
 import type { ActionResult, ActionState } from "../../_shared/action-result";
@@ -12,7 +13,7 @@ export async function unarchivePipelineAction(_previous: ActionState, formData: 
   try {
     const ctx = await requireCtx();
     const result = await unarchivePipeline(ctx, { pipelineId: formText(formData, "pipelineId") ?? "" });
-    if ("proposalId" in result) return { ok: false, error: "This change needs approval before it applies.", fieldErrors: {} };
+    if (isProposed(result)) return { ok: false, error: "This change needs approval before it applies.", fieldErrors: {} };
     revalidatePath("/pipelines", "layout");
     return { ok: true };
   } catch (err) {

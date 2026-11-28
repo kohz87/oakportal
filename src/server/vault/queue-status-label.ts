@@ -5,6 +5,7 @@ const LABEL_BY_GROUP = {
   queued: "Queued",
   processing: "Processing",
   review: "Pending review",
+  filed: "Filed, not read",
   failed: "Failed",
 } as const;
 

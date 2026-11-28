@@ -84,13 +84,18 @@ export async function loadRosterSignals(
       }),
     );
   }
+  // Grouped once by company, so each company does not scan every row.
+  const occurrencesByCompany = new Map<string, { status: string; dayKey: string }[]>();
+  for (const row of occurrences) {
+    const list = occurrencesByCompany.get(row.companyId) ?? [];
+    list.push({ status: row.status, dayKey: storedDayKey(row.operativeExpectedDate) });
+    occurrencesByCompany.set(row.companyId, list);
+  }
+  const activeCompanyIds = new Set(active.map((service) => service.companyId));
   for (const companyId of companyIds) {
     const entry = byCompany.get(companyId)!;
-    if (ownerlessCompanyIds.has(companyId) && active.some((service) => service.companyId === companyId)) entry.warnings.push("No owner");
-    entry.billing = pickNextBilling(
-      occurrences.filter((row) => row.companyId === companyId).map((row) => ({ status: row.status, dayKey: storedDayKey(row.operativeExpectedDate) })),
-      today,
-    );
+    if (ownerlessCompanyIds.has(companyId) && activeCompanyIds.has(companyId)) entry.warnings.push("No owner");
+    entry.billing = pickNextBilling(occurrencesByCompany.get(companyId) ?? [], today);
   }
   const scheduleByService = new Map(services.map((service) => [service.id, billingScheduleOf(withFeeLine.has(service.id), service.billingDisposition)]));
   return { showBilling, byCompany, scheduleByService, warningsByService };

@@ -36,7 +36,6 @@ src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip 
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
 src/app/(staff)/_shared/form-text.ts — The trimmed text of one form field, or undefined when the field is missing or blank
-src/app/(staff)/_shared/is-proposal-result.ts — Staff writes return the changed row
 src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts
 src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
 src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
@@ -50,8 +49,6 @@ src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalTex
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
 src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
-src/app/(staff)/_shared/safe-next-path.test.ts — Tests for safeNextPath
-src/app/(staff)/_shared/safe-next-path.ts — A same-site path to redirect to, or "/" for anything else (another site, a protocol-relative address, a backslash trick)
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
 src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices
 src/app/(staff)/_shared/CompanyPicker.tsx — Shared type-ahead company picker for staff forms and filters (chosen company always shown)
@@ -61,6 +58,9 @@ src/app/(staff)/_shared/search-company-options-action.ts — Server action for t
 src/app/(staff)/_shared/company-picker-key-action.test.ts — Tests for it
 src/app/(staff)/_shared/company-picker-key-action.ts — What the picker does with a key (Enter only picks while open)
 src/app/(staff)/_shared/search-company-options-action.test.ts — Tests for it
+src/app/(staff)/_shared/load-company-names.test.ts — Tests for chunked company-name loading
+src/app/(staff)/_shared/reveal-scroll-top.test.ts — Tests for revealScrollTop
+src/app/(staff)/_shared/reveal-scroll-top.ts — ScrollTop that brings a row into a scrolling list
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
@@ -583,6 +583,8 @@ src/app/(staff)/tasks/_lib/board-column-label.ts — Label of a task board colum
 src/app/(staff)/tasks/_lib/pick-board-pipeline.test.ts — Tests for it
 src/app/(staff)/tasks/_lib/pick-board-pipeline.ts — Picks the pipeline the board shows and lists the options
 src/app/(staff)/tasks/_lib/task-board-pipeline-href.test.ts — Link and filter tests
+src/app/(staff)/tasks/_lib/drawer-note.test.ts — Tests for it
+src/app/(staff)/tasks/_lib/drawer-note.ts — Drawer line that gives the reason, not the status again
 src/app/(staff)/services/_components/EditServiceDialog.tsx — Edit service button and its dialog
 src/app/(staff)/services/_components/EditServiceForm.tsx — Edit service form: status change and the hint
 src/app/(staff)/services/_components/ServicesArchivedMenu.tsx — "…" menu in the services card toolbar holding the Archived view link
@@ -624,6 +626,8 @@ src/app/(staff)/tasks/actions/send-stage-form-action.ts — server action: Form 
 src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Document request stage sends the request
 src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage
 src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)
+src/app/(staff)/tasks/[id]/_lib/archived-company-option.test.ts — Tests for it
+src/app/(staff)/tasks/[id]/_lib/archived-company-option.ts — Edit task company options; archived company shown with "(archived)"
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
 src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above

@@ -3,6 +3,7 @@
 .intake-row { padding: 12px 14px; border-radius: 14px; border-bottom: 0; background: var(--card); flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
 .intake-row.on { background: var(--soft); box-shadow: inset 3px 0 0 var(--oak); }
 .intake-row-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.intake-row .s { font-size: 13px; color: var(--muted); }
 .intake-detail { gap: 12px; }
 .intake-detail .list { gap: 8px; }
 .intake-detail .intake-row-top { justify-content: flex-start; gap: 6px; }

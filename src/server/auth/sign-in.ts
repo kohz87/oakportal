@@ -4,9 +4,10 @@ import { hashPassword } from "@/lib/auth/hash-password";
 import { isArgon2Hash } from "@/lib/auth/password/is-argon2-hash";
 import { verifyPassword } from "@/lib/auth/password/verify-password";
 import { GLOBAL_SIGN_IN_KEY, SIGN_IN_GLOBAL, SIGN_IN_PER_ACCOUNT, signInKey } from "@/lib/auth/rate-limit/limits";
-import { checkRateLimit } from "@/lib/auth/rate-limit/check-rate-limit";
 import { clearSignInAttempts } from "@/lib/auth/rate-limit/clear-sign-in-attempts";
 import { consumeRateLimit } from "@/lib/auth/rate-limit/consume-rate-limit";
+import { releaseRateSlot } from "@/lib/auth/rate-limit/release-rate-slot";
+import { takeRateSlot } from "@/lib/auth/rate-limit/take-rate-slot";
 import { db } from "@/lib/db/client";
 import { firstActiveCtx } from "@/lib/workspace/first-active-ctx";
 import { getDummyHash } from "./dummy-hash";
@@ -33,15 +34,19 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
   const email = normalizeEmail(parsed.data.email);
   // The account's slot is taken atomically before the password is checked, so a parallel burst cannot all pass.
   // A successful sign-in clears the account's slots (below); a failure keeps its slot.
-  const globalLimit = await checkRateLimit([{ key: GLOBAL_SIGN_IN_KEY, ...SIGN_IN_GLOBAL }]);
   const tooMany = (windowMs: number) => ({
     ...FAILED,
     message: "Too many attempts. Try again in " + Math.ceil(windowMs / 60_000) + " minutes.",
   });
-  if (!globalLimit.ok) return tooMany(SIGN_IN_GLOBAL.windowMs);
+  // The global slot is taken the same way. It stays taken by a failure and is given back when the sign-in succeeds or the
+  // account is already locked, so only failed password checks count against the global limit.
+  const globalSlot = await takeRateSlot(GLOBAL_SIGN_IN_KEY, SIGN_IN_GLOBAL.limit, SIGN_IN_GLOBAL.windowMs);
+  if (!globalSlot) return tooMany(SIGN_IN_GLOBAL.windowMs);
   if (!(await consumeRateLimit(signInKey(email), SIGN_IN_PER_ACCOUNT.limit, SIGN_IN_PER_ACCOUNT.windowMs))) {
+    await releaseRateSlot(globalSlot);
     return tooMany(SIGN_IN_PER_ACCOUNT.windowMs);
   }
+  // Any error from here on leaves the global slot taken, which is the safe side.
   const user = await db.user.findUnique({ where: { email }, omit: { passwordHash: false } });
   // A user without a password hash cannot sign in with a password; compare against the dummy hash anyway.
   const passwordHash = user?.passwordHash ?? (await getDummyHash());
@@ -56,6 +61,7 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
   const upgradedHash = storedHash && isArgon2Hash(storedHash) ? await hashPassword(parsed.data.password) : null;
   const token = await db.$transaction(async (tx) => {
     await clearSignInAttempts(tx, email);
+    await tx.authAttempt.deleteMany({ where: { id: globalSlot } });
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const created = await createSession(
       { userId: user.id, workspaceId: ctx.workspaceId, ip: input.ip, userAgent: input.userAgent },

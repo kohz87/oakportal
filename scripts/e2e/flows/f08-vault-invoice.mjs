@@ -1,5 +1,6 @@
 import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
+import { pickCompany } from "../lib/pick-company.mjs";
 import { makeInvoicePdf } from "../lib/make-invoice-pdf.mjs";
 import { state } from "../lib/state.mjs";
 
@@ -10,7 +11,7 @@ export async function f08VaultInvoice(page) {
   await go(page, "/documents/vault/upload");
   await page.getByLabel("Upload without AI extraction").check();
   await page.getByLabel("Category").selectOption({ label: "Accounts payable" });
-  if (state.companyName) await page.locator("select").filter({ hasText: "No company" }).selectOption({ label: state.companyName });
+  if (state.companyName) await pickCompany(page.locator("main"), "companyId", state.stamp, state.companyName);
   await page.locator('input[type="file"]').setInputFiles({ name: fileName, mimeType: "application/pdf", buffer: bytes });
   // With a client picked the file is sent as soon as it is picked; without one it waits for Start upload.
   if (!state.companyName) await page.getByRole("button", { name: "Start upload" }).click();

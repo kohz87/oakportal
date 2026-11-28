@@ -8,6 +8,10 @@ describe("companyPickerKeyAction", () => {
   it("picks the highlighted company with Enter while the list is open", () => {
     expect(companyPickerKeyAction("Enter", true)).toBe("choose");
   });
+  it("only closes the list on Enter when nothing is highlighted, so the form is not trapped", () => {
+    expect(companyPickerKeyAction("Enter", true, false)).toBe("dismiss");
+    expect(companyPickerKeyAction("Enter", false, false)).toBe("pass");
+  });
   it("opens and moves with the arrow keys, closes with Escape only when open", () => {
     expect(companyPickerKeyAction("ArrowDown", false)).toBe("move");
     expect(companyPickerKeyAction("ArrowUp", true)).toBe("move");

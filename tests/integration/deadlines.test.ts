@@ -28,8 +28,8 @@ import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
 
 // Write services return a Proposal for agent callers; these tests always run as a person.
-function written<T>(p: Promise<T>): Promise<Exclude<T, { changes: unknown }>> {
-  return p as Promise<Exclude<T, { changes: unknown }>>;
+function written<T>(p: Promise<T>): Promise<Exclude<T, { changes: unknown } | { kind: "proposed" }>> {
+  return p as Promise<Exclude<T, { changes: unknown } | { kind: "proposed" }>>;
 }
 
 vi.mock("@/lib/deadlines/compute-occurrence-dates", () => ({

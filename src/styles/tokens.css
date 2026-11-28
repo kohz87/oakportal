@@ -14,4 +14,8 @@
 --hero:linear-gradient(135deg,light-dark(#27272A,#2A2A30) 0%,light-dark(#09090B,#141418) 100%);
 --shadow:0 0 0 1px light-dark(rgba(24,24,27,.06),rgba(255,255,255,.12)),0 10px 30px light-dark(rgba(24,24,27,.05),rgba(0,0,0,.3));
 --ground:radial-gradient(1400px 560px at 50% -160px,light-dark(#E6ECFF,#1A1D33) 0%,light-dark(#F4F0FF,#15131F) 45%,light-dark(#F7F7FA,#0D0D10) 78%)}
+/* Fixed colours, the same in both themes: signature ink (saved on a transparent PNG and read on white paper), company tiles (white initials on each) and signer colours. */
+:root{--sig-ink:#18181B;--sig-ink-typed:#1E2A5A;--co-fallback:#52525B;
+--co-0:#4338CA;--co-1:#B45309;--co-2:#0E7490;--co-3:#0F766E;--co-4:#BE185D;--co-5:#A16207;--co-6:#1D4ED8;--co-7:#C2410C;--co-8:#15803D;--co-9:#7C3AED;
+--signer-0:#4F46E5;--signer-1:#0E9F6E;--signer-2:#D9480F;--signer-3:#BE185D;--signer-4:#0E7490;--signer-5:#A16207}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

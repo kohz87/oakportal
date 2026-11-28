@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { readCssToken } from "@/lib/ui/read-css-token";
 import { fitFontSize } from "../_lib/fit-font-size";
 import { createRenderTickets } from "../_lib/render-ticket";
 import { signatureFontLoaded } from "@/app/(staff)/profile/signature/_lib/signature-font-loaded";
@@ -59,7 +60,7 @@ export function SignatureCanvas() {
     const p = point(event);
     ctx.lineWidth = 2.5;
     ctx.lineCap = "round";
-    ctx.strokeStyle = "#18181b";
+    ctx.strokeStyle = readCssToken("--sig-ink");
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
     inked.current = true;
@@ -115,7 +116,7 @@ export function SignatureCanvas() {
     canvas.height = 180;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#1E2A5A";
+    ctx.fillStyle = readCssToken("--sig-ink-typed");
     // Shrink long names so the whole name stays inside the 600 px bitmap, with a 24 px margin each side.
     const size = fitFontSize((px) => {
       ctx.font = px + "px " + family;

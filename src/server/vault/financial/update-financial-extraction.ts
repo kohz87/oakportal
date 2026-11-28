@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { toInputJsonObject } from "@/lib/db/to-input-json-object";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -38,7 +38,7 @@ export async function updateFinancialExtraction(ctx: Ctx, input: unknown): Promi
       title: "Correct financial details: " + document.fileName,
       summary: "Drafted financial details for " + document.fileName,
       companyId: document.companyId,
-      changes: { op: "financialUpdate", documentId: patch.documentId, patch: { ...patch, expectedUpdatedAt: existing ? existing.updatedAt.toISOString() : null } as unknown as Prisma.InputJsonObject },
+      changes: { op: "financialUpdate", documentId: patch.documentId, patch: toInputJsonObject({ ...patch, expectedUpdatedAt: existing ? existing.updatedAt.toISOString() : null }) },
     });
   }
   if (!existing && document.subCategory === "BIZFILE") {

@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { readStoredFile } from "@/lib/storage/read-file";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { readSourceDocument } from "./read-source-document";
+import type { FontReport } from "@/lib/pdf-fonts";
 import { stampSignedPdf, type StampPlacement } from "./stamp-signed-pdf";
 
 // Builds the signed PDF of one envelope document: every filled field is drawn at its position.
@@ -10,6 +11,7 @@ export async function stampEnvelopeDocument(
   ctx: Ctx,
   bundle: CompletionBundle,
   documentId: string,
+  report?: FontReport,
 ): Promise<{ bytes: Uint8Array; originalBytes: Uint8Array }> {
   const doc = bundle.documents.find((d) => d.id === documentId);
   if (!doc) throw new Error("Document not in envelope.");
@@ -43,7 +45,7 @@ export async function stampEnvelopeDocument(
     if (text === "") continue;
     placements.push({ ...box, kind: "text", text });
   }
-  const bytes = await stampSignedPdf(originalBytes, placements);
+  const bytes = await stampSignedPdf(originalBytes, placements, report);
   return { bytes, originalBytes };
 }
 

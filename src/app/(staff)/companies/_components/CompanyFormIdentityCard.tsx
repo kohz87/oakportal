@@ -1,5 +1,6 @@
 import { Card, Field, SelectInput, TextInput } from "@/components/ui";
-import { COMPANY_STATUS_OPTIONS, ENTITY_TYPE_OPTIONS } from "../_lib/company-options";
+import { CompanyStatusField } from "./CompanyStatusField";
+import { ENTITY_TYPE_OPTIONS } from "../_lib/company-options";
 import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
 import { firstFieldError } from "../_lib/first-field-error";
 import { FieldError } from "./FieldError";
@@ -27,7 +28,7 @@ export function CompanyFormIdentityCard({ values, errors, editing }: CompanyForm
           <FieldError message={firstFieldError(errors, ["entityType"])} />
         </Field>
         <Field label="Status">
-          <SelectInput name="status" options={COMPANY_STATUS_OPTIONS} defaultValue={values.status} />
+          <CompanyStatusField defaultValue={values.status} />
           <FieldError message={firstFieldError(errors, ["status"])} />
         </Field>
         <Field label="Incorporation date">

@@ -3,7 +3,7 @@ import { signerColour } from "./signer-colour";
 
 describe("signerColour", () => {
   it("gives the first signer the first mockup colour", () => {
-    expect(signerColour(0)).toBe("#4F46E5");
+    expect(signerColour(0)).toBe("var(--signer-0)");
   });
 
   it("repeats after six signers", () => {

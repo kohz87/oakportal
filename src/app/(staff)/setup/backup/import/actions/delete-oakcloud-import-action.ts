@@ -5,7 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { deleteOakcloudImport } from "@/server/migration-import/remove/delete-oakcloud-import";
 import { backupActionError } from "../../_lib/backup-action-error";
 import type { BackupActionState } from "../../_lib/backup-action-state";
-import { formText } from "../../_lib/form-text";
+import { formText } from "../../../_lib/form-text";
 
 // Deletes an import entry, its file and its reports. Imported data stays.
 export async function deleteOakcloudImportAction(_previous: BackupActionState, formData: FormData): Promise<BackupActionState> {

@@ -1,6 +1,6 @@
 import { ValidationError } from "@/lib/errors";
 import { ALLOWED_UPLOAD_TYPES, MAX_UPLOAD_BYTES } from "./upload-limits";
-import { detectUploadType } from "./detect-upload-type";
+import { detectUploadType } from "@/lib/uploads/detect-upload-type";
 
 export interface UploadedFile {
   name: string;

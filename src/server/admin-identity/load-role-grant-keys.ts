@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { db } from "@/lib/db/client";
 import { grantKey } from "./grant-keys";
 

@@ -19,6 +19,7 @@ export function BillingStatusTabs({ tab, counts, filter }: BillingStatusTabsProp
   return (
     <SegmentedControl
       label="Billing status"
+      compact
       items={items}
       value={tab}
       onChange={(next) => router.push("/money/billing?" + billingParams({ ...filter, tab: next as BillingStatusTab }).toString())}

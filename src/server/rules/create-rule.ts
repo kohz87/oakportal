@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { toInputJsonObject } from "@/lib/db/to-input-json-object";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
@@ -16,7 +17,7 @@ export async function createRule(ctx: Ctx, input: unknown) {
   const definition = parseOrThrow(ruleDefinitionSchema, input);
   await requirePermission(ctx, "rules", "create");
   if (ctx.actor === "agent") {
-    return proposeRuleChange(ctx, "CREATE_RULE", definition as unknown as Prisma.InputJsonObject, "Drafted by " + (ctx.actorName ?? "agent") + ": new deadline rule " + definition.code);
+    return proposeRuleChange(ctx, "CREATE_RULE", toInputJsonObject(definition), "Drafted by " + (ctx.actorName ?? "agent") + ": new deadline rule " + definition.code);
   }
   const configHash = definitionConfigHash(definition);
   const db = getScopedDb(ctx);

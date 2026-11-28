@@ -5,7 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { changeBackupLock } from "@/server/backups/lock/change-backup-lock";
 import { backupActionError } from "../_lib/backup-action-error";
 import type { BackupActionState } from "../_lib/backup-action-state";
-import { formText } from "../_lib/form-text";
+import { formText } from "../../_lib/form-text";
 
 // Changes the backup password. Needs the current one. Earlier backups keep the password they were made with.
 export async function changeBackupLockAction(_previous: BackupActionState, formData: FormData): Promise<BackupActionState> {

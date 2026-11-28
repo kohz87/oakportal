@@ -7,6 +7,8 @@ export interface PipelineCardProps {
   liveVersion: number | null;
   liveStages: { id: string; name: string; actionType: string }[];
   openTasks: number;
+  /** Shown when another pipeline has the same name, so copies can be told apart. */
+  createdOn?: string | null;
   // Duplicate needs pipelines:create, Archive needs pipelines:update; the menu items show only when allowed.
   canCreate?: boolean;
   canUpdate?: boolean;
@@ -14,14 +16,15 @@ export interface PipelineCardProps {
 
 // One pipeline on the list: its live version and stages (mockup: "n. Stage", Published, a green Live pill). Open,
 // Duplicate and Archive sit in the card's "..." menu.
-export function PipelineCard({ id, name, liveVersion, liveStages, openTasks, canCreate = false, canUpdate = false }: PipelineCardProps) {
+export function PipelineCard({ id, name, liveVersion, liveStages, openTasks, createdOn = null, canCreate = false, canUpdate = false }: PipelineCardProps) {
   const live = liveVersion !== null;
   const subtitle = live ? "Version " + liveVersion + " · live on " + openTasks + " tasks" : "Not published yet";
+  const withDate = createdOn ? subtitle + " · created " + createdOn : subtitle;
   return (
     <Card
       className="pipe-card"
       title={name}
-      subtitle={subtitle}
+      subtitle={withDate}
       actions={
         <span className="acts">
           <Pill tone={live ? "green" : "grey"}>{live ? "Live" : "Draft"}</Pill>

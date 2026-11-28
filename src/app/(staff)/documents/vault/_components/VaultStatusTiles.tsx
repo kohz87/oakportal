@@ -15,6 +15,7 @@ const TILES: { key: StatusFilterKey; label: string; sub: string; tone?: "red" | 
   { key: "processing", label: "Processing", sub: "AI extraction" },
   { key: "review", label: "Pending review", sub: "Check extraction", tone: "amber" },
   { key: "approved", label: "Approved", sub: "AI extraction" },
+  { key: "filed", label: "Filed, not read", sub: "No reading needed" },
   { key: "failed", label: "Failed", sub: "Could not read", tone: "red" },
   { key: "duplicates", label: "Duplicates", sub: "Possible copies", tone: "violet" },
 ];

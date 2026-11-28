@@ -7,5 +7,6 @@ describe("queueStatusLabel", () => {
     expect(queueStatusLabel("PROCESSING")).toBe("Processing");
     expect(queueStatusLabel("EXTRACTION_DONE")).toBe("Pending review");
     expect(queueStatusLabel("DEAD_LETTER")).toBe("Failed");
+    expect(queueStatusLabel("FILED_NOT_READ")).toBe("Filed, not read");
   });
 });

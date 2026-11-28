@@ -10,7 +10,6 @@ import { firstParam } from "@/lib/url/first-param";
 import { getFinancialExtraction } from "@/server/vault/financial/get-financial-extraction";
 import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
-import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
 import { VAULT_CONTACT_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
@@ -20,6 +19,7 @@ import { VaultBinButton } from "./_components/VaultBinButton";
 import { VaultMoreMenu } from "./_components/VaultMoreMenu";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
+import { VaultFileWithoutReadingButton } from "./_components/VaultFileWithoutReadingButton";
 import { VaultExtractedPanel } from "./_components/VaultExtractedPanel";
 import { VaultHistoryList } from "./_components/VaultHistoryList";
 import { VaultLinksPanel } from "./_components/VaultLinksPanel";
@@ -30,6 +30,7 @@ import { pendingHeadAction } from "./_lib/pending-head-action";
 import { splitBlockedReason } from "./_lib/split-blocked-reason";
 import { mergeOptionList } from "./_lib/merge-option-list";
 import { queueStatusTone } from "../_lib/queue-status-tone";
+import { loadCompanyChoices } from "../../../_shared/load-company-choices";
 import { financialPanelMode } from "../_components/financial/financial-panel-mode";
 import { FinancialSection } from "../_components/financial/FinancialSection";
 
@@ -56,7 +57,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     throw err;
   }
   const [companies, contacts, others] = await Promise.all([
-    listVaultCompanyOptions(ctx, { includeIds: detail.document.companyId ? [detail.document.companyId] : [] }),
+    loadCompanyChoices(ctx, [detail.document.companyId]),
     listVaultContactOptions(ctx),
     listVaultDocuments(ctx, { limit: 200 }),
   ]);
@@ -103,6 +104,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                   Send for signing
                 </ButtonLink>
                 <HandToScoreSlot kind="VAULT_DOCUMENT" resource="vault" resourceId={doc.id} />
+                {statusLabel === "Pending review" && view === null ? <VaultFileWithoutReadingButton documentId={doc.id} primary={headAction === null} /> : null}
                 {headAction ? (
                   <ButtonLink href={headAction.href} variant="primary">
                     {headAction.label}
@@ -177,7 +179,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                       documentId={doc.id}
                       category={doc.category}
                       companyId={doc.companyId}
-                      companies={mergeOptionList(companies, detail.companyName && doc.companyId ? [{ id: doc.companyId, name: detail.companyName }] : [])}
+                      companies={mergeOptionList((companies ?? []).map((company) => ({ id: company.value, name: company.label })), detail.companyName && doc.companyId ? [{ id: doc.companyId, name: detail.companyName }] : [])}
                       reading={view}
                       showReading={financialMode === "form" || (financialMode !== "none" && view !== null)}
                     />

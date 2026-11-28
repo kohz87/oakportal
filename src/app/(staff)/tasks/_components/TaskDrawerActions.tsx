@@ -29,7 +29,7 @@ export function TaskDrawerActions({ taskId, status, current, isLast }: TaskDrawe
   // An approval is decided on the full page, which has the approver's buttons and note.
   const needsOutcome = current !== null && (outcomeForActionType(current.actionType) !== null || current.actionType === "APPROVAL");
   return (
-    <div className="acts">
+    <div className="acts drawer-acts">
       {working && current ? (
         needsOutcome ? (
           <ButtonLink variant="primary" href={"/tasks/" + taskId}>

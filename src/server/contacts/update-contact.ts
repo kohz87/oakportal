@@ -11,6 +11,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { idNumberProblem } from "./id-number-problem";
 import { canonicalText } from "./canonical-text";
 import { idTypeApplies } from "./id-type-applies";
 import { rethrowUniqueConflict } from "./rethrow-unique-conflict";
@@ -66,6 +67,9 @@ export async function updateContact(ctx: Ctx, input: unknown) {
       if (!nextType) {
         throw new ValidationError("Some fields are invalid", { identificationType: ["Choose the ID type for this number."] });
       }
+      // The schema only sees a type sent in the same patch; check against the stored type too.
+      const problem = idNumberProblem(nextType, normalized);
+      if (problem) throw new ValidationError("Some fields are invalid", { idNumber: [problem] });
       data.identificationType = nextType;
       data.idNumberEncrypted = encryptIdNumber(normalized);
       data.idNumberPrefix = idNumberPrefix(normalized);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Card, Field, SelectInput } from "@/components/ui";
 import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
 import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
@@ -63,11 +64,7 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
     <section className="card grow">
       <div className="stack vault-panel vault-upload-form">
       <Field label="Company">
-        <SelectInput
-          value={companyId}
-          onChange={(event) => setCompanyId(event.target.value)}
-          options={[{ value: "", label: "No company" }, ...companies.map((c) => ({ value: c.id, label: c.name }))]}
-        />
+        <CompanyPicker name="companyId" options={companies.map((c) => ({ value: c.id, label: c.name }))} value={companyId} onChange={setCompanyId} emptyLabel="No company" />
       </Field>
       <Field label="Category">
         <SelectInput

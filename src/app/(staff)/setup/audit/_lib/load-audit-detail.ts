@@ -4,7 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/time/format";
 import { getAuditEntry } from "@/server/audit-log/get-audit-entry";
-import { auditChannelLabel } from "./audit-channel-label";
+import { auditChannelLabel } from "@/lib/labels/audit-channel-label";
 
 export interface AuditDetailView {
   id: string;

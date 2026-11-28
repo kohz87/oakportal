@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { randomBytes } from "node:crypto";
 import { hashResetToken } from "@/lib/auth/hash-reset-token";
 import type { IdentityClient } from "./identity-client";

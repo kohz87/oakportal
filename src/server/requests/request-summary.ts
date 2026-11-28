@@ -14,5 +14,7 @@ export interface RequestSummary {
   sentAt: Date | null;
   dueDate: Date | null;
   recipientNames: string[];
+  // Recipients of a sent request who were never emailed (a partly sent request); empty when all went out.
+  unsentRecipientNames: string[];
   items: RequestItemSummary[];
 }

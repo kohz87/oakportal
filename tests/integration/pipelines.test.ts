@@ -1,4 +1,6 @@
 import "./load-test-env";
+import { isProposed } from "@/lib/proposals/is-proposed";
+import type { ProposedResult } from "@/lib/proposals/write-result";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
@@ -106,7 +108,9 @@ describe("pipelines", () => {
       versionId: draft.versionId,
       stage: { name: "Agent stage", actionType: "MANUAL" },
     });
-    expect((proposal as { status: string }).status).toBe("PENDING");
+    expect(isProposed(proposal)).toBe(true);
+    const row = await db.proposal.findUniqueOrThrow({ where: { id: (proposal as ProposedResult).proposalId } });
+    expect(row.status).toBe("PENDING");
     const stages = await db.taskPipelineStage.count({ where: { workspaceId: ws.id, versionId: draft.versionId } });
     expect(stages).toBe(2);
   });

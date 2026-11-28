@@ -110,7 +110,6 @@ src/lib/db/check-write-data.ts — Blocks moving rows to another workspace
 src/lib/db/check-query-params.ts — The only query parameters a database URL may carry (schema, sslmode, application_name)
 src/lib/db/checked-pg-config.ts — The explicit host, port, database and user a checked connection string becomes
 src/lib/db/client.ts — Raw Prisma client (pg adapter), connecting with the checked values
-src/lib/db/database-name.ts — Extracts the database name from a URL path
 src/lib/db/db-port-constants.ts — Port constants (Oakcloud, default Postgres, allowed default)
 src/lib/db/has-nested-write-key.ts — Detects Prisma nested write operators in a value
 src/lib/db/is-business-model.ts — Type guard for business models
@@ -132,6 +131,8 @@ src/lib/env/oakcloud-import-enabled.ts — OAKCLOUD_IMPORT_ENABLED read (import 
 src/lib/env/oakcloud-import-max-bytes.ts — OAKCLOUD_IMPORT_MAX_BYTES read, default 50 GB
 src/lib/env/validate-env.test.ts — Tests for environment validation
 src/lib/env/validate-env.ts — Validates required and optional environment variables (including the Oakcloud import settings) with zod at startup
+src/lib/env/port-number.ts — Zod schema for a port number environment value
+src/lib/env/validate-env-flags.test.ts — Tests for the TRUST_PROXY, MCP_ALLOW_LAN, port and log-level checks
 
 ## src/lib
 src/lib/errors.test.ts — Tests for error classes
@@ -245,6 +246,7 @@ src/lib/surface/path-constants.ts — Public path prefixes and auth paths
 src/lib/surface/path-rules.ts — Pure public/auth path rules for middleware
 src/lib/surface/safe-next-path.ts — Accepts only same-site relative paths for the post-sign-in redirect
 src/lib/surface/without-trailing-slash.ts — Removes a trailing slash from a path
+src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash case
 
 ## src/lib/time
 src/lib/time/days-between.ts — Whole Singapore calendar days between two dates
@@ -424,13 +426,13 @@ src/lib/deadlines/presets/preset-sg-eci.ts — IRAS ECI: within three months aft
 src/lib/deadlines/presets/preset-sg-form-c.ts — IRAS Form C / C-S / C-S (Lite): 30 November of the Year of Assessment
 src/lib/deadlines/presets/preset-types.ts — A rule definition as stored: a version's recurrence, applicability, parameters and milestones
 src/lib/deadlines/presets/shared-definition-parts.ts — Shared pieces of the statutory presets
-src/lib/deadlines/presets/starter-definitions.ts — Starter drafts seeded for a new workspace
 src/lib/deadlines/is-worked-on-deadline.test.ts — Unit test for the worked-on check
 src/lib/deadlines/is-worked-on-deadline.ts — Pure check for a worked-on deadline (override, notes, linked task)
 
 ## src/lib/proposals
 src/lib/proposals/is-proposed.ts — True when the write was sent for approval instead of being applied
 src/lib/proposals/write-result.ts — What a write service returns when it can either apply the change or only propose it (agents never change client data directly)
+src/lib/proposals/is-proposed.test.ts — Tests for isProposed
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
@@ -512,7 +514,6 @@ src/lib/uploads/read-upload-file.ts — reads and checks a form file
 src/lib/uploads/upload-file.ts — checked upload type
 src/lib/uploads/validate-upload-size.test.ts — tests for validate upload size
 src/lib/uploads/validate-upload-size.ts — size check
-src/lib/workspace/get-workspace-name.ts — the display name of one workspace (the firm name on documents)
 src/lib/workspace/get-workspace-firm.ts — The firm details documents show: the workspace name, address and UEN
 src/lib/workspace/write-workspace-firm.ts — Saves the firm address and UEN that documents show
 src/lib/workspace/write-workspace-name.ts — raw Workspace rename with audit in one transaction
@@ -667,6 +668,8 @@ src/lib/backup/lock/scrypt-memory-bytes.ts — OpenSSL scrypt memory formula use
 src/lib/backup/lock/write-audit-in-all-workspaces.ts — writes one lock audit row into every workspace in one statement (new)
 src/lib/auth/rate-limit/reset-submit-key.ts — rate-limit key for password submissions from a reset link (per link or per address)
 src/lib/auth/rate-limit/clear-sign-in-attempts.ts — Deletes one account's sign-in attempt rows (after a successful sign-in or a password reset)
+src/lib/auth/rate-limit/release-rate-slot.ts — Gives a slot back
+src/lib/auth/rate-limit/take-rate-slot.ts — Atomic slot take that returns the slot id
 src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep me signed in" (marker cookie)
 src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
@@ -676,6 +679,7 @@ src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
+src/lib/workspace/list-all-workspace-ids.ts — Ids of every workspace, suspended included, for jobs
 src/lib/crypto/derive-subkey.test.ts — Tests subkey derivation
 src/lib/crypto/derive-subkey.ts — Derives a purpose-specific 32-byte key from ENCRYPTION_KEY with HKDF and a label
 src/lib/http/build-security-headers.test.ts — Tests the header builder, the secure rule and the build input check
@@ -690,6 +694,8 @@ src/lib/http/is-prefetch-request.ts — True for a prefetch, prerender or Next r
 src/lib/http/secure-from-env.ts — One rule for "served over HTTPS" (COOKIE_SECURE, else an https APP_URL) shared by cookies and HSTS
 src/lib/permissions/member-has-permission.ts — Whether an active member holds one permission through their role
 src/lib/permissions/role-has-permission.ts — Whether a workspace role holds one permission
+src/lib/permissions/assert-not-agent.test.ts — Test for the guard and its four wrappers
+src/lib/permissions/assert-not-agent.ts — Shared person-only guard
 src/lib/browser/copy-text.ts — Copies text with the Clipboard API, falling back to a textarea on plain HTTP
 src/lib/browser/copy-text.test.ts — Tests for the clipboard and textarea fallback paths
 src/lib/browser/copy-with-textarea.ts — The execCommand("copy") fallback using an off-screen textarea
@@ -787,6 +793,10 @@ src/lib/db/escape-like.test.ts — Tests for `escapeLike`.
 src/lib/db/escape-like.ts — Escapes `%`, `_` and `\\` for LIKE/ILIKE patterns.
 src/lib/db/pool-max.ts — Reads OAKPORTAL_DB_POOL_MAX (1 to 200, default 10) for the pg pool size
 src/lib/db/scoped-tx-store.ts — Async-local store holding the transaction client of the current scoped $transaction
+src/lib/db/assert-plain-json.ts — Throws unless a value is plain JSON data
+src/lib/db/to-input-json-object.ts — Checks a value is a plain JSON object and returns it as Prisma Json input
+src/lib/db/to-input-json.test.ts — Tests for the Prisma Json input helpers
+src/lib/db/to-input-json.ts — Checks a value is plain JSON and returns it as Prisma Json input
 src/lib/http/client-ip.test.ts — Tests for `clientIp`.
 src/lib/validation/format-issue-message.ts — Message for a format issue (email, url, date, id).
 src/lib/validation/install-zod-messages.ts — Registers the global zod `customError`; imported for its side effect.
@@ -806,11 +816,32 @@ src/lib/backup/restore/prepare-row-upgrade.ts — Works out the row upgrade for 
 src/lib/backup/restore/read-table-columns.ts — Live columns (nullable, default) from `information_schema`
 src/lib/backup/restore/pick-insert-columns.ts — Works out the insert columns from the rows at insert time
 src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a restore may cross, plus `firstUnsafeMigration`
+src/lib/backup/restore/safe-migrations.test.ts — Test that the migration is listed
 src/lib/http/content-disposition.test.ts — Tests for that helper.
 src/lib/http/content-disposition.ts — Shared Content-Disposition builder (ASCII fallback plus RFC 5987 UTF-8 name).
 src/lib/jobs/jobs/forms-cleanup.test.ts — New mocked test for M1.
+src/lib/jobs/jobs/forms-cleanup-workspace.ts — Forms cleanup of one workspace (drafts, orphan uploads, files)
 src/lib/jobs/scheduler-status.ts — Reports whether SCHEDULER_ENABLED is on
+src/lib/jobs/cron-interval-ms.ts — Turns a simple cron expression into its interval in milliseconds
+src/lib/jobs/job-label.ts — Plain-English names for the core jobs
+src/lib/jobs/judge-job-status.test.ts — Tests for the cron interval and job status judge
+src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, late, failed or waiting
+src/lib/jobs/list-job-status.ts — Lists registered jobs with their last JobRun and health
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
+src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
+src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded, subsetted Noto fonts, with measure and draw
+src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts
+src/lib/pdf-fonts/index.ts — Public exports of the PDF font module
+src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point
+src/lib/pdf-fonts/pdf-fonts.test.ts — Tests for Chinese, curly quotes and Tamil stamping, the "?" fallback, and the certificate
+src/lib/pdf-fonts/regenerator-shim.ts — Minimal regeneratorRuntime so fontkit's Tamil shaper runs
+src/lib/pdf-fonts/split-runs.ts — Splits text into runs by font and records characters no font covers
+src/lib/pdf-fonts/types.ts — Types for the font set, runs, draw options and the unsupported-character report
+src/lib/pdf-fonts/font-dir-candidates.ts — Font folder search order (`OAK_FONTS_DIR`, `cwd`, module-relative)
+src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding once per process
+src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
+src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
+src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing

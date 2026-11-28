@@ -20,7 +20,7 @@ export interface EsigningTabsProps {
 // The five tabs of the list. Counts ignore the search text, as in the mockup.
 export function EsigningTabs({ params, counts }: EsigningTabsProps) {
   return (
-    <nav className="seg" aria-label="Envelope filter">
+    <nav className="seg seg-compact" aria-label="Envelope filter">
       {ENVELOPE_TAB_KEYS.map((key) => {
         const on = params.tab === key;
         return (

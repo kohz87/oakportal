@@ -14,6 +14,8 @@ export interface VaultQueueRowView {
   id: string;
   fileName: string;
   companyName: string;
+  /** The full company name, for the tooltip where the short name is cut. */
+  companyFullName: string;
   statusLabel: string;
   statusTone: PillTone;
   duplicate: boolean;
@@ -37,6 +39,7 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
     id: row.id,
     fileName: row.fileName,
     companyName: row.companyName ? shortCompanyName(row.companyName) : "No company",
+    companyFullName: row.companyName ?? "",
     statusLabel,
     statusTone: queueStatusTone(statusLabel),
     duplicate: row.duplicateStatus === "SUSPECTED",

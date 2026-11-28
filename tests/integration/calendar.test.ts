@@ -107,7 +107,8 @@ describe("business calendars", () => {
     const { ws, ctx } = await tenant("cal-agent");
     const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
     const proposal = await createCalendar(agent, { name: "Agent Calendar" });
-    expect(proposal).toMatchObject({ resource: "calendar", status: "PENDING" });
+    expect(proposal).toMatchObject({ kind: "proposed", proposalId: expect.any(String) });
+    expect(await db.proposal.findFirst({ where: { workspaceId: ws.id, resource: "calendar", status: "PENDING" } })).not.toBeNull();
     expect(await db.businessCalendar.count({ where: { workspaceId: ws.id } })).toBe(0);
   });
 });

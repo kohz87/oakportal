@@ -1,7 +1,7 @@
 import type { MailStatus } from "@/lib/mail/mail-status";
 
 export interface SystemNotice {
-  id: "mail-outbox" | "mail-invalid" | "scheduler-off";
+  id: "mail-outbox" | "mail-invalid" | "scheduler-off" | "jobs-failed" | "jobs-late";
   title: string;
   text: string;
 }

@@ -134,7 +134,8 @@ describe("service catalog", () => {
     const { ws, ctx } = await tenant("cat-agent");
     const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
     const proposal = await createServiceFamily(agent, { code: "ai", name: "Agent family" });
-    expect(proposal).toMatchObject({ resource: "catalog", status: "PENDING" });
+    expect(proposal).toMatchObject({ kind: "proposed", proposalId: expect.any(String) });
+    expect(await db.proposal.findFirst({ where: { workspaceId: ws.id, resource: "catalog", status: "PENDING" } })).not.toBeNull();
     expect(await db.serviceFamily.count({ where: { workspaceId: ws.id } })).toBe(0);
   });
 });

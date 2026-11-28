@@ -1,7 +1,6 @@
-import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { errorMessage } from "@/lib/log/error-message";
-import { DEADLINE_RECONCILE_GRANTS } from "./deadline-reconcile-grants";
 import { reconcileServiceDeadlines } from "./reconcile-service-deadlines";
 
 export type ReconcileScope = { clientServiceId?: string; companyId?: string; ruleId?: string };
@@ -16,9 +15,8 @@ export type WorkspaceReconcileTotals = {
 };
 
 // Reconciles the active services of one workspace (all of them, or those of one service, company or rule) as the
-// system. Each service has its own try/catch, so one failure does not stop the rest. Idempotent.
-export async function reconcileWorkspaceDeadlines(workspaceId: string, scope: ReconcileScope = {}): Promise<WorkspaceReconcileTotals> {
-  const ctx = makeSystemCtx(workspaceId, "Deadline reconcile", DEADLINE_RECONCILE_GRANTS);
+// system (the caller builds the system ctx with DEADLINE_RECONCILE_GRANTS). Each service has its own try/catch, so one failure does not stop the rest. Idempotent.
+export async function reconcileWorkspaceDeadlines(ctx: Ctx, scope: ReconcileScope = {}): Promise<WorkspaceReconcileTotals> {
   const services = await getScopedDb(ctx).clientService.findMany({
     where: {
       status: "ACTIVE",

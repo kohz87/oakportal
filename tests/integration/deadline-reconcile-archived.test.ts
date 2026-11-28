@@ -1,6 +1,8 @@
 import "./load-test-env";
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import { DEADLINE_RECONCILE_GRANTS } from "@/server/client-services/deadline-reconcile-grants";
 import { NotFoundError } from "@/lib/errors";
 import { reconcileServiceDeadlines } from "@/server/client-services/reconcile-service-deadlines";
 import { reconcileWorkspaceDeadlines } from "@/server/client-services/reconcile-workspace-deadlines";
@@ -34,7 +36,7 @@ describe("deadline reconcile and archived companies", () => {
     // Direct update on purpose: archiving may also end services in another change, which would hide this filter.
     await db.company.update({ where: { id: company.id }, data: { deletedAt: new Date() } });
 
-    const totals = await reconcileWorkspaceDeadlines(ws.id);
+    const totals = await reconcileWorkspaceDeadlines(makeSystemCtx(ws.id, "Test", DEADLINE_RECONCILE_GRANTS));
     expect(totals.services).toBe(0);
     const after = await db.deadlineOccurrence.findUniqueOrThrow({ where: { id: target!.id } });
     expect(after.calculatedDueDate.getTime()).toBe(old.getTime());

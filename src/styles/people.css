@@ -3,8 +3,8 @@
 .who{display:flex;gap:10px;align-items:center}
 .who>span:last-child{display:flex;flex-direction:column;min-width:0}
 .avatar.sm{width:30px;height:30px}
-/* In the phone card layout the cell is right-aligned: avatar at the right edge so every card lines up. */
-@media(max-width:600px){.t td .who{flex-direction:row-reverse;text-align:right}.t td .who>span:last-child{align-items:flex-end}}
+/* In the phone card layout the cell sits at the right edge, with the avatar before the name as in the mockup. */
+@media(max-width:600px){.t td .who{margin-left:auto}}
 .perm.perm-5{grid-template-columns:minmax(110px,1.6fr) repeat(5,minmax(40px,1fr))}
 .perm.perm-5>:not(:nth-child(6n+1)){justify-content:center}
 .perm.perm-5>:nth-child(6n+1){justify-content:flex-start}

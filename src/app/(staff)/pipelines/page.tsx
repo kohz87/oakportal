@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { formatDate } from "@/lib/time/format";
 import { firstParam } from "@/lib/url/first-param";
 import { getPipeline } from "@/server/pipelines/get-pipeline";
 import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
@@ -54,6 +55,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </>
     );
   }
+  // Copies share a name, so their cards and chips also show the created date.
+  const nameCount = new Map<string, number>();
+  for (const pipeline of pipelines) nameCount.set(pipeline.name, (nameCount.get(pipeline.name) ?? 0) + 1);
+  const createdOn = (pipeline: (typeof pipelines)[number]) => ((nameCount.get(pipeline.name) ?? 0) > 1 ? formatDate(pipeline.createdAt) : null);
   const canBuild = canUpdate && pipelines.length > 0;
   const builderId = pipelines.find((pipeline) => pipeline.id === picked)?.id ?? pipelines[0]?.id;
   const builder = canBuild && builderId ? await getPipeline(ctx, { pipelineId: builderId }) : null;
@@ -67,6 +72,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       return {
         id: pipeline.id,
         name: pipeline.name,
+        createdOn: createdOn(pipeline),
         liveVersion: live ? live.version : null,
         liveStages: live ? live.stages.map((stage) => ({ id: stage.id, name: stage.name, actionType: stage.actionType })) : [],
         health,
@@ -91,6 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 liveVersion={item.liveVersion}
                 liveStages={item.liveStages}
                 openTasks={item.health.openTasks}
+                createdOn={item.createdOn}
                 canCreate={canCreate}
                 canUpdate={canUpdate}
               />
@@ -106,6 +113,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               {pipelines.map((pipeline) => (
                 <Link key={pipeline.id} href={"/pipelines?pipeline=" + pipeline.id} className={pipeline.id === builder.id ? "chip on" : "chip"}>
                   {pipeline.name}
+                  {createdOn(pipeline) ? " · " + createdOn(pipeline) : ""}
                 </Link>
               ))}
             </div>

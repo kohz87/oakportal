@@ -214,7 +214,7 @@ describe("address, communication and contact changes", () => {
       toEmails: [],
       sentAt: new Date("2026-11-20T02:00:00Z"),
     });
-    const proposalId = (draft as { id: string }).id;
+    const proposalId = (draft as { proposalId: string }).proposalId;
     const proposal = await db.proposal.findFirstOrThrow({ where: { id: proposalId } });
     expect(proposal).toMatchObject({ resource: "communication", status: "PENDING" });
 

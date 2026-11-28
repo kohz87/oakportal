@@ -22,7 +22,7 @@ export async function loadRequestSummaries(
   const [recipients, items] = await Promise.all([
     scoped.documentRequestRecipient.findMany({
       where: { requestId: { in: ids } },
-      select: { requestId: true, name: true },
+      select: { requestId: true, name: true, notifiedAt: true },
       orderBy: { createdAt: "asc" },
     }),
     scoped.documentRequestItem.findMany({
@@ -38,6 +38,9 @@ export async function loadRequestSummaries(
     sentAt: request.sentAt,
     dueDate: request.dueDate,
     recipientNames: recipients.filter((row) => row.requestId === request.id).map((row) => row.name),
+    unsentRecipientNames: request.sentAt
+      ? recipients.filter((row) => row.requestId === request.id && row.notifiedAt === null).map((row) => row.name)
+      : [],
     items: items
       .filter((row) => row.requestId === request.id)
       .map((row) => ({

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { assertOakportalDatabaseUrl } from "@/lib/db/assert-oakportal-db";
+import { portNumber } from "./port-number";
+import { LOG_LEVELS } from "@/lib/log/level-constants";
 
 const SESSION_SECRET_PLACEHOLDER = "change-me-32-bytes-min";
 const ENCRYPTION_KEY_PATTERN = /^[0-9a-fA-F]{64}$/;
@@ -31,6 +33,10 @@ const encryptionKey = z
     error: "ENCRYPTION_KEY must not be all zeros; generate a new one",
   });
 
+const logLevel = z.string().refine((v) => (LOG_LEVELS as readonly string[]).includes(v.trim().toLowerCase()), {
+  error: `LOG_LEVEL must be one of ${LOG_LEVELS.join(", ")}`,
+});
+
 const schema = z.object({
   DATABASE_URL: databaseUrl,
   SESSION_SECRET: sessionSecret,
@@ -39,6 +45,11 @@ const schema = z.object({
   MAIL_MODE: z.enum(["outbox", "smtp"], { error: "MAIL_MODE must be outbox or smtp" }).optional(),
   STORAGE_PATH: z.string().optional(),
   OAK_CHROME: z.string().optional(),
+  TRUST_PROXY: z.enum(["true", "false"], { error: "TRUST_PROXY must be true or false" }).optional(),
+  MCP_ALLOW_LAN: z.enum(["true", "false"], { error: "MCP_ALLOW_LAN must be true or false" }).optional(),
+  PORT: portNumber("PORT").optional(),
+  PUBLIC_PORT: portNumber("PUBLIC_PORT").optional(),
+  LOG_LEVEL: logLevel.optional(),
   APP_URL: z.url({ error: "APP_URL must be a full URL such as http://localhost:3100" }).optional(),
   APP_PUBLIC_URL: z.url({ error: "APP_PUBLIC_URL must be a full URL such as https://docs.example.com" }).optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),

@@ -14,6 +14,9 @@ import { keepPastFinancialPeriods } from "./keep-past-financial-periods";
 import { writeCompanyAddress } from "./write-company-address";
 import { writeCompanyOwner } from "./write-company-owner";
 import { writePaidUpCapital } from "./write-paid-up-capital";
+import { archiveCompanyWork } from "./archive-company-work";
+import { resumeArchivedServices } from "./resume-archived-services";
+import { isTerminalCompanyStatus } from "./terminal-company-status";
 
 // Changes profile fields, and in the same transaction the owner, registered address and paid-up capital when they
 // are given (undefined leaves them alone). Stage and deletion have their own services. UEN is not editable.
@@ -27,6 +30,7 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
   await assertOwnerIsMember(ctx, ownerUserId);
   const keys = Object.keys(patch);
   let datesChanged = false;
+  let resumedServiceIds: string[] = [];
   const result = await getScopedDb(ctx).$transaction(async (tx) => {
     const before = await tx.company.findFirst({ where: { id: companyId, deletedAt: null } });
     if (!before) throw new NotFoundError("Company not found.");
@@ -43,6 +47,13 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
       throw new ValidationError("Say whether the company changed its year end or the old one was wrong.", {
         financialYearEndDay: ["Choose whether the company changed its financial year end or the old year end was wrong."],
       });
+    }
+    // Moving into struck off / dissolved (etc.) stops its requests and pauses its services; moving back resumes those.
+    if (patch.status !== undefined) {
+      const wasEnded = isTerminalCompanyStatus(before.status);
+      const willEnd = isTerminalCompanyStatus(patch.status);
+      if (willEnd && !wasEnded) await archiveCompanyWork(tx, ctx, companyId, "ended");
+      if (!willEnd && wasEnded) resumedServiceIds = await resumeArchivedServices(tx, ctx, companyId, "ended");
     }
     if (keys.length > 0) {
       row = await tx.company.update({ where: { id: companyId }, data: patch });
@@ -76,5 +87,6 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
   });
   // A new year end or incorporation date moves the company's filing periods, so its deadlines are re-dated.
   if (datesChanged) await triggerDeadlineReconcile(ctx.workspaceId, { companyId });
+  for (const id of resumedServiceIds) await triggerDeadlineReconcile(ctx.workspaceId, { clientServiceId: id });
   return result;
 }

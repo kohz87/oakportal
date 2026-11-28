@@ -12,7 +12,7 @@ export type TaskListFilters = {
   companyId: string | undefined;
   ownerId: string | undefined;
   q: string;
-  /** Board only: the pipeline (by name) whose stages are the columns. */
+  /** Board only: the pipeline (its id; an old name link also works) whose stages are the columns. */
   pipeline: string | undefined;
 };
 

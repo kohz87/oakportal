@@ -5,7 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { removeOakcloudImportFile } from "@/server/migration-import/remove/remove-oakcloud-import-file";
 import { backupActionError } from "../../_lib/backup-action-error";
 import type { BackupActionState } from "../../_lib/backup-action-state";
-import { formText } from "../../_lib/form-text";
+import { formText } from "../../../_lib/form-text";
 
 // Deletes the stored backup file. The import row and its reports stay.
 export async function removeOakcloudImportFileAction(_previous: BackupActionState, formData: FormData): Promise<BackupActionState> {

@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
@@ -7,7 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertHoldsGrants } from "./assert-holds-grants";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { diffGrants } from "./diff-grants";
 import { splitGrantKey } from "./split-grant-key";
 import { isAdminRole } from "./is-admin-role";
@@ -18,7 +18,7 @@ import { setRolePermissionsSchema } from "./schemas";
 
 // Saves the whole matrix for a custom role. Only the difference is written, and the change is audited.
 export async function setRolePermissions(ctx: Ctx, input: unknown): Promise<{ changed: number }> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const values = parseOrThrow(setRolePermissionsSchema, input);
   await requirePermission(ctx, "roles", "update");
   const wanted = parseGrantKeys(values.grants);

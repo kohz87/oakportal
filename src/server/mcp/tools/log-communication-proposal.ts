@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COMMUNICATION_CHANNELS, COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { logCommunication } from "@/server/communication/log-communication";
 import { defineMcpTool } from "../define-mcp-tool";
 
@@ -18,6 +19,6 @@ export const logCommunicationProposalTool = defineMcpTool({
   },
   run: async (ctx, args) => {
     const row = await logCommunication(ctx, args);
-    return { proposed: true, proposalId: row.id };
+    return { proposed: true, proposalId: isProposed(row) ? row.proposalId : row.id };
   },
 });

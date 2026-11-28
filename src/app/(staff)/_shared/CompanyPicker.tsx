@@ -5,6 +5,7 @@ import { searchCompanyOptionsAction } from "./search-company-options-action";
 import { cx } from "@/components/ui/cx";
 import { useFieldLabelId } from "@/components/ui/use-field-label-id";
 import { companyPickerKeyAction } from "./company-picker-key-action";
+import { revealScrollTop } from "./reveal-scroll-top";
 import type { SelectOption } from "@/components/ui/SelectInput";
 
 export type CompanyPickerChoice = { value: string; label: string };
@@ -17,8 +18,9 @@ export interface CompanyPickerProps {
   /** The chosen id when the page controls it (a URL filter); leave out for an uncontrolled field. */
   value?: string;
   defaultValue?: string;
-  /** Called with the new id ("" when cleared). */
-  onChange?: (value: string) => void;
+  /** Called with the new id ("" when cleared), and the company name when one was picked. */
+  onChange?: (value: string, label?: string) => void;
+  disabled?: boolean;
   /** The text for "no company" (for example "All clients"); with it the field can be cleared. Without it a company is needed. */
   emptyLabel?: string;
   required?: boolean;
@@ -30,7 +32,7 @@ const WAIT_MS = 200;
 
 // Type-ahead company picker for long lists: the chosen company's name always shows, and typing looks companies up on the
 // server (20 at a time), so no list is ever silently cut. The id travels in a hidden field named `name`.
-export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, className, ...rest }: CompanyPickerProps) {
+export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, disabled, className, ...rest }: CompanyPickerProps) {
   const id = useId();
   const fieldLabelId = useFieldLabelId();
   const start: CompanyPickerChoice[] = options.map((o) => (typeof o === "string" ? { value: o, label: o } : { value: o.value, label: o.label }));
@@ -45,6 +47,14 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
   const [found, setFound] = useState<readonly CompanyPickerChoice[] | null>(null);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLSpanElement>(null);
+
+  // The highlighted row stays in view when the arrow keys move past the edge of the list.
+  useEffect(() => {
+    const box = list.current;
+    const row = open && active >= 0 ? document.getElementById(id + "-" + active) : null;
+    if (box && row) box.scrollTop = revealScrollTop(box.scrollTop, box.clientHeight, row.offsetTop, row.offsetHeight);
+  }, [active, open, id]);
 
   // A new controlled value (the URL changed) shows its name.
   useEffect(() => {
@@ -79,7 +89,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
     setOpen(false);
     setTyped(false);
     setFound(null);
-    onChange?.(row.value);
+    onChange?.(row.value, row.value ? row.label : undefined);
   };
   const close = () => {
     setOpen(false);
@@ -88,7 +98,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
     setText(labelOf(chosen));
   };
   const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    const action = companyPickerKeyAction(event.key, open);
+    const action = companyPickerKeyAction(event.key, open, rows[active] !== undefined);
     if (action === "move") {
       event.preventDefault();
       setOpen(true);
@@ -97,6 +107,10 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
       event.preventDefault();
       const row = rows[active];
       if (row) choose(row);
+    } else if (action === "dismiss") {
+      // Nothing is highlighted: close the list instead of leaving Enter doing nothing; the next Enter submits the form.
+      event.preventDefault();
+      close();
     } else if (action === "close") {
       event.stopPropagation();
       close();
@@ -124,6 +138,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         aria-labelledby={rest["aria-label"] ? undefined : fieldLabelId}
         placeholder={emptyLabel ?? "Search companies"}
         required={required}
+        disabled={disabled}
         value={text}
         onClick={() => setOpen(true)}
         onChange={(event) => {
@@ -141,7 +156,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         onKeyDown={onKey}
       />
       {open ? (
-        <span className="cpick-list" role="listbox" id={id}>
+        <span className="cpick-list" role="listbox" id={id} ref={list}>
           {rows.map((row, index) => (
             <span
               key={row.value || "none"}

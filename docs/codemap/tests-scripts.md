@@ -806,11 +806,13 @@ tests/integration/catalog-scope-partial.test.ts — Integration tests for the sc
 tests/integration/esigning-link-resent.test.ts — Integration tests for `LINK_RESENT` and expired status in the view, list and tabs.
 tests/integration/partial-from-name.test.ts — Integration tests for partial suffixes, archived collisions and the random fallback.
 scripts/lib/screens/run-axe.mjs — Injects axe-core into the page and returns serious/critical violations as failures and the rest as warnings.
+scripts/list-raw-client-files.mjs — Prints the raw database client allow-list parsed from eslint.config.mjs
 tests/integration/search-escaping.test.ts — Literal `%` and `_` search for ACRA and generated documents
 tests/integration/contacts-update-type-change.test.ts — Integration tests for that behaviour
 tests/integration/helpers/socket-ip-headers.ts — Test helper: builds signed socket-IP headers like server.mjs does
 tests/integration/helpers/deadline-of-period.ts — Finds the deadline of a period key
 tests/integration/helpers/make-period-fixture.ts — Company and service fixture planned from financial periods
+tests/integration/helpers/applied.ts — Test helper that narrows a write result to the applied value
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups

@@ -1,3 +1,4 @@
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { advanceTaskStages } from "@/server/tasks/stages/advance-task-stages";
 import type { JobContext } from "../types";
@@ -11,7 +12,7 @@ export async function taskStagesAdvanceJob(jobCtx: JobContext): Promise<string> 
   let answered = 0;
   for (const workspaceId of workspaceIds) {
     try {
-      const result = await advanceTaskStages(workspaceId, now);
+      const result = await advanceTaskStages(makeSystemCtx(workspaceId, "Task stages advance", ["tasks:read"]), now);
       waited += result.waited;
       answered += result.answered;
     } catch (err) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Card, Field, SelectInput, TextArea } from "@/components/ui";
 import { BIZFILE_MODEL_CHOICES, BIZFILE_MODEL_LABELS } from "@/server/intake/extraction/bizfile-model-choice";
 import { shouldSubmitBizfile } from "../_lib/should-submit-bizfile";
@@ -38,14 +39,18 @@ export function BizfileUploadScreen({ companies, scopeCompanyId }: BizfileUpload
             <input type="hidden" name="companyId" form="bizfile-form" value={scopeCompanyId} />
           ) : (
             <Field label="Company">
-              <SelectInput
-                name="companyId"
-                form="bizfile-form"
-                required
-                value={companyId}
-                onChange={(event) => pickCompany(event.target.value)}
-                options={[{ value: "", label: "Choose a company" }, ...companies.map((company) => ({ value: company.id, label: company.name }))]}
-              />
+              <>
+                {/* The picker sits outside the upload form, so its id goes in through a field tied to the form. */}
+                <input type="hidden" name="companyId" form="bizfile-form" value={companyId} />
+                <CompanyPicker
+                  name="companyChoice"
+                  required
+                  value={companyId}
+                  onChange={pickCompany}
+                  options={companies.map((company) => ({ value: company.id, label: company.name }))}
+                  emptyLabel="Choose a company"
+                />
+              </>
             </Field>
           )}
           <Field label="AI model">

@@ -18,6 +18,7 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
       <section className="card grow">
         <CompanyPicker
           companies={pickers.companies}
+          companyId={state.companyId}
           companyName={state.companyName}
           busy={ctl.busy !== null}
           onPick={(company) => void ctl.changeCompany(company)}

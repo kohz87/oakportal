@@ -6,7 +6,7 @@ import { updateServiceParameters } from "@/server/client-services/update-service
 import { loadRuleParameters } from "@/server/catalog/load-rule-parameters";
 import type { ActionState } from "../../_shared/action-result";
 import { formText } from "../../_shared/form-text";
-import { isProposalResult } from "../../_shared/is-proposal-result";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { mapActionError } from "../../_shared/map-action-error";
 import { readParameterValues } from "./read-parameter-values";
 import { revalidateWork } from "../../_shared/revalidate-work";
@@ -23,7 +23,7 @@ export async function updateServiceParametersAction(_previous: ActionState, form
       throw new ValidationError("Enter at least one parameter.", { _form: ["Enter at least one parameter."] });
     }
     const saved = await updateServiceParameters(ctx, { clientServiceId, ruleId, parameterValues });
-    if (isProposalResult(saved)) {
+    if (isProposed(saved)) {
       return { ok: false, error: "This change was sent for approval instead of being applied.", fieldErrors: {} };
     }
   } catch (err) {

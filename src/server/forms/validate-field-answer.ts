@@ -1,3 +1,4 @@
+import { checkNricFin } from "@/lib/crypto/id-number/check-nric-fin";
 import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import { answerLengthLimit } from "./answer-length-limit";
 import { answerRequiredMessage } from "./answer-required-message";
@@ -7,6 +8,7 @@ import { validateListAnswer } from "./validate-list-answer";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ID_NUMBER = /^[A-Z0-9]{4,20}$/;
+const NRIC_FIN_SHAPE = /^[STFGM]\d{7}[A-Z]$/;
 const EMAIL_LABEL = /e-?mail/i;
 
 export interface FieldAnswerResult {
@@ -25,7 +27,12 @@ export function validateFieldAnswer(field: AnswerField, raw: unknown): FieldAnsw
   }
   if (field.isIdNumber) {
     const normalized = normalizeIdNumber(text);
-    return ID_NUMBER.test(normalized) ? { value: normalized, error: null } : { value: null, error: "Enter a valid ID number." };
+    if (!ID_NUMBER.test(normalized)) return { value: null, error: "Enter a valid ID number." };
+    // An answer shaped like an NRIC or FIN must pass its check letter; other shapes (passports) pass.
+    if (NRIC_FIN_SHAPE.test(normalized) && checkNricFin(normalized) === null) {
+      return { value: null, error: "This ID number does not look right. Check the digits and the check letter at the end." };
+    }
+    return { value: normalized, error: null };
   }
   const limit = answerLengthLimit(field);
   if (text.length > limit) return { value: null, error: "Keep this answer under " + limit + " characters." };

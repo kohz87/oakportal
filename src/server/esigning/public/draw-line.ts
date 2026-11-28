@@ -7,10 +7,9 @@ import { sanitizePdfText } from "./sanitize-pdf-text";
 // single word wider than the page, such as a long hash, is cut only as a last resort), and moves the cursor down.
 export function drawLine(c: Cursor, text: string, opts: { bold?: boolean; size?: number } = {}): void {
   const size = opts.size ?? 10;
-  const font = opts.bold ? c.bold : c.font;
   const clean = sanitizePdfText(text);
   const indent = /^ */.exec(clean)?.[0] ?? "";
-  const fits = (s: string) => font.widthOfTextAtSize(s, size) <= A4[0] - 2 * MARGIN;
+  const fits = (s: string) => c.fonts.measure(s, size, opts.bold) <= A4[0] - 2 * MARGIN;
   const rows: string[] = [];
   let row = indent;
   for (let word of clean.trim().split(" ")) {
@@ -33,7 +32,7 @@ export function drawLine(c: Cursor, text: string, opts: { bold?: boolean; size?:
   rows.push(row);
   for (const r of rows) {
     ensureRoom(c, size + 5);
-    c.page.drawText(r, { x: MARGIN, y: c.y, size, font, color: rgb(0.1, 0.1, 0.15) });
+    c.fonts.draw(c.page, r, { x: MARGIN, y: c.y, size, bold: opts.bold, color: rgb(0.1, 0.1, 0.15) });
     c.y -= size + 5;
   }
 }

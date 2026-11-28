@@ -19,7 +19,7 @@ export async function changeTaskStatus(ctx: Ctx, taskId: string, action: TaskSta
     if (!task) throw new NotFoundError("Task not found.");
     const stages = await scoped.taskStage.findMany({ where: { taskId }, select: { status: true, isRequired: true, actionType: true, decision: true } });
     const { proposalId } = await createAgentProposal(ctx, buildTaskStatusProposal(task, stages, action, reason));
-    return { proposalId, status: "PENDING" as const };
+    return { kind: "proposed" as const, proposalId, status: "PENDING" as const };
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const task = await requireTaskRow(tx, taskId);

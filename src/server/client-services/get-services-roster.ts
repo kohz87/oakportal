@@ -4,8 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { rosterSchema } from "./schemas";
 import { pickRosterCell } from "./pick-roster-cell";
-import { serviceStatusWhere } from "./service-status-where";
-import { matchesServiceSearch } from "./matches-service-search";
+import { rosterServiceWhere } from "./roster-service-where";
 import { groupServicesByFamily } from "./group-services-by-family";
 import { loadRosterSignals } from "./load-roster-signals";
 import { countServicesByStatus } from "./count-services-by-status";
@@ -22,27 +21,33 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "services", "read");
   const scoped = getScopedDb(ctx);
   const filtered = args.status !== "active" || Boolean(args.q);
-  const [allCompanies, families, statusServices] = await Promise.all([
-    scoped.company.findMany({ where: { deletedAt: null }, orderBy: [{ name: "asc" }, { id: "asc" }], select: { id: true, name: true, uen: true, ownerUserId: true } }),
+  const serviceWhere = rosterServiceWhere(args.status, args.q);
+  // Only the companies of the page asked for are read, and only their services: when a status other than Active or a
+  // search is on, the companies are those with a matching service (the database decides), a page at a time.
+  const companyWhere = filtered ? { deletedAt: null, clientServices: { some: serviceWhere } } : { deletedAt: null };
+  const [companies, totalCompanies, families] = await Promise.all([
+    scoped.company.findMany({
+      where: companyWhere,
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip: (args.page - 1) * args.limit,
+      take: args.limit,
+      select: { id: true, name: true, uen: true, ownerUserId: true },
+    }),
+    scoped.company.count({ where: companyWhere }),
     scoped.serviceFamily.findMany({
       where: { isActive: true, deletedAt: null },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       select: { id: true, name: true, displayColor: true },
     }),
-    scoped.clientService.findMany({
-      where: serviceStatusWhere(args.status),
-      select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true, billingDisposition: true, serviceCadence: true, customCadenceLabel: true, startDate: true },
-    }),
   ]);
-  const company = new Map(allCompanies.map((c) => [c.id, c]));
-  const services = statusServices.filter((s) => {
-    const owner = company.get(s.companyId);
-    return owner !== undefined && matchesServiceSearch(args.q, { serviceName: s.serviceName, companyName: owner.name, uen: owner.uen });
-  });
-  const withServices = new Set(services.map((s) => s.companyId));
-  const matching = allCompanies.filter((c) => !filtered || withServices.has(c.id));
-  const companies = matching.slice((args.page - 1) * args.limit, args.page * args.limit);
+  const company = new Map(companies.map((c) => [c.id, c]));
   const shown = new Set(companies.map((c) => c.id));
+  const services = companies.length === 0 ? [] : await scoped.clientService.findMany({
+    where: { ...serviceWhere, companyId: { in: [...shown] } },
+    select: { id: true, companyId: true, serviceVariantId: true, serviceName: true, familyName: true, status: true, billingDisposition: true, serviceCadence: true, customCadenceLabel: true, startDate: true },
+  });
+  const servicesByCompany = new Map<string, typeof services>();
+  for (const s of services) servicesByCompany.set(s.companyId, [...(servicesByCompany.get(s.companyId) ?? []), s]);
   const variants = await scoped.serviceVariant.findMany({
     where: { id: { in: [...new Set(services.map((s) => s.serviceVariantId))] } },
     select: { id: true, familyId: true },
@@ -50,11 +55,11 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const familyByVariant = new Map(variants.map((v) => [v.id, v.familyId]));
   const signals = await loadRosterSignals(
     ctx,
-    services.filter((s) => shown.has(s.companyId)),
+    services,
     new Set(companies.filter((c) => c.ownerUserId === null).map((c) => c.id)),
   );
   const rows = companies.map((c) => {
-    const mine = services.filter((s) => s.companyId === c.id);
+    const mine = servicesByCompany.get(c.id) ?? [];
     const cells: Record<string, ReturnType<typeof pickRosterCell<(typeof mine)[number]>>> = {};
     for (const family of families) {
       cells[family.id] = pickRosterCell(mine.filter((s) => familyByVariant.get(s.serviceVariantId) === family.id));
@@ -64,10 +69,9 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
   });
   const byFamily = groupServicesByFamily(
     services
-      .filter((s) => shown.has(s.companyId))
       .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
   );
-  const shownServices = services.filter((s) => shown.has(s.companyId));
+  const shownServices = services;
   const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx)]);
   // One row per service for the Services table; warnings are the service's own, billing is the company's next.
   const serviceRows = shownServices
@@ -92,5 +96,5 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
       };
     })
     .sort((a, b) => a.companyName.localeCompare(b.companyName) || a.serviceName.localeCompare(b.serviceName));
-  return { families, rows, byFamily, serviceRows, statusCounts, showBilling: signals.showBilling, totalCompanies: matching.length, pageSize: args.limit };
+  return { families, rows, byFamily, serviceRows, statusCounts, showBilling: signals.showBilling, totalCompanies, pageSize: args.limit };
 }

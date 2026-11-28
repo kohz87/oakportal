@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon, Pill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { loadCompanyNames } from "../../../_shared/load-company-names";
 import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { formatDate } from "@/lib/time/format";
 import type { DocumentCategory } from "@/generated/prisma/enums";
@@ -33,7 +34,9 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
   const match = folderMatchOf(groups, open as VaultFolderKey).map((entry) => ({ category: entry.category as DocumentCategory | null, documentType: entry.documentType }));
   const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: 200 }) : { rows: [], total: 0 };
   const docs = list.rows;
-  const companyName = shortCompanyName(companies.find((company) => company.value === companyId)?.label ?? "Client");
+  // The picker list holds only the first few companies, so a client outside it is named on its own.
+  const listed = companies.find((company) => company.value === companyId)?.label;
+  const companyName = shortCompanyName(listed ?? (companyId ? (await loadCompanyNames(ctx, [companyId])).get(companyId) : undefined) ?? "Client");
   return (
     <div className="row">
       <nav className="card vault-folders" aria-label="Folders">
@@ -67,7 +70,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
                   <Pill tone="red">{(doc.fileName.split(".").pop() ?? "").toUpperCase().slice(0, 4)}</Pill>
                   <Pill tone={queueStatusTone(label)}>{label}</Pill>
                 </span>
-                <b>{doc.fileName}</b>
+                <b title={doc.fileName}>{doc.fileName}</b>
                 <span className="mut">{formatDate(doc.createdAt)}</span>
               </Link>
             );

@@ -11,11 +11,13 @@ export interface SegmentedControlProps {
   value: string;
   onChange: (value: string) => void;
   label?: string;
+  /** Keeps the pill compact and left-packed on phones instead of spanning the line. */
+  compact?: boolean;
 }
 
-export function SegmentedControl({ items, value, onChange, label }: SegmentedControlProps) {
+export function SegmentedControl({ items, value, onChange, label, compact }: SegmentedControlProps) {
   return (
-    <div className="seg" role="tablist" aria-label={label}>
+    <div className={compact ? "seg seg-compact" : "seg"} role="tablist" aria-label={label}>
       {items.map((item) => {
         const on = item.value === value;
         return (

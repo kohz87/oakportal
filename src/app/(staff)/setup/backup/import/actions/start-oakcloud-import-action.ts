@@ -5,7 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { startOakcloudImport } from "@/server/migration-import/import/start-oakcloud-import";
 import { backupActionError } from "../../_lib/backup-action-error";
 import type { BackupActionState } from "../../_lib/backup-action-state";
-import { formText } from "../../_lib/form-text";
+import { formText } from "../../../_lib/form-text";
 import { BUSY_MESSAGE } from "../_lib/busy-message";
 
 // Starts the real import in the background, after the server has checked the preview gate and the typed word.

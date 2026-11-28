@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
@@ -6,13 +6,13 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { loadRole } from "./load-role";
 import { roleIdSchema } from "./schemas";
 
 // Deletes a custom role with no people in it. Its grants go with it.
 export async function deleteRole(ctx: Ctx, input: unknown): Promise<void> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const values = parseOrThrow(roleIdSchema, input);
   await requirePermission(ctx, "roles", "delete");
   await db.$transaction(async (tx) => {

@@ -4,6 +4,7 @@ import type { RequestSummary } from "@/server/requests/request-summary";
 import { summarizeRequestItems } from "@/server/requests/summarize-request-items";
 import { FormActionButton } from "../../../../_shared/FormActionButton";
 import { cancelDocumentRequestAction } from "../../actions/cancel-document-request-action";
+import { resendFailedRecipientsAction } from "../../actions/resend-failed-recipients-action";
 import { sendDocumentRequestAction } from "../../actions/send-document-request-action";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { RequestItemRow } from "./RequestItemRow";
@@ -29,6 +30,11 @@ export function RequestBlock({ companyId, request }: RequestBlockProps) {
         <b>{request.recipientNames.join(", ") || "No recipients"}</b>
         <span>{when} · {progress.received} of {progress.total} received</span>
       </div>
+      {sent && request.unsentRecipientNames.length > 0 ? (
+        <p className="req-warn" role="alert">
+          Not everyone was emailed. {request.unsentRecipientNames.join(", ")} did not get the link. Check the outbox, then send again to them.
+        </p>
+      ) : null}
       <ProgressBar value={progress.percent} label="Documents received" />
       {request.items.map((item) => (
         <RequestItemRow key={item.id} companyId={companyId} item={item} canMark={open} />
@@ -36,6 +42,9 @@ export function RequestBlock({ companyId, request }: RequestBlockProps) {
       <div className="acts">
         {open && !sent ? (
           <FormActionButton label="Send now" icon="send" action={sendDocumentRequestAction} fields={fields} />
+        ) : null}
+        {open && sent && request.unsentRecipientNames.length > 0 ? (
+          <FormActionButton label="Send again to those not emailed" icon="send" action={resendFailedRecipientsAction} fields={fields} />
         ) : null}
         {open && sent ? <CopyLinkButton requestId={request.id} /> : null}
         {open && sent ? (

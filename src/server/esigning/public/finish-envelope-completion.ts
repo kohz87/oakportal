@@ -1,4 +1,6 @@
-import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import { writeAudit } from "@/lib/audit/write-audit";
+import type { Ctx } from "@/lib/ctx/types";
+import type { FontReport } from "@/lib/pdf-fonts";
 import { publicBaseUrl } from "@/server/requests/public-base-url";
 import { buildCertificateInput } from "./build-certificate-input";
 import { buildCertificatePdf } from "./build-certificate-pdf";
@@ -19,19 +21,20 @@ export type CompletionOutcome = "done" | "skipped" | "failed";
 // The completion pipeline: stamp every document, fingerprint it, issue the certificate, file copies in the vault, mark
 // the run done and then mail the notices (a mail error is logged and does not fail the run). Runs once per claim.
 // On failure the envelope stays COMPLETED with status FAILED for a retry, which issues the next artifact version.
-export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: string): Promise<CompletionOutcome> {
-  const ctx = makeSystemCtx(workspaceId, "E-signing", []);
+export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Promise<CompletionOutcome> {
+  const workspaceId = ctx.workspaceId;
   const claimId = await claimCompletionRun(workspaceId, envelopeId);
   if (!claimId) return "skipped";
   try {
     const bundle = await loadCompletionBundle(ctx, envelopeId);
     const version = await nextArtifactVersion(ctx, envelopeId);
     const completedAt = bundle.envelope.completedAt ?? new Date();
+    const fontReport: FontReport = { unsupported: new Set() };
     const fingerprints: { documentId: string; signedSha256: string }[] = [];
     const signed: VaultCopyInput[] = [];
     const mailDocs: IssuedForMail["documents"] = [];
     for (const doc of bundle.documents) {
-      const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id);
+      const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id, fontReport);
       const name = doc.fileName.replace(/\.pdf$/i, "") + " (signed).pdf";
       const issued = await storeIssuedArtifact(ctx, {
         envelopeId,
@@ -46,7 +49,7 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
       signed.push({ documentId: doc.id, name, storedFileId: issued.storedFileId, originalFileName: doc.fileName });
       mailDocs.push({ documentId: doc.id, artifactId: issued.artifact.id, name });
     }
-    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt));
+    const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt), fontReport);
     const certName = "Certificate " + bundle.envelope.certificateId + ".pdf";
     const certificate = await storeIssuedArtifact(ctx, {
       envelopeId,
@@ -68,6 +71,15 @@ export async function finishEnvelopeCompletion(workspaceId: string, envelopeId: 
       if (marked.count !== 1) {
         lostClaim = true;
         throw new LostCompletionClaim();
+      }
+      if (fontReport.unsupported.size > 0) {
+        // Staff see this in the audit history: those characters are printed as "?" on the signed PDF or certificate.
+        await writeAudit(tx, ctx, {
+          action: "ESIGNING_PDF_CHARACTERS_UNSUPPORTED",
+          resource: "esigning",
+          resourceId: envelopeId,
+          summary: "Warning: " + fontReport.unsupported.size + " character(s) could not be printed and show as \"?\" on the signed PDF or certificate: " + [...fontReport.unsupported].slice(0, 10).join(" "),
+        });
       }
     }).catch((error: unknown) => {
       if (!(error instanceof LostCompletionClaim)) throw error;

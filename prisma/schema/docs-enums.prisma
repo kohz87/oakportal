@@ -76,6 +76,8 @@ enum PipelineStatus {
   SPLIT_PENDING
   SPLIT_DONE
   EXTRACTION_DONE
+  // A person filed the document without a financial reading (a resolution or certificate): it is not pending review.
+  FILED_NOT_READ
   FAILED_RETRYABLE
   FAILED_PERMANENT
   DEAD_LETTER

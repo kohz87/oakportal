@@ -5,7 +5,7 @@ import { DocumentCategory } from "@/generated/prisma/enums";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
-import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
+import { loadCompanyChoices } from "../../../_shared/load-company-choices";
 import { VaultUploadPanel } from "./_components/VaultUploadPanel";
 
 export const metadata: Metadata = { title: "Upload to the vault · Oakportal" };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Upload to the vault · Oakportal" };
 // Upload files for the vault. Each file is sent on its own, and each row shows its own state.
 export default async function Page() {
   const ctx = await requireCtx();
-  const [companies, models] = await Promise.all([listVaultCompanyOptions(ctx), listFinancialModelOptions(ctx)]);
+  const [companies, models] = await Promise.all([loadCompanyChoices(ctx), listFinancialModelOptions(ctx)]);
   return (
     <>
       <PageHead
@@ -22,7 +22,7 @@ export default async function Page() {
         subtitle="Invoices, receipts, bank statements, BizFiles and contracts"
       />
       <VaultUploadPanel
-        companies={companies.map((company) => ({ id: company.id, name: company.name }))}
+        companies={(companies ?? []).map((company) => ({ id: company.value, name: company.label }))}
         categories={Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }))}
         models={models}
       />

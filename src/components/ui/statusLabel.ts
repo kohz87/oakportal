@@ -19,6 +19,7 @@ const LABELS = new Map<string, string>([
   ["SPLIT_PENDING", "Processing"],
   ["SPLIT_DONE", "Processing"],
   ["EXTRACTION_DONE", "Pending review"],
+  ["FILED_NOT_READ", "Filed, not read"],
   ["FAILED_RETRYABLE", "Failed"],
   ["FAILED_PERMANENT", "Failed"],
   ["DEAD_LETTER", "Failed"],

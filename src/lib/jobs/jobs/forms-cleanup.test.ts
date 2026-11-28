@@ -15,13 +15,16 @@ const db = {
 };
 return { provider, tx, db };
 });
-vi.mock("@/lib/db/client", () => ({ db }));
+vi.mock("@/lib/db/scoped", () => ({ getScopedDb: () => db }));
+const workspaces = vi.hoisted(() => ({ findMany: vi.fn() }));
+vi.mock("@/lib/db/client", () => ({ db: { workspace: workspaces } }));
 vi.mock("@/lib/storage/get-storage-provider", () => ({ getStorageProvider: () => provider }));
 
 import { formsCleanupJob } from "./forms-cleanup";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  workspaces.findMany.mockResolvedValue([{ id: "ws-a" }, { id: "ws-suspended" }]);
   tx.formDraft.deleteMany.mockResolvedValue({ count: 1 });
   tx.formUpload.deleteMany.mockResolvedValue({ count: 1 });
   db.formDraft.findMany.mockResolvedValue([{ id: "draft-ok" }, { id: "draft-kept" }]);
@@ -47,6 +50,12 @@ beforeEach(() => {
 });
 
 describe("formsCleanupJob", () => {
+  it("runs for every workspace, suspended ones included (WorkspaceStatus has no purged state)", async () => {
+    await formsCleanupJob();
+    expect(workspaces.findMany).toHaveBeenCalledWith(expect.not.objectContaining({ where: expect.anything() }));
+    expect(db.formDraft.findMany).toHaveBeenCalledTimes(2);
+  });
+
   it("deletes rows only for files whose bytes were removed", async () => {
     await formsCleanupJob();
     expect(tx.storedFile.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["f-ok", "f-orphan"] } } });

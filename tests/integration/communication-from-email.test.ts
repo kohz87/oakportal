@@ -1,4 +1,5 @@
 import "./load-test-env";
+import type { ProposedResult } from "@/lib/proposals/write-result";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { listCommunications } from "@/server/communication/list-communications";
@@ -47,7 +48,7 @@ describe("communication sender address", () => {
     const company = await db.company.create({ data: { workspaceId: ws.id, uen: "201812345K", name: "Kopi Lane Holdings Pte. Ltd." } });
     const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
     const proposal = await logCommunication(agent, { companyId: company.id, channel: "EMAIL_CHANNEL", direction: "INBOUND", body: "Attached.", fromEmail: "Ahmad@KopiLane.example" });
-    const item = await getIntakeItem(ctx, { proposalId: proposal.id });
+    const item = await getIntakeItem(ctx, { proposalId: (proposal as ProposedResult).proposalId });
     expect(item?.fields).toHaveLength(0);
     expect(item?.summary).toContainEqual({ label: "From (sender address)", value: "ahmad@kopilane.example" });
   });

@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { toInputJsonObject } from "@/lib/db/to-input-json-object";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
@@ -18,7 +19,7 @@ export async function updateDraftVersion(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "rules", "update");
   const { definition } = data;
   if (ctx.actor === "agent") {
-    return proposeRuleChange(ctx, "UPDATE_DRAFT", data as unknown as Prisma.InputJsonObject, "Drafted by " + (ctx.actorName ?? "agent") + ": changes to " + definition.code);
+    return proposeRuleChange(ctx, "UPDATE_DRAFT", toInputJsonObject(data), "Drafted by " + (ctx.actorName ?? "agent") + ": changes to " + definition.code);
   }
   const configHash = definitionConfigHash(definition);
   return getScopedDb(ctx).$transaction(async (tx) => {

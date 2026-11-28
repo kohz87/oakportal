@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { ValidationError } from "@/lib/errors";
 import { allGrantKeys } from "./all-grant-keys";
 

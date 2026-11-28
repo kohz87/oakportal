@@ -6,7 +6,7 @@ export const ONBOARDING_RESPONSES = [
   {
     company: "Kopi Lane Holdings Pte. Ltd.",
     name: "Joyce Lee",
-    nric: "S1834521C",
+    nric: "S1834521H",
     nationality: "Singaporean",
     email: "joyce.lee@example.com",
     address: "12 Kopi Lane Road, #02-01, Singapore 428812",
@@ -15,7 +15,7 @@ export const ONBOARDING_RESPONSES = [
   {
     company: "Harbourline Logistics Pte. Ltd.",
     name: "Kenneth Ang",
-    nric: "S2290417H",
+    nric: "S2290417E",
     nationality: "Malaysian",
     email: "kenneth.ang@example.com",
     address: "18 Boon Lay Way, #04-112, Singapore 609966",
@@ -26,7 +26,7 @@ export const ONBOARDING_RESPONSES = [
 export const DIRECTOR_RESPONSE = {
   uen: "201604421M",
   name: "Sarah Ong",
-  nric: "S1579304E",
+  nric: "S1579304Z",
   role: "Director",
 } as const;
 

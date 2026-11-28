@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_FAMILY_COLOUR } from "./default-display-colour";
 
 const id = z.string().min(1);
 
@@ -30,7 +31,7 @@ export const createServiceFamilySchema = z.object({
   code,
   name,
   description,
-  displayColor: colour.default("#2F6F5E"),
+  displayColor: colour.default(DEFAULT_FAMILY_COLOUR),
   displayOrder: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
 });

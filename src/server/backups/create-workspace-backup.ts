@@ -1,4 +1,4 @@
-import type { Prisma } from "@/generated/prisma/client";
+import { toInputJson } from "@/lib/db/to-input-json";
 import { buildWorkspaceArchive } from "./build-workspace-archive";
 import { backupFileName } from "@/lib/backup/backup-file-name";
 import { BACKUP_MIME_TYPE } from "@/lib/backup/backup-format";
@@ -56,7 +56,7 @@ export async function createWorkspaceBackup(ctx: Ctx, input: unknown = {}) {
     });
     return await finishWorkspaceBackup(ctx, pending.id, {
       storedFileId: stored.id,
-      manifest: built.manifest as unknown as Prisma.InputJsonValue,
+      manifest: toInputJson(built.manifest),
       dataBytes: built.dataBytes,
       fileBytes: built.fileBytes,
       totalBytes: gzipped.byteLength,

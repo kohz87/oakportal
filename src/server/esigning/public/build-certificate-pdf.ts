@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
+import { collectStrings, createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
 import { formatDateTime } from "@/lib/time/format";
 import { certificateEventText } from "./certificate-event-text";
 import type { CertificateEventLine } from "./collapse-certificate-events";
@@ -27,15 +28,17 @@ export interface CertificateInput {
 }
 
 // The completion certificate: envelope facts, document fingerprints, signers with timestamps, and the audit trail.
-export async function buildCertificatePdf(input: CertificateInput): Promise<Uint8Array> {
+// Text outside Latin-1 uses the bundled Noto fonts; characters no font covers are added to report.unsupported.
+export async function buildCertificatePdf(input: CertificateInput, report?: FontReport): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
+  const fonts = await createPdfFontSet(doc, report);
+  await fonts.prepare([...collectStrings({ ...input, events: [] }), ...input.events.map(certificateEventText)]);
   const page = doc.addPage(A4);
   const c: Cursor = {
     doc,
     page,
     y: A4[1] - MARGIN,
-    font: await doc.embedFont(StandardFonts.Helvetica),
-    bold: await doc.embedFont(StandardFonts.HelveticaBold),
+    fonts,
   };
   line(c, "Certificate of completion", { bold: true, size: 18 });
   line(c, "Oakportal electronic signing", { size: 10 });

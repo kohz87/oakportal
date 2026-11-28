@@ -4,7 +4,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { endService } from "@/server/client-services/end-service";
 import type { ActionState } from "../../_shared/action-result";
 import { formText } from "../../_shared/form-text";
-import { isProposalResult } from "../../_shared/is-proposal-result";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { mapActionError } from "../../_shared/map-action-error";
 import { revalidateWork } from "../../_shared/revalidate-work";
 
@@ -17,7 +17,7 @@ export async function endServiceAction(_previous: ActionState, formData: FormDat
       endDate: formText(formData, "endDate") ?? "",
       reason: formText(formData, "reason"),
     });
-    if (isProposalResult(result)) {
+    if (isProposed(result)) {
       return { ok: false, error: "This change was sent for approval instead of being applied.", fieldErrors: {} };
     }
   } catch (err) {

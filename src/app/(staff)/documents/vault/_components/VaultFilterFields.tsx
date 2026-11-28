@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Field, SelectInput, useUrlFilter, type SelectOption } from "@/components/ui";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
 
@@ -23,12 +24,7 @@ export function VaultFilterFields({ params, companies, categories }: VaultFilter
         />
       </Field>
       <Field label="Company">
-        <SelectInput
-          name="companyId"
-          options={[{ value: "", label: "All companies" }, ...companies]}
-          value={params.companyId}
-          onChange={(event) => setFilter("companyId", event.target.value)}
-        />
+        <CompanyPicker name="companyId" options={companies} value={params.companyId} onChange={(id) => setFilter("companyId", id)} emptyLabel="All companies" />
       </Field>
     </>
   );

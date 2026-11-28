@@ -24,6 +24,7 @@ const TONE_ENTRIES: [string, PillTone][] = [
   ["Waiting", "amber"],
   ["Pending filing", "amber"],
   ["Pending review", "amber"],
+  ["Filed, not read", "grey"],
   ["Notified", "amber"],
   ["due", "amber"],
   ["Paused", "amber"],

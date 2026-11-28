@@ -36,13 +36,15 @@ export function computePipelineHealth(input: {
   windowDays?: number;
   // Stage time limits of the live version, keyed "position:name" (see stageLimitKey).
   limits?: ReadonlyMap<string, number>;
+  // Every stage name and position that exists, so a stage with nothing to count still shows (when stages holds only the rows that matter).
+  groups?: readonly { name: string; position: number }[];
 }): PipelineHealth {
   const windowStart = input.now.getTime() - (input.windowDays ?? 90) * MS_PER_DAY;
   const today = toStoredDate(input.now).getTime();
   const open = new Map(input.tasks.filter((task) => !CLOSED_TASK.includes(task.status)).map((task) => [task.id, task]));
   const overdueTasks = [...open.values()].filter((task) => task.dueDate !== null && task.dueDate.getTime() < today).length;
   const groups = new Map<string, { name: string; position: number; taskIds: Set<string>; durations: number[] }>();
-  for (const stage of input.stages) {
+  for (const stage of [...(input.groups ?? []).map((g) => ({ ...g, taskId: "", status: "SKIPPED" as TaskStageStatus, startedAt: null, completedAt: null })), ...input.stages]) {
     const key = stageLimitKey(stage.position, stage.name);
     let group = groups.get(key);
     if (!group) {

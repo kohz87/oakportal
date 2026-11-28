@@ -28,11 +28,11 @@ export async function listForms(ctx: Ctx, filter: ListFormsFilter = {}) {
     },
   });
   if (forms.length === 0) return [];
-  const questions = await scoped.formField.findMany({
+  const grouped = await scoped.formField.groupBy({
+    by: ["formId"],
     where: { formId: { in: forms.map((form) => form.id) } },
-    select: { formId: true },
+    _count: { _all: true },
   });
-  const counts = new Map<string, number>();
-  for (const question of questions) counts.set(question.formId, (counts.get(question.formId) ?? 0) + 1);
+  const counts = new Map(grouped.map((row) => [row.formId, row._count._all]));
   return forms.map((form) => ({ ...form, fieldCount: counts.get(form.id) ?? 0 }));
 }

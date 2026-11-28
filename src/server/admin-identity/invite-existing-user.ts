@@ -1,8 +1,8 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { writeAudit } from "@/lib/audit/write-audit";
 import { db } from "@/lib/db/client";
 import { ConflictError } from "@/lib/errors";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { buildAddedMail } from "./build-added-mail";
 import { deliverMail } from "./deliver-mail";
 import type { InviteContext, InviteUserResult } from "./invite-context";
@@ -13,7 +13,7 @@ export async function inviteExistingUser(
   input: InviteContext & { userId: string; accountStatus: string },
 ): Promise<InviteUserResult> {
   const { ctx } = input;
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const already = await db.membership.findUnique({
     where: { userId_workspaceId: { userId: input.userId, workspaceId: ctx.workspaceId } },
     select: { userId: true },

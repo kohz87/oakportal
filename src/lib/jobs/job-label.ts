@@ -1,0 +1,17 @@
+const LABELS: Record<string, string> = {
+  "cleanup-auth": "Clearing old sign-in records",
+  "document-request-reminders": "Document request reminders",
+  "esigning-reminders": "Signing reminders",
+  "esigning-expiry": "Signing expiry and retries",
+  "deadlines-reconcile": "Deadline updates",
+  "billing-reconcile": "Billing and coverage updates",
+  "forms-cleanup": "Form draft clean-up",
+  "bin-purge": "Bin clean-up",
+  "task-stages-advance": "Task stage updates",
+  "workspace-backups": "Scheduled backups",
+};
+
+// A plain-English name for a job; an unknown job shows its own name.
+export function jobLabel(name: string): string {
+  return LABELS[name] ?? name;
+}

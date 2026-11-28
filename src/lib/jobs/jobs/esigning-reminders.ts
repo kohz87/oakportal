@@ -1,5 +1,6 @@
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
-import { db } from "@/lib/db/client";
 import { sendDueSigningReminders } from "@/server/esigning/public/send-due-signing-reminders";
 import type { JobContext } from "../types";
 
@@ -11,17 +12,23 @@ export async function esigningRemindersJob(jobCtx: JobContext): Promise<string> 
   let sent = 0;
   let failed = 0;
   for (const workspaceId of workspaceIds) {
-    const envelopes = await db.esigningEnvelope.findMany({
-      where: { workspaceId, status: { in: ["SENT", "IN_PROGRESS"] }, reminderFrequencyDays: { not: null } },
-      select: { id: true },
-    });
-    for (const envelope of envelopes) {
-      try {
-        sent += await sendDueSigningReminders(workspaceId, envelope.id, now);
-      } catch (err) {
-        failed++;
-        jobCtx.log.warn("e-signing reminder failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });
+    const ctx = makeSystemCtx(workspaceId, "E-signing reminders", []);
+    try {
+      const envelopes = await getScopedDb(ctx).esigningEnvelope.findMany({
+        where: { status: { in: ["SENT", "IN_PROGRESS"] }, reminderFrequencyDays: { not: null } },
+        select: { id: true },
+      });
+      for (const envelope of envelopes) {
+        try {
+          sent += await sendDueSigningReminders(ctx, envelope.id, now);
+        } catch (err) {
+          failed++;
+          jobCtx.log.warn("e-signing reminder failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });
+        }
       }
+    } catch (err) {
+      failed++;
+      jobCtx.log.warn("e-signing reminders failed for workspace", { workspaceId, error: err instanceof Error ? err.message : String(err) });
     }
   }
   return "Sent " + sent + " e-signing reminders, " + failed + " failed, across " + workspaceIds.length + " workspaces";

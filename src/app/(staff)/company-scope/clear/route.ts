@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sameHostRedirect } from "@/lib/http/same-host-redirect";
 import { COMPANY_COOKIE } from "@/components/shell/shell-keys";
-import { safeNextPath } from "../../_shared/safe-next-path";
+import { safeNextPath } from "@/lib/surface/safe-next-path";
 
 // Clears the top-bar company choice and redirects to the page it came from, so removing a company chip works without
 // JavaScript. It changes only a view preference, never data.

@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { toInputJsonObject } from "@/lib/db/to-input-json-object";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -25,7 +26,7 @@ export async function recordBizfileExtraction(ctx: Ctx, input: RecordBizfileInpu
   return getScopedDb(ctx).$transaction(async (tx) => {
     const { uen, snapshot } = await loadCompanySnapshot(tx, companyId);
     const now = new Date();
-    const json = extracted as unknown as Prisma.InputJsonObject;
+    const json = toInputJsonObject(extracted);
     const extraction = await tx.documentExtraction.create({
       data: {
         workspaceId: ctx.workspaceId,

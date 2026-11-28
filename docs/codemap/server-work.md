@@ -37,6 +37,7 @@ src/server/catalog/update-service-family.ts — Changes a live service family
 src/server/catalog/update-service-variant.ts — Changes a live variant
 src/server/catalog/validate-rule-defaults.test.ts — Tests for validateRuleDefaults
 src/server/catalog/validate-rule-defaults.ts — Every default must name a parameter of the rule and fit that parameter's type
+src/server/catalog/default-display-colour.ts — Shared default family colour
 
 ## src/server/client-services
 src/server/client-services/as-record.ts — Json columns that hold objects: anything else reads as an empty object
@@ -52,7 +53,6 @@ src/server/client-services/get-services-roster.ts — Services page: one row per
 src/server/client-services/hash-json.ts — SHA-256 of a JSON value, for evaluation and configuration hashes
 src/server/client-services/is-blank.ts — True for undefined, null and blank strings: a parameter with no usable value
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
-src/server/client-services/list-services-by-variant.ts — Live services of one service variant, with the company name for each
 src/server/client-services/load-business-holidays.ts — The active business calendar and its holidays, as Singapore midnights for the date engine
 src/server/client-services/load-next-deadline-days.ts — earliest open deadline per service
 src/server/client-services/load-rule-catalog.ts — Loads the published rule versions that cycle planning needs
@@ -113,6 +113,7 @@ src/server/deadlines/discard-proof-file.ts — Removes a proof file left behind 
 src/server/deadlines/close-deadline-with-proof.ts — Checks permission and status, stores the proof file, then closes the deadline; removes the file on failure
 src/server/deadlines/assert-proof-file-record-allowed.ts — Checks a stored file may serve as proof (uploader, type, not used elsewhere)
 src/server/deadlines/assert-proof-file-allowed.ts — Checks an uploaded proof file is non-empty, small enough and an allowed type
+src/server/deadlines/group-deadline-workload.test.ts — Sort tests
 
 ## src/server/pipelines
 src/server/pipelines/ad-hoc-pipeline-name.ts — Holds tasks started by hand, without a pipeline
@@ -123,7 +124,6 @@ src/server/pipelines/create-pipeline-draft.ts — Opens a new draft version
 src/server/pipelines/create-pipeline.ts — Creates a pipeline with an empty draft version 1
 src/server/pipelines/get-pipeline-health.ts — Health of a pipeline across all its versions: open tasks, overdue tasks, and per-stage numbers
 src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest first) and the stages of each version in order
-src/server/pipelines/json-nullable-input.ts — Json input for a nullable Json column: null is stored as a database NULL
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open
 src/server/pipelines/pipeline-health-math.test.ts — Tests for computePipelineHealth
@@ -264,6 +264,7 @@ src/server/agreements/assert-no-signing-in-progress.ts — refuses manual activa
 src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETRYABLE with the error after an automatic activation fails.
 src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved.
 src/server/agreements/assert-distinct-signer-emails.ts — Refuses signers sharing an email before any envelope is created
+src/server/agreements/load-agreement-envelope.test.ts — Test for the permission check
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
@@ -491,6 +492,8 @@ src/server/rules/list-rule-impact.ts — Open deadlines a rule change would reca
 src/server/tasks/build-task-status-proposal.ts — the one agent task-status proposal shape, shared by the MCP tool and changeTaskStatus
 src/server/client-services/billing-schedule.test.ts — Its test
 src/server/client-services/billing-schedule.ts — Whether a service has a billing schedule (Scheduled, none, not required) for the roster Billing cell
+src/server/client-services/roster-service-where.test.ts — Test for the roster where clause
+src/server/client-services/roster-service-where.ts — Where clause for roster status and search
 src/server/pipelines/assert-stage-settings-ready.ts — publish check: new stage types have their settings and the named form, service, member and role exist
 src/server/pipelines/find-missing-stage-settings.test.ts — tests findMissingStageSettings
 src/server/pipelines/find-missing-stage-settings.ts — what a form, request, approval, service or wait stage still needs before publishing

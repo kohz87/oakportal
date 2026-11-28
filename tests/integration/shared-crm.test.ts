@@ -1,4 +1,5 @@
 import "./load-test-env";
+import { applied } from "./helpers/applied";
 import { describe, expect, it } from "vitest";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
@@ -45,7 +46,7 @@ async function setup(label: string, grants: Grant = []) {
 describe("communication", () => {
   it("logs a communication, lists it with filters, and writes an audit entry", async () => {
     const { ctx, kopi, harbour } = await setup("comm", [["communication", "CREATE"], ["communication", "READ"]]);
-    const row = await logCommunication(ctx, { companyId: kopi.id, channel: "EMAIL_CHANNEL", direction: "OUTBOUND", body: "Reminder sent", toEmails: ["ahmad@kopilane.example"], sentAt: new Date("2026-11-20T02:00:00Z") });
+    const row = applied(await logCommunication(ctx, { companyId: kopi.id, channel: "EMAIL_CHANNEL", direction: "OUTBOUND", body: "Reminder sent", toEmails: ["ahmad@kopilane.example"], sentAt: new Date("2026-11-20T02:00:00Z") }));
     await logCommunication(ctx, { companyId: harbour.id, channel: "SMS_CHANNEL", direction: "INBOUND", body: "Call back please" });
     expect(row).toMatchObject({ companyId: kopi.id });
     const byCompany = await listCommunications(ctx, { companyId: kopi.id });
@@ -71,7 +72,8 @@ describe("communication", () => {
     const { ctx, kopi } = await setup("comm-agent", [["communication", "CREATE"], ["communication", "READ"]]);
     const agentCtx: Ctx = { ...ctx, actor: "agent", channel: "mcp" };
     const proposal = await logCommunication(agentCtx, { companyId: kopi.id, channel: "EMAIL_CHANNEL", direction: "OUTBOUND", body: "Draft reminder" });
-    expect(proposal).toMatchObject({ resource: "communication", status: "PENDING", source: "AGENT" });
+    expect(proposal).toMatchObject({ kind: "proposed", proposalId: expect.any(String) });
+    expect(await db.proposal.findFirst({ where: { workspaceId: ctx.workspaceId, resource: "communication", status: "PENDING", source: "AGENT" } })).not.toBeNull();
     expect(await listCommunications(ctx, { companyId: kopi.id })).toHaveLength(0);
   });
 

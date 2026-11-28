@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 // The seeded Admin role. Only the system role counts, so a custom role named Admin does not.
 export const ADMIN_ROLE_NAME = "Admin";
 

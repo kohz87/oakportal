@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import type { Ctx } from "@/lib/ctx/types";
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { ConflictError, ValidationError } from "@/lib/errors";
 import { addFormField } from "@/server/forms/add-form-field";
 import { createForm } from "@/server/forms/create-form";
@@ -73,7 +74,7 @@ describe("Form request stage", () => {
     const sent = await sendStageForm(env.ctx, { stageId });
     await markTaskWaiting(env.ctx, { taskId });
     await submitFormAnswers(respondent(), { formId, contactLinkId: sent.linkId, answers: { [fieldKey]: "Kopi Lane Holdings Pte. Ltd." } });
-    const result = await advanceTaskStages(env.ws.id, new Date());
+    const result = await advanceTaskStages(makeSystemCtx(env.ws.id, "Test", ["tasks:read"]), new Date());
     expect(result.answered).toBeGreaterThanOrEqual(1);
     expect(await stageStatus(stageId)).toBe("COMPLETED");
     expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("IN_PROGRESS");
@@ -108,7 +109,7 @@ describe("Document request stage", () => {
     expect(await completeStagesLinkedTo(env.ws.id, "DOCUMENT_REQUEST", sent.requestId, "Document request")).toBe(0);
     await db.documentRequestItem.updateMany({ where: { requestId: sent.requestId }, data: { status: "RECEIVED" } });
     await db.clientRequest.update({ where: { id: sent.requestId }, data: { status: "REQUEST_RESOLVED", resolvedAt: new Date() } });
-    expect((await advanceTaskStages(env.ws.id, new Date())).answered).toBeGreaterThanOrEqual(1);
+    expect((await advanceTaskStages(makeSystemCtx(env.ws.id, "Test", ["tasks:read"]), new Date())).answered).toBeGreaterThanOrEqual(1);
     expect(await stageStatus(stageId)).toBe("COMPLETED");
   });
 

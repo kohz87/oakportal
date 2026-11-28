@@ -21,6 +21,7 @@ import { StageList } from "./_components/StageList";
 import { TaskFailureNote } from "./_components/TaskFailureNote";
 import { TaskStatusActions } from "./_components/TaskStatusActions";
 import { findCurrentStage } from "./_lib/find-current-stage";
+import { companyOptionsForTask } from "./_lib/archived-company-option";
 import { withCurrentOption } from "./_lib/with-current-option";
 import type { TaskDetail } from "./_lib/task-detail-types";
 
@@ -48,7 +49,7 @@ export default async function Page({ params }: PageProps) {
   const status = taskStatusView(task.status);
   const current = findCurrentStage(stages);
   const approvalMode = current?.actionType === "APPROVAL" ? await approvalDecisionMode(ctx, current.id) : "NONE";
-  const companyOptions = companyList ? withCurrentOption(companyList, task.company) : null;
+  const companyOptions = companyList ? companyOptionsForTask(companyList, task.company) : null;
   const ownerOptions = withCurrentOption(
     members.map((member) => ({ value: member.id, label: member.name })),
     task.owner,

@@ -9,7 +9,7 @@ export type WorkloadOwner = {
   weeks: { weekStart: string; open: number }[];
 };
 
-// Open deadlines per owner per week. Owner is the monitoring owner, or the company owner when none is set.
+// Open deadlines per owner per week, busiest first (overdue, then open). Owner is the monitoring owner, or the company owner when none is set.
 export function groupDeadlineWorkload(rows: DeadlineGroupRow[], todayKey: string): WorkloadOwner[] {
   const owners = new Map<string, { ownerId: string | null; ownerName: string; open: number; overdue: number; weeks: Map<string, number> }>();
   for (const row of rows) {
@@ -36,5 +36,5 @@ export function groupDeadlineWorkload(rows: DeadlineGroupRow[], todayKey: string
       overdue: o.overdue,
       weeks: [...o.weeks].map(([weekStart, open]) => ({ weekStart, open })).sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
     }))
-    .sort((a, b) => a.ownerName.localeCompare(b.ownerName));
+    .sort((a, b) => b.overdue - a.overdue || b.open - a.open || a.ownerName.localeCompare(b.ownerName));
 }

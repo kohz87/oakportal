@@ -1,10 +1,13 @@
 "use client";
 
-import { Icon } from "@/components/ui";
+import { CompanyPicker as TypeAheadCompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
+import { Field } from "@/components/ui";
 import type { PickerCompany } from "../_lib/picker-types";
 
 export interface CompanyPickerProps {
+  /** The first few companies the page loaded; typing finds the rest on the server. */
   companies: PickerCompany[];
+  companyId: string | null;
   companyName: string | null;
   busy: boolean;
   onPick: (company: PickerCompany | null) => void;
@@ -12,50 +15,27 @@ export interface CompanyPickerProps {
 
 const ADHOC = "No company (ad hoc signing)";
 
-// The company for the envelope. Typing a name picks it; blank or "no company" means ad hoc. A saved draft can change company.
-export function CompanyPicker({ companies, companyName, busy, onPick }: CompanyPickerProps) {
-  function commit(value: string) {
-    const typed = value.trim().toLowerCase();
-    if (!typed || typed.startsWith("no company")) return onPick(null);
-    const match = companies.find((company) => company.name.toLowerCase() === typed) ??
-      companies.find((company) => company.name.toLowerCase().includes(typed));
-    if (match) onPick(match);
-  }
+// The company for the envelope. Typing finds any company (no list is cut); clearing the box or "no company" means ad hoc.
+// A saved draft can change company.
+export function CompanyPicker({ companies, companyId, companyName, busy, onPick }: CompanyPickerProps) {
+  const options = [...companies.map((company) => ({ value: company.id, label: company.name }))];
+  if (companyId && companyName && !options.some((option) => option.value === companyId)) options.unshift({ value: companyId, label: companyName });
   const hint = companyName
     ? "Signers and folders come from this company"
     : "Ad hoc: not linked to any company. Pick signers from Contacts or by email";
   return (
-    <label className="field cofield">
-      Company
-      <span className="row-center">
-        <span className="filter esg-filter-wide">
-          <Icon name="search" size={16} />
-          <input
-            key={companyName ?? "none"}
-            list="esign-companies"
-            aria-label="Company"
-            placeholder="Search companies or choose ad hoc"
-            disabled={busy}
-            defaultValue={companyName ?? ADHOC}
-            onBlur={(event) => commit(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                commit(event.currentTarget.value);
-              }
-            }}
-          />
-        </span>
-      </span>
-      <datalist id="esign-companies">
-        {companies.map((company) => (
-          <option key={company.id} value={company.name} />
-        ))}
-        <option value={ADHOC} />
-      </datalist>
-      <span className="foot-note esg-plain">
-        {hint}
-      </span>
-    </label>
+    <div className="cofield">
+      <Field label="Company">
+        <TypeAheadCompanyPicker
+          name="companyId"
+          options={options}
+          value={companyId ?? ""}
+          emptyLabel={ADHOC}
+          disabled={busy}
+          onChange={(id, label) => onPick(id ? { id, name: label ?? "" } : null)}
+        />
+      </Field>
+      <span className="foot-note esg-plain">{hint}</span>
+    </div>
   );
 }

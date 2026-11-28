@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
+import { DEFAULT_FAMILY_COLOUR } from "@/server/catalog/default-display-colour";
 import { saveFamilyAction } from "../actions/save-family-action";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 
@@ -45,7 +46,7 @@ export function FamilyForm({ family, onDone }: FamilyFormProps) {
       <FieldMessages messages={errors.description} />
       <div className="svc-two">
         <Field label="Colour">
-          <TextInput type="color" name="displayColor" defaultValue={(family?.displayColor ?? "#2F6F5E").toLowerCase()} />
+          <TextInput type="color" name="displayColor" defaultValue={(family?.displayColor ?? DEFAULT_FAMILY_COLOUR).toLowerCase()} />
         </Field>
         <Field label="Display order">
           <TextInput type="number" name="displayOrder" min={0} defaultValue={family?.displayOrder ?? 0} />

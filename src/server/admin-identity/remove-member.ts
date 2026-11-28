@@ -1,4 +1,4 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
@@ -8,14 +8,14 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertAdminRemains } from "./assert-admin-remains";
 import { lockAdminMemberships } from "./lock-admin-memberships";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { revokeMemberAgentTokens } from "./revoke-member-agent-tokens";
 import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
 
 // Takes the person out of this workspace and ends their sessions here. Their account and other workspaces are untouched.
 export async function removeMember(ctx: Ctx, input: unknown): Promise<void> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const values = parseOrThrow(memberSchema, input);
   await requirePermission(ctx, "users", "delete");
   if (values.userId === ctx.userId) throw new ConflictError("You cannot remove yourself from this workspace.");

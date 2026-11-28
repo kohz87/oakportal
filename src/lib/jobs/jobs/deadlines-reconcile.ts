@@ -1,5 +1,7 @@
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { reconcileWorkspaceDeadlines } from "@/server/client-services/reconcile-workspace-deadlines";
+import { DEADLINE_RECONCILE_GRANTS } from "@/server/client-services/deadline-reconcile-grants";
 import type { JobContext } from "../types";
 
 // Re-plans every active client service in every active workspace, so deadlines stay extended 18 months ahead and
@@ -10,7 +12,7 @@ export async function deadlinesReconcileJob(jobCtx: JobContext): Promise<string>
   const sum = { services: 0, created: 0, redated: 0, cancelled: 0, failed: 0 };
   for (const workspaceId of workspaceIds) {
     try {
-      const totals = await reconcileWorkspaceDeadlines(workspaceId);
+      const totals = await reconcileWorkspaceDeadlines(makeSystemCtx(workspaceId, "Deadline reconcile", DEADLINE_RECONCILE_GRANTS));
       sum.services += totals.services;
       sum.created += totals.created;
       sum.redated += totals.redated;

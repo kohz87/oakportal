@@ -19,7 +19,7 @@ export async function listPipelines(ctx: Ctx, input?: unknown) {
       AND: [{ name: { not: AD_HOC_PIPELINE_NAME } }, ...(search ? [{ name: { contains: escapeLike(search), mode: "insensitive" as const } }] : [])],
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: { id: true, name: true, description: true, updatedAt: true },
+    select: { id: true, name: true, description: true, createdAt: true, updatedAt: true },
   });
   const ids = pipelines.map((pipeline) => pipeline.id);
   const versions = ids.length === 0 ? [] : await scoped.taskPipelineVersion.findMany({
@@ -40,6 +40,7 @@ export async function listPipelines(ctx: Ctx, input?: unknown) {
       id: pipeline.id,
       name: pipeline.name,
       description: pipeline.description,
+      createdAt: pipeline.createdAt,
       updatedAt: pipeline.updatedAt,
       liveVersion: live
         ? {

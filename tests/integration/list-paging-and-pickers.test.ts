@@ -5,7 +5,7 @@ import { canonicalText } from "@/server/contacts/canonical-text";
 import { countListedContacts } from "@/server/contacts/count-listed-contacts";
 import { listCompanies } from "@/server/companies/list-companies";
 import { listContacts } from "@/server/contacts/list-contacts";
-import { listVaultCompanyOptions } from "@/server/vault/list-vault-company-options";
+import { listCompanyOptions } from "@/server/companies/list-company-options";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { makeVaultUser } from "./helpers/make-vault-user";
@@ -73,9 +73,13 @@ describe("list paging and pickers", () => {
     expect(found.map((c) => c.fullName)).toEqual(["Zenith Lim"]);
   });
 
-  it("vault company picker always includes the chosen company", async () => {
+  it("the shared company picker always includes the chosen company, however far down the list it is", async () => {
     const user = await makeVaultUser("pick-co", GRANTS as never);
-    const options = await listVaultCompanyOptions(user.ctx, { includeIds: [user.company.id] });
-    expect(options.map((o) => o.id)).toContain(user.company.id);
+    await db.company.createMany({
+      data: Array.from({ length: 30 }, (_, i) => ({ workspaceId: user.workspaceId, uen: "2021" + String(i).padStart(5, "0") + "A", name: "Aaron Filler " + String(i).padStart(3, "0") })),
+    });
+    const options = await listCompanyOptions(user.ctx, { includeIds: [user.company.id] });
+    expect(options.map((o) => o.value)).toContain(user.company.id);
+    expect((await listCompanyOptions(user.ctx, { search: "Kopi Lane" })).map((o) => o.value)).toEqual([user.company.id]);
   });
 });

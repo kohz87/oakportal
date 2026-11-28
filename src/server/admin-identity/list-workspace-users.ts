@@ -1,8 +1,8 @@
-// Identity admin — raw client sanctioned by CONTRACTS §2 (pending)
+// Identity admin — raw client sanctioned by CONTRACTS section 2 and eslint.config.mjs
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { deriveMemberStatus, type MemberStatus } from "./derive-member-status";
 
 export type WorkspaceUserRow = {
@@ -17,7 +17,7 @@ export type WorkspaceUserRow = {
 
 // The people in this workspace, sorted by name. Last sign-in is the account's most recent sign-in anywhere.
 export async function listWorkspaceUsers(ctx: Ctx): Promise<WorkspaceUserRow[]> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   await requirePermission(ctx, "users", "read");
   const rows = await db.membership.findMany({
     where: { workspaceId: ctx.workspaceId },

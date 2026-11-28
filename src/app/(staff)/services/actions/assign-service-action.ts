@@ -5,7 +5,7 @@ import { assignServiceVariant } from "@/server/client-services/assign-service-va
 import { generateServiceCycles } from "@/server/client-services/generate-service-cycles";
 import type { ActionState } from "../../_shared/action-result";
 import { formText } from "../../_shared/form-text";
-import { isProposalResult } from "../../_shared/is-proposal-result";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { mapActionError } from "../../_shared/map-action-error";
 import { revalidateWork } from "../../_shared/revalidate-work";
 
@@ -23,7 +23,7 @@ export async function assignServiceAction(_previous: ActionState, formData: Form
       startDate: formText(formData, "startDate") ?? "",
       engagementStartYearOfAssessment: year ? Number(year) : null,
     });
-    if (isProposalResult(assigned)) return { ok: false, error: PENDING, fieldErrors: {} };
+    if (isProposed(assigned)) return { ok: false, error: PENDING, fieldErrors: {} };
     if (!("service" in assigned)) return { ok: false, error: PENDING, fieldErrors: {} };
     try {
       await generateServiceCycles(ctx, { clientServiceId: assigned.service.id });

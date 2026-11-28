@@ -1,7 +1,8 @@
 import { fileTypeFromBuffer } from "file-type";
 import { ValidationError } from "@/lib/errors";
+import { MAX_UPLOAD_BYTES } from "@/lib/uploads/max-upload-bytes";
 
-export const MAX_ENVELOPE_UPLOAD_BYTES = 25 * 1024 * 1024;
+export const MAX_ENVELOPE_UPLOAD_BYTES = MAX_UPLOAD_BYTES;
 
 // An uploaded envelope document must be a PDF of at most 25 MB. The type is read from the bytes, never the name.
 export async function ensurePdfUpload(bytes: Uint8Array): Promise<void> {

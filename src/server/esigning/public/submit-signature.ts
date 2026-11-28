@@ -1,3 +1,4 @@
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { formatDate } from "@/lib/time/format";
 import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, ValidationError } from "@/lib/errors";
@@ -66,7 +67,7 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     todayValue: formatDate(input.now),
   });
   if (outcome.completed) {
-    await finishEnvelopeCompletion(sctx.workspaceId, input.envelopeId);
+    await finishEnvelopeCompletion(makeSystemCtx(sctx.workspaceId, "E-signing", []), input.envelopeId);
   }
   // The signature is already recorded: a mail failure must not fail this signer or hold back the next one.
   try {

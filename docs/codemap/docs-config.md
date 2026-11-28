@@ -50,3 +50,4 @@ docs/migration/columns-08.md — Migration column mapping, part 8 of 8
 docs/migration/dropped.md — Dropped and gap models and fields
 docs/INSTALL.md — Fresh-install guide from clean checkout to first sign-in and Oakcloud import
 docs/DEPLOY.md — How to build and start the staff and public processes; the security headers are fixed at build time and which env values the build needs
+docs/PROJECT-NOTES.md — In-repo pointer to the plan, decision log and handover, plus the decisions that affect code and the npm audit assessment

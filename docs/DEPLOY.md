@@ -22,6 +22,10 @@ Each process keeps a pool of at most 10 Postgres connections by default. Set `OA
 
 PDF generation needs a Chrome or Chromium binary. Install one on the server (for example `apt install chromium`) and set `OAK_CHROME` in the .env of the **staff** process to its full path, for example `OAK_CHROME=/usr/bin/chromium`. If the file does not exist, the first PDF logs the error "Set OAK_CHROME to a Chrome or Chromium binary". Do not rely on a Playwright browser: updating Playwright can delete it.
 
+## PDF fonts
+
+Signed PDFs and certificates print names and typed values outside Latin-1 (Chinese, Tamil, Vietnamese, curly quotes) with the Noto fonts in `assets/fonts/` (Noto Sans, Noto Sans Tamil, Noto Sans SC, about 20 MB, SIL Open Font License; the licence texts sit beside them). The files are read from disk at run time, from the first of these folders that has the file: `OAK_FONTS_DIR` (optional environment variable), `assets/fonts` under the process working directory (`process.cwd()`), then `assets/fonts` found relative to the app code. Copy that folder to the server and start the processes from the app root (or set `OAK_FONTS_DIR`). Each font is read and parsed once per process, and the font subsets are padded at run time to work around a glyph-corruption bug in `@pdf-lib/fontkit` 1.1.1 (`src/lib/pdf-fonts/pad-subset-glyphs.ts`). They are subsetted, so a signed PDF only carries the glyphs it uses. If a file is missing or unreadable, completion still succeeds: the characters that font would have covered print as "?" and are reported as below. A character no font covers prints as "?" and writes an ESIGNING_PDF_CHARACTERS_UNSUPPORTED audit entry on the envelope.
+
 ## Security headers are fixed at build time
 
 `next.config.ts` computes the response headers once, while `next build` runs, and the build keeps them. Changing an environment variable and restarting does not change them. These three values must be in the environment of the **build**, the same values the deployed process runs with:
@@ -54,7 +58,7 @@ Build in an environment that has the deploy `.env` (or export the three values),
 Run these from the install's app folder after new commits land:
 
 1. `git pull --ff-only`
-2. `npm ci` (when package-lock.json changed)
+2. `npm ci` (always; it installs exactly what package-lock.json lists, so use it instead of `npm install` on a server)
 3. `npx prisma generate` (always; the generated client in src/generated is not committed, and a stale one fails the type check during the build)
 4. `npx prisma migrate deploy`
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`

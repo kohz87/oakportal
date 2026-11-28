@@ -1,4 +1,6 @@
 import "./load-test-env";
+import { isProposed } from "@/lib/proposals/is-proposed";
+import type { ProposedResult } from "@/lib/proposals/write-result";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import { createCompany } from "@/server/companies/create-company";
@@ -186,7 +188,9 @@ describe("tasks", () => {
     const { ws, ctx } = await tenant("task-agent");
     const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
     const result = await createTask(agent, { title: "From Score" });
-    expect((result as { status: string }).status).toBe("PENDING");
+    expect(isProposed(result)).toBe(true);
+    const row = await db.proposal.findUniqueOrThrow({ where: { id: (result as ProposedResult).proposalId } });
+    expect(row.status).toBe("PENDING");
     expect(await db.task.count({ where: { workspaceId: ws.id } })).toBe(0);
   });
 

@@ -10,7 +10,7 @@ export function EsigningViewToggle({ params }: { params: EnvelopeListParams }) {
     { value: "cards", label: "Cards" },
   ] as const;
   return (
-    <nav className="seg" aria-label="List view">
+    <nav className="seg seg-compact" aria-label="List view">
       {views.map((view) => {
         const on = params.view === view.value;
         return (

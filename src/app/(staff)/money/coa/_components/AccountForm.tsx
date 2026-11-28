@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
@@ -49,10 +50,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
     ],
     [accounts, type, account?.id],
   );
-  const companyOptions: SelectOption[] = [
-    { value: "", label: "All companies (workspace account)" },
-    ...companies.map((company) => ({ value: company.id, label: company.name })),
-  ];
+  const companyOptions: SelectOption[] = companies.map((company) => ({ value: company.id, label: company.name }));
   return (
     <form action={formAction} className="stack">
       {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
@@ -77,7 +75,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
       </Field>
       {account ? null : (
         <Field label="Applies to">
-          <SelectInput name="companyId" options={companyOptions} defaultValue="" />
+          <CompanyPicker name="companyId" options={companyOptions} emptyLabel="All companies (workspace account)" />
         </Field>
       )}
       <Field label="Description (optional)">

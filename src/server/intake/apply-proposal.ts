@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { applyOutcome, type ApplyOutcome } from "./apply-outcome";
 import { assertPersonDecision } from "./assert-person-decision";
 import { claimPendingProposal } from "./claim-pending-proposal";
+import { assertCanEndCompany } from "./assert-can-end-company";
 import { refuseApply } from "./refuse-apply";
 import { releaseProposalClaim } from "./release-proposal-claim";
 import { loadPendingProposal } from "./load-pending-proposal";
@@ -39,6 +40,12 @@ export async function applyProposal(ctx: Ctx, input: unknown): Promise<ApplyProp
     return { outcome: "REJECTED", applied: 0, failures: [] };
   }
   const accepted = proposal.fields.filter((field) => field.decision === "ACCEPTED");
+  try {
+    await assertCanEndCompany(ctx, proposal.companyId, accepted);
+  } catch (err) {
+    await releaseProposalClaim(ctx, proposalId);
+    throw err;
+  }
   const { appliedKeys, failures } = await runAppliers(ctx, proposal, accepted);
 
   const outcome = applyOutcome(accepted.length, appliedKeys.length);

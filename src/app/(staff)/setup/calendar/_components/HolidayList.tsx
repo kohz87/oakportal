@@ -17,6 +17,7 @@ export function HolidayList({ calendarId, years, year, holidays }: HolidayListPr
   const count = holidays.length === 1 ? "1 day" : holidays.length + " days";
   return (
     <Card
+      className="hol-card"
       title={title}
       subtitle={count}
       actions={

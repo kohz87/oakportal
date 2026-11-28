@@ -30,6 +30,11 @@ describe("toQueueRow", () => {
     expect(row.uploaded).toBe("25 Nov 2026");
   });
 
+  it("keeps the full company name for the tooltip next to the short one", () => {
+    expect(toQueueRow(base)).toMatchObject({ companyName: "Kopi Lane Holdings", companyFullName: "Kopi Lane Holdings Pte. Ltd." });
+    expect(toQueueRow({ ...base, companyName: null })).toMatchObject({ companyName: "No company", companyFullName: "" });
+  });
+
   it("carries the financial review state for the list pill", () => {
     expect(toQueueRow(base).financialStatus).toBeNull();
     expect(toQueueRow({ ...base, financialStatus: "APPROVED" }).financialStatus).toBe("APPROVED");

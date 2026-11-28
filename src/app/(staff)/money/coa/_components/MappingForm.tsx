@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
@@ -44,7 +45,7 @@ export function MappingForm({ action, mapping, accounts, companies, onDone, onCa
             <SelectInput name="accountId" options={accountOptions} />
           </Field>
           <Field label="Company">
-            <SelectInput name="companyId" options={companyOptions} />
+            <CompanyPicker name="companyId" options={companyOptions} required />
           </Field>
           <Field label="Accounting system">
             <SelectInput name="provider" options={PROVIDER_OPTIONS} />

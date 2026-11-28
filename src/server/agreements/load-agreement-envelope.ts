@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { effectiveEnvelopeStatus } from "@/server/esigning/effective-envelope-status";
 
 export type AgreementEnvelopeView = {
@@ -10,8 +11,10 @@ export type AgreementEnvelopeView = {
   signers: { name: string; status: string }[];
 };
 
-// The newest live envelope that carries the agreement's letter, with its signers. Null when none has been prepared.
+// The newest live envelope that carries the agreement's letter, with its signers. Null when none has been prepared, and null
+// without e-signing read (the envelope title, status and signer names are e-signing data, not billing data).
 export async function loadAgreementEnvelope(ctx: Ctx, generatedDocumentId: string): Promise<AgreementEnvelopeView | null> {
+  if (!(await hasPermission(ctx, "esigning", "read"))) return null;
   const scoped = getScopedDb(ctx);
   const documents = await scoped.esigningEnvelopeDocument.findMany({
     where: { generatedDocumentId, envelope: { deletedAt: null } },

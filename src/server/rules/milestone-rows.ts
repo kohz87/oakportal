@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { toInputJson } from "@/lib/db/to-input-json";
 import type { RuleDefinition } from "./schemas";
 
 // Relational milestone rows for one validated definition.
@@ -9,7 +9,7 @@ export function milestoneRows(definition: RuleDefinition) {
     description: milestone.description,
     type: milestone.type,
     generationMode: milestone.generationMode,
-    dateExpression: milestone.expression as unknown as Prisma.InputJsonValue,
+    dateExpression: toInputJson(milestone.expression),
     businessDayAdjustment: milestone.businessDayAdjustment,
     displayOrder: milestone.displayOrder,
     isActive: milestone.isActive,

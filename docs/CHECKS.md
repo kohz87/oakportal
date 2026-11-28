@@ -13,7 +13,7 @@ Runs these in order and stops at the first failure:
 
 The production build is separate: npm run check:build (runs npm run build).
 
-ESLint also enforces that the raw database client (src/lib/db/client) is imported only from src/lib/{auth,permissions,workspace,audit,db,jobs}, src/server/auth, prisma and tests (docs/CONTRACTS.md section 2).
+ESLint also enforces that the raw database client (src/lib/db/client) is imported only from the files and folders in the no-restricted-imports override of eslint.config.mjs (docs/CONTRACTS.md section 2). That file is the only accurate list; run `node scripts/list-raw-client-files.mjs` to print it. Today it covers src/lib/{auth,permissions,workspace,audit,db,backup}, src/server/{auth,admin-identity,migration-import}, prisma, tests, six job files that read install-wide tables, and eight single-file lookups for public links and MCP tokens.
 
 ## npm run check:one-function
 

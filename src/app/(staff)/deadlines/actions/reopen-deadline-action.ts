@@ -4,7 +4,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { reopenDeadline } from "@/server/deadlines/reopen-deadline";
 import type { ActionState } from "../../_shared/action-result";
 import { formText } from "../../_shared/form-text";
-import { isProposalResult } from "../../_shared/is-proposal-result";
+import { isProposed } from "@/lib/proposals/is-proposed";
 import { mapActionError } from "../../_shared/map-action-error";
 import { revalidateWork } from "../../_shared/revalidate-work";
 
@@ -13,7 +13,7 @@ export async function reopenDeadlineAction(_previous: ActionState, formData: For
   try {
     const ctx = await requireCtx();
     const result = await reopenDeadline(ctx, { deadlineId: formText(formData, "deadlineId") ?? "" });
-    if (isProposalResult(result)) {
+    if (isProposed(result)) {
       return { ok: false, error: "This change was sent for approval instead of being applied.", fieldErrors: {} };
     }
   } catch (err) {

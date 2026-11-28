@@ -336,6 +336,7 @@ src/app/(staff)/companies/[id]/actions/upload-vault-file-action.ts — one file 
 src/app/(staff)/companies/[id]/actions/confirm-financial-period-action.ts — Server action for confirming a period
 src/app/(staff)/companies/[id]/actions/remove-financial-period-action.ts — Server action for removing a period
 src/app/(staff)/companies/[id]/actions/set-billing-disposition-action.ts — Server action for Billing not required and Review again
+src/app/(staff)/companies/[id]/actions/resend-failed-recipients-action.ts — Server action for that resend
 
 ## src/app/(staff)/companies/[id]/audit
 src/app/(staff)/companies/[id]/audit/page.tsx — Company audit page; crumb uses the short company name.
@@ -368,6 +369,7 @@ src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the pe
 src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
 src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes
+src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
 
 ## src/app/(staff)/companies/_lib
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
@@ -737,7 +739,6 @@ src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state sha
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
 src/app/(staff)/documents/esigning/new/actions/auto-place-action.ts — auto-places signature blocks, returns fields
 src/app/(staff)/documents/esigning/new/actions/contact-signer-source.ts — a contact as a signer
-src/app/(staff)/documents/esigning/new/actions/detect-upload-type.ts — real file type from the bytes
 src/app/(staff)/documents/esigning/new/actions/ensure-draft.ts — creates the draft with default delivery
 src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company, and contacts matching the search text
 src/app/(staff)/documents/esigning/new/actions/officer-signer-source.ts — an officer as a signer, email from contact
@@ -1326,7 +1327,6 @@ src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a sh
 ## src/app/(staff)/setup/audit/_lib
 src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
 src/app/(staff)/setup/audit/_lib/audit-action-label.ts — Short Action pill label for an audit action key: a mapping table, then suffix patterns, then the last word
-src/app/(staff)/setup/audit/_lib/audit-channel-label.ts — readable channel names
 src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
@@ -1372,7 +1372,6 @@ src/app/(staff)/setup/backup/_lib/backup-action-state.ts — backup action resul
 src/app/(staff)/setup/backup/_lib/backup-columns.ts — Columns chooser options
 src/app/(staff)/setup/backup/_lib/backup-rows.ts — backup list display rows
 src/app/(staff)/setup/backup/_lib/backup-view.test.ts — unit tests for backup screen helpers
-src/app/(staff)/setup/backup/_lib/form-text.ts — reads one text field from FormData
 src/app/(staff)/setup/backup/_lib/format-change.ts — signed change text
 src/app/(staff)/setup/backup/_lib/format-lock-date.ts — Singapore date text for the card
 src/app/(staff)/setup/backup/_lib/human-model-name.ts — readable model name
@@ -1711,11 +1710,13 @@ src/app/(staff)/documents/generate/actions/save-wizard-draft-action.ts — Serve
 src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downloads the Word file.
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitButton.tsx — Header Split button and dialog
 src/app/(staff)/documents/vault/[id]/_components/VaultSplitPicker.tsx — Thumbnails with split toggles and a parts list
+src/app/(staff)/documents/vault/[id]/_components/VaultFileWithoutReadingButton.tsx — Head button
 src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.test.ts — Tests for it
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.ts — Head action for a document pending review
 src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
 src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
+src/app/(staff)/documents/vault/actions/file-without-reading-action.ts — Server action for the new service
 src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
 src/app/(staff)/profile/assistant/_components/ConversationList.tsx — List rows with Open and Delete
 src/app/(staff)/profile/assistant/_components/DeleteConversationButton.tsx — Delete button
@@ -1730,6 +1731,7 @@ src/app/(staff)/setup/partials/[id]/_components/PartialDraftRow.tsx — Draft ro
 src/app/(staff)/setup/partials/[id]/actions/discard-partial-draft-action.ts — Server action: discard draft
 src/app/(staff)/setup/backup/_components/RestoreConfirmFields.tsx — The typed RESTORE field and the restore buttons in the Restore dialog
 src/app/(staff)/setup/backup/_components/RestoreDoneSummary.tsx — Short summary of a finished restore: counts and notices
+src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run and status per job)
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting

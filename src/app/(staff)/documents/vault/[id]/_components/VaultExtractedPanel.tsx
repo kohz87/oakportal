@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { DocumentCategory } from "@/generated/prisma/enums";
 import { centsToInputText } from "@/server/vault/financial/cents-to-input-text";
@@ -65,11 +66,7 @@ export function VaultExtractedPanel(props: VaultExtractedPanelProps) {
         </>
       ) : null}
       <Field label="Company">
-        <SelectInput
-          name="companyId"
-          defaultValue={props.companyId ?? ""}
-          options={[{ value: "", label: "No company" }, ...props.companies.map((c) => ({ value: c.id, label: c.name }))]}
-        />
+        <CompanyPicker name="companyId" defaultValue={props.companyId ?? ""} options={props.companies.map((c) => ({ value: c.id, label: c.name }))} emptyLabel="No company" />
       </Field>
       <Button type="submit" disabled={pending}>
         Save corrections

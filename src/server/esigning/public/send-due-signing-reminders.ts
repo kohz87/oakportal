@@ -1,4 +1,4 @@
-import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { sendMail } from "@/lib/mail/send-mail";
 import { signingLinkUrl } from "./signing-link-url";
@@ -7,11 +7,11 @@ import { writeSigningEvent } from "./write-signing-event";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Reminds open signers of an envelope whose reminder interval has passed. Stops after reminderMaxCount reminders.
-// Returns how many reminders were sent. A sent reminder is recorded as an event, so a second run does not repeat it.
-export async function sendDueSigningReminders(workspaceId: string, envelopeId: string, now: Date): Promise<number> {
-  const db = getScopedDb(makeSystemCtx(workspaceId, "E-signing", []));
-  const ctx = makeSystemCtx(workspaceId, "E-signing reminders", []);
+// The ctx is a system ctx built by the job. Returns how many reminders were sent. A sent reminder is recorded as an event, so a second run does not repeat it.
+export async function sendDueSigningReminders(ctx: Ctx, envelopeId: string, now: Date): Promise<number> {
+  const workspaceId = ctx.workspaceId;
   const scoped = getScopedDb(ctx);
+  const db = scoped;
   const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: envelopeId } });
   if (!envelope || !envelope.reminderFrequencyDays || envelope.deletedAt) return 0;
   if (envelope.status !== "SENT" && envelope.status !== "IN_PROGRESS") return 0;

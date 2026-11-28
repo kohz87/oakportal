@@ -113,7 +113,7 @@ export default async function Page({ searchParams }: PageProps) {
       </div>
       {filters.view === "board" ? (
         <>
-          <TaskBoardPipelinePicker options={boardPick.options} selected={boardPick.selected} hrefFor={(name) => buildTaskListHref({ ...filters, pipeline: name })} />
+          <TaskBoardPipelinePicker options={boardPick.options} selected={boardPick.selected} hrefFor={(pipelineId) => buildTaskListHref({ ...filters, pipeline: pipelineId })} />
           <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
         </>
       ) : (

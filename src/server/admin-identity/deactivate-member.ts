@@ -8,7 +8,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertAdminRemains } from "./assert-admin-remains";
 import { lockAdminMemberships } from "./lock-admin-memberships";
 import { assertHoldsRoleGrants } from "./assert-holds-role-grants";
-import { assertPersonCtx } from "./assert-person";
+import { assertSignedInPerson } from "./assert-signed-in-person";
 import { revokeMemberAgentTokens } from "./revoke-member-agent-tokens";
 import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
@@ -16,7 +16,7 @@ import { memberSchema } from "./schemas";
 // Suspends the person in this workspace only: they lose access here and their sessions here end now. Their account
 // and their other workspaces are untouched.
 export async function deactivateMember(ctx: Ctx, input: unknown): Promise<void> {
-  assertPersonCtx(ctx);
+  assertSignedInPerson(ctx);
   const values = parseOrThrow(memberSchema, input);
   await requirePermission(ctx, "users", "update");
   if (values.userId === ctx.userId) throw new ConflictError("You cannot suspend your own access.");

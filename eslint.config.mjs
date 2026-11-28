@@ -15,10 +15,11 @@ const eslintConfig = [
     // Raw db client is only for identity, audit, jobs and db code (docs/CONTRACTS.md section 2).
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      "no-console": "error",
       "no-restricted-imports": ["error", {
         patterns: [{
           group: ["@/lib/db/client", "**/db/client", "./client"],
-          message: "Use getScopedDb(ctx). The raw db client is only for src/lib/{auth,permissions,workspace,audit,db,jobs,backup} and src/server/{auth,admin-identity,migration-import}.",
+          message: "Use getScopedDb(ctx). The raw db client is only for src/lib/{auth,permissions,workspace,audit,db,backup}, the raw-client job files named in CONTRACTS section 2 and src/server/{auth,admin-identity,migration-import}.",
         }],
       }],
     },
@@ -26,7 +27,10 @@ const eslintConfig = [
   {
     files: [
       "src/lib/auth/**", "src/lib/permissions/**", "src/lib/workspace/**", "src/server/auth/**",
-      "src/lib/audit/**", "src/lib/db/**", "src/lib/jobs/**", "prisma/**", "tests/**",
+      "src/lib/audit/**", "src/lib/db/**", "prisma/**", "tests/**",
+      // Jobs: only the files that read global tables (docs/CONTRACTS.md section 2); job bodies use getScopedDb(ctx).
+      "src/lib/jobs/jobs/cleanup-auth.ts", "src/lib/jobs/jobs/workspace-backups.ts",
+      "src/lib/jobs/run-job.ts", "src/lib/jobs/sweep-stale-runs.ts", "src/lib/jobs/with-advisory-lock.ts", "src/lib/jobs/list-job-status.ts",
       // Identity admin (users, roles, invites: global tables) and global system backups (no workspaceId).
       "src/server/admin-identity/**", "src/lib/backup/**",
       // The Oakcloud import: one install-wide record (OakcloudImport, no workspaceId), see docs/CONTRACTS.md section 2.

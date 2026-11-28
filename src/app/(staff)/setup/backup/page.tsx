@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink, Card, DeferredControl, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
+import { loadJobStatuses } from "@/server/home/load-job-statuses";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { SystemNoticeStrip } from "../../_shared/SystemNoticeStrip";
 import { getBackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
@@ -9,6 +10,7 @@ import { oakcloudImportEnabled } from "@/lib/env/oakcloud-import-enabled";
 import { getBackupSchedule } from "@/server/backups/get-backup-schedule";
 import { listWorkspaceBackups } from "@/server/backups/list-workspace-backups";
 import { NewBackupButton } from "./_components/NewBackupButton";
+import { JobsCard } from "./_components/JobsCard";
 import { BackupLockCard } from "./_components/lock/BackupLockCard";
 import { BackupsTable } from "./_components/BackupsTable";
 import { ScheduleForm } from "./_components/ScheduleForm";
@@ -36,6 +38,7 @@ export default async function Page() {
   }
   const rows = backupRows(backups);
   const notices = await loadSystemNotices(ctx).catch(() => []);
+  const jobRows = await loadJobStatuses(ctx).catch(() => []);
   return (
     <>
       <PageHead
@@ -67,6 +70,7 @@ export default async function Page() {
           </div>
         </Card>
       </div>
+      <JobsCard rows={jobRows} />
       <section className="card">
         <BackupsTable rows={rows} />
       </section>

@@ -22,7 +22,7 @@ export const uploadVaultSchema = z.object({
 });
 
 export const listVaultSchema = z.object({
-  status: z.enum(["all", "queued", "processing", "review", "failed", "duplicates", "approved"]).default("all"),
+  status: z.enum(["all", "queued", "processing", "review", "filed", "failed", "duplicates", "approved"]).default("all"),
   category: z.enum(DocumentCategory).nullable().optional(),
   companyId: optionalId,
   tagId: optionalId,
@@ -68,3 +68,4 @@ export const duplicateDecisionSchema = z.object({
 });
 
 export const deleteVaultSchema = z.object({ documentId: id, reason: note });
+export const fileWithoutReadingSchema = z.object({ documentId: id, reason: note });

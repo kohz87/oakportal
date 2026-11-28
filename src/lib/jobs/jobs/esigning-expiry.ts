@@ -1,5 +1,4 @@
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
-import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
 import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-ids";
 import { completionStaleCutoff } from "@/server/esigning/public/completion-stale-cutoff";
@@ -10,7 +9,7 @@ import type { JobContext } from "../types";
 const MAX_COMPLETION_ATTEMPTS = 5;
 
 // Expires open envelopes past their expiry, and retries completion runs that failed, never started (PENDING) or hung
-// (PROCESSING for over 15 minutes), up to five attempts.
+// (PROCESSING for over 15 minutes), up to five attempts. One workspace failing is logged and does not stop the others.
 // Idempotent: expiry only moves open envelopes; a retry is a conditional claim. Registered every 30 minutes in register-core-jobs.ts.
 export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
   const now = new Date();
@@ -18,40 +17,44 @@ export async function esigningExpiryJob(jobCtx: JobContext): Promise<string> {
   let expired = 0;
   let retried = 0;
   for (const workspaceId of workspaceIds) {
-    const ctx = makeSystemCtx(workspaceId, "E-signing expiry", []);
-    const due = await db.esigningEnvelope.findMany({
-      where: { workspaceId, status: { in: ["SENT", "IN_PROGRESS"] }, expiresAt: { lte: now } },
-      select: { id: true },
-    });
-    for (const envelope of due) {
-      const moved = await getScopedDb(ctx).$transaction(async (tx) => {
-        const result = await tx.esigningEnvelope.updateMany({
-          where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
-          data: { status: "EXPIRED" },
-        });
-        if (result.count === 1) await writeSigningEvent(tx, ctx, { envelopeId: envelope.id, recipientId: null, action: "EXPIRED", ip: null, userAgent: null });
-        return result.count;
+    try {
+      const ctx = makeSystemCtx(workspaceId, "E-signing expiry", []);
+      const scoped = getScopedDb(ctx);
+      const due = await scoped.esigningEnvelope.findMany({
+        where: { status: { in: ["SENT", "IN_PROGRESS"] }, expiresAt: { lte: now } },
+        select: { id: true },
       });
-      expired += moved;
-    }
-    const failed = await db.esigningEnvelope.findMany({
-      where: {
-        workspaceId,
-        status: "COMPLETED",
-        pdfGenerationAttempts: { lt: MAX_COMPLETION_ATTEMPTS },
-        OR: [
-          { pdfGenerationStatus: { in: ["PENDING", "FAILED"] } },
-          { pdfGenerationStatus: "PROCESSING", pdfGenerationClaimedAt: { lt: completionStaleCutoff(now) } },
-        ],
-      },
-      select: { id: true },
-    });
-    for (const envelope of failed) {
-      try {
-        if ((await finishEnvelopeCompletion(workspaceId, envelope.id)) === "done") retried++;
-      } catch (err) {
-        jobCtx.log.warn("e-signing completion retry failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });
+      for (const envelope of due) {
+        const moved = await scoped.$transaction(async (tx) => {
+          const result = await tx.esigningEnvelope.updateMany({
+            where: { id: envelope.id, workspaceId, status: { in: ["SENT", "IN_PROGRESS"] } },
+            data: { status: "EXPIRED" },
+          });
+          if (result.count === 1) await writeSigningEvent(tx, ctx, { envelopeId: envelope.id, recipientId: null, action: "EXPIRED", ip: null, userAgent: null });
+          return result.count;
+        });
+        expired += moved;
       }
+      const failed = await scoped.esigningEnvelope.findMany({
+        where: {
+          status: "COMPLETED",
+          pdfGenerationAttempts: { lt: MAX_COMPLETION_ATTEMPTS },
+          OR: [
+            { pdfGenerationStatus: { in: ["PENDING", "FAILED"] } },
+            { pdfGenerationStatus: "PROCESSING", pdfGenerationClaimedAt: { lt: completionStaleCutoff(now) } },
+          ],
+        },
+        select: { id: true },
+      });
+      for (const envelope of failed) {
+        try {
+          if ((await finishEnvelopeCompletion(ctx, envelope.id)) === "done") retried++;
+        } catch (err) {
+          jobCtx.log.warn("e-signing completion retry failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    } catch (err) {
+      jobCtx.log.warn("e-signing expiry failed for workspace", { workspaceId, error: err instanceof Error ? err.message : String(err) });
     }
   }
   return "Expired " + expired + " envelopes, completed " + retried + " retried completions across " + workspaceIds.length + " workspaces";

@@ -3,6 +3,8 @@
 // pass through. This server removes any client-sent x-oak-socket-ip and x-oak-socket-sig and, when TRUST_PROXY is not
 // true and SESSION_SECRET is set, adds the signed socket address. It drops the forwarding headers unless
 // TRUST_PROXY=true (set only when a reverse proxy in front of this process writes them).
+// Singapore time for anything that formats a date without naming a zone, even when started without the npm script.
+process.env.TZ = process.env.TZ || "Asia/Singapore";
 import { createServer } from "node:http";
 import { createHmac } from "node:crypto";
 import next from "next";

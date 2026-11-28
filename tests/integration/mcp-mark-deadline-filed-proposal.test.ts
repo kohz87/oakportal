@@ -31,8 +31,8 @@ vi.mock("@/lib/deadlines/compute-occurrence-dates", () => ({
 }));
 
 // Write services return a Proposal for agent callers; these fixtures always run as a person.
-function written<T>(p: Promise<T>): Promise<Exclude<T, { changes: unknown }>> {
-  return p as Promise<Exclude<T, { changes: unknown }>>;
+function written<T>(p: Promise<T>): Promise<Exclude<T, { changes: unknown } | { kind: "proposed" }>> {
+  return p as Promise<Exclude<T, { changes: unknown } | { kind: "proposed" }>>;
 }
 
 // One role with the given grants; a creator (whose role the agent acts with) and a separate approver.

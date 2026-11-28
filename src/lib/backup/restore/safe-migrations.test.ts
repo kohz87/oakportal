@@ -1,0 +1,10 @@
+import { describe, expect, it } from "vitest";
+import { SAFE_TO_CROSS, firstUnsafeMigration } from "./safe-migrations";
+
+describe("safe migrations", () => {
+  it("lists the vault filed-not-read enum value, so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261201120000_vault_filed_not_read");
+    const applied = ["20261201110000_envelope_event_actor", "20261201120000_vault_filed_not_read"];
+    expect(firstUnsafeMigration(applied, "20261201110000_envelope_event_actor", "20261201120000_vault_filed_not_read")).toBeNull();
+  });
+});
