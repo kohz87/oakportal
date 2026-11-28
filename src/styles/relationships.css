@@ -1,10 +1,14 @@
 /* Relationships card on /companies: collapsible People and Shared addresses sections */
 .rel-card{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rel-section,.rel-item{min-width:0}
+/* Dividers sit on the rows, not on the clickable summaries, so the rounded hover band never clips a line. */
+.rel-item{border-bottom:1px solid var(--hair)}
+.rel-items{border-top:1px solid var(--hair)}
+.rel-section:not([open]){border-bottom:1px solid var(--hair)}
 .rel-sec-sum,.rel-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
 .rel-sec-sum::-webkit-details-marker,.rel-sum::-webkit-details-marker{display:none}
-.rel-sec-sum{padding:14px 2px 8px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--hair)}
-.rel-sum{padding:12px 2px;border-bottom:1px solid var(--hair);font-size:14.5px;font-weight:600;color:var(--ink)}
+.rel-sec-sum{margin:4px -8px 0;padding:10px 10px 8px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.rel-sum{margin:2px -8px;padding:10px 10px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--ink)}
 .rel-sec-sum::before,.rel-sum::before{content:"";flex:0 0 auto;width:7px;height:7px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .15s;order:-1;margin-right:2px}
 details[open]>.rel-sec-sum::before,details[open]>.rel-sum::before{transform:rotate(45deg)}
 .rel-sec-sum>span:first-of-type,.rel-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
@@ -12,7 +16,7 @@ details[open]>.rel-sec-sum::before,details[open]>.rel-sum::before{transform:rota
 .rel-sum:hover,.rel-sec-sum:hover{background:var(--soft)}
 .rel-sum:focus-visible,.rel-sec-sum:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .rel-items{display:flex;flex-direction:column}
-.rel-body{display:flex;flex-direction:column;gap:10px;padding:10px 2px 12px 22px;border-bottom:1px solid var(--hair)}
+.rel-body{display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px 22px}
 .rel-group{display:flex;flex-direction:column;gap:4px}
 .rel-label{font-size:12.5px;font-weight:600;color:var(--muted)}
 .rel-bullets{margin:0;padding-left:18px;list-style:disc;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
