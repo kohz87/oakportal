@@ -232,6 +232,7 @@ src/server/requests/request-status-types.ts — States as the database stores th
 src/server/requests/request-summary.ts — Request summary
 src/server/requests/resolve-request-recipients.ts — The chosen people, each with the address the link goes to
 src/server/requests/schemas.ts — Input rules for document requests. Dates arrive as yyyy-mm-dd and are stored as UTC midnight of that day
+src/server/requests/partial-send-error.ts — error thrown when a document request reached some recipients and not others, carrying the request id and who was and was not emailed
 src/server/requests/send-document-request.ts — Marks a draft request as sent and emails each recipient the link
 src/server/requests/send-request-reminder.ts — Sends a reminder about the items still waiting
 src/server/requests/settle-request-after-receipt.ts — Moves the request to the status its checklist now implies, and records who resolved it. Returns the new status
@@ -1045,7 +1046,7 @@ src/server/mcp/json-rpc-error-response.ts — JSON error response for refusals b
 src/server/mcp/mcp-tool-types.ts — type of a runnable MCP tool
 src/server/mcp/plain-not-found-response.ts — 404 answer on the public surface
 src/server/mcp/propose.ts — agent proposal with ProposalFields and audit, for writes that refuse agents
-src/server/mcp/run-mcp-tool.ts — call-time switch and scope check, runs the tool, audits the call
+src/server/mcp/run-mcp-tool.ts — call-time switch and scope check, runs the tool (act tools with agentAct and a receipt), audits the call
 src/server/mcp/tool-error-result.ts — failed tool result
 src/server/mcp/tool-text-result.ts — successful tool result as sanitised JSON text
 src/server/mcp/write-mcp-call-audit.ts — audit row for each MCP tool call
@@ -1666,3 +1667,50 @@ src/server/esigning/public/lost-completion-claim.ts — Error that rolls back th
 src/server/esigning/public/notify-completion-certificate.test.ts — CC and extra copy get no certificate link
 src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
 src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer
+src/server/admin-identity/check-agent-member-change.ts — raw-client check that an agent member change is not on the token creator, the last Admin or an MCP-granted role
+src/server/billing/describe-occurrence-for-agent.ts — reads a billing occurrence for an agent proposal: status, expected day and label
+src/server/communication/resolve-client-email-recipients.ts — resolves contact ids to live email addresses on the server, all or nothing
+src/server/communication/send-client-email.ts — emails chosen contacts of one live company and logs the communication
+src/server/intake/appliers/agency-field-keys.ts — field keys of the delete, workspace setting and backup agent proposals
+src/server/intake/appliers/apply-billing-change.ts — applies an accepted billing proposal as the approver, after the permission and unchanged-row checks
+src/server/intake/appliers/apply-member-change.ts — applies an accepted team-member proposal as the approver, re-checking the agent rules
+src/server/intake/appliers/apply-record-delete.ts — moves the proposed record to the recycle bin as the approver (soft delete only)
+src/server/intake/appliers/apply-start-backup.ts — starts a backup as the approver and fails loudly when the backup fails
+src/server/intake/appliers/apply-workspace-setting.ts — saves an approved workspace setting from the allowlist, refusing a moved value
+src/server/intake/appliers/assert-approver-may.ts — checks the approver holds the permission the change itself needs, not only intake:approve
+src/server/intake/appliers/assert-occurrence-unchanged.ts — refuses a billing proposal when the occurrence moved since it was made
+src/server/intake/appliers/billing-change-applier.ts — applier for agent billing proposals (quantity, defer, reopen, waive)
+src/server/intake/appliers/billing-field-keys.ts — field keys of the billing agent proposals
+src/server/intake/appliers/member-change-applier.ts — applier for agent team-member proposals
+src/server/intake/appliers/member-field-keys.ts — field keys of the team-member agent proposals
+src/server/intake/appliers/record-delete-applier.ts — applier for agent delete (recycle bin) proposals
+src/server/intake/appliers/record-delete-kinds.ts — the record kinds an agent may propose moving to the recycle bin
+src/server/intake/appliers/setting-value-schema.ts — the validation each allowed setting value must pass
+src/server/intake/appliers/start-backup-applier.ts — applier for agent start-backup proposals
+src/server/intake/appliers/workspace-setting-applier.ts — applier for agent workspace setting proposals; claims every setting.* key
+src/server/intake/appliers/workspace-setting-value.ts — reads the current value of one allowed setting as text
+src/server/intake/appliers/write-workspace-setting.ts — saves one allowed setting through its settings service as the approver
+src/server/mcp/act/idempotency-key.ts — zod schema of the idempotency key on act tools
+src/server/mcp/act/run-act.ts — runs an act tool with agentAct set and its idempotency receipt
+src/server/mcp/act/args-digest.ts — SHA-256 of an act call's canonical arguments (without the key), stored on the receipt
+src/server/mcp/act/run-with-receipt.ts — runs an act call at most once per token, tool and key and arguments, replaying the stored outcome
+src/server/mcp/delete-record-label.ts — looks up the live record a delete proposal points at, with its label and company
+src/server/mcp/no-restore-reach.test.ts — import-graph test: no restore or purge module is reachable from the tool or applier registries
+src/server/mcp/tools/change-member-role-proposal.ts — MCP tool change_member_role_proposal: proposes a new role for a member
+src/server/mcp/tools/defer-occurrence-proposal.ts — MCP tool defer_occurrence_proposal: proposes a later expected date for a billing occurrence
+src/server/mcp/tools/delete-record-proposal.ts — MCP tool delete_record_proposal: proposes moving a record to the recycle bin
+src/server/mcp/tools/enter-quantity-proposal.ts — MCP tool enter_quantity_proposal: proposes the quantity of a tiered billing occurrence
+src/server/mcp/tools/invite-member-proposal.ts — MCP tool invite_member_proposal: proposes inviting a person with a role
+src/server/mcp/tools/mark-occurrences-billed.ts — MCP act tool mark_occurrences_billed: marks open billing occurrences billed directly
+src/server/mcp/tools/reactivate-member-proposal.ts — MCP tool reactivate_member_proposal: proposes lifting a member suspension
+src/server/mcp/tools/remind-form-draft.ts — MCP act tool remind_form_draft: emails the resume link of a saved form draft
+src/server/mcp/tools/remind-signers.ts — MCP act tool remind_signers: emails the signers still waiting on an envelope
+src/server/mcp/tools/reopen-occurrence-proposal.ts — MCP tool reopen_occurrence_proposal: proposes reopening a billed or waived occurrence
+src/server/mcp/tools/send-client-email.ts — MCP act tool send_client_email: emails contacts on file for a company directly
+src/server/mcp/tools/send-document-request.ts — MCP act tool send_document_request: creates and mails a document request directly
+src/server/mcp/tools/send-request-reminder.ts — MCP act tool send_request_reminder: sends a reminder for a document request now
+src/server/mcp/tools/start-backup-proposal.ts — MCP tool start_backup_proposal: proposes a workspace backup (never a restore)
+src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_proposal: proposes suspending a member
+src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_proposal: proposes waiving a billing occurrence with a reason
+src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
+src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours

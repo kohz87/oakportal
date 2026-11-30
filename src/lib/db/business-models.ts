@@ -24,7 +24,7 @@ export const BUSINESS_MODELS = ["AuditLog", "Proposal", "Connector", "StoredFile
   "ServiceAgreement", "ServiceAgreementEntity", "ServiceAgreementItem", "ServiceAgreementItemEntity",
   "ServiceAgreementFeeLine", "ServiceVariantFeeTemplate", "ClientServiceFeeLine", "BillingOccurrence",
   "BillingCoverageIssue", "ExchangeRate", "ChartOfAccount", "ChartOfAccountsMapping",
-  "ConnectorUsageLog", "ConnectorModelConfig", "WorkspaceBackup", "BackupSchedule", "McpToolSetting", "AgentToken",
+  "ConnectorUsageLog", "ConnectorModelConfig", "WorkspaceBackup", "BackupSchedule", "McpToolSetting", "AgentToken", "AgentActionReceipt",
   "ScoreConnection", "ScoreTrigger", "ScoreJobLink", "SignatureSpecimen", "ScoreManualChoice", "SavedConversation",
   "VaultFinancialExtraction", "VaultExtractionLine",
 ] as const;

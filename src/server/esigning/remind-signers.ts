@@ -14,6 +14,7 @@ import { buildSigningMail } from "./build-signing-mail";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 import { envelopeOnlySchema } from "./schemas";
 import { signingBaseUrl } from "./signing-base-url";
@@ -34,7 +35,7 @@ export interface RemindSignersResult {
 // failed email is reported by name; its signer keeps the link they have.
 export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSignersResult> {
   const { envelopeId } = parseOrThrow(envelopeOnlySchema, input);
-  personUserId(ctx, "send signing reminders");
+  if (!agentActPasses(ctx, "remind_signers")) personUserId(ctx, "send signing reminders");
   await requirePermission(ctx, "esigning", "update");
   const base = signingBaseUrl();
   const envelope = await loadEnvelope(ctx, envelopeId);

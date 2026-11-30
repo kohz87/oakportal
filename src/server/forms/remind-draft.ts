@@ -6,6 +6,7 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { sendMail } from "@/lib/mail/send-mail";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { assertFormsPerson } from "./assert-forms-person";
 import { REMINDER_PER_DRAFT_MS, REMINDER_PER_FORM } from "./draft-reminder-limits";
 import { getDraftResumeUrl } from "./get-draft-resume-url";
@@ -20,7 +21,7 @@ const ACTION = "FORM_DRAFT_REMINDED";
 export async function remindDraft(ctx: Ctx, input: unknown): Promise<void> {
   const data = parseOrThrow(draftRefSchema, input);
   await requirePermission(ctx, "forms", "update");
-  assertFormsPerson(ctx);
+  if (!agentActPasses(ctx, "remind_form_draft")) assertFormsPerson(ctx);
   const scoped = getScopedDb(ctx);
   const draft = await scoped.formDraft.findFirst({
     where: { id: data.draftId, formId: data.formId },

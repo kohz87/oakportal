@@ -8,7 +8,7 @@ All names below are made-up examples (Kopi Lane Holdings, Harbourline Logistics,
 
 Oakportal serves MCP at `/mcp` on the staff process. That process listens on port 3100 (`PORT`, default 3100 in package.json and server.mjs). Port 3000 is not used. The public process (PUBLIC_PORT, 3443) has no /mcp.
 
-1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. Write tools only ever create proposals; a person approves them in the intake inbox.
+1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. The tools are grouped Read, Proposes, Reports and Acts directly. Proposal tools only ever create proposals; a person approves them in the intake inbox. Acts-directly tools run with no approval and start switched off (see section 4).
 2. Choose New agent token. Pick the tools the token may call (read tools, the proposal tools you want, and the three report-back tools add_task_comment, post_task_report, add_intake_note). The token takes the permissions of the person who creates it, so create it as a person whose role may read what the agents need and has tasks:update and intake:update for the report-back tools. Copy the token now; it is shown once.
 3. On the machine that runs Score, add the server to each agent profile:
 
@@ -95,3 +95,40 @@ Tool names: use the name Hermes gives the tool in that profile (the server is ca
 - Score: 60 calls a minute per trigger, 10 open jobs and 100 started a day per trigger; a busy team queues the call (202). Oakportal's webhook-id is derived from kind, record, person and the minute, so a double click is one call.
 - Oakportal: each hand-over is built through the existing service for that record, so the person needs read permission on it. Agents and Score itself cannot send triggers.
 - Check the setup with Setup > MCP and agents: the last call time and status show per kind (a status such as started, queued or a short error code; Score's own error text is never stored).
+
+## 4. What the agents can do now
+
+Agents only propose, except a short fixed list of tools that act directly. Restore is never available to an agent: restoring a backup or a deleted item, and purging the recycle bin, are manual steps for a person.
+
+### Acts directly (switched off until an Admin turns them on)
+
+> **Warning: send_client_email.** Switching it on lets Score email any contact on file, in any company the token can read, with free text. There is no approval and no daily cap. An instruction planted in a document or an email could lead Score to send one client's information to another client's contact. Switch it on only if you accept that, and watch the "Via Score" history. It can be switched off at once in Setup > MCP and agents.
+
+These run at once, with no approval, using the permissions of the person who created the token. In Setup > MCP and agents they sit in the "Acts directly" group and start off. Switch on only the ones you want, then reconnect Score (Setup > MCP and agents > Score connection) and add them to any other token you create, because a token keeps the tool list it was given: existing tokens never gain a new tool. Each call shows in the record's history as "Via Score: ..." (or "By agent <token name>: ..." for another token) and in the MCP call audit. There is no daily cap, only 120 calls a minute per token.
+
+| Tool | What it does |
+|---|---|
+| send_client_email | Emails one to ten contacts on file for a company (plain text, no attachments, subject up to 200 and body up to 8000 characters). Oakportal looks the addresses up itself: each contact must be live, linked to that company and have an email, or nothing is sent. The email is logged on the company; a delivery that fails is written to its history as "Email ... was not delivered to ..." and as a "Not delivered to:" line on the record, and a person must follow up. Text with ID numbers or secrets is refused. |
+| send_document_request | Creates and sends a document request to the company's primary contacts (the same input as request_documents_proposal). If some contacts could not be emailed, the request still exists; the result lists who was and was not reached and a person follows up the failed ones. |
+| send_request_reminder | Reminds the recipients of a sent, open document request that still has items waiting. At most once every 24 hours per request, counted from the attempt: if every email fails, the window is still used up and a person must follow up. Needs a requestId. |
+| remind_signers | Re-sends the signing link to signers who have not signed yet. Once an hour per envelope. |
+| remind_form_draft | Emails a form's resume link to the person who saved a draft. Once a day per draft. Needs a formId and draftId. |
+| mark_occurrences_billed | Marks 1 to 100 open billing occurrences as billed, with an optional invoice reference and billed-on date. |
+
+Notes:
+- Every one of these takes an optional idempotencyKey (8 to 80 characters: letters, digits, underscore, hyphen). Send the same key again after a timeout, with the same arguments, and the first result comes back instead of the call running again. Reusing a key for a different call is refused. This is a retry guard, not a promise about every mail: a restore of a backup resets the receipts, and if a send partly fails the result says which contacts were reached and which were not (send a new, separate call to only the failed ones). Without a key nothing is deduplicated.
+- Reconnecting Score gives it every tool that is switched on at that moment, including the proposal tools for deletes, team changes, settings and backups. Before you reconnect, switch off any tool you do not want Score to have.
+- No read tool returns a requestId or a draftId yet, so send_request_reminder and remind_form_draft work only when Score already holds the id: from a trigger payload, or because a person gave it.
+- To undo a billed mark, a person reopens the occurrence. Agents cannot enter quantities, defer, reopen or waive directly.
+
+### Proposes (a person approves in the intake inbox)
+
+The approving person must also hold the permission the change needs (for example users:update for a role change). If not, the apply is refused with a plain message and the proposal stays pending.
+
+- enter_quantity_proposal, defer_occurrence_proposal, reopen_occurrence_proposal, waive_occurrence_proposal: the four billing changes that are not "mark billed".
+- delete_record_proposal: moves a company, vault document, template or partial to the recycle bin, with a reason. Nothing is purged. Contacts, forms, generated documents and tasks cannot be deleted this way.
+- invite_member_proposal, change_member_role_proposal, suspend_member_proposal, reactivate_member_proposal: refused when they target the token's creator or the last Admin, or give a role that holds any MCP permission.
+- workspace_setting_proposal: the workspace name, firm address or firm UEN only.
+- start_backup_proposal: takes a workspace backup as the approving person.
+
+Not available to agents at all: restore, purge, MCP and token settings, Score triggers, connectors and their secrets, SMTP, backup password and schedule, roles and grants, sign-in and security settings.

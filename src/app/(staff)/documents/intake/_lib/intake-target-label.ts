@@ -10,6 +10,8 @@ export interface IntakeTargetInput {
 // A contact that is not linked yet is "New contact". Items without field rows fall back to the resource name.
 export function intakeTargetLabel(item: IntakeTargetInput): string {
   const contact = item.fields.some((field) => field.fieldKey.startsWith("contact."));
+  // A delete proposal never removes anything for good: the record goes to the recycle bin and can be restored by a person.
+  if (item.fields.some((field) => field.fieldKey.startsWith("delete."))) return "Move to recycle bin";
   const company = item.fields.some((field) => field.fieldKey.startsWith("company."));
   if (contact && company) return "Contact and company";
   if (contact) return item.contactName ? "Contact" : "New contact";

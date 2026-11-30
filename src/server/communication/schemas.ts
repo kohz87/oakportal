@@ -26,3 +26,21 @@ export const logCommunicationSchema = z.object({
   toEmails: z.array(z.email().max(254)).max(50).default([]),
   sentAt: z.coerce.date().optional(),
 });
+
+// An email to people linked to one live company. Recipients are chosen by contact id only: the server looks up each address on
+// file, so an agent cannot name an address. Ten is the most in one send.
+export const sendClientEmailSchema = z.object({
+  companyId: z.string().min(1).max(64),
+  contactIds: z
+    .array(z.string().min(1).max(64))
+    .min(1)
+    .max(10)
+    .refine((ids) => new Set(ids).size === ids.length, { message: "Pick each contact once." }),
+  subject: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .refine((text) => !/[\r\n]/.test(text), { message: "The subject must be one line." }),
+  body: z.string().trim().min(1).max(8000),
+});

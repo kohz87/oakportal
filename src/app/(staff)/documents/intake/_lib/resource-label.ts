@@ -4,6 +4,10 @@ export function resourceLabel(resource: string): string {
     companies: "Company profile",
     contacts: "Contact",
     communication: "Communication log",
+    billing: "Billing occurrence",
+    users: "Team member",
+    workspace: "Workspace settings",
+    backup: "Backup",
   };
   return labels[resource] ?? resource.charAt(0).toUpperCase() + resource.slice(1);
 }

@@ -8,4 +8,6 @@ export type Ctx = {
   sessionId?: string;
   linkId?: string;
   ip?: string;
+  // Set only by runMcpTool for a kind "act" tool; equals that tool's name. A guard that refuses agents lets exactly this ctx through.
+  agentAct?: string;
 };

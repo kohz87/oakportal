@@ -25,6 +25,23 @@ import { postTaskReportTool } from "./post-task-report";
 import { requestDocumentsProposalTool } from "./request-documents-proposal";
 import { searchCompaniesTool } from "./search-companies";
 import { taskStatusProposalTool } from "./task-status-proposal";
+import { sendClientEmailTool } from "./send-client-email";
+import { sendDocumentRequestTool } from "./send-document-request";
+import { sendRequestReminderTool } from "./send-request-reminder";
+import { remindSignersTool } from "./remind-signers";
+import { remindFormDraftTool } from "./remind-form-draft";
+import { markOccurrencesBilledTool } from "./mark-occurrences-billed";
+import { enterQuantityProposalTool } from "./enter-quantity-proposal";
+import { deferOccurrenceProposalTool } from "./defer-occurrence-proposal";
+import { reopenOccurrenceProposalTool } from "./reopen-occurrence-proposal";
+import { waiveOccurrenceProposalTool } from "./waive-occurrence-proposal";
+import { deleteRecordProposalTool } from "./delete-record-proposal";
+import { inviteMemberProposalTool } from "./invite-member-proposal";
+import { changeMemberRoleProposalTool } from "./change-member-role-proposal";
+import { suspendMemberProposalTool } from "./suspend-member-proposal";
+import { reactivateMemberProposalTool } from "./reactivate-member-proposal";
+import { workspaceSettingProposalTool } from "./workspace-setting-proposal";
+import { startBackupProposalTool } from "./start-backup-proposal";
 
 // Every tool the MCP server knows. Each one must have a catalogue entry (checked by the integration test).
 export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
@@ -54,4 +71,21 @@ export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
   markDeadlineFiledProposalTool,
   companyOfficerProposalTool,
   mergeContactsProposalTool,
+  sendClientEmailTool,
+  sendDocumentRequestTool,
+  sendRequestReminderTool,
+  remindSignersTool,
+  remindFormDraftTool,
+  markOccurrencesBilledTool,
+  enterQuantityProposalTool,
+  deferOccurrenceProposalTool,
+  reopenOccurrenceProposalTool,
+  waiveOccurrenceProposalTool,
+  deleteRecordProposalTool,
+  inviteMemberProposalTool,
+  changeMemberRoleProposalTool,
+  suspendMemberProposalTool,
+  reactivateMemberProposalTool,
+  workspaceSettingProposalTool,
+  startBackupProposalTool,
 ];

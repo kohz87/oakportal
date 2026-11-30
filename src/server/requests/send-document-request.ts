@@ -3,10 +3,11 @@ import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 import { sendMail } from "@/lib/mail/send-mail";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { PartialSendError } from "./partial-send-error";
 import { buildRequestLink } from "./build-request-link";
 import { publicBaseUrl } from "./public-base-url";
 import { buildRequestMail } from "./build-request-mail";
@@ -17,9 +18,9 @@ import { requestIdSchema } from "./schemas";
 
 // Marks a draft request as sent and emails each recipient the link. A request that is already sent, cancelled or
 // resolved is a conflict. sentAt is claimed first with a conditional update, so two clicks cannot both send; if no
-// mail goes out the claim is released, and if only some do, the request stays sent and the error says so. Every recipient is tried, even after one fails.
+// mail goes out the claim is released, and if only some do, the request stays sent and a PartialSendError says so. Every recipient is tried, even after one fails.
 export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<{ id: string; sent: number }> {
-  assertPersonWrite(ctx);
+  assertPersonOrAgentAct(ctx, "send_document_request", "Agents cannot change vault documents directly.");
   const id = parseOrThrow(requestIdSchema, requestId);
   await requirePermission(ctx, REQUEST_RESOURCE, "update");
   const scoped = getScopedDb(ctx);
@@ -70,6 +71,7 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
   });
   if (claimed.count === 0) throw new ConflictError("This request has already been sent.");
   const delivered: string[] = [];
+  const failedEmails: string[] = [];
   let failure: unknown = null;
   for (const recipient of recipients) {
     const mail = buildRequestMail({
@@ -86,6 +88,7 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       delivered.push(recipient.email);
     } catch (err) {
       failure = err;
+      failedEmails.push(recipient.email);
     }
   }
   if (delivered.length === 0) {
@@ -107,6 +110,6 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       summary: "Sent a document request for " + company.name + " to " + delivered.length + " recipient(s)",
     });
   });
-  if (failure) throw new ConflictError("The request was sent, but not every recipient could be emailed. Check the outbox.");
+  if (failure) throw new PartialSendError(id, delivered, failedEmails);
   return { id, sent: delivered.length };
 }

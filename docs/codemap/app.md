@@ -978,8 +978,8 @@ src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source fi
 ## src/app/(staff)/documents/intake/_lib
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
 src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
-src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it
-src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile")
+src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it, including the agent billing, delete, member, setting and backup items
+src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile", "Move to recycle bin", or the resource name such as "Billing occurrence")
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
 
 ## src/app/(staff)/documents/intake/actions
@@ -1506,7 +1506,7 @@ src/app/(staff)/setup/mcp/_components/ToolToggleRow.tsx — one tool switch
 
 ## src/app/(staff)/setup/mcp/_lib
 src/app/(staff)/setup/mcp/_lib/group-tools.test.ts — Tests for group-tools
-src/app/(staff)/setup/mcp/_lib/group-tools.ts — Groups the MCP tools by module for the tool tiles
+src/app/(staff)/setup/mcp/_lib/group-tools.ts — Groups the MCP tools by kind (read, proposes, reports, acts directly) for the tool tiles
 src/app/(staff)/setup/mcp/_lib/mcp-action-error.ts — maps MCP errors to form state
 src/app/(staff)/setup/mcp/_lib/mcp-action-state.ts — MCP action result type
 src/app/(staff)/setup/mcp/_lib/mcp-server-url.ts — the address agents connect to
@@ -1785,3 +1785,4 @@ src/app/(staff)/companies/_lib/relationship-label.ts — Plain English capitalis
 src/app/(staff)/companies/_lib/sort-by-client-count.test.ts — Unit test for the sort
 src/app/(staff)/companies/_lib/sort-by-client-count.ts — Sorts by client count descending, then by text
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.
+src/app/(staff)/documents/intake/_lib/intake-target-label.test.ts — tests the inbox labels for the agent billing, delete, member, setting and backup items

@@ -821,3 +821,13 @@ tests/integration/helpers/token-from-link.ts — Extracts the clear token from a
 tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lock audit keeps the IP only in the originating workspace
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups
+tests/integration/agency-approval-flow.test.ts — integration: billing and delete proposals through applyProposal need the underlying permission
+tests/integration/agent-act-guards.test.ts — integration: each guarded service passes only its own act tool and refuses other agents
+tests/integration/mcp-act-ctx.test.ts — integration: runMcpTool gives agentAct only to act tools; act inputs carry idempotencyKey
+tests/integration/mcp-act-email.test.ts — integration: send_client_email recipients, refusals and outbox
+tests/integration/mcp-act-receipts.test.ts — integration: act idempotency receipts run once and replay
+tests/integration/mcp-act-remind-success.test.ts — integration: remind_signers and remind_form_draft run to success as an agent through runMcpTool
+tests/integration/mcp-act-sends.test.ts — integration: act tools that send document requests, reminders and signer and draft nudges
+tests/integration/mcp-billing-agency.test.ts — integration: billing act tool and billing proposals with approver checks
+tests/integration/mcp-delete-settings-backup.test.ts — integration: delete, setting and backup proposals and their appliers
+tests/integration/mcp-member-proposals.test.ts — integration: team-member proposals and the agent rules at proposal and apply time

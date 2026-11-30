@@ -23,7 +23,7 @@ src/lib/ai/resolve-purpose-model.ts — model for a purpose, else the default
 src/lib/audit/audit-actor-type.ts — Ctx actor to audit actor type
 src/lib/audit/audit-channel.ts — Ctx channel to audit channel
 src/lib/audit/audit-client.ts — Minimal client type writeAudit needs
-src/lib/audit/write-audit.ts — Writes an audit entry inside the caller transaction
+src/lib/audit/write-audit.ts — Writes an audit entry inside the caller transaction; tags the summary when an agent acted directly
 
 ## src/lib/auth
 src/lib/auth/clear-session-cookie.ts — Deletes session cookie
@@ -851,3 +851,9 @@ src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper t
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing
+src/lib/audit/agent-act-summary.test.ts — tests the "Via Score" and "By agent" audit prefix
+src/lib/audit/agent-act-summary.ts — prefixes an audit summary when an agent acted directly ("Via Score: " or "By agent <name>: ")
+src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval
+src/lib/permissions/agent-act-passes.test.ts — tests that an agent act ctx passes only the guard named for its own tool
+src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTool builds for one named act tool
+src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool

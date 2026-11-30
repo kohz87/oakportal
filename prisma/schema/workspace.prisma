@@ -125,6 +125,7 @@ model Workspace {
   backupSchedule                   BackupSchedule?
   mcpToolSettings                  McpToolSetting[]
   agentTokens                      AgentToken[]
+  agentActionReceipts              AgentActionReceipt[]
   scoreConnection                  ScoreConnection?
   scoreTriggers                    ScoreTrigger[]
   signatureSpecimens               SignatureSpecimen[]

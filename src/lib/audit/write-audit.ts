@@ -4,6 +4,7 @@ import { db } from "@/lib/db/client";
 import type { AuditClient } from "./audit-client";
 import { auditActorType } from "./audit-actor-type";
 import { auditChannel } from "./audit-channel";
+import { agentActSummary } from "./agent-act-summary";
 
 export type AuditInput = {
   action: string;
@@ -41,7 +42,7 @@ export async function writeAudit(tx: AuditClient, ctx: Ctx, input: AuditInput): 
       action: input.action,
       resource: input.resource,
       resourceId: input.resourceId ?? null,
-      summary: input.summary,
+      summary: agentActSummary(ctx, input.summary),
       before: input.before,
       after: input.after,
       proposalId: input.proposalId ?? null,

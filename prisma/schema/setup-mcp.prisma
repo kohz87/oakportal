@@ -48,3 +48,23 @@ model ScoreConnection {
 
   @@unique([workspaceId, tokenId])
 }
+
+// One row per act call that carried an idempotencyKey. The row is claimed before the call runs (result is null until it
+// ends), so a repeat with the same key returns the stored outcome instead of acting twice. No foreign key on tokenId:
+// tokens are never deleted, and leaving it off keeps backup restore order simple.
+model AgentActionReceipt {
+  id          String    @id @default(cuid())
+  workspaceId String
+  tokenId     String
+  tool        String
+  key         String
+  // SHA-256 of the call's arguments (without the key): a reused key with other arguments is refused, never replayed.
+  argsDigest  String?
+  result      Json?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@unique([workspaceId, tokenId, tool, key])
+  @@index([workspaceId])
+}

@@ -4,7 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { assertPersonCtx } from "../assert-person-ctx";
+import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 import { markBilledSchema } from "../schemas";
 import { assertTieredQuantitiesEntered } from "./assert-tiered-quantities-entered";
 
@@ -13,7 +13,7 @@ export type MarkBilledResult = { billed: number; skipped: number };
 // Marks open occurrences billed on a date with an optional invoice reference. Rows that are not open are skipped. A tiered
 // occurrence with no quantity entered yet refuses the whole request.
 export async function markOccurrencesBilled(ctx: Ctx, input: unknown): Promise<MarkBilledResult> {
-  assertPersonCtx(ctx);
+  assertPersonOrAgentAct(ctx, "mark_occurrences_billed", "Agents cannot change billing. A person has to do this.");
   await requirePermission(ctx, "billing", "update");
   const data = parseOrThrow(markBilledSchema, input);
   const ids = [...new Set(data.ids)];

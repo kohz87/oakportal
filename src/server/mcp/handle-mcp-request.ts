@@ -33,7 +33,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   const { ctx, scopes } = auth;
   const enabled = await enabledToolNames(ctx);
   const tools = MCP_TOOL_HANDLERS.filter((tool) => scopes.includes(tool.name) && enabled.includes(tool.name));
-  const server = buildMcpServer(tools, (tool, args) => runMcpTool({ ctx, tool, args, scopes }));
+  const server = buildMcpServer(tools, (tool, args) => runMcpTool({ ctx, tool, args, scopes, tokenId: auth.tokenId }));
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   return transport.handleRequest(request);

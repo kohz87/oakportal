@@ -13,4 +13,10 @@ describe("safe migrations", () => {
     const applied = ["20261201120000_vault_filed_not_read", "20261201130000_query_indexes"];
     expect(firstUnsafeMigration(applied, "20261201120000_vault_filed_not_read", "20261201130000_query_indexes")).toBeNull();
   });
+
+  it("lists the agent action receipts migration (a new log table), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261201140000_agent_action_receipts");
+    const applied = ["20261201130000_query_indexes", "20261201140000_agent_action_receipts"];
+    expect(firstUnsafeMigration(applied, "20261201130000_query_indexes", "20261201140000_agent_action_receipts")).toBeNull();
+  });
 });

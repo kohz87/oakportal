@@ -11,6 +11,11 @@ import { contactApplier } from "./contact-applier";
 import { documentRequestApplier } from "./document-request-applier";
 import { taskApplier } from "./task-applier";
 import { vaultFinancialApplier } from "./vault-financial-applier";
+import { billingChangeApplier } from "./billing-change-applier";
+import { memberChangeApplier } from "./member-change-applier";
+import { recordDeleteApplier } from "./record-delete-applier";
+import { startBackupApplier } from "./start-backup-applier";
+import { workspaceSettingApplier } from "./workspace-setting-applier";
 import type { IntakeApplier } from "./intake-applier";
 
 // Every applier that can write an accepted change. A resource or field without one is refused.
@@ -28,4 +33,9 @@ export const INTAKE_APPLIERS: readonly IntakeApplier[] = [
   deadlineFiledApplier,
   companyOfficerApplier,
   contactMergeApplier,
+  billingChangeApplier,
+  recordDeleteApplier,
+  workspaceSettingApplier,
+  startBackupApplier,
+  memberChangeApplier,
 ];
