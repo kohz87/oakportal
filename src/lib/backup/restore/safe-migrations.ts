@@ -18,6 +18,7 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261201120000_vault_filed_not_read",
   "20261201130000_query_indexes",
   "20261201140000_agent_action_receipts",
+  "20261201150000_score_job_answers",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

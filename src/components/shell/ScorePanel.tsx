@@ -55,8 +55,8 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
           type="button"
           className="iconbtn"
           onClick={onClose}
-          aria-label="Close and clear"
-          title="Close and clear the conversation"
+          aria-label="Close"
+          title="Close the window"
         >
           ×
         </button>

@@ -13,8 +13,8 @@ export interface AskScoreQuestionFormProps {
   placeholder: string;
   formRef: RefObject<HTMLFormElement | null>;
   textRef: RefObject<HTMLTextAreaElement | null>;
-  /** Called with the question once Score has taken it. */
-  onAsked: (question: string) => void;
+  /** Called once Score has taken the question. */
+  onAsked: () => void;
 }
 
 const INITIAL: ScoreActionState = {};
@@ -24,7 +24,7 @@ const INITIAL: ScoreActionState = {};
 export function AskScoreQuestionForm({ path, title, companyId, placeholder, formRef, textRef, onAsked }: AskScoreQuestionFormProps) {
   const [state, formAction, pending] = useActionState(async (previous: ScoreActionState, data: FormData) => {
     const result = await askScoreAction(previous, data);
-    if (result.ok) onAsked(String(data.get("question") ?? ""));
+    if (result.ok) onAsked();
     return result;
   }, INITIAL);
 

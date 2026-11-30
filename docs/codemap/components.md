@@ -19,7 +19,7 @@ src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
-src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, minimise and "Close and clear"; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
+src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, minimise and Close; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -186,12 +186,14 @@ src/components/score/home/plain-box-label.ts — Action label for the plain box 
 src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source
 src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
 ## src/components/shell/ask-score
-src/components/shell/ask-score/AskScoreAskedNote.tsx — Score's bubble after a question is sent: the answer appears in Score, drafts come back for approval; link to Score
-src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the questions asked here with Score's note, question chips and the question box
-src/components/shell/ask-score/AskScoreMessages.tsx — The questions asked in the Ask Score window, each with Score's note under it
+src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question: plain text with line breaks kept, "Answered by Score · time"
+src/components/shell/ask-score/AskScoreAskedNote.tsx — Score's bubble on a question with no answer yet: the answer appears in Score, drafts come back for approval; link to Score
+src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send and on Refresh), question chips and the question box
+src/components/shell/ask-score/AskScoreMessages.tsx — The person's Ask Score questions, each with Score's answer (or note) under it
+src/components/shell/ask-score/AskScoreMessages.test.tsx — Test: answer shown with who and when, note kept when unanswered, answer rendered as text not HTML
 src/components/shell/ask-score/AskScoreSuggestions.tsx — Question chips under the Ask Score window; one tap asks
 src/components/shell/ask-score/ask-score-suggestions.ts — Which question chips to offer for the page or client being looked at
-src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action and reports the question asked
+src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action and reports when Score has taken it
 
 ## Preview as client
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page

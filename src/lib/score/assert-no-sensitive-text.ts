@@ -11,8 +11,11 @@ const SECRET = /whsec_/i;
 export function assertNoSensitiveText(
   value: string,
   message = "Remove ID numbers and secrets from this content before it goes to Score.",
+  // A server-generated id is not person-written text; a random one can look like an ID number by chance, so only the
+  // secret check applies to it.
+  options: { skipIdNumber?: boolean } = {},
 ): void {
-  if (ID_NUMBER.test(value) || SECRET.test(value)) {
+  if ((!options.skipIdNumber && ID_NUMBER.test(value)) || SECRET.test(value)) {
     throw new ValidationError(message);
   }
 }

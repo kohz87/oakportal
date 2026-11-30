@@ -433,7 +433,8 @@ scripts/migration/fixture/seed/seed-vault-extras.ts — Processing records for t
 
 ## scripts/migration/verify/compare
 scripts/migration/verify/compare/id-finding.ts — The finding for an ID number that does not match
-tests/integration/score-triggers.test.ts — DB-backed tests for save, hand, ask, refusals and redaction, with fetch stubbed.
+tests/integration/ask-score-answers.test.ts — DB-backed tests for post_score_reply (store, replace, other workspace, wrong kind, no mcp:read, sensitive text, audit) and the asker-only question list (agents refused) and the asker-only question list
+tests/integration/score-triggers.test.ts — DB-backed tests for save, hand, ask (recordId is the question id), refusals and redaction, with fetch stubbed.
 
 ## scripts/migration (close-out)
 scripts/migration/migrate/engine/cached-columns.ts — Target table columns, read once per run and cached

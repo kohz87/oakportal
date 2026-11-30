@@ -19,4 +19,10 @@ describe("safe migrations", () => {
     const applied = ["20261201130000_query_indexes", "20261201140000_agent_action_receipts"];
     expect(firstUnsafeMigration(applied, "20261201130000_query_indexes", "20261201140000_agent_action_receipts")).toBeNull();
   });
+
+  it("lists the score job answers migration (nullable columns only), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261201150000_score_job_answers");
+    const applied = ["20261201140000_agent_action_receipts", "20261201150000_score_job_answers"];
+    expect(firstUnsafeMigration(applied, "20261201140000_agent_action_receipts", "20261201150000_score_job_answers")).toBeNull();
+  });
 });

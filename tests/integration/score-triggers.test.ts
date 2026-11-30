@@ -168,6 +168,40 @@ describe("Score triggers", () => {
     expect(link).toMatchObject({ status: "QUEUED", queueId: "q_1", question: "Which deadlines slipped this month?" });
     const jobs = await listScoreJobs(ctx, { resource: "ask" });
     expect(jobs.map((job) => job.queueId)).toContain("q_1");
+    // The body carries the question's own row id as recordId, so Score can post the answer back to it.
+    const sent = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body)) as { recordId?: string };
+    expect(sent.recordId).toBe(link!.id);
+    expect(sent.recordId).not.toBe(companyId);
+  });
+
+  it("keeps one row, whose id is the recordId Score received both times, when a send is retried within the minute", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-30T03:15:10Z"));
+    try {
+      const input = { question: "Which filings are late for Harbourline Logistics?", pageContext: { path: "/companies", title: "Companies" } };
+      // The first send times out on our side although Score may have taken it, so no row is written.
+      fetchMock.mockRejectedValueOnce(new Error("timeout"));
+      await expect(askScore(ctx, input)).rejects.toBeInstanceOf(ScoreCallError);
+      vi.setSystemTime(new Date("2026-11-30T03:15:40Z"));
+      fetchMock.mockResolvedValue(new Response('{"ok":true,"jobId":"job_r"}', { status: 200 }));
+      await askScore(ctx, input);
+      // A second tab sending the same question: Score answers with the repeat, and no second row appears.
+      fetchMock.mockResolvedValue(new Response('{"ok":true,"jobId":"job_r"}', { status: 200 }));
+      await askScore(ctx, input);
+      const ids = fetchMock.mock.calls.map((call) => (JSON.parse(String((call[1] as RequestInit).body)) as { recordId: string }).recordId);
+      expect(new Set(ids).size).toBe(1);
+      const rows = await db.scoreJobLink.findMany({ where: { workspaceId, kind: "ASK_SCORE", question: input.question } });
+      expect(rows.map((row) => row.id)).toEqual([ids[0]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves no question row when Score refuses the ask", async () => {
+    const before = await db.scoreJobLink.count({ where: { workspaceId, kind: "ASK_SCORE" } });
+    fetchMock.mockResolvedValueOnce(new Response('{"error":{"code":"unauthorized","message":"bad"}}', { status: 401 }));
+    await expect(askScore(ctx, { question: "Will this fail?", pageContext: { path: "/companies" } })).rejects.toBeInstanceOf(ScoreCallError);
+    expect(await db.scoreJobLink.count({ where: { workspaceId, kind: "ASK_SCORE" } })).toBe(before);
   });
 
   it("shows a refusal from Score with its message and records it on the trigger", async () => {

@@ -175,6 +175,7 @@ src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three c
 
 ## src/app/(staff)/_score/actions
 src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
+src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that loads the person's own Ask Score questions and answers for the window
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
 ## src/app/(staff)/acra

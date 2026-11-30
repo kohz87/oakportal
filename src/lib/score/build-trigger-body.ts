@@ -25,6 +25,9 @@ export function buildTriggerBody(payload: TriggerPayload): string {
     .map((line) => clipText(line, TRIGGER_LIMITS.detail))
     .filter((line) => line !== "");
   const recordId = payload.recordId ? clipText(payload.recordId, TRIGGER_LIMITS.recordId) : undefined;
-  for (const text of [ref, title, link ?? "", recordId ?? "", ...details]) assertNoSensitiveText(text);
+  for (const text of [ref, title, link ?? "", ...details]) assertNoSensitiveText(text);
+  // recordId is a generated id, never person-written text, so it is exempt from the ID-number check only (a random id can
+  // match the pattern by chance). Every other field keeps both checks.
+  if (recordId) assertNoSensitiveText(recordId, undefined, { skipIdNumber: true });
   return JSON.stringify({ ref, title, ...(recordId ? { recordId } : {}), ...(link ? { link } : {}), details });
 }

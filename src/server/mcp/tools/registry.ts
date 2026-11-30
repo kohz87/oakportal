@@ -21,6 +21,7 @@ import { listTasksTool } from "./list-tasks";
 import { logCommunicationProposalTool } from "./log-communication-proposal";
 import { markDeadlineFiledProposalTool } from "./mark-deadline-filed-proposal";
 import { mergeContactsProposalTool } from "./merge-contacts-proposal";
+import { postScoreReplyTool } from "./post-score-reply";
 import { postTaskReportTool } from "./post-task-report";
 import { requestDocumentsProposalTool } from "./request-documents-proposal";
 import { searchCompaniesTool } from "./search-companies";
@@ -57,6 +58,7 @@ export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
   addTaskCommentTool,
   postTaskReportTool,
   addIntakeNoteTool,
+  postScoreReplyTool,
   listContactsTool,
   listClientServicesTool,
   listIntakeItemsTool,

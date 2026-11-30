@@ -5,7 +5,7 @@ import { scoreActionError } from "@/lib/score/score-action-error";
 import type { ScoreActionState } from "@/lib/score/score-action-state";
 import { askScore } from "@/server/score/ask-score";
 
-// Sends a question from the Ask Score window. Score answers in its own app; drafts come back as proposals.
+// Sends a question from the Ask Score window. Score answers with the post_score_reply tool (the answer shows in the window) and in its own app; drafts come back as proposals.
 export async function askScoreAction(_previous: ScoreActionState, formData: FormData): Promise<ScoreActionState> {
   try {
     const ctx = await requireCtx();

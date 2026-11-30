@@ -1086,6 +1086,7 @@ src/server/mcp/tools/list-documents.ts — tool: list vault documents
 src/server/mcp/tools/list-intake-items.ts — tool: list pending intake items
 src/server/mcp/tools/list-tasks.ts — tool: list tasks
 src/server/mcp/tools/log-communication-proposal.ts — tool: propose a logged communication
+src/server/mcp/tools/post-score-reply.ts — tool: post Score's answer to an Ask Score question (stores answer, audits without the text)
 src/server/mcp/tools/post-task-report.ts — tool: post a task outcome report
 src/server/mcp/tools/registry.ts — list of every MCP tool
 src/server/mcp/tools/request-documents-proposal.ts — tool: propose a document request, listing the primary contacts as recipients
@@ -1102,11 +1103,12 @@ src/server/intake/format-list-entry.ts — Text for one entry of a list value in
 src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
 src/server/score/ask-score.ts — Sends a question through the ASK_SCORE trigger.
 src/server/score/assert-score-person.ts — Refuses agents and system work.
-src/server/score/build-ask-payload.ts — Body for an Ask Score question (company name, never an id).
+src/server/score/build-ask-payload.ts — Body for an Ask Score question (company name, never an id; recordId is the question's own id).
 src/server/score/build-hand-payload.ts — Dispatches to the payload builder for each kind.
 src/server/score/call-score-trigger.ts — Decrypts the secret, calls the trigger and records the outcome.
 src/server/score/can-hand-to-score.ts — Whether the hand-to-Score button shows: person, trigger on, can read the records.
 src/server/score/hand-to-score.ts — Hands one record to Score.
+src/server/score/list-ask-score-turns.ts — The person's own latest Ask Score questions with their answers, oldest first
 src/server/score/list-score-jobs.ts — Latest job links for a record or for Ask Score.
 src/server/score/list-score-triggers.ts — One redacted row per trigger kind.
 src/server/score/load-score-base-url.ts — Address of the connected Score team for the Ask Score link.
@@ -1117,7 +1119,7 @@ src/server/score/payloads/build-intake-payload.ts — Intake item payload.
 src/server/score/payloads/build-overdue-payload.ts — Overdue deadlines payload.
 src/server/score/payloads/build-pipeline-payload.ts — Pipeline task payload.
 src/server/score/payloads/build-vault-document-payload.ts — Score payload for one vault document: name, category and company only
-src/server/score/record-score-handoff.ts — Writes the job link and audit row in one transaction.
+src/server/score/record-score-handoff.ts — Writes the job link (with a pre-made id when given) and audit row in one transaction.
 src/server/score/record-trigger-status.ts — Records last call time and status on a trigger.
 src/server/score/resource-for-kind.ts — The permission resource for each trigger kind.
 src/server/score/save-score-trigger.ts — Admin save of a trigger with the secret re-entry rule.

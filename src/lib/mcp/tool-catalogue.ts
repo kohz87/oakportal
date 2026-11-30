@@ -143,6 +143,13 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
     resource: "tasks",
   },
   {
+    name: "post_score_reply",
+    title: "Post an Ask Score answer",
+    description: "Post the answer to a question a colleague asked in Oakportal, so it shows in their Ask Score window. Score uses this to report back.",
+    kind: "report",
+    resource: "mcp",
+  },
+  {
     name: "add_intake_note",
     title: "Add an intake note",
     description: "Add a note to a pending intake item for the person who reviews it. Score uses this to report back.",

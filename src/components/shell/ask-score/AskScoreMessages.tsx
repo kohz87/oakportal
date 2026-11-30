@@ -1,18 +1,20 @@
+import type { AskScoreTurn } from "@/lib/score/ask-score-turn";
+import { AskScoreAnswer } from "./AskScoreAnswer";
 import { AskScoreAskedNote } from "./AskScoreAskedNote";
 
 export interface AskScoreMessagesProps {
-  asked: readonly string[];
+  turns: readonly AskScoreTurn[];
   scoreUrl: string | null;
 }
 
-// The questions sent in this window, each with Score's note under it.
-export function AskScoreMessages({ asked, scoreUrl }: AskScoreMessagesProps) {
+// The person's questions, each with Score's answer under it, or Score's note while it is not answered yet.
+export function AskScoreMessages({ turns, scoreUrl }: AskScoreMessagesProps) {
   return (
     <>
-      {asked.map((question, index) => (
-        <div key={index} className="ask-turn">
-          <div className="cm me">{question}</div>
-          <AskScoreAskedNote scoreUrl={scoreUrl} />
+      {turns.map((turn) => (
+        <div key={turn.id} className="ask-turn">
+          <div className="cm me">{turn.question}</div>
+          {turn.answer ? <AskScoreAnswer answer={turn.answer} answeredAt={turn.answeredAt} /> : <AskScoreAskedNote scoreUrl={scoreUrl} />}
         </div>
       ))}
     </>

@@ -25,6 +25,17 @@ describe("buildTriggerBody", () => {
     expect(JSON.parse(body).recordId).toBe("cm0task123");
   });
 
+  it("exempts only recordId from the ID-number check", () => {
+    // Lowercase hex that happens to read as an ID number (f + 7 digits + a letter at the end).
+    const lookalike = "ask_00af1234567a";
+    expect(JSON.parse(buildTriggerBody({ ref: "Ask Score", title: "Question", recordId: lookalike })).recordId).toBe(lookalike);
+    for (const field of ["ref", "title"] as const) {
+      expect(() => buildTriggerBody({ ref: "Ask Score", title: "Question", recordId: "cm0task123", [field]: lookalike.slice(7) })).toThrow(ValidationError);
+    }
+    expect(() => buildTriggerBody({ ref: "Ask Score", title: "Question", details: [lookalike.slice(7)] })).toThrow(ValidationError);
+    expect(() => buildTriggerBody({ ref: "Ask Score", title: "Question", recordId: "whsec_abc" })).toThrow(ValidationError);
+  });
+
   it("omits link when none is given", () => {
     expect(JSON.parse(buildTriggerBody({ ref: "Harbourline Logistics", title: "Overdue" }))).toEqual({
       ref: "Harbourline Logistics",

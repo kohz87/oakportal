@@ -9,7 +9,7 @@ All names below are made-up examples (Kopi Lane Holdings, Harbourline Logistics,
 Oakportal serves MCP at `/mcp` on the staff process. That process listens on port 3100 (`PORT`, default 3100 in package.json and server.mjs). Port 3000 is not used. The public process (PUBLIC_PORT, 3443) has no /mcp.
 
 1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. The tools are grouped Read, Proposes, Reports and Acts directly. Proposal tools only ever create proposals; a person approves them in the intake inbox. Acts-directly tools run with no approval and start switched off (see section 4).
-2. Choose New agent token. Pick the tools the token may call (read tools, the proposal tools you want, and the three report-back tools add_task_comment, post_task_report, add_intake_note). The token takes the permissions of the person who creates it, so create it as a person whose role may read what the agents need and has tasks:update and intake:update for the report-back tools. Copy the token now; it is shown once.
+2. Choose New agent token. Pick the tools the token may call (read tools, the proposal tools you want, and the four report-back tools add_task_comment, post_task_report, add_intake_note and post_score_reply). The token takes the permissions of the person who creates it, so create it as a person whose role may read what the agents need and has tasks:update and intake:update for the first three report-back tools, and mcp:read for post_score_reply. Copy the token now; it is shown once.
 3. On the machine that runs Score, add the server to each agent profile:
 
    ```
@@ -34,18 +34,22 @@ Every body Oakportal sends has the same shape. The mapping paths below are dot p
 { "ref": "...", "title": "...", "recordId": "...", "link": "https://...", "details": ["...", "..."] }
 ```
 
-`link` is present only when APP_URL is set. `recordId` is a plain Oakportal id (a company, envelope, intake item or task id; absent for ASK_SCORE and OVERDUE_DEADLINES). No ID numbers or secrets are ever sent: such text is refused.
+`link` is present only when APP_URL is set. `recordId` is a plain Oakportal id (a company, envelope, intake item or task id, or the id of an Ask Score question; absent for OVERDUE_DEADLINES). No ID numbers or secrets are ever sent: such text is refused.
 
-About report-back: Score's report-back args can use only `{{source.ref}}`, `{{source.title}}`, `{{source.link}}`, `{{job.title}}` and `{{job.summary}}`. {{source.ref}} is whatever your mapping points `ref` at. The three report-back tools need a record id, not a name, so for INTAKE_ITEM and PIPELINE_STEP map `ref` to `recordId` (the payload title then carries the company name, so the job still reads well). The other four kinds have no report-back tool that takes their record: leave report-back Off. Anything the agents want to change comes back as a proposal.
+About report-back: Score's report-back args can use only `{{source.ref}}`, `{{source.title}}`, `{{source.link}}`, `{{job.title}}` and `{{job.summary}}`. {{source.ref}} is whatever your mapping points `ref` at. The report-back tools need a record id, not a name, so for INTAKE_ITEM and PIPELINE_STEP map `ref` to `recordId` (the payload title then carries the company name, so the job still reads well). ASK_SCORE has its own two ways to answer (see its section below). HAND_COMPANY, OVERDUE_DEADLINES and DECLINED_ENVELOPE have no report-back tool that takes their record: leave report-back Off. Anything the agents want to change comes back as a proposal.
 
 Tool names: use the name Hermes gives the tool in that profile (the server is called oakportal, so the tool is add_task_comment of that server; the exact prefix, if any, is shown by Score's tool picker or by `hermes --profile <agent> mcp list`). The text limits are 2000 characters for comment, summary and note; a longer {{job.summary}} is refused with a clear message.
 
 ### ASK_SCORE (a question from the Ask Score window)
 
-- Mapping: ref = `ref`, title = `title`, link = `link`, details = `details`.
-- Body: ref is "Ask Score", title is the question, details are "Looking at: <page>", "Company: <name>" (only when a company is open) and "Question: <text>".
-- Template: `A colleague asked: {{title}}. Context: the page and company in the details below. Answer in this room. Anything that should change in Oakportal must be a proposal made with the Oakportal tools, never a direct change.`
-- Report-back: Off. The answer shows in Score's window; drafts return as proposals.
+- Mapping: ref = `ref`, title = `title`, link = `link`, Details = **`details.0`**. Score's Map fields screen lists array items separately, so Details cannot map the whole list: it maps the first item, `details.0` (the page). The template reads `{{recordId}}` (the id of the question) straight from the body, so recordId needs no mapping slot (Score's slots are only Reference, Title, Link and Details). The template can then use `{{details.1}}` for the company, which is there only when a company was open (the question itself is the title).
+- Body: ref is "Ask Score", title is the question, recordId is the id of the question (not a company or person id; Oakportal makes it before sending and stores the question under it), and details are "Looking at: <page>", "Company: <name>" (only when a company is open) and "Question: <text>". With no company open the second item is the question line, so `{{details.1}}` then shows the question again, which is harmless.
+- Getting the answer back into Oakportal's Ask Score window, in one of two ways. Either way the answer is plain text up to 4000 characters, with no ID numbers or secrets (such text is refused), and it shows under the question for the person who asked it, as "Answered by Score". They see it when they open the window or press Refresh. Without an answer posted back, the window keeps saying the answer is in Score. A second post for the same question replaces the first.
+  - (a) Recommended: the lead calls the tool itself. Report-back stays **Off**. Template:
+    `A colleague asked in Oakportal: {{title}}. Context: {{details.0}}; {{details.1}}. Look things up with the Oakportal tools. When you have the answer, call post_score_reply with questionId {{recordId}} and your answer, then also reply in this room. Anything that should change in Oakportal must be a proposal made with the Oakportal tools, never a direct change.`
+  - (b) Report-back **fixed**, with the tool post_score_reply (Hermes may add a prefix to the name; see `hermes --profile <agent> mcp list`) and the args `{"questionId":"{{source.ref}}","answer":"{{job.summary}}"}`. Point the Reference slot at `recordId` (Score takes any dot path of the body for Reference, and recordId is one), so {{source.ref}} is the question id. Pick it from the field list on Score's Map fields screen, or type the path `recordId`; if the screen's sample payload does not list recordId, use way (a), because Reference cannot then point at it and {{source.ref}} would be "Ask Score". Use the shorter template `A colleague asked: {{title}}. Context: {{details.0}}; {{details.1}}. Answer in this room. Anything that should change in Oakportal must be a proposal made with the Oakportal tools, never a direct change.` The summary goes in as the answer.
+- post_score_reply is a report tool (on by default, like the other report tools). It needs mcp:read from the token creator's role. A Score connection made before this tool existed does not have it: after this update, disconnect and reconnect Score (Setup > MCP and agents > Score connection) so its token includes post_score_reply, then put the new token in each agent's profile .env and reload MCP (Score: Team > agent > Tools > MCP access > reload). It finds the question in the token's own workspace (anything else is "No such Ask Score question."), stores the answer and writes an audit row ASK_SCORE_ANSWERED that never carries the answer text.
+- Drafts and changes still return as proposals for a person to approve.
 
 ### HAND_COMPANY (hand a company to Score)
 
@@ -129,6 +133,10 @@ Notes:
 - Reconnecting Score gives it every tool that is switched on at that moment, including the proposal tools for deletes, team changes, settings and backups. Before you reconnect, switch off any tool you do not want Score to have.
 - No read tool returns a requestId or a draftId yet, so send_request_reminder and remind_form_draft work only when Score already holds the id: from a trigger payload, or because a person gave it.
 - To undo a billed mark, a person reopens the occurrence. Agents cannot enter quantities, defer, reopen or waive directly.
+
+### Reports back (on by default)
+
+- add_task_comment, post_task_report, add_intake_note and post_score_reply write a note or an answer and change no client data. post_score_reply stores Score's answer on an Ask Score question (see ASK_SCORE above); the answer is shown only to the person who asked. A connection made before post_score_reply existed must be disconnected and reconnected (and the new token put in each agent's profile .env) to get it.
 
 ### Proposes (a person approves in the intake inbox)
 

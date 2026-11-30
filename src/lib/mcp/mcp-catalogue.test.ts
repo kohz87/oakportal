@@ -20,6 +20,12 @@ describe("MCP tool catalogue", () => {
     expect(MCP_TOOL_CATALOGUE.every((tool) => !tool.name.startsWith("update_"))).toBe(true);
   });
 
+  it("lists post_score_reply as a report tool that is on by default", () => {
+    const tool = findCatalogueTool("post_score_reply");
+    expect(tool).toMatchObject({ kind: "report", resource: "mcp" });
+    expect(resolveToolStates(MCP_TOOL_CATALOGUE, new Map()).find((state) => state.name === "post_score_reply")?.enabled).toBe(true);
+  });
+
   it("finds a tool by name and returns undefined for an unknown one", () => {
     expect(findCatalogueTool("search_companies")?.kind).toBe("read");
     expect(findCatalogueTool("delete_everything")).toBeUndefined();

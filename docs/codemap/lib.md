@@ -628,6 +628,7 @@ src/lib/score/score-action-error.ts — Maps a thrown error to a Score action st
 src/lib/score/score-action-state.ts — The state type returned by Score server actions.
 src/lib/score/score-failure-code.ts — Maps a failed response to Score's error code.
 src/lib/score/score-failure-message.ts — The sentence shown for each Score failure code.
+src/lib/score/ask-score-turn.ts — One Ask Score question with its answer (the window's view type)
 src/lib/score/score-job-view.ts — The job view type for the working strip.
 src/lib/score/send-trigger.test.ts — Mocked-fetch tests for signing, refusals and timeouts.
 src/lib/score/send-trigger.ts — Signed POST to a Score trigger with timeout and no redirects.
@@ -647,6 +648,8 @@ src/lib/score/score-ca-error.ts — Error for an unusable Score CA file (sendTri
 src/lib/score/score-trigger-origins.ts — Reads SCORE_TRIGGER_ORIGINS: the exact https origins Score may be called on over the LAN
 src/lib/score/score-trigger-origins.test.ts — Tests for origin parsing and exact-origin matching
 src/lib/score/create-pinned-fetch.test.ts — Tests for the pinned POST
+src/lib/score/derive-question-id.ts — Ask Score question id from the workspace and webhook-id (a same-minute retry reuses the row and the recordId Score has)
+src/lib/score/derive-question-id.test.ts — Tests for the derived question id
 src/lib/score/derive-webhook-id.ts — webhook-id from kind, record, user and minute bucket (double clicks start one job)
 src/lib/score/derive-webhook-id.test.ts — Tests for the derived webhook id
 src/lib/score/is-score-local-target.ts — True for 127.0.0.1, ::1 or localhost on Score's allowed ports

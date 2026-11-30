@@ -48,6 +48,11 @@ model ScoreJobLink {
   createdAt   DateTime           @default(now())
   question    String?
   pageContext Json?
+  // The answer Score posted back with the post_score_reply tool (plain text), when, and by which agent token.
+  answer      String?
+  answeredAt  DateTime?
+  // Kept for the audit trail; the window always says "Answered by Score".
+  answeredBy  String?
   workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   createdBy   User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
