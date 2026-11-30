@@ -11,13 +11,13 @@ import { loadBatchItemContext } from "./load-batch-item-context";
 import { batchItemRefSchema } from "./schemas";
 import { readPlaceholderKeys } from "./read-placeholder-keys";
 import { withMasterValues } from "./with-master-values";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 
 // Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics.
 export async function validateBatchItem(ctx: Ctx, input: unknown) {
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
-  assertPersonWrite(ctx);
+  assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   const { batch, template, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
   const data = withMasterValues(batch.masterFieldValues, await loadTemplateData(ctx, document.companyId));

@@ -56,15 +56,19 @@ src/server/companies/assert-company-live.ts — Throws when the company is missi
 src/server/companies/assert-owner-is-member.ts — Refuses an owner id that is not an active member of the workspace
 src/server/companies/assign-company-owner.ts — Service: assigns the company owner
 src/server/companies/audit-json.ts — Converts a value for an audit before/after column
+src/server/companies/build-company-proposal-fields.ts — One newCompany. proposal field per value that is set, ACRA-sourced ones labelled as such
 src/server/companies/company-filter-where.ts — Builds the company list where clause (name, UEN, former names, owner, stage)
 src/server/companies/company-stage-counts.ts — Service: counts companies per stage
 src/server/companies/convert-value.ts — Makes a value plain (BigInt and Decimal to string)
 src/server/companies/create-company.ts — Service: creates a company with optional address, paid-up capital, officers, shareholders and charges in one transaction (rejects a duplicate UEN or a non-member owner)
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
+src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
 src/server/companies/get-screening-summary.ts — possible-match companies and high-risk count for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
+src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
+src/server/companies/merge-company-proposal.ts — Merges the agent values over the ACRA prefill and lists which keys came from ACRA
 src/server/companies/pick-fields.ts — Picks named fields from a row for audit snapshots
 src/server/companies/pick-primary-details.test.ts — Tests for pick-primary-details
 src/server/companies/pick-primary-details.ts — Picks each contact's first email and phone from sorted contact details
@@ -177,13 +181,13 @@ src/server/generation/read-page-margins.ts — Margins in millimetres from the l
 src/server/generation/read-placeholder-keys.test.ts — tests for read placeholder keys
 src/server/generation/read-placeholder-keys.ts — Placeholder keys from a template's stored JSON. Entries are plain strings or objects with a "key" string
 src/server/generation/refresh-batch-status.ts — Sets the batch status from its items' statuses
-src/server/generation/render-batch-item.ts — Renders one draft to PDF and keeps the file
+src/server/generation/render-batch-item.ts — Renders one draft to PDF and keeps the file; a person or the generate_document act
 src/server/generation/schemas.ts — Schemas
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
-src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet
+src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet; a person or the generate_document act
 src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry
-src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics
+src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics; a person or the generate_document act
 src/server/generation/with-master-values.test.ts — tests for with master values
 src/server/generation/with-master-values.ts — Batch-wide typed values fill the keys the company record does not supply. Keys the system derives
 src/server/generation/write-rendered-item.ts — Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction
@@ -343,20 +347,24 @@ src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working) and marks them notified
-src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope; a person or the prepare_envelope act
+src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
+src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
+src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
 src/server/esigning/assert-draft-envelope.ts — Only a draft can be edited; a sent envelope is changed by voiding it or correcting a signer
 src/server/esigning/assert-envelope-state.ts — Throws a conflict unless the envelope is in one of the allowed statuses
 src/server/esigning/assert-recipient-links.ts — E-signing: assert recipient links
 src/server/esigning/auto-place-layout.test.ts — Tests for auto place layout
 src/server/esigning/auto-place-layout.ts — E-signing: auto place layout
-src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a date for each signer on the last page of each document they sign, stacked
+src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a date for each signer on the last page of each document they sign, stacked; a person or the prepare_envelope act
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
 src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
 src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
 src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and envelopes needing attention, for the tab and dock badges
-src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft
+src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
+src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
 src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
 src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
 src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
@@ -378,11 +386,14 @@ src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes
 src/server/esigning/live-statuses.ts — Statuses in which signers hold live links
+src/server/esigning/load-agent-envelope-sources.ts — Checks an agent envelope documents (company, draft, finalised, permission) and returns how each is referenced
 src/server/esigning/load-envelope.ts — The live envelope in the active workspace
 src/server/esigning/load-send-snapshot.ts — includes `requiresAccessCode` on recipients.
 src/server/esigning/mint-recipient-token.ts — E-signing: mint recipient token
 src/server/esigning/optional-text.ts — Trimmed text up to max characters; blank or missing becomes null
 src/server/esigning/person-user-id.ts — Writes that change envelopes need a signed-in person
+src/server/esigning/prepare-agent-envelope-schema.ts — Input for prepare_envelope: documents and signer contact ids only, never an address
+src/server/esigning/prepare-agent-envelope.ts — Starts a draft envelope with documents and signers placed for an agent, and never sends it
 src/server/esigning/read-page-count.ts — Page count of a PDF
 src/server/esigning/recipient-placement.ts — E-signing: recipient placement
 src/server/esigning/remove-envelope-document.ts — Takes a document out of a draft
@@ -394,10 +405,10 @@ src/server/esigning/retire-recipients.ts — Takes every active recipient that i
 src/server/esigning/schemas.ts — E-signing: schemas
 src/server/esigning/send-envelope.ts — E-signing: send envelope
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
-src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery
+src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
 src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft
-src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft
+src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft; a person or the prepare_envelope act
 src/server/esigning/signer-colors.ts — E-signing: signer colors
 src/server/esigning/signing-base-url.ts — The base for signing links
 src/server/esigning/signing-order-map.ts — The wizard's order names mapped to the stored enum
@@ -498,6 +509,10 @@ src/server/esigning/public/upng.ts — loads the @pdf-lib/upng codec from its CJ
 
 ## src/server/generation
 src/server/generation/assert-no-missing-placeholders.ts — refuses to finalise while the batch item still lists missing placeholders
+src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answers
+src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
+src/server/generation/generate-agent-document.ts — Makes and renders one draft from a template for one company as an agent; never finalises or sends
+src/server/generation/is-person-only-answer-key.ts — True for an answer key that names an ID number, bare or dotted
 src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction
 
 ## src/server/requests
@@ -674,7 +689,7 @@ src/server/forms/write-field-positions.ts — Type of the scoped transaction cli
 src/server/forms/assert-condition-order.test.ts — tests for the condition-order check.
 src/server/forms/assert-condition-order.ts — refuses form conditions that point at a missing or later question.
 src/server/forms/discard-form-upload.ts — Removes a form upload row and its stored bytes.
-src/server/intake/appliers/applier-registry.ts — List of appliers
+src/server/intake/appliers/applier-registry.ts — List of appliers (includes new company, add service and send envelope)
 src/server/intake/appliers/build-company-profile-patch.ts — Builds company patch
 src/server/intake/appliers/build-contact-patch.test.ts — Tests for contact patch
 src/server/intake/appliers/build-contact-patch.ts — Builds contact patch, decrypts ID
@@ -1030,7 +1045,16 @@ src/server/workspace-settings/update-workspace-firm.ts — Saves the firm addres
 src/server/workspace-settings/update-workspace-name.ts — renames the workspace (firm name), audited
 
 ## src/server/intake/appliers
+src/server/intake/appliers/add-service-applier.ts — applier for agent add-service proposals
+src/server/intake/appliers/apply-add-service.ts — adds a service and generates its cycles as the approver, with a done-marker so a re-apply only finishes the cycles
+src/server/intake/appliers/apply-new-company.ts — creates a company as the approver from accepted newCompany. fields, rechecking the UEN and name
+src/server/intake/appliers/apply-send-envelope.ts — sends an approved draft envelope as the approver, refusing a changed draft; done-marker stops a double send
+src/server/intake/appliers/build-new-company-input.test.ts — Tests for build-new-company-input
+src/server/intake/appliers/build-new-company-input.ts — builds the createCompany input from accepted newCompany. fields only; no party keys
 src/server/intake/appliers/document-request-applier.ts — applier: accepting an agent document-request proposal creates and sends the request, as the approver, to the listed recipients only
+src/server/intake/appliers/new-company-applier.ts — applier for agent new-company proposals
+src/server/intake/appliers/onboarding-field-keys.ts — field keys and audit actions of the new company, add service and send envelope proposals
+src/server/intake/appliers/send-envelope-applier.ts — applier for agent send-envelope proposals
 src/server/intake/appliers/task-applier.ts — applier: approving an agent task proposal creates the task as the approving person
 src/server/intake/appliers/to-create-task-input.test.ts — tests for the task proposal to createTask input conversion
 src/server/intake/appliers/to-create-task-input.ts — turns a task proposal's stored changes back into createTask input
@@ -1041,6 +1065,7 @@ src/server/mcp/assert-live-company.ts — checks a company exists and is not del
 src/server/mcp/build-mcp-server.ts — creates the per-request MCP server with the given tools
 src/server/mcp/define-mcp-tool.ts — builds a tool from its catalogue entry and zod shape
 src/server/mcp/error-message-for-agent.ts — the message an agent may see for a failed call
+src/server/mcp/find-pending-agent-proposal.ts — The id of a pending agent proposal with the same dedupeKey, or null
 src/server/mcp/handle-mcp-request.ts — gates (surface, socket, token, rate), then builds and runs a stateless MCP server
 src/server/mcp/json-rpc-error-response.ts — JSON error response for refusals before MCP runs
 src/server/mcp/mcp-tool-types.ts — type of a runnable MCP tool
@@ -1068,15 +1093,21 @@ src/server/mcp/auth/touch-last-used.ts — sets lastUsedAt at most once a minute
 src/server/mcp/output/mask-tail.ts — masks a value to its last four characters
 src/server/mcp/output/sanitize-output.test.ts — tests for output sanitising
 src/server/mcp/output/sanitize-output.ts — strips secret columns, masks ID-like values, plain JSON
+src/server/mcp/output/summarise-variant-fees.ts — One readable line per default fee of a service variant, for the approver
+src/server/mcp/output/to-agent-catalogue.ts — The service catalogue an agent may read: active variants with fees and whether the company has them
 src/server/mcp/output/to-agent-envelope.ts — What an agent may see of an envelope: status, signers and their progress, document names and the history
+src/server/mcp/output/to-agent-template.ts — What an agent may see of a template: name and needed answers, ID-number keys marked personOnly
 
 ## src/server/mcp/report
 src/server/mcp/report/write-report-note.ts — "Via Score" report-back note written as an audit row on the record
 
 ## src/server/mcp/tools
 src/server/mcp/tools/add-intake-note.ts — tool: add a
+src/server/mcp/tools/add-service-proposal.ts — MCP tool add_service_proposal: proposes adding a service to a company
 src/server/mcp/tools/add-task-comment.ts — tool: add a
+src/server/mcp/tools/create-company-proposal.ts — MCP tool create_company_proposal: proposes a new company, prefilled from the local ACRA mirror
 src/server/mcp/tools/create-task-proposal.ts — tool: propose a task
+src/server/mcp/tools/generate-document.ts — MCP act tool generate_document: makes a draft from a template for a company, never finalised or sent
 src/server/mcp/tools/get-company.ts — tool: read one company
 src/server/mcp/tools/get-task.ts — tool: read one task
 src/server/mcp/tools/list-client-services.ts — tool: list a company's services
@@ -1084,10 +1115,13 @@ src/server/mcp/tools/list-contacts.ts — tool: list contacts (ID numbers masked
 src/server/mcp/tools/list-deadlines.ts — tool: list deadlines
 src/server/mcp/tools/list-documents.ts — tool: list vault documents
 src/server/mcp/tools/list-intake-items.ts — tool: list pending intake items
+src/server/mcp/tools/list-service-catalogue.ts — MCP tool list_service_catalogue: active service variants with fees
 src/server/mcp/tools/list-tasks.ts — tool: list tasks
+src/server/mcp/tools/list-templates.ts — MCP tool list_templates: active templates with the answers each needs
 src/server/mcp/tools/log-communication-proposal.ts — tool: propose a logged communication
 src/server/mcp/tools/post-score-reply.ts — tool: post Score's answer to an Ask Score question (stores answer, audits without the text)
 src/server/mcp/tools/post-task-report.ts — tool: post a task outcome report
+src/server/mcp/tools/prepare-envelope.ts — MCP act tool prepare_envelope: starts a draft e-signing envelope, never sends it
 src/server/mcp/tools/registry.ts — list of every MCP tool
 src/server/mcp/tools/request-documents-proposal.ts — tool: propose a document request, listing the primary contacts as recipients
 src/server/mcp/tools/search-companies.ts — tool: search companies
@@ -1100,6 +1134,7 @@ src/server/mcp/tools/list-forms.ts — MCP read tool: forms with their status
 src/server/intake/appliers/list-primary-request-contacts.ts — The company's primary contacts with an email, named as recipients in a document-request proposal.
 src/server/intake/appliers/read-request-recipients.ts — Reads the contact ids and emails from a proposal's recipients field.
 src/server/intake/format-list-entry.ts — Text for one entry of a list value in the intake review.
+src/server/mcp/tools/send-envelope-proposal.ts — MCP tool send_envelope_proposal: proposes sending a ready draft envelope
 src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
 src/server/score/ask-score.ts — Sends a question through the ASK_SCORE trigger.
 src/server/score/assert-score-person.ts — Refuses agents and system work.
@@ -1418,8 +1453,8 @@ src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one pe
 src/server/intake/accept-and-apply-proposal.ts — three-phase Apply accepted changes: claim and accept, run appliers with no transaction open, settle (undo if nothing applied)
 src/server/intake/format-agent-write-value.test.ts — tests the readable text of merge, owner and status values in intake
 src/server/intake/format-agent-write-value.ts — readable text for merge and owner values of agent proposals
-src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words
-src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline) that need their own Accept
+src/server/intake/format-intake-field-value.ts — text for one intake field, reading single-word agent statuses as words (not vault.request., setting. or delete. values)
+src/server/intake/is-agent-write-field.ts — true for agent write fields (task, merge, officer, deadline, newCompany, service, envelope and more) that need their own Accept
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind

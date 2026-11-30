@@ -21,7 +21,7 @@ import { readPlaceholderKeys } from "./read-placeholder-keys";
 import { batchItemRefSchema } from "./schemas";
 import { withMasterValues } from "./with-master-values";
 import { writeRenderedItem } from "./write-rendered-item";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 
 export interface RenderItemResult {
   status: "GENERATED" | "FAILED";
@@ -33,7 +33,7 @@ export interface RenderItemResult {
 export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderItemResult> {
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
-  assertPersonWrite(ctx);
+  assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   const { batch, template, document } = await loadBatchItemContext(ctx, batchId, itemId);
   assertDraftDocument(document);
   if (!(await claimBatchItem(ctx, batchId, itemId))) {

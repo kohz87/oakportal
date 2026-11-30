@@ -43,6 +43,13 @@ import { suspendMemberProposalTool } from "./suspend-member-proposal";
 import { reactivateMemberProposalTool } from "./reactivate-member-proposal";
 import { workspaceSettingProposalTool } from "./workspace-setting-proposal";
 import { startBackupProposalTool } from "./start-backup-proposal";
+import { listServiceCatalogueTool } from "./list-service-catalogue";
+import { listTemplatesTool } from "./list-templates";
+import { createCompanyProposalTool } from "./create-company-proposal";
+import { addServiceProposalTool } from "./add-service-proposal";
+import { sendEnvelopeProposalTool } from "./send-envelope-proposal";
+import { generateDocumentTool } from "./generate-document";
+import { prepareEnvelopeTool } from "./prepare-envelope";
 
 // Every tool the MCP server knows. Each one must have a catalogue entry (checked by the integration test).
 export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
@@ -90,4 +97,11 @@ export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
   reactivateMemberProposalTool,
   workspaceSettingProposalTool,
   startBackupProposalTool,
+  listServiceCatalogueTool,
+  listTemplatesTool,
+  createCompanyProposalTool,
+  addServiceProposalTool,
+  sendEnvelopeProposalTool,
+  generateDocumentTool,
+  prepareEnvelopeTool,
 ];

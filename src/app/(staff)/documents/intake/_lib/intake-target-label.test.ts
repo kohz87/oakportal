@@ -10,6 +10,14 @@ describe("intakeTargetLabel", () => {
     expect(intakeTargetLabel(item([DELETE_REASON_KEY, DELETE_RECORD_KEY]))).toBe("Move to recycle bin");
   });
 
+  it("labels the onboarding proposals by their own prefixes", () => {
+    expect(intakeTargetLabel(item(["newCompany.name"], "companies"))).toBe("New company");
+    expect(intakeTargetLabel(item(["service.add"], "services"))).toBe("New service");
+    expect(intakeTargetLabel(item(["envelope.send"], "esigning"))).toBe("Send for signing");
+    expect(intakeTargetLabel(item([], "services"))).toBe("Client service");
+    expect(intakeTargetLabel(item([], "esigning"))).toBe("E-signing envelope");
+  });
+
   it("keeps the existing labels", () => {
     expect(intakeTargetLabel(item(["contact.name"]))).toBe("New contact");
     expect(intakeTargetLabel(item(["company.name"]))).toBe("Company profile");

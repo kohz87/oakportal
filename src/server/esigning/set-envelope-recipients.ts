@@ -8,6 +8,7 @@ import { accessModeFor } from "./access-mode-for";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { assertRecipientLinks } from "./assert-recipient-links";
 import { loadEnvelope } from "./load-envelope";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { retireRecipients } from "./retire-recipients";
 import { placementFor } from "./recipient-placement";
@@ -24,7 +25,7 @@ export async function setEnvelopeRecipients(
   input: unknown,
 ): Promise<{ recipients: { id: string; name: string }[] }> {
   const data = parseOrThrow(setEnvelopeRecipientsSchema, input);
-  personUserId(ctx, "change envelopes");
+  if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);

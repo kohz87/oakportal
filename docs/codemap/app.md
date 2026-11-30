@@ -186,15 +186,13 @@ src/app/(staff)/acra/_components/AcraTable.tsx — ACRA table; row action sits i
 src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
 
 ## src/app/(staff)/acra/_lib
-src/app/(staff)/acra/_lib/acra-entity-type.test.ts — Tests for acra-entity-type
-src/app/(staff)/acra/_lib/acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type
 src/app/(staff)/acra/_lib/describe-acra-sync.test.ts — Tests for describe-acra-sync
 src/app/(staff)/acra/_lib/describe-acra-sync.ts — Text for the ACRA sync line under the page title
 src/app/(staff)/acra/_lib/format-acra-date.test.ts — Tests for format-acra-date
 src/app/(staff)/acra/_lib/format-acra-date.ts — Shows an ACRA ISO date as 27 Nov 2013
 
 ## src/app/(staff)/acra/actions
-src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: creates a prospect company from an ACRA entity
+src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: creates a prospect company from an ACRA entity (entity type mapped by lib/companies)
 
 ## src/app/(staff)/actions
 src/app/(staff)/actions/search-palette-action.ts — Server action behind the search palette: clients and people matching the typed text, checked against the person's permissions
@@ -979,8 +977,8 @@ src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source fi
 ## src/app/(staff)/documents/intake/_lib
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails
 src/app/(staff)/documents/intake/_lib/intake-href.ts — The inbox address for one source (null is All)
-src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it, including the agent billing, delete, member, setting and backup items
-src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile", "Move to recycle bin", or the resource name such as "Billing occurrence")
+src/app/(staff)/documents/intake/_lib/resource-label.ts — The name of the record an intake item would change, as the detail pill shows it, including the agent billing, delete, member, setting, backup and onboarding items
+src/app/(staff)/documents/intake/_lib/intake-target-label.ts — The record an intake item would change, for the second pill ("New contact", "Company profile", "New company", "New service", "Send for signing", or the resource name such as "Billing occurrence")
 src/app/(staff)/documents/intake/_lib/revalidate-intake.ts — Refreshes the inbox and the company pages, which an applied change can touch
 
 ## src/app/(staff)/documents/intake/actions
@@ -1786,4 +1784,4 @@ src/app/(staff)/companies/_lib/relationship-label.ts — Plain English capitalis
 src/app/(staff)/companies/_lib/sort-by-client-count.test.ts — Unit test for the sort
 src/app/(staff)/companies/_lib/sort-by-client-count.ts — Sorts by client count descending, then by text
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.
-src/app/(staff)/documents/intake/_lib/intake-target-label.test.ts — tests the inbox labels for the agent billing, delete, member, setting and backup items
+src/app/(staff)/documents/intake/_lib/intake-target-label.test.ts — tests the inbox labels for the agent billing, delete, member, setting, backup and onboarding items

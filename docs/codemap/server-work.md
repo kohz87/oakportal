@@ -47,6 +47,7 @@ src/server/client-services/build-cycle-periods.test.ts — Tests for buildCycleP
 src/server/client-services/build-cycle-periods.ts — Periods of a cadence from the service start, up to horizonEnd
 src/server/client-services/build-cycle-plan.ts — Plans the cycles and deadline occurrences a service should have
 src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts
+src/server/client-services/describe-variant-for-agent.ts — The active variant an agent proposes a service for, with its fee lines and a fingerprint of them
 src/server/client-services/end-service.ts — Ends a service on an end date
 src/server/client-services/generate-service-cycles.ts — Service: generates the cycles and deadlines of a client service
 src/server/client-services/get-services-roster.ts — Services page: one row per live company, one column per active service family, each cell the company's service in that family

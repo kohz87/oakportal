@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { formatIntakeFieldValue } from "./format-intake-field-value";
 import { formatIntakeValue, NOT_ON_FILE } from "./format-intake-value";
+
+describe("formatIntakeFieldValue onboarding keys", () => {
+  it("keeps typed names and codes as they are", () => {
+    expect(formatIntakeFieldValue("newCompany.name", "ACME")).toBe("ACME");
+    expect(formatIntakeFieldValue("newCompany.uen", "202612345A")).toBe("202612345A");
+    expect(formatIntakeFieldValue("service.add", "ACCOUNTING")).toBe("ACCOUNTING");
+    expect(formatIntakeFieldValue("envelope.send", "SENT")).toBe("SENT");
+  });
+
+  it("still reads the company type and status as words", () => {
+    expect(formatIntakeFieldValue("newCompany.entityType", "PRIVATE_LIMITED")).toBe("Private limited");
+    expect(formatIntakeFieldValue("newCompany.status", "ACTIVE")).toBe("Active");
+  });
+});
 
 describe("formatIntakeValue", () => {
   it("shows Not on file for an empty value", () => {

@@ -10,6 +10,7 @@ import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { ensurePdfUpload } from "./ensure-pdf-upload";
 import { loadEnvelope } from "./load-envelope";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { readPageCount } from "./read-page-count";
 import { addEnvelopeDocumentSchema } from "./schemas";
@@ -24,7 +25,7 @@ export async function addEnvelopeDocument(
   input: unknown,
 ): Promise<{ envelopeDocumentId: string; pageCount: number }> {
   const data = parseOrThrow(addEnvelopeDocumentSchema, input);
-  personUserId(ctx, "change envelopes");
+  if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);

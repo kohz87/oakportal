@@ -66,6 +66,10 @@ src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password
 src/lib/auth/password/verify-password.ts — verifies a password against a bcrypt or Argon2 hash; false for an unknown or damaged hash
 src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the session id or null
 
+## src/lib/companies
+src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
+src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type (shared by the ACRA page and the new-company proposal)
+
 ## src/lib/crypto
 src/lib/crypto/cipher-format.ts — Cipher constants (v1, aes-256-gcm)
 src/lib/crypto/crypto.test.ts — Tests for encrypt/decrypt
@@ -595,7 +599,7 @@ src/lib/mcp/token/build-agent-token.ts — makes a token, its prefix and hash
 src/lib/mcp/token/expiry-from-days.ts — expiry moment from days
 src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
 src/lib/mcp/token/token-status.ts — active, expired or revoked status
-src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups
+src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups (includes the onboarding tools)
 src/lib/mcp/tool-types.ts — tool definition and state types
 src/lib/sharepoint/assert-fragment-size.ts — fragment size rule (320 KiB multiple, under 60 MiB)
 src/lib/sharepoint/build-client-folder-path.ts — Clients/company/subfolders path
@@ -891,7 +895,7 @@ src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs an
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing
 src/lib/audit/agent-act-summary.test.ts — tests the "Via Score" and "By agent" audit prefix
 src/lib/audit/agent-act-summary.ts — prefixes an audit summary when an agent acted directly ("Via Score: " or "By agent <name>: ")
-src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval
+src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval (8, with generate_document and prepare_envelope)
 src/lib/permissions/agent-act-passes.test.ts — tests that an agent act ctx passes only the guard named for its own tool
 src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTool builds for one named act tool
 src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool

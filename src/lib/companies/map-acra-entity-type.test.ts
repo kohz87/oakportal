@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapAcraEntityType } from "./acra-entity-type";
+import { mapAcraEntityType } from "./map-acra-entity-type";
 
 describe("mapAcraEntityType", () => {
   it.each([

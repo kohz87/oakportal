@@ -9,7 +9,7 @@ import { loadActiveTemplates } from "./load-active-templates";
 import { loadGenerationCompanies } from "./load-generation-companies";
 import { planBatchItems } from "./plan-batch-items";
 import { MAX_BATCH_ITEMS, startGenerationBatchSchema } from "./schemas";
-import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
 
 export interface StartedBatchItem {
   itemId: string;
@@ -24,7 +24,7 @@ export interface StartedBatchItem {
 export async function startGenerationBatch(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(startGenerationBatchSchema, input);
   await requirePermission(ctx, "generation", "create");
-  assertPersonWrite(ctx);
+  assertPersonOrAgentAct(ctx, "generate_document", "Agents cannot change vault documents directly.");
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
   const userId = ctx.userId;

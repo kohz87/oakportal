@@ -51,6 +51,19 @@ describe("MCP tool catalogue", () => {
     }
   });
 
+  it("lists the onboarding tools with their kinds", () => {
+    const expected: [string, string][] = [
+      ["list_service_catalogue", "read"],
+      ["list_templates", "read"],
+      ["create_company_proposal", "write"],
+      ["add_service_proposal", "write"],
+      ["send_envelope_proposal", "write"],
+      ["generate_document", "act"],
+      ["prepare_envelope", "act"],
+    ];
+    for (const [name, kind] of expected) expect(findCatalogueTool(name)?.kind).toBe(kind);
+  });
+
   it("treats a tool with no saved switch as on", () => {
     const states = resolveToolStates(MCP_TOOL_CATALOGUE, new Map([["search_companies", false]]));
     expect(states.find((tool) => tool.name === "search_companies")?.enabled).toBe(false);

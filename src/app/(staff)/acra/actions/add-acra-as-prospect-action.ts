@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, ValidationError } from "@/lib/errors";
 import { createCompany } from "@/server/companies/create-company";
-import { mapAcraEntityType } from "../_lib/acra-entity-type";
+import { mapAcraEntityType } from "@/lib/companies/map-acra-entity-type";
 
 export type AddAsProspectState = {
   ok?: boolean;

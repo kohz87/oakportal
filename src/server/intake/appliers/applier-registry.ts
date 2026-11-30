@@ -16,6 +16,9 @@ import { memberChangeApplier } from "./member-change-applier";
 import { recordDeleteApplier } from "./record-delete-applier";
 import { startBackupApplier } from "./start-backup-applier";
 import { workspaceSettingApplier } from "./workspace-setting-applier";
+import { newCompanyApplier } from "./new-company-applier";
+import { addServiceApplier } from "./add-service-applier";
+import { sendEnvelopeApplier } from "./send-envelope-applier";
 import type { IntakeApplier } from "./intake-applier";
 
 // Every applier that can write an accepted change. A resource or field without one is refused.
@@ -38,4 +41,7 @@ export const INTAKE_APPLIERS: readonly IntakeApplier[] = [
   workspaceSettingApplier,
   startBackupApplier,
   memberChangeApplier,
+  newCompanyApplier,
+  addServiceApplier,
+  sendEnvelopeApplier,
 ];

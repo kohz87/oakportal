@@ -5,6 +5,7 @@ import { ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { generateCertificateId } from "./generate-certificate-id";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { createEnvelopeDraftSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -17,7 +18,8 @@ export async function createEnvelopeDraft(
   input: unknown,
 ): Promise<{ envelopeId: string }> {
   const data = parseOrThrow(createEnvelopeDraftSchema, input);
-  const userId = personUserId(ctx, "create envelopes");
+  // The prepare_envelope act ctx carries the token creator's id, so the draft is theirs.
+  const userId = agentActPasses(ctx, "prepare_envelope") && ctx.userId !== null ? ctx.userId : personUserId(ctx, "create envelopes");
   await requirePermission(ctx, "esigning", "create");
   const scoped = getScopedDb(ctx);
   if (data.companyId) {

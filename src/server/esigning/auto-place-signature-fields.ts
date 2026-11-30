@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { autoPlaceLayout } from "./auto-place-layout";
 import { loadEnvelope } from "./load-envelope";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { envelopeOnlySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -14,7 +15,7 @@ import { writeEnvelopeEvent } from "./write-envelope-event";
 // It replaces the signature blocks already on that last page; fields elsewhere are kept.
 export async function autoPlaceSignatureFields(ctx: Ctx, input: unknown): Promise<{ count: number }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
-  personUserId(ctx, "change envelopes");
+  if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);

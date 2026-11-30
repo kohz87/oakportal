@@ -7,6 +7,8 @@ export const ACT_TOOL_NAMES = [
   "remind_signers",
   "remind_form_draft",
   "mark_occurrences_billed",
+  "generate_document",
+  "prepare_envelope",
 ] as const;
 
 export type ActToolName = (typeof ACT_TOOL_NAMES)[number];

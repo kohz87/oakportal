@@ -35,6 +35,12 @@ tests/integration/companies-crud.test.ts — Tests for the company services (con
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
+tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
+tests/integration/mcp-generate-document.test.ts — integration: generate_document and list_templates, with ID-number answers refused
+tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope builds a draft with server-resolved signers and never sends
+tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
+tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
 tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
 tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fixes
 tests/integration/esigning-core.test.ts — covers the email-fix rotation and the refused link copy for read-only and agent callers.
@@ -823,8 +829,8 @@ tests/integration/write-audit-ip-scope.test.ts — Integration test: a backup-lo
 tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad file on save, upload and submit, notices, and the dropdown nit.
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups
 tests/integration/agency-approval-flow.test.ts — integration: billing and delete proposals through applyProposal need the underlying permission
-tests/integration/agent-act-guards.test.ts — integration: each guarded service passes only its own act tool and refuses other agents
-tests/integration/mcp-act-ctx.test.ts — integration: runMcpTool gives agentAct only to act tools; act inputs carry idempotencyKey
+tests/integration/agent-act-guards.test.ts — integration: each guarded service passes only its own act tool (8 acts) and refuses other agents
+tests/integration/mcp-act-ctx.test.ts — integration: runMcpTool gives agentAct only to act tools; act inputs carry idempotencyKey; one act never opens another tool's guard
 tests/integration/mcp-act-email.test.ts — integration: send_client_email recipients, refusals and outbox
 tests/integration/mcp-act-receipts.test.ts — integration: act idempotency receipts run once and replay
 tests/integration/mcp-act-remind-success.test.ts — integration: remind_signers and remind_form_draft run to success as an agent through runMcpTool

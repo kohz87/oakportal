@@ -8,7 +8,7 @@ All names below are made-up examples (Kopi Lane Holdings, Harbourline Logistics,
 
 Oakportal serves MCP at `/mcp` on the staff process. That process listens on port 3100 (`PORT`, default 3100 in package.json and server.mjs). Port 3000 is not used. The public process (PUBLIC_PORT, 3443) has no /mcp.
 
-1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. The tools are grouped Read, Proposes, Reports and Acts directly. Proposal tools only ever create proposals; a person approves them in the intake inbox. Acts-directly tools run with no approval and start switched off (see section 4).
+1. In Oakportal open Setup > MCP and agents. Switch on the tools the agents may use. The tools are grouped Read, Proposes, Reports and Acts directly (eight acts now, two of them new: generate_document and prepare_envelope). Proposal tools only ever create proposals; a person approves them in the intake inbox. Acts-directly tools run with no approval and start switched off (see section 4).
 2. Choose New agent token. Pick the tools the token may call (read tools, the proposal tools you want, and the four report-back tools add_task_comment, post_task_report, add_intake_note and post_score_reply). The token takes the permissions of the person who creates it, so create it as a person whose role may read what the agents need and has tasks:update and intake:update for the first three report-back tools, and mcp:read for post_score_reply. Copy the token now; it is shown once.
 3. On the machine that runs Score, add the server to each agent profile:
 
@@ -127,12 +127,33 @@ These run at once, with no approval, using the permissions of the person who cre
 | remind_signers | Re-sends the signing link to signers who have not signed yet. Once an hour per envelope. |
 | remind_form_draft | Emails a form's resume link to the person who saved a draft. Once a day per draft. Needs a formId and draftId. |
 | mark_occurrences_billed | Marks 1 to 100 open billing occurrences as billed, with an optional invoice reference and billed-on date. |
+| generate_document | Makes one DRAFT document from a template for a company, with the answers the template needs. It never finalises, files or sends it. ID numbers are refused (a person fills them), as are unknown fields. Needs generation:create, generation:update, templates:read and companies:read on the token's creator. |
+| prepare_envelope | Builds a DRAFT e-signing envelope for a company from FINALISED documents (generated or vault) and 1 to 10 of its contacts as signers. Oakportal looks up the signers' emails itself; no address is accepted. Delivery is EMAIL, 14 days, no reminders. Signature and date fields are placed on each signer's last page. It is never sent. |
 
 Notes:
 - Every one of these takes an optional idempotencyKey (8 to 80 characters: letters, digits, underscore, hyphen). Send the same key again after a timeout, with the same arguments, and the first result comes back instead of the call running again. Reusing a key for a different call is refused. This is a retry guard, not a promise about every mail: a restore of a backup resets the receipts, and if a send partly fails the result says which contacts were reached and which were not (send a new, separate call to only the failed ones). Without a key nothing is deduplicated.
 - Reconnecting Score gives it every tool that is switched on at that moment, including the proposal tools for deletes, team changes, settings and backups. Before you reconnect, switch off any tool you do not want Score to have.
 - No read tool returns a requestId or a draftId yet, so send_request_reminder and remind_form_draft work only when Score already holds the id: from a trigger payload, or because a person gave it.
 - To undo a billed mark, a person reopens the occurrence. Agents cannot enter quantities, defer, reopen or waive directly.
+
+### Onboarding: new company, service, document and envelope (added 30 Nov 2026)
+
+Seven tools. Two are reads, three are proposals and two are acts.
+
+| Tool | Kind | What it does |
+|---|---|---|
+| list_service_catalogue | read | The active services and variants a company can be given, with default fees. Pass companyId to see which are already active. |
+| list_templates | read | Active document templates and the answers each needs. ID-number fields are marked personOnly: leave them for a person. |
+| create_company_proposal | proposes | A new company. When the UEN is in Oakportal's ACRA data, the name, type, incorporation date, SSIC and address are prefilled (the agent's own values win). Refused for a UEN already live or in the recycle bin, a live company with the same name, or a proposal already waiting. Needs companies:create (token creator) and companies:create again for the approver. |
+| add_service_proposal | proposes | Adds a service variant to a company and sets up its billing schedule and cycles. The approver needs services:create, deadlines:create and catalog:read (the fees are re-read when applying). Refused when the company already has that service active, or the fees changed after the proposal. |
+| send_envelope_proposal | proposes | Sends a ready DRAFT envelope to its signers. The approver needs esigning:update. Refused as stale if the envelope was changed after the proposal; nothing is sent. |
+| generate_document | acts | Described in the table above. |
+| prepare_envelope | acts | Described in the table above. |
+
+- **Switch-on:** generate_document and prepare_envelope start off like every act. An Admin switches them on in Setup > MCP and agents ("Acts directly"), then reconnects Score so its token includes them; other tokens must be given them. The five other tools are on by default, but an existing token never gains a tool, so reconnect Score for those too.
+- **Workflow:** (1) generate_document; (2) a person opens the draft in Documents, checks it, fills any ID numbers and finalises it (an agent cannot); (3) prepare_envelope with the finalised document and the signers' contact ids; (4) send_envelope_proposal; (5) a person approves it in the intake inbox, and the envelope is sent as that person. A draft document is refused by prepare_envelope with a message to finalise it first.
+- **ACRA prefill** needs the token creator to hold acra:read, and uses only the ACRA data already synced into Oakportal (no live lookup). With no synced row for the UEN, nothing is prefilled and the agent must give the name.
+- No officers, shareholders or ID numbers can be proposed for a new company; a person adds them after it exists. Restore and purge stay unavailable.
 
 ### Reports back (on by default)
 

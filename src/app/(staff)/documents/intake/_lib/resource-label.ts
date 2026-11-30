@@ -8,6 +8,8 @@ export function resourceLabel(resource: string): string {
     users: "Team member",
     workspace: "Workspace settings",
     backup: "Backup",
+    services: "Client service",
+    esigning: "E-signing envelope",
   };
   return labels[resource] ?? resource.charAt(0).toUpperCase() + resource.slice(1);
 }

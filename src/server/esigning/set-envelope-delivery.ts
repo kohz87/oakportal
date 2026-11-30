@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { accessModeFor } from "./access-mode-for";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
 import { loadEnvelope } from "./load-envelope";
+import { agentActPasses } from "@/lib/permissions/agent-act-passes";
 import { personUserId } from "./person-user-id";
 import { setEnvelopeDeliverySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -15,7 +16,7 @@ const DEFAULT_REMINDER_DAYS = 3;
 // Delivery and completion rules of a draft. Reminders are off when remindersEnabled is false (frequency stored as null).
 export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
   const data = parseOrThrow(setEnvelopeDeliverySchema, input);
-  personUserId(ctx, "change envelopes");
+  if (!agentActPasses(ctx, "prepare_envelope")) personUserId(ctx, "change envelopes");
   await requirePermission(ctx, "esigning", "update");
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);
