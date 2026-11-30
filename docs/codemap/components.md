@@ -19,7 +19,7 @@ src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
-src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, minimise and Close; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
+src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise and Close (maximised is still the floating window, bigger); one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -186,11 +186,32 @@ src/components/score/home/plain-box-label.ts — Action label for the plain box 
 src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source
 src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
 ## src/components/shell/ask-score
-src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question: plain text with line breaks kept, "Answered by Score · time"
-src/components/shell/ask-score/AskScoreAskedNote.tsx — Score's bubble on a question with no answer yet: the answer appears in Score, drafts come back for approval; link to Score
-src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send and on Refresh), question chips and the question box
-src/components/shell/ask-score/AskScoreMessages.tsx — The person's Ask Score questions, each with Score's answer (or note) under it
-src/components/shell/ask-score/AskScoreMessages.test.tsx — Test: answer shown with who and when, note kept when unanswered, answer rendered as text not HTML
+src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question, drawn as Markdown (ScoreMarkdown), with "Answered by Score · time"
+src/components/shell/ask-score/AskScorePendingNote.tsx — Score's status row under an unanswered question: Thinking / Queued with animated dots (hidden from screen readers; the turn's live region speaks), or "Still open in Score" with a link when stale
+src/components/shell/ask-score/AskScoreBudgetContext.ts — React context carrying the table width budget (px) from the maximised Ask Score window to its Markdown tables; undefined in the normal window
+src/components/shell/ask-score/ask-score-table-budget.ts — askScoreTableBudget(): the table width budget for the maximised window from its measured width, undefined when normal, not measured or the panel is no wider than the normal window
+src/components/shell/ask-score/use-ask-score-table-budget.ts — useAskScoreTableBudget(): measures the Ask Score panel width with a ResizeObserver while maximised and returns the table budget
+src/components/shell/ask-score/use-ask-score-maximised.ts — useAskScoreMaximised(): maximised state of the Ask Score window, kept in sessionStorage for the session (storage errors tolerated)
+src/components/shell/ask-score/ask-score-maximise.test.ts — Test: Maximise/Restore label and aria-pressed, sessionStorage restore and failure tolerance, table budget switching with window mode
+src/components/shell/ask-score/ask-score-timing.ts — The Ask Score watch timings: 4 s and 10 s reload pace, 2 minute fast phase, 15 minute stale age and watch cap, failure backoff (4, 8, 16, 30 s) and the five-failure stop
+src/components/shell/ask-score/ask-score-status.ts — askScoreStatus(): the status text and kind (thinking, queued only behind an older open question, stale) for an unanswered question at server time; stale too once polling has stopped
+src/components/shell/ask-score/ask-score-poll-delay.ts — askScorePollDelay(): milliseconds to the next reload (pace, backoff after failures), or null after 15 minutes of watching, five failures, or when no question is open
+src/components/shell/ask-score/ask-score-watch-over.ts — askScoreWatchOver(): whether the window has stopped reloading for good (15 minutes watched or five failures), shared by the poller and the status line
+src/components/shell/ask-score/ask-score-watch-over.test.ts — Test: the 15 minute and five-failure limits
+src/components/shell/ask-score/schedule-ask-score-poll.ts — scheduleAskScorePoll(): plans one reload, waits while the tab is hidden, returns a cancel function
+src/components/shell/ask-score/ask-score-poll-delay.test.ts — Test: poll pace, 15 minute watch cap, failure backoff and the stop after five failures
+src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send, on Refresh and every 4 to 10 s while a recent one is unanswered; backs off on failures and stops after 15 minutes), question chips and the question box
+src/components/shell/ask-score/AskScoreMessages.tsx — The person's Ask Score questions, each with a persistent live region ("Answered: first 60 characters of the question") and Score's answer (or status line) under it
+src/components/shell/ask-score/AskScoreMessages.test.tsx — Test: answer shown with who and when, one live region per question, status line per state (thinking, queued, stale), reduced-motion CSS, answer rendered as text not HTML
+src/components/shell/ask-score/schedule-ask-score-poll.test.ts — Test: one planned reload, backoff, hidden-tab pause, cancel clears the timer and the listener
+src/components/shell/ask-score/ask-score-status.test.ts — Test: Thinking, Queued only behind an older open question, Still open from 15 minutes or once polling has stopped
+src/components/shell/ask-score/ScoreMarkdown.tsx — ScoreMarkdown: Score's answer text parsed (once per text) and drawn as formatted Markdown (the .md block)
+src/components/shell/ask-score/ScoreMarkdown.test.tsx — Test: a Score answer with a table, stacked rows for wide tables, lists, headings, code, safe links, refused javascript: links, HTML kept as text (also inside code spans)
+src/components/shell/ask-score/MarkdownBlocks.tsx — Draws the parsed blocks (headings h3 to h6, paragraphs, code, lists, quotes, rules, tables) with plain elements
+src/components/shell/ask-score/MarkdownInline.tsx — Draws inline Markdown (text, line breaks, code, bold, italic, links with noopener noreferrer nofollow)
+src/components/shell/ask-score/MarkdownList.tsx — Draws a bullet or numbered list with its nested lists
+src/components/shell/ask-score/MarkdownTable.tsx — Draws a GFM table that fits the window: full width, words kept whole, short numbers on one line, per-column alignment, no scroll box; others as MarkdownStackedRows
+src/components/shell/ask-score/MarkdownStackedRows.tsx — Draws a wide table as one small block per row, "Header: value" lines with the header in bold
 src/components/shell/ask-score/AskScoreSuggestions.tsx — Question chips under the Ask Score window; one tap asks
 src/components/shell/ask-score/ask-score-suggestions.ts — Which question chips to offer for the page or client being looked at
 src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action and reports when Score has taken it

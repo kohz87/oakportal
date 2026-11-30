@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { ButtonLink } from "@/components/ui";
+import { Icon } from "@/components/ui/Icon";
+import { AskScoreBudgetContext } from "./ask-score/AskScoreBudgetContext";
 import { AskScoreConnected } from "./ask-score/AskScoreConnected";
+import { useAskScoreMaximised } from "./ask-score/use-ask-score-maximised";
+import { useAskScoreTableBudget } from "./ask-score/use-ask-score-table-budget";
 
 export interface ScorePanelProps {
   label: string;
@@ -15,9 +19,11 @@ export interface ScorePanelProps {
   onClose: () => void;
 }
 
-/** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer appears in Score. Not connected, the window is one block with a Connect Score button. */
+/** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer shows in the window. Not connected, the window is one block with a Connect Score button. */
 export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
+  const [maximised, toggleMaximised] = useAskScoreMaximised();
+  const tableBudget = useAskScoreTableBudget(panelRef, maximised);
 
   // Put focus on the window itself so Escape works from the start.
   useEffect(() => {
@@ -38,7 +44,7 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
   );
 
   return (
-    <aside className="spanel" aria-label="Ask Score" ref={panelRef} tabIndex={-1}>
+    <aside className={maximised ? "spanel max" : "spanel"} aria-label="Ask Score" ref={panelRef} tabIndex={-1}>
       <div className="sp-head">
         <span className="smk">S</span>
         <div className="flex-fill">
@@ -48,6 +54,15 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
         <ButtonLink href="/setup/mcp" variant="ghost" size="sm">
           Settings
         </ButtonLink>
+        <button
+          type="button"
+          className="iconbtn sp-maxbtn"
+          onClick={toggleMaximised}
+          aria-label={maximised ? "Restore" : "Maximise"}
+          title={maximised ? "Restore the window size" : "Make the window bigger"}
+        >
+          <Icon name={maximised ? "restore" : "maximise"} size={16} />
+        </button>
         <button type="button" className="iconbtn" onClick={onMinimise} aria-label="Minimise Score" title="Minimise">
           –
         </button>
@@ -62,7 +77,9 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
         </button>
       </div>
       {connected ? (
-        <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
+        <AskScoreBudgetContext.Provider value={tableBudget}>
+          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
+        </AskScoreBudgetContext.Provider>
       ) : (
         <div className="sp-body">
           <div className="s-intro">

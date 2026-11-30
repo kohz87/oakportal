@@ -11,7 +11,7 @@ export async function listAskScoreTurns(ctx: Ctx): Promise<AskScoreTurn[]> {
     where: { kind: "ASK_SCORE", createdById: userId, question: { not: null } },
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true },
+    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true, status: true },
   });
   return rows.reverse().map((row) => ({ ...row, question: row.question ?? "" }));
 }

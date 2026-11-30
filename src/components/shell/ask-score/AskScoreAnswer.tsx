@@ -1,3 +1,4 @@
+import { ScoreMarkdown } from "./ScoreMarkdown";
 import { formatDateTime } from "@/lib/time/format-date-time";
 
 export interface AskScoreAnswerProps {
@@ -5,13 +6,13 @@ export interface AskScoreAnswerProps {
   answeredAt: Date | null;
 }
 
-// Score's answer under a question. Plain text only: React escapes it, and the stylesheet keeps its line breaks.
+// Score's answer under a question, drawn as Markdown (tables, lists, bold, code, safe links) the way it reads in Score.
 export function AskScoreAnswer({ answer, answeredAt }: AskScoreAnswerProps) {
   return (
     <div className="cm s">
       <span className="smk sm">S</span>
       <div className="sa">
-        <p className="ask-answer">{answer}</p>
+        <ScoreMarkdown text={answer} />
         <span className="s">Answered by Score{answeredAt ? " · " + formatDateTime(new Date(answeredAt)) : ""}</span>
       </div>
     </div>

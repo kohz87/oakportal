@@ -57,9 +57,32 @@ a.sa-r:hover{background:var(--soft)}
 .score-hand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.score-hand .s{min-width:0;overflow-wrap:anywhere}
 .sp-in .ask-form{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.ask-form form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.ask-form form textarea{flex:1 1 200px;min-width:0;min-height:44px;resize:none;border-radius:14px}.ask-form .s{flex:1 0 100%}
 @media(max-width:900px){.spanel{right:8px;left:8px;width:auto;height:72vh;bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px))}.sfab{bottom:calc(var(--dock-h) + env(safe-area-inset-bottom,0px));right:14px;height:var(--fab-h)}.sfab .k{display:none}}
+/* Maximised: still the floating window on the same layer, only bigger. On desktop it keeps clear of the left dock (86px wide, 16px in) so the dock stays usable; on phones it fills what the top of the screen and the bottom dock leave. Sizes are explicit (not auto) so they can animate. */
+@media(min-width:601px){.spanel.max{width:calc(100% - max(16px,env(safe-area-inset-left,0px)) - 102px - max(24px,env(safe-area-inset-right,0px)));height:calc(100vh - 48px);height:calc(100dvh - 48px)}}
+@media(min-width:601px) and (max-width:900px){.spanel.max{width:auto;height:calc(100vh - var(--dock-h) - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - var(--dock-h) - 8px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:no-preference){.spanel{transition:width .15s ease,height .15s ease}}
+@media(pointer:coarse){.sp-head .iconbtn{width:44px;height:44px}}
+/* Maximise means little on a phone, and a fourth 44px button squeezes "Ask Score" onto two lines. At 600px and below a remembered maximised window shows at its normal size (the .max sizes above start at 601px), so it can't get stuck without a Restore button. */
+@media(max-width:600px){.sp-head .sp-maxbtn{display:none}}
+/* The title never breaks onto two lines; on the narrowest phones the header buttons sit a little closer to leave it room. */
+.sp-head b{white-space:nowrap}
+@media(max-width:400px){.sp-head{gap:6px}}
 .smk.lg{width:40px;height:40px;border-radius:12px;font-size:18px}
 .smk.sm{width:24px;height:24px;border-radius:7px;font-size:11px}
 .sp-head .smk{width:30px;height:30px;border-radius:9px}
 .ask-turn{display:flex;flex-direction:column;gap:14px}
-.ask-answer{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-answer{margin:0;overflow-wrap:anywhere}
+.md>*{margin:0}.md>*+*{margin-top:8px}.md ul,.md ol{padding-left:20px}.md li+li{margin-top:2px}.md li>ul,.md li>ol{margin-top:2px}
+.md a{color:var(--blue);text-decoration:underline}.md hr{border:0;border-top:1px solid var(--hair)}.md blockquote,.md blockquote>*{margin:0}.md blockquote>*+*{margin-top:8px}.md blockquote{padding-left:10px;border-left:3px solid var(--hair);color:var(--muted)}
+.md .md-h{font-size:14px;font-weight:600;line-height:1.4}.md .md-h1{font-size:15.5px}.md .md-h2{font-size:14.5px}.md .md-h4,.md .md-h5,.md .md-h6{font-size:13px;color:var(--muted)}
+.md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--soft);border-radius:5px;padding:1px 4px}
+.md pre{padding:8px 10px;background:var(--soft);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}.md pre code{background:none;padding:0}
+/* Up to five columns (ten when maximised): full width, cells wrap at word breaks (break-word keeps words and amounts whole; "anywhere" would squeeze the columns to one letter), short numbers stay on one line. Wider tables are stacked rows (.md-stack). The window never scrolls sideways or holds a scroll box inside it. Its own class, not table.t (cards on a phone). */
+.md-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+.md-table th,.md-table td{padding:7px 9px;border:1px solid var(--hair);text-align:left;vertical-align:top;overflow-wrap:break-word;min-width:0}.md-table a,.md-table code{overflow-wrap:anywhere}.md-table .md-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.md-table th{font-weight:600;color:var(--muted);background:var(--soft)}.md-table .md-right{text-align:right}.md-table .md-center{text-align:center}
+.md-stack{display:flex;flex-direction:column;gap:6px}.md-rec{padding:7px 9px;border:1px solid var(--hair);border-radius:8px;font-size:13px;overflow-wrap:break-word}.md-rec>div+div{margin-top:2px}
+.ask-status{margin:0;color:var(--muted);font-size:13.5px}.ask-dots{display:inline-flex;margin-left:1px}.ask-dots i{font-style:normal;animation:ask-dot 1.2s infinite both;opacity:.2}.ask-dots i:nth-child(2){animation-delay:.2s}.ask-dots i:nth-child(3){animation-delay:.4s}
+@keyframes ask-dot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ask-dots i{display:none}.ask-dots::after{content:"…"}}
 .ask-refresh{display:flex;justify-content:flex-end;align-items:center;gap:8px}

@@ -186,6 +186,30 @@ src/lib/log/error-code-of.ts — Short string code of a thrown value, if any
 src/lib/log/first-line.ts — First non-empty line of a text, shortened, for safe logging
 src/lib/log/log-unexpected-error.ts — Logs an unexpected error once through the redacting logger and returns an 8-character error id
 
+## src/lib/markdown
+src/lib/markdown/markdown-types.ts — The Markdown tree types (blocks and inline nodes) Score answers are parsed into
+src/lib/markdown/parse-markdown.ts — parseMarkdown(): answer text to blocks (headings, paragraphs, fences, lists, quotes, rules, GFM tables), linear and depth-capped
+src/lib/markdown/parse-markdown-inline.ts — parseMarkdownInline(): bold, italic, code, links and line breaks; HTML stays text
+src/lib/markdown/parse-markdown-list.ts — parseMarkdownList(): bullet and numbered lists, nested by indent up to three levels
+src/lib/markdown/parse-markdown-table.ts — parseMarkdownTable(): a GFM pipe table (header, separator with alignment, padded rows) or null
+src/lib/markdown/split-markdown-table-row.ts — splitMarkdownTableRow(): the cells of one table row, with \| kept as a pipe
+src/lib/markdown/match-markdown-heading.ts — matchMarkdownHeading(): a # to ###### heading line and its level
+src/lib/markdown/match-markdown-list-item.ts — matchMarkdownListItem(): a list line with its indent, kind, number and text
+src/lib/markdown/match-markdown-link.ts — matchMarkdownLink(): reads [label](url "title") with bounded scans
+src/lib/markdown/is-markdown-rule.ts — isMarkdownRule(): a --- or *** or ___ thematic break line
+src/lib/markdown/starts-markdown-block.ts — startsMarkdownBlock(): whether a line opens its own block and so ends a paragraph
+src/lib/markdown/find-markdown-emphasis-end.ts — findMarkdownEmphasisEnd(): the closing * or _ of an emphasis run, remembering misses
+src/lib/markdown/find-markdown-code-end.ts — findMarkdownCodeEnd(): the closing backtick run of a code span, remembering misses
+src/lib/markdown/safe-markdown-url.ts — safeMarkdownUrl(): the parsed address if it is http(s):// or mailto:, else null (slashless "https:x", relative and control-character forms refused)
+src/lib/markdown/is-numeric-markdown-cell.ts — isNumericMarkdownCell(): whether a table cell is one short number or amount (16 characters or fewer), so it stays on one line
+src/lib/markdown/markdown-table-fits.ts — markdownTableFits(): whether a table can sit side by side in the answer window (five columns or fewer, or up to ten when the caller passes a budget above the normal 240px for the maximised window, and the longest words, capitals counted wider, fit the budget); wider ones become stacked rows
+src/lib/markdown/parse-markdown.test.ts — Test: tables, lists, code fences, quotes, headings, HTML kept as text, 4000-character pathological inputs well under 250 ms
+src/lib/markdown/parse-markdown-inline.test.ts — Test: inline formatting, links (http ok, javascript: data: vbscript: refused), raw HTML as text
+src/lib/markdown/safe-markdown-url.test.ts — Test: the link scheme allow-list and its refusals (slashless https:, whitespace and control-character tricks)
+src/lib/markdown/parse-markdown-limits.test.ts — Test: every safety limit fails a test when removed (quote and inline depth, 20 columns, 200 rows, link label and address length, code and emphasis memos, linear growth from 1000 to 4000 characters)
+src/lib/markdown/is-numeric-markdown-cell.test.ts — Test: which table cells count as short numbers
+src/lib/markdown/markdown-table-fits.test.ts — Test: which tables stay side by side and which become stacked rows
+
 ## src/lib/mail
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector

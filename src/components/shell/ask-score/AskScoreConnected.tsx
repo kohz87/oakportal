@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { listAskScoreAction } from "@/app/(staff)/_score/actions/list-ask-score-action";
-import type { AskScoreTurn } from "@/lib/score/ask-score-turn";
+import type { AskScoreList, AskScoreTurn } from "@/lib/score/ask-score-turn";
 import { AskScoreMessages } from "./AskScoreMessages";
 import { AskScoreQuestionForm } from "./AskScoreQuestionForm";
 import { AskScoreSuggestions } from "./AskScoreSuggestions";
 import { askScoreSuggestions } from "./ask-score-suggestions";
+import { ASK_SCORE_TIMING } from "./ask-score-timing";
+import { askScoreWatchOver } from "./ask-score-watch-over";
+import { scheduleAskScorePoll } from "./schedule-ask-score-poll";
 
 export interface AskScoreConnectedProps {
   path: string;
@@ -18,33 +21,81 @@ export interface AskScoreConnectedProps {
 }
 
 // The connected Ask Score window: the intro until the first question, the person's questions with Score's answer under
-// each (or Score's note until it answers), the question chips, and the question box. Questions load when the window
-// opens, after each send, and on Refresh; there is no polling.
+// each (or a status line until it answers), the question chips, and the question box. Questions load when the window
+// opens, after each send, on Refresh, and while a recent question is unanswered (every 4 s at first, then every 10 s,
+// paused while the tab is hidden). Watching stops 15 minutes after the window opened or the newest send. A failed load is
+// retried after 4, 8, 16 and 30 s; the fifth in a row stops it and says so, and only a load that works starts it again.
 export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskScoreConnectedProps) {
   const [turns, setTurns] = useState<AskScoreTurn[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
+  // Loads that failed in a row (a rejected call counts like a null answer); a load that works sets it back to 0.
+  const [failures, setFailures] = useState(0);
+  // Server time as of the last load, one value for every row, so the stale check needs no timer of its own.
+  const [now, setNow] = useState(() => new Date());
+  // The server's clock at the last load and the local time then: server time between loads is the former plus the
+  // time passed here since, a duration, so a wrong clock in the browser changes no question's age.
+  const clock = useRef({ server: Date.now(), local: Date.now() });
+  // When the window opened or the newest question was sent: the 15 minute watch is counted from here.
+  const watchStart = useRef(Date.now());
+  // True once the 15 minutes are used up (set by the planner, so it agrees with it to the millisecond). Open questions then say
+  // "Still open in Score" instead of "Thinking", because nothing reloads them any more. A new send starts the watch again.
+  const [watchOver, setWatchOver] = useState(false);
+  // Set at once when a load starts. The effect below cancels its timer only after React commits refreshing, and a timer or
+  // visibilitychange firing in that gap is stopped by this flag.
+  const inFlight = useRef(false);
   // Only the newest load may set the turns, so a slow older response cannot overwrite a newer one.
   const latest = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
+  const serverNow = useCallback(() => new Date(clock.current.server + (Date.now() - clock.current.local)), []);
+
   const refresh = useCallback(async () => {
     const mine = ++latest.current;
     setRefreshing(true);
+    inFlight.current = true;
+    let loaded: AskScoreList | null = null;
     try {
-      const loaded = await listAskScoreAction();
-      if (mine !== latest.current) return;
-      if (loaded) setTurns(loaded);
-      setLoadFailed(loaded === null);
-    } finally {
-      if (mine === latest.current) setRefreshing(false);
+      loaded = await listAskScoreAction();
+    } catch {
+      // Offline, a dropped connection or a redeploy: the same as a failed load.
     }
-  }, []);
+    // A newer load owns the state and the flags; this one's result, good or bad, is dropped.
+    if (mine !== latest.current) return;
+    if (loaded) {
+      clock.current = { server: new Date(loaded.now).getTime(), local: Date.now() };
+      setTurns(loaded.turns);
+      setFailures(0);
+    } else {
+      // Past the 15 minute watch no retry is planned, so one failure is already the final one and says so.
+      const watched = Date.now() - watchStart.current;
+      setFailures((n) => (watched >= ASK_SCORE_TIMING.staleMs ? ASK_SCORE_TIMING.maxFailures : n + 1));
+    }
+    setNow(serverNow());
+    inFlight.current = false;
+    setRefreshing(false);
+  }, [serverNow]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // Plans the next reload once the current one is done. A load ending changes refreshing, which plans again.
+  useEffect(() => {
+    if (refreshing) return;
+    if (askScoreWatchOver(Date.now() - watchStart.current, 0)) setWatchOver(true);
+    return scheduleAskScorePoll({
+      turns,
+      failures,
+      now: serverNow,
+      watchedMs: () => Date.now() - watchStart.current,
+      isHidden: () => document.visibilityState === "hidden",
+      load: () => {
+        if (!inFlight.current) void refresh();
+      },
+      target: document,
+    });
+  }, [turns, refreshing, failures, refresh, serverNow]);
 
   function pick(question: string) {
     // A send still in flight (the form marks itself) ignores another chip tap, so one tap asks one question.
@@ -60,22 +111,22 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskS
           <div className="s-intro">
             <b>Ask about anything in Oakportal</b>
             <span>
-              Score answers with the access of the person who connected it, which can include records you can&apos;t open. Anything
-              it drafts waits for your approval.
+              Score answers with the access of the person who connected it, which can include records you can&apos;t open. Drafts that
+              change records come back to the intake inbox for approval.
             </span>
           </div>
         ) : null}
         <div className="ask-refresh">
-          {loadFailed ? (
+          {failures >= ASK_SCORE_TIMING.maxFailures ? (
             <span className="s" role="alert">
-              Could not load your questions.
+              Couldn&apos;t check for answers. Refresh to try again.
             </span>
           ) : null}
           <Button type="button" variant="ghost" size="sm" disabled={refreshing} onClick={() => void refresh()}>
             {refreshing ? "Refreshing…" : "Refresh"}
           </Button>
         </div>
-        <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} />
+        <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} now={now} watchOver={watchOver || failures >= ASK_SCORE_TIMING.maxFailures} />
         <AskScoreSuggestions questions={askScoreSuggestions(path, companyId)} onPick={pick} />
       </div>
       <div className="sp-in">
@@ -86,7 +137,11 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskS
           placeholder={"Ask Score about " + (companyId ? "this client" : "anything") + "…"}
           formRef={formRef}
           textRef={textRef}
-          onAsked={() => void refresh()}
+          onAsked={() => {
+            watchStart.current = Date.now();
+            setWatchOver(false);
+            void refresh();
+          }}
         />
       </div>
     </>
