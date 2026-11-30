@@ -25,4 +25,10 @@ describe("safe migrations", () => {
     const applied = ["20261201140000_agent_action_receipts", "20261201150000_score_job_answers"];
     expect(firstUnsafeMigration(applied, "20261201140000_agent_action_receipts", "20261201150000_score_job_answers")).toBeNull();
   });
+
+  it("lists the ask score hidden migration (one nullable column), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261201160000_ask_score_hidden");
+    const applied = ["20261201150000_score_job_answers", "20261201160000_ask_score_hidden"];
+    expect(firstUnsafeMigration(applied, "20261201150000_score_job_answers", "20261201160000_ask_score_hidden")).toBeNull();
+  });
 });

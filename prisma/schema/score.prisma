@@ -53,6 +53,8 @@ model ScoreJobLink {
   answeredAt  DateTime?
   // Kept for the audit trail; the window always says "Answered by Score".
   answeredBy  String?
+  // Set when the person chose Clear in the Ask Score window: the question leaves the window but stays in Earlier questions.
+  hiddenAt    DateTime?
   workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
   createdBy   User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
 

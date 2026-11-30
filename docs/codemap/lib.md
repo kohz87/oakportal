@@ -204,6 +204,10 @@ src/lib/markdown/is-markdown-rule.ts — isMarkdownRule(): a --- or *** or ___ t
 src/lib/markdown/starts-markdown-block.ts — startsMarkdownBlock(): whether a line opens its own block and so ends a paragraph
 src/lib/markdown/find-markdown-emphasis-end.ts — findMarkdownEmphasisEnd(): the closing * or _ of an emphasis run, remembering misses
 src/lib/markdown/find-markdown-code-end.ts — findMarkdownCodeEnd(): the closing backtick run of a code span, remembering misses
+src/lib/markdown/neutralise-markdown.ts — neutraliseMarkdown(): Markdown made safe to write into a downloaded .md file (fences kept, open fence closed, other lines through the line and inline steps)
+src/lib/markdown/neutralise-markdown-line.ts — neutraliseMarkdownLine(): one non-fenced line; keeps quote markers, drops a link reference definition with a refused address
+src/lib/markdown/neutralise-markdown-inline.ts — neutraliseMarkdownInline(): code spans kept, images become alt text, links keep only http/https/mailto addresses, < and > become entities
+src/lib/markdown/neutralise-markdown.test.ts — Test: raw HTML, code kept, scripted links, remote images, reference definitions, open fences
 src/lib/markdown/safe-markdown-url.ts — safeMarkdownUrl(): the parsed address if it is http(s):// or mailto:, else null (slashless "https:x", relative and control-character forms refused)
 src/lib/markdown/is-numeric-markdown-cell.ts — isNumericMarkdownCell(): whether a table cell is one short number or amount (16 characters or fewer), so it stays on one line
 src/lib/markdown/markdown-table-fits.ts — markdownTableFits(): whether a table can sit side by side in the answer window (five columns or fewer, or up to ten when the caller passes a budget above the normal 240px for the maximised window, and the longest words, capitals counted wider, fit the budget); wider ones become stacked rows
@@ -644,7 +648,7 @@ src/lib/score/is-cloud-metadata-address.ts — Names the cloud IPv6 metadata add
 src/lib/score/is-score-tls-error.ts — Tells a certificate-not-trusted TLS failure from other network errors
 src/lib/score/assert-score-host.ts — Allows loopback for Score, a private address for a listed SCORE_TRIGGER_ORIGINS https origin, otherwise applies the connector host rule.
 src/lib/score/build-trigger-body.test.ts — Tests for the body builder and clipping.
-src/lib/score/build-trigger-body.ts — Builds the raw JSON trigger body.
+src/lib/score/build-trigger-body.ts — Builds the raw JSON trigger body, with the fixed kind word, reference, title, link and clipped details.
 src/lib/score/clip-text.ts — Trims and cuts text to a limit.
 src/lib/score/decode-webhook-secret.test.ts — Tests for the secret decoder.
 src/lib/score/decode-webhook-secret.ts — Decodes a whsec_ secret to its key bytes.
@@ -656,13 +660,18 @@ src/lib/score/score-action-error.ts — Maps a thrown error to a Score action st
 src/lib/score/score-action-state.ts — The state type returned by Score server actions.
 src/lib/score/score-failure-code.ts — Maps a failed response to Score's error code.
 src/lib/score/score-failure-message.ts — The sentence shown for each Score failure code.
+src/lib/score/ask-score-history.ts — Row and page types for the Earlier questions page and exports, with the page size (25) and export cap (5000)
+src/lib/score/ask-score-history-status.ts — The plain status word (answered, queued, waiting) shared by the page and the CSV
 src/lib/score/ask-score-turn.ts — One Ask Score question with its answer (the window's view type)
 src/lib/score/score-job-view.ts — The job view type for the working strip.
 src/lib/score/send-trigger.test.ts — Mocked-fetch tests for signing, refusals and timeouts.
 src/lib/score/send-trigger.ts — Signed POST to a Score trigger with timeout and no redirects.
 src/lib/score/sign-webhook.test.ts — Signature test against a computed vector.
 src/lib/score/sign-webhook.ts — Standard Webhooks v1 signature over id, timestamp and body.
-src/lib/score/trigger-kinds.ts — The six Score trigger kinds and their labels.
+src/lib/score/trigger-kinds.ts — The seven Score trigger kinds, the six work kinds that share one trigger, and their labels.
+src/lib/score/trigger-body-kinds.ts — The fixed "kind" word each trigger body carries, mapped from the trigger kind (never typed or an ID number).
+src/lib/score/score-templates.ts — The two ready-made Score templates, the field mapping and the team advice, word for word as in docs/SCORE-SETUP.md.
+src/lib/score/score-templates.test.ts — Tests that the templates match docs/SCORE-SETUP.md word for word, name only catalogue tools with their inputs, and keep the wording the agents rely on.
 src/lib/auth/rate-limit/consume-rate-limit.ts — Takes one rate-limit slot atomically under an advisory lock per key
 src/lib/score/assert-score-host.test.ts — Tests for the Score host rule (loopback literals, ports, vetted address)
 src/lib/score/create-pinned-fetch.ts — POST that connects to the vetted IP (fixed lookup), adds Score's CA for listed origins and caps the answer

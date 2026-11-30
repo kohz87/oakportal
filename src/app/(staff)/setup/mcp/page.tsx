@@ -13,6 +13,7 @@ import { ConnectedAgentsCard } from "./_components/ConnectedAgentsCard";
 import { McpServerHero } from "./_components/McpServerHero";
 import { NewAgentTokenButton } from "./_components/NewAgentTokenButton";
 import { ScoreHeadControl } from "./_components/ScoreHeadControl";
+import { ScoreTemplatesCard } from "./_components/ScoreTemplatesCard";
 import { ScoreTriggersCard } from "./_components/ScoreTriggersCard";
 import { ToolToggleList } from "./_components/ToolToggleList";
 import { tokenRows } from "./_lib/token-rows";
@@ -39,7 +40,7 @@ export default async function Page() {
     throw err;
   }
   const now = new Date();
-  const rows = tokenRows(tokens, now);
+  const rows = tokenRows(tokens, now, connection?.token?.id ?? null);
   const activeAgents = rows.filter((row) => row.canRevoke).length;
   const enabledTools = tools.filter((tool) => tool.enabled).map((tool) => ({ name: tool.name, title: tool.title }));
   const connected = connection?.status === "CONNECTED";
@@ -86,7 +87,10 @@ export default async function Page() {
         <Card title="Tools agents can use" subtitle="Write tools always wait for a person to approve">
           <ToolToggleList tools={tools} />
         </Card>
-        <ScoreTriggersCard triggers={triggers} />
+        <div className="stack">
+          <ScoreTriggersCard triggers={triggers} />
+          <ScoreTemplatesCard />
+        </div>
       </div>
     </>
   );

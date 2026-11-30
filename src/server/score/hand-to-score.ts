@@ -24,7 +24,7 @@ export async function handToScore(ctx: Ctx, input: unknown): Promise<HandToScore
   }
   await loadScoreTrigger(ctx, data.kind);
   const payload = await buildHandPayload(ctx, data.kind, data.resourceId);
-  const body = buildTriggerBody(payload);
+  const body = buildTriggerBody(payload, data.kind);
   const outcome = await callScoreTrigger(ctx, {
     kind: data.kind,
     body,

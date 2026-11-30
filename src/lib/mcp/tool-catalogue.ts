@@ -59,6 +59,13 @@ export const MCP_TOOL_CATALOGUE: readonly McpToolDefinition[] = [
     resource: "vault",
   },
   {
+    name: "get_document",
+    title: "Get document",
+    description: "Read one vault document's details: name, category, status, company and dates. Never the file itself.",
+    kind: "read",
+    resource: "vault",
+  },
+  {
     name: "request_documents_proposal",
     title: "Propose a document request",
     description: "Propose a request to a client for documents. A person approves it before anything is sent.",

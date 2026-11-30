@@ -10,6 +10,7 @@ import { MarkdownTable } from "./MarkdownTable";
 
 // The connected body pulls in server actions and the database client, which a markup test does not need.
 vi.mock("./AskScoreConnected", () => ({ AskScoreConnected: () => null }));
+vi.mock("./AskScoreClearConfirm", () => ({ AskScoreClearConfirm: () => null }));
 
 const props = { label: "Home", connected: false, path: "/", scoreBaseUrl: null, onMinimise: () => {}, onClose: () => {} };
 const t = (s: string): MdInline[] => [{ type: "text", text: s }];

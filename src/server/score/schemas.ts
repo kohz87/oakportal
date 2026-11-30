@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { SCORE_TRIGGER_KINDS } from "@/lib/score/trigger-kinds";
+import { SCORE_TRIGGER_KINDS, SCORE_WORK_KINDS } from "@/lib/score/trigger-kinds";
 
-export const HAND_KINDS = ["HAND_COMPANY", "OVERDUE_DEADLINES", "DECLINED_ENVELOPE", "INTAKE_ITEM", "PIPELINE_STEP", "VAULT_DOCUMENT"] as const;
+// The kinds that can be handed to Score are the work kinds; one list, so they cannot drift apart.
+export const HAND_KINDS = SCORE_WORK_KINDS;
 export const SCORE_RESOURCES = ["companies", "deadlines", "esigning", "intake", "tasks", "vault", "ask"] as const;
 
 const idText = z.string().trim().min(1).max(64);
@@ -34,5 +35,8 @@ export const listScoreJobsSchema = z.object({
   resource: z.enum(SCORE_RESOURCES).optional(),
   resourceId: idText.optional(),
 });
+
+// Ask Score is not a work kind, so it cannot be the source or the target of a copy.
+export const shareWorkTriggerSchema = z.object({ kind: z.enum(SCORE_WORK_KINDS) });
 
 export const kindOnlySchema = z.object({ kind: z.enum(SCORE_TRIGGER_KINDS) });

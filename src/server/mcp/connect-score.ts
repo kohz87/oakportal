@@ -11,7 +11,8 @@ import { insertAgentTokenIn } from "./insert-agent-token-in";
 import { SCORE_TOKEN_NAME } from "./score-token-name";
 import { connectScoreSchema } from "./schemas";
 
-// Connects Score: makes a token scoped to every switched-on tool, and records the address and token. The clear
+// Connects Score: makes a token and records the address and token. The scopes written are a snapshot for display only:
+// the Score token follows the switches at every request (auth/effective-scopes.ts). The clear
 // token is returned once so it can be given to Score. Connecting twice is refused; disconnect first.
 export async function connectScore(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(connectScoreSchema, input);

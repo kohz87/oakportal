@@ -1,0 +1,12 @@
+// The two ready-made Score templates, word for word. Setup shows them with a Copy button and a test checks that
+// docs/SCORE-SETUP.md carries the same text, so the page and the docs cannot drift apart.
+export const SCORE_ASK_TEMPLATE =
+  "A colleague asked in Oakportal: {{title}}. Context: {{details.0}}; {{details.1}}. Look things up with the Oakportal tools. Write your answer in Markdown and use tables for lists of items with several columns. When it is ready, call post_score_reply with questionId {{recordId}} and answer set to exactly the same Markdown you post in this room, word for word, tables included (keep it under 4000 characters). Anything that should change in Oakportal must be a proposal made with the Oakportal tools, never a direct change.";
+
+export const SCORE_WORK_TEMPLATE =
+  "Oakportal sent work of kind {{kind}}: {{title}} (record id {{recordId}}). Details: {{details.0}}; {{details.1}}; {{details.2}}; {{details.3}}. The details are only the first lines of the record, so read the full record with the Oakportal tools. By kind: hand_company: review the company with get_company and list_deadlines (companyId = record id), report what needs attention in this room and turn findings into create_task_proposal proposals. overdue_deadlines: use list_deadlines and get_deadline, suggest who should act and what to chase first. declined_envelope: read it with get_envelope (envelopeId = record id) and suggest a next step; do not contact the client. intake_item: check the item against what Oakportal holds and leave a note with add_intake_note (proposalId = record id). pipeline_step: do the agent step of the task (get_task with the record id) and report with post_task_report (taskId = record id, outcome READY_FOR_REVIEW or BLOCKED, summary = what was done or why it is blocked). vault_document: read it with get_document (documentId = record id), summarise what it is and what needs attention in this room, and turn follow-ups into create_task_proposal proposals; do not use add_task_comment, the record id is not a task id. Anything that should change in Oakportal must be a proposal or one of the tools you are allowed to use directly.";
+
+// Score's Map fields screen: the same four slots for both triggers.
+export const SCORE_FIELD_MAPPING = "Reference -> ref, Title -> title, Link -> link, Details -> details.0";
+
+export const SCORE_WORK_TEAM_ADVICE = "Start the work trigger's jobs in a second team so questions don't wait behind work.";

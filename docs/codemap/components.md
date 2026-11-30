@@ -187,6 +187,7 @@ src/components/score/home/plain-box-hint.ts — the "next step" sentence under t
 src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
 ## src/components/shell/ask-score
 src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question, drawn as Markdown (ScoreMarkdown), with "Answered by Score · time"
+src/components/shell/ask-score/AskScoreClearConfirm.tsx — The one-line "Clear these questions from the window?" confirm under the Ask Score header (Clear / Keep, no browser confirm)
 src/components/shell/ask-score/AskScorePendingNote.tsx — Score's status row under an unanswered question: Thinking / Queued with animated dots (hidden from screen readers; the turn's live region speaks), or "Still open in Score" with a link when stale
 src/components/shell/ask-score/AskScoreBudgetContext.ts — React context carrying the table width budget (px) from the maximised Ask Score window to its Markdown tables; undefined in the normal window
 src/components/shell/ask-score/ask-score-table-budget.ts — askScoreTableBudget(): the table width budget for the maximised window from its measured width, undefined when normal, not measured or the panel is no wider than the normal window

@@ -6,6 +6,7 @@ import { companyOfficerProposalTool } from "./company-officer-proposal";
 import { createTaskProposalTool } from "./create-task-proposal";
 import { getCompanyTool } from "./get-company";
 import { getDeadlineTool } from "./get-deadline";
+import { getDocumentTool } from "./get-document";
 import { getEnvelopeTool } from "./get-envelope";
 import { getTaskTool } from "./get-task";
 import { listClientServicesTool } from "./list-client-services";
@@ -61,6 +62,7 @@ export const MCP_TOOL_HANDLERS: readonly McpToolHandler[] = [
   createTaskProposalTool,
   logCommunicationProposalTool,
   listDocumentsTool,
+  getDocumentTool,
   requestDocumentsProposalTool,
   addTaskCommentTool,
   postTaskReportTool,

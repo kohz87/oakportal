@@ -16,11 +16,14 @@ export function buildAskPayload(input: AskPayloadInput): string {
   const details = ["Looking at: " + (input.title || input.path)];
   if (input.companyName) details.push("Company: " + input.companyName);
   details.push("Question: " + input.question);
-  return buildTriggerBody({
-    ref: "Ask Score",
-    recordId: input.questionId,
-    title: input.question,
-    link: appLink(input.path),
-    details,
-  });
+  return buildTriggerBody(
+    {
+      ref: "Ask Score",
+      recordId: input.questionId,
+      title: input.question,
+      link: appLink(input.path),
+      details,
+    },
+    "ASK_SCORE",
+  );
 }

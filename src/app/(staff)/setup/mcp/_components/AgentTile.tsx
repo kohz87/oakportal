@@ -17,7 +17,7 @@ export function AgentTile({ row }: { row: TokenDisplayRow }) {
         </span>
       </span>
       <span className="pills">
-        <Pill tone="violet">{row.toolCount === 1 ? "1 tool" : row.toolCount + " tools"}</Pill>
+        <Pill tone="violet">{row.followsSwitches ? "Follows the switches" : row.toolCount === 1 ? "1 tool" : row.toolCount + " tools"}</Pill>
       </span>
       <span className="mcp-meta">Last used {row.lastUsed} · expires {row.expires}</span>
       <span className="acts">

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { ButtonLink } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Button, ButtonLink } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { AskScoreBudgetContext } from "./ask-score/AskScoreBudgetContext";
+import { AskScoreClearConfirm } from "./ask-score/AskScoreClearConfirm";
 import { AskScoreConnected } from "./ask-score/AskScoreConnected";
 import { useAskScoreMaximised } from "./ask-score/use-ask-score-maximised";
 import { useAskScoreTableBudget } from "./ask-score/use-ask-score-table-budget";
@@ -24,6 +25,9 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
   const panelRef = useRef<HTMLElement>(null);
   const [maximised, toggleMaximised] = useAskScoreMaximised();
   const tableBudget = useAskScoreTableBudget(panelRef, maximised);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  // Counts the clears, so the questions inside reload (and show none) when one finishes.
+  const [clears, setClears] = useState(0);
 
   // Put focus on the window itself so Escape works from the start.
   useEffect(() => {
@@ -51,6 +55,11 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
           <b>Ask Score</b>
           <span>Looking at: {label}</span>
         </div>
+        {connected ? (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmingClear(true)} title="Hide your questions from this window">
+            Clear
+          </Button>
+        ) : null}
         <ButtonLink href="/setup/mcp" variant="ghost" size="sm">
           Settings
         </ButtonLink>
@@ -76,9 +85,18 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
           ×
         </button>
       </div>
+      {connected && confirmingClear ? (
+        <AskScoreClearConfirm
+          onCancel={() => setConfirmingClear(false)}
+          onCleared={() => {
+            setConfirmingClear(false);
+            setClears((n) => n + 1);
+          }}
+        />
+      ) : null}
       {connected ? (
         <AskScoreBudgetContext.Provider value={tableBudget}>
-          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} />
+          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} clears={clears} />
         </AskScoreBudgetContext.Provider>
       ) : (
         <div className="sp-body">

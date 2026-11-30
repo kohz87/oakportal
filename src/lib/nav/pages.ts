@@ -4,6 +4,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "dashboard", label: "Home", section: "home", path: "/" },
   { id: "signature", label: "Signature specimen", section: "profile", path: "/profile/signature", hidden: true, parent: "dashboard" },
   { id: "assistant", label: "Business Assistant", section: "profile", path: "/profile/assistant", hidden: true, parent: "dashboard" },
+  { id: "askscore", label: "Earlier Ask Score questions", section: "profile", path: "/score/questions", hidden: true, parent: "dashboard" },
   { id: "clientlink", label: "Client link on a phone", section: "clients", path: "/preview", hidden: true, parent: "companies" },
 
   { id: "companies", label: "Companies", section: "clients", path: "/companies" },

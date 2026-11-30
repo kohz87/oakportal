@@ -37,6 +37,7 @@ tests/integration/contacts-crud.test.ts — Tests for the contact services, merg
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
 tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
+tests/integration/mcp-get-document.test.ts — integration: get_document returns safe vault document details and refuses a creator who cannot read the vault
 tests/integration/mcp-generate-document.test.ts — integration: generate_document and list_templates, with ID-number answers refused
 tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope builds a draft with server-resolved signers and never sends
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
@@ -406,6 +407,7 @@ scripts/migration/verify/target/load-live-account-codes.ts — live account code
 
 ## tests/integration
 tests/integration/intake-agent-appliers.test.ts — integration tests: approving agent task and document-request proposals (recipients listed, none mailed unlisted)
+tests/integration/mcp-score-follows-switches.test.ts — the Score connection token follows the switches, hand-made and revoked tokens do not (1 test)
 tests/integration/mcp-server.test.ts — integration tests for the endpoint (11 tests)
 
 ## tests/migration
@@ -440,6 +442,7 @@ scripts/migration/fixture/seed/seed-vault-extras.ts — Processing records for t
 ## scripts/migration/verify/compare
 scripts/migration/verify/compare/id-finding.ts — The finding for an ID number that does not match
 tests/integration/ask-score-answers.test.ts — DB-backed tests for post_score_reply (store, replace, other workspace, wrong kind, no mcp:read, sensitive text, audit) and the asker-only question list (agents refused) and the asker-only question list
+tests/integration/ask-score-history.test.ts — DB-backed tests for Clear (own rows only, audit count), the window's 20 not-hidden questions, Earlier questions (hidden included, search, paging) and the Markdown and CSV downloads (own rows only, quoting, formulas, filename, signed out)
 tests/integration/score-triggers.test.ts — DB-backed tests for save, hand, ask (recordId is the question id), refusals and redaction, with fetch stubbed.
 
 ## scripts/migration (close-out)

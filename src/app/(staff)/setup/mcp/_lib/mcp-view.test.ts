@@ -21,6 +21,14 @@ describe("MCP screen view helpers", () => {
     expect(JSON.stringify(rows)).not.toContain("tokenHash");
   });
 
+  it("shows the Score connection's token as following the switches", () => {
+    const base = { tokenPrefix: "oak_Sc", scopes: ["search_companies"], createdAt: now, expiresAt: null, lastUsedAt: null, revokedAt: null };
+    const rows = tokenRows([{ ...base, id: "score", name: "Score" }, { ...base, id: "other", name: "Hand made" }], now, "score");
+    expect(rows[0]!.followsSwitches).toBe(true);
+    expect(rows[1]!.followsSwitches).toBe(false);
+    expect(tokenRows([{ ...base, id: "score", name: "Score" }], now)[0]!.followsSwitches).toBe(false);
+  });
+
   it("describes Score's connection in one line", () => {
     expect(scoreStatusText(false, null, null)).toMatch(/^Not connected/);
     expect(scoreStatusText(true, now, "https://score.example.com")).toBe("Connected to https://score.example.com since 27 Nov 2026.");

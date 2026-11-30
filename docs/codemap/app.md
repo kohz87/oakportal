@@ -175,6 +175,7 @@ src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three c
 
 ## src/app/(staff)/_score/actions
 src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
+src/app/(staff)/_score/actions/clear-ask-score-action.ts — Server action for Clear in the Ask Score window (hides the person's own questions from it)
 src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that loads the person's own Ask Score questions and answers for the window
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
@@ -1309,6 +1310,21 @@ src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
 src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
 
+## src/app/(staff)/score/questions
+src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging and the two download links
+
+## src/app/(staff)/score/questions/_components
+src/app/(staff)/score/questions/_components/QuestionHistoryItem.tsx — One question with its status, asked and answered times and Score's answer as Markdown
+src/app/(staff)/score/questions/_components/QuestionSearchForm.tsx — Plain GET search box for the Earlier questions page
+
+## src/app/(staff)/score/questions/_lib
+src/app/(staff)/score/questions/_lib/ask-score-export-response.ts — Shared download response for the two export routes (session check, own rows only, attachment headers, no-store)
+src/app/(staff)/score/questions/_lib/read-question-search.ts — Search text and page number from the Earlier questions URL
+
+## src/app/(staff)/score/questions/export
+src/app/(staff)/score/questions/export/csv/route.ts — GET download of the person's own Ask Score questions as CSV
+src/app/(staff)/score/questions/export/markdown/route.ts — GET download of the person's own Ask Score questions as Markdown
+
 ## src/app/(staff)/setup/audit
 src/app/(staff)/setup/audit/page.tsx — no head button, comma-formatted events count.
 
@@ -1493,10 +1509,14 @@ src/app/(staff)/setup/mcp/_components/McpServerHero.tsx — "MCP server online" 
 src/app/(staff)/setup/mcp/_components/NewAgentTokenButton.tsx — opens the connect agent dialog
 src/app/(staff)/setup/mcp/_components/NewAgentTokenForm.tsx — agent token form
 src/app/(staff)/setup/mcp/_components/RevokeTokenButton.tsx — revoke token button
+src/app/(staff)/setup/mcp/_components/CopyTemplateButton.tsx — copies one Score template as plain text, showing it selected if the browser refuses
 src/app/(staff)/setup/mcp/_components/ScoreConnectionPanel.tsx — Score status and connect form
 src/app/(staff)/setup/mcp/_components/ScoreHeadControl.tsx — Connect or Disconnect Score head control
+src/app/(staff)/setup/mcp/_components/ScoreTemplateBlock.tsx — one ready-made Score template as plain text with its Copy button and the Score settings to choose
+src/app/(staff)/setup/mcp/_components/ScoreTemplatesCard.tsx — Setup card with the two ready-made Score templates, field mapping and report-back settings
 src/app/(staff)/setup/mcp/_components/ScoreTriggerForm.tsx — trigger address and secret form
 src/app/(staff)/setup/mcp/_components/ScoreTriggerRow.tsx — row text opens the trigger form; no Set up/Edit button.
+src/app/(staff)/setup/mcp/_components/ShareWorkTriggerButton.tsx — "Use for all work kinds" button on a work row
 src/app/(staff)/setup/mcp/_components/ScoreTriggersCard.tsx — Setup card listing the Score trigger rows.
 src/app/(staff)/setup/mcp/_components/TokenReveal.tsx — shows a new token once
 src/app/(staff)/setup/mcp/_components/ToolGroupTile.tsx — one module's tool tile
@@ -1522,6 +1542,7 @@ src/app/(staff)/setup/mcp/actions/disconnect-score-action.ts — disconnects Sco
 src/app/(staff)/setup/mcp/actions/revoke-agent-token-action.ts — revokes an agent token
 src/app/(staff)/setup/mcp/actions/save-score-trigger-action.ts — Server action that saves one Score trigger.
 src/app/(staff)/setup/mcp/actions/set-tool-enabled-action.ts — switches a tool on or off
+src/app/(staff)/setup/mcp/actions/share-work-trigger-action.ts — server action: copies one work row's saved address and secret to the other work rows
 
 ## src/app/(staff)/setup/partials
 src/app/(staff)/setup/partials/page.tsx — extra foot line removed

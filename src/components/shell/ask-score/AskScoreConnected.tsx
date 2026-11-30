@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { listAskScoreAction } from "@/app/(staff)/_score/actions/list-ask-score-action";
 import type { AskScoreList, AskScoreTurn } from "@/lib/score/ask-score-turn";
 import { AskScoreMessages } from "./AskScoreMessages";
@@ -18,6 +18,8 @@ export interface AskScoreConnectedProps {
   companyId?: string;
   /** ScoreConnection.baseUrl, when Score is connected. */
   scoreBaseUrl: string | null;
+  /** Goes up by one each time Clear finishes; the window then loads again and shows no questions. */
+  clears?: number;
 }
 
 // The connected Ask Score window: the intro until the first question, the person's questions with Score's answer under
@@ -25,7 +27,7 @@ export interface AskScoreConnectedProps {
 // opens, after each send, on Refresh, and while a recent question is unanswered (every 4 s at first, then every 10 s,
 // paused while the tab is hidden). Watching stops 15 minutes after the window opened or the newest send. A failed load is
 // retried after 4, 8, 16 and 30 s; the fifth in a row stops it and says so, and only a load that works starts it again.
-export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskScoreConnectedProps) {
+export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears = 0 }: AskScoreConnectedProps) {
   const [turns, setTurns] = useState<AskScoreTurn[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   // Loads that failed in a row (a rejected call counts like a null answer); a load that works sets it back to 0.
@@ -80,6 +82,15 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskS
     void refresh();
   }, [refresh]);
 
+  // Clear hides the questions on the server; drop them here at once, then load again to agree with it.
+  const clearsSeen = useRef(clears);
+  useEffect(() => {
+    if (clears === clearsSeen.current) return;
+    clearsSeen.current = clears;
+    setTurns([]);
+    void refresh();
+  }, [clears, refresh]);
+
   // Plans the next reload once the current one is done. A load ending changes refreshing, which plans again.
   useEffect(() => {
     if (refreshing) return;
@@ -128,6 +139,9 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl }: AskS
         </div>
         <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} now={now} watchOver={watchOver || failures >= ASK_SCORE_TIMING.maxFailures} />
         <AskScoreSuggestions questions={askScoreSuggestions(path, companyId)} onPick={pick} />
+        <ButtonLink href="/score/questions" variant="ghost" size="sm" className="ask-earlier">
+          Earlier questions
+        </ButtonLink>
       </div>
       <div className="sp-in">
         <AskScoreQuestionForm

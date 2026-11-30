@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useState, useTransition, type ChangeEvent } from "react";
 import { Dialog } from "@/components/ui";
+import { SCORE_WORK_KINDS } from "@/lib/score/trigger-kinds";
 import type { ScoreTriggerView } from "@/server/score/score-trigger-view";
 import { saveScoreTriggerAction } from "../actions/save-score-trigger-action";
 import { ScoreTriggerForm } from "./ScoreTriggerForm";
+import { ShareWorkTriggerButton } from "./ShareWorkTriggerButton";
 
 export interface ScoreTriggerRowProps {
   trigger: ScoreTriggerView;
@@ -14,8 +16,26 @@ export interface ScoreTriggerRowProps {
 // saves at once. The address and secret open in a dialog when the row is clicked.
 export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [dirty, setDirty] = useState(false);
+  const close = useCallback(() => {
+    setOpen(false);
+    setDirty(false);
+  }, []);
+  // The copy button copies the saved row, so it waits while the form holds a different address, secret or switch.
+  const checkDirty = (event: ChangeEvent<HTMLDivElement>) => {
+    const form = event.currentTarget.querySelector("form");
+    if (!form) return;
+    const values = new FormData(form);
+    setDirty(values.get("triggerUrl") !== trigger.triggerUrl || String(values.get("secret") ?? "") !== "" || (values.get("enabled") === "on") !== trigger.enabled);
+  };
   const [enabled, setEnabled] = useState(trigger.enabled);
+  // The page can send a new "enabled" without this row being touched ("Use for all work kinds" switches the other rows on),
+  // so the checkbox follows the prop whenever it changes (adjusted during render, not in an effect).
+  const [seenEnabled, setSeenEnabled] = useState(trigger.enabled);
+  if (seenEnabled !== trigger.enabled) {
+    setSeenEnabled(trigger.enabled);
+    setEnabled(trigger.enabled);
+  }
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const toggle = (next: boolean) => {
@@ -54,7 +74,12 @@ export function ScoreTriggerRow({ trigger }: ScoreTriggerRowProps) {
       </div>
       <Dialog open={open} onClose={close} label={trigger.label}>
         <h2>{trigger.label}</h2>
-        <ScoreTriggerForm trigger={trigger} onDone={close} />
+        <div onChange={checkDirty}>
+          <ScoreTriggerForm trigger={trigger} onDone={close} />
+        </div>
+        {trigger.configured && (SCORE_WORK_KINDS as readonly string[]).includes(trigger.kind) ? (
+          <ShareWorkTriggerButton kind={trigger.kind} blockedReason={dirty ? "Save this row first" : !trigger.enabled ? "Switch this row on first" : null} />
+        ) : null}
       </Dialog>
     </>
   );

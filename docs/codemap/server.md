@@ -295,6 +295,7 @@ src/server/vault/duplicate-status-for.ts — The duplicate state a decision leav
 src/server/vault/find-duplicate-by-hash.ts — The oldest live document with the same file bytes (SHA-256), or null
 src/server/vault/find-vault-snippets.ts — first matching page and snippet per document for Search inside
 src/server/vault/get-vault-document-file.ts — The stored bytes of a live document, after the read permission and the workspace scope. Used by the file route
+src/server/vault/get-vault-document-summary.ts — One vault document as a list_documents-shaped row (masked name, company, status, financial summary) for the get_document tool; needs vault read
 src/server/vault/get-vault-document.ts — One vault document with everything its screen shows: pages, tags, links, contacts, duplicates and history
 src/server/vault/image-size.ts — Size in pixels of a PNG or JPEG. Zero when the header cannot be read; the file is still kept
 src/server/vault/is-inline-mime.ts — PDFs and images open in the browser; Word and Excel files are downloaded instead
@@ -1082,6 +1083,7 @@ src/server/mcp/auth/agent-refusal.ts — builds a refused auth result
 src/server/mcp/auth/authenticate-agent.ts — bearer token to agent ctx (creator's membership, status checks, lastUsedAt)
 src/server/mcp/auth/consume-token-rate.ts — per-token call allowance (120 a minute)
 src/server/mcp/auth/is-loopback-address.ts — loopback IPv4, IPv6 and mapped checks
+src/server/mcp/auth/effective-scopes.ts — scopes for a request: the Score connection token follows the switches, others keep theirs
 src/server/mcp/auth/is-socket-allowed.test.ts — tests for the socket rule
 src/server/mcp/auth/is-socket-allowed.ts — loopback-only rule unless LAN is allowed
 src/server/mcp/auth/parse-bearer-token.test.ts — tests for the bearer parser
@@ -1109,6 +1111,7 @@ src/server/mcp/tools/create-company-proposal.ts — MCP tool create_company_prop
 src/server/mcp/tools/create-task-proposal.ts — tool: propose a task
 src/server/mcp/tools/generate-document.ts — MCP act tool generate_document: makes a draft from a template for a company, never finalised or sent
 src/server/mcp/tools/get-company.ts — tool: read one company
+src/server/mcp/tools/get-document.ts — MCP tool get_document: one vault document's safe details (never the file, page text or extracted data)
 src/server/mcp/tools/get-task.ts — tool: read one task
 src/server/mcp/tools/list-client-services.ts — tool: list a company's services
 src/server/mcp/tools/list-contacts.ts — tool: list contacts (ID numbers masked)
@@ -1138,12 +1141,19 @@ src/server/mcp/tools/send-envelope-proposal.ts — MCP tool send_envelope_propos
 src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
 src/server/score/ask-score.ts — Sends a question through the ASK_SCORE trigger.
 src/server/score/assert-score-person.ts — Refuses agents and system work.
+src/server/score/assert-trigger-address-allowed.ts — Host rule for a trigger address written as an IP at save time (LAN only when its https origin is listed).
 src/server/score/build-ask-payload.ts — Body for an Ask Score question (company name, never an id; recordId is the question's own id).
+src/server/score/build-ask-score-csv.ts — The person's questions as RFC 4180 CSV (every field quoted, CRLF, formula-safe cells)
+src/server/score/build-ask-score-history-where.ts — Where clause for the person's own Ask Score questions, hidden included, with optional question or answer search
+src/server/score/build-ask-score-markdown.ts — The person's questions as one Markdown file (heading per question, answer verbatim)
+src/server/score/clear-ask-score.ts — Clear in the Ask Score window: sets hiddenAt on the person's own shown questions and audits the count
+src/server/score/export-ask-score-history.ts — The person's own questions for a download, newest first, capped at 5000
 src/server/score/build-hand-payload.ts — Dispatches to the payload builder for each kind.
 src/server/score/call-score-trigger.ts — Decrypts the secret, calls the trigger and records the outcome.
 src/server/score/can-hand-to-score.ts — Whether the hand-to-Score button shows: person, trigger on, can read the records.
 src/server/score/hand-to-score.ts — Hands one record to Score.
-src/server/score/list-ask-score-turns.ts — The person's own latest Ask Score questions with their answers, oldest first
+src/server/score/list-ask-score-history.ts — One page (25) of the person's own Ask Score questions, hidden included, newest first, with search
+src/server/score/list-ask-score-turns.ts — The person's own latest 20 not-hidden Ask Score questions with their answers, oldest first
 src/server/score/list-score-jobs.ts — Latest job links for a record or for Ask Score.
 src/server/score/list-score-triggers.ts — One redacted row per trigger kind.
 src/server/score/load-score-base-url.ts — Address of the connected Score team for the Ask Score link.
@@ -1158,6 +1168,7 @@ src/server/score/record-score-handoff.ts — Writes the job link (with a pre-mad
 src/server/score/record-trigger-status.ts — Records last call time and status on a trigger.
 src/server/score/resource-for-kind.ts — The permission resource for each trigger kind.
 src/server/score/save-score-trigger.ts — Admin save of a trigger with the secret re-entry rule.
+src/server/score/share-work-trigger.ts — Admin "Use for all work kinds": copies one work row's address and secret to the other work rows on the server.
 src/server/score/schemas.ts — Zod schemas for Score inputs.
 src/server/score/score-call-error.ts — Error for a refused or failed Score call.
 src/server/score/score-trigger-view.ts — The redacted trigger view type.
@@ -1185,6 +1196,7 @@ tests/integration/password-history.test.ts — Integration tests for password re
 tests/integration/peek-reset-email.test.ts — Live, unknown, used and expired links
 tests/integration/preview-as-client.test.ts — Tests for preview as client writes nothing
 tests/integration/score-vault-document.test.ts — Integration tests for the Score vault-document trigger payload
+tests/integration/score-shared-trigger.test.ts — DB-backed tests for one Score trigger shared by the work kinds (copy, audit without secret, Ask Score untouched, refusals).
 tests/integration/service-owner.test.ts — Tests for getServiceOwner
 tests/integration/vault-financial-applier.test.ts — Tests for approving an agent's financial proposals
 tests/integration/vault-financial-extract.test.ts — Tests for financial extraction
