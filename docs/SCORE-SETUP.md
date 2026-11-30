@@ -90,6 +90,15 @@ Tool names: use the name Hermes gives the tool in that profile (the server is ca
 
   Either lands as an audit row "Via Score" on the task and shows in its history. Both need tasks:update for the token's creator.
 
+### Score in remote mode (https on the LAN)
+
+When Score answers only at an https address on the local network (for example https://10.1.1.199:8741/hooks/<id>, served with a certificate from Score's own CA), Oakportal refuses it by default: private addresses are blocked, and Node does not trust Score's CA. Allow exactly that address:
+
+1. In Oakportal's environment set `SCORE_TRIGGER_ORIGINS=https://<lan-ip>:8741` (exact https origins, comma separated, no path) and `SCORE_CA_FILE=<path to Score's ca.crt>`, then restart. No rebuild is needed.
+2. In Setup > MCP and agents, use the trigger address exactly as Score shows it.
+
+What this changes: only a call to a listed origin may reach a private address (10.x, 172.16-31.x, 192.168.x, fc00::/7) and trusts Score's CA in addition to the server's default trust store (including NODE_EXTRA_CA_CERTS). A listed name trusts whatever private address LAN DNS gives it, so an IP origin is safer. The CA file is read once, so restart after replacing it. Loopback, link-local (including IPv4 metadata 169.254.169.254), the cloud IPv6 metadata address fd00:ec2::254 and other addresses stay refused (the metadata list is not complete for every cloud), and the certificate and its address are still checked (the certificate must list the IP or name). If the CA file cannot be read, the call is refused with a message naming the file; if Score's certificate is not trusted, the message says to check SCORE_CA_FILE. An address typed as an IP is checked when it is saved, so a LAN address that is not listed is refused in Setup (switching a stored trigger off, or saving it unchanged, is always allowed).
+
 ## 3. Limits to know
 
 - Score: 60 calls a minute per trigger, 10 open jobs and 100 started a day per trigger; a busy team queues the call (202). Oakportal's webhook-id is derived from kind, record, person and the minute, so a double click is one call.

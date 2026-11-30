@@ -68,5 +68,6 @@ Run these from the install's app folder after new commits land:
 ## Reaching the install from more than one address
 Redirects (after sign-in, for example) keep the address in the browser only when it is a known address of this install: the `APP_URL` host, or the address the server binds to. Any other address is sent to `APP_URL`. This stops a forged Host header from sending people elsewhere.
 To use the install from a second address, such as a port forwarded from the internet, list it in `APP_EXTRA_ORIGINS` as full origins separated by commas (`APP_EXTRA_ORIGINS=http://portal.example.com:8443`), then restart. No rebuild is needed.
+To call Score at an https address on the local network, set `SCORE_TRIGGER_ORIGINS` (exact https origins) and `SCORE_CA_FILE` (Score's ca.crt) and restart (docs/SCORE-SETUP.md, "Score in remote mode").
 Client links in emails (signing, forms, document requests) use `APP_PUBLIC_URL`. Set it to the address clients can reach from the internet.
 Before staff or clients use the install over the internet, put it behind HTTPS (a reverse proxy such as Caddy with a certificate, or a tunnel). Over plain HTTP, passwords and client documents cross the internet unencrypted.

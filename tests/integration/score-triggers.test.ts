@@ -98,6 +98,32 @@ describe("Score triggers", () => {
     ).rejects.toBeInstanceOf(ValidationError);
   });
 
+  it("saves a LAN https address only when its origin is listed in SCORE_TRIGGER_ORIGINS", async () => {
+    const input = { kind: "INTAKE_ITEM" as const, triggerUrl: "https://10.9.8.7:8741/hooks/lan", secret: SECRET, enabled: true };
+    await expect(saveScoreTrigger(ctx, input)).rejects.toThrow(ValidationError);
+    vi.stubEnv("SCORE_TRIGGER_ORIGINS", "https://10.9.8.7:8741");
+    try {
+      expect((await saveScoreTrigger(ctx, input)).triggerUrl).toBe(input.triggerUrl);
+      await expect(saveScoreTrigger(ctx, { ...input, triggerUrl: "https://169.254.169.254:8741/hooks/x" })).rejects.toThrow(ValidationError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("skips the host check for an unchanged address or when switching off, but not for a new one", async () => {
+    const input = { kind: "INTAKE_ITEM" as const, triggerUrl: "https://10.9.8.7:8741/hooks/lan", secret: SECRET, enabled: true };
+    vi.stubEnv("SCORE_TRIGGER_ORIGINS", "https://10.9.8.7:8741");
+    try {
+      await saveScoreTrigger(ctx, input);
+    } finally {
+      vi.unstubAllEnvs(); // the origin is now unlisted, as if the setting was later changed
+    }
+    const off = { ...input, secret: "", enabled: false };
+    expect((await saveScoreTrigger(ctx, off)).enabled).toBe(false);
+    expect((await saveScoreTrigger(ctx, { ...input, secret: "" })).enabled).toBe(true); // unchanged address: no host check
+    await expect(saveScoreTrigger(ctx, { ...input, triggerUrl: "https://10.9.8.9:8741/hooks/new" })).rejects.toThrow(ValidationError);
+  });
+
   it("hands the overdue list to Score with a signed call, and records the job and the audit row", async () => {
     fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_9"}', { status: 200 }));
     const result = await handToScore(ctx, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null });

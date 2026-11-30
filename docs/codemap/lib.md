@@ -612,7 +612,9 @@ src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry ma
 ## prisma/schema
 
 src/lib/score/assert-no-sensitive-text.ts — Refuses ID-number-shaped text and secrets in a Score body.
-src/lib/score/assert-score-host.ts — Allows loopback for Score, otherwise applies the connector host rule.
+src/lib/score/is-cloud-metadata-address.ts — Names the cloud IPv6 metadata address (fd00:ec2::254) that stays refused even for a listed origin
+src/lib/score/is-score-tls-error.ts — Tells a certificate-not-trusted TLS failure from other network errors
+src/lib/score/assert-score-host.ts — Allows loopback for Score, a private address for a listed SCORE_TRIGGER_ORIGINS https origin, otherwise applies the connector host rule.
 src/lib/score/build-trigger-body.test.ts — Tests for the body builder and clipping.
 src/lib/score/build-trigger-body.ts — Builds the raw JSON trigger body.
 src/lib/score/clip-text.ts — Trims and cuts text to a limit.
@@ -634,7 +636,16 @@ src/lib/score/sign-webhook.ts — Standard Webhooks v1 signature over id, timest
 src/lib/score/trigger-kinds.ts — The six Score trigger kinds and their labels.
 src/lib/auth/rate-limit/consume-rate-limit.ts — Takes one rate-limit slot atomically under an advisory lock per key
 src/lib/score/assert-score-host.test.ts — Tests for the Score host rule (loopback literals, ports, vetted address)
-src/lib/score/create-pinned-fetch.ts — POST that connects to the vetted IP (fixed lookup) and caps the answer
+src/lib/score/create-pinned-fetch.ts — POST that connects to the vetted IP (fixed lookup), adds Score's CA for listed origins and caps the answer
+src/lib/score/build-score-tls-options.ts — TLS options for a Score call: SCORE_CA_FILE added to the roots only for a listed origin, verification on
+src/lib/score/build-score-tls-options.test.ts — Tests that the extra CA applies only to listed origins
+src/lib/score/is-listed-score-origin.ts — True when a URL is https and its exact origin is in SCORE_TRIGGER_ORIGINS
+src/lib/score/load-score-ca.ts — Reads the SCORE_CA_FILE PEM once and caches it; errors name the path, never the content
+src/lib/score/load-score-ca.test.ts — Tests for the cached CA read and its errors
+src/lib/score/parse-score-origin.ts — Parses one SCORE_TRIGGER_ORIGINS entry to a normalised https origin or null
+src/lib/score/score-ca-error.ts — Error for an unusable Score CA file (sendTrigger turns it into "blocked")
+src/lib/score/score-trigger-origins.ts — Reads SCORE_TRIGGER_ORIGINS: the exact https origins Score may be called on over the LAN
+src/lib/score/score-trigger-origins.test.ts — Tests for origin parsing and exact-origin matching
 src/lib/score/create-pinned-fetch.test.ts — Tests for the pinned POST
 src/lib/score/derive-webhook-id.ts — webhook-id from kind, record, user and minute bucket (double clicks start one job)
 src/lib/score/derive-webhook-id.test.ts — Tests for the derived webhook id

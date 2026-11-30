@@ -27,6 +27,13 @@ describe("validateEnv", () => {
     ).toEqual({ ok: true });
   });
 
+  it("checks the Score LAN settings", () => {
+    expect(validateEnv({ ...GOOD_ENV, SCORE_TRIGGER_ORIGINS: "https://10.9.8.7:8741, https://score.example.test", SCORE_CA_FILE: "/made/up/ca.crt" })).toEqual({ ok: true });
+    for (const bad of ["http://10.9.8.7:8741", "https://10.9.8.7:8741/hooks/a", "10.9.8.7"]) {
+      expect(() => validateEnv({ ...GOOD_ENV, SCORE_TRIGGER_ORIGINS: bad })).toThrow(/SCORE_TRIGGER_ORIGINS/);
+    }
+  });
+
   it("checks the Oakcloud import settings", () => {
     expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_ENABLED: "false", OAKCLOUD_IMPORT_MAX_BYTES: "1048576" })).toEqual({ ok: true });
     expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "" })).toEqual({ ok: true });

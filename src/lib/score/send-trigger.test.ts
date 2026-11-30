@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
 import { ValidationError } from "@/lib/errors";
 import { sendTrigger, SCORE_BODY_LIMIT_BYTES } from "./send-trigger";
@@ -96,5 +96,30 @@ describe("sendTrigger with a mocked fetch", () => {
     const result = await sendTrigger({ triggerUrl: TRIGGER, secret: "nope", body: BODY, fetchImpl });
     expect(result).toMatchObject({ ok: false, reason: "blocked" });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  describe("Score on the LAN over https", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("returns blocked, naming the path, when SCORE_CA_FILE cannot be read (nothing is sent)", async () => {
+      vi.stubEnv("SCORE_TRIGGER_ORIGINS", "https://10.9.8.7:8741");
+      vi.stubEnv("SCORE_CA_FILE", "/made/up/missing-ca.crt");
+      const result = await sendTrigger({ triggerUrl: "https://10.9.8.7:8741/hooks/trg_1", secret: SECRET, body: BODY });
+      expect(result).toMatchObject({ ok: false, reason: "blocked" });
+      expect((result as { message: string }).message).toContain("/made/up/missing-ca.crt");
+    });
+
+    it("says the certificate was not trusted when TLS verification fails", async () => {
+      const fetchImpl = vi.fn(async () => {
+        throw Object.assign(new Error("fetch failed"), { code: "DEPTH_ZERO_SELF_SIGNED_CERT" });
+      });
+      const result = await sendTrigger({ triggerUrl: TRIGGER, secret: SECRET, body: BODY, fetchImpl });
+      expect(result).toEqual({ ok: false, reason: "blocked", message: "Score's certificate was not trusted. Check SCORE_CA_FILE." });
+    });
+
+    it("refuses the same private address when the origin is not listed", async () => {
+      const result = await sendTrigger({ triggerUrl: "https://10.9.8.7:8741/hooks/trg_1", secret: SECRET, body: BODY });
+      expect(result).toMatchObject({ ok: false, reason: "blocked" });
+    });
   });
 });

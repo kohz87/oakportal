@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { assertOakportalDatabaseUrl } from "@/lib/db/assert-oakportal-db";
 import { portNumber } from "./port-number";
+import { parseScoreOrigin } from "@/lib/score/parse-score-origin";
 import { LOG_LEVELS } from "@/lib/log/level-constants";
 
 const SESSION_SECRET_PLACEHOLDER = "change-me-32-bytes-min";
@@ -56,6 +57,13 @@ const schema = z.object({
     .string()
     .regex(/^\s*https?:\/\/[^\s,/]+\/?\s*(,\s*https?:\/\/[^\s,/]+\/?\s*)*$/, { error: "APP_EXTRA_ORIGINS must be full addresses such as http://portal.example.com:8443, separated by commas" })
     .optional(),
+  SCORE_TRIGGER_ORIGINS: z
+    .string()
+    .refine((value) => value.split(",").every((entry) => entry.trim() === "" || parseScoreOrigin(entry) !== null), {
+      error: "SCORE_TRIGGER_ORIGINS must be exact https origins such as https://10.1.1.199:8741, separated by commas (no path)",
+    })
+    .optional(),
+  SCORE_CA_FILE: z.string().optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),
   OAKCLOUD_IMPORT_ENABLED: z.enum(["true", "false"], { error: "OAKCLOUD_IMPORT_ENABLED must be true or false" }).optional(),

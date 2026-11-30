@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import type { Ctx } from "@/lib/ctx/types";
 import { encryptText } from "@/lib/crypto/encrypt-text";
 import { writeAudit } from "@/lib/audit/write-audit";
@@ -6,6 +7,7 @@ import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { isHttpsOrLoopback } from "@/server/connectors/is-https-or-loopback";
+import { assertScoreHost } from "@/lib/score/assert-score-host";
 import { decodeWebhookSecret } from "@/lib/score/decode-webhook-secret";
 import { SCORE_TRIGGER_LABELS } from "@/lib/score/trigger-kinds";
 import { assertScorePerson } from "./assert-score-person";
@@ -36,6 +38,18 @@ export async function saveScoreTrigger(ctx: Ctx, input: unknown) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"score-trigger:" + ctx.workspaceId + ":" + data.kind}))`;
     const existing = await tx.scoreTrigger.findFirst({ where: { kind: data.kind } });
     const urlChanged = existing !== null && existing.triggerUrl !== url;
+    // The same host rule as a send, for an address written as an IP (no DNS at save time): a LAN address saves only when its
+    // https origin is listed in SCORE_TRIGGER_ORIGINS. A name is checked when it is called. Skipped when the address is the
+    // stored one or the trigger is being switched off, so an Admin can still quiet a trigger whose origin was later unlisted.
+    if (data.enabled && existing?.triggerUrl !== url && isIP(new URL(url).hostname.replace(/^\[(.*)\]$/, "$1")) !== 0) {
+      try {
+        await assertScoreHost(new URL(url));
+      } catch (err) {
+        throw new ValidationError("Check the trigger address.", {
+          triggerUrl: [err instanceof Error ? err.message : "This address is not allowed for Score."],
+        });
+      }
+    }
     if (!existing && data.secret === "") throw new ValidationError("Enter the secret that Score shows for this trigger.");
     if (urlChanged && data.secret === "") {
       throw new ConflictError("Enter the secret again because the trigger address changed.");

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { isHttpsOrLoopback } from "@/server/connectors/is-https-or-loopback";
 import { ValidationError } from "@/lib/errors";
 import { assertScoreHost } from "./assert-score-host";
+import { isScoreTlsError } from "./is-score-tls-error";
+import { ScoreCaError } from "./score-ca-error";
 import { createPinnedFetch, PINNED_RESPONSE_LIMIT_BYTES } from "./create-pinned-fetch";
 import { readCappedText } from "./read-capped-text";
 import { signWebhook } from "./sign-webhook";
@@ -67,6 +69,10 @@ export async function sendTrigger(input: SendTriggerInput): Promise<ScoreHttpRes
     });
     return { ok: true, status: response.status, bodyText: await readCappedText(response, PINNED_RESPONSE_LIMIT_BYTES) };
   } catch (err) {
+    if (err instanceof ScoreCaError) return { ok: false, reason: "blocked", message: err.message };
+    if (isScoreTlsError(err)) {
+      return { ok: false, reason: "blocked", message: "Score's certificate was not trusted. Check SCORE_CA_FILE." };
+    }
     const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
     return timedOut
       ? { ok: false, reason: "timeout", message: "Score did not answer in time." }
