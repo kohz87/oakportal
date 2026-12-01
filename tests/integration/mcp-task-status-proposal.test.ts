@@ -15,7 +15,7 @@ import { uniqueSuffix } from "./helpers/unique-suffix";
 import { createTask } from "@/server/tasks/create-task";
 import { ValidationError } from "@/lib/errors";
 import { TASK_CANCEL_REASON_KEY } from "@/server/intake/appliers/agent-write-field-keys";
-import { NO_CANCEL_REASON } from "@/server/intake/appliers/apply-task-status";
+import { CANCEL_REASON_NOT_ACCEPTED, NO_CANCEL_REASON } from "@/server/intake/appliers/apply-task-status";
 import { taskStatusProposalTool } from "@/server/mcp/tools/task-status-proposal";
 
 // One role with the given grants; a creator (whose role the agent acts with) and a separate approver.
@@ -117,5 +117,17 @@ describe("task status proposal", () => {
     expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("CANCELLED");
     const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: s.workspaceId, action: "TASK_STATUS_CHANGED", resourceId: taskId } });
     expect(audit.after).toMatchObject({ cancellationReason: NO_CANCEL_REASON });
+  });
+
+  it("says the reason was not accepted when the approver takes the cancel but rejects the reason", async () => {
+    const taskId = await newTask("Close the old file " + uniqueSuffix());
+    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "cancel", reason: "Client moved to another firm" })) as { proposalId: string };
+    await acceptAllFields(s.approver, { proposalId });
+    await db.proposalField.updateMany({ where: { proposalId, fieldKey: TASK_CANCEL_REASON_KEY }, data: { decision: "REJECTED" } });
+    await applyProposal(s.approver, { proposalId });
+    expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("CANCELLED");
+    const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: s.workspaceId, action: "TASK_STATUS_CHANGED", resourceId: taskId } });
+    expect(audit.after).toMatchObject({ cancellationReason: CANCEL_REASON_NOT_ACCEPTED });
+    expect(audit.summary).not.toContain("Client moved to another firm");
   });
 });

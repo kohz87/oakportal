@@ -1,10 +1,11 @@
 // @vitest-environment node
 import "./load-test-env";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import type { Ctx } from "@/lib/ctx/types";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
+import { loadDuplicateChargeItems } from "@/server/home/load-duplicate-charge-items";
 import { listBillingCoverage } from "@/server/billing/coverage/list-billing-coverage";
 import { createFeeLine } from "@/server/billing/fee-lines/create-fee-line";
 import { DUPLICATE_REASON, SCHEDULE_REPLACED_REASON } from "@/server/billing/generate/cancellation-reasons";
@@ -235,10 +236,19 @@ describe("repairing repeated rows", () => {
     expect((await reload(legacy.id)).status).toBe("OPEN");
 
     let seenDuringReport: string | null = null;
+    const states: string[] = [];
     const applied = await repairDuplicateOccurrences(db, opts(true, async (report) => {
+      states.push(report.state);
       if (report.cancelled > 0 && seenDuringReport === null) seenDuringReport = (await reload(legacy.id)).status;
     }));
     expect(seenDuringReport).toBe("OPEN");
+    // Every report written before the commit says plan; only the last one, written after it, says committed.
+    expect(states[0]).toBe("plan");
+    expect(states.at(-1)).toBe("committed");
+    expect(applied.state).toBe("committed");
+    expect(applied.committedWorkspaceIds).toEqual([workspaceId]);
+    expect(dry.state).toBe("plan");
+    expect(dry.committedWorkspaceIds).toEqual([]);
     expect(applied.cancelled).toBeGreaterThanOrEqual(1);
     const cancelled = await reload(legacy.id);
     expect(cancelled.status).toBe("CANCELLED");
@@ -254,6 +264,42 @@ describe("repairing repeated rows", () => {
     const again = await repairDuplicateOccurrences(db, opts(true));
     expect(again.cancelled).toBe(0);
     expect(again.resolved).toHaveLength(0);
+  });
+
+  it("is a Need a fix row on Home for its company, and is gone once repaired", async () => {
+    const { current, legacy } = await makePair();
+    const open = await loadDuplicateChargeItems(ctx, current.companyId);
+    expect(open.count).toBe(1);
+    expect(open.items[0]).toMatchObject({ source: "duplicate-charge", href: "/money/billing", companyId: current.companyId });
+    expect(open.items[0]?.title).toBe("1 billing charge is duplicated");
+    await db.billingOccurrence.update({ where: { id: legacy.id }, data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: DUPLICATE_REASON } });
+    expect(await loadDuplicateChargeItems(ctx, current.companyId)).toEqual({ count: 0, items: [] });
+    const nobody = makeSystemCtx(workspaceId, "No billing access", []);
+    expect((await loadDuplicateChargeItems(nobody)).count).toBe(0);
+  });
+
+  it("leaves the report as a plan, and the rows open, when the transaction rolls back", async () => {
+    const { legacy } = await makePair();
+    const written: RepairReport[] = [];
+    const failing = async (report: RepairReport) => {
+      written.push(structuredClone(report));
+      if (report.cancelled > 0) throw new Error("disk full");
+      return undefined;
+    };
+    await expect(repairDuplicateOccurrences(db, opts(true, failing))).rejects.toThrow("disk full");
+    expect((await reload(legacy.id)).status).toBe("OPEN");
+    expect(written.length).toBeGreaterThan(0);
+    expect(written.every((report) => report.state === "plan" && report.committedWorkspaceIds.length === 0)).toBe(true);
+  });
+
+  it("gives the apply transaction an explicit timeout", async () => {
+    const spy = vi.spyOn(db, "$transaction");
+    try {
+      await repairDuplicateOccurrences(db, opts(true));
+      expect(spy.mock.calls[0]?.[1]).toEqual({ timeout: 60_000, maxWait: 10_000 });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("counts three copies of one charge once, and resolves them keeping the current row", async () => {

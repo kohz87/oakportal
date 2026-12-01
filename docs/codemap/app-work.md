@@ -27,6 +27,7 @@ src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it
 
 ## src/app/(staff)/_shared
 src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
+src/app/(staff)/_shared/ConfirmActionButton.test.tsx — Checks the button shows no dialog until used and no longer keeps the More menu open
 src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason) and then runs a server action
 src/app/(staff)/_shared/ConfirmMenu.tsx — A More menu whose Remove and Unlink items confirm outside the menu
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input
@@ -73,6 +74,7 @@ src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee l
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a More menu that toggles the registers.
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
+src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue.
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
@@ -571,7 +573,7 @@ src/app/(staff)/tasks/actions/complete-task-stage-action.ts — Completes one st
 src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the New task dialog
 src/app/(staff)/tasks/actions/is-status-change.ts — Type guard for a valid task status change name
 src/app/(staff)/tasks/actions/mark-task-failed-action.ts — Server action that marks a task failed with a reason
-src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, cancels or completes a task
+src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, completes, marks waiting on the client, retries or reopens a task (cancel has its own action because it needs a reason)
 src/app/(staff)/tasks/actions/task-status-changes.ts — Map of task status change names to their service calls
 src/app/(staff)/tasks/actions/tick-checklist-action.ts — Ticks or unticks one checklist item of a stage
 src/app/(staff)/tasks/actions/update-task-action.ts — Saves the details form of a task

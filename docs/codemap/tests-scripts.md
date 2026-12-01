@@ -80,6 +80,8 @@ tests/integration/store-file.test.ts — File storage tests
 tests/setup.ts — Sets TZ to Asia/Singapore
 
 ## tests/integration
+tests/integration/forms-field-errors.test.ts — Server messages that land beside their own field (account code, rate, service)
+tests/integration/forms-keep-year-end.test.ts — Edit company keeps the financial year end through a failed save
 tests/integration/calendar.test.ts — Tests for business calendars
 tests/integration/catalog.test.ts — Tests for service catalog
 tests/integration/client-services.test.ts — Tests for client services
@@ -585,6 +587,7 @@ scripts/dev/clean-test-workspaces.ts — Deletes leftover test workspaces (slug 
 scripts/billing/resolve-duplicate-occurrences.ts — Cancels the extra rows of repeated billing charges (dry run by default, --apply to change, --out required for the ids-only report)
 scripts/billing/lib/parse-repair-args.ts — Reads the repair script arguments (--out, --dry-run, --apply, --workspace)
 scripts/billing/lib/as-scoped-tx.ts — Views the raw client as the scoped client type the shared billing functions take
+scripts/billing/lib/apply-transaction-options.ts — the explicit timeout and wait for the repair's apply transaction
 scripts/billing/lib/repair-duplicate-occurrences.ts — Finds repeated billing charges and, when applying, cancels the clean extras per workspace inside a guarded transaction
 scripts/billing/lib/repair-report-types.ts — Shape of the repair report (ids and reason codes only)
 scripts/billing/lib/write-repair-audit.ts — Writes the repair audit row for one workspace in the repair transaction (kept and cancelled ids per group)

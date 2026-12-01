@@ -14,6 +14,7 @@ const FORMS = [
   "src/app/(staff)/money/coa/_components/AccountForm.tsx",
   "src/app/(staff)/money/fx/_components/ManualRateForm.tsx",
   "src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx",
+  "src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx",
   "src/app/(staff)/communication/_components/LogCommunicationForm.tsx",
 ];
 
@@ -26,6 +27,14 @@ describe("forms that keep what was typed after an error", () => {
     expect(source).not.toMatch(/action=\{formAction\}/);
     expect(source).toContain("disabled={blocked");
     expect(source).not.toMatch(/useActionState/);
+  });
+
+  it("the terminate dialog keeps the typed reason after a refusal", () => {
+    const source = readFileSync("src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx", "utf8");
+    expect(source).toContain("useKeptForm");
+    expect(source).toContain("{...formProps}");
+    expect(source).toContain("<FormSummary");
+    expect(source).not.toMatch(/useActionState|action=\{formAction\}/);
   });
 
   it("the shared hook sends the form by hand, with no browser checks", () => {

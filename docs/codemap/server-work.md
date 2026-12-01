@@ -175,7 +175,7 @@ src/server/tasks/audit-snapshot.ts — Plain values for audit before/after: date
 src/server/tasks/build-task-stage-seeds.test.ts — Tests for buildTaskStageSeeds
 src/server/tasks/build-task-stage-seeds.ts — Builds a new task's stage rows from a pipeline version
 src/server/tasks/build-task-where.ts — Builds the Prisma where clause for the task list filters
-src/server/tasks/cancel-task.ts — Cancels a task that is not already completed or cancelled
+src/server/tasks/cancel-task.ts — Cancels a task that is not already completed or cancelled; the reason is required and kept in the audit history
 src/server/tasks/change-task-status.ts — Shared by pause, resume, cancel and complete
 src/server/tasks/complete-task-stage.ts — Service: completes a task stage and moves the task on by its outcome
 src/server/tasks/complete-task.ts — Completes a task whose required stages are all done or skipped

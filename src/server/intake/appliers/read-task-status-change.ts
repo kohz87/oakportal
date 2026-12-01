@@ -22,7 +22,8 @@ export function readTaskStatusChange(changes: unknown): TaskStatusChange {
   }
   if (action === "fail" && (typeof reason !== "string" || reason.trim() === "")) {
     throw new AppError("This task proposal has no reason for the failure.", "CHANGES_INVALID", 422);
-  }  return {
+  }
+  return {
     taskId,
     action: action as TaskStatusAction,
     fromStatus,

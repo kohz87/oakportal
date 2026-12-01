@@ -1,6 +1,6 @@
 export const REPAIR_USAGE = [
   "Usage: npx tsx scripts/billing/resolve-duplicate-occurrences.ts --out <file> [--dry-run | --apply] [--workspace <id>]",
-  "  --out        file for the report (ids and reason codes only). Required. With --apply it is written before the change is committed.",
+  "  --out        file for the report (ids and reason codes only). Required. With --apply it says plan until the change is committed, then committed.",
   "  --dry-run    (default) list the repeated charges and what would be cancelled; changes nothing",
   "  --apply      cancel the extra rows (status Cancelled, never deleted); the row with the current generation keys is kept",
   "  --workspace  limit the run to one workspace id (default: every workspace)",

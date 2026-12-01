@@ -10,6 +10,7 @@ export type HomeSource =
   | "coverage-error"
   | "overdue-request"
   | "coverage"
+  | "duplicate-charge"
   | "failed-batch"
   | "failed-extraction"
   | "failed-envelope"

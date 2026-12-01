@@ -169,7 +169,7 @@ src/server/generation/generate-batch-item.ts — Validates then renders one item
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
 src/server/generation/list-generated-documents.ts — Generated documents, newest first. Search matches the title, the company name or the template name
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
-src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted or inactive stop the batch
+src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
 src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
@@ -960,6 +960,7 @@ src/server/home/list-due-this-week.ts — this week's deadlines and tasks, group
 src/server/home/list-need-a-fix.ts — Need a fix from shared sources plus failures, leaving out the Start here item
 src/server/home/load-attention-envelope-items.ts — envelopes needing attention as Home items
 src/server/home/load-coverage-items.ts — reads open billing coverage issues once: all items plus the blocking ones
+src/server/home/load-duplicate-charge-items.ts — duplicated billing charges as one Need a fix row linking to Money, Billing
 src/server/home/load-failed-batch-items.ts — failed document generation batches (Need a fix)
 src/server/home/load-failed-connector-items.ts — enabled connectors whose last test failed (Need a fix)
 src/server/home/load-failed-envelope-items.ts — envelopes whose signed copy failed (Need a fix)
@@ -1783,5 +1784,3 @@ src/server/companies/shareholder-percentage.test.ts — Shareholder percentage m
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/agreements/term-months.test.ts — Agreement term must be a positive whole number of months
-tests/integration/forms-field-errors.test.ts — Server messages that land beside their own field (account code, rate, service)
-tests/integration/forms-keep-year-end.test.ts — Edit company keeps the financial year end through a failed save

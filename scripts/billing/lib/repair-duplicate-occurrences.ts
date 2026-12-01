@@ -6,6 +6,7 @@ import { findDuplicateOccurrences } from "../../../src/server/billing/generate/f
 import { planDuplicateResolution } from "../../../src/server/billing/generate/plan-duplicate-resolution";
 import { asScopedTx } from "./as-scoped-tx";
 import type { RepairOptions, RepairReport } from "./repair-report-types";
+import { APPLY_TRANSACTION_OPTIONS } from "./apply-transaction-options";
 import { writeRepairAudit } from "./write-repair-audit";
 
 // Finds the charges (fee line and period) that have more than one live row and, with apply, cancels the extra rows of the
@@ -13,9 +14,9 @@ import { writeRepairAudit } from "./write-repair-audit";
 // current generation keys is kept. Every other group is skipped and listed with its reason.
 // Each workspace is handled alone. When applying, inside its transaction: the restore guard, then a fresh find and plan
 // (so a row changed since an earlier read is judged on its present state), the cancellation, the audit row, and the report
-// written before the transaction commits. A workspace id that does not exist is refused.
+// written (marked as a plan) before the transaction commits, and again marked committed once it has. A workspace id that does not exist is refused.
 export async function repairDuplicateOccurrences(db: PrismaClient, options: RepairOptions): Promise<RepairReport> {
-  const report: RepairReport = { mode: options.apply ? "apply" : "dry-run", groupsFound: 0, cancelled: 0, resolved: [], skipped: [] };
+  const report: RepairReport = { mode: options.apply ? "apply" : "dry-run", state: "plan", committedWorkspaceIds: [], groupsFound: 0, cancelled: 0, resolved: [], skipped: [] };
   if (options.workspaceId && !(await db.workspace.findUnique({ where: { id: options.workspaceId }, select: { id: true } }))) {
     throw new Error("Workspace " + options.workspaceId + " does not exist.");
   }
@@ -44,9 +45,13 @@ export async function repairDuplicateOccurrences(db: PrismaClient, options: Repa
       record(decided);
       report.cancelled += count;
       if (clean.length > 0) await writeRepairAudit(tx, workspaceId, count, clean.map((plan) => ({ keepId: plan.keepId, cancelIds: plan.cancelIds })));
+      // Still a plan here: the transaction has not committed, and a failure after this point rolls everything back.
       await options.writeReport(report);
-    });
+    }, APPLY_TRANSACTION_OPTIONS);
+    report.committedWorkspaceIds.push(workspaceId);
+    await options.writeReport(report);
   }
+  if (options.apply) report.state = "committed";
   await options.writeReport(report);
   return report;
 }

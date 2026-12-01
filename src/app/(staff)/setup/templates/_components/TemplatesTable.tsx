@@ -26,7 +26,8 @@ const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label,
 const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
 // The templates table: search on the left, Columns and a single "…" on the right, as in the mockup. A row opens Generate with
-// that template; the "…" switches rows to open the editor instead (to change the wording and preview the PDF).
+// that template; the "…" switches rows to open the editor instead (to change the wording and preview the PDF). A Word template
+// opens neither: the name column says why.
 export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [editing, setEditing] = useState(false);
@@ -51,7 +52,7 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.id}
-        rowHref={(row) => (editing ? "/setup/templates/" + row.id : row.wordTemplate ? undefined : "/documents/generate?template=" + row.id)}
+        rowHref={(row) => (row.wordTemplate ? undefined : editing ? "/setup/templates/" + row.id : "/documents/generate?template=" + row.id)}
         emptyText="No templates yet"
         emptyHint="Create a template to generate documents from it."
       />

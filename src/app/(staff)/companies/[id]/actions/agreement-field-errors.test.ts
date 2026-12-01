@@ -10,6 +10,10 @@ describe("agreementFieldErrors", () => {
     const failure = { ok: false as const, error: "x", fieldErrors: { "items.0.entityCompanyIds": ["Choose the companies this service covers."], termMonths: ["Enter the term."] } };
     expect(agreementFieldErrors(failure).fieldErrors).toEqual({ items: ["Choose the companies this service covers."], termMonths: ["Enter the term."] });
   });
+  it("shows the template refusal beside the template choice", () => {
+    const failure = { ok: false as const, error: "This is a Word template from Oakcloud.", fieldErrors: { templateIds: ["Engagement letter: Word template."] } };
+    expect(agreementFieldErrors(failure).fieldErrors).toEqual({ templateId: ["Engagement letter: Word template."] });
+  });
   it("leaves a failure with no field messages alone", () => {
     const failure = { ok: false as const, error: "Sign in to continue.", fieldErrors: {} };
     expect(agreementFieldErrors(failure)).toBe(failure);

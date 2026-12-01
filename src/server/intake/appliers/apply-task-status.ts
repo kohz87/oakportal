@@ -11,6 +11,7 @@ import { readAcceptedValue } from "./read-accepted-value";
 import { readTaskStatusChange } from "./read-task-status-change";
 
 export const NO_CANCEL_REASON = "No reason given (proposal made before reasons were required)";
+export const CANCEL_REASON_NOT_ACCEPTED = "Reason not accepted by the approver";
 const STALE = "This task changed after the proposal was made. Propose the change again.";
 
 // Applies an accepted task-status change as the approving person. The stale check and the change share one
@@ -27,13 +28,16 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
   }
   const reason = typeof reasonValue === "string" ? reasonValue.trim().slice(0, 500) : null;
   // The cancellation reason written to the history is the accepted field the approver saw. A proposal made before reasons
-  // were required has none, so it is approved with a plain note saying so.
+  // were required has no such field, so it is approved with a plain note saying so; when the field was there and the approver
+  // rejected it, the note says that instead.
   const cancelValue = readAcceptedValue(fields, TASK_CANCEL_REASON_KEY);
   const cancelReason =
     change.action === "cancel"
       ? typeof cancelValue === "string" && cancelValue.trim() !== ""
         ? cancelValue.trim().slice(0, 500)
-        : NO_CANCEL_REASON
+        : change.reason
+          ? CANCEL_REASON_NOT_ACCEPTED
+          : NO_CANCEL_REASON
       : null;
   await requirePermission(ctx, "tasks", "update");
   await getScopedDb(ctx).$transaction(async (tx) => {

@@ -2,6 +2,7 @@ import "./load-test-env";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { db } from "@/lib/db/client";
 import { chromePath } from "@/lib/pdf/chrome-path";
 import { archiveTemplate } from "@/server/templates/archive-template";
 import { createPartial } from "@/server/templates/create-partial";
@@ -58,6 +59,22 @@ describe("document templates (integration)", () => {
     await archiveTemplate(user.ctx, row.id);
     expect((await listTemplates(user.ctx)).map((item) => item.id)).not.toContain(row.id);
     await expect(getTemplate(user.ctx, row.id)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("refuses to save a Word template from Oakcloud and leaves it as it was", async () => {
+    const user = await makeVaultUser("templates-word", GRANTS);
+    const oakDoc = { oakDoc: { sha256: "abc", fileName: "Resolution.docx", fileSize: 1000, storageKey: "ws/templates/oakdoc/assets/1", schemaVersion: 1 }, oakDocPartials: [] };
+    const notice = '<p data-oakdoc-template="true">Word-format template. Open it in Word to edit.</p>';
+    const word = await db.documentTemplate.create({
+      data: { workspaceId: user.workspaceId, name: "Imported letter", category: "OTHER", pageSize: "A4", content: notice, contentJson: oakDoc, placeholders: [], createdById: user.userId },
+    });
+    const input = { name: "Imported letter", category: "OTHER", pageSize: "A4" } as const;
+    await expect(updateTemplate(user.ctx, word.id, input)).rejects.toThrow("This is a Word template from Oakcloud. It can't be edited here yet.");
+    await expect(updateTemplate(user.ctx, word.id, { ...input, contentJson: RESOLUTION_DOC })).rejects.toBeInstanceOf(ValidationError);
+    const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: word.id } });
+    expect(after.contentJson).toEqual(oakDoc);
+    expect(after.content).toBe(notice);
+    expect(after.version).toBe(word.version);
   });
 
   it("refuses agents and rejects invalid input", async () => {

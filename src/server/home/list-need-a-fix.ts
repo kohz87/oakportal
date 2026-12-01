@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { HomeItem, SectionResult } from "./home-item";
 import type { HomeSources } from "./load-home-sources";
+import { loadDuplicateChargeItems } from "./load-duplicate-charge-items";
 import { loadFailedBatchItems } from "./load-failed-batch-items";
 import { loadFailedConnectorItems } from "./load-failed-connector-items";
 import { loadFailedEnvelopeItems } from "./load-failed-envelope-items";
@@ -9,7 +10,7 @@ import { loadFailedExtractionItems } from "./load-failed-extraction-items";
 import { SHARED_SOURCES } from "./need-a-fix-shared-sources";
 import { softSection } from "./soft-section";
 
-// Everything that needs a fix: overdue deadlines, overdue or due-today tasks, billing gaps and failed work, without
+// Everything that needs a fix: overdue deadlines, overdue or due-today tasks, billing gaps, duplicated billing charges and failed work, without
 // the Start here item. The count adds every source; the rows are the first few across them.
 export async function listNeedAFix(ctx: Ctx, sources: HomeSources, startHere: HomeItem | null,
   companyId?: string,
@@ -19,6 +20,7 @@ export async function listNeedAFix(ctx: Ctx, sources: HomeSources, startHere: Ho
     softSection("failed-extractions", () => loadFailedExtractionItems(ctx, companyId)),
     softSection("failed-envelopes", () => loadFailedEnvelopeItems(ctx, companyId)),
     softSection("failed-connectors", () => loadFailedConnectorItems(ctx, companyId)),
+    softSection("duplicate-charges", () => loadDuplicateChargeItems(ctx, companyId)),
   ]);
   const parts = [sources.deadlines, sources.tasks, sources.coverage, ...failed];
   const shownAtTop = startHere !== null && SHARED_SOURCES.includes(startHere.source);

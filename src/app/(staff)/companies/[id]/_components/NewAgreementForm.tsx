@@ -12,6 +12,8 @@ import { CheckGroup } from "./CheckGroup";
 
 const SHOWN_KEYS = ["templateId", "agreementDate", "effectiveDate", "termMonths", "items", "representativeOfficerIds", "signerOfficerIds"];
 
+const ALL_WORD_TEMPLATES = "No templates can be used yet: all templates are Word templates from Oakcloud.";
+
 export interface NewAgreementFormProps {
   companyId: string;
   options: AgreementFormOptions;
@@ -29,6 +31,8 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
     label: t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.name,
     disabled: t.wordTemplate,
   }));
+  const usable = options.templates.filter((t) => !t.wordTemplate).length;
+  const allWord = options.templates.length > 0 && usable === 0;
   return (
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
@@ -36,6 +40,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
       <Field label="Engagement letter template">
         <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} aria-invalid={bad("templateId")} />
         <FieldMessages messages={errors.templateId} />
+        {allWord ? <span className="foot-note">{ALL_WORD_TEMPLATES}</span> : null}
       </Field>
       <Field label="Agreement date">
         <TextInput name="agreementDate" type="date" required aria-invalid={bad("agreementDate")} />
@@ -81,7 +86,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
       <div className="acts end">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
-        <Button type="submit" variant="primary" disabled={blocked || templates.length === 0}>
+        <Button type="submit" variant="primary" disabled={blocked || usable === 0}>
           {pending ? "Creating…" : "Create draft"}
         </Button>
       </div>

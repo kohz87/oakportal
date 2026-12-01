@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button, ConfirmDialog, Field, TextArea, type ButtonProps, type IconName } from "@/components/ui";
 import type { ActionResult, ActionState } from "./action-result";
 
@@ -24,7 +25,7 @@ export interface ConfirmActionButtonProps {
   reasonLabel?: string;
   /** Why the button cannot be used right now; it then does nothing and shows this under it. */
   blockedReason?: string;
-  /** Set inside the task More menu, so the menu stays open while the dialog is shown and closes once the action is done. */
+  /** Set inside the task More menu: the menu closes when the button is used, and the dialog is shown outside the menu so it (and Escape) work on their own. */
   inMoreMenu?: boolean;
 }
 
@@ -45,6 +46,8 @@ export function ConfirmActionButton({
   inMoreMenu = false,
 }: ConfirmActionButtonProps) {
   const [open, setOpen] = useState(false);
+  // Where the dialog is drawn when the button sits in a More menu: the menu's parent, which stays inside the drawer (its focus trap and Escape handling are scoped to the drawer).
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -63,34 +66,50 @@ export function ConfirmActionButton({
       }
       setOpen(false);
       setReason("");
-      if (inMoreMenu) rootRef.current?.closest("details")?.removeAttribute("open");
     });
   }
 
+  const dialog = (
+    <ConfirmDialog
+      open={open}
+      title={title}
+      confirmLabel={confirmLabel ?? label}
+      cancelLabel={cancelLabel}
+      danger={danger}
+      pending={pending}
+      error={error}
+      confirmDisabled={reasonLabel !== undefined && reason.trim() === ""}
+      onConfirm={confirm}
+      onCancel={() => setOpen(false)}
+    >
+      {children}
+      {reasonLabel ? (
+        <Field label={reasonLabel}>
+          <TextArea name="reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} required />
+        </Field>
+      ) : null}
+    </ConfirmDialog>
+  );
   return (
-    <div ref={rootRef} {...(inMoreMenu ? { "data-keep-open": "" } : {})}>
-      <Button variant={variant} icon={icon} reason={blockedReason} onClick={() => setOpen(true)}>
+    <div ref={rootRef}>
+      <Button
+        variant={variant}
+        icon={icon}
+        reason={blockedReason}
+        onClick={() => {
+          // Closing the menu first leaves Escape to the dialog; the dialog itself is drawn outside the menu, which hides its contents when closed.
+          const menu = inMoreMenu ? rootRef.current?.closest("details") : null;
+          if (menu) {
+            menu.removeAttribute("open");
+            menu.querySelector("summary")?.focus();
+          }
+          setHost(menu?.parentElement ?? null);
+          setOpen(true);
+        }}
+      >
         {label}
       </Button>
-      <ConfirmDialog
-        open={open}
-        title={title}
-        confirmLabel={confirmLabel ?? label}
-        cancelLabel={cancelLabel}
-        danger={danger}
-        pending={pending}
-        error={error}
-        confirmDisabled={reasonLabel !== undefined && reason.trim() === ""}
-        onConfirm={confirm}
-        onCancel={() => setOpen(false)}
-      >
-        {children}
-        {reasonLabel ? (
-          <Field label={reasonLabel}>
-            <TextArea name="reason" rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} required />
-          </Field>
-        ) : null}
-      </ConfirmDialog>
+      {host ? (open ? createPortal(dialog, host) : null) : dialog}
     </div>
   );
 }
