@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { formatDate } from "@/lib/time/format";
@@ -33,7 +34,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
     vault: vault.rows.map((row) => ({
       id: row.id,
       // A file whose own name is only a code reads as category, company and date, so the envelope is not titled with a code.
-      name: readableFileName({ fileName: row.fileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
+      name: readableFileName({ fileName: row.fileName, originalFileName: maskIdText(row.originalFileName), category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
       companyId: row.companyId,
       companyName: row.companyName,
       detail: humanizeEnum(row.category) + " · " + formatDate(row.createdAt),

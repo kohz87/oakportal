@@ -30,7 +30,7 @@ src/server/auth/password-rules.test.ts — Tests for password rules
 src/server/auth/password-rules.ts — Password rules (min 12, number, upper, lower, 72 bytes)
 src/server/auth/peek-reset-email.ts — Email behind a live reset link, or null
 src/server/auth/record-password-history.ts — Keeps the hash of a newly set password and drops all but the newest five
-src/server/auth/record-sign-in-failure.ts — Records a failed sign-in attempt and its audit row (written by the system as "Failed sign-in")
+src/server/auth/record-sign-in-failure.ts — Records a failed sign-in attempt: one audit row (written by the system as "Failed sign-in") in every active workspace the person belongs to, none for an unknown email
 src/server/auth/request-password-reset.ts — Service: issue reset token and email it
 src/server/auth/reset-password.ts — Service: set password from token (single use)
 src/server/auth/reset-ttl.ts — Reset link lifetime (30 min)
@@ -1731,6 +1731,8 @@ src/server/vault/vault-sort-keys.ts — the vault queue columns that sort the li
 src/server/vault/has-vault-ai.ts — whether the workspace has an AI connector that can read vault documents
 src/server/vault/has-indexed-vault-text.ts — whether any vault page has text, so search inside can explain an empty result
 src/server/vault/sort-vault-ids.ts — the ids of one page of the vault queue in a column sort order
+src/server/vault/vault-file-sort-name.ts — the file name the vault list shows (masked, then readable), used as the name sort key
+src/server/vault/vault-file-sort-name.test.ts — Test: the name sort key is built from masked names and ties hold
 src/server/vault/vault-file-kind.ts — what the vault viewer and Split treat a file as, from its stored file type (shared by the button and the split action)
 src/server/vault/vault-file-kind.test.ts — tests for vaultFileKind
 src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.

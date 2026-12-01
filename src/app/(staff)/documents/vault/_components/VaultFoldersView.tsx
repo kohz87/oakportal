@@ -81,7 +81,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
                   <Pill tone="red">{(doc.fileName.split(".").pop() ?? "").toUpperCase().slice(0, 4)}</Pill>
                   <Pill tone={queueStatusTone(label)}>{label}</Pill>
                 </span>
-                <b title={doc.fileName}>{readableFileName({ fileName: doc.fileName, category: doc.category, companyName: doc.companyName, createdAt: doc.createdAt })}</b>
+                <b title={doc.fileName}>{readableFileName({ fileName: doc.fileName, originalFileName: doc.originalFileName, category: doc.category, companyName: doc.companyName, createdAt: doc.createdAt })}</b>
                 <span className="mut">{formatDate(doc.createdAt)}</span>
               </Link>
             );

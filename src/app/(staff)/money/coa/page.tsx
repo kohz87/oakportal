@@ -63,8 +63,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             totalCounts={totalCounts}
             emptyTitle={empty.title}
             emptyHint={empty.hint}
+            emptyAction={<EmptyClear empty={empty} href="/money/coa" />}
           />
-          {q !== "" && groups.length === 0 ? <EmptyClear empty={empty} href="/money/coa" /> : null}
         </section>
       )}
     </>

@@ -41,6 +41,7 @@ describe("buildVaultWhere", () => {
       {
         OR: [
           { fileName: { contains: "two years", mode: "insensitive" } },
+          { originalFileName: { contains: "two years", mode: "insensitive" } },
           { processingDocument: { is: { pages: { some: { text: { contains: "two years", mode: "insensitive" } } } } } },
         ],
       },

@@ -7,7 +7,8 @@ import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
-import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
+import { WORD_TEMPLATE_HINT } from "@/lib/templates/word-template-notes";
+import { wordTemplateOptionLabel } from "@/lib/templates/word-template-option-label";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
 import { CheckGroup } from "./CheckGroup";
@@ -30,7 +31,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
   const bad = (key: string) => (errors[key] ? true : undefined);
   const templates = options.templates.map((t) => ({
     value: t.id,
-    label: t.wordFileMissing ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.wordNeeds?.length ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + wordTemplateNeedsText(t.wordNeeds) + ")" : t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ")" : t.name,
+    label: wordTemplateOptionLabel(t.name, Boolean(t.wordFileMissing || t.wordNeeds?.length || t.wordTemplate), t.wordFileMissing ? WORD_TEMPLATE_HINT : t.wordNeeds?.length ? wordTemplateNeedsText(t.wordNeeds) : undefined),
     disabled: t.wordFileMissing || (t.wordNeeds?.length ?? 0) > 0,
   }));
   const usable = options.templates.filter((t) => !t.wordFileMissing && !t.wordNeeds?.length).length;

@@ -41,7 +41,7 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
   return {
     id: row.id,
     fileName: row.fileName,
-    displayName: readableFileName({ fileName: row.fileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
+    displayName: readableFileName({ fileName: row.fileName, originalFileName: row.originalFileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
     companyName: row.companyName ? shortCompanyName(row.companyName) : "No company",
     companyFullName: row.companyName ?? "",
     statusLabel,

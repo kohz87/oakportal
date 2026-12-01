@@ -45,7 +45,7 @@ export async function VaultSearchView({ ctx, params }: VaultSearchViewProps) {
               return (
                 <ListRow
                   key={row.id}
-                  title={readableFileName({ fileName: row.fileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt })}
+                  title={readableFileName({ fileName: row.fileName, originalFileName: row.originalFileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt })}
                   subtitle={(row.companyName ?? "No company") + where}
                   right={
                     <ButtonLink href={"/documents/vault/" + row.id + "?q=" + encodeURIComponent(params.q)} size="sm">

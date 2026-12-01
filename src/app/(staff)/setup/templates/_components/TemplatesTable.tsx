@@ -47,7 +47,7 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
           <MoreMenu label="More actions for templates">
             {(close) => (
               <button type="button" onClick={() => { setEditing(!editing); close(); }}>
-                {editing ? "Open templates to generate" : "Open templates to edit"}
+                {editing ? "Switch to generating" : "Switch to editing"}
               </button>
             )}
           </MoreMenu>

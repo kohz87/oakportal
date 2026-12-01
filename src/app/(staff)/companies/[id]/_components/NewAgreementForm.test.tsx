@@ -25,9 +25,9 @@ describe("NewAgreementForm templates", () => {
 
   it("lets a Word template be chosen once its file is in place, and says why one cannot", () => {
     const html = render([ready, missing]);
-    expect(html).toContain("Consent letter (Word template (from Oakcloud))");
+    expect(html).toContain("Consent letter · Word · from Oakcloud");
     expect(html).not.toContain("No templates can be used yet");
-    expect(/<option[^>]*disabled=""[^>]*>Engagement letter \(Word template \(from Oakcloud\)\. Its Word file hasn&#x27;t been imported yet\.\)/.test(html)).toBe(true);
+    expect(/<option[^>]*disabled=""[^>]*>Engagement letter · Word · from Oakcloud · Its Word file hasn&#x27;t been imported yet\./.test(html)).toBe(true);
     expect(/<option[^>]*disabled[^>]*>Consent letter/.test(html)).toBe(false);
   });
 

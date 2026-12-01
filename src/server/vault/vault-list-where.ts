@@ -47,6 +47,7 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
           ? [{ id: { in: [] } }]
           : [
               { fileName: { contains: escapeLike(safeTerm), mode: "insensitive" } },
+              { originalFileName: { contains: escapeLike(safeTerm), mode: "insensitive" } },
               // One character matches nearly every page, so page text is searched from two characters up.
               ...(safeTerm.length >= MIN_PAGE_TEXT_SEARCH
                 ? [{ processingDocument: { is: { pages: { some: { text: { contains: escapeLike(safeTerm), mode: "insensitive" as const } } } } } }]

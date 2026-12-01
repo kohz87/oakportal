@@ -60,6 +60,16 @@ describe("inviteUserAction", () => {
     expect(await db.user.count({ where: { email } })).toBe(0);
   });
 
+  it("needs a role to be chosen: an empty or unknown role creates no account", async () => {
+    mocks.requireCtx.mockResolvedValue(ops);
+    for (const roleId of ["", "no-such-role-id"]) {
+      const email = "no.role." + uniqueSuffix() + "@kopi.example";
+      const result = await inviteUserAction(none, form({ name: "Hana Kim", email, roleId }));
+      expect(result.ok).toBe(false);
+      expect(await db.user.count({ where: { email } })).toBe(0);
+    }
+  });
+
   it("invites a new person for a person with users:create", async () => {
     const email = "hana.kim." + uniqueSuffix() + "@kopi.example";
     mocks.requireCtx.mockResolvedValue(ops);

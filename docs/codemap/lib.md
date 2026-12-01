@@ -403,7 +403,7 @@ src/lib/labels/code-label.test.ts — Tests for codeLabel, including every datab
 src/lib/labels/code-label.ts — Plain words for any ALL_CAPS code (the one label map); other text is returned as it is
 src/lib/labels/is-code-file-name.ts — true for a file name that is only a machine code (a uuid or hex string)
 src/lib/labels/is-code-file-name.test.ts — tests for isCodeFileName
-src/lib/labels/readable-file-name.ts — the name a list shows for a file: code-like names read as category, company and date
+src/lib/labels/readable-file-name.ts — the name a list shows for a file: a code-like name shows the original upload name when that is real, else category, company and date
 src/lib/labels/readable-file-name.test.ts — tests for readableFileName
 src/lib/labels/billing-period-label.test.ts — Test: billing period keys read as words
 src/lib/labels/billing-period-label.ts — A billing period key as words ("2026-03" is "Mar 2026")
@@ -675,6 +675,8 @@ src/lib/templates/template-placeholders.ts — Every field and partial reference
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
+src/lib/templates/word-template-option-label.ts — the text of one template in a pick list, without nested brackets
+src/lib/templates/word-template-option-label.test.ts — Test: the template pick-list label
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
 src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types

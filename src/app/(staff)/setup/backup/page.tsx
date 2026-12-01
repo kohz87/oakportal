@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Card, DeferredControl, EmptyState, PageHead } from "@/components/ui";
+import { ButtonLink, Card, DeferredControl, EmptyState, PageHead, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { PermissionError } from "@/lib/errors";
 import { loadJobStatuses } from "@/server/home/load-job-statuses";
@@ -61,6 +61,7 @@ export default async function Page() {
         <Card
           title="Scheduled backups"
           subtitle={nextRunText(schedule?.isEnabled ?? false, schedule?.nextRunAt ?? null)}
+          actions={schedule?.isEnabled ? undefined : <Pill tone="amber">No scheduled backups</Pill>}
         >
           <ScheduleForm initial={scheduleFormValues(schedule)} />
         </Card>
