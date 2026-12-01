@@ -69,6 +69,16 @@ src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the 
 ## src/lib/companies
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
 src/lib/companies/map-acra-entity-type.ts — Maps ACRA entity type and company type description text to a company entity type (shared by the ACRA page and the new-company proposal)
+src/lib/companies/percent-to-hundredths.ts — A percentage as whole hundredths, so shareholding totals add up exactly
+src/lib/companies/shareholding-total-message.test.ts — Test for the shareholding total message and the hundredths helper
+src/lib/companies/shareholding-total-message.ts — The message for a holding that would take a company past 100 % shareholding
+src/lib/companies/ssic-or-null.ts — Keeps an SSIC code only when it is exactly five digits, else null
+src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
+
+## src/lib/contacts
+src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
+src/lib/contacts/name-match-key.test.ts — Test for the forgiving contact-name key
+src/lib/contacts/name-match-key.ts — A forgiving key for comparing contact names: ignores case, spaces, punctuation, brackets and company endings
 
 ## src/lib/crypto
 src/lib/crypto/cipher-format.ts — Cipher constants (v1, aes-256-gcm)
@@ -919,5 +929,9 @@ src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act direct
 src/lib/permissions/agent-act-passes.test.ts — tests that an agent act ctx passes only the guard named for its own tool
 src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTool builds for one named act tool
 src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool
+src/lib/validation/date-range-message.test.ts — Test for the reversed date range message
+src/lib/validation/date-range-message.ts — The message for a date range whose To is before its From, or null when the range is fine
+src/lib/validation/far-future-date-message.test.ts — Test for the far-future date warning
+src/lib/validation/far-future-date-message.ts — A warning for a date more than five years from today, or null
 src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given when revealing an ID number (5 to 200 characters, trimmed)
 src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema

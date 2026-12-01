@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertShareholderTotal } from "./assert-shareholder-total";
 import { assertCompanyLive } from "./assert-company-live";
 import { assertContactExists } from "./assert-contact-exists";
 import { idNumberFields } from "./id-number-fields";
@@ -25,6 +26,7 @@ export async function updateShareholder(ctx: Ctx, input: unknown) {
       where: { id: shareholderId },
       data: { ...patch, ...idNumberFields(idNumber) },
     });
+    await assertShareholderTotal(tx, companyId, shareholderId);
     const currentShareholderCount = await tx.companyShareholder.count({ where: { companyId, isCurrent: true } });
     await tx.company.update({ where: { id: companyId }, data: { currentShareholderCount } });
     await writeAudit(tx, ctx, {

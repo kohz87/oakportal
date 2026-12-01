@@ -1,6 +1,7 @@
 "use client";
 
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { Field, SelectInput, TextInput, useUrlFilter, type SelectOption } from "@/components/ui";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
@@ -24,6 +25,9 @@ export interface DeadlineFilterFieldsProps {
 // The status, client, owner and date fields inside the Filters popover. Each applies on change.
 export function DeadlineFilterFields({ search, companies, owners }: DeadlineFilterFieldsProps) {
   const setFilter = useUrlFilter();
+  const fromValue = search.from ?? search.reversedRange?.from ?? "";
+  const toValue = search.to ?? search.reversedRange?.to ?? "";
+  const rangeMessage = dateRangeMessage(fromValue, toValue);
   return (
     <>
       <Field label="Status">
@@ -41,10 +45,11 @@ export function DeadlineFilterFields({ search, companies, owners }: DeadlineFilt
         />
       </Field>
       <Field label="From">
-        <TextInput type="date" name="from" value={search.from ?? ""} onChange={(e) => setFilter("from", e.target.value, RESET)} />
+        <TextInput type="date" name="from" value={fromValue} onChange={(e) => setFilter("from", e.target.value, RESET)} />
       </Field>
       <Field label="To">
-        <TextInput type="date" name="to" value={search.to ?? ""} onChange={(e) => setFilter("to", e.target.value, RESET)} />
+        <TextInput type="date" name="to" value={toValue} aria-invalid={rangeMessage ? true : undefined} onChange={(e) => setFilter("to", e.target.value, RESET)} />
+        {rangeMessage ? <p className="form-error" role="alert">{rangeMessage}</p> : null}
       </Field>
     </>
   );

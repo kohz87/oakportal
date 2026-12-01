@@ -8,6 +8,7 @@ import { useKeptForm } from "../../../_shared/use-kept-form";
 import { addShareholderAction } from "../actions/add-shareholder-action";
 import { formErrors } from "./form-errors";
 import { FieldErrorText } from "./FieldErrorText";
+import { ShareholderPercentField } from "./ShareholderPercentField";
 import { CONTACT_TYPE_VALUES, ID_TYPE_VALUES } from "./option-lists";
 import { toOptions } from "./to-options";
 import { withBlankOption } from "./with-blank-option";
@@ -15,13 +16,15 @@ import { withBlankOption } from "./with-blank-option";
 export interface AddShareholderFormProps {
   companyId: string;
   contacts: SelectOption[];
+  // What the current shareholders already hold in total, as a percentage.
+  currentTotal: string;
   onDone: () => void;
 }
 
 const SHOWN_KEYS = ["name", "numberOfShares", "percentageHeld", "idNumber", "shareholderType", "contactId", "shareClass", "allotmentDate", "identificationType"];
 
 // Adds a shareholding. A failed save keeps everything typed, shows each message under its own field and a summary at the top.
-export function AddShareholderForm({ companyId, contacts, onDone }: AddShareholderFormProps) {
+export function AddShareholderForm({ companyId, contacts, currentTotal, onDone }: AddShareholderFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(addShareholderAction, null);
   const { toast } = useToast();
   useEffect(() => {
@@ -53,12 +56,9 @@ export function AddShareholderForm({ companyId, contacts, onDone }: AddSharehold
           <TextInput name="numberOfShares" inputMode="numeric" required />
           <FieldErrorText errors={errors.numberOfShares} />
         </Field>
-        <Field label="Percentage held">
-          <TextInput name="percentageHeld" inputMode="decimal" placeholder="For example 25.50" />
-          <FieldErrorText errors={errors.percentageHeld} />
-        </Field>
+        <ShareholderPercentField otherHeld={currentTotal} errors={errors.percentageHeld} />
       </div>
-      <p className="foot-note">Shares are a whole number with no commas. The percentage is from 0 to 100.</p>
+      <p className="foot-note">Shares are a whole number with no commas. The percentage is from 0 to 100. Current shareholders hold {currentTotal}% so far; the total can&apos;t go over 100%.</p>
       <Field label="Share class">
         <TextInput name="shareClass" placeholder="Ordinary" maxLength={40} />
         <FieldErrorText errors={errors.shareClass} />

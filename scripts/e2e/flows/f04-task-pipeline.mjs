@@ -8,12 +8,13 @@ import { state } from "../lib/state.mjs";
 // 4. Create a task from the company and move it through its first pipeline stage.
 export async function f04TaskPipeline(page) {
   check(state.companyId, "company from step 1");
-  // The dialog asks for Company, Pipeline, Owner and Due only; the title is the pipeline name and the company.
+  // The dialog asks for a Title and a Company, then the Pipeline, Owner and Due.
   const title = "Client Onboarding - " + state.companyName;
   await go(page, "/tasks");
   await openDialog(page, page.getByRole("button", { name: "Create task" }));
   // The Owner starts as the signed-in person, not Unassigned.
   check(!(await dialog(page).locator('[name="ownerId"] option:checked').innerText()).includes("Unassigned"), "the owner defaults to the signed-in person");
+  await dialog(page).locator('[name="title"]').fill(title);
   await pickCompany(dialog(page), "companyId", state.stamp);
   await dialog(page).locator('[name="pipelineVersionId"]').selectOption({ label: "Client Onboarding" });
   await dialog(page).locator('button[type="submit"]').click();

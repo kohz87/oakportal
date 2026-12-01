@@ -13,8 +13,8 @@ import { ONBOARDING_RESPONSES } from "./seed-forms-data";
 // "Client onboarding": a published KYC-style form with mapped answers and two responses that sit in intake.
 export async function seedClientOnboarding(ctx: Ctx, nationalityPresetId: string): Promise<void> {
   const form = await createForm(ctx, { title: "Client onboarding", description: "Collects company and director details before we start work.", tags: ["kyc", "onboarding"] });
-  const add = (type: FormFieldType, label: string, isRequired = false) =>
-    addFormField(ctx, { formId: form.id, type, label, isRequired });
+  const add = (type: FormFieldType, label: string, isRequired = false, choices: string[] = []) =>
+    addFormField(ctx, { formId: form.id, type, label, isRequired, choices });
   const company = await add("SHORT_TEXT", "Company name", true);
   await add("SHORT_TEXT", "Company UEN");
   const fullName = await add("SHORT_TEXT", "Full name", true);
@@ -23,7 +23,7 @@ export async function seedClientOnboarding(ctx: Ctx, nationalityPresetId: string
   await add("SHORT_TEXT", "Email");
   const address = await add("LONG_TEXT", "Residential address");
   await add("FILE_UPLOAD", "Passport or NRIC image");
-  const pep = await add("SINGLE_CHOICE", "Are you a politically exposed person?", true);
+  const pep = await add("SINGLE_CHOICE", "Are you a politically exposed person?", true, ["Yes", "No"]);
   const pepDetails = await add("LONG_TEXT", "PEP details");
   await add("SIGNATURE", "Signature", true);
   await setFieldMapping(ctx, { formId: form.id, fieldId: company.id, mapTo: "company.name" });
@@ -32,7 +32,6 @@ export async function seedClientOnboarding(ctx: Ctx, nationalityPresetId: string
   await setFieldMapping(ctx, { formId: form.id, fieldId: nationality.id, mapTo: "contact.nationality" });
   await setFieldMapping(ctx, { formId: form.id, fieldId: address.id, mapTo: "contact.fullAddress" });
   await setFieldOptionPreset(ctx, { formId: form.id, fieldId: nationality.id, presetId: nationalityPresetId });
-  await updateFormField(ctx, { formId: form.id, fieldId: pep.id, choices: ["Yes", "No"] });
   await updateFormField(ctx, { formId: form.id, fieldId: pepDetails.id, condition: { fieldKey: pep.key, equals: "Yes" } });
   await publishForm(ctx, form.id);
   for (const response of ONBOARDING_RESPONSES) {

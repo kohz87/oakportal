@@ -188,9 +188,9 @@ describe("default fee lines and generation", () => {
     const reopened = await listBillingOccurrences(ctx, { tab: "open", companyId: company.id });
     expect(reopened.items.map((item) => item.id)).toContain(open[0]!.id);
 
-    await deferOccurrence(ctx, { id: open[0]!.id, date: "2026-06-01", reason: "Client asked to wait" });
+    await deferOccurrence(ctx, { id: open[0]!.id, date: "2099-06-01", reason: "Client asked to wait" });
     const deferred = await listBillingOccurrences(ctx, { tab: "open", companyId: company.id });
-    expect(deferred.items.find((item) => item.id === open[0]!.id)?.expectedDate).toBe("2026-06-01");
+    expect(deferred.items.find((item) => item.id === open[0]!.id)?.expectedDate).toBe("2099-06-01");
 
     const searched = await listBillingOccurrences(ctx, { tab: "all", q: "Kopi Lane", companyId: company.id });
     expect(searched.items).toHaveLength(2);

@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
+import { Button, CountedTextInput, Field, SelectInput, useToast, WarnedDateInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
-import { failureMessages } from "../../_shared/field-error-messages";
+import { FieldMessages } from "../../_shared/FieldMessages";
+import { FormSummary } from "../../_shared/FormSummary";
+import { useKeptForm } from "../../_shared/use-kept-form";
 import { createTaskAction } from "../actions/create-task-action";
 
 export interface NewTaskFormProps {
@@ -19,26 +21,49 @@ export interface NewTaskFormProps {
   onCancel: () => void;
 }
 
-// Create task form (mockup: Company, Pipeline, Owner, Due). The server builds the title from the pipeline and the company and the
-// priority starts at Medium; both can be edited on the task's page. Without a pipeline the task is an ad hoc task.
+const SHOWN_KEYS = ["title", "companyId"];
+
+// Create task form: a title, a company (or the explicit choice of none), the pipeline, owner and due date. The priority
+// starts at Medium and can be edited on the task's page. Without a pipeline the task is an ad hoc task. A failed save
+// keeps everything typed and shows each message under its field; a saved task shows a "Task created" toast.
 export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, onDone, onCancel }: NewTaskFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(createTaskAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(createTaskAction, null);
+  const { toast } = useToast();
   const [companyId, setCompanyId] = useState(defaultCompanyId ?? "");
+  const [noCompany, setNoCompany] = useState(false);
   const [pipelineId, setPipelineId] = useState(() => {
     const first = pipelines.find((option) => typeof option !== "string" && option.label === "Client Onboarding") ?? pipelines[0];
     return first === undefined ? "" : typeof first === "string" ? first : first.value;
   });
   useEffect(() => {
-    if (state?.ok) onDone();
-  }, [state, onDone]);
-  const messages = failureMessages(state);
+    if (!state?.ok) return;
+    toast("Task created");
+    onDone();
+  }, [state, onDone, toast]);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
+      <Field label="Title">
+        <CountedTextInput name="title" limit={300} required autoComplete="off" />
+        <FieldMessages messages={errors.title} />
+      </Field>
       {companies ? (
-        <Field label="Company">
-          <CompanyPicker name="companyId" options={companies} value={companyId} onChange={setCompanyId} emptyLabel="No company" />
-        </Field>
-      ) : null}
+        <>
+          <Field label="Company">
+            <CompanyPicker name="companyId" options={companies} value={noCompany ? "" : companyId} onChange={setCompanyId} disabled={noCompany} />
+            <FieldMessages messages={errors.companyId} />
+          </Field>
+          <label className="tgl">
+            <input type="checkbox" name="noCompany" checked={noCompany} onChange={(event) => setNoCompany(event.target.checked)} />
+            This task isn&apos;t for a company
+          </label>
+        </>
+      ) : defaultCompanyId ? (
+        <input type="hidden" name="companyId" value={defaultCompanyId} />
+      ) : (
+        <input type="hidden" name="noCompany" value="on" />
+      )}
       <Field label="Pipeline">
         <SelectInput
           name="pipelineVersionId"
@@ -52,16 +77,12 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
         <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...owners]} defaultValue={defaultOwnerId ?? ""} />
       </Field>
       <Field label="Due">
-        <TextInput name="dueDate" type="date" />
+        <WarnedDateInput name="dueDate" type="date" />
+        <FieldMessages messages={errors.dueDate} />
       </Field>
-      {messages.map((message, index) => (
-        <p key={index} role="alert" className="form-error full">
-          {message}
-        </p>
-      ))}
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Create task
         </Button>
       </div>

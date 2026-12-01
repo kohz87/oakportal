@@ -21,6 +21,7 @@ import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
 import { billingParams } from "./_lib/billing-href";
+import { billingRangeMessage } from "./_lib/billing-range-message";
 import { readBillingFilter } from "./_lib/read-billing-filter";
 
 export const metadata: Metadata = { title: "Billing · Oakportal" };
@@ -32,7 +33,9 @@ type PageProps = {
 // Billing occurrences from active services and their fee lines: the coverage banner, status tabs, the table, and the
 // side cards for work outside the engagement and the accounting export.
 export default async function Page({ searchParams }: PageProps) {
-  const parsed = readBillingFilter(await searchParams);
+  const params = await searchParams;
+  const parsed = readBillingFilter(params);
+  const rangeMessage = billingRangeMessage(params);
   const ctx = await requireCtx();
   const filter = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
   if (!(await hasPermission(ctx, "billing", "read"))) {
@@ -68,6 +71,7 @@ export default async function Page({ searchParams }: PageProps) {
           next={"/money/billing?" + billingParams({ ...filter, companyId: undefined }).toString()}
         />
       ) : null}
+      {rangeMessage ? <p className="form-error" role="alert">{rangeMessage} The dates were not applied.</p> : null}
       <div className="tools">
         <BillingStatusTabs tab={filter.tab ?? "open"} counts={list.counts} filter={filter} />
       </div>

@@ -72,6 +72,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         }
       />
       <DefaultSourceCard />
+      {filters.rangeMessage ? <p className="form-error" role="alert">{filters.rangeMessage} The dates were not applied.</p> : null}
       <section className="card">
         <DataTable
           columns={COLUMNS}

@@ -2,9 +2,11 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { getScopedDb } from "@/lib/db/scoped";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { percentToHundredths } from "@/lib/companies/percent-to-hundredths";
+import { shareholdingTotalMessage } from "@/lib/companies/shareholding-total-message";
 import { assertContactExists } from "./assert-contact-exists";
 import { assertOwnerIsMember } from "./assert-owner-is-member";
 import { createCompanyWithPartiesSchema } from "./schemas";
@@ -26,6 +28,13 @@ export async function createCompany(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "companies", "create");
   await assertOwnerIsMember(ctx, data.ownerUserId);
   for (const party of [...officers, ...shareholders]) await assertContactExists(ctx, party.contactId);
+  let held = 0;
+  shareholders.forEach((holder, index) => {
+    if (holder.isCurrent === false) return;
+    const message = shareholdingTotalMessage(held / 100, holder.percentageHeld);
+    if (message) throw new ValidationError(message, { ["shareholders." + index + ".percentageHeld"]: [message] });
+    held += percentToHundredths(holder.percentageHeld);
+  });
   for (const charge of charges) await assertContactExists(ctx, charge.chargeHolderId);
   try {
     return await getScopedDb(ctx).$transaction(async (tx) => {

@@ -236,6 +236,8 @@ src/components/shell/use-priority-fit.ts — Hook that measures the strip and re
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
+src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
+src/components/ui/DateRangeFields.tsx — From and To date boxes that say so, and hold back the form, when To is before From
 src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
 src/components/ui/cards-tier.ts — Estimates the room a table needs and picks the card-layout screen tier
 src/components/ui/column-width-kind.ts — `ColumnWidthMap` type and the fixed-or-text column test
@@ -257,5 +259,7 @@ src/components/ui/useMenuFocus.ts — Focus handling for menus
 src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters on the left, "..." then Columns on the right
 src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
+src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
+src/components/ui/WarnedDateInput.tsx — Date or date-and-time box that warns, without blocking, when the date is over five years away
 src/components/ui/field-label-context.ts — React context holding the Field label id
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id

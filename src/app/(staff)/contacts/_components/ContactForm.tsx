@@ -5,9 +5,11 @@ import { ButtonLink, Card, ChipGroup, StatRow } from "@/components/ui";
 import type { FormAction, ActionState } from "../../_shared/action-result";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
+import { readPossibleMatches } from "../actions/read-possible-matches";
 import { ContactContactFields } from "./ContactContactFields";
 import type { ContactFormInitial } from "./contact-form-initial";
 import { ContactIdentityFields } from "./ContactIdentityFields";
+import { PossibleMatchWarning } from "./PossibleMatchWarning";
 
 export interface ContactFormProps {
   mode: "create" | "edit";
@@ -31,17 +33,31 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
   const hintId = useId();
   const errors = state && !state.ok ? state.fieldErrors : {};
   const corporate = contactType === "CORPORATE";
+  const possible = readPossibleMatches(state);
   const actions = (
     <div className="acts end">
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
       <button type="submit" className="btn p" disabled={blocked}>
         {mode === "create" ? "Create contact" : "Save changes"}
       </button>
+      {mode === "create" && possible.matches.length > 0 ? (
+        <button type="submit" name="confirmPossibleMatch" value="yes" className="btn" disabled={blocked}>
+          Create anyway
+        </button>
+      ) : null}
     </div>
   );
   return (
     <form {...formProps}>
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
+      {mode === "create" ? <PossibleMatchWarning matches={possible.matches} /> : null}
+      {mode === "create" && possible.warned ? (
+        <>
+          <input type="hidden" name="warnedName" value={possible.warned.fullName} />
+          <input type="hidden" name="warnedEmail" value={possible.warned.email} />
+          <input type="hidden" name="warnedPhone" value={possible.warned.phone} />
+        </>
+      ) : null}
       {initial ? <input type="hidden" name="contactId" value={initial.contactId} /> : null}
       <input type="hidden" name="contactType" value={contactType} />
       <StatRow min={340}>

@@ -1,4 +1,4 @@
-import { Field, SelectInput, TextInput } from "@/components/ui";
+import { CountedTextInput, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ContactFormInitial } from "./contact-form-initial";
 import { FieldErrors } from "./FieldErrors";
 import { idTypeSelectOptions } from "./id-type-select-options";
@@ -22,7 +22,7 @@ export function ContactIdentityFields({ contactType, initial, errors }: ContactI
   return (
     <div className="grid contact-fields">
       <Field label={corporate ? "Name" : "Full name"}>
-        <TextInput name="fullName" defaultValue={initial?.fullName ?? ""} required maxLength={200} autoComplete="off" />
+        <CountedTextInput name="fullName" limit={200} defaultValue={initial?.fullName ?? ""} required autoComplete="off" />
         <FieldErrors messages={errors.fullName} />
       </Field>
       <Field label="Nationality or country">

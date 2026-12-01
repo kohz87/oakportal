@@ -1,3 +1,4 @@
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { DEADLINE_STATUSES } from "@/server/deadlines/schemas";
 import { first } from "./first-search-value";
 import { readRules } from "./read-rules";
@@ -14,6 +15,8 @@ export type DeadlineSearch = {
   ownerId?: string;
   from?: string;
   to?: string;
+  // The dates as typed when To is before From. They are not applied; the page says why and the fields keep what was typed.
+  reversedRange?: { from: string; to: string };
   // Only open deadlines that are past due (the Overdue tile).
   overdue?: boolean;
   // Open deadlines still to be confirmed (the To be confirmed tile).
@@ -37,7 +40,9 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
   const page = Number.parseInt(first(raw.page) ?? "1", 10);
   let from = dayKey(raw.from);
   let to = dayKey(raw.to);
-  if (from && to && from > to) {
+  let reversedRange: DeadlineSearch["reversedRange"];
+  if (from && to && dateRangeMessage(from, to)) {
+    reversedRange = { from, to };
     from = undefined;
     to = undefined;
   }
@@ -48,6 +53,7 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     ownerId: first(raw.ownerId),
     from,
     to,
+    reversedRange,
     overdue: first(raw.overdue) === "1" ? true : undefined,
     unconfirmed: first(raw.unconfirmed) === "1" ? true : undefined,
     pending: first(raw.pending) === "1" ? true : undefined,

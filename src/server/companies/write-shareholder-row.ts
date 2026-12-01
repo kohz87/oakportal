@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import type { z } from "zod";
+import { assertShareholderTotal } from "./assert-shareholder-total";
 import { auditJson } from "./audit-json";
 import { idNumberFields } from "./id-number-fields";
 import type { addShareholderSchema } from "./schemas";
@@ -17,6 +18,7 @@ export async function writeShareholderRow(tx: ScopedTx, ctx: Ctx, input: Shareho
   const row = await tx.companyShareholder.create({
     data: { ...fields, workspaceId: ctx.workspaceId, ...idNumberFields(idNumber) },
   });
+  await assertShareholderTotal(tx, fields.companyId, row.id);
   const currentShareholderCount = await tx.companyShareholder.count({
     where: { companyId: fields.companyId, isCurrent: true },
   });

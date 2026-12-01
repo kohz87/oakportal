@@ -19,6 +19,13 @@ export const listContactsSchema = z.object({
   page: z.number().int().min(1).max(100000).optional(),
 });
 
+// A contact about to be added, checked against the existing ones.
+export const findSimilarContactsSchema = z.object({
+  fullName: z.string().trim().max(200),
+  email: z.string().trim().max(200).optional(),
+  phone: z.string().trim().max(40).optional(),
+});
+
 export const getContactSchema = z.object({ contactId: id });
 
 // The records shown side by side before a merge: the two contacts, or a few more when several are merged at once.

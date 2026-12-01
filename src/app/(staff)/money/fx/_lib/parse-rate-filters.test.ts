@@ -8,6 +8,7 @@ describe("parseRateFilters", () => {
       source: "MANUAL",
       from: "2026-11-01",
       to: "2026-11-30",
+      rangeMessage: null,
     });
   });
 
@@ -17,6 +18,15 @@ describe("parseRateFilters", () => {
       source: "ALL",
       from: "",
       to: "",
+      rangeMessage: null,
+    });
+  });
+
+  it("drops a reversed range and says why", () => {
+    expect(parseRateFilters({ from: "2026-12-01", to: "2026-01-01" })).toMatchObject({
+      from: "",
+      to: "",
+      rangeMessage: "The To date can't be before the From date.",
     });
   });
 });

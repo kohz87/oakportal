@@ -689,7 +689,6 @@ tests/integration/pipeline-stage-limits.test.ts — Integration: stage time limi
 tests/integration/rule-impact.test.ts — Integration: the open deadlines a rule change affects
 tests/integration/audit-history-kinds.test.ts — tests that every history kind filter stays inside the company or resource asked for
 tests/integration/helpers/accept-all-fields.ts — test helper: accepts every undecided field one by one, as a person would
-tests/integration/task-title.test.ts — Task title integration test
 tests/integration/vault-extracted-save.test.ts — Two-user stale save, BizFile refusal and partial update tests
 tests/integration/communication-from-email.test.ts — Integration tests for the optional sender address on a logged communication.
 tests/integration/forms-views.test.ts — Integration tests for counting form link views (cookie, rate limit, hashed address).
@@ -849,6 +848,7 @@ tests/integration/forms-public-bad-file.test.ts — Integration tests for a bad 
 tests/integration/workspace-restore-older.test.ts — New tests for older, required-column, and newer or unknown backups
 tests/integration/agency-approval-flow.test.ts — integration: billing and delete proposals through applyProposal need the underlying permission
 tests/integration/agent-act-guards.test.ts — integration: each guarded service passes only its own act tool (8 acts) and refuses other agents
+tests/integration/contacts-similar-names.test.ts — Integration test: loose name matching in Review duplicates and the Add contact possible-match check
 tests/integration/mcp-act-ctx.test.ts — integration: runMcpTool gives agentAct only to act tools; act inputs carry idempotencyKey; one act never opens another tool's guard
 tests/integration/mcp-act-email.test.ts — integration: send_client_email recipients, refusals and outbox
 tests/integration/mcp-act-receipts.test.ts — integration: act idempotency receipts run once and replay
@@ -857,5 +857,7 @@ tests/integration/mcp-act-sends.test.ts — integration: act tools that send doc
 tests/integration/mcp-billing-agency.test.ts — integration: billing act tool and billing proposals with approver checks
 tests/integration/mcp-delete-settings-backup.test.ts — integration: delete, setting and backup proposals and their appliers
 tests/integration/mcp-member-proposals.test.ts — integration: team-member proposals and the agent rules at proposal and apply time
+tests/integration/shareholder-total.test.ts — Integration test: a company's shareholdings cannot total more than 100 %
+tests/integration/validation-gaps.test.ts — Integration test: Create task, Add contact possible-match warning and choice-question rules enforced on save
 scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed

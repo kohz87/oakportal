@@ -1,5 +1,6 @@
 import { CompanyStatus, EntityType } from "@/generated/prisma/enums";
 import { z } from "zod";
+import { ssicOrNull } from "@/lib/companies/ssic-or-null";
 
 const isoDay = z
   .string()
@@ -26,7 +27,8 @@ export const bizfileExtractionSchema = z.object({
   status: z.enum(CompanyStatus).nullish(),
   incorporationDate: isoDay.nullish(),
   registrationDate: isoDay.nullish(),
-  primarySsicCode: shortText(10).nullish(),
+  // A code that is not exactly five digits is dropped rather than carried into a form that would refuse it.
+  primarySsicCode: z.string().nullish().transform((value) => ssicOrNull(value)).optional(),
   primarySsicDescription: shortText(200).nullish(),
   registeredAddress: bizfileAddressSchema.nullish(),
 });

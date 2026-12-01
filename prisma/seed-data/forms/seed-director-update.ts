@@ -6,8 +6,9 @@ import { publishForm } from "../../../src/server/forms/publish-form";
 import { saveFormDraft } from "../../../src/server/forms/save-form-draft";
 import { setFieldMapping } from "../../../src/server/forms/set-field-mapping";
 import { submitFormAnswers } from "../../../src/server/forms/submit-form-answers";
-import { updateFormField } from "../../../src/server/forms/update-form-field";
 import { DIRECTOR_DRAFT, DIRECTOR_RESPONSE } from "./seed-forms-data";
+
+export const DIRECTOR_ROLE_CHOICES = ["Director", "Alternate director", "Managing director"];
 
 // "Director details update": one finished response and one saved draft, so both screens have data.
 export async function seedDirectorUpdate(ctx: Ctx): Promise<void> {
@@ -15,9 +16,8 @@ export async function seedDirectorUpdate(ctx: Ctx): Promise<void> {
   await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Company UEN", isRequired: true });
   const name = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Director full name", isRequired: true });
   const nric = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "NRIC or passport number", isRequired: true });
-  const role = await addFormField(ctx, { formId: form.id, type: "SINGLE_CHOICE", label: "Role", isRequired: true });
+  await addFormField(ctx, { formId: form.id, type: "SINGLE_CHOICE", label: "Role", isRequired: true, choices: DIRECTOR_ROLE_CHOICES });
   await addFormField(ctx, { formId: form.id, type: "FILE_UPLOAD", label: "Supporting document" });
-  await updateFormField(ctx, { formId: form.id, fieldId: role.id, choices: ["Director", "Alternate director", "Managing director"] });
   await setFieldMapping(ctx, { formId: form.id, fieldId: name.id, mapTo: "contact.fullName" });
   await setFieldMapping(ctx, { formId: form.id, fieldId: nric.id, mapTo: "contact.idNumber" });
   await publishForm(ctx, form.id);

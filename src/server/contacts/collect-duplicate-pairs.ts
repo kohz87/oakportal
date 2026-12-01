@@ -2,11 +2,13 @@ import { duplicatePairKey } from "./duplicate-pair-key";
 import { forEachUnorderedPair } from "./for-each-unordered-pair";
 import { groupContactsBy } from "./group-contacts-by";
 import { hideDecidedCandidates, type StoredDuplicateDecision } from "./hide-decided-candidates";
+import { nameMatchKey } from "@/lib/contacts/name-match-key";
+import { nameMatchReason } from "./name-match-reason";
 import { identityFingerprint } from "./identity-fingerprint";
 import { sharesAValue } from "./shares-a-value";
 import { valuesByContact } from "./values-by-contact";
 
-export type DuplicateReason = "SAME_ID_NUMBER" | "SAME_NAME_AND_CONTACT";
+export type DuplicateReason = "SAME_ID_NUMBER" | "SAME_NAME_AND_CONTACT" | "SIMILAR_NAME";
 
 export interface DuplicateCandidateContact {
   id: string;
@@ -33,8 +35,8 @@ export interface DuplicatePair {
   reasons: DuplicateReason[];
 }
 
-// Pairs the contacts with the same rules as findDuplicateContacts: same ID-number hash, or same canonical name and
-// at least one shared email or phone. Pairs ruled out with NOT_DUPLICATE are left out while both records are unchanged.
+// Pairs the contacts with the same rules as findDuplicateContacts: same ID-number hash, or a matching name (ignoring
+// case, spacing, punctuation, brackets and company endings) with a shared email or phone, or two companies whose names match that way. Pairs ruled out with NOT_DUPLICATE are left out while both records are unchanged.
 // Pure: the caller loads the rows, this only works them out. Sorted by the left name, then the right name.
 export function collectDuplicatePairs(
   contacts: readonly DuplicateCandidateContact[],
@@ -54,9 +56,10 @@ export function collectDuplicatePairs(
   for (const group of groupContactsBy(contacts, (contact) => contact.idNumberHash).values()) {
     forEachUnorderedPair(group, (first, second) => addPair(first, second, "SAME_ID_NUMBER"));
   }
-  for (const group of groupContactsBy(contacts, (contact) => contact.canonicalName).values()) {
+  for (const group of groupContactsBy(contacts, (contact) => nameMatchKey(contact.fullName)).values()) {
     forEachUnorderedPair(group, (first, second) => {
-      if (sharesAValue(values.get(first.id), values.get(second.id))) addPair(first, second, "SAME_NAME_AND_CONTACT");
+      const reason = nameMatchReason(first, second, sharesAValue(values.get(first.id), values.get(second.id)));
+      if (reason) addPair(first, second, reason);
     });
   }
 

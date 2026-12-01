@@ -1,5 +1,6 @@
 import { BILLING_STATUS_TABS, type BillingStatusTab } from "@/server/billing/billing-constants";
 import type { OccurrenceFilter } from "@/server/billing/billing-types";
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { isRealDayKey } from "@/lib/time/is-real-day-key";
 import { firstParam } from "@/lib/url/first-param";
 
@@ -12,13 +13,15 @@ export function readBillingFilter(params: Record<string, string | string[] | und
   const family = firstParam(params.family)?.trim();
   const from = firstParam(params.from)?.trim();
   const to = firstParam(params.to)?.trim();
+  // A reversed range is not applied (the page says so); half a range would be just as misleading.
+  const reversed = !!from && !!to && isRealDayKey(from) && isRealDayKey(to) && !!dateRangeMessage(from, to);
   const known = (BILLING_STATUS_TABS as readonly string[]).includes(tab) ? (tab as BillingStatusTab) : "open";
   return {
     tab: known,
     q: q || undefined,
     companyId: companyId || undefined,
     family: family || undefined,
-    from: from && isRealDayKey(from) ? from : undefined,
-    to: to && isRealDayKey(to) ? to : undefined,
+    from: from && !reversed && isRealDayKey(from) ? from : undefined,
+    to: to && !reversed && isRealDayKey(to) ? to : undefined,
   };
 }
