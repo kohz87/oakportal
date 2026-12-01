@@ -38,7 +38,7 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
     <>
       <div className="card-h drawer-head">
         <div className="stack">
-          <span className="mut">{(task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "No company")}</span>
+          <span className="mut">{(task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "Internal")}</span>
           <h2>{task.title}</h2>
           <span>
             <Pill tone={status.tone}>{status.label}</Pill>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnsChooser, DataTable, ProgressBar, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, ProgressBar, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { responseCompanyLabel } from "../../_lib/response-company-label";
 import type { DraftTableRow } from "../_lib/with-draft-times";
 
@@ -23,6 +23,7 @@ const COLUMNS: DataColumn<DraftTableRow>[] = [
 ];
 
 const TABLE_ID = "form-drafts";
+const SORT_KEYS = ["respondentEmail", "companyName", "progress", "lastSavedText", "expiresText"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "respondentEmail" }));
 const DEFAULT_KEYS = OPTIONS.map((option) => option.key);
 
@@ -34,6 +35,9 @@ export interface FormDraftsTableProps {
 // Saved drafts that are still in date, with a Columns chooser. A row opens the draft.
 export function FormDraftsTable({ formId, rows }: FormDraftsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
+    key === "lastSavedText" ? row.lastSavedAtMs : key === "expiresText" ? row.expiresAtMs : key === "respondentEmail" ? (row.respondentEmail ?? row.respondentName ?? "Unnamed") : key === "companyName" ? responseCompanyLabel(row.companyName) : (row as unknown as Record<string, unknown>)[key],
+  );
   return (
     <>
       <div className="tools">
@@ -43,7 +47,8 @@ export function FormDraftsTable({ formId, rows }: FormDraftsTableProps) {
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/forms/" + formId + "/drafts/" + row.id}
         emptyText="No saved drafts"

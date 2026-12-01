@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import type { DeadlineTableRow } from "../_lib/to-table-row";
 import { CHECK_DEADLINE_HINT } from "../_lib/check-deadline-hint";
@@ -10,7 +11,11 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
     label: "Period",
     render: (row) => (
       <>
-        {row.period} {row.provisional ? <Pill tone="amber" title={CHECK_DEADLINE_HINT}>Check this deadline</Pill> : null}
+        {row.period} {row.provisional ? (
+          <Link href={row.href} title={CHECK_DEADLINE_HINT}>
+            <Pill tone="amber">Check this deadline</Pill>
+          </Link>
+        ) : null}
       </>
     ),
   },

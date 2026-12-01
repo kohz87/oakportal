@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PERMISSION_RESOURCES } from "@/lib/permissions/resources";
+import { auditSortSchema } from "../audit-log/audit-sort-keys";
 import { AUDIT_KINDS } from "./audit-kind-rules";
 
 const auditKind = z.enum(AUDIT_KINDS);
@@ -20,6 +21,7 @@ export const listAuditForCompanySchema = z.object({
 
 export const listCompanyHistorySchema = listAuditForCompanySchema.extend({
   page: z.number().int().min(1).max(1000).default(1),
+  sort: auditSortSchema.optional(),
 });
 
 export const listAuditForContactSchema = z.object({

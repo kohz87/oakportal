@@ -34,7 +34,7 @@ export function ResponseAnswersCard({ fields, answers }: ResponseAnswersCardProp
     <>
       {shown.map((section) => (
         <Card key={section.title} title={section.title}>
-          <KeyValue pairs={section.fields.map((field) => [answerLabel(fields, field.key), answerDisplay(answers[field.key], field)] as const)} />
+          <KeyValue pairs={section.fields.map((field) => [answerLabel(fields, field.key), answerDisplay(answers[field.key], field, fields)] as const)} />
         </Card>
       ))}
     </>

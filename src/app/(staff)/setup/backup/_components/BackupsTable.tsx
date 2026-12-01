@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { DataTable, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { TableTools } from "../../_components/TableTools";
 import type { BackupDisplayRow } from "../_lib/backup-rows";
 import { BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS, BACKUP_TABLE_ID } from "../_lib/backup-columns";
@@ -26,15 +26,19 @@ const COLUMNS: readonly DataColumn<BackupDisplayRow>[] = [
   { key: "sharepoint", label: "SharePoint", render: (row) => <span className="mut">{row.sharepoint}</span> },
 ];
 
-// The backup list, newest first, with the Columns chooser (Records and Files start hidden, as in the mockup).
+const SORT_KEYS = ["name", "statusLabel", "sizeText", "records", "files", "created"];
+
+// The backup list, newest first (a column header re-orders it), with the Columns chooser (Records and Files start hidden, as in the mockup).
 export function BackupsTable({ rows }: { rows: readonly BackupDisplayRow[] }) {
   const [visible, setVisible] = useColumnVisibility(BACKUP_TABLE_ID, BACKUP_COLUMN_OPTIONS, BACKUP_DEFAULT_COLUMNS);
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "sizeText" ? row.sizeBytes : key === "created" ? row.createdAtMs : (row as unknown as Record<string, unknown>)[key]));
   return (
     <div className="stack">
       <TableTools tableId={BACKUP_TABLE_ID} columns={BACKUP_COLUMN_OPTIONS} value={visible} onChange={setVisible} />
       <DataTable
         columns={COLUMNS}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         visibleKeys={visible}
         rowActions={(row) => <BackupRowActions backupId={row.id} name={row.name} completed={row.completed} locked={row.locked} />}

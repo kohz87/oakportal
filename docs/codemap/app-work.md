@@ -165,7 +165,6 @@ src/app/(staff)/deadlines/_lib/deadline-href.ts — The /deadlines address for t
 src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts — Tests for deadlineStatusView
 src/app/(staff)/deadlines/_lib/deadline-status-view.ts — The one status a deadline shows everywhere (Filed, Waived, Cancelled, Overdue with or without "date to check", To be confirmed, Due today, Pending filing)
 src/app/(staff)/deadlines/_lib/deadline-window.test.ts — Tests for deadline window
-src/app/(staff)/deadlines/_lib/default-window.ts — Three calendar months from the month of today (a "YYYY-MM-DD" Singapore day key), inclusive
 src/app/(staff)/deadlines/_lib/filing-chips.ts — the four filing codes and labels
 src/app/(staff)/deadlines/_lib/filing-order.ts — sort position of a filing type
 src/app/(staff)/deadlines/_lib/first-search-value.ts — The first value of a search param, cut to 64 characters; undefined when blank
@@ -183,6 +182,7 @@ src/app/(staff)/deadlines/_lib/parse-deadline-search.ts — Parses the deadlines
 src/app/(staff)/deadlines/_lib/period-label.test.ts — test
 src/app/(staff)/deadlines/_lib/period-label.ts — "YA 2026" and "FY 2026" periods, also from YA and ANNUALLY period keys
 src/app/(staff)/deadlines/_lib/read-day-key.ts — A "YYYY-MM-DD" search param, or undefined when it is missing or malformed
+src/app/(staff)/deadlines/_lib/read-rules.test.ts — Tests for readRules and the readable rules address
 src/app/(staff)/deadlines/_lib/read-rules.ts — reads the filing codes in the URL
 src/app/(staff)/deadlines/_lib/responsibility-label.ts — The label for who files a deadline
 src/app/(staff)/deadlines/_lib/short-filing-label.test.ts — test
@@ -206,9 +206,11 @@ src/app/(staff)/deadlines/proof/[id]/_lib/build-proof-headers.ts — Download he
 src/app/(staff)/deadlines/proof/[id]/_lib/text-response.ts — Plain-text error response for the proof route with a fixed, safe message
 
 ## src/app/(staff)/pipelines
+src/app/(staff)/pipelines/loading.tsx — Loading note while the pipelines list loads
 src/app/(staff)/pipelines/page.tsx — Pipelines page without the Live/Archived switch row
 
 ## src/app/(staff)/pipelines/[id]
+src/app/(staff)/pipelines/[id]/loading.tsx — Loading note while one pipeline loads
 src/app/(staff)/pipelines/[id]/page.tsx — Pipeline detail page: live version, draft builder and health
 
 ## src/app/(staff)/pipelines/[id]/_components
@@ -226,7 +228,7 @@ src/app/(staff)/pipelines/[id]/_lib/to-draft-rows.ts — Maps stored stages to t
 src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
 src/app/(staff)/pipelines/_components/NewPipelineButton.tsx — The Create pipeline button and its dialog
 src/app/(staff)/pipelines/_components/NewPipelineForm.tsx — Creates a pipeline, then opens its builder
-src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Duplicate, Archive or Unarchive with its error line
+src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Unarchive (Duplicate and Archive ask first, in their own buttons) with its error line
 src/app/(staff)/pipelines/_components/PipelineCard.tsx — One pipeline card with a Live pill and the "…" menu; no visible buttons
 src/app/(staff)/pipelines/_components/PipelineChartCard.tsx — "Where tasks pile up" card
 src/app/(staff)/pipelines/_components/PipelineStageChart.tsx — Stage time chart: bars measured against 8 days or the stage limit, red when over
@@ -263,7 +265,7 @@ src/app/(staff)/pipelines/actions/save-stage-action.ts — Adds a stage to the d
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 
 ## src/app/(staff)/services
-src/app/(staff)/services/page.tsx — Services page; passes the archived toggle to the table
+src/app/(staff)/services/page.tsx — Services page; a column sort orders every matching service across pages and loads the full rows of just that page
 
 ## src/app/(staff)/services/_components
 src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add service" button and its dialog; with fixedCompany the company is filled in
@@ -322,7 +324,7 @@ src/app/(staff)/setup/calendar/_components/HolidayList.tsx — Named holidays ca
 src/app/(staff)/setup/calendar/_components/HolidayRow.tsx — One holiday: its name, its day, where it came from, and a remove control
 src/app/(staff)/setup/calendar/_components/ImportHolidaysButton.tsx — Loads the built-in Singapore public holiday list into the calendar and reports the result
 src/app/(staff)/setup/calendar/_components/PublicHolidayCard.tsx — Where the public holidays come from, and how many this calendar holds from that list
-src/app/(staff)/setup/calendar/_components/RemoveHolidayButton.tsx — Button that removes a manual holiday
+src/app/(staff)/setup/calendar/_components/RemoveHolidayButton.tsx — Button that removes a manual holiday, after a confirmation dialog
 src/app/(staff)/setup/calendar/_components/WeekendDaysCard.tsx — Card to choose the weekend days of a calendar
 src/app/(staff)/setup/calendar/_components/YearChips.tsx — "Other years" links under the holiday list
 
@@ -351,7 +353,7 @@ src/app/(staff)/setup/calendar/actions/update-weekend-days-action.ts — Saves t
 src/app/(staff)/setup/catalog/page.tsx — Service catalog: families with their variants, scope of work and default fees
 
 ## src/app/(staff)/setup/catalog/_components
-src/app/(staff)/setup/catalog/_components/ArchiveButton.tsx — Button that archives or restores a family or variant
+src/app/(staff)/setup/catalog/_components/ArchiveButton.tsx — Button that archives a family or variant, after a confirmation dialog
 src/app/(staff)/setup/catalog/_components/AttachRuleForm.tsx — Form that attaches a deadline rule to a variant with parameter defaults
 src/app/(staff)/setup/catalog/_components/DetachRuleButton.tsx — Button that detaches a rule from a variant
 src/app/(staff)/setup/catalog/_components/FamilyForm.tsx — Form to create or edit a service family
@@ -512,10 +514,11 @@ src/app/(staff)/tasks/[id]/page.tsx — Task detail page: stages, checklist, sta
 
 ## src/app/(staff)/tasks/[id]/_components
 src/app/(staff)/tasks/[id]/_components/CancelTaskButton.tsx — Cancel task: asks for a reason in a confirmation first
-src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx — One checklist item with a box
+src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx — One checklist item with a box (switched off while the task is paused)
 src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx — Form that completes a task stage with its outcome
 src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.test.tsx — Tests for the complete-stage confirmation text
 src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.tsx — Confirmation text before completing a stage: unticked items and last-stage warning
+src/app/(staff)/tasks/[id]/_components/CurrentStageCard.test.tsx — Tests for CurrentStageCard: complete button and checklist boxes off while the task is paused
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.tsx — The stage the task is on now: its checklist and the form that completes it
 src/app/(staff)/tasks/[id]/_components/EditTaskForm.tsx — Form to edit task title, owner, due date and priority
 src/app/(staff)/tasks/[id]/_components/MarkFailedForm.tsx — Mark failed button and small form that asks for the reason
@@ -597,6 +600,8 @@ src/app/(staff)/pipelines/_components/PipelineBuilder.tsx — Builder card plus 
 src/app/(staff)/pipelines/_components/PipelineCardMenu.tsx — Per-card "…" menu: Open, Duplicate, Archive
 src/app/(staff)/pipelines/_components/PublishVersionButton.test.tsx — Tests for the Publish version button
 src/app/(staff)/pipelines/_components/PublishVersionButton.tsx — Publish on a draft: confirms first, and is off with no stages
+src/app/(staff)/pipelines/_components/ArchivePipelineButton.test.tsx — Tests for ArchivePipelineButton
+src/app/(staff)/pipelines/_components/ArchivePipelineButton.tsx — Archive for one named pipeline: asks first, then a "Pipeline archived" toast
 src/app/(staff)/pipelines/_components/DuplicatePipelineButton.test.tsx — Tests for DuplicatePipelineButton
 src/app/(staff)/pipelines/_components/DuplicatePipelineButton.tsx — Duplicate for one named pipeline: asks first, then a "Copy created" toast
 src/app/(staff)/pipelines/_lib/parse-limit-days.ts — Reads and validates a stage's time limit in days
@@ -631,6 +636,7 @@ src/app/(staff)/services/_lib/next-deadline-label.ts — Next deadline cell text
 src/app/(staff)/services/_lib/count-phrase.ts — "1 deadline" or "3 deadlines"
 src/app/(staff)/services/_lib/service-owner-options.test.ts — Tests for service-owner-options
 src/app/(staff)/services/_lib/service-owner-options.ts — The Owner choices on Edit service: "No owner" (the word the warning uses) then every workspace member
+src/app/(staff)/services/_lib/page-sorted-service-ids.ts — One page of a column-sorted Services list: sort keys of every match, sorted, cut to the page's ids
 src/app/(staff)/services/_lib/service-sort-value.test.ts — Tests for service-sort-value
 src/app/(staff)/services/_lib/service-sort-value.ts — What a service row sorts on under a column key: the words the table shows (status, cadence), days for the two date columns, and
 src/app/(staff)/services/_lib/setup-outcome-text.test.ts — Tests for setup-outcome-text

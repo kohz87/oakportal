@@ -9,7 +9,7 @@ import { formText } from "../../_shared/form-text";
 import { mapActionError } from "../../_shared/map-action-error";
 import { newTaskErrors } from "./new-task-errors";
 
-// Creates a task from the Create task dialog. It needs a title and a company (or the explicit choice of no company).
+// Creates a task from the Create task dialog. It needs a title and a company (or the explicit "Internal task" choice, which the server also checks).
 // Without a pipeline the task goes into the ad hoc pipeline.
 export async function createTaskAction(_previous: ActionState, formData: FormData): Promise<ActionResult<{ taskId: string }>> {
   const title = formText(formData, "title") ?? "";
@@ -21,6 +21,7 @@ export async function createTaskAction(_previous: ActionState, formData: FormDat
     const result = await createTask(ctx, {
       title,
       companyId: companyId || null,
+      internal: !companyId,
       ownerId: formText(formData, "ownerId") ?? null,
       dueDate: formText(formData, "dueDate") ?? null,
       priority: formText(formData, "priority") ?? "MEDIUM",

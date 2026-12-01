@@ -54,7 +54,7 @@ export default async function Page({ params }: PageProps) {
     members.map((member) => ({ value: member.id, label: member.name })),
     task.owner,
   );
-  const subtitle = (task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "No company");
+  const subtitle = (task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "Internal");
   return (
     <>
       <PageHead
@@ -76,7 +76,7 @@ export default async function Page({ params }: PageProps) {
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (
-            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} />
+            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} paused={task.status === "PAUSED"} />
           ) : null}
           {/* Owner, due date and priority are in the form below, so they show once; only what the form cannot change is listed here. */}
           <Card title="Task details">

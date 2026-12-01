@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { readPage } from "@/lib/url/read-page";
-import { sortRows } from "@/lib/sort/sort-rows";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
@@ -17,7 +16,7 @@ import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
 import { ServicesFamilyChips } from "./_components/ServicesFamilyChips";
 import { ServicesTable } from "./_components/ServicesTable";
-import { serviceSortValue } from "./_lib/service-sort-value";
+import { pageSortedServiceIds } from "./_lib/page-sorted-service-ids";
 import { serviceFilterLabels } from "./_lib/service-filter-labels";
 import { toServiceTableRow } from "./_lib/to-service-table-row";
 import { ServicesSwitches } from "./_components/ServicesSwitches";
@@ -43,9 +42,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       subtitle="What each client has engaged the firm for; services create deadlines and billing"
     />
   );
+  // A column sort orders every matching service (not one page of companies), then pages the sorted services; only that page's rows are loaded in full.
+  let sortedPage: { ids: string[]; total: number } | null = null;
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page, status: search.status ?? "active", q: search.q, family: search.family });
+    sortedPage = search.sort ? await pageSortedServiceIds(ctx, search, search.sort, page, ROSTER_PAGE_SIZE) : null;
+    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page: sortedPage ? 1 : page, status: search.status ?? "active", q: search.q, family: search.family, serviceIds: sortedPage?.ids });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -58,8 +60,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     throw err;
   }
   const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx), loadServiceVariantOptions(ctx)]);
-  // The rows are in company order; a column sort re-orders the services on this page of companies (equal values keep that order).
-  const rows = sortRows(roster.serviceRows.filter((row) => !search.family || row.familyName === search.family), search.sort, serviceSortValue).map((row) => toServiceTableRow(row, search));
+  // Without a sort the rows are in company order; with one they follow the sorted page's ids.
+  const byId = new Map(roster.serviceRows.map((row) => [row.id, row]));
+  const ordered = sortedPage ? sortedPage.ids.flatMap((id) => byId.get(id) ?? []) : roster.serviceRows.filter((row) => !search.family || row.familyName === search.family);
+  const rows = ordered.map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
@@ -92,7 +96,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           }
         />
       </section>
-      <Pager page={page} pageSize={roster.pageSize} total={roster.totalCompanies} baseHref={servicesHref(search, { service: undefined, page: undefined })} noun={["company", "companies"]} label="Company pages" />
+      <Pager
+        page={page}
+        pageSize={ROSTER_PAGE_SIZE}
+        total={sortedPage ? sortedPage.total : roster.totalCompanies}
+        baseHref={servicesHref(search, { service: undefined, page: undefined })}
+        noun={sortedPage ? ["service", "services"] : ["company", "companies"]}
+        label={sortedPage ? "Service pages" : "Company pages"}
+      />
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner ? (

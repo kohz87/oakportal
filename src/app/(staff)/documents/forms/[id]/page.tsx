@@ -80,7 +80,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length, form.viewsCount)} drafts={drafts.length} views={form.viewsCount} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
-              <FormResponsesTable formId={id} rows={responses.slice(0, 8)} />
+              <FormResponsesTable formId={id} rows={responses.slice(0, 8)} hasAiConnector={hasAiConnector} />
             </Card>
             <div className="side-col">
               <FormPublicLinkCard formId={id} url={url} published={published} />
@@ -96,7 +96,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       ) : null}
       {tab === "responses" ? (
         <section className="card">
-          <FormResponsesTable formId={id} rows={responses} />
+          <FormResponsesTable formId={id} rows={responses} hasAiConnector={hasAiConnector} />
           <p className="foot-note">{"Showing " + responses.length + " of " + form.submissionsCount + (form.submissionsCount === 1 ? " response" : " responses")}</p>
         </section>
       ) : null}

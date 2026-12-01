@@ -4,6 +4,7 @@ import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
 import { attachmentNames } from "./attachment-names";
 import { buildResponsePdfHtml } from "./build-response-pdf-html";
 import { getSubmission } from "./get-submission";
+import { answerChoicesFor } from "./answer-choices-for";
 import { responseAnswerText } from "./response-answer-text";
 
 // A PDF of one response: the answers in question order (ID numbers masked) and the names of the files sent.
@@ -12,7 +13,7 @@ export async function renderResponsePdf(ctx: Ctx, input: { formId: string; submi
   const { submission, form, fields, companyName, files } = await getSubmission(ctx, input);
   const answers = (submission.answers && typeof submission.answers === "object" ? submission.answers : {}) as Record<string, unknown>;
   const rows = fields.flatMap((field) => {
-    const value = responseAnswerText(answers[field.key], field.type);
+    const value = responseAnswerText(answers[field.key], field.type, answerChoicesFor(field, fields));
     return value ? [{ label: field.label ?? field.key, value }] : [];
   });
   const html = buildResponsePdfHtml({

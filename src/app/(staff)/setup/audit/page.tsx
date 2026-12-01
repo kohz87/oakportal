@@ -56,6 +56,7 @@ export default async function Page({ searchParams }: PageProps) {
       <section className="card">
         <AuditTable
           rows={rows}
+          sort={{ current: filter.sort, baseHref: auditHref("/setup/audit", filter, { page: null, entry: null, sort: null, dir: null }), presorted: true }}
           toolbarLeft={
             <>
               <AuditSourceChips filter={filter} />

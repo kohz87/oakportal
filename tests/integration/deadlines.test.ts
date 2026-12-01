@@ -153,7 +153,7 @@ describe("deadlines", () => {
     const { ctx, deadline } = await fixture();
     const other = await createCompany(ctx, { uen: "202699003J", name: "Meranti Bio Labs" });
     await expect(createTask(ctx, { title: "Wrong company", companyId: other.id, deadlineOccurrenceId: deadline.id })).rejects.toBeInstanceOf(ValidationError);
-    await expect(createTask(ctx, { title: "No such deadline", deadlineOccurrenceId: "missing-deadline" })).rejects.toThrow();
+    await expect(createTask(ctx, { title: "No such deadline", internal: true, deadlineOccurrenceId: "missing-deadline" })).rejects.toThrow();
     const task = (await createTask(ctx, { title: "Plain task", companyId: other.id })) as { id: string };
     await expect(updateTask(ctx, { taskId: task.id, deadlineOccurrenceId: deadline.id })).rejects.toBeInstanceOf(ValidationError);
   });

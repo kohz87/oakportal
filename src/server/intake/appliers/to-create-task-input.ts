@@ -1,6 +1,6 @@
 import { AppError } from "@/lib/errors";
 
-const TASK_KEYS = ["title", "description", "companyId", "ownerId", "priority", "deadlineOccurrenceId", "pipelineVersionId"] as const;
+const TASK_KEYS = ["title", "description", "companyId", "ownerId", "priority", "deadlineOccurrenceId", "pipelineVersionId", "internal"] as const;
 
 // An agent task proposal keeps the createTask input in changes ({ op: "createTask", ... }). The due date was stored as a
 // date (UTC midnight), so it goes back to a yyyy-mm-dd day. Missing and null values are left out for the service.

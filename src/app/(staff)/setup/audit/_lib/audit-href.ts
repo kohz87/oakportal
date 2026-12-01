@@ -6,6 +6,8 @@ export interface AuditHrefPatch {
   resource?: string | null;
   action?: string | null;
   entry?: string | null;
+  sort?: string | null;
+  dir?: string | null;
 }
 
 // A link to the audit page (or its export) that keeps the current filters. Patch values replace or, when null, drop a key.
@@ -17,6 +19,8 @@ export function auditHref(path: string, filter: AuditPageFilter, patch: AuditHre
     channel: filter.channel,
     from: filter.from,
     to: filter.to,
+    sort: filter.sort?.key,
+    dir: filter.sort?.dir === "desc" ? "desc" : null,
     page: filter.page > 1 ? filter.page : null,
     ...patch,
   };

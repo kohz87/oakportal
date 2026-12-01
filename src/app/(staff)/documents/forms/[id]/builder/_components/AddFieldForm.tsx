@@ -2,7 +2,7 @@
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { FormError } from "@/app/(staff)/_shared/FormError";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { addFormFieldAction } from "../actions/add-form-field-action";
 import type { FormActionState } from "../../../_lib/form-action-state";
@@ -13,6 +13,10 @@ export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () 
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(addFormFieldAction, null);
   useSavedToast(state, "Question added");
   const [type, setType] = useState("SHORT_TEXT");
+  // A saved question closes the dialog: the new question is in the list behind it.
+  useEffect(() => {
+    if (state?.ok) onClose();
+  }, [state, onClose]);
   return (
     <form action={formAction} className="stack">
       <input type="hidden" name="formId" value={formId} />

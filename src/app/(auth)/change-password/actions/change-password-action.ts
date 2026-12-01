@@ -8,14 +8,15 @@ import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError, ValidationError } from "@/lib/errors";
 import { changePassword } from "@/server/auth/change-password";
 
-export type ChangePasswordState = { error?: string };
+// error is the summary; fieldErrors holds the message for each box that is wrong (currentPassword, newPassword, confirm).
+export type ChangePasswordState = { error?: string; fieldErrors?: Partial<Record<"currentPassword" | "newPassword" | "confirm", string>> };
 
 // Changes the password of the signed-in person. Needs the current password.
 export async function changePasswordAction(_previous: ChangePasswordState, formData: FormData): Promise<ChangePasswordState> {
   const currentPassword = String(formData.get("currentPassword") ?? "");
   const newPassword = String(formData.get("newPassword") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  if (newPassword !== confirm) return { error: "The two passwords do not match." };
+  if (newPassword !== confirm) return { error: "The two passwords do not match.", fieldErrors: { confirm: "The two passwords do not match." } };
 
   let ctx: Ctx | null = null;
   try {
@@ -32,7 +33,10 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
     await setSessionCookie(token, remember);
   } catch (err) {
     if (err instanceof ValidationError) {
-      return { error: err.fieldErrors.newPassword?.[0] ?? err.message };
+      const current = err.fieldErrors.currentPassword?.[0] ? err.message : undefined;
+      const next = err.fieldErrors.newPassword?.[0];
+      if (current || next) return { error: current ?? next, fieldErrors: { ...(current ? { currentPassword: current } : {}), ...(next ? { newPassword: next } : {}) } };
+      return { error: err.message };
     }
     throw err;
   }

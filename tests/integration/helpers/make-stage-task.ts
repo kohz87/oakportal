@@ -19,6 +19,7 @@ export async function startStageTask(
     title: stage.name + " for Kopi Lane",
     pipelineVersionId: published.id,
     companyId: task.companyId === undefined ? env.company.id : task.companyId,
+    internal: task.companyId === null,
     ...(task.dueDate ? { dueDate: task.dueDate } : {}),
   })) as { id: string };
   const stages = await db.taskStage.findMany({ where: { taskId: created.id }, orderBy: { position: "asc" } });

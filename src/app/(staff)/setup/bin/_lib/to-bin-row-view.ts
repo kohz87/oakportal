@@ -10,6 +10,8 @@ export interface BinRowView {
   typeLabel: string;
   deletedBy: string;
   deleted: string;
+  /** The time as a number, so Deleted sorts by time and not by the words shown. */
+  deletedAtMs: number;
 }
 
 // One bin row as the table shows it.
@@ -22,5 +24,6 @@ export function toBinRowView(item: DeletedListItem): BinRowView {
     typeLabel: DELETED_KIND_LABEL[item.kind],
     deletedBy: item.deletedByName ?? "—",
     deleted: formatRelativeDateTime(item.deletedAt),
+    deletedAtMs: item.deletedAt.getTime(),
   };
 }

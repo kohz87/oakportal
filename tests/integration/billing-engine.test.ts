@@ -192,6 +192,10 @@ describe("default fee lines and generation", () => {
     const deferred = await listBillingOccurrences(ctx, { tab: "open", companyId: company.id });
     expect(deferred.items.find((item) => item.id === open[0]!.id)?.expectedDate).toBe("2099-06-01");
 
+    // A defer must move the date later than where it stands now.
+    await expect(deferOccurrence(ctx, { id: open[0]!.id, date: "2099-06-01", reason: "Same day again" })).rejects.toMatchObject({ fieldErrors: { date: ["Choose a date after the current expected date."] } });
+    await expect(deferOccurrence(ctx, { id: open[0]!.id, date: "2099-05-01", reason: "Earlier day" })).rejects.toBeInstanceOf(ValidationError);
+
     const searched = await listBillingOccurrences(ctx, { tab: "all", q: "Kopi Lane", companyId: company.id });
     expect(searched.items).toHaveLength(2);
 

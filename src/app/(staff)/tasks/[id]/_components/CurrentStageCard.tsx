@@ -16,10 +16,12 @@ export interface CurrentStageCardProps {
   taskHasDueDate?: boolean;
   /** Finishing this stage finishes the task (see isLastRequiredStage). */
   isLast?: boolean;
+  /** The task is paused: the checklist stays visible, but stage actions are hidden until it is resumed. */
+  paused?: boolean;
 }
 
-// The stage the task is on now: its checklist and the form that completes it.
-export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMode = "NONE", taskHasDueDate = true, isLast = false }: CurrentStageCardProps) {
+// The stage the task is on now: its checklist and the form that completes it (hidden while the task is paused).
+export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMode = "NONE", taskHasDueDate = true, isLast = false, paused = false }: CurrentStageCardProps) {
   const view = stageStatusView(stage.status);
   const outcome = outcomeForActionType(stage.actionType);
   return (
@@ -31,11 +33,15 @@ export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMo
       {stage.description ? <p className="mut">{stage.description}</p> : null}
       <div className="list">
         {stage.checklistItems.map((item) => (
-          <ChecklistTick key={item.id} id={item.id} label={item.label} done={item.isCompleted} />
+          <ChecklistTick key={item.id} id={item.id} label={item.label} done={item.isCompleted} disabled={paused} />
         ))}
       </div>
-      <StageActionPanel stage={stage} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={taskHasDueDate} />
-      {stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} unticked={untickedLabels(stage.checklistItems)} isLast={isLast} />}
+      {paused ? (
+        <p className="foot-note">This task is paused. Resume it to complete this stage.</p>
+      ) : (
+        <StageActionPanel stage={stage} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={taskHasDueDate} />
+      )}
+      {paused || stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} unticked={untickedLabels(stage.checklistItems)} isLast={isLast} />}
     </Card>
   );
 }

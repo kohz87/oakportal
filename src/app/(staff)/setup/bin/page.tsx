@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { readSort } from "@/lib/sort/read-sort";
 import { DataTable, PageHead, Stat, StatRow, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listDeletedItems } from "@/server/recycle-bin/list-deleted-items";
@@ -13,11 +14,14 @@ const COLUMNS: readonly DataColumn<BinRowView>[] = [
   { key: "label", label: "Record", render: (row) => <b>{row.label}</b> },
   { key: "typeLabel", label: "Type" },
   { key: "deletedBy", label: "Deleted by" },
-  { key: "deleted", label: "Deleted", width: "nowrap" },
+  { key: "deleted", label: "Deleted", width: "nowrap", sortValue: (row) => row.deletedAtMs },
 ];
 
+const SORT_KEYS = ["label", "typeLabel", "deletedBy", "deleted"];
+
 // Deleted records, newest first. Restore puts a record back; Purge all deletes what can be deleted for good, and a background job removes records older than 30 days.
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sort = readSort(await searchParams, SORT_KEYS);
   const ctx = await requireCtx();
   const list = await listDeletedItems(ctx);
   const rows = list.items.map(toBinRowView);
@@ -37,6 +41,7 @@ export default async function Page() {
         <DataTable
           columns={COLUMNS}
           rows={rows}
+          sort={{ current: sort, baseHref: "/setup/bin" }}
           rowKey={(row) => row.key}
           rowActions={(row) => <RestoreItemButton kind={row.kind} id={row.id} />}
           emptyText="The recycle bin is empty"

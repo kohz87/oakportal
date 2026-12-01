@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
         subtitle="Everything coming in from clients and agents, checked before it changes a record"
         actions={
           companies ? (
-            <VaultRequestButton label="Request from client" companies={companies} />
+            <VaultRequestButton label="Request documents" companies={companies} />
           ) : null
         }
       />

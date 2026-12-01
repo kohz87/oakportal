@@ -25,6 +25,8 @@ export interface CommunicationRow {
   companyId: string;
   companyName: string;
   when: string;
+  /** The time as a number, so When sorts by time and not by the words shown. */
+  whenMs: number;
   channel: string;
   direction: string;
   outbound: boolean;
@@ -62,6 +64,7 @@ export function toCommunicationRows(
       companyId: item.companyId,
       companyName: companyNames.get(item.companyId) ?? "Unknown company",
       when: formatRelativeDateTime(item.sentAt ?? item.createdAt),
+      whenMs: (item.sentAt ?? item.createdAt).getTime(),
       channel: channelLabel(item.channel),
       direction: directionLabel(item.direction),
       outbound: item.direction === "OUTBOUND",

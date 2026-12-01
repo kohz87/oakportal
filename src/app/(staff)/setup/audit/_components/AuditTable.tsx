@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { DataTable, Pill, useColumnVisibility, type DataColumn, type DataTableSort } from "@/components/ui";
 import { TableTools } from "../../_components/TableTools";
 import { AUDIT_COLUMN_OPTIONS, AUDIT_TABLE_ID } from "../_lib/audit-columns";
 import { auditActionLabel } from "../_lib/audit-action-label";
@@ -33,10 +33,12 @@ export interface AuditTableProps {
   rows: readonly AuditRowView[];
   /** The source chips and the Filters button, at the left of the toolbar. */
   toolbarLeft: ReactNode;
+  /** The column order, sorted by the server across all pages. */
+  sort: DataTableSort;
 }
 
 // The audit list with the mockup's toolbar (chips left, Columns right). A row opens the detail drawer.
-export function AuditTable({ rows, toolbarLeft }: AuditTableProps) {
+export function AuditTable({ rows, toolbarLeft, sort }: AuditTableProps) {
   const [visible, setVisible] = useColumnVisibility(AUDIT_TABLE_ID, AUDIT_COLUMN_OPTIONS);
   return (
     <div className="stack">
@@ -46,6 +48,7 @@ export function AuditTable({ rows, toolbarLeft }: AuditTableProps) {
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.href}
+        sort={sort}
         visibleKeys={visible}
         emptyText="No audit entries match these filters"
         emptyHint="Clear the filters to see every change."

@@ -39,10 +39,10 @@ describe("task board pipelines", () => {
     const ctx = personCtx(user.id, ws.id, role.id);
     const annual = await publishedPipeline(ctx, "Annual compliance");
     const onboarding = await publishedPipeline(ctx, "Client Onboarding");
-    for (let i = 1; i <= 3; i += 1) await createTask(ctx, { title: "Harbourline Logistics AR " + i, pipelineVersionId: annual });
-    const cancelled = (await createTask(ctx, { title: "Kopi Lane Holdings AR", pipelineVersionId: annual })) as { id: string };
+    for (let i = 1; i <= 3; i += 1) await createTask(ctx, { title: "Harbourline Logistics AR " + i, internal: true, pipelineVersionId: annual });
+    const cancelled = (await createTask(ctx, { title: "Kopi Lane Holdings AR", internal: true, pipelineVersionId: annual })) as { id: string };
     await cancelTask(ctx, { taskId: cancelled.id, reason: "Client moved to another firm" });
-    await createTask(ctx, { title: "Kopi Lane Holdings onboarding", pipelineVersionId: onboarding });
+    await createTask(ctx, { title: "Kopi Lane Holdings onboarding", internal: true, pipelineVersionId: onboarding });
 
     const counts = await countTasksByPipeline(ctx, {});
     expect(counts.map((c) => [c.name, c.open, c.total])).toEqual([["Annual compliance", 3, 4], ["Client Onboarding", 1, 1]]);

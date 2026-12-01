@@ -3,6 +3,7 @@ import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { buildOwnerOptions } from "../_lib/build-owner-options";
 import { CompanyHead } from "./_components/CompanyHead";
 import { firstParam } from "@/lib/url/first-param";
+import { readSort } from "@/lib/sort/read-sort";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompany } from "./_components/load-company";
 import { normalizeTab } from "./_components/company-tabs";
@@ -30,7 +31,7 @@ export default async function Page(props: {
   return (
     <>
       <CompanyHead companyId={id} view={loaded.view} tab={tab} ownerOptions={ownerOptions} />
-      <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} showMore={firstParam(search.more) === "1"} />
+      <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} showMore={firstParam(search.more) === "1"} sort={readSort(search, ["feeDescription", "periodLabel", "statusLabel", "amountLabel"])} />
     </>
   );
 }

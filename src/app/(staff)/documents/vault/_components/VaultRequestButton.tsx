@@ -7,12 +7,12 @@ import { Button, Dialog, Field, type SelectOption } from "@/components/ui";
 
 export interface VaultRequestButtonProps {
   companies: SelectOption[];
-  /** The button label. It is "Request from client" everywhere. */
+  /** The button label. It is "Request documents" everywhere. */
   label?: string;
 }
 
-// "Request from client": picks the company, then opens its Documents tab where the request form lives.
-export function VaultRequestButton({ companies, label = "Request from client" }: VaultRequestButtonProps) {
+// "Request documents": picks the company, then opens its Documents tab where the request form lives.
+export function VaultRequestButton({ companies, label = "Request documents" }: VaultRequestButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [companyId, setCompanyId] = useState("");
@@ -25,7 +25,7 @@ export function VaultRequestButton({ companies, label = "Request from client" }:
         {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Request documents from a client">
-        <h2>Request from client</h2>
+        <h2>Request documents</h2>
         <p className="foot-note">Pick the client. You will set what you need and who gets the link on their Documents tab.</p>
         <Field label="Client">
           <CompanyPicker name="companyId" options={companies} value={companyId} onChange={setCompanyId} emptyLabel="Choose a client" />

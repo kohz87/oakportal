@@ -33,7 +33,12 @@ export const createTaskSchema = z.object({
   deadlineOccurrenceId: idSchema.nullable().optional(),
   // Without a version the task goes into the hand-started (ad hoc) pipeline.
   pipelineVersionId: idSchema.optional(),
-}).strict();
+  // A task for no company has to be chosen on purpose: without a company, this must be true ("Internal task").
+  internal: z.boolean().optional(),
+}).strict().refine((value) => Boolean(value.companyId) || value.internal === true, {
+  message: "Choose a company, or make this an internal task (no company).",
+  path: ["companyId"],
+});
 
 export const updateTaskSchema = z.object({
   taskId: idSchema,

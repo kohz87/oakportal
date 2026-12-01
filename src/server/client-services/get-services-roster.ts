@@ -15,13 +15,15 @@ import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 // service in that family; byFamily lists the same services grouped by family. Both follow the status switch (Active,
 // Paused, Ended, Archived) and the search, which matches company name, UEN or service name. When a status other than
 // Active or a search is on, only companies with a matching service are listed. Companies come a page at a time (limit per
-// page, from page 1); totalCompanies counts them all so the page can show a pager.
+// page, from page 1); totalCompanies counts them all so the page can show a pager. With serviceIds, only those services and their
+// companies are read (the page of a column-sorted list).
 export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(rosterSchema, input);
   await requirePermission(ctx, "services", "read");
   const scoped = getScopedDb(ctx);
-  const filtered = args.status !== "active" || Boolean(args.q);
-  const serviceWhere = rosterServiceWhere(args.status, args.q);
+  const byIds = args.serviceIds !== undefined;
+  const filtered = byIds || args.status !== "active" || Boolean(args.q);
+  const serviceWhere = byIds ? { ...rosterServiceWhere(args.status, args.q), id: { in: args.serviceIds } } : rosterServiceWhere(args.status, args.q);
   // Only the companies of the page asked for are read, and only their services: when a status other than Active or a
   // search is on, the companies are those with a matching service (the database decides), a page at a time.
   const companyWhere = filtered ? { deletedAt: null, clientServices: { some: serviceWhere } } : { deletedAt: null };

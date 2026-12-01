@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button } from "@/components/ui";
+import { ConfirmActionButton } from "../../../_shared/ConfirmActionButton";
 import type { ActionResult, ActionState } from "../../../_shared/action-result";
 
 export type ArchiveAction = (previous: ActionState, formData: FormData) => Promise<ActionResult>;
@@ -11,24 +10,17 @@ export interface ArchiveButtonProps {
   name: string;
   value: string;
   label: string;
+  /** The family or variant's name, for the dialog's title. */
+  itemName: string;
+  /** What happens, in plain words: the dialog's body. */
   confirmText: string;
 }
 
-const IDLE: ActionResult = { ok: false, error: "", fieldErrors: {} };
-
-// Archive control: asks first, then runs the archive action and shows its failure (for example "archive the variants first").
-export function ArchiveButton({ action, name, value, label, confirmText }: ArchiveButtonProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>((previous, formData) => {
-    if (!window.confirm(confirmText)) return Promise.resolve(previous ?? IDLE);
-    return action(previous, formData);
-  }, null);
+// Archive control: asks first (in a dialog), then runs the archive action and shows its failure (for example "archive the variants first").
+export function ArchiveButton({ action, name, value, label, itemName, confirmText }: ArchiveButtonProps) {
   return (
-    <form action={formAction} className="svc-inline">
-      <input type="hidden" name={name} value={value} />
-      <Button type="submit" size="sm" disabled={pending}>
-        {label}
-      </Button>
-      {state && !state.ok && state.error ? <span className="form-error" role="alert">{state.error}</span> : null}
-    </form>
+    <ConfirmActionButton label={label} size="sm" action={action} fields={{ [name]: value }} title={label + " \"" + itemName + "\"?"} confirmLabel={label}>
+      <p>{confirmText}</p>
+    </ConfirmActionButton>
   );
 }
