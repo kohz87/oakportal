@@ -55,7 +55,7 @@ export default async function Page() {
           </>
         }
       />
-      <SystemNoticeStrip notices={notices} />
+      <SystemNoticeStrip notices={notices} workspaceId={ctx.workspaceId} />
       <div className="grid min-300">
         <BackupLockCard status={lock} />
         <Card

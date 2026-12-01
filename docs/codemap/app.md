@@ -30,7 +30,9 @@ src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action
 
 ## src/app/(auth)/login
 src/app/(auth)/login/LoginForm.test.tsx — Tests for the sign-in form keeping the email after a wrong password
-src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction, with the "Keep me signed in" choice
+src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction: "Keep me signed in", blanks named in the page, the wrong-password message goes away when a field is edited, reset link says to ask an admin when email is off
+src/app/(auth)/login/sign-in-problems.ts — signInProblems(): names the blank sign-in fields so the page can say so instead of a browser pop-up
+src/app/(auth)/login/sign-in-problems.test.ts — Tests for signInProblems
 src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, and shows the signed-out or no-access notice
 
 ## src/app/(auth)/login/actions

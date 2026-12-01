@@ -20,6 +20,7 @@ import { f11VaultMerge } from "./flows/f11-vault-merge.mjs";
 import { f12OakcloudImport } from "./flows/f12-oakcloud-import.mjs";
 import { f13RevealIdNumber } from "./flows/f13-reveal-id-number.mjs";
 import { f14EditCompanyKeepsValues } from "./flows/f14-edit-company-keeps-values.mjs";
+import { f15TypeDateKeepsValue } from "./flows/f15-type-date-keeps-value.mjs";
 import { checkMailMode } from "./lib/check-mail-mode.mjs";
 
 async function main() {
@@ -46,6 +47,7 @@ async function main() {
       await runFlow("11-vault-merge", page, f11VaultMerge);
       await runFlow("13-reveal-id-number", page, f13RevealIdNumber);
       await runFlow("14-edit-company-keeps-values", page, f14EditCompanyKeepsValues);
+      await runFlow("15-type-date-keeps-value", page, f15TypeDateKeepsValue);
       // Needs a real .oakbackup file, so it runs only when E2E_OAKCLOUD_BACKUP names one.
       if (process.env.E2E_OAKCLOUD_BACKUP) await runFlow("12-oakcloud-import", page, f12OakcloudImport);
     }

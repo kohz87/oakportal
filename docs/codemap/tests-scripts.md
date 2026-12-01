@@ -874,6 +874,7 @@ tests/integration/shareholder-total.test.ts — Integration test: a company's sh
 tests/integration/validation-gaps.test.ts — Integration test: Create task, Add contact possible-match warning and choice-question rules enforced on save
 scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
+scripts/e2e/flows/f15-type-date-keeps-value.mjs — flow 15: a date typed key by key into the task due date box is kept whole
 
 ## template files restore
 scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.

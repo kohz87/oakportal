@@ -16,14 +16,19 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open event, ignored while a dialog is open); state in askScoreWindowReducer; knows the open company from the path
-src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
-src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light Home)
+src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; listed A to Z, type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
+src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
+src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
+src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing)
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
 src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu lists Saved conversations only when the person has some
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Round "Ask Score" button shown while the window is hidden (words on hover or focus)
-src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise (keeps the typed question) and Close (discards it); modal (focus trap, rest of the page inert, Escape minimises) when it covers the page; hides itself when minimised; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
+src/components/shell/ScoreTopButton.tsx — Ask Score button in the top bar for narrow screens, where the round button is not drawn
+src/components/shell/ScoreTopButton.test.tsx — Tests for the top-bar Ask Score button (connected and not connected)
+src/components/shell/focus-score-opener.ts — focusScoreOpener(): hands focus to whichever Ask Score opener is on screen
+src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise (keeps the typed question) and Close (discards it); sits below the top bar and keeps it usable beside the side sheet; modal (focus trap, rest of the page inert, Escape minimises) when it covers the page; hides itself when minimised; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline on wide screens, one icon button that opens them as a row under the bar on phones and at high zoom (closes on Escape, outside click, page change and after a pick)
@@ -38,6 +43,12 @@ src/components/shell/ThemeScript.tsx — Inline script that applies the saved th
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar (hidden on phones, where the profile menu toggle is used), in step with the profile menu toggle
 
 src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New, theme, bell, profile
+src/components/shell/TopBarHeight.tsx — Publishes the sticky top bar's height as --top-h so the Ask Score sheet and sticky side cards start below it
+src/components/shell/sticky-bar-height.ts — stickyBarHeight(): the height a sticky bar takes from the top (0 once it scrolls away)
+src/components/shell/sticky-bar-height.test.ts — Tests for stickyBarHeight
+src/components/shell/TruncationTitles.tsx — Gives text the page cuts short (and table cells that carry data-full) (long names, details, menu lines) its full text as a hover title only while the pointer is on it
+src/components/shell/is-text-cut.ts — isTextCut(): true when an element's text does not fit its box
+src/components/shell/is-text-cut.test.ts — Tests for isTextCut
 src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cosel.ws-sel select, so search keeps its row at 768) calling a switch action
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
@@ -58,8 +69,8 @@ src/components/shell/toIconName.ts — Narrows nav icon name to a known IconName
 src/components/shell/types.ts — Shell types: ShellUser, WorkspaceOption, CompanyOption, BadgeInfo, NotificationItem, SearchExtraItem
 src/components/shell/useDismiss.ts — Hook: close popover on outside click, Escape, route change
 src/components/shell/count-unread-notifications.ts — countUnreadNotifications(): how many bell items are not marked read
-src/components/shell/dock-section.ts — dockSection(): the dock item lit for a path (profile pages light Home)
-src/components/shell/dock-section.test.ts — Test: dock highlight for profile, preview, edit and unknown pages
+src/components/shell/dock-section.ts — dockSection(): the dock item lit for a path (profile pages light nothing)
+src/components/shell/dock-section.test.ts — Test: dock highlight for profile (none), Home, preview, edit and unknown pages
 src/components/shell/mark-notifications-read.ts — markNotificationsRead(): remembers notification keys as read in this browser and tells every bell
 src/components/shell/notification-key.ts — notificationKey(): what read is remembered by (item id and a short hash of its wording, never the wording)
 src/components/shell/notification-read-keys.ts — Storage key prefix (one key per person and workspace), change event name and size limit for the bell's read marks
@@ -92,7 +103,9 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
+src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
 src/components/ui/Drawer.tsx — Side drawer with the same X button and discard question as Dialog
 src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
@@ -226,7 +239,7 @@ src/components/score/home/HomeHandButton.tsx — Let Score prepare it button on 
 src/components/score/home/HomeManualButton.tsx — Do it myself button that remembers the choice per person and item.
 src/components/score/home/ScoreDraftBox.tsx — Start here box for Score's draft: summary, approve, edit, do it myself.
 src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Score prepare it or Do it myself.
-src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link and, when Score is off, the connect line.
+src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link (the strip under it says once when Score is off).
 src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
 src/components/score/home/plain-box-label.ts — Action label for the plain box by item source
@@ -265,7 +278,7 @@ src/components/shell/ask-score/ask-score-scroll-target.ts — askScoreScrollTarg
 src/components/shell/ask-score/ask-score-scroll-target.test.ts — Test: scroll position for the newest question, never negative
 src/components/shell/ask-score/schedule-ask-score-poll.ts — scheduleAskScorePoll(): plans one reload, waits while the tab is hidden, returns a cancel function
 src/components/shell/ask-score/ask-score-poll-delay.test.ts — Test: poll pace, 15 minute watch cap, failure backoff and the stop after five failures
-src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send, on Refresh and every 4 to 10 s while a recent one is unanswered; backs off on failures and stops after 15 minutes), question chips and the question box
+src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send, on "Check for answers" and every 4 to 10 s while a recent one is unanswered; backs off on failures and stops after 15 minutes), question chips and the question box
 src/components/shell/ask-score/AskScoreMessages.tsx — The person's Ask Score questions, each with a persistent live region ("Answered: first 60 characters of the question") and Score's answer (or status line) under it
 src/components/shell/ask-score/AskScoreMessages.test.tsx — Test: answer shown with who and when, one live region per question, status line per state (thinking, queued, stale), reduced-motion CSS, answer rendered as text not HTML
 src/components/shell/ask-score/schedule-ask-score-poll.test.ts — Test: one planned reload, backoff, hidden-tab pause, cancel clears the timer and the listener
@@ -274,6 +287,8 @@ src/components/shell/ask-score/ScoreMarkdown.tsx — ScoreMarkdown: Score's answ
 src/components/shell/ask-score/ScoreMarkdown.test.tsx — Test: a Score answer with a table, stacked rows for wide tables, lists, headings, code, safe links, refused javascript: links, HTML kept as text (also inside code spans)
 src/components/shell/ask-score/MarkdownBlocks.tsx — Draws the parsed blocks (headings h3 to h6, paragraphs, code, lists, quotes, rules, tables) with plain elements
 src/components/shell/ask-score/MarkdownInline.tsx — Draws inline Markdown (text, line breaks, code, bold, italic, links with noopener noreferrer nofollow)
+src/components/shell/ask-score/friendly-dates.ts — friendlyDates(): writes 2025-04-30 in an answer as 30 Apr 2025
+src/components/shell/ask-score/friendly-dates.test.ts — Tests for friendlyDates
 src/components/shell/ask-score/MarkdownList.tsx — Draws a bullet or numbered list with its nested lists
 src/components/shell/ask-score/MarkdownTable.tsx — Draws a GFM table that fits the window: full width, words kept whole, short numbers on one line, per-column alignment, no scroll box; others as MarkdownStackedRows
 src/components/shell/ask-score/MarkdownStackedRows.tsx — Draws a wide table as one small block per row, "Header: value" lines with the header in bold
@@ -352,6 +367,13 @@ src/components/ui/mark-dialog-dirty.ts — Tells the open dialog that something 
 src/components/ui/reveal-new-row.test.ts — Tests for revealNewRow
 src/components/ui/reveal-new-row.ts — Scrolls a newly added row (data-row-id) into view and marks it for a moment; opens a closed group that holds it
 src/components/ui/use-dirty-form.ts — True once the person has changed something in a form (pair with UnsavedChangesGuard)
+src/components/ui/trap-targets.ts — trapTargets(): the page parts held inert while a panel traps focus (a panel marked data-keep-top-bar leaves the top bar usable)
+src/components/ui/trap-targets.test.ts — Tests for trapTargets
+src/components/ui/OverlayPortal.tsx — Draws a dialog or panel under the page body so no table cell, sticky bar or card can trap it (in place on the server and while hydrating)
+src/components/ui/has-newer-modal.ts — hasNewerModal(): true when a dialog or drawer opened after this one is on top, so this one's focus trap leaves Tab alone
+src/components/ui/has-newer-modal.test.ts — Tests for hasNewerModal
+src/components/ui/mark-dirty-after-event.ts — markDirtyAfterEvent(): turns a form's dirty flag on after the typing event, so a controlled box (the date box) keeps the first typed character
+src/components/ui/mark-dirty-after-event.test.ts — Test: the dirty flag is set after the event, not during it
 src/components/ui/use-discard-guard.ts — Dialog and Drawer: Escape, the X and a click outside ask before throwing away typed changes
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move

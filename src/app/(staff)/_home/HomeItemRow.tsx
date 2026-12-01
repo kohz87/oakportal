@@ -1,4 +1,4 @@
-import { ButtonLink, CompanyMark } from "@/components/ui";
+import { ButtonLink, CompanyMark, Icon } from "@/components/ui";
 import type { HomeItem } from "@/server/home/home-item";
 import { HomeScoreTag } from "./HomeScoreTag";
 
@@ -18,12 +18,12 @@ export function HomeItemRow({ item, connected, actionLabel = "Open", context }: 
         <CompanyMark id={item.companyId} name={item.companyName ?? item.title} />
       ) : (
         <span className={"cmk " + (item.folded ? "home-mark-fold" : "home-mark-none")} aria-hidden="true">
-          +
+          {item.folded ? "+" : <Icon name="docs" size={18} />}
         </span>
       )}
       <div className="tx">
-        <b>{item.title}</b>
-        <span>
+        <b title={item.title}>{item.title}</b>
+        <span title={context ?? item.context}>
           {item.scoreDrafted && connected ? <HomeScoreTag /> : null}
           <span className="home-row-context">{context ?? item.context}</span>
         </span>

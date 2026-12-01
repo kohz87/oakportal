@@ -2,6 +2,7 @@
 
 import type { ReactNode, RefObject } from "react";
 import { DialogCloseButton } from "./DialogCloseButton";
+import { OverlayPortal } from "./OverlayPortal";
 import { useOverlay } from "./useOverlay";
 
 export interface DialogFrameProps {
@@ -20,16 +21,18 @@ export function DialogFrame({ open, onClose, label, panelRef, closeButton = fals
   useOverlay(open, panelRef, onClose);
   if (!open) return null;
   return (
-    <div
-      className="overlay"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className="modal" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
-        {closeButton ? <DialogCloseButton onClick={onClose} /> : null}
-        {children}
+    <OverlayPortal>
+      <div
+        className="overlay"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <div className="modal" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
+          {closeButton ? <DialogCloseButton onClick={onClose} /> : null}
+          {children}
+        </div>
       </div>
-    </div>
+    </OverlayPortal>
   );
 }

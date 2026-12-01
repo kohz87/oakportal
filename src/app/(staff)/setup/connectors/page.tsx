@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: PageProps) {
           </>
         }
       />
-      <SystemNoticeStrip notices={notices} />
+      <SystemNoticeStrip notices={notices} workspaceId={ctx.workspaceId} />
       {search.tab === "usage" ? (
         <ConnectorUsageCard rows={usage} />
       ) : (

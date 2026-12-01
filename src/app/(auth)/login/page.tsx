@@ -11,14 +11,15 @@ export const metadata: Metadata = { title: "Sign in · Oakportal" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<LoginSearch> }) {
   const params = await searchParams;
+  const mailOn = readMailStatus() === "smtp";
   return (
     <AuthCard
       title="Sign in"
       subtitle="Use your work email"
       foot={
-        readMailStatus() === "smtp"
+        mailOn
           ? "Forgot your password? Use the link above. If that does not work, ask an admin to reset it."
-          : "Forgot your password? Email is not switched on here, so ask an admin to reset it."
+          : "Email is not switched on here, so a reset link is not sent. Ask an admin to reset your password."
       }
     >
       {params.reset === "done" ? (
@@ -30,7 +31,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {params.access === "1" ? (
         <AuthNotice tone="bad" title="You no longer have access to that workspace" text="Sign in again to open one you can use." />
       ) : null}
-      <LoginForm next={safeNextPath(params.next)} />
+      <LoginForm next={safeNextPath(params.next)} mailOn={mailOn} />
     </AuthCard>
   );
 }

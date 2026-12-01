@@ -3,9 +3,12 @@ import type { Ctx } from "@/lib/ctx/types";
 import { hasIdNumberText } from "@/lib/crypto/id-number/has-id-number-text";
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { codeLabel } from "@/lib/labels/code-label";
+import { formatDate } from "@/lib/time/format-date";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import { joinDetail } from "./join-detail";
 import { noneWithoutPermission } from "./none-without-permission";
 import { paletteCompanies } from "./palette-companies";
+import { paletteDeadlines } from "./palette-deadlines";
 import { paletteContactEmails } from "./palette-contact-emails";
 import { paletteContacts } from "./palette-contacts";
 import { paletteForms } from "./palette-forms";
@@ -27,12 +30,13 @@ export async function searchPalette(ctx: Ctx, query: string, only?: "companies")
   // Text that is an ID number finds nothing of any kind, so a search can never confirm that a number is on file.
   if (search === "" || hasIdNumberText(search)) return [];
   const wants = (kind: "companies" | "other") => only === undefined || only === kind;
-  const [companies, contacts, documents, vault, forms] = await Promise.all([
+  const [companies, contacts, documents, vault, forms, deadlines] = await Promise.all([
     wants("companies") ? noneWithoutPermission(() => paletteCompanies(ctx, search, PER_KIND)) : [],
     wants("other") ? noneWithoutPermission(() => paletteContacts(ctx, search, PER_KIND)) : [],
     wants("other") ? noneWithoutPermission(() => paletteGeneratedDocuments(ctx, search, PER_KIND)) : [],
     wants("other") ? noneWithoutPermission(() => paletteVaultDocuments(ctx, search, PER_KIND)) : [],
     wants("other") ? noneWithoutPermission(() => paletteForms(ctx, search, PER_KIND)) : [],
+    wants("other") ? noneWithoutPermission(() => paletteDeadlines(ctx, search, PER_KIND)) : [],
   ]);
   const emails = await paletteContactEmails(ctx, contacts.map((row) => row.id));
   return [
@@ -63,7 +67,14 @@ export async function searchPalette(ctx: Ctx, query: string, only?: "companies")
       label: maskIdText(row.title),
       href: "/documents/forms/" + row.id,
       hint: "Form",
-      detail: joinDetail(codeLabel(row.status), row.submissionsCount === 1 ? "1 response" : row.submissionsCount + " responses"),
+      detail: joinDetail(codeLabel(row.status), row.submissionsCount === 1 ? "1 response" : row.submissionsCount + " responses", "created " + formatDate(row.createdAt)),
+    })),
+    ...deadlines.map((row) => ({
+      id: "deadline-" + row.id,
+      label: row.ruleName,
+      href: "/deadlines?deadline=" + row.id,
+      hint: "Deadline",
+      detail: joinDetail(row.companyName, "due " + formatDayKey(row.dueDay)),
     })),
   ];
 }

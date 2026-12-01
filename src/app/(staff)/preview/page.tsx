@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {company ? (
         <ClientLinkPhone firmName={firm.name} greetingName={greetingName} companyName={shortCompanyName(company.name)} items={items} />
       ) : (
-        <p className="foot-note">{target ? "That company was not found." : "Search for a company to preview its client link."}</p>
+        <p className="foot-note cl-hint">{target ? "That company was not found." : "Search for a company to preview its client link."}</p>
       )}
     </>
   );

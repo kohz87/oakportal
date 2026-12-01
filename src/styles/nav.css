@@ -8,7 +8,11 @@
 .dk .bd.v{background:var(--violet)}
 .dk .bd.ink{background:var(--ink);color:var(--onOak)}
 /* top bar */
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+/* The top bar stays at the top of the screen while the page scrolls. It cancels the page's top padding (18px, 14px on phones) so it starts at the very top, and TopBarHeight publishes its height as --top-h, which the Ask Score side sheet and the other sticky panels use to start below it. */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:0;z-index:49;margin:-18px 0 -10px;padding:18px 0 10px;background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html{scroll-padding-top:calc(var(--top-h,0px) + 12px)}
+/* On a short screen (high zoom) the bar scrolls away with the page instead of using up the screen. */
+@media(max-height:560px){.top{position:static;margin:0;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
 .brand{display:flex;align-items:center;gap:10px;margin-right:6px;text-decoration:none!important}
 .brand .mk{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--onOak);display:grid;place-items:center;font-weight:700;font-size:15px}
 .brand b{font-size:16px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
@@ -60,6 +64,7 @@
  .side{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;flex-direction:row;justify-content:space-around;border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
  .side .dk{flex:1}.side .dk.x{display:none}
  .main{padding:14px 16px calc(var(--dock-h) + var(--fab-h) + 20px)}
+ .top{margin-top:-14px;padding-top:14px}
  .top .notice{display:none}
 }
 .search span:not(.kbd){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -68,7 +73,7 @@
 @media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}.brand b{display:none}}
 /* Phones and high zoom: one row of icons (brand, search, the pickers button, New, bell, profile). The workspace and company pickers fold into one icon button that opens them as a row under the bar; search is an icon; the theme toggle lives in the profile menu. The profile button always stays on screen. */
 .top-pick-btn{display:none}.top-pickers,.top-pick{display:contents}
-@media(max-width:600px){.top{gap:8px}.top>.brand{order:1;flex:1 1 auto}.top>.search{order:2;flex:0 0 38px;width:38px;max-width:none;padding:0;justify-content:center}.top>.search span{display:none}.top .top-pick-btn{display:grid;order:3}.top-pick-btn[data-on]::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 2px var(--card)}.top .sp{order:4;margin-left:0}.top .sp .theme-btn{display:none}.top .top-pickers{display:none;order:5;flex:1 1 100%;flex-direction:column;gap:8px}.top .top-pickers[data-open]{display:flex}.top-pickers .cosel,.top-pickers .cosel-pick{max-width:none;width:100%;flex:none;font-size:13px}.top-pickers .cosel{padding-left:12px}.top-pickers .cosel-pick .input{padding-left:12px}}
+@media(max-width:600px){.top{gap:6px}.top .sp{gap:6px}.top .sp .iconbtn,.top .sp .me{width:36px;height:36px}.top>.search,.top .top-pick-btn{width:36px;flex-basis:36px;height:36px}.top>.brand{order:1;flex:1 1 auto}.top>.search{order:2;flex:0 0 36px;width:36px;max-width:none;padding:0;justify-content:center}.top>.search span{display:none}.top .top-pick-btn{display:grid;order:3}.top-pick-btn[data-on]::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 2px var(--card)}.top .sp{order:4;margin-left:0}.top .sp .theme-btn{display:none}.top .top-pickers{display:none;order:5;flex:1 1 100%;flex-direction:column;gap:8px}.top .top-pickers[data-open]{display:flex}.top-pickers .cosel,.top-pickers .cosel-pick{max-width:none;width:100%;flex:none;font-size:13px}.top-pickers .cosel{padding-left:12px}.top-pickers .cosel-pick .input{padding-left:12px}}
 /* On phones the four section tabs share one line. */
 @media(max-width:600px){.sn-tabs{column-gap:16px}.sn{font-size:14px}}
 /* Narrow phones: the six dock labels must fit their pill ("Documents" is the longest). */
@@ -93,7 +98,7 @@
 .pn .pn-pop a,.pn .pn-pop button{height:auto;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:500;color:var(--ink);box-shadow:none;white-space:nowrap}
 .pn .pn-pop .n{margin-left:auto;font-size:12px;color:var(--muted);opacity:1}
 /* Notifications: the mockup's card with a list of rows. On phones it anchors to the top bar, not the bell, so it never runs off the left edge. */
-@media(max-width:600px){.top{position:relative}.top .rel:has(>.notif-card){position:static}.card.notif-card{width:min(340px,100%)}}
+@media(max-width:600px){.top .rel:has(>.notif-card){position:static}.card.notif-card{width:min(340px,100%)}}
 .card.notif-card{background:var(--card);position:absolute;right:0;top:46px;z-index:45;width:min(340px,86vw);padding:14px 16px}
 .notif-card .li{color:var(--ink);text-decoration:none}
 @media(max-width:600px){.pn.pn{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.pn.pn::-webkit-scrollbar{display:none}.pn-i[data-off]{display:contents;position:static;width:auto;visibility:visible;pointer-events:auto}.pn>.pn-more{display:none}}

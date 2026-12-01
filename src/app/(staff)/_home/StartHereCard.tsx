@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CompanyMark, Pill } from "@/components/ui";
+import { CompanyMark, Icon, Pill } from "@/components/ui";
 import { StartHereScoreBox } from "@/components/score/home/StartHereScoreBox";
 import type { HomeItem } from "@/server/home/home-item";
 import type { StartHereScore } from "@/server/home/load-start-here-score";
@@ -41,7 +41,7 @@ export function StartHereCard({ item, score, connected }: StartHereCardProps) {
             <CompanyMark id={item.companyId} name={item.companyName ?? name} className="home-hero-mark" />
           ) : (
             <span className="cmk home-hero-mark home-mark-none" aria-hidden="true">
-              +
+              <Icon name="alert" size={22} />
             </span>
           )}
           <div className="home-hero-text">
@@ -60,7 +60,6 @@ export function StartHereCard({ item, score, connected }: StartHereCardProps) {
         <StartHereScoreBox
           item={item}
           score={score ?? { state: "manual", itemKey: item.id, target: null, draft: null }}
-          connected={connected}
         />
       </div>
     </section>

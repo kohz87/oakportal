@@ -24,6 +24,8 @@ export interface AskScoreConnectedProps {
   clears?: number;
   /** The window is minimised: it stops polling, and loads again and scrolls to the newest question when it comes back. */
   hidden?: boolean;
+  /** The person has saved conversations; the "Earlier questions" link shows then, or whenever the window lists a question. */
+  hasEarlierQuestions?: boolean;
 }
 
 // The connected Ask Score window: the intro until the first question, the person's questions with Score's answer under
@@ -31,7 +33,7 @@ export interface AskScoreConnectedProps {
 // opens, after each send, on Refresh, and while a recent question is unanswered (every 4 s at first, then every 10 s,
 // paused while the tab is hidden). Watching stops 15 minutes after the window opened or the newest send. A failed load is
 // retried after 4, 8, 16 and 30 s; the fifth in a row stops it and says so, and only a load that works starts it again.
-export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears = 0, hidden = false }: AskScoreConnectedProps) {
+export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears = 0, hidden = false, hasEarlierQuestions = true }: AskScoreConnectedProps) {
   const [turns, setTurns] = useState<AskScoreTurn[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   // Loads that failed in a row (a rejected call counts like a null answer); a load that works sets it back to 0.
@@ -163,21 +165,25 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
             </span>
           </div>
         ) : null}
-        <div className="ask-refresh">
-          {failures >= ASK_SCORE_TIMING.maxFailures ? (
-            <span className="s" role="alert">
-              Couldn&apos;t check for answers. Refresh to try again.
-            </span>
-          ) : null}
-          <Button type="button" variant="ghost" size="sm" disabled={refreshing} onClick={() => void refresh()}>
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </Button>
-        </div>
+        {turns.length > 0 || failures >= ASK_SCORE_TIMING.maxFailures ? (
+          <div className="ask-refresh">
+            {failures >= ASK_SCORE_TIMING.maxFailures ? (
+              <span className="s" role="alert">
+                Couldn&apos;t check for answers. Check again to try once more.
+              </span>
+            ) : null}
+            <Button type="button" variant="ghost" size="sm" disabled={refreshing} onClick={() => void refresh()} title="Check whether Score has answered your questions">
+              {refreshing ? "Checking…" : "Check for answers"}
+            </Button>
+          </div>
+        ) : null}
         <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} now={now} watchOver={watchOver || failures >= ASK_SCORE_TIMING.maxFailures} onRetry={retry} />
         <AskScoreSuggestions questions={askScoreSuggestions(path, companyId)} onPick={pick} />
-        <ButtonLink href="/score/questions" variant="ghost" size="sm" className="ask-earlier">
-          Earlier questions
-        </ButtonLink>
+        {hasEarlierQuestions || turns.length > 0 ? (
+          <ButtonLink href="/score/questions" variant="ghost" size="sm" className="ask-earlier">
+            Earlier questions
+          </ButtonLink>
+        ) : null}
       </div>
       <div className="sp-in">
         <AskScoreQuestionForm

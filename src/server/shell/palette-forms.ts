@@ -10,6 +10,6 @@ export async function paletteForms(ctx: Ctx, search: string, limit: number) {
     where: { deletedAt: null, status: { not: "ARCHIVED" }, title: { contains: escapeLike(search), mode: "insensitive" } },
     orderBy: [{ title: "asc" }, { id: "asc" }],
     take: limit,
-    select: { id: true, title: true, status: true, submissionsCount: true },
+    select: { id: true, title: true, status: true, submissionsCount: true, createdAt: true },
   });
 }

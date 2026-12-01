@@ -10,6 +10,8 @@ h1{font-size:30px;font-weight:600;line-height:1.12;letter-spacing:-.028em}
 h2{font-size:17px;font-weight:600}
 h3{font-size:15px;font-weight:600}
 .rel{position:relative}
+/* A tick box or radio keeps its size beside a long name (a flex row would otherwise squeeze it to a dot, because every box may shrink to nothing). */
+input[type=checkbox],input[type=radio]{flex:0 0 auto;min-width:16px;min-height:16px}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--ink);color:var(--onOak);font-weight:600;text-decoration:none}.skip-link:focus{top:12px}
 #main:focus{outline:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

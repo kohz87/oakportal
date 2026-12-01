@@ -3,7 +3,9 @@ import { CompanySelect } from "./CompanySelect";
 import { NewMenu } from "./NewMenu";
 import { Notifications } from "./Notifications";
 import { ProfileMenu } from "./ProfileMenu";
+import { ScoreTopButton } from "./ScoreTopButton";
 import { SearchTrigger } from "./SearchTrigger";
+import { TopBarHeight } from "./TopBarHeight";
 import { TopBarPickers } from "./TopBarPickers";
 import { ThemeToggle } from "./ThemeToggle";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
@@ -19,6 +21,8 @@ export interface TopBarProps {
   notifications: readonly NotificationItem[];
   notificationScope: string;
   signOut: () => Promise<void>;
+  /** Shows the Ask Score button on narrow screens (where the round button is not drawn); left out when the person has no Ask Score. */
+  askScore?: { connected: boolean };
 }
 
 /** Top bar inside the main column: brand, workspace picker (only with 2+ workspaces), company picker, search, New, theme, bell, profile. */
@@ -32,9 +36,11 @@ export function TopBar({
   notifications,
   notificationScope,
   signOut,
+  askScore,
 }: TopBarProps) {
   return (
     <header className="top">
+      <TopBarHeight />
       <Link href="/" className="brand" title="Oakportal home">
         <span className="mk" aria-hidden="true">O</span>
         <b>Oakportal</b>
@@ -47,6 +53,7 @@ export function TopBar({
       </TopBarPickers>
       <SearchTrigger />
       <span className="sp">
+        {askScore ? <ScoreTopButton connected={askScore.connected} /> : null}
         <NewMenu />
         <ThemeToggle />
         <Notifications items={notifications} scope={notificationScope} />

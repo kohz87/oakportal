@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { useOverlay } from "@/components/ui/useOverlay";
+import { focusScoreOpener } from "./focus-score-opener";
 import { AskScoreBudgetContext } from "./ask-score/AskScoreBudgetContext";
 import { AskScoreClearConfirm } from "./ask-score/AskScoreClearConfirm";
 import { AskScoreConnected } from "./ask-score/AskScoreConnected";
@@ -24,12 +25,14 @@ export interface ScorePanelProps {
   companyId?: string;
   /** ScoreConnection.baseUrl, when Score is connected. */
   scoreBaseUrl: string | null;
+  /** The person has saved conversations: the "Earlier questions" link shows even when the window itself has none. */
+  hasEarlierQuestions?: boolean;
   onMinimise: () => void;
   onClose: () => void;
 }
 
 /** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer shows in the window. Not connected, the window is one block with a Connect Score button. */
-export function ScorePanel({ hidden = false, label, connected, canSetUp = false, canConnect = false, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
+export function ScorePanel({ hidden = false, label, connected, canSetUp = false, canConnect = false, path, companyId, scoreBaseUrl, hasEarlierQuestions = true, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [maximised, toggleMaximised] = useAskScoreMaximised();
   const tableBudget = useAskScoreTableBudget(panelRef, maximised);
@@ -49,7 +52,7 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
     if (hidden) {
       // Hiding drops focus (a hidden element cannot keep it): give it to the round button, which is drawn in this same update.
       const at = document.activeElement;
-      if (at === null || at === document.body || panel.contains(at)) document.querySelector<HTMLElement>(".sfab")?.focus();
+      if (at === null || at === document.body || panel.contains(at)) focusScoreOpener();
       return;
     }
     const box = panel.querySelector<HTMLTextAreaElement>("textarea[name='question']");
@@ -63,7 +66,7 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
     () => () => {
       window.setTimeout(() => {
         if (document.activeElement === document.body || document.activeElement === null) {
-          document.querySelector<HTMLElement>(".sfab")?.focus();
+          focusScoreOpener();
         }
       }, 0);
     },
@@ -71,7 +74,7 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
   );
 
   return (
-    <aside className={maximised ? "spanel max" : "spanel"} aria-label="Ask Score" ref={panelRef} tabIndex={-1} hidden={hidden} role={modal ? "dialog" : undefined} aria-modal={modal ? true : undefined}>
+    <aside className={maximised ? "spanel max" : "spanel"} aria-label="Ask Score" ref={panelRef} tabIndex={-1} hidden={hidden} data-keep-top-bar={maximised ? undefined : ""} role={modal ? "dialog" : undefined} aria-modal={modal ? true : undefined}>
       <div className="sp-head">
         <span className="smk">S</span>
         <div className="flex-fill">
@@ -123,7 +126,7 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
       ) : null}
       {connected ? (
         <AskScoreBudgetContext.Provider value={tableBudget}>
-          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} clears={clears} hidden={hidden} />
+          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} clears={clears} hidden={hidden} hasEarlierQuestions={hasEarlierQuestions} />
         </AskScoreBudgetContext.Provider>
       ) : (
         <div className="sp-body">

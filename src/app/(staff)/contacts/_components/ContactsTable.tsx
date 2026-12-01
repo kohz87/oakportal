@@ -16,7 +16,14 @@ export interface ContactListRow {
 }
 
 const columns: DataColumn<ContactListRow>[] = [
-  { key: "fullName", label: "Name", render: (row) => <b>{row.fullName}</b>, title: (row) => row.fullName },
+  {
+    key: "fullName",
+    label: "Name",
+    render: (row) => <b>{row.fullName}</b>,
+    title: (row) => row.fullName,
+    // A second line tells apart two organisations with the same long name: how to reach them, or who they are linked to.
+    sub: (row) => (row.contactType === "CORPORATE" ? (row.email ?? row.phone ?? row.companies[0] ?? null) : null),
+  },
   {
     key: "contactType",
     label: "Type",
@@ -60,7 +67,10 @@ export interface ContactsTableProps {
 // Contacts list (mockup): search left, Columns right (5 of 7; Email and Phone start hidden), the whole row opens the
 // contact and Edit sits at the end. The Individual/Corporate filter is a row of chips beside the search box.
 export function ContactsTable({ rows, search, typeFilter, searchText, filterLabels, sort }: ContactsTableProps) {
-  const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const [chosen, setChosen] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  // A list of organisations with no ID number leaves the ID number column out instead of showing a column of dashes.
+  const noIds = rows.length > 0 && rows.every((row) => row.contactType === "CORPORATE" && !row.idNumber);
+  const visible = noIds ? chosen.filter((key) => key !== "idNumber") : chosen;
   const empty = describeEmpty({
     noun: "contacts",
     search: searchText,
@@ -72,7 +82,7 @@ export function ContactsTable({ rows, search, typeFilter, searchText, filterLabe
       <TableToolbar
         search={search}
         filters={typeFilter}
-        columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
+        columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={(next) => setChosen(noIds && chosen.includes("idNumber") && !next.includes("idNumber") ? [...next, "idNumber"] : next)} />}
       />
       <DataTable
         columns={columns}

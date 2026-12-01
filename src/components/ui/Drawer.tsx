@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { DialogCloseButton } from "./DialogCloseButton";
 import { DiscardChangesDialog } from "./DiscardChangesDialog";
 import { useDiscardGuard } from "./use-discard-guard";
+import { OverlayPortal } from "./OverlayPortal";
 import { useOverlay } from "./useOverlay";
 
 export interface DrawerProps {
@@ -22,7 +23,7 @@ export function Drawer({ open, onClose, label, hideClose = false, children }: Dr
   useOverlay(open, panelRef, guard.requestClose);
   if (!open) return null;
   return (
-    <>
+    <OverlayPortal>
       <div className="overlay overlay-soft" onClick={guard.requestClose} />
       <div className="drawer" role="dialog" aria-modal="true" aria-label={label} ref={panelRef} tabIndex={-1}>
         {hideClose ? null : (
@@ -33,6 +34,6 @@ export function Drawer({ open, onClose, label, hideClose = false, children }: Dr
         {children}
       </div>
       <DiscardChangesDialog open={guard.asking} onKeep={guard.keepEditing} onDiscard={guard.discard} />
-    </>
+    </OverlayPortal>
   );
 }
