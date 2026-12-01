@@ -1,4 +1,4 @@
-import { Pill } from "@/components/ui";
+import { ClipName, ClipText, Pill } from "@/components/ui";
 import { itemStatusView } from "../_lib/item-status-view";
 import type { RunRow } from "../_lib/wizard-types";
 
@@ -11,8 +11,16 @@ export function WizardBatchProgress({ rows }: { rows: RunRow[] }) {
         return (
           <div key={index} className="li">
             <span className="a">
-              <b>{row.title}</b>
-              <span>{row.message || row.companyName + " · " + row.templateName}</span>
+              <b>
+                <ClipText text={row.title} />
+              </b>
+              <span>
+                {row.message || (
+                  <>
+                    <ClipName name={row.companyName} /> · {row.templateName}
+                  </>
+                )}
+              </span>
             </span>
             <Pill tone={view.tone}>{view.label}</Pill>
           </div>

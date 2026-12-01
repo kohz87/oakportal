@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, DateTimeInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Button, ClipName, DateTimeInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { directionLabel } from "@/lib/labels/direction-label";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
@@ -30,7 +30,9 @@ export function EditCommunicationForm({ row, onDone }: EditCommunicationFormProp
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="communicationId" value={row.id} />
-      <p className="foot-note">{row.companyName + " · logged by " + row.loggedBy}</p>
+      <p className="foot-note">
+        <ClipName name={row.companyName} /> · logged by {row.loggedBy}
+      </p>
       <Field label="Channel">
         <SelectInput name="channel" options={LOGGABLE_CHANNEL_CHOICES} defaultValue={row.channelCode} />
         <FieldMessages name="channel" messages={errors.channel} />

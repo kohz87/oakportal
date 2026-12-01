@@ -27,7 +27,9 @@ export function ActiveFilterChips({ items, clearHref }: ActiveFilterChipsProps) 
         {items.map((item) => {
           const content = (
             <>
-              {item.label}
+              <span className="chip-label" title={item.label}>
+                {item.label}
+              </span>
               <span aria-hidden="true">×</span>
               <span className="sr-only">Remove filter: {item.label}</span>
             </>

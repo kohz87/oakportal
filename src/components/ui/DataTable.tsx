@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
@@ -9,6 +9,7 @@ import { tableScrollWidth } from "./scroll-width";
 import { sortRows } from "@/lib/sort/sort-rows";
 import type { SortState } from "@/lib/sort/sort-types";
 import { cellTitle } from "./cell-title";
+import { ScrollBox } from "./ScrollBox";
 import { SortHeader } from "./SortHeader";
 import { TotalsRow } from "./TotalsRow";
 import { cx } from "./cx";
@@ -20,6 +21,10 @@ import { widthClass } from "./width-class";
 import { wrapCell } from "./wrap-cell";
 
 export type { DataColumn };
+
+// In a table with set column widths, a cell whose own text (the second line does not count) is longer than this may be clipped, so it
+// carries the full text as a hover title from the start. TruncationTitles adds the title to shorter text that turns out to be cut.
+const LONG_TEXT = 20;
 
 /** Sortable headers. The table sorts the rows it is given, unless presorted (a list the page already sorted before cutting it into pages). */
 export interface DataTableSort {
@@ -54,7 +59,7 @@ export interface DataTableProps<T> {
    * "7.5rem" marks a fixed column (pill, date, amount): it keeps its content's width, never less than that, and is never clipped.
    */
   columnWidths?: ColumnWidthMap;
-  /** Width of whatever sits beside the table (a side card). A table whose columns do not fit the room left stays a table and scrolls sideways inside its own box. */
+  /** Width of whatever sits beside the table (a side card). A table whose columns need more than the room it really gets turns into cards (ScrollBox); one that needs more than the narrowest desktop room, but fits where it is, stays a table. */
   reservePx?: number;
   /** Makes the column headers sort (the select column and columns with sortable: false excepted). */
   sort?: DataTableSort;
@@ -133,6 +138,8 @@ export function DataTable<T>({
                 {columns.map((column, cellIndex) => {
                   const content = cellContent(row, column);
                   const sub = column.sub ? column.sub(row) : null;
+                  const full = cellTitle(row, column, content, sub);
+                  const own = cellTitle(row, column, content, null);
                   const body =
                     href && cellIndex === linkIndex ? (
                       <Link href={href} className="row-link" scroll={scroll}>
@@ -142,11 +149,13 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} data-full={cellTitle(row, column, content, sub)}>
+                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} data-full={full} title={columnWidths && full && own && own.length > LONG_TEXT ? full : undefined}>
                       {sub ? (
                         <div className="cell-stack">
                           {columnWidths ? body : wrapCell(body)}
-                          <div className="mut">{columnWidths ? sub : wrapCell(sub)}</div>
+                          <div className="mut" title={typeof sub === "string" ? sub : undefined}>
+                            {columnWidths ? sub : wrapCell(sub)}
+                          </div>
                         </div>
                       ) : columnWidths ? (
                         body
@@ -165,11 +174,10 @@ export function DataTable<T>({
       {totals && rows.length > 0 ? <TotalsRow columns={columns} totals={totals} label={totalsLabel} hasActions={rowActions !== undefined} /> : null}
     </table>
   );
-  // Too many columns for the room: the table keeps its columns and scrolls sideways in its own box (it never turns into cards on a desktop screen).
+  // Columns that may need more room than the card has: the table sits in a box that turns it into cards when the box is narrower than the
+  // columns need (ScrollBox), and scrolls sideways only when it is wider than that but still short of the full width.
   return scrollWidth ? (
-    <div className="t-scroll" style={{ "--t-need": scrollWidth + "px" } as CSSProperties}>
-      {table}
-    </div>
+    <ScrollBox need={scrollWidth}>{table}</ScrollBox>
   ) : (
     table
   );

@@ -15,6 +15,11 @@ describe("ActiveFilterChips", () => {
     expect(html).toContain("Remove filter: Status: Open");
     expect(html).toContain("Clear filters");
   });
+  it("cuts a very long name inside a chip and keeps the whole name as its hover title", () => {
+    const long = "Z".repeat(200);
+    const html = renderToStaticMarkup(<ActiveFilterChips items={[{ key: "company", label: long, href: "/tasks" }]} />);
+    expect(html).toContain('<span class="chip-label" title="' + long + '">');
+  });
   it("has no Clear filters link without a clear address", () => {
     expect(renderToStaticMarkup(<ActiveFilterChips items={items} />)).not.toContain("Clear filters");
   });

@@ -36,6 +36,7 @@ export default async function Page({ params }: PageProps) {
           </>
         }
         title="Edit company"
+        clientName={company.name}
         subtitle={`${company.name} · changes are saved to the audit log`}
       />
       <CompanyForm

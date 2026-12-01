@@ -64,6 +64,7 @@ export default async function Page(props: {
             {" / Audit history"}
           </>
         }
+        clientName={name}
         actions={
           <ButtonLink href={"/companies/" + id + "/audit/export" + (kind === "all" ? "" : "?kind=" + kind)} icon="docs" prefetch={false}>
             Export CSV

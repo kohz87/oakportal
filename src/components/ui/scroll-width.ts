@@ -14,7 +14,7 @@ const TABLE_FROM = 901;
 /**
  * The width a table needs on a desktop screen: its fixed columns (pills, dates, amounts, which never clip), the select and
  * actions columns, and a minimum for each text column. Returns that width in px when the table does not fit its card at the
- * narrowest desktop width (the table then sits in a box that scrolls sideways, never narrower than this), or undefined when it
+ * narrowest desktop width (the table then sits in a ScrollBox, which shows it as cards whenever the box is narrower than this), or undefined when it
  * fits at every desktop width. reservePx is what sits beside the table (a side card).
  */
 export function tableScrollWidth(columnKeys: readonly string[], widths: ColumnWidthMap, hasActions: boolean, reservePx = 0): number | undefined {

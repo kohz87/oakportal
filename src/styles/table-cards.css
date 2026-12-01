@@ -1,0 +1,30 @@
+/* A table in a ScrollBox (its columns may need more room than the card has) shows one card per row whenever the box is narrower than the
+   columns need (the box marks itself data-cards), the same cards as on a phone (data.css, max-width 900px), instead of scrolling sideways.
+   The header row stays as a "Sort by" row of the sortable columns. */
+@media(min-width:901px){
+ .t-scroll[data-cards]{overflow:visible}
+ .t-scroll[data-cards]>table.t{min-width:0}
+ .t-scroll[data-cards] table.t.cols-fixed td.tx,.t-scroll[data-cards] table.t.cols-fixed th.tx{max-width:none;overflow:visible;text-overflow:clip;white-space:normal}
+ .t-scroll[data-cards] table.t.cols-fixed td.tx .cell-stack>*,.t-scroll[data-cards] table.t.cols-fixed td.tx .stack>*{overflow:visible;text-overflow:clip}
+ .t-scroll[data-cards] table.t,.t-scroll[data-cards] table.t tbody,.t-scroll[data-cards] table.t tfoot,.t-scroll[data-cards] table.t thead{display:block;width:100%}
+ .t-scroll[data-cards] table.t thead tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 8px 8px;border-bottom:1px solid var(--hair)}
+ .t-scroll[data-cards] table.t thead tr:not(:has(a.th-sort)){display:none}
+ .t-scroll[data-cards] table.t thead tr:has(a.th-sort)::before{content:"Sort by:";font-size:12.5px;color:var(--muted)}
+ .t-scroll[data-cards] table.t thead th{display:none;padding:0;border:0;min-width:0!important;width:auto!important}
+ .t-scroll[data-cards] table.t thead th:has(a.th-sort){display:block}
+ .t-scroll[data-cards] table.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
+ .t-scroll[data-cards] table.t td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere;min-width:0}
+ .t-scroll[data-cards] table.t td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
+ .t-scroll[data-cards] table.t td.num{text-align:right}
+ .t-scroll[data-cards] table.t td.w-grow{width:auto}
+ .t-scroll[data-cards] table.t td.act,.t-scroll[data-cards] table.t tr.click td.act{position:relative;z-index:1;width:auto;justify-content:flex-end;background:none;box-shadow:none}
+ .t-scroll[data-cards] table.t tr td.act:focus-within,.t-scroll[data-cards] table.t tr td.act:has([aria-expanded="true"]){z-index:3}
+ .t-scroll[data-cards] table.t td.act::before{content:none}
+ .t-scroll[data-cards] table.t td[colspan]{display:block;text-align:center}
+ .t-scroll[data-cards] table.t td[colspan]::before{content:none}
+ .t-scroll[data-cards] table.t tfoot td:empty,.t-scroll[data-cards] table.t tfoot td.act{display:none}
+ .t-scroll[data-cards] table.t tfoot td::before{content:none}
+ .t-scroll[data-cards] table.t tr:has(>td[colspan]){border-bottom:0}
+ .t-scroll[data-cards] .cell-clip,.t-scroll[data-cards] .cell-wrap,.t-scroll[data-cards] td.w-nowrap .cell-clip,.t-scroll[data-cards] td.w-nowrap .cell-wrap{max-width:100%}
+ .t-scroll[data-cards] table.t td.tx a.row-link,.t-scroll[data-cards] table.t td.tx .cell-stack>a.row-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+}

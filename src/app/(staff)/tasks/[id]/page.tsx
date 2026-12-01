@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, KeyValue, PageHead, Pill } from "@/components/ui";
+import { Card, ClipName, KeyValue, PageHead, Pill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -64,7 +64,11 @@ export default async function Page({ params }: PageProps) {
     members.map((member) => ({ value: member.id, label: member.name })),
     task.owner,
   );
-  const subtitle = (task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "Internal");
+  const subtitle = (
+    <>
+      {task.pipeline?.name ?? "Ad hoc task"} · {task.company ? <ClipName name={task.company.name} /> : "Internal"}
+    </>
+  );
   return (
     <>
       <PageHead

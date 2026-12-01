@@ -14,7 +14,7 @@ export interface DockProps {
   badges?: BadgeMap;
 }
 
-/** Left-hand section dock; becomes the bottom bar on phones (see nav.css). Always shows icon and label, as in the mockup. */
+/** Left-hand section dock; becomes the bottom bar on phones (see nav.css). Shows icon and label, as in the mockup; on a short, narrow window (200% zoom, a phone on its side) only the current page keeps its label and the others keep it as hover text and for screen readers. */
 export function Dock({ badges = {} }: DockProps) {
   const pathname = usePathname();
   const active = dockSection(pathname);
@@ -30,6 +30,7 @@ export function Dock({ badges = {} }: DockProps) {
             href={section.firstPath}
             className={cx("dk", on && "on")}
             aria-current={on ? "page" : undefined}
+            title={section.label}
           >
             <Icon name={toIconName(section.icon)} size={20} />
             <span>{section.label}</span>

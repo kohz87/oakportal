@@ -34,7 +34,7 @@
 .fill{flex:1}
 .row{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
 .side-col>.card:last-child{flex:1}
-.grow{flex:999 1 560px}.side-col{flex:1 1 340px;display:flex;flex-direction:column;gap:20px}
+.grow{flex:999 1 560px}.grow.grow-table{flex-basis:760px}.side-col{flex:1 1 340px;display:flex;flex-direction:column;gap:20px}
 .wiz-side{flex:0 1 380px;position:sticky;top:calc(var(--top-h,0px) + 16px);align-self:flex-start}
 .tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 /* The right-hand tool group (Filters, Columns) stays on the right when the toolbar wraps. */

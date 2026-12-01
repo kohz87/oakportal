@@ -103,7 +103,7 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -189,7 +189,8 @@ src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
 src/styles/contacts.css — Contact page layout helpers
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
-src/styles/data.css — Tables (whole-row link, one 900px phone layout, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark
+src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
+src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
@@ -252,6 +253,9 @@ src/components/shell/ask-score/AskScorePendingNote.tsx — Score's status row un
 src/components/shell/ask-score/AskScoreBudgetContext.ts — React context carrying the table width budget (px) from the maximised Ask Score window to its Markdown tables; undefined in the normal window
 src/components/shell/ask-score/ask-score-table-budget.ts — askScoreTableBudget(): the table width budget for the maximised window from its measured width, undefined when normal, not measured or the panel is no wider than the normal window
 src/components/shell/ask-score/use-ask-score-table-budget.ts — useAskScoreTableBudget(): measures the Ask Score panel width with a ResizeObserver while maximised and returns the table budget
+src/components/shell/ask-score/use-score-client-name.ts — useScoreClientName(): the client name a page marks with data-client-name, watched for changes, for the "Looking at" line
+src/components/shell/ask-score/read-client-name.ts — readClientName(): the name in the data-client-name mark, or empty
+src/components/shell/ask-score/read-client-name.test.ts — Tests readClientName (marked page, page without a mark)
 src/components/shell/ask-score/use-ask-score-maximised.ts — useAskScoreMaximised(): maximised state of the Ask Score window, kept in sessionStorage for the session (storage errors tolerated)
 src/components/shell/ask-score/use-ask-score-scroll-latest.ts — useAskScoreScrollLatest(): scrolls the message area to the newest question when it opens, when a question is sent and when its answer arrives
 src/components/shell/ask-score/ask-score-maximise.test.ts — Test: Maximise/Restore label and aria-pressed, sessionStorage restore and failure tolerance, table budget switching with window mode
@@ -378,6 +382,9 @@ src/components/ui/use-discard-guard.ts — Dialog and Drawer: Escape, the X and 
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
+src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
+src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
+src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
@@ -386,7 +393,9 @@ src/components/ui/cell-title.ts — The hover text of a DataTable cell that may 
 src/components/ui/node-text.test.tsx — Tests reading plain text out of React content
 src/components/ui/node-text.ts — The plain text of React content, for hover titles
 src/components/ui/scroll-width.test.ts — Tests the width a table needs before it scrolls sideways
-src/components/ui/scroll-width.ts — The width a DataTable needs on a desktop screen; wider than the room means a sideways-scrolling box instead of cards
+src/components/ui/scroll-width.ts — The width a DataTable needs on a desktop screen; more than the narrowest desktop room puts the table in a ScrollBox, which turns it into cards when the box is narrower than that
+src/components/ui/ScrollBox.tsx — The box round a table that may not fit: measures itself and marks data-cards when narrower than the columns need
+src/components/ui/ScrollBox.test.tsx — Tests that ScrollBox keeps its need as --t-need and starts as a table
 src/components/ui/sort-href.test.ts — Tests the sort header and pager sort links
 src/components/ui/sort-href.ts — Builds the link a sortable column header opens (asc, desc, back to default)
 src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort hook

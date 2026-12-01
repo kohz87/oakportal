@@ -19,7 +19,7 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
       </span>
     ),
   },
-  { key: "summary", label: "Description", render: (row) => <span className="audit-summary">{row.summary}</span> },
+  { key: "summary", label: "Description", render: (row) => <span className="audit-summary">{row.summary}</span>, title: (row) => row.summary },
   { key: "actor", label: "User", width: "nowrap" },
   {
     key: "source",

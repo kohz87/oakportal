@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHead } from "@/components/ui";
+import { ClipName, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { firstParam } from "@/lib/url/first-param";
@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <PageHead
         breadcrumb={<Link href="/money/agreements">Agreements</Link>}
         title="New agreement"
-        subtitle={company ? "For " + company.label : "Choose the client the agreement is for"}
+        subtitle={company ? <>For <ClipName name={company.label} /></> : "Choose the client the agreement is for"}
       />
       <section className="card stack">
         <AgreementCompanyPicker options={choices} companyId={company?.value} />

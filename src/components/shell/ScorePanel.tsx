@@ -11,6 +11,7 @@ import { AskScoreConnected } from "./ask-score/AskScoreConnected";
 import { useAskScoreCovers } from "./ask-score/use-ask-score-covers";
 import { useAskScoreMaximised } from "./ask-score/use-ask-score-maximised";
 import { useAskScoreTableBudget } from "./ask-score/use-ask-score-table-budget";
+import { useScoreClientName } from "./ask-score/use-score-client-name";
 
 export interface ScorePanelProps {
   /** Minimised: the window stays mounted (the typed question is kept) but is not shown. */
@@ -31,6 +32,9 @@ export interface ScorePanelProps {
   onClose: () => void;
 }
 
+// The most characters of a client name the "Looking at" line shows; the whole name is its hover text.
+const CLIENT_NAME_MAX = 40;
+
 /** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer shows in the window. Not connected, the window is one block with a Connect Score button. */
 export function ScorePanel({ hidden = false, label, connected, canSetUp = false, canConnect = false, path, companyId, scoreBaseUrl, hasEarlierQuestions = true, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
@@ -41,6 +45,10 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
   const modal = !hidden && covers;
   useOverlay(modal, panelRef, onMinimise);
   const [confirmingClear, setConfirmingClear] = useState(false);
+  // On a company page the line names the client: the first forty characters, the whole name on hover.
+  const clientName = useScoreClientName(path, companyId);
+  const clientShort = clientName.length > CLIENT_NAME_MAX ? clientName.slice(0, CLIENT_NAME_MAX).trimEnd() + "…" : clientName;
+  const context = clientName ? label + " · " + clientShort : label;
   // Counts the clears, so the questions inside reload (and show none) when one finishes.
   const [clears, setClears] = useState(0);
 
@@ -79,9 +87,6 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
         <span className="smk">S</span>
         <div className="flex-fill">
           <b>Ask Score</b>
-          <span className="sp-ctx" title={"Looking at: " + label}>
-            Looking at: {label}
-          </span>
         </div>
         {connected ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmingClear(true)} title="Hide your questions from this window">
@@ -115,6 +120,9 @@ export function ScorePanel({ hidden = false, label, connected, canSetUp = false,
           ×
         </button>
       </div>
+      <p className="sp-ctx" title={"Looking at: " + (clientName ? label + " · " + clientName : label)}>
+        Looking at: {context}
+      </p>
       {connected && confirmingClear ? (
         <AskScoreClearConfirm
           onCancel={() => setConfirmingClear(false)}
