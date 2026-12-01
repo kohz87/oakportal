@@ -5,6 +5,7 @@ import { Button, Field, SelectInput, TextArea, TextInput, useToast, type SelectO
 import type { ActionState } from "../../../_shared/action-result";
 import { FormSummary } from "../../../_shared/FormSummary";
 import { useKeptForm } from "../../../_shared/use-kept-form";
+import { useRevealNewRow } from "../../../_shared/use-reveal-new-row";
 import { addShareholderAction } from "../actions/add-shareholder-action";
 import { formErrors } from "./form-errors";
 import { FieldErrorText } from "./FieldErrorText";
@@ -27,6 +28,7 @@ const SHOWN_KEYS = ["name", "numberOfShares", "percentageHeld", "idNumber", "sha
 export function AddShareholderForm({ companyId, contacts, currentTotal, onDone }: AddShareholderFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(addShareholderAction, null);
   const { toast } = useToast();
+  useRevealNewRow(state);
   useEffect(() => {
     if (!state?.ok) return;
     toast("Shareholder added");

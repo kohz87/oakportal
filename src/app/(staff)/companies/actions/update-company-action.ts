@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { updateCompany } from "@/server/companies/update-company";
 import { readFyeChange } from "../_lib/read-fye-change";
@@ -30,5 +31,6 @@ export async function updateCompanyAction(
   }
   revalidatePath("/companies");
   revalidatePath(`/companies/${companyId}`);
+  await setFlashMessage("company-saved");
   redirect(`/companies/${companyId}`);
 }

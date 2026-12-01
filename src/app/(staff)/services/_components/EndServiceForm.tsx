@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import { endServiceAction } from "../actions/end-service-action";
@@ -8,6 +9,7 @@ import { FormError } from "../../_shared/FormError";
 
 export function EndServiceForm({ clientServiceId }: { clientServiceId: string }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(endServiceAction, null);
+  useSavedToast(state, "Service ended");
   return (
     <form action={formAction} className="work-form">
       <input type="hidden" name="clientServiceId" value={clientServiceId} />

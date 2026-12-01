@@ -1902,7 +1902,12 @@ src/app/(staff)/companies/[id]/actions/agreement-field-errors.ts — Names the n
 src/app/(staff)/companies/[id]/actions/agreement-field-errors.test.ts — Tests for the agreement field messages
 src/app/(staff)/_shared/claim-submit.ts — Lets only one save be on its way at a time
 src/app/(staff)/_shared/claim-submit.test.ts — Tests for the double-submit guard
+src/app/(staff)/_shared/is-fresh-save.test.ts — Tests for isFreshSave
+src/app/(staff)/_shared/is-fresh-save.ts — Whether a form result is a successful save made on this page, not the result the form started with
+src/app/(staff)/_shared/saved-feedback.test.ts — Guards that saves show a toast, redirecting saves leave a flash message, dialogs have real labels and edit pages warn before leaving
 src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips browser checks and starts disabled before the page is ready
+src/app/(staff)/_shared/use-reveal-new-row.ts — After a save that added a row, scrolls the new row (found by the id the action returns) into view
+src/app/(staff)/_shared/use-saved-toast.ts — The one "it worked" toast for a form result (useKeptForm takes the same text as its third argument)
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
 src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages
 src/app/(staff)/contacts/actions/possible-match-failure.ts — The form result that says an existing contact looks like the one being added

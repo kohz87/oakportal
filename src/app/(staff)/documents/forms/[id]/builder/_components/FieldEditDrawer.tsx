@@ -31,7 +31,7 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, p
   const tabs: { value: DrawerTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
   if (CHOICE_TYPES.includes(field.type)) tabs.push({ value: "options", label: "Options" });
   return (
-    <Drawer open={open} onClose={onClose} label={"Edit " + (field.label ?? "question")}>
+    <Drawer open={open} onClose={onClose} hideClose label={"Edit " + (field.label ?? "question")}>
       <div className="card-h">
         <h2>{field.label ?? "Question"}</h2>
         <button type="button" className="btn sm" onClick={onClose}>Close</button>

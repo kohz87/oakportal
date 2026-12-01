@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import type { ActionResult } from "@/app/(staff)/_shared/action-result";
@@ -43,5 +44,6 @@ export async function createAgreementAction(_previous: unknown, formData: FormDa
     return agreementFieldErrors(mapActionError(err));
   }
   revalidatePath("/companies/" + companyId);
+  await setFlashMessage("agreement-created");
   redirect("/money/agreements/" + agreementId);
 }

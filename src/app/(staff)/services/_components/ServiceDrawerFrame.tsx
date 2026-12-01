@@ -14,7 +14,7 @@ export interface ServiceDrawerFrameProps {
 export function ServiceDrawerFrame({ closeHref, children }: ServiceDrawerFrameProps) {
   const router = useRouter();
   return (
-    <Drawer open label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
+    <Drawer open hideClose label="Service" onClose={() => router.push(closeHref, { scroll: false })}>
       {children}
       <DrawerClose href={closeHref} label="Close service panel" />
     </Drawer>

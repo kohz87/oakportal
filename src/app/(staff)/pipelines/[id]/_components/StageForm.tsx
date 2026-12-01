@@ -25,7 +25,7 @@ export interface StageFormProps {
 
 // Adds a stage to the draft (no stage given) or edits one (stage given).
 export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }: StageFormProps) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(saveStageAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(saveStageAction, null, "Stage saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

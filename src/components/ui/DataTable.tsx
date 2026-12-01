@@ -125,7 +125,7 @@ export function DataTable<T>({
           shown.map((row, index) => {
             const href = rowHref ? rowHref(row) : undefined;
             return (
-              <tr key={rowKey ? rowKey(row, index) : String(index)} className={cx(href && "click")}>
+              <tr key={rowKey ? rowKey(row, index) : String(index)} data-row-id={rowKey ? rowKey(row, index) : undefined} className={cx(href && "click")}>
                 {columns.map((column, cellIndex) => {
                   const content = cellContent(row, column);
                   const sub = column.sub ? column.sub(row) : null;

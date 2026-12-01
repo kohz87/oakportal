@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { RoleSummary } from "@/server/admin-identity/role-summary";
@@ -14,6 +15,7 @@ export interface RenameRoleFormProps {
 
 export function RenameRoleForm({ role, onDone }: RenameRoleFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(renameRoleAction, null);
+  useSavedToast(state, "Role renamed");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

@@ -86,6 +86,9 @@ src/components/ui/column-class.ts — Class names for a DataTable column (numeri
 src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/Dialog.tsx — Modal dialog
 src/components/ui/Drawer.tsx — Side drawer
+src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
+src/components/ui/Drawer.tsx — Side drawer with the same X button and discard question as Dialog
 src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
 src/components/ui/empty-line.ts — The one-line empty text: title and description as two sentences
 src/components/ui/Field.tsx — Labelled form field wrapper
@@ -269,6 +272,7 @@ src/components/shell/PopClamp.tsx — Keeps every open `.pop` menu inside the vi
 src/components/shell/schedule-palette-search.test.ts — Tests that a slow answer for an older query is dropped and that a cancelled timer never searches.
 src/components/shell/schedule-palette-search.ts — Runs one palette search after a pause and delivers the answer only while it is the newest; returns a cancel function.
 src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.
+src/components/shell/FlashToast.tsx — Shows (once) the message a save left in the flash cookie before sending the person to another page
 src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
 src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible; at 600px and below the strip scrolls sideways instead.
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
@@ -278,6 +282,10 @@ src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
 src/components/ui/DateRangeFields.tsx — From and To date boxes that say so, and hold back the form, when To is before From
+src/components/ui/Dialog.test.tsx — Tests for Dialog and Drawer: the X button and leaving it out
+src/components/ui/DialogCloseButton.tsx — The X button at the top right of a dialog or panel
+src/components/ui/DialogFrame.tsx — The bare dialog (scrim, panel, Escape, focus) that Dialog and ConfirmDialog are built on
+src/components/ui/DiscardChangesDialog.tsx — The one "Discard what you typed?" question asked when a dialog or panel is closed with typed changes
 src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
 src/components/ui/column-width-kind.ts — `ColumnWidthMap` type and the fixed-or-text column test
 src/components/ui/min-width-style.ts — Header min-width style for fixed columns
@@ -298,8 +306,24 @@ src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters o
 src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
 src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
+src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page
 src/components/ui/WarnedDateInput.tsx — Date or date-and-time box that warns, without blocking, when the date is over five years away
+src/components/ui/counts-as-typed.test.ts — Tests for which field changes count as typed
+src/components/ui/counts-as-typed.ts — Whether a field change counts as something typed worth keeping (inside a form, not a search box)
 src/components/ui/field-label-context.ts — React context holding the Field label id
+src/components/ui/form-saved-event.ts — Event name sent on a form when a save has worked, so dialogs and pages forget "unsaved"
+src/components/ui/is-leave-label.test.ts — Tests for isLeaveLabel
+src/components/ui/is-leave-label.ts — Whether a button text is a way out of a dialog (Cancel, Close), which asks first like the X
+src/components/ui/leaving-href.test.ts — Tests for leavingHref
+src/components/ui/leaving-href.ts — The path a clicked link would leave to, or null for new tabs, downloads, other sites and same-page links
+src/components/ui/lock-page-scroll.test.ts — Tests for the counted page scroll lock
+src/components/ui/lock-page-scroll.ts — Stops the page behind an open dialog or panel from scrolling (counted, so only the panel has a scrollbar)
+src/components/ui/mark-dialog-dirty.test.ts — Tests for markDialogDirty
+src/components/ui/mark-dialog-dirty.ts — Tells the open dialog that something that is not a form field changed (a drawn signature), so closing asks first
+src/components/ui/reveal-new-row.test.ts — Tests for revealNewRow
+src/components/ui/reveal-new-row.ts — Scrolls a newly added row (data-row-id) into view and marks it for a moment; opens a closed group that holds it
+src/components/ui/use-dirty-form.ts — True once the person has changed something in a form (pair with UnsavedChangesGuard)
+src/components/ui/use-discard-guard.ts — Dialog and Drawer: Escape, the X and a click outside ask before throwing away typed changes
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
 src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
@@ -318,3 +342,5 @@ src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort 
 src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= and ?dir= (names without regard to capitals)
 src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
 src/components/ui/Pager.test.tsx — Tests the pager range text and the cut-off plus
+src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
+src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { FormError } from "../../../_shared/FormError";
@@ -21,6 +22,7 @@ export function TypedSignatureForm({ initialName, image }: TypedSignatureFormPro
   const [drawError, setDrawError] = useState("");
   const previewRef = useRef<HTMLSpanElement>(null);
   const [state, action, pending] = useActionState(saveSpecimenAction, null);
+  useSavedToast(state, "Signature saved");
   const showSaved = image !== null && !edited;
 
   async function save(formData: FormData) {
@@ -70,7 +72,6 @@ export function TypedSignatureForm({ initialName, image }: TypedSignatureFormPro
       </div>
       {drawError ? <p className="form-error full" role="alert">{drawError}</p> : null}
       <FormError state={state} />
-      {state?.ok ? <p className="foot-note" role="status">Saved.</p> : null}
     </form>
   );
 }

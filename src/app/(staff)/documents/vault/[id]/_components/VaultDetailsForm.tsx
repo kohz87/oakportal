@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState, useTransition } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { DocumentSubCategory } from "@/generated/prisma/enums";
@@ -23,6 +24,7 @@ export interface VaultDetailsFormProps {
 // those, so the category and company (corrected in the Extracted tab) are never touched from here.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
+  useSavedToast(state, "File details saved");
   const [options, setOptions] = useState(props.contacts);
   const [selected, setSelected] = useState(() => new Set(props.contactIds));
   const [term, setTerm] = useState("");
@@ -51,6 +53,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
         <TextInput
           type="search"
           aria-label="Search contacts"
+          data-no-discard=""
           placeholder="Type a name to search contacts"
           value={term}
           onChange={(event) => setTerm(event.target.value)}

@@ -5,6 +5,7 @@ import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { useRevealNewRow } from "@/app/(staff)/_shared/use-reveal-new-row";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
 import { Button, ConfirmDialog, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { AccountType } from "@/generated/prisma/client";
@@ -39,7 +40,8 @@ const STATUS_OPTIONS: SelectOption[] = [
 // Add or edit one account. The parent list follows the chosen type, since a sub-account must share its parent's type.
 // Saving a system account asks first, because the rest of the system relies on it.
 export function AccountForm({ action, account, accounts, companies, onDone, onCancel }: AccountFormProps) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null, "Account saved");
+  useRevealNewRow(state);
   const errors = state && !state.ok ? state.fieldErrors : {};
   const [type, setType] = useState<AccountType>(account?.accountType ?? "ASSET");
   useEffect(() => {

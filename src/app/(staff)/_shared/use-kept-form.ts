@@ -5,6 +5,7 @@ import { claimSubmit } from "./claim-submit";
 import { focusFirstInvalid } from "./focus-first-invalid";
 import type { FormStateLike } from "./form-state-like";
 import { markBadInput } from "./mark-bad-input";
+import { useSavedToast } from "./use-saved-toast";
 
 // The one shared way a staff form submits. It keeps everything the person typed after a failed save, shows no browser
 // pop-ups, and moves focus to the first field with an error.
@@ -18,9 +19,11 @@ import { markBadInput } from "./mark-bad-input";
 //  - A form that stays open after a save is cleared once the save has worked.
 // Spread formProps onto the <form> and give the submit button disabled={blocked}. The action must still say which fields
 // failed (fieldErrors) and render each message inside its Field, so focus can find it.
-export function useKeptForm<S extends FormStateLike>(action: (previous: S, formData: FormData) => Promise<S>, initial: S) {
+//  - saved is the toast shown when the save works ("Account added"); a form that redirects uses setFlashMessage on the server instead.
+export function useKeptForm<S extends FormStateLike>(action: (previous: S, formData: FormData) => Promise<S>, initial: S, saved?: string) {
   const [state, dispatch, pending] = useActionState<S, FormData>(action as (previous: Awaited<S>, formData: FormData) => Promise<S>, initial as Awaited<S>);
   const ref = useRef<HTMLFormElement>(null);
+  useSavedToast(state, saved, ref);
   const saving = useRef(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);

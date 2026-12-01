@@ -2,6 +2,7 @@ import { FormActionButton } from "../../../_shared/FormActionButton";
 import { setTaskStatusAction } from "../../actions/set-task-status-action";
 import { allowedTaskActions, type TaskAction } from "../_lib/allowed-task-actions";
 import { canMarkFailed } from "../_lib/can-mark-failed";
+import { TASK_ACTION_DONE_TEXT } from "../_lib/task-action-done-text";
 import { TASK_ACTION_LABEL } from "../_lib/task-action-label";
 import { CancelTaskButton } from "./CancelTaskButton";
 import { MarkFailedForm } from "./MarkFailedForm";
@@ -35,6 +36,7 @@ export function TaskStatusActions({ taskId, status }: TaskStatusActionsProps) {
             action={setTaskStatusAction}
             fields={{ taskId, action }}
             variant={VARIANT[action]}
+            doneText={TASK_ACTION_DONE_TEXT[action]}
           />
         ),
       )}

@@ -9,11 +9,12 @@ import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 // Adds a shareholding. Share counts are whole numbers; the service stores them as BigInt.
-export async function addShareholderAction(_previous: unknown, formData: FormData): Promise<ActionResult> {
+export async function addShareholderAction(_previous: unknown, formData: FormData): Promise<ActionResult<{ id: string }>> {
   const companyId = formText(formData, "companyId") ?? "";
+  let row: { id: string };
   try {
     const ctx = await requireCtx();
-    await addShareholder(ctx, {
+    row = await addShareholder(ctx, {
       companyId,
       name: formText(formData, "name"),
       shareholderType: formText(formData, "shareholderType"),
@@ -32,5 +33,5 @@ export async function addShareholderAction(_previous: unknown, formData: FormDat
     return mapActionError(err);
   }
   revalidateCompany(companyId);
-  return { ok: true };
+  return { ok: true, id: row.id };
 }

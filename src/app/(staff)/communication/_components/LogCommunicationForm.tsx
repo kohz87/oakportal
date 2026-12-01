@@ -37,7 +37,7 @@ const DIRECTION_OPTIONS: SelectOption[] = ["OUTBOUND", "INBOUND"].map((direction
 }));
 
 export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommunicationFormProps) {
-  const { state, blocked, formProps } = useKeptForm<LogCommunicationState>(logCommunicationAction, INITIAL);
+  const { state, blocked, formProps } = useKeptForm<LogCommunicationState>(logCommunicationAction, INITIAL, "Communication logged");
   useEffect(() => {
     if (state.ok) onDone();
   }, [state, onDone]);

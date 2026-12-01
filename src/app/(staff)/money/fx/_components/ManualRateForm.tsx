@@ -20,7 +20,7 @@ export interface ManualRateFormProps {
 
 // Add or edit one manual rate to SGD. The form stays open on error and closes on success.
 export function ManualRateForm({ action, rate, onDone, onCancel }: ManualRateFormProps) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null, "Rate saved");
   const errors = state && !state.ok ? state.fieldErrors : {};
   useEffect(() => {
     if (state?.ok) onDone();

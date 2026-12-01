@@ -654,6 +654,8 @@ src/app/(staff)/tasks/actions/new-task-errors.ts — Checks the Create task form
 src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.ts — Edit task company options; archived company shown with "(archived)"
+src/app/(staff)/tasks/[id]/_lib/task-action-done-text.test.ts — Tests that every task status button has a plain toast message
+src/app/(staff)/tasks/[id]/_lib/task-action-done-text.ts — Toast message shown once each task status change has worked
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
 src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above

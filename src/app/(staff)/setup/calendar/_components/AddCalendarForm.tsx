@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
@@ -17,6 +18,7 @@ export interface AddCalendarFormProps {
 export function AddCalendarForm({ onDone }: AddCalendarFormProps) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState<CalendarState, FormData>(createCalendarAction, null);
+  useSavedToast(state, "Calendar added");
   useEffect(() => {
     if (state?.ok) {
       onDone();

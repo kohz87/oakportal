@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -15,6 +16,7 @@ export interface AddHolidayFormProps {
 // A manual holiday: a Singapore calendar day, a name and an optional note.
 export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(addHolidayAction, null);
+  useSavedToast(state, "Holiday added");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

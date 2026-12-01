@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
@@ -18,6 +19,7 @@ export function NewPipelineForm({ onCancel }: NewPipelineFormProps) {
     createPipelineAction,
     null,
   );
+  useSavedToast(state, "Pipeline created");
   useEffect(() => {
     if (state && state.ok) router.push("/pipelines/" + state.pipelineId);
   }, [state, router]);

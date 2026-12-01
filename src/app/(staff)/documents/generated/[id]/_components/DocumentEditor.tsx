@@ -1,8 +1,9 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { Button } from "@/components/ui";
+import { Button, UnsavedChangesGuard } from "@/components/ui";
 import { buildEditorExtensions } from "@/components/editor/editor-extensions";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -18,7 +19,15 @@ export interface DocumentEditorProps {
 // The template editor in document mode: formatting only, no placeholder menus. The page scrolls; nothing inside does.
 // The edited HTML is posted in a hidden field and cleaned again on the server.
 export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEditorProps) {
-  const [state, formAction, pending] = useActionState<ActionState<{ revision: number }>, FormData>(saveDocumentContentAction, null);
+  // The text as last saved (or as opened): leaving with anything different asks first.
+  const [saved, setSaved] = useState(initialHtml);
+  const save = async (previous: ActionState<{ revision: number }>, formData: FormData) => {
+    const result = await saveDocumentContentAction(previous, formData);
+    if (result.ok) setSaved(String(formData.get("html") ?? ""));
+    return result;
+  };
+  const [state, formAction, pending] = useActionState<ActionState<{ revision: number }>, FormData>(save, null);
+  useSavedToast(state, "Document saved. The PDF was printed again.");
   const [html, setHtml] = useState(initialHtml);
   const editor = useEditor({
     extensions: buildEditorExtensions(),
@@ -31,6 +40,7 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
   const currentRevision = state && state.ok ? state.revision : revision;
   return (
     <form action={formAction} className="tpl-editor">
+      <UnsavedChangesGuard dirty={html !== saved} />
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="revision" value={currentRevision} />
       <input type="hidden" name="html" value={html} />
@@ -42,7 +52,7 @@ export function DocumentEditor({ documentId, revision, initialHtml }: DocumentEd
       </div>
       <div className="tpl-save-row">
         <span className="tpl-status" role="status">
-          {state && state.ok ? "Saved. The PDF was printed again." : "Saving prints the PDF again."}
+          Saving prints the PDF again.
         </span>
         <Button type="submit" variant="primary" disabled={pending}>
           Save

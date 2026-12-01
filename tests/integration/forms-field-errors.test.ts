@@ -61,7 +61,7 @@ afterAll(async () => {
 describe("field messages from the server", () => {
   it("a taken account code is reported on the Code field", async () => {
     const fields = { code: "9100", name: "Courier costs", accountType: "EXPENSE", isHeader: "no", isTaxApplicable: "yes", sortOrder: "0" };
-    expect(await createAccountAction(none, form(fields))).toEqual({ ok: true });
+    expect(await createAccountAction(none, form(fields))).toMatchObject({ ok: true });
     const again = await createAccountAction(none, form(fields));
     expect(again).toMatchObject({ ok: false });
     expect(again.ok === false && again.fieldErrors.code?.[0]).toMatch(/already exists/);

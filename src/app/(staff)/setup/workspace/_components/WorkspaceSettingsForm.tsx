@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState } from "react";
 import { Button, Field, MoreMenu, TextArea, TextInput } from "@/components/ui";
 import { RemoveLogoButton } from "./RemoveLogoButton";
@@ -18,6 +19,7 @@ export interface WorkspaceSettingsFormProps {
 // The workspace name, firm address and UEN (used in document letterheads), the fixed time zone, and the logo. The logo preview reads the stored file. Address, UEN and time zone show from the card's "…".
 export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress, firmUen }: WorkspaceSettingsFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveWorkspaceAction, null);
+  useSavedToast(state, "Settings saved");
   const errors = state && !state.ok ? state.fieldErrors : {};
   const [showFirm, setShowFirm] = useState(false);
   const firmOpen = showFirm || Boolean(errors.firmAddress || errors.firmUen);

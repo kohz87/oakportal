@@ -1,9 +1,10 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, TextInput } from "@/components/ui";
+import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { linkContactAction } from "../actions/link-contact-action";
 
@@ -15,6 +16,7 @@ export interface LinkCompanyFormProps {
 
 export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(linkContactAction, null);
+  useSavedToast(state, "Company linked");
 
   useEffect(() => {
     if (state?.ok) onDone();
@@ -24,8 +26,12 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />
-      <CompanyPicker name="companyId" aria-label="Company" options={companies} required />
-      <TextInput name="relationship" aria-label="Role" placeholder="Role, e.g. Director or Shareholder" required maxLength={60} />
+      <Field label="Company">
+        <CompanyPicker name="companyId" options={companies} required />
+      </Field>
+      <Field label="Role">
+        <TextInput name="relationship" placeholder="For example Director or Shareholder" required maxLength={60} />
+      </Field>
       <label className="tgl">
         <input type="checkbox" name="isPrimary" /> Primary
       </label>

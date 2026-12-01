@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -35,6 +36,7 @@ const CADENCE_OPTIONS = SERVICE_CADENCE_VALUES.map((value) => ({ value, label: c
 // Create or edit a service variant. Errors stay on the form.
 export function VariantForm({ familyId, variant, scopeOptions, onDone }: VariantFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveVariantAction, null);
+  useSavedToast(state, "Variant saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

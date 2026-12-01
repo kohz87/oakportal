@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionResult } from "../../../_shared/action-result";
@@ -17,6 +18,7 @@ type InviteState = ActionResult<{ emailSent: boolean }> | null;
 // Name, email and role. The invitation mail carries the set-password link; if it could not be sent, the form says so.
 export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
   const [state, formAction, pending] = useActionState<InviteState, FormData>(inviteUserAction, null);
+  useSavedToast(state?.ok && state.emailSent ? state : null, "Invitation sent");
   useEffect(() => {
     if (state?.ok && state.emailSent) onDone();
   }, [state, onDone]);

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { createCompany } from "@/server/companies/create-company";
 import type { CompanyActionState } from "../_lib/company-action-state";
@@ -35,5 +36,6 @@ export async function createCompanyAction(
     };
   }
   revalidatePath("/companies");
+  await setFlashMessage("company-created");
   redirect(`/companies/${companyId}`);
 }

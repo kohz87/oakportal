@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { createRule } from "@/server/rules/create-rule";
 import { listRules } from "@/server/rules/list-rules";
@@ -43,5 +44,6 @@ export async function createRuleAction(_previous: ActionState, formData: FormDat
     return mapActionError(err);
   }
   revalidateRules(ruleId ?? undefined);
+  await setFlashMessage("rule-created");
   redirect(ruleId ? "/setup/rules/" + ruleId : "/setup/rules");
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState } from "react";
 import type { MatrixRow } from "@/server/admin-identity/build-permission-matrix";
 import type { ActionState } from "../../../_shared/action-result";
@@ -18,6 +19,7 @@ export interface RolePermissionEditorProps {
 // the server diffs them against what is stored.
 export function RolePermissionEditor({ roleId, matrix, canEdit }: RolePermissionEditorProps) {
   const [state, formAction] = useActionState<ActionState, FormData>(setRolePermissionsAction, null);
+  useSavedToast(state, "Permissions saved");
   return (
     <form action={formAction} className="roles-form" id={ROLE_FORM_ID}>
       <input type="hidden" name="roleId" value={roleId} />
@@ -31,7 +33,6 @@ export function RolePermissionEditor({ roleId, matrix, canEdit }: RolePermission
         ))}
       </div>
       <FormError state={state} />
-      {canEdit && state?.ok ? <span className="foot-note" role="status">Saved</span> : null}
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
@@ -17,6 +18,7 @@ type CreateState = ActionResult<{ roleId: string }> | null;
 export function CreateRoleForm({ onDone }: CreateRoleFormProps) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState<CreateState, FormData>(createRoleAction, null);
+  useSavedToast(state, "Role created");
   useEffect(() => {
     if (state?.ok) {
       onDone();

@@ -20,7 +20,7 @@ export function RequestItemRow({ companyId, item, canMark }: RequestItemRowProps
         {received && item.fulfilledByName ? <em>Received from {item.fulfilledByName}</em> : null}
       </span>
       {canMark && !received ? (
-        <FormActionButton label="Mark received" action={markItemReceivedAction} fields={{ itemId: item.id, companyId }} />
+        <FormActionButton label="Mark received" doneText="Marked as received" action={markItemReceivedAction} fields={{ itemId: item.id, companyId }} />
       ) : null}
     </div>
   );

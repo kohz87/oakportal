@@ -26,7 +26,7 @@ export function BillingRowCell({ row }: BillingRowCellProps) {
       <button type="button" className="cell-link" aria-haspopup="dialog" onClick={() => setPanel("menu")}>
         <b>{short}</b>
       </button>
-      <Dialog open={panel === "menu"} onClose={close} label="Occurrence actions">
+      <Dialog open={panel === "menu"} onClose={close} label="Occurrence actions" hideClose keepWhenTyped>
         <h2>{short}</h2>
         <p className="mut">{row.feeDescription}</p>
         <div className="acts">

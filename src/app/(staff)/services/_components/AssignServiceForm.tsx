@@ -23,7 +23,7 @@ export interface AssignServiceFormProps {
 
 // Picks a client and a service variant, then starts the service. Generating its deadlines follows in the same action.
 export function AssignServiceForm({ companies, variants, fixedCompany, onDone }: AssignServiceFormProps) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(assignServiceAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(assignServiceAction, null, "Service added");
   const errors = state && !state.ok ? state.fieldErrors : {};
   useEffect(() => {
     if (state?.ok) onDone();

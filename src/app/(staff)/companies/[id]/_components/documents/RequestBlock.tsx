@@ -41,10 +41,10 @@ export function RequestBlock({ companyId, request }: RequestBlockProps) {
       ))}
       <div className="acts">
         {open && !sent ? (
-          <FormActionButton label="Send now" icon="send" action={sendDocumentRequestAction} fields={fields} />
+          <FormActionButton label="Send now" doneText="Request sent" icon="send" action={sendDocumentRequestAction} fields={fields} />
         ) : null}
         {open && sent && request.unsentRecipientNames.length > 0 ? (
-          <FormActionButton label="Send again to those not emailed" icon="send" action={resendFailedRecipientsAction} fields={fields} />
+          <FormActionButton label="Send again to those not emailed" doneText="Request sent again" icon="send" action={resendFailedRecipientsAction} fields={fields} />
         ) : null}
         {open && sent ? <CopyLinkButton requestId={request.id} /> : null}
         {open && sent ? (
@@ -52,7 +52,7 @@ export function RequestBlock({ companyId, request }: RequestBlockProps) {
             Preview as client
           </ButtonLink>
         ) : null}
-        {open ? <FormActionButton label="Cancel request" action={cancelDocumentRequestAction} fields={fields} /> : null}
+        {open ? <FormActionButton label="Cancel request" doneText="Request cancelled" action={cancelDocumentRequestAction} fields={fields} /> : null}
         {cancelled ? <Pill tone="grey">Cancelled</Pill> : null}
         {resolved ? <Pill tone="green">All received</Pill> : null}
       </div>

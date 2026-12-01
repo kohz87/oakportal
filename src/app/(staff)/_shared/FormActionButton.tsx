@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useContext, useState, useTransition } from "react";
 import { Button, type ButtonProps } from "@/components/ui";
+import { ToastContext } from "@/components/ui/ToastContext";
 import type { IconName } from "@/components/ui";
 import type { ActionResult, ActionState } from "./action-result";
 
@@ -11,10 +12,13 @@ export interface FormActionButtonProps {
   fields: Record<string, string>;
   variant?: ButtonProps["variant"];
   icon?: IconName;
+  /** What the toast says once the action has worked ("Task paused"). Left out, the page simply refreshes. */
+  doneText?: string;
 }
 
 // A button that runs a server action with fixed fields and shows its error. Success refreshes the page through revalidatePath.
-export function FormActionButton({ label, action, fields, variant, icon }: FormActionButtonProps) {
+export function FormActionButton({ label, action, fields, variant, icon, doneText }: FormActionButtonProps) {
+  const toasts = useContext(ToastContext);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -24,6 +28,7 @@ export function FormActionButton({ label, action, fields, variant, icon }: FormA
     start(async () => {
       const result = await action(null, formData);
       setError(result.ok ? null : result.error);
+      if (result.ok && doneText) toasts?.toast(doneText);
     });
   }
 

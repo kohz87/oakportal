@@ -1015,7 +1015,12 @@ src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
+src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing
+src/lib/ui/read-flash-text.test.ts — Tests for readFlashText
+src/lib/ui/read-flash-text.ts — Reads the waiting flash message from a cookie string
+src/lib/ui/set-flash-message.test.ts — Tests for setFlashMessage
+src/lib/ui/set-flash-message.ts — Leaves a short flash message for the next page to show as a toast (never fails the save)
 src/lib/audit/agent-act-summary.test.ts — tests the "Via Score" and "By agent" audit prefix
 src/lib/audit/agent-act-summary.ts — prefixes an audit summary when an agent acted directly ("Via Score: " or "By agent <name>: ")
 src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act directly with no approval (8, with generate_document and prepare_envelope)

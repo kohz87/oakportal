@@ -22,6 +22,8 @@ export function SpecimenMoreMenu({ children }: { children: ReactNode }) {
         )}
       </MoreMenu>
       <Dialog open={open} onClose={() => setOpen(false)} label="Draw, upload or initials">
+        <h2>Signature and initials</h2>
+        <p className="foot-note">Draw with your mouse or finger inside the box, or upload a PNG. Choose Save under the box to keep it; closing without saving discards the drawing.</p>
         <div className="spec-grid">{children}</div>
         <div className="acts">
           <Button onClick={() => setOpen(false)}>Close</Button>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { useEffect } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -9,7 +10,7 @@ import { FieldErrorText } from "../FieldErrorText";
 import { formErrorText } from "../form-error-text";
 import { formErrors } from "../form-errors";
 import { FormMessage } from "../FormMessage";
-import { DEFAULT_CHECKED_ITEMS, DEFAULT_REQUEST_MESSAGE, REQUEST_ITEM_OPTIONS } from "./request-item-options";
+import { DEFAULT_REQUEST_MESSAGE, REQUEST_ITEM_OPTIONS } from "./request-item-options";
 
 const REMINDER_OPTIONS = [
   { value: "3", label: "Every 3 days" },
@@ -25,14 +26,15 @@ export interface RequestDocumentsFormProps {
 
 // The request form: who gets the link, what is needed, when it is due and how often to remind. Sending creates and sends it.
 export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDocumentsFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(createDocumentRequestAction, null);
+  // useKeptForm: when nothing is picked and the server says so, the due date, message and ticks stay as typed.
+  const { state, blocked, formProps } = useKeptForm<ActionState>(createDocumentRequestAction, null, "Request sent");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = formErrors(state);
   const noRecipients = contacts.length === 0;
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
       <h2>Request documents</h2>
       <p className="foot-note">
         The client gets a secure link. Whatever they upload goes straight into this client’s vault, linked to this
@@ -40,10 +42,10 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
       </p>
       <input type="hidden" name="companyId" value={companyId} />
       <fieldset className="fs">
-        <legend>Send to</legend>
-        {contacts.map((contact, index) => (
+        <legend>Send to (choose at least one)</legend>
+        {contacts.map((contact) => (
           <label className="tgl" key={contact.contactId}>
-            <input type="checkbox" name="contactId" value={contact.contactId} defaultChecked={index === 0} />
+            <input type="checkbox" name="contactId" value={contact.contactId} />
             <span>
               <b>{contact.name}</b>
               <span>{contact.email}</span>
@@ -56,10 +58,10 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
         <FieldErrorText errors={errors.recipientContactIds} />
       </fieldset>
       <fieldset className="fs">
-        <legend>What you need</legend>
-        {REQUEST_ITEM_OPTIONS.map((title, index) => (
+        <legend>What you need (choose at least one)</legend>
+        {REQUEST_ITEM_OPTIONS.map((title) => (
           <label className="tgl" key={title}>
-            <input type="checkbox" name="item" value={title} defaultChecked={index < DEFAULT_CHECKED_ITEMS} />
+            <input type="checkbox" name="item" value={title} />
             <span>
               <b>{title}</b>
             </span>
@@ -85,7 +87,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
       <FieldErrorText errors={errors.message} />
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" icon="send" disabled={pending || noRecipients}>
+        <Button type="submit" variant="primary" icon="send" disabled={blocked || noRecipients}>
           Send request
         </Button>
       </div>

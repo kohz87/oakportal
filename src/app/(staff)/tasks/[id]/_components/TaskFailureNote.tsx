@@ -16,7 +16,7 @@ export function TaskFailureNote({ taskId, status, reason }: TaskFailureNoteProps
         <b>Why it failed</b>
         <span>{reason ?? "No reason given"}</span>
       </span>
-      <FormActionButton label="Retry" action={setTaskStatusAction} fields={{ taskId, action: "retry" }} />
+      <FormActionButton label="Retry" doneText="Task restarted" action={setTaskStatusAction} fields={{ taskId, action: "retry" }} />
     </div>
   );
 }

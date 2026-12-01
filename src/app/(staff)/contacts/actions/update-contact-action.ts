@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { updateContact } from "@/server/contacts/update-contact";
 import { mapActionError } from "../../_shared/map-action-error";
@@ -19,5 +20,6 @@ export async function updateContactAction(_state: ActionState, formData: FormDat
   }
   revalidatePath("/contacts");
   revalidatePath("/contacts/" + values.contactId);
+  await setFlashMessage("contact-saved");
   redirect("/contacts/" + values.contactId);
 }

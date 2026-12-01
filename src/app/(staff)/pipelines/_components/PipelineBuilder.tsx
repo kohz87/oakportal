@@ -30,7 +30,7 @@ export function PipelineBuilder({ pipeline }: PipelineBuilderProps) {
         <Card title={pipeline.name + " · no draft open"} subtitle="Published versions never change" className="grow">
           <EmptyState title="Open a draft to change stages" description="A new draft starts as a copy of the latest published version." />
           <div className="acts">
-            <FormActionButton label="Open a new draft" action={openDraftAction} fields={{ pipelineId: pipeline.id }} icon="plus" />
+            <FormActionButton label="Open a new draft" doneText="Draft opened" action={openDraftAction} fields={{ pipelineId: pipeline.id }} icon="plus" />
           </div>
         </Card>
       )}

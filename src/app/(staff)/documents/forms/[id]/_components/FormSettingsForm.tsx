@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
@@ -16,6 +17,7 @@ export interface FormSettingsFormProps {
 // Name, description and tags of the form. The public link does not change when these do.
 export function FormSettingsForm({ formId, title, description, tags }: FormSettingsFormProps) {
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(updateFormSettingsAction, null);
+  useSavedToast(state, "Form settings saved");
   return (
     <form action={formAction} className="stack">
       <input type="hidden" name="formId" value={formId} />
@@ -29,7 +31,6 @@ export function FormSettingsForm({ formId, title, description, tags }: FormSetti
         <TextInput name="tags" maxLength={300} defaultValue={tags} placeholder="kyc, cdd" />
       </Field>
       <FormError state={state} />
-      {state?.ok ? <p className="foot-note">Saved.</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>Save changes</Button>
       </div>

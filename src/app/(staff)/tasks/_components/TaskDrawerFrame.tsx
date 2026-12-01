@@ -13,7 +13,7 @@ export interface TaskDrawerFrameProps {
 export function TaskDrawerFrame({ closeHref, children }: TaskDrawerFrameProps) {
   const router = useRouter();
   return (
-    <Drawer open label="Task" onClose={() => router.push(closeHref, { scroll: false })}>
+    <Drawer open hideClose label="Task" onClose={() => router.push(closeHref, { scroll: false })}>
       {children}
     </Drawer>
   );
