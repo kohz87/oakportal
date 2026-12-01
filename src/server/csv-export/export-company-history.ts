@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
@@ -31,7 +32,7 @@ export async function exportCompanyHistory(ctx: Ctx, input: unknown) {
       action: "COMPANY_HISTORY_EXPORTED",
       resource: "companies",
       resourceId: data.id,
-      summary: "Exported " + rows.length + " history entries as CSV",
+      summary: "Exported " + countNoun(rows.length, "history entry", "history entries") + " as CSV",
       after: { rows: rows.length, truncated, kind: data.kind ?? "all" },
     });
     return { rows, truncated, name: company.name };

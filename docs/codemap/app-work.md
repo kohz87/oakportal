@@ -533,6 +533,7 @@ src/app/(staff)/tasks/[id]/page.tsx — Task detail page: stages, checklist, sta
 src/app/(staff)/tasks/[id]/_components/CancelTaskButton.tsx — Cancel task: asks for a reason in a confirmation first
 src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx — One checklist item with a box (switched off while the task is paused)
 src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx — Form that completes a task stage with its outcome
+src/app/(staff)/tasks/[id]/_components/CompleteStageForm.test.tsx — Tests for the record picker on an E-signing stage
 src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.test.tsx — Tests for the complete-stage confirmation text
 src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.tsx — Confirmation text before completing a stage: unticked items and last-stage warning
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.test.tsx — Tests for CurrentStageCard: complete button and checklist boxes off while the task is paused
@@ -554,7 +555,12 @@ src/app/(staff)/tasks/[id]/_lib/outcome-for-action-type.test.ts — Tests for ou
 src/app/(staff)/tasks/[id]/_lib/outcome-for-action-type.ts — The outcome a stage type produces, or null for a manual stage
 src/app/(staff)/tasks/[id]/_lib/outcome-kind.ts — The record a stage outcome links to: a company, a generated document or an e-signing envelope
 src/app/(staff)/tasks/[id]/_lib/outcome-label.ts — The name of the outcome shown in the complete-stage form
-src/app/(staff)/tasks/[id]/_lib/record-label.ts — The label of the field that takes the linked record
+src/app/(staff)/tasks/[id]/_lib/record-label.ts — The label of the field that takes the linked record ("E-signing envelope ID" only when it has to be typed)
+src/app/(staff)/tasks/[id]/_lib/record-label.test.ts — Tests for recordLabel
+src/app/(staff)/tasks/[id]/_lib/load-envelope-stage-choices.ts — The E-signing stage's envelope picker, or why the ID is typed, and the link to start an envelope
+src/app/(staff)/tasks/[id]/_lib/load-envelope-stage-choices.test.ts — Tests for it
+src/app/(staff)/tasks/[id]/_lib/envelope-typed-hint.ts — The line under the typed envelope ID, worded by reason
+src/app/(staff)/tasks/[id]/_lib/envelope-typed-hint.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/task-detail-types.ts — Types for the task detail and its stages
 src/app/(staff)/tasks/[id]/_lib/unticked-labels.test.ts — Tests for untickedLabels
 src/app/(staff)/tasks/[id]/_lib/unticked-labels.ts — The labels of the checklist items that are not ticked

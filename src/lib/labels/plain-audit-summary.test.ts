@@ -10,6 +10,25 @@ describe("plainAuditSummary", () => {
     expect(plainAuditSummary("Accepted 4 change(s) shown on the page")).toBe("Accepted 4 changes shown on the page");
   });
 
+  it("fixes a fixed plural written for one in older entries", () => {
+    expect(plainAuditSummary("Started a batch of 1 documents")).toBe("Started a batch of 1 document");
+    expect(plainAuditSummary("Exported 1 history entries as CSV")).toBe("Exported 1 history entry as CSV");
+    expect(plainAuditSummary("Started a batch of 12 documents")).toBe("Started a batch of 12 documents");
+    expect(plainAuditSummary("Started a batch of 1 documents")).not.toContain("1 documents");
+    expect(plainAuditSummary("Ended Annual compliance; cancelled 1 open deadlines")).toBe("Ended Annual compliance; cancelled 1 open deadline");
+    expect(plainAuditSummary("Activated the service agreement (1 services, manual)")).toBe("Activated the service agreement (1 service, manual)");
+    expect(plainAuditSummary("Generated the engagement letter (1 placeholders missing)")).toBe("Generated the engagement letter (1 placeholder missing)");
+  });
+
+  it("never changes a file or company name that holds a plural phrase", () => {
+    for (const text of [
+      "Added Batch 1 documents.pdf to Kopi Lane Holdings",
+      "Split Batch 1 documents.pdf into 3 documents",
+      "Renamed to Exported 1 history entries as CSV",
+      "Uploaded 1 documents Pte. Ltd. letter.pdf",
+    ]) expect(plainAuditSummary(text)).toBe(text);
+  });
+
   it("handles (es) and a count of zero", () => {
     expect(plainAuditSummary("Found 1 match(es)")).toBe("Found 1 match");
     expect(plainAuditSummary("Found 2 match(es)")).toBe("Found 2 matches");

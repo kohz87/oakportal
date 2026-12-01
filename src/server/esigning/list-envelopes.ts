@@ -6,10 +6,13 @@ import { countsByTab } from "./count-by-tab";
 import { isEnvelopeTab } from "./is-envelope-tab";
 import { TAB_STATUSES } from "./envelope-tabs";
 import { listEnvelopesSchema } from "./schemas";
-import { escapeLike } from "@/lib/db/escape-like";
+import { buildEnvelopeSearchWhere } from "./build-envelope-search-where";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { effectiveStatusWhere } from "./effective-status-where";
 import { lapsedWhere } from "./lapsed-where";
+import { isStandInEnvelopeTitle } from "@/lib/labels/is-stand-in-envelope-title";
+import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
+import { loadEnvelopeDocumentNames } from "./load-envelope-document-names";
 import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
 
 // The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search, but not the tab).
@@ -24,16 +27,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
   const statuses = exactStatus ?? tabStatuses;
   const q = data.q;
   const now = new Date();
-  const searchWhere = q
-    ? {
-        OR: [
-          { title: { contains: escapeLike(q), mode: "insensitive" as const } },
-          { company: { is: { name: { contains: escapeLike(q), mode: "insensitive" as const } } } },
-          { documents: { some: { fileName: { contains: escapeLike(q), mode: "insensitive" as const } } } },
-          { recipients: { some: { name: { contains: escapeLike(q), mode: "insensitive" as const } } } },
-        ],
-      }
-    : null;
+  const searchWhere = buildEnvelopeSearchWhere(q);
   // The tab counts follow the search, so they agree with the list under it; they never follow the tab.
   const counted = searchWhere ? { AND: [searchWhere] as never } : {};
   const and = [statuses ? effectiveStatusWhere(statuses, now) : null, searchWhere].filter((part) => part !== null);
@@ -46,7 +40,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
   ]);
   const ids = rows.map((row) => row.id);
   const companyIds = [...new Set(rows.map((row) => row.companyId).filter((id): id is string => id !== null))];
-  const [companies, documentCounts, signerRows, sentEvents] = await Promise.all([
+  const [companies, documentCounts, signerRows, sentEvents, codeTitleNames] = await Promise.all([
     companyIds.length > 0
       ? scoped.company.findMany({ where: { id: { in: companyIds } }, select: { id: true, name: true } })
       : Promise.resolve([]),
@@ -67,6 +61,8 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
           select: { envelopeId: true, createdAt: true },
         })
       : Promise.resolve([]),
+    // Only envelopes titled by a code need their document names, to read as a real title.
+    loadEnvelopeDocumentNames(scoped, rows.filter((row) => isStandInEnvelopeTitle(row.title)).map((row) => row.id)),
   ]);
   const byStatus: Record<string, number> = {};
   for (const row of grouped) byStatus[row.status] = row._count._all;
@@ -88,7 +84,12 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
       const signers = signerRows.filter((signer) => signer.envelopeId === row.id);
       return {
         id: row.id,
-        title: row.title,
+        title: readableEnvelopeTitle({
+          title: row.title,
+          documentNames: codeTitleNames.get(row.id) ?? [],
+          companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,
+          createdAt: row.createdAt,
+        }),
         status: effectiveEnvelopeStatus(row, now),
         companyId: row.companyId,
         companyName: row.companyId ? (companyName.get(row.companyId) ?? null) : null,

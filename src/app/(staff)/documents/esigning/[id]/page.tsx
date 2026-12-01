@@ -67,7 +67,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     <>
       <PageHead
         breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
-        title={envelope.title}
+        title={envelope.displayTitle}
         subtitle={subtitle}
         actions={
           <>

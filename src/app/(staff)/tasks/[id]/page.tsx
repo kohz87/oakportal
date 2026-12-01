@@ -23,6 +23,7 @@ import { StageList } from "./_components/StageList";
 import { TaskFailureNote } from "./_components/TaskFailureNote";
 import { TaskStatusActions } from "./_components/TaskStatusActions";
 import { findCurrentStage } from "./_lib/find-current-stage";
+import { loadEnvelopeStageChoices } from "./_lib/load-envelope-stage-choices";
 import { isLastRequiredStage } from "./_lib/is-last-required-stage";
 import { companyOptionsForTask } from "./_lib/archived-company-option";
 import { withCurrentOption } from "./_lib/with-current-option";
@@ -58,6 +59,9 @@ export default async function Page({ params }: PageProps) {
     current?.actionType === "DOCUMENT_GENERATION" && task.company && OPEN_STATUSES.includes(task.status) && (await hasPermission(ctx, "generation", "read"))
       ? (await listGeneratedDocuments(ctx, { companyId: task.company.id, status: "all" })).map((doc) => ({ value: doc.id, label: doc.title + " · " + humanizeEnum(doc.status) }))
       : null;
+  // The E-signing stage picks from the task company's envelopes (an internal task, or a person who may not read them, types the ID).
+  const envelopeChoices =
+    current?.actionType === "ESIGNING" && OPEN_STATUSES.includes(task.status) ? await loadEnvelopeStageChoices(ctx, task.company) : null;
   // An empty picker points to the wizard, for a person who may generate.
   const canGenerate = documents !== null && documents.length === 0 && (await hasPermission(ctx, "generation", "create"));
   const ownerOptions = withCurrentOption(
@@ -86,7 +90,7 @@ export default async function Page({ params }: PageProps) {
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (
-            <CurrentStageCard stage={current} companies={companyOptions} documents={documents} generateHref={canGenerate ? "/documents/generate" : undefined} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} paused={task.status === "PAUSED"} />
+            <CurrentStageCard stage={current} companies={companyOptions} documents={documents} envelopes={envelopeChoices?.envelopes ?? null} envelopeTypedReason={envelopeChoices?.typedReason ?? null} envelopeStartHref={envelopeChoices?.startHref} generateHref={canGenerate && task.company ? "/documents/generate?companyId=" + encodeURIComponent(task.company.id) : undefined} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} paused={task.status === "PAUSED"} />
           ) : null}
           {/* Owner, due date and priority are in the form below, so they show once; only what the form cannot change is listed here. */}
           <Card title="Task details">

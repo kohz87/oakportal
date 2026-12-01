@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -47,7 +48,7 @@ export async function generateEngagementLetter(
       action: "SERVICE_AGREEMENT_LETTER_GENERATED",
       resource: "billing",
       resourceId: agreement.id,
-      summary: "Generated the engagement letter" + (result.missing.length ? " (" + result.missing.length + " placeholders missing)" : ""),
+      summary: "Generated the engagement letter" + (result.missing.length ? " (" + countNoun(result.missing.length, "placeholder") + " missing)" : ""),
     }),
   );
   return { status: result.status, missing: result.missing, message: result.message };

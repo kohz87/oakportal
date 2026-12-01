@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Ctx } from "@/lib/ctx/types";
 import { countOverdueDeadlines } from "@/server/deadlines/count-overdue-deadlines";
 import { countEnvelopeBadges } from "@/server/esigning/count-envelope-badges";
-import { countDraftForms } from "@/server/forms/count-draft-forms";
+import { countNewResponses } from "@/server/forms/count-new-responses";
 import { countPendingIntake } from "@/server/intake/count-pending-intake";
 import { zeroOnError } from "./zero-on-error";
 
@@ -13,7 +13,7 @@ export interface TabCounts {
   envelopes: number;
   /** Draft and declined envelopes (counts towards the Documents dock badge). */
   envelopeAttention: number;
-  /** Forms still in draft (Forms tab). */
+  /** Form responses still waiting for review (Forms tab). */
   forms: number;
   /** Pending intake items (Intake inbox tab). */
   intake: number;
@@ -27,7 +27,7 @@ export const loadTabCounts = cache(async (ctx: Ctx): Promise<TabCounts> => {
   const [overdue, envelopes, forms, intake] = await Promise.all([
     zeroOnError(() => countOverdueDeadlines(ctx)),
     countEnvelopeBadges(ctx).catch(() => ({ waiting: 0, attention: 0 })),
-    zeroOnError(() => countDraftForms(ctx)),
+    zeroOnError(() => countNewResponses(ctx)),
     countPendingIntake(ctx).catch(() => ({ total: 0, agent: 0 })),
   ]);
   return {

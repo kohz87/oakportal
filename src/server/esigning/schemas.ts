@@ -26,6 +26,8 @@ export const createEnvelopeDraftSchema = z.object({
   message: optionalText(2000),
 });
 
+export const companyEnvelopeChoicesSchema = z.object({ companyId: id });
+
 const vaultSource = z.object({ kind: z.literal("VAULT"), vaultDocumentId: id });
 const generatedSource = z.object({ kind: z.literal("GENERATED"), generatedDocumentId: id });
 const uploadSource = z.object({

@@ -3,7 +3,9 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getWizardDraft } from "@/server/generation/drafts/get-wizard-draft";
 import { listWizardDrafts } from "@/server/generation/drafts/list-wizard-drafts";
+import { findGenerationCompany } from "@/server/generation/find-generation-company";
 import { listGenerationSources } from "@/server/generation/list-generation-sources";
+import { resolveInitialCompany } from "./_lib/resolve-initial-company";
 import { GenerateWizard } from "./_components/GenerateWizard";
 
 export const metadata: Metadata = { title: "Generate documents · Oakportal" };
@@ -18,6 +20,7 @@ export default async function Page({ searchParams }: PageProps) {
   const query = await searchParams;
   const preselected = query.template;
   const draftParam = query.draft;
+  const companyParam = typeof query.companyId === "string" && query.companyId !== "" ? query.companyId : null;
   const ctx = await requireCtx();
   const [sources, drafts, resume] = await Promise.all([
     listGenerationSources(ctx),
@@ -29,12 +32,17 @@ export default async function Page({ searchParams }: PageProps) {
         })
       : undefined,
   ]);
+  // ?companyId= starts the batch with that company ticked (see resolveInitialCompany); a saved draft being resumed keeps its own companies.
+  const { companies, initialCompanyId } = resume
+    ? { companies: sources.companies, initialCompanyId: undefined }
+    : await resolveInitialCompany(companyParam, sources.companies, (companyId) => findGenerationCompany(ctx, companyId));
   return (
     <GenerateWizard
       key={resume?.id ?? "new"}
       templates={sources.templates}
       presets={sources.presets}
-      companies={sources.companies}
+      companies={companies}
+      initialCompanyId={initialCompanyId}
       sessionScope={ctx.userId + ":" + ctx.workspaceId}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
       savedDrafts={drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}

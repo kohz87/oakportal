@@ -21,12 +21,26 @@ const PLACES: readonly RegExp[] = [
 ];
 const STAGE = new RegExp("^(Stage of .+ changed from )(" + CODE + ")( to )(" + CODE + ")$");
 
+// The fixed-plural phrases services wrote before the shared plural helper, each with its singular form for a count of one.
+const FIXED_PLURALS: readonly (readonly [RegExp, string])[] = [
+  [/^(Started a batch of 1) documents$/, "$1 document"],
+  [/^(Split .+ into 1) documents$/, "$1 document"],
+  [/^(Exported 1) history entries( as CSV)$/, "$1 history entry$2"],
+  [/^(Exported 1) audit entries( as CSV)$/, "$1 audit entry$2"],
+  [/^(Ended .+; cancelled 1) open deadlines$/, "$1 open deadline"],
+  [/^(Activated the service agreement \(1) services,/, "$1 service,"],
+  [/^(Generated the engagement letter \(1) placeholders missing\)$/, "$1 placeholder missing)"],
+];
+
 // Audit summaries are written by the services as program text ("2 field(s)", "to SHARE_LINK"). This turns one into plain
 // English for display: the right singular or plural, no empty "(0 ... finding(s))" bracket, delivery words, and the codes older
 // entries hold in the fixed places above. New entries are written as words by the services. Every other word is left exactly as
 // stored, so names, file names and addresses in capitals are never touched.
 export function plainAuditSummary(summary: string): string {
   let text = summary.replace(/\s*\(0 [^()]*\([a-z]+\)\)/g, "");
+  // Entries written before the services used a plural helper: each phrase is matched in the full wording a service wrote, so a file or
+  // company name that happens to contain "1 documents" is never touched.
+  for (const [phrase, singular] of FIXED_PLURALS) text = text.replace(phrase, singular);
   text = text.replace(/(\d+) ([A-Za-z ]*?)([A-Za-z]+)\((s|es)\)/g, (_all, count: string, lead: string, word: string, ending: string) => {
     const n = Number(count);
     const noun = n === 1 ? word : word + ending;

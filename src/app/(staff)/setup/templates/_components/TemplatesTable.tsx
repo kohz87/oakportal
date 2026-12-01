@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, MoreMenu, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, Pill, SegmentedControl, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
+import { templateRowHref } from "../_lib/template-row-href";
 import type { TemplateListRow } from "../_lib/template-rows";
 
 const COLUMNS: DataColumn<TemplateListRow>[] = [
@@ -28,8 +29,8 @@ const TABLE_ID = "templates";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
-// The templates table: search on the left, Columns and a single "…" on the right, as in the mockup. A row opens Generate with
-// that template; the "…" switches rows to open the editor instead (to change the wording and preview the PDF). A Word template
+// The templates table: search on the left, Columns and a "Click a row to: Generate | Edit" switch on the right. A row opens Generate with
+// that template, or the editor (to change the wording and preview the PDF) when Edit is chosen. A Word template
 // always opens its own page (download or replace its Word file); without its file it cannot be generated from.
 export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
@@ -44,29 +45,27 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         {toolbar}
         <div className="tools-r">
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
-          <MoreMenu label="More actions for templates">
-            {(close) => (
-              <button type="button" onClick={() => { setEditing(!editing); close(); }}>
-                {editing ? "Switch to generating" : "Switch to editing"}
-              </button>
-            )}
-          </MoreMenu>
+          <span className="mut">Click a row to:</span>
+          <SegmentedControl
+            label="What clicking a template row does"
+            compact
+            items={[
+              { value: "generate", label: "Generate" },
+              { value: "edit", label: "Edit" },
+            ]}
+            value={editing ? "edit" : "generate"}
+            onChange={(next) => setEditing(next === "edit")}
+          />
         </div>
       </div>
-      {editing ? <span className="foot-note">Rows open the editor. Use the … menu to go back to generating.</span> : null}
+      {editing ? <span className="foot-note">Rows open the editor. Choose Generate to go back to generating documents.</span> : null}
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
         rows={sorted}
         sort={sort}
         rowKey={(row) => row.id}
-        rowHref={(row) =>
-          row.wordTemplate && (editing || row.wordFileMissing)
-            ? "/setup/templates/" + row.id
-            : editing
-              ? "/setup/templates/" + row.id
-              : "/documents/generate?template=" + row.id
-        }
+        rowHref={(row) => templateRowHref(row, editing)}
         emptyText="No templates yet"
         emptyHint="Create a template to generate documents from it."
       />

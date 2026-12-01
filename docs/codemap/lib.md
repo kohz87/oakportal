@@ -411,6 +411,12 @@ src/lib/labels/is-code-file-name.ts — true for a file name that is only a mach
 src/lib/labels/is-code-file-name.test.ts — tests for isCodeFileName
 src/lib/labels/readable-file-name.ts — the name a list shows for a file: a code-like name shows the original upload name when that is real, else category, company and date
 src/lib/labels/readable-file-name.test.ts — tests for readableFileName
+src/lib/labels/readable-envelope-title.ts — the title a screen shows for an envelope: a code-like or placeholder title reads as its first document (ID numbers masked, "and N more"), else envelope, company and date
+src/lib/labels/readable-envelope-title.test.ts — tests for readableEnvelopeTitle
+src/lib/labels/is-stand-in-envelope-title.ts — true for an envelope title that is only a code or the "New envelope" placeholder
+src/lib/labels/is-stand-in-envelope-title.test.ts — tests for isStandInEnvelopeTitle
+src/lib/labels/count-noun.ts — "1 document" / "2 documents": a count with its noun in the right form
+src/lib/labels/count-noun.test.ts — tests for countNoun
 src/lib/labels/billing-period-label.test.ts — Test: billing period keys read as words
 src/lib/labels/billing-period-label.ts — A billing period key as words ("2026-03" is "Mar 2026")
 src/lib/labels/no-history-text.test.ts — Tests for no-history-text

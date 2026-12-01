@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ToastContext, type ToastAction, type ToastApi, type ToastOptions } from "./ToastContext";
-
-const TOAST_MS = 3200;
-// A toast with a button (Undo) stays longer.
-const TOAST_ACTION_MS = 9000;
+import { NOT_HELD, TOAST_ACTION_MS, TOAST_MS, toastHoldStep, type ToastHold } from "./toast-hold";
 
 interface ToastItem {
   id: number;
@@ -18,13 +15,42 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Map<number, number>());
+  const holds = useRef(new Map<number, ToastHold>());
 
-  const dismiss = useCallback((id: number) => {
+  const forget = useCallback((id: number) => {
     const timer = timers.current.get(id);
     if (timer !== undefined) window.clearTimeout(timer);
     timers.current.delete(id);
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    holds.current.delete(id);
   }, []);
+
+  const dismiss = useCallback(
+    (id: number) => {
+      forget(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    },
+    [forget],
+  );
+
+  // Starts (or restarts) the countdown to take a toast away.
+  const countdown = useCallback(
+    (id: number, ms: number) => {
+      const timer = timers.current.get(id);
+      if (timer !== undefined) window.clearTimeout(timer);
+      timers.current.set(id, window.setTimeout(() => dismiss(id), ms));
+    },
+    [dismiss],
+  );
+
+  // The pointer or focus reaches (enter) or leaves (leave) a button of an action toast. Only the buttons hold it: the rest of the toast lets clicks through.
+  const hold = useCallback(
+    (id: number, event: "enter" | "leave") => {
+      const step = toastHoldStep(holds.current.get(id) ?? NOT_HELD, event, Date.now());
+      holds.current.set(id, step.state);
+      if (step.delay !== null) countdown(id, step.delay);
+    },
+    [countdown],
+  );
 
   const toast = useCallback(
     (message: string, options?: ToastOptions) => {
@@ -32,16 +58,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = nextId.current;
       setItems((prev) => {
         const replaced = options?.key ? prev.filter((item) => item.key === options.key) : [];
-        for (const item of replaced) {
-          const timer = timers.current.get(item.id);
-          if (timer !== undefined) window.clearTimeout(timer);
-          timers.current.delete(item.id);
-        }
+        for (const item of replaced) forget(item.id);
         return [...prev.filter((item) => !replaced.includes(item)), { id, message, action: options?.action, key: options?.key }];
       });
-      timers.current.set(id, window.setTimeout(() => dismiss(id), options?.action ? TOAST_ACTION_MS : TOAST_MS));
+      countdown(id, options?.action ? TOAST_ACTION_MS : TOAST_MS);
     },
-    [dismiss],
+    [countdown, forget],
   );
 
   useEffect(() => {
@@ -58,23 +80,32 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div className="toast-wrap" id="toasts">
-        {items.map((item) => (
-          <div key={item.id} className="toast" role="status">
-            {item.message}
-            {item.action ? (
-              <button
-                type="button"
-                className="toast-act"
-                onClick={() => {
-                  dismiss(item.id);
-                  item.action?.onClick();
-                }}
-              >
-                {item.action.label}
-              </button>
-            ) : null}
-          </div>
-        ))}
+        {items.map((item) => {
+          const held = (id: number) => ({ onMouseEnter: () => hold(id, "enter"), onFocus: () => hold(id, "enter"), onMouseLeave: () => hold(id, "leave"), onBlur: () => hold(id, "leave") });
+          return (
+            <div key={item.id} className="toast" role="status">
+              {item.message}
+              {item.action ? (
+                <>
+                  <button
+                    type="button"
+                    className="toast-act"
+                    {...held(item.id)}
+                    onClick={() => {
+                      dismiss(item.id);
+                      item.action?.onClick();
+                    }}
+                  >
+                    {item.action.label}
+                  </button>
+                  <button type="button" className="toast-x" aria-label="Close message" {...held(item.id)} onClick={() => dismiss(item.id)}>
+                    ×
+                  </button>
+                </>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

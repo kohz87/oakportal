@@ -8,6 +8,7 @@ import { ACCESS_CODE_MAX_ATTEMPTS } from "./public/access-code";
 import { sourceIdFor } from "./source-id-for";
 import { eventChange } from "./event-change";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
+import { readableEnvelopeTitle } from "@/lib/labels/readable-envelope-title";
 
 // Full view of one envelope for the envelope page and for the wizard to resume a draft. Removed signers are left out. Link tokens, hashes and ciphertexts never leave this function:
 // a recipient only says whether a link is available.
@@ -66,7 +67,9 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
   const sent = events.find((event) => event.action === "SENT");
   return {
     id: envelope.id,
+    // The stored title (what signers see), and the title staff screens show: a code or placeholder title reads as its first document, with ID numbers masked.
     title: envelope.title,
+    displayTitle: readableEnvelopeTitle({ title: envelope.title, documentNames: documents.map((doc) => doc.fileName), companyName: company?.name ?? null, createdAt: envelope.createdAt }),
     // The status staff see: an overdue sent envelope reads EXPIRED even before the expiry job moves it.
     status: effectiveEnvelopeStatus(envelope, new Date()),
     message: envelope.message,

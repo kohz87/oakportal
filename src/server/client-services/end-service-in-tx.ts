@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import type { getScopedDb } from "@/lib/db/scoped";
 
@@ -33,7 +34,7 @@ export async function endServiceInTx(
     action: "CLIENT_SERVICE_ENDED",
     resource: "services",
     resourceId: service.id,
-    summary: "Ended " + service.serviceName + "; cancelled " + cancelled.count + " open deadlines",
+    summary: "Ended " + service.serviceName + "; cancelled " + countNoun(cancelled.count, "open deadline"),
     before: { status: service.status, endDate: service.endDate },
     after: { status: row.status, endDate: row.endDate, cancelledCount: cancelled.count },
   });

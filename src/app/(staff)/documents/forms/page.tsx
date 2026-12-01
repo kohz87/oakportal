@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { countNewResponsesByForm } from "@/server/forms/count-new-responses-by-form";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
 import { listForms } from "@/server/forms/list-forms";
 import { listOptionPresets } from "@/server/forms/list-option-presets";
@@ -25,12 +26,13 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const ctx = await requireCtx();
   const active = readTab(params.status, TABS);
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
-  const [canCreate, allForms, completion, recent, presets] = await Promise.all([
+  const [canCreate, allForms, completion, recent, presets, newByForm] = await Promise.all([
     hasPermission(ctx, "forms", "create"),
     listForms(ctx, { status: "all" }),
     listFormCompletion(ctx),
     listRecentSubmissions(ctx),
     listOptionPresets(ctx),
+    countNewResponsesByForm(ctx),
   ]);
   const forms = allForms.filter((form) => matchFormSearch(form, search));
   const counts = {
@@ -87,6 +89,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
               updatedAt={form.updatedAt}
               completion={completion.get(form.id) ?? null}
               warning={isWarning(form)}
+              newResponses={newByForm.get(form.id) ?? 0}
             />
           ))}
         </section>
