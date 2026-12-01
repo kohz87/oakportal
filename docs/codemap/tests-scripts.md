@@ -859,3 +859,13 @@ tests/integration/mcp-delete-settings-backup.test.ts — integration: delete, se
 tests/integration/mcp-member-proposals.test.ts — integration: team-member proposals and the agent rules at proposal and apply time
 scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now
 scripts/e2e/flows/f14-edit-company-keeps-values.mjs — flow 14: an edit company error keeps the financial year end and every typed value, then saves once fixed
+
+## template files restore
+scripts/migration/migrate/modules/docs/read-template-content-json.ts — Reads the editor JSON of templates and partials from the source.
+scripts/migration/migrate/modules/docs/copy-template-files.ts — Copies Word template files to their recorded keys during an import.
+tests/migration/template-files/template-files.test.ts — Template file collection, copy rules and import step tests.
+tests/integration/oakcloud-template-files-restore.test.ts — Restore template files from a small real backup: only missing, matching files.
+
+## template files in backups
+tests/integration/workspace-backup-template-files.test.ts — Workspace backup and restore carry Word template files.
+tests/migration/template-files/restoring-view.test.ts — The restoring flag on the import view.

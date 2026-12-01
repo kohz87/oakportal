@@ -7,6 +7,7 @@ import { removeStoredFiles } from "./remove-stored-files";
 import type { RestoreArchive, RestoreReport, RowUpgrade } from "./restore-types";
 import { runRestoreTransaction } from "./run-restore-transaction";
 import { stageRestoreFiles } from "./stage-restore-files";
+import { stageTemplateFiles } from "./stage-template-files";
 
 export interface ExecuteRestoreInput {
   archive: RestoreArchive;
@@ -22,13 +23,19 @@ export interface ExecuteRestoreInput {
 export async function executeRestore(ctx: Ctx, input: ExecuteRestoreInput): Promise<RestoreReport> {
   const plan = await planRestoreSteps(db);
   const stored = input.archive.rows.StoredFile ?? [];
-  const staged = await stageRestoreFiles(ctx.workspaceId, stored, input.archive.files, input.archive.missingFileIds);
+  const stagedStored = await stageRestoreFiles(ctx.workspaceId, stored, input.archive.files, input.archive.missingFileIds);
+  const stagedTemplates = await stageTemplateFiles(input.archive.templateFiles ?? new Map()).catch(async (err: unknown) => {
+    await removeStoredFiles(stagedStored);
+    throw err;
+  });
+  const staged = [...stagedStored, ...stagedTemplates];
   try {
     const { report, oldKeys } = await runRestoreTransaction(ctx, { ...input, plan });
     const removed = await removeStoredFiles(oldKeys);
     if (removed < oldKeys.length) {
       report.notices.push((oldKeys.length - removed) + " old stored files could not be removed from disk and were left in place.");
     }
+    if (stagedTemplates.length > 0) report.notices.push(stagedTemplates.length + " Word template files were put back.");
     return { ...report, filesRemoved: removed };
   } catch (err) {
     await removeStoredFiles(staged);

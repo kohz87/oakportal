@@ -24,8 +24,7 @@ export async function stageRestoreFiles(
       assertSafeKey(key);
       // A file the backup lists as missing on disk stays missing: only its row comes back.
       if (!bytes || (await provider.exists(key))) continue;
-      await provider.put(key, bytes);
-      put.push(key);
+      if (await provider.putNew(key, bytes)) put.push(key);
     }
   } catch (err) {
     for (const key of put) await provider.remove(key).catch(() => undefined);

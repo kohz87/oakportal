@@ -1,0 +1,31 @@
+"use client";
+
+import { useActionState } from "react";
+import { Button, Field, TextInput } from "@/components/ui";
+import { restoreTemplateFilesAction } from "../actions/restore-template-files-action";
+import type { BackupActionState } from "../../_lib/backup-action-state";
+
+const INITIAL: BackupActionState = {};
+
+// Puts back Word template files that are missing from storage after an import. It never replaces a file that is there and changes no records.
+export function RestoreTemplateFilesForm({ importId }: { importId: string }) {
+  const [state, formAction, pending] = useActionState(restoreTemplateFilesAction, INITIAL);
+  return (
+    <form action={formAction} className="stack">
+      <h3>Restore template files</h3>
+      <p className="s">
+        If Word templates from an earlier import will not open because their files are missing, this copies the missing files from this backup. Files already
+        on the server are left as they are, and nothing else is changed. Only this workspace is restored, and only an Admin can do it.
+      </p>
+      <input type="hidden" name="importId" value={importId} />
+      <Field label="Backup password">
+        <TextInput name="password" type="password" autoComplete="off" required />
+      </Field>
+      <div className="acts">
+        <Button type="submit" disabled={pending}>Restore template files</Button>
+        {state.message ? <span className="s" role="status">{state.message}</span> : null}
+      </div>
+      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
+    </form>
+  );
+}

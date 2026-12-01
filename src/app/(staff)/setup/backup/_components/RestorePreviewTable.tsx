@@ -23,6 +23,7 @@ export function RestorePreviewTable({ preview }: { preview: RestorePreview }) {
     ["Backup", preview.backupName],
     ["Taken", formatDate(preview.createdAt)],
     ["Stored files", preview.files.inBackup + " in backup, " + preview.files.current + " now (" + formatChange(preview.files.inBackup - preview.files.current) + ")"],
+    ["Word template files", preview.templateFiles.inBackup + " in backup" + (preview.templateFiles.leftOut > 0 ? ", " + preview.templateFiles.leftOut + " could not be included when it was made" : "")],
     ["Schema migration", preview.schemaMigration.message],
     ...(preview.cleared.length > 0
       ? ([["Cleared (not in this backup)", preview.cleared.map((row) => humanModelName(row.model) + " (" + String(row.current) + ")").join(", ")]] as [string, string][])

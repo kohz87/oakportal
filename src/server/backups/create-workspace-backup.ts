@@ -18,6 +18,7 @@ import { defaultBackupName } from "./default-backup-name";
 import { failWorkspaceBackup } from "./fail-workspace-backup";
 import { finishWorkspaceBackup } from "./finish-workspace-backup";
 import { missingFilesWarning } from "./missing-files-warning";
+import { missingTemplateFilesWarning } from "./missing-template-files-warning";
 import { sealBackupBytes } from "./lock/seal-backup-bytes";
 import { readSchemaMigration } from "./read-schema-migration";
 
@@ -62,7 +63,7 @@ export async function createWorkspaceBackup(ctx: Ctx, input: unknown = {}) {
       totalBytes: gzipped.byteLength,
       filesCount: built.manifest.files.length,
       missingFiles: built.manifest.missingFiles,
-      warning: missingFilesWarning(built.manifest.missingFiles.length),
+      warning: [missingFilesWarning(built.manifest.missingFiles.length), missingTemplateFilesWarning(built.manifest.missingTemplateFiles.length)].filter((line) => line !== null).join(" ") || null,
     });
   } catch (err) {
     logger.error("Workspace backup failed", {

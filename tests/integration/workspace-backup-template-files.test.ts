@@ -1,0 +1,83 @@
+import "./load-test-env";
+import { createHash } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { getStorageProvider } from "@/lib/storage/get-storage-provider";
+import { previewWorkspaceRestore } from "@/server/backups/preview-workspace-restore";
+import { createWorkspaceBackup } from "@/server/backups/create-workspace-backup";
+import { restoreWorkspaceBackup } from "@/server/backups/restore-workspace-backup";
+import { holdBackupLockMutex } from "./helpers/backup-lock-mutex";
+import { createTestWorkspace } from "./helpers/create-test-workspace";
+import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
+import { loadTestDb } from "./helpers/test-db";
+import { makeMembership } from "./helpers/make-membership";
+import { makeRole } from "./helpers/make-role";
+import { makeUser } from "./helpers/make-user";
+import { personCtx } from "./helpers/person-ctx";
+import { holdFixtureLock } from "../helpers/with-fixture-lock";
+holdFixtureLock();
+
+const FULL = [["backup", "READ"], ["backup", "CREATE"], ["backup", "UPDATE"], ["backup", "DELETE"]] as const;
+const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
+const bytesOf = (text: string) => new TextEncoder().encode(text);
+
+let db: PrismaClient;
+let storageDir: string;
+let releaseMutex: () => Promise<void>;
+let workspaceId = "";
+
+beforeAll(async () => {
+  releaseMutex = await holdBackupLockMutex();
+  storageDir = await mkdtemp(join(tmpdir(), "oakportal-backup-templates-"));
+  process.env.STORAGE_PATH = storageDir;
+  db = await loadTestDb();
+}, 120_000);
+
+afterAll(async () => {
+  if (workspaceId) await deleteTestWorkspace(db, workspaceId);
+  await db.$disconnect();
+  await rm(storageDir, { recursive: true, force: true });
+  await releaseMutex();
+});
+
+describe("workspace backup and restore carry Word template files", () => {
+  it("backs up the files templates and partials point at, and puts back only the ones that are gone", async () => {
+    const base = await createTestWorkspace(db, "tplbackup");
+    workspaceId = base.workspaceId;
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    const role = await makeRole(workspaceId, FULL as unknown as [string, "READ"][]);
+    await makeMembership(user.id, workspaceId, role.id);
+    const ctx = personCtx(user.id, workspaceId, role.id);
+    const provider = getStorageProvider();
+    const goneKey = workspaceId + "/templates/oakdoc/assets/gone.docx";
+    const keptKey = workspaceId + "/templates/oakdoc/assets/kept.docx";
+    const pinKey = workspaceId + "/template-partials/p1/oakdoc/" + sha("pin") + ".docx";
+    const noFileKey = workspaceId + "/templates/oakdoc/assets/nofile.docx";
+    await provider.put(goneKey, bytesOf("gone"));
+    await provider.put(keptKey, bytesOf("kept"));
+    await provider.put(pinKey, bytesOf("pin"));
+    const doc = (key: string, text: string) => ({ storageKey: key, sha256: sha(text), fileSize: text.length });
+    await db.documentTemplate.create({ data: { workspaceId, name: "Gone", content: "", createdById: user.id, contentJson: { oakDoc: doc(goneKey, "gone"), oakDocPartials: [{ partialId: "p1", version: 1, sha256: sha("pin"), storageKey: pinKey, nested: [] }] } } });
+    await db.documentTemplate.create({ data: { workspaceId, name: "Kept", content: "", createdById: user.id, contentJson: { oakDoc: doc(keptKey, "kept"), oakDocPartials: [] } } });
+    await db.documentTemplate.create({ data: { workspaceId, name: "No file", content: "", createdById: user.id, contentJson: { oakDoc: doc(noFileKey, "none"), oakDocPartials: [] } } });
+
+    const backup = await createWorkspaceBackup(ctx, { name: "With templates", backupType: "MANUAL" });
+    expect(backup.status).toBe("COMPLETED");
+    expect(backup.errorMessage).toBe("1 Word template file was missing or changed on disk and is not in this backup.");
+    const preview = await previewWorkspaceRestore(ctx, { backupId: backup.id });
+    expect(preview.templateFiles).toEqual({ inBackup: 3, leftOut: 1 });
+
+    await provider.remove(goneKey);
+    await provider.remove(pinKey);
+    await provider.put(keptKey, bytesOf("edited since"));
+    await restoreWorkspaceBackup(ctx, { backupId: backup.id, confirm: "RESTORE" });
+
+    expect(Buffer.from(await provider.get(goneKey)).toString()).toBe("gone");
+    expect(Buffer.from(await provider.get(pinKey)).toString()).toBe("pin");
+    expect(Buffer.from(await provider.get(keptKey)).toString()).toBe("edited since");
+    expect(await provider.exists(noFileKey)).toBe(false);
+  }, 120_000);
+});

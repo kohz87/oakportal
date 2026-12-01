@@ -1873,3 +1873,7 @@ src/app/(staff)/_shared/claim-submit.test.ts — Tests for the double-submit gua
 src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips browser checks and starts disabled before the page is ready
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
 src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages
+
+## template files restore
+src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
+src/app/(staff)/setup/backup/import/_components/RestoreTemplateFilesForm.tsx — Password form to restore missing template files.

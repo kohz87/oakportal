@@ -1784,3 +1784,28 @@ src/server/companies/shareholder-percentage.test.ts — Shareholder percentage m
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/agreements/term-months.test.ts — Agreement term must be a positive whole number of months
+
+## template files restore
+src/server/migration-import/template-files/template-file-types.ts — Types for a template file reference, its outcome and run counts.
+src/server/migration-import/template-files/collect-pin-assets.ts — Files behind pinned partial references, nested pins included.
+src/server/migration-import/template-files/collect-template-assets.ts — Every Word file a template or partial record points at.
+src/server/migration-import/template-files/is-template-asset-key.ts — True for a key inside the workspace template folders.
+src/server/migration-import/template-files/copy-template-asset.ts — Copies one template file to its recorded key if missing and matching.
+src/server/migration-import/template-files/copy-template-assets.ts — Copies a set of template files once each and counts the outcomes.
+src/server/migration-import/template-files/add-template-file-counts.ts — Adds two sets of template file counts.
+src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
+src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.
+src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace.
+src/server/migration-import/template-files/restore-template-files.ts — Opens the backup and restores template files for workspaces the person administers.
+src/server/migration-import/template-files/template-files-note.ts — Prefix of the template files line on the import card.
+src/server/migration-import/template-files/record-template-files-note.ts — Shows the restore outcome on the import card.
+src/server/migration-import/template-files/run-template-files-restore.ts — Runs the restore in the background, audits it and frees the lock.
+src/server/migration-import/template-files/start-template-files-restore.ts — Admin-only start of the template files restore.
+
+## template files in backups
+src/server/backups/collect-template-files.ts — Reads the Word template files that templates and partials point at, for a backup.
+src/server/backups/packed-template-file.ts — Type of one template file carried in a workspace backup.
+
+## template files follow-ups
+src/server/backups/missing-template-files-warning.ts — Warning when template files were left out of a backup.
+src/server/migration-import/template-files/clear-stale-template-files-notes.ts — Marks a restore left running by a crash as interrupted.

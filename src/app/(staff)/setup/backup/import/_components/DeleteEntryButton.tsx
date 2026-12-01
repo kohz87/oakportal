@@ -16,7 +16,7 @@ export function DeleteEntryButton({ importId, fileName }: { importId: string; fi
       <Button variant="danger" onClick={() => setOpen(true)}>Delete entry</Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Delete this import entry">
         <h2>Delete {fileName}?</h2>
-        <p className="mut">The entry, its file and its preview and import reports are deleted. Anything already imported stays, and the audit log keeps the history.</p>
+        <p className="mut">The entry, its file and its preview and import reports are deleted. Template files can no longer be restored from it. Anything already imported stays, and the audit log keeps the history.</p>
         {state.error ? <p className="form-error" role="alert">{state.error}</p> : null}
         <form action={formAction} className="acts">
           <input type="hidden" name="importId" value={importId} />
