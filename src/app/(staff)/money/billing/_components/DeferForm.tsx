@@ -32,11 +32,11 @@ export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps)
         <DateInput name="date" required min={[addCalendarDays(singaporeDayKey(new Date()), 1), addCalendarDays(currentDate, 1)].sort().at(-1)} />
       </Field>
       <p className="foot-note">Now expected {formatDayKey(currentDate)}. Choose a date after today and after that date.</p>
-      <FieldMessages messages={errors.date} />
+      <FieldMessages name="date" messages={errors.date} />
       <Field label="Reason">
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />
       </Field>
-      <FieldMessages messages={errors.reason} />
+      <FieldMessages name="reason" messages={errors.reason} />
       <p className="form-error" role="alert">{formSummaryText(state, ["date", "reason"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>

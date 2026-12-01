@@ -47,20 +47,20 @@ export function AssignServiceForm({ companies, variants, fixedCompany, onDone }:
       ) : (
         <Field label="Client">
           <CompanyPicker name="companyId" options={companies ?? []} required />
-          <FieldMessages messages={errors.companyId} />
+          <FieldMessages name="companyId" messages={errors.companyId} />
         </Field>
       )}
       <Field label="Service">
         <SelectInput name="serviceVariantId" options={variants} />
-        <FieldMessages messages={errors.serviceVariantId} />
+        <FieldMessages name="serviceVariantId" messages={errors.serviceVariantId} />
       </Field>
       <Field label="Start date">
         <DateInput name="startDate" required />
-        <FieldMessages messages={errors.startDate} />
+        <FieldMessages name="startDate" messages={errors.startDate} />
       </Field>
       <Field label="First year of assessment (optional)">
         <TextInput name="engagementStartYearOfAssessment" inputMode="numeric" placeholder="For example 2027" maxLength={4} />
-        <FieldMessages messages={errors.engagementStartYearOfAssessment} />
+        <FieldMessages name="engagementStartYearOfAssessment" messages={errors.engagementStartYearOfAssessment} />
       </Field>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>

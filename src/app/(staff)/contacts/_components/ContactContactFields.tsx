@@ -1,7 +1,9 @@
-import { Field, TextInput } from "@/components/ui";
-import { FieldErrors } from "./FieldErrors";
+"use client";
 
-const PURPOSES = ["Finance matters", "HR matters"];
+import { useId, useState } from "react";
+import { Field, TextInput } from "@/components/ui";
+import { CONTACT_PURPOSES } from "../_lib/contact-purposes";
+import { FieldErrors } from "./FieldErrors";
 
 export interface ContactContactFieldsProps {
   errors: Record<string, string[]>;
@@ -11,42 +13,53 @@ export interface ContactContactFieldsProps {
   /** Edit only: the saved details these boxes were opened on. */
   emailDetailId?: string;
   phoneDetailId?: string;
-  /** The "Used for" tick boxes only when adding: they set the purposes of the new email and phone. */
-  withPurposes?: boolean;
+  /** Edit only: the saved "Used for" ticks of the main email and phone (the boxes start ticked as saved). */
+  initialPurposes?: readonly string[];
+  /** Editing a saved contact: the saved details and ticks are sent back with the form so only a real change is saved. */
+  editing?: boolean;
 }
 
-// Email and phone for a contact, then (when adding) the purposes as check-box chips (mockup: label.chip with a checkbox).
-// Adding makes them contact details; editing changes the main email and phone, and blank removes it. More details are added from the contact page.
-export function ContactContactFields({ errors, initialEmail = "", initialPhone = "", emailDetailId, phoneDetailId, withPurposes = true }: ContactContactFieldsProps) {
+// Email and phone for a contact, then the purposes as check-box chips (mockup: label.chip with a checkbox), the same on Add and Edit.
+// Adding makes them contact details; editing changes the main email and phone, and blank removes it, and the ticks change what the main
+// email and phone are used for, and stay off (with a note) while there is no email or phone for them to apply to. More details are added from the contact page.
+export function ContactContactFields({ errors, initialEmail = "", initialPhone = "", emailDetailId, phoneDetailId, initialPurposes = [], editing = false }: ContactContactFieldsProps) {
+  const [email, setEmail] = useState(initialEmail);
+  const [phone, setPhone] = useState(initialPhone);
+  const hintId = useId();
+  const noDetail = email.trim() === "" && phone.trim() === "";
   return (
     <>
-      {withPurposes ? null : (
+      {editing ? (
         <>
+          <input type="hidden" name="purposesSaved" value={initialPurposes.join("|")} />
           <input type="hidden" name="emailDetailId" value={emailDetailId ?? ""} />
           <input type="hidden" name="emailSaved" value={initialEmail} />
           <input type="hidden" name="phoneDetailId" value={phoneDetailId ?? ""} />
           <input type="hidden" name="phoneSaved" value={initialPhone} />
         </>
-      )}
+      ) : null}
       <div className="grid contact-fields">
         <Field label="Email">
-          <TextInput name="email" type="email" maxLength={200} autoComplete="off" defaultValue={initialEmail} />
-          <FieldErrors messages={errors.email} />
+          <TextInput name="email" type="email" maxLength={200} autoComplete="off" defaultValue={initialEmail} onInput={(event) => setEmail(event.currentTarget.value)} />
+          <FieldErrors name="email" messages={errors.email} />
         </Field>
         <Field label="Phone">
-          <TextInput name="phone" type="tel" maxLength={20} autoComplete="off" defaultValue={initialPhone} />
-          <FieldErrors messages={errors.phone} />
+          <TextInput name="phone" type="tel" maxLength={20} autoComplete="off" defaultValue={initialPhone} onInput={(event) => setPhone(event.currentTarget.value)} />
+          <FieldErrors name="phone" messages={errors.phone} />
         </Field>
       </div>
-      {withPurposes ? (
-        <div className="chips" role="group" aria-label="Used for">
-          {PURPOSES.map((purpose) => (
-            <label key={purpose} className="chip contact-chip-check">
-              <input type="checkbox" name="purposes" value={purpose} />
-              {purpose}
-            </label>
-          ))}
-        </div>
+      <div className="chips" role="group" aria-label="Used for">
+        {CONTACT_PURPOSES.map((purpose) => (
+          <label key={purpose} className="chip contact-chip-check">
+            <input type="checkbox" name="purposes" value={purpose} defaultChecked={initialPurposes.includes(purpose)} disabled={noDetail} aria-describedby={noDetail ? hintId : undefined} />
+            {purpose}
+          </label>
+        ))}
+      </div>
+      {noDetail ? (
+        <p id={hintId} className="foot-note">
+          Add an email or phone first: these boxes say what the main email and phone are used for.
+        </p>
       ) : null}
     </>
   );

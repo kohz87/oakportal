@@ -23,7 +23,7 @@ export function ShareholderPercentField({ otherHeld, errors }: ShareholderPercen
         onChange={(event) => setTyped(event.target.value)}
       />
       <FieldWarning>{shareholdingTotalMessage(otherHeld, typed)}</FieldWarning>
-      <FieldErrorText errors={errors} />
+      <FieldErrorText name="percentageHeld" errors={errors} />
     </Field>
   );
 }

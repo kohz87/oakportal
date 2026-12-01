@@ -15,12 +15,14 @@ export interface CheckGroupProps {
   searchable?: boolean;
   /** A message for this group, shown under it. */
   errors?: readonly string[];
+  /** The key of fieldErrors the message came from, when it is not the boxes' name (the services boxes fail as "items"). */
+  errorKey?: string;
 }
 
 const SHOWN_UNTICKED = 8;
 
 // A set of checkboxes that post under one name. Used by the new-agreement form (mockup .fs and .tgl).
-export function CheckGroup({ name, legend, options, emptyText, noMatchText = "Nothing matches.", searchable = false, errors }: CheckGroupProps) {
+export function CheckGroup({ name, legend, options, emptyText, noMatchText = "Nothing matches.", searchable = false, errors, errorKey }: CheckGroupProps) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
@@ -73,7 +75,7 @@ export function CheckGroup({ name, legend, options, emptyText, noMatchText = "No
       ))}
       {searchable && hidden > 0 ? <p className="foot-note">{needle === "" ? hidden + " more. Type a name to find them." : hidden + " more"}</p> : null}
       {searchable && needle !== "" && rows.length === 0 ? <p className="foot-note">{noMatchText}</p> : null}
-      <FieldMessages messages={errors} />
+      <FieldMessages name={errorKey ?? name} messages={errors} />
     </fieldset>
   );
 }

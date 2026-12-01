@@ -27,7 +27,7 @@ export const createCompanyProposalTool = defineMcpTool({
   name: "create_company_proposal",
   inputShape: {
     name: z.string().trim().min(1).max(200).optional(),
-    uen: z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN."),
+    uen: z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN: 8 to 10 letters and numbers with no spaces, for example 202512345A."),
     entityType: z.enum(COMPANY_ENTITY_TYPES).optional(),
     status: z.enum(Object.values(CompanyStatus) as [CompanyStatus, ...CompanyStatus[]]).optional(),
     incorporationDate: z.iso.date().optional(),

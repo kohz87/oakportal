@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
 import { batchCountText } from "../_lib/batch-count-text";
 import { masterFieldKeys } from "../_lib/master-field-keys";
+import { fieldLabel } from "../_lib/field-label";
+import { masterValueProblems } from "../_lib/master-value-problems";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { personAnswerProblems } from "../_lib/person-answer-problems";
@@ -83,6 +85,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const people = usePersonQuestions(state.templateIds, state.companyIds);
   const personProblems = personAnswerProblems(people.sections, state.personAnswers, state.masterValues);
   const missing = missingMasterValues(keys, state.masterValues);
+  const valueProblems = masterValueProblems(keys, state.masterValues);
+  const valueProblemLines = Object.entries(valueProblems).map(([key, message]) => fieldLabel(key) + ": " + message);
   const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
   const steps: StepperStep[] = [
     { n: 1, label: "Documents" },
@@ -163,6 +167,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               keys={keys}
               values={state.masterValues}
               missing={missingMasterValues(keys, state.masterValues)}
+              problems={valueProblems}
               onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
             />
             <WizardPersonAnswers
@@ -173,7 +178,15 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             />
           </>
         ),
-        nav: <WizardNav onBack={() => update({ step: 2 })} onNext={() => update({ step: 4 })} nextLabel="Next: review" />,
+        nav: (
+          <WizardNav
+            onBack={() => update({ step: 2 })}
+            onNext={() => update({ step: 4 })}
+            nextLabel="Next: review"
+            nextDisabled={valueProblemLines.length > 0}
+            hint={"Fix this first: " + valueProblemLines.join(" ")}
+          />
+        ),
       };
     }
     return {
@@ -181,7 +194,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         <WizardReviewStep
           rows={drafts}
           missing={missing}
-          personProblems={[...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
+          personProblems={[...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
           checkingPeople={people.loading}
           running={running}
           finished={finished}

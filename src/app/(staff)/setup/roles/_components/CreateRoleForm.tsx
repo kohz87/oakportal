@@ -31,11 +31,11 @@ export function CreateRoleForm({ onDone }: CreateRoleFormProps) {
       <Field label="Name">
         <TextInput name="name" required maxLength={60} autoComplete="off" />
       </Field>
-      <FieldMessages messages={errors.name} />
+      <FieldMessages name="name" messages={errors.name} />
       <Field label="Description">
         <TextArea name="description" rows={2} maxLength={200} />
       </Field>
-      <FieldMessages messages={errors.description} />
+      <FieldMessages name="description" messages={errors.description} />
       <FormError state={state} summaryOnly />
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>

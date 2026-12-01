@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { baseContactErrors } from "./base-contact-errors";
-import { readContactForm } from "./read-contact-form";
+import type { ContactFormValues } from "./read-contact-form";
 
-function values(fields: Record<string, string>) {
-  const data = new FormData();
-  for (const [key, value] of Object.entries(fields)) data.set(key, value);
-  return readContactForm(data);
-}
+const values = (patch: Partial<ContactFormValues>): ContactFormValues => ({
+  contactId: "", contactType: "INDIVIDUAL", fullName: "Mei Tan", nationality: "", identificationType: "NRIC", idNumber: "", email: "", phone: "", purposes: [], ...patch,
+});
 
 describe("baseContactErrors", () => {
-  it("has nothing to say about a good contact", () => {
-    expect(baseContactErrors(values({ contactType: "INDIVIDUAL", fullName: "Mei Ling Tan", nationality: "Singaporean" }))).toEqual({});
+  it("flags a bad NRIC on the first submit, even while the name is also missing", () => {
+    const errors = baseContactErrors(values({ fullName: "", idNumber: "X123" }));
+    expect(errors.fullName?.length).toBeGreaterThan(0);
+    expect(errors.idNumber?.[0]).toMatch(/does not look right/);
   });
-  it("names a blank name", () => {
-    expect(Object.keys(baseContactErrors(values({ contactType: "INDIVIDUAL", fullName: "" })))).toEqual(["fullName"]);
+  it("asks for the ID type when a number has none, while another field is wrong", () => {
+    const errors = baseContactErrors(values({ fullName: "", identificationType: "", idNumber: "S1234567D" }));
+    expect(errors.identificationType).toEqual(["Choose the ID type for this number."]);
   });
-  it("names an ID number with no ID type", () => {
-    expect(Object.keys(baseContactErrors(values({ contactType: "INDIVIDUAL", fullName: "Mei Ling Tan", idNumber: "S1234567D" })))).toContain("identificationType");
+  it("says each message once", () => {
+    const errors = baseContactErrors(values({ idNumber: "X123" }));
+    expect(errors.idNumber).toHaveLength(1);
+  });
+  it("is empty for a good contact", () => {
+    expect(baseContactErrors(values({}))).toEqual({});
   });
 });

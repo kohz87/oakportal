@@ -16,6 +16,7 @@ const FORMS = [
   "src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx",
   "src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx",
   "src/app/(staff)/communication/_components/LogCommunicationForm.tsx",
+  "src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx",
 ];
 
 describe("forms that keep what was typed after an error", () => {

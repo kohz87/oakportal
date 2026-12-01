@@ -3,16 +3,19 @@
 import { Card, EmptyState, Field, Pill, TextArea, TextInput } from "@/components/ui";
 import { fieldLabel } from "../_lib/field-label";
 import { isDateKey } from "../_lib/is-date-key";
+import { isTimeKey } from "@/lib/time/is-time-key";
 
 export interface WizardMasterStepProps {
   keys: string[];
   values: Record<string, string>;
   missing: string[];
+  /** A message for each value that is typed but wrong (by key); shown under its box. */
+  problems?: Readonly<Record<string, string>>;
   onChange: (key: string, value: string) => void;
 }
 
 // Step 3: values the batch needs once, for every company. Company details are filled in from the client record.
-export function WizardMasterStep({ keys, values, missing, onChange }: WizardMasterStepProps) {
+export function WizardMasterStep({ keys, values, missing, problems = {}, onChange }: WizardMasterStepProps) {
   if (keys.length === 0) {
     return (
       <Card title="Shared values">
@@ -46,10 +49,16 @@ export function WizardMasterStep({ keys, values, missing, onChange }: WizardMast
                 name={"master-" + key}
                 value={values[key] ?? ""}
                 maxLength={500}
-                placeholder={isDateKey(key) ? "e.g. 1 Dec 2026" : key.endsWith("time") ? "e.g. 14:00" : "Leave blank to show a highlighted placeholder"}
+                placeholder={isDateKey(key) ? "e.g. 1 Dec 2026" : isTimeKey(key) ? "e.g. 14:00" : "Leave blank to show a highlighted placeholder"}
+                aria-invalid={problems[key] ? true : undefined}
                 onChange={(event) => onChange(key, event.target.value)}
               />
             )}
+            {problems[key] ? (
+              <span className="foot-note" role="alert">
+                {problems[key]}
+              </span>
+            ) : null}
           </Field>
         ))}
       </div>

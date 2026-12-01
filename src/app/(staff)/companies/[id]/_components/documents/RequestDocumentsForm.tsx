@@ -1,7 +1,8 @@
 "use client";
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { useEffect } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Button, DateInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -10,6 +11,7 @@ import { FieldErrorText } from "../FieldErrorText";
 import { formErrorText } from "../form-error-text";
 import { formErrors } from "../form-errors";
 import { FormMessage } from "../FormMessage";
+import { dueDateExample } from "./due-date-example";
 import { DEFAULT_REQUEST_MESSAGE, REQUEST_ITEM_OPTIONS } from "./request-item-options";
 
 const REMINDER_OPTIONS = [
@@ -33,6 +35,9 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
   }, [state, onDone]);
   const errors = formErrors(state);
   const noRecipients = contacts.length === 0;
+  // The example date depends on today, so it is set once the page is ready in the browser (the server and the browser may not agree on the day).
+  const [dueExample, setDueExample] = useState("e.g. 15 Dec 2026");
+  useEffect(() => setDueExample(dueDateExample(new Date())), []);
   return (
     <form {...formProps} className="co-form">
       <h2>Request documents</h2>
@@ -53,9 +58,11 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
           </label>
         ))}
         {noRecipients ? (
-          <p className="foot-note">No contacts with an email address for this client yet. Add one in Contacts.</p>
+          <p className="foot-note">
+            No contacts with an email address for this client yet. <Link href={"/companies/" + companyId + "?tab=contacts"}>Link a contact</Link> who has an email address, then come back.
+          </p>
         ) : null}
-        <FieldErrorText errors={errors.recipientContactIds} />
+        <FieldErrorText name="recipientContactIds" errors={errors.recipientContactIds} />
       </fieldset>
       <fieldset className="fs">
         <legend>What you need (choose at least one)</legend>
@@ -70,27 +77,28 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
         <Field label="Anything else">
           <TextInput name="otherItem" maxLength={200} placeholder="For example: signed AGM minutes" />
         </Field>
-        <FieldErrorText errors={errors.items} />
+        <FieldErrorText name="items" errors={errors.items} />
       </fieldset>
       <div className="grid min-160 co-gap12">
         <Field label="Due">
-          <DateInput name="dueDate" />
+          <DateInput name="dueDate" placeholder={dueExample} />
         </Field>
         <Field label="Reminders">
           <SelectInput name="reminderIntervalDays" options={REMINDER_OPTIONS} defaultValue="3" />
         </Field>
       </div>
-      <FieldErrorText errors={errors.dueDate} />
+      <FieldErrorText name="dueDate" errors={errors.dueDate} />
       <Field label="Message">
         <TextArea name="message" rows={4} defaultValue={DEFAULT_REQUEST_MESSAGE} />
       </Field>
-      <FieldErrorText errors={errors.message} />
+      <FieldErrorText name="message" errors={errors.message} />
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" icon="send" disabled={blocked || noRecipients}>
+        <Button type="submit" variant="primary" icon="send" disabled={noRecipients ? undefined : blocked} reason={noRecipients ? "Link a contact first" : undefined}>
           Send request
         </Button>
       </div>
+      {noRecipients ? <p className="foot-note">Send request is off until a contact with an email address is linked to this client.</p> : null}
       <FormMessage message={formErrorText(state, ["recipientContactIds", "items", "dueDate", "message"])} />
     </form>
   );

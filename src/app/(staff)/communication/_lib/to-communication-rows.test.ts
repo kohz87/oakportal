@@ -31,6 +31,7 @@ describe("toCommunicationRows", () => {
       companyId: "co1",
       companyName: "Kopi Lane Holdings",
       when: "27 Nov 2026, 10:30",
+      whenInput: "2026-11-27T10:30",
       whenMs: new Date("2026-11-27T10:30:00+08:00").getTime(),
       channel: "Call",
       direction: "Outbound",

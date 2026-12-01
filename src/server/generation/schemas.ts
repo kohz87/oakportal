@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { personAnswersSchema } from "./person-answers/person-answers-schema";
 
 const id = z.string().trim().min(1).max(64);
@@ -13,6 +14,14 @@ export const startGenerationBatchSchema = z.object({
     .record(z.string().trim().min(1).max(100), z.string().trim().max(5000))
     .refine((values) => Object.entries(values).every(([key, value]) => key === "resolution.items" || value.length <= 500), {
       message: "Values are at most 500 characters.",
+    })
+    // A time box (a key like custom.agm_time) must hold a time of day: "abc" never reaches a document as the time. The wizard checks
+    // the same on the page; this covers a request that skips the page and the agent's answers.
+    .superRefine((values, ctx) => {
+      for (const [key, value] of Object.entries(values)) {
+        const problem = timeKeyProblem(key, value);
+        if (problem) ctx.addIssue({ code: "custom", path: [key], message: problem });
+      }
     })
     .default({}),
   // Answers to the Word templates' per-person questions, by company.

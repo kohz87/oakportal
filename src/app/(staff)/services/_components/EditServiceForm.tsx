@@ -48,7 +48,7 @@ export function EditServiceForm({ clientServiceId, serviceName, status, startDay
       </Field>
       <Field label="Status">
         <SelectInput name="status" options={STATUS_OPTIONS} value={picked} onChange={(event) => setPicked(event.target.value)} />
-        <FieldMessages messages={errors.status} />
+        <FieldMessages name="status" messages={errors.status} />
       </Field>
       <Field label="Start">
         <DateInput value={startDay} readOnly />
@@ -56,13 +56,13 @@ export function EditServiceForm({ clientServiceId, serviceName, status, startDay
       {picked === "ENDED" && status !== "ENDED" ? (
         <Field label="End date">
           <DateInput name="endDate" />
-          <FieldMessages messages={errors.endDate} />
+          <FieldMessages name="endDate" messages={errors.endDate} />
         </Field>
       ) : null}
       {ownerOptions ? (
         <Field label="Owner">
           <SelectInput name="owner" options={ownerOptions} defaultValue={ownerUserId ?? ""} />
-          <FieldMessages messages={errors.owner ?? errors.ownerUserId} />
+          <FieldMessages name={["owner", "ownerUserId"]} messages={errors.owner ?? errors.ownerUserId} />
           <span className="foot-note">The owner looks after the client, so it applies to every service of that client.</span>
         </Field>
       ) : null}

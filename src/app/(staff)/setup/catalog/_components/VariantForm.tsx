@@ -56,7 +56,7 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
       <Field label="Description">
         <TextArea name="description" rows={2} defaultValue={variant?.description ?? ""} />
       </Field>
-      <FieldMessages messages={errors.description} />
+      <FieldMessages name="description" messages={errors.description} />
       <div className="svc-two">
         <Field label="Cadence">
           <SelectInput name="serviceCadence" options={CADENCE_OPTIONS} defaultValue={variant?.serviceCadence ?? "ANNUALLY"} />
@@ -74,7 +74,7 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
           <SelectInput name="sowPartialId" options={[{ value: "", label: "None yet" }, ...scopeOptions]} defaultValue={variant?.sowPartialId ?? ""} />
         </Field>
       ) : null}
-      <FieldMessages messages={errors.sowPartialId} />
+      <FieldMessages name="sowPartialId" messages={errors.sowPartialId} />
       <fieldset className="fs fs-checks">
         <legend>Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (
@@ -84,7 +84,7 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
           </label>
         ))}
       </fieldset>
-      <FieldMessages messages={errors.monitoringProfiles} />
+      <FieldMessages name="monitoringProfiles" messages={errors.monitoringProfiles} />
       <p className="form-error" role="alert">{formSummaryText(state, ["code", "name", "description", "serviceCadence", "customCadenceLabel", "displayOrder", "sowPartialId", "monitoringProfiles"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>

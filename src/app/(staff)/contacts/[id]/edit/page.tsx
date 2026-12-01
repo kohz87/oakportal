@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { updateContactAction } from "../../actions/update-contact-action";
+import { CONTACT_PURPOSES } from "../../_lib/contact-purposes";
 import { ContactForm } from "../../_components/ContactForm";
 import type { ContactFormInitial } from "../../_components/contact-form-initial";
 import { loadContactOrNotFound } from "../../_data/load-contact-or-not-found";
@@ -26,6 +27,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     phone: main("PHONE")?.value ?? "",
     emailDetailId: main("EMAIL")?.id ?? "",
     phoneDetailId: main("PHONE")?.id ?? "",
+    purposes: CONTACT_PURPOSES.filter((purpose) => [main("EMAIL"), main("PHONE")].some((detail) => detail?.purposes.includes(purpose))),
   };
   return (
     <>

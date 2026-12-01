@@ -12,4 +12,6 @@ export interface ContactFormInitial {
   /** The ids of those saved details, so the save can tell if they changed meanwhile. */
   emailDetailId?: string;
   phoneDetailId?: string;
+  /** The "Finance matters" / "HR matters" ticks saved on the main email and phone. */
+  purposes?: string[];
 }

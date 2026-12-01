@@ -10,19 +10,25 @@ import { FieldWarning } from "./FieldWarning";
 export interface DateTimeInputProps {
   /** The form field that carries the moment, as "YYYY-MM-DDTHH:mm" (Singapore time, 24-hour), or "" when both boxes are empty. */
   name: string;
+  /** Starting moment, as "YYYY-MM-DDTHH:mm" (Singapore time, 24-hour). Left out: both boxes start empty. */
+  defaultValue?: string;
+  /** Editing a saved moment: a blank time box keeps the saved time of day (not 00:00), also when the date is moved. */
+  keepSavedTime?: boolean;
 }
 
 // A date box plus a 24-hour time box ("14:05"), with a warning when the date is more than 5 years away. A date with no time
-// means 00:00 that day. Used where a moment, not only a day, is recorded.
-export function DateTimeInput({ name }: DateTimeInputProps) {
-  const [day, setDay] = useState("");
-  const [raw, setRaw] = useState("");
-  const [time, setTime] = useState("");
+// means 00:00 that day, or the saved time when keepSavedTime is set. Used where a moment, not only a day, is recorded.
+export function DateTimeInput({ name, defaultValue = "", keepSavedTime = false }: DateTimeInputProps) {
+  const [startDay = "", startTime = ""] = defaultValue.split("T");
+  const [day, setDay] = useState(startDay);
+  const [raw, setRaw] = useState(startDay);
+  const [time, setTime] = useState(startTime);
   const clock = parseTimeInput(time);
   return (
     <span className="date-time-input">
       <DateInput
         aria-label="Date"
+        defaultValue={startDay}
         onInput={(event) => {
           setRaw(event.currentTarget.value);
           setDay("");
@@ -43,7 +49,7 @@ export function DateTimeInput({ name }: DateTimeInputProps) {
         onChange={(event) => setTime(event.target.value)}
         onBlur={() => clock && setTime(clock)}
       />
-      <input type="hidden" name={name} value={dateTimeWire(day, raw, time)} />
+      <input type="hidden" name={name} value={dateTimeWire(day, raw, time, keepSavedTime && startTime !== "" ? startTime : undefined)} />
       <FieldWarning>{farFutureDateMessage(day)}</FieldWarning>
     </span>
   );

@@ -9,7 +9,7 @@ import { communicationAuditSnapshot } from "./communication-audit-snapshot";
 import { isManualCommunication } from "./is-manual-communication";
 import { updateCommunicationSchema } from "./schemas";
 
-// Edits a call, meeting or note that someone logged by hand: channel (call, meeting or note), direction, subject and notes.
+// Edits a call, meeting or note that someone logged by hand: channel (call, meeting or note), direction, subject, notes and when it happened.
 // Emails, portal messages and texts are records of what was sent and cannot be edited. The audit entry keeps who logged it, when
 // and the length and fingerprint of the old and new notes, not the notes themselves.
 export async function updateCommunication(ctx: Ctx, input: unknown) {
@@ -22,15 +22,19 @@ export async function updateCommunication(ctx: Ctx, input: unknown) {
     if (!isManualCommunication(before)) {
       throw new ValidationError("Only a call, meeting or note logged by hand can be edited.", { body: ["Only a call, meeting or note logged by hand can be edited."] });
     }
+    // The time is changed only when it differs (to the minute) from the one shown on the form, so saving other changes never moves a time
+    // that has seconds; a blank box keeps it.
+    const shown = Math.floor((before.sentAt ?? before.createdAt).getTime() / 60000);
+    const moved = data.sentAt !== undefined && Math.floor(data.sentAt.getTime() / 60000) !== shown;
     const row = await tx.communication.update({
       where: { id: before.id },
-      data: { channel: data.channel, direction: data.direction, subject: data.subject ? data.subject : null, body: data.body },
+      data: { channel: data.channel, direction: data.direction, subject: data.subject ? data.subject : null, body: data.body, ...(moved ? { sentAt: data.sentAt } : {}) },
     });
     await writeAudit(tx, ctx, {
       action: "COMMUNICATION_UPDATED",
       resource: "communication",
       resourceId: row.id,
-      summary: "Edited a logged " + row.channel.toLowerCase(),
+      summary: "Edited a logged " + row.channel.toLowerCase() + (moved ? " (changed when it happened)" : ""),
       before: communicationAuditSnapshot(before),
       after: communicationAuditSnapshot(row),
     });

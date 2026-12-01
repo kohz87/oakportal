@@ -20,7 +20,7 @@ export interface AuditRowView {
 const columns: DataColumn<AuditRowView>[] = [
   { key: "when", label: "When", width: "nowrap" },
   { key: "action", label: "Action", render: (row) => <Pill tone={auditActionTone(row.action)}>{auditActionWord(row.action)}</Pill> },
-  { key: "summary", label: "What happened", render: (row) => <b>{row.summary}</b> },
+  { key: "summary", label: "What happened", render: (row) => <b className="wrap-any">{row.summary}</b> },
   { key: "actor", label: "Who", width: "nowrap" },
   { key: "channel", label: "Through", render: (row) => <AuditThrough channel={row.channel} /> },
 ];

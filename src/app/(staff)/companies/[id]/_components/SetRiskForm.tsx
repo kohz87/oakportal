@@ -34,7 +34,7 @@ export function SetRiskForm({ companyId, riskRating }: SetRiskFormProps) {
           <Button type="submit" size="sm" disabled={pending}>
             Set risk rating
           </Button>
-          <FieldErrorText errors={errors.riskRating} />
+          <FieldErrorText name="riskRating" errors={errors.riskRating} />
           <FormMessage message={formErrorText(state, ["riskRating"])} />
         </form>
       )}

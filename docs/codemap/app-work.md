@@ -30,7 +30,7 @@ src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited
 src/app/(staff)/_shared/ConfirmActionButton.test.tsx — Checks the button shows no dialog until used and no longer keeps the More menu open
 src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason) and then runs a server action
 src/app/(staff)/_shared/ConfirmMenu.tsx — A menu (dots or words) whose Remove and Unlink items confirm outside the menu
-src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input
+src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input, marked with the key they came from
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
 src/app/(staff)/_shared/FormError.tsx — The line under a form: the first field message, else the form-level message
@@ -73,6 +73,12 @@ src/app/(staff)/_shared/page-title.ts — pageTitle(): the browser-tab title of 
 src/app/(staff)/_shared/page-title.test.ts — Test: record names in tab titles, cutting long names, fallbacks
 src/app/(staff)/_shared/title-metadata.ts — titleMetadata(): the generateMetadata of a /…/[id] page, giving the tab the record's name
 src/app/(staff)/_shared/FixedCompanyField.test.tsx — Test: the fixed company line shows the name read only and sends the id
+src/app/(staff)/_shared/FormSummary.test.tsx — Checks the form summary is one red boxed banner and shows nothing when all is well
+src/app/(staff)/_shared/adjust-cleared-state.test.ts — Checks the "N fields need attention" count follows the fields the person has corrected
+src/app/(staff)/_shared/adjust-cleared-state.ts — What a failed form result says once some fields were corrected: drops exactly the cleared keys, so the count follows, or none when all are fixed
+src/app/(staff)/_shared/hide-field-errors.test.ts — Checks a field's messages hide when typed in and show again on the next result
+src/app/(staff)/_shared/hide-field-errors.ts — Hides the server messages (marked with their key) of the field the person is typing in, and says which keys went
+src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages hidden while typing, when a new form result arrives
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.

@@ -53,7 +53,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
       <FormSummary state={state} shownKeys={fixedCompany ? SHOWN_KEYS.filter((key) => key !== "companyId") : SHOWN_KEYS} />
       <Field label="Title">
         <CountedTextInput name="title" limit={300} required autoComplete="off" />
-        <FieldMessages messages={errors.title} />
+        <FieldMessages name="title" messages={errors.title} />
       </Field>
       {fixedCompany ? (
         <FixedCompanyField company={fixedCompany} />
@@ -61,7 +61,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
         <>
           <Field label="Company">
             <CompanyPicker name="companyId" options={companies} value={noCompany ? "" : companyId} onChange={setCompanyId} disabled={noCompany} />
-            <FieldMessages messages={errors.companyId} />
+            <FieldMessages name="companyId" messages={errors.companyId} />
           </Field>
           <label className="tgl">
             <input type="checkbox" name="noCompany" checked={noCompany} onChange={(event) => setNoCompany(event.target.checked)} />
@@ -87,7 +87,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
       </Field>
       <Field label="Due">
         <WarnedDateInput name="dueDate" />
-        <FieldMessages messages={errors.dueDate} />
+        <FieldMessages name="dueDate" messages={errors.dueDate} />
       </Field>
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>

@@ -46,7 +46,7 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       )}
       <Field label="Name">
         <TextInput name="name" required maxLength={200} defaultValue={stage?.name ?? ""} />
-        <FieldMessages messages={errors.name} />
+        <FieldMessages name="name" messages={errors.name} />
       </Field>
       <Field label="Type">
         <SelectInput name="actionType" options={STAGE_TYPE_OPTIONS} value={actionType} onChange={(event) => setActionType(event.target.value)} />
@@ -57,7 +57,7 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       </Field>
       <Field label="Time limit in days (optional)">
         <TextInput name="limitDays" type="number" min={1} max={365} step={1} defaultValue={stage?.limitDays ? String(stage.limitDays) : ""} />
-        <FieldMessages messages={errors.limitDays} />
+        <FieldMessages name="limitDays" messages={errors.limitDays} />
       </Field>
       <label className="foot-note row-center">
         <input type="checkbox" name="isRequired" defaultChecked={stage ? stage.isRequired : true} /> Required before the

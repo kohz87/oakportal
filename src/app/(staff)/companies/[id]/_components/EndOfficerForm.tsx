@@ -30,7 +30,7 @@ export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOffice
       <Field label="Cessation date">
         <DateInput name="cessationDate" required />
       </Field>
-      <FieldErrorText errors={errors.cessationDate} />
+      <FieldErrorText name="cessationDate" errors={errors.cessationDate} />
       <FormMessage message={formErrorText(state, ["cessationDate"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>

@@ -27,7 +27,7 @@ export async function removeCommunication(ctx: Ctx, input: unknown) {
       resource: "communication",
       resourceId: row.id,
       summary: "Removed a logged " + row.channel.toLowerCase(),
-      before: { companyId: row.companyId, ...communicationAuditSnapshot(row) },
+      before: communicationAuditSnapshot(row),
     });
     return { id: row.id, removed: true };
   });

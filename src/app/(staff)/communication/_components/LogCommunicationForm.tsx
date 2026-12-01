@@ -48,28 +48,28 @@ export function LogCommunicationForm({ companies, companyId, onDone, onCancel }:
       {companies ? (
         <Field label="Company">
           <CompanyPicker name="companyId" options={companies} required />
-          <FieldMessages messages={errors.companyId} />
+          <FieldMessages name="companyId" messages={errors.companyId} />
         </Field>
       ) : null}
       <Field label="Channel">
         <SelectInput name="channel" options={LOGGABLE_CHANNEL_CHOICES} />
-        <FieldMessages messages={errors.channel} />
+        <FieldMessages name="channel" messages={errors.channel} />
       </Field>
       <Field label="Direction">
         <SelectInput name="direction" options={DIRECTION_OPTIONS} />
-        <FieldMessages messages={errors.direction} />
+        <FieldMessages name="direction" messages={errors.direction} />
       </Field>
       <Field label="When (optional)">
         <DateTimeInput name="sentAt" />
-        <FieldMessages messages={errors.sentAt} />
+        <FieldMessages name="sentAt" messages={errors.sentAt} />
       </Field>
       <Field label="Subject (optional)">
         <TextInput name="subject" maxLength={200} />
-        <FieldMessages messages={errors.subject} />
+        <FieldMessages name="subject" messages={errors.subject} />
       </Field>
       <Field label="Notes">
         <TextArea name="body" rows={4} maxLength={20000} required />
-        <FieldMessages messages={errors.body} />
+        <FieldMessages name="body" messages={errors.body} />
       </Field>
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>

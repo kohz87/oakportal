@@ -28,11 +28,11 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
       <Field label="Workspace name">
         <TextInput name="name" defaultValue={name} required maxLength={120} />
       </Field>
-      <FieldMessages messages={errors.name} />
+      <FieldMessages name="name" messages={errors.name} />
       <Field label="Logo">
         <TextInput type="file" name="logo" accept="image/png,image/jpeg" />
       </Field>
-      <FieldMessages messages={errors.logo} />
+      <FieldMessages name="logo" messages={errors.logo} />
       <div className="li logo-prev">
         {logoFileId ? (
           // eslint-disable-next-line @next/next/no-img-element -- a stored file served by our own route
@@ -46,11 +46,11 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
           <Field label="Firm address">
             <TextArea name="firmAddress" defaultValue={firmAddress} rows={3} maxLength={300} />
           </Field>
-          <FieldMessages messages={errors.firmAddress} />
+          <FieldMessages name="firmAddress" messages={errors.firmAddress} />
           <Field label="UEN">
             <TextInput name="firmUen" defaultValue={firmUen} maxLength={20} autoComplete="off" />
           </Field>
-          <FieldMessages messages={errors.firmUen} />
+          <FieldMessages name="firmUen" messages={errors.firmUen} />
           <Field label="Time zone">
             <TextInput value={timezone} readOnly />
           </Field>

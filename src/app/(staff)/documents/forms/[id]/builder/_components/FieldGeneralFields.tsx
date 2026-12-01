@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { EditableField } from "../_lib/editable-field";
 import { CHOICE_TYPES, FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
@@ -8,11 +8,14 @@ import { CHOICE_TYPES, FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
 export interface FieldGeneralFieldsProps {
   field: EditableField;
   earlierFields: { key: string; label: string }[];
+  /** Shown beside the Label box (and the box marked invalid) when the question was saved with no label. */
+  labelError?: string;
 }
 
 // The wording tab of the question panel: label, required, the choices for a choice question, and a condition on an earlier question.
 // It has no Save of its own: the panel saves every tab at once.
-export function FieldGeneralFields({ field, earlierFields }: FieldGeneralFieldsProps) {
+export function FieldGeneralFields({ field, earlierFields, labelError }: FieldGeneralFieldsProps) {
+  const labelErrorId = useId();
   const [conditionKey, setConditionKey] = useState(field.condition?.fieldKey ?? "");
   const isChoice = CHOICE_TYPES.includes(field.type);
   const conditionOptions = [{ value: "", label: "Always shown" }, ...earlierFields.map((f) => ({ value: f.key, label: f.label }))];
@@ -20,7 +23,12 @@ export function FieldGeneralFields({ field, earlierFields }: FieldGeneralFieldsP
     <div className="stack">
       <p className="foot-note">{FIELD_TYPE_LABEL[field.type]}</p>
       <Field label="Label">
-        <TextInput name="label" required maxLength={200} defaultValue={field.label ?? ""} />
+        <TextInput name="label" required maxLength={200} defaultValue={field.label ?? ""} aria-invalid={labelError ? true : undefined} aria-describedby={labelError ? labelErrorId : undefined} />
+        {labelError ? (
+          <span id={labelErrorId} className="foot-note" role="alert">
+            {labelError}
+          </span>
+        ) : null}
       </Field>
       <label className="field row-center">
         <input type="checkbox" name="isRequired" defaultChecked={field.isRequired} /> Required

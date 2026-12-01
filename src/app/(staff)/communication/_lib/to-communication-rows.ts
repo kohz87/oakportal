@@ -1,4 +1,5 @@
 import { formatRelativeDateTime } from "@/lib/time/format";
+import { singaporeLocalMoment } from "@/lib/time/singapore-local-moment";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
 import { isManualCommunication } from "@/server/communication/is-manual-communication";
@@ -25,6 +26,8 @@ export interface CommunicationRow {
   companyId: string;
   companyName: string;
   when: string;
+  /** When it happened as Singapore wall time, "YYYY-MM-DDTHH:mm", for the edit form's date and time boxes. */
+  whenInput: string;
   /** The time as a number, so When sorts by time and not by the words shown. */
   whenMs: number;
   channel: string;
@@ -64,6 +67,7 @@ export function toCommunicationRows(
       companyId: item.companyId,
       companyName: companyNames.get(item.companyId) ?? "Unknown company",
       when: formatRelativeDateTime(item.sentAt ?? item.createdAt),
+      whenInput: singaporeLocalMoment(item.sentAt ?? item.createdAt),
       whenMs: (item.sentAt ?? item.createdAt).getTime(),
       channel: channelLabel(item.channel),
       direction: directionLabel(item.direction),

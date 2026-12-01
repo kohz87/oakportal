@@ -7,7 +7,7 @@ import { FieldError } from "./FieldError";
 // One shareholder of the add-company form: name, type, class, shares, percentage, ID and dates.
 export function ShareholderRow({ position, values, errors }: PartyRowProps) {
   const name = (field: string) => "shareholders." + position + "." + field;
-  const error = (field: string) => <FieldError message={firstFieldError(errors, [name(field)])} />;
+  const error = (field: string) => <FieldError name={[name(field)]} message={firstFieldError(errors, [name(field)])} />;
   return (
     <div className="grid co-field-grid">
       <Field label="Name">

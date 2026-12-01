@@ -48,20 +48,20 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Engagement letter template">
         <SelectInput name="templateId" defaultValue={options.defaultTemplateId ?? undefined} options={templates.length ? templates : [{ value: "", label: "No engagement-letter templates yet. Mark one in Setup › Templates." }]} aria-invalid={bad("templateId")} />
-        <FieldMessages messages={errors.templateId} />
+        <FieldMessages name="templateId" messages={errors.templateId} />
         {allWord ? <span className="foot-note">{ALL_WORD_TEMPLATES}</span> : null}
       </Field>
       <Field label="Agreement date">
         <DateInput name="agreementDate" required aria-invalid={bad("agreementDate")} />
-        <FieldMessages messages={errors.agreementDate} />
+        <FieldMessages name="agreementDate" messages={errors.agreementDate} />
       </Field>
       <Field label="Effective date (blank: on signing)">
         <DateInput name="effectiveDate" aria-invalid={bad("effectiveDate")} />
-        <FieldMessages messages={errors.effectiveDate} />
+        <FieldMessages name="effectiveDate" messages={errors.effectiveDate} />
       </Field>
       <Field label="Term in months">
         <TextInput name="termMonths" type="number" min={1} max={120} step={1} defaultValue={12} aria-invalid={bad("termMonths")} />
-        <FieldMessages messages={errors.termMonths} />
+        <FieldMessages name="termMonths" messages={errors.termMonths} />
       </Field>
       <CheckGroup
         name="serviceVariantIds"
@@ -69,6 +69,7 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         options={options.variants.map((v) => ({ value: v.id, label: v.label }))}
         emptyText="No services with a scope of work yet. Add one in the catalog."
         errors={errors.items}
+        errorKey="items"
       />
       <CheckGroup
         name="relatedCompanyIds"

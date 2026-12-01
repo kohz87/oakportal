@@ -50,25 +50,25 @@ export function MappingForm({ action, mapping, accounts, companies, onDone, onCa
         <>
           <Field label="Account">
             <AccountPicker name="accountId" options={accountOptions} required invalid={Boolean(errors.accountId)} />
-            <FieldMessages messages={errors.accountId} />
+            <FieldMessages name="accountId" messages={errors.accountId} />
           </Field>
           <Field label="Company">
             <CompanyPicker name="companyId" options={companyOptions} required />
-            <FieldMessages messages={errors.companyId} />
+            <FieldMessages name="companyId" messages={errors.companyId} />
           </Field>
           <Field label="Accounting system">
             <SelectInput name="provider" options={PROVIDER_OPTIONS} />
-            <FieldMessages messages={errors.provider} />
+            <FieldMessages name="provider" messages={errors.provider} />
           </Field>
         </>
       )}
       <Field label="Code in the accounting system">
         <TextInput name="externalCode" maxLength={200} required defaultValue={mapping?.externalCode ?? ""} aria-invalid={errors.externalCode ? true : undefined} />
-        <FieldMessages messages={errors.externalCode} />
+        <FieldMessages name="externalCode" messages={errors.externalCode} />
       </Field>
       <Field label="Name in the accounting system (optional)">
         <TextInput name="externalName" maxLength={200} defaultValue={mapping?.externalName ?? ""} />
-        <FieldMessages messages={errors.externalName} />
+        <FieldMessages name="externalName" messages={errors.externalName} />
       </Field>
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>

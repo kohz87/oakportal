@@ -7,7 +7,7 @@ import { FieldError } from "./FieldError";
 // One officer of the add-company form: role, name, ID, nationality, appointment date and address.
 export function OfficerRow({ position, values, errors }: PartyRowProps) {
   const name = (field: string) => "officers." + position + "." + field;
-  const error = (field: string) => <FieldError message={firstFieldError(errors, [name(field)])} />;
+  const error = (field: string) => <FieldError name={[name(field)]} message={firstFieldError(errors, [name(field)])} />;
   return (
     <div className="grid co-field-grid">
       <Field label="Role">
