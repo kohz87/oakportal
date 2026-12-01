@@ -82,3 +82,7 @@ form:not(.acts)>.acts{margin-top:6px}
 .fs>.field+.field,.fs>.field+.tgl,.fs>.tgl+.field{margin-top:14px}
 /* A small button in a card head is centred on the title line instead of making the head taller than its neighbours' heads. */
 .card-h>.btn.sm,.card-h>.btn-reason>.btn.sm,.card-h>.acts:has(>.btn.sm),.card-h>.acts:has(>.btn-reason>.btn.sm){align-self:flex-start;margin-block:-3px}
+.date-input{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;min-width:0}.date-input>.input{padding-right:42px;min-width:0}.date-input>.form-error{flex-basis:100%}
+.date-input-btn{position:absolute;right:6px;top:5px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}.date-input-btn:hover{background:var(--soft);color:var(--ink)}
+.date-input-native{position:absolute;right:0;top:36px;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.date-time-input{display:flex;flex-wrap:wrap;gap:8px;width:100%}.date-time-input>.date-input{flex:1 1 200px}.date-time-input>.input{flex:1 1 110px;min-width:0;width:auto}

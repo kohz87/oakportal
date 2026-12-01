@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { codeInSentence } from "@/lib/labels/code-in-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { NotFoundError } from "@/lib/errors";
 import type { z } from "zod";
@@ -36,7 +37,7 @@ export async function writeShareCapital(
     action: "SHARE_CAPITAL_SAVED",
     resource: "companies",
     resourceId: companyId,
-    summary: "Saved share capital (" + after.shareClass + ")",
+    summary: "Saved share capital (" + codeInSentence(after.shareClass) + ")",
     before: before ? auditJson(before) : undefined,
     after: auditJson(after),
   });

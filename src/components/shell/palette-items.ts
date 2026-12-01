@@ -21,12 +21,11 @@ const PAGE_ITEMS: readonly PaletteItem[] = PAGES.filter((p) => (!p.hidden || JUM
   .sort((a, b) => Number(a.hidden === true) - Number(b.hidden === true))
   .map((p) => ({
     id: "page-" + p.id,
-    // The dock says Home; the palette says Dashboard, as the mockup does.
-    label: p.id === "dashboard" ? "Dashboard" : p.label,
+    label: p.label,
     href: p.path,
     hint: p.section === "setup" ? "Setup" : "Page",
   }))
-  .concat([{ id: "page-clientlink", label: "Preview a client link", href: CLIENT_LINK_PREVIEW_HREF, hint: "Page" }]);
+  .concat([{ id: "page-clientlink", label: PAGES.find((p) => p.id === "clientlink")?.label ?? "Preview a client link", href: CLIENT_LINK_PREVIEW_HREF, hint: "Page" }]);
 
 /**
  * Palette results for a query: pages matched on label, then the found items (clients, people) as they are. Found items

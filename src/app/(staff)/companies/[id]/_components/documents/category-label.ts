@@ -1,5 +1,6 @@
-// "ACCOUNTS_PAYABLE" becomes "Accounts payable".
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
+
+// "ACCOUNTS_PAYABLE" becomes "Accounts payable"; "CPF_SUBMISSION" becomes "CPF submission".
 export function categoryLabel(value: string): string {
-  const words = value.toLowerCase().split("_").join(" ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return value ? humanizeEnum(value) : "";
 }

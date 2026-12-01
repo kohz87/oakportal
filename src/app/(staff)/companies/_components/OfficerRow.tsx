@@ -1,4 +1,4 @@
-import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { DateInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { firstFieldError } from "../_lib/first-field-error";
 import { ID_TYPE_OPTIONS, OFFICER_ROLE_OPTIONS } from "../_lib/party-options";
 import type { PartyRowProps } from "../_lib/party-row-props";
@@ -31,7 +31,7 @@ export function OfficerRow({ position, values, errors }: PartyRowProps) {
         {error("nationality")}
       </Field>
       <Field label="Appointed on">
-        <TextInput name={name("appointmentDate")} type="date" defaultValue={values?.[name("appointmentDate")]} />
+        <DateInput name={name("appointmentDate")} defaultValue={values?.[name("appointmentDate")]} />
         {error("appointmentDate")}
       </Field>
       <Field label="Address">

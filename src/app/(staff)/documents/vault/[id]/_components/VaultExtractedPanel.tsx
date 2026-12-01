@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import { DocumentCategory } from "@/generated/prisma/enums";
 import { centsToInputText } from "@/server/vault/financial/cents-to-input-text";
 import type { FinancialView } from "@/server/vault/financial/financial-types";
@@ -58,7 +58,7 @@ export function VaultExtractedPanel(props: VaultExtractedPanelProps) {
             <TextInput name="documentNumber" defaultValue={loaded.documentNumber} maxLength={100} readOnly={approved} />
           </Field>
           <Field label="Document date">
-            <TextInput type="date" name="documentDate" defaultValue={loaded.documentDate} readOnly={approved} />
+            <DateInput name="documentDate" defaultValue={loaded.documentDate} readOnly={approved} />
           </Field>
           <Field label="Amount">
             <TextInput name="amount" inputMode="decimal" defaultValue={loaded.amount} maxLength={30} readOnly={approved} />

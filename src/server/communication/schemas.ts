@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sentAtSchema } from "./sent-at-schema";
 
 export const COMMUNICATION_CHANNELS = ["EMAIL_CHANNEL", "PORTAL_MESSAGE_CHANNEL", "SMS_CHANNEL", "CALL", "MEETING", "NOTE"] as const;
 export const COMMUNICATION_DIRECTIONS = ["INBOUND", "OUTBOUND"] as const;
@@ -24,7 +25,7 @@ export const logCommunicationSchema = z.object({
   // Stored in lower case, so the same sender is one address however it was typed.
   fromEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)).optional(),
   toEmails: z.array(z.email().max(254)).max(50).default([]),
-  sentAt: z.coerce.date().optional(),
+  sentAt: sentAtSchema.optional(),
 });
 
 // An email to people linked to one live company. Recipients are chosen by contact id only: the server looks up each address on

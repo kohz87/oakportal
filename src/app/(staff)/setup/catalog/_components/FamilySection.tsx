@@ -31,7 +31,7 @@ export function FamilySection({ family, rules }: FamilySectionProps) {
             triggerLabel={family.name}
             asTitle
           />{" "}
-          <Pill tone="grey">{family.code}</Pill> <Pill tone={family.isActive ? "green" : "grey"}>{family.isActive ? "Active" : "Inactive"}</Pill>
+          <Pill tone={family.isActive ? "green" : "grey"}>{family.isActive ? "Active" : "Inactive"}</Pill>
         </>
       }
       subtitle={family.description ?? undefined}

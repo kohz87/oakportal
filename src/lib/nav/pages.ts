@@ -3,12 +3,12 @@ import type { NavPage } from "./types";
 export const PAGES: readonly NavPage[] = [
   { id: "dashboard", label: "Home", section: "home", path: "/" },
   { id: "signature", label: "Signature specimen", section: "profile", path: "/profile/signature", hidden: true, parent: "dashboard" },
-  { id: "assistant", label: "Business Assistant", section: "profile", path: "/profile/assistant", hidden: true, parent: "dashboard" },
+  { id: "assistant", label: "Saved conversations", section: "profile", path: "/profile/assistant", hidden: true, parent: "dashboard" },
   { id: "askscore", label: "Earlier Ask Score questions", section: "profile", path: "/score/questions", hidden: true, parent: "dashboard" },
-  { id: "clientlink", label: "Client link on a phone", section: "clients", path: "/preview", hidden: true, parent: "companies" },
+  { id: "clientlink", label: "Preview a client link", section: "clients", path: "/preview", hidden: true, parent: "companies" },
 
   { id: "companies", label: "Companies", section: "clients", path: "/companies" },
-  { id: "company", label: "Client page", section: "clients", path: "/companies/[id]", hidden: true, parent: "companies" },
+  { id: "company", label: "Company", section: "clients", path: "/companies/[id]", hidden: true, parent: "companies" },
   { id: "coaudit", label: "Company audit history", section: "clients", path: "/companies/[id]/audit", hidden: true, parent: "company" },
   { id: "companynew", label: "New company", section: "clients", path: "/companies/new", hidden: true, parent: "companies" },
   { id: "bizfile", label: "Upload BizFile", section: "clients", path: "/companies/bizfile", hidden: true, parent: "companies" },

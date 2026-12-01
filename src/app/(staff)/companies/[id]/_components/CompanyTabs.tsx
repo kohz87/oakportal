@@ -17,7 +17,7 @@ export function CompanyTabs({ companyId, value }: CompanyTabsProps) {
     <PriorityNav
       className="tabs"
       role="tablist"
-      aria-label="Client page sections"
+      aria-label="Company sections"
       items={COMPANY_TABS.map((tab) => {
         const on = tab.value === value;
         return {

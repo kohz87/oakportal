@@ -12,7 +12,7 @@ export function ScoreJobsList({ jobs }: { jobs: readonly ScoreJobView[] }) {
           </span>
           <div className="home-job-text">
             <b>{job.kind === "ASK_SCORE" ? (job.question ?? "A question") : SCORE_TRIGGER_LABELS[job.kind]}</b>
-            <span>{job.status === "QUEUED" ? "Waiting in Score" : job.jobId ? "Job " + job.jobId : "Started"}</span>
+            <span>{job.status === "QUEUED" ? "Waiting in Score" : "Started"}</span>
           </div>
         </div>
       ))}

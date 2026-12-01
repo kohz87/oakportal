@@ -16,7 +16,7 @@ export function ScoreWorkingStrip({ jobs }: ScoreWorkingStripProps) {
         <span key={job.id} className="s">
           {job.kind === "ASK_SCORE" ? (job.question ?? "A question") : SCORE_TRIGGER_LABELS[job.kind]}
           {" · "}
-          {job.status === "QUEUED" ? "waiting in Score" : job.jobId ? "job " + job.jobId : "started"}
+          {job.status === "QUEUED" ? "Waiting in Score" : "Started"}
         </span>
       ))}
     </div>

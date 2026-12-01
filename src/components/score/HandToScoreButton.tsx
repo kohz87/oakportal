@@ -25,8 +25,8 @@ export function HandToScoreButton({ kind, resource, resourceId, label = "Hand to
       <Button type="submit" variant="default" size="sm" disabled={pending}>
         {pending ? "Sending…" : label}
       </Button>
-      {state.ok && state.jobId ? <span className="s">Sent to Score — job {state.jobId}</span> : null}
-      {state.ok && !state.jobId && state.queueId ? <span className="s">Queued in Score — {state.queueId}</span> : null}
+      {state.ok && state.jobId ? <span className="s">Sent to Score</span> : null}
+      {state.ok && !state.jobId && state.queueId ? <span className="s">Waiting in Score</span> : null}
       {state.ok && !state.jobId && !state.queueId ? <span className="s">Sent to Score</span> : null}
       {state.error ? <span className="s" role="alert">{state.error}</span> : null}
     </form>

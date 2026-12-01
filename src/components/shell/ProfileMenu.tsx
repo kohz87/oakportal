@@ -43,7 +43,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
             Signature specimen
           </Link>
           <Link href={ASSISTANT_HREF} onClick={close}>
-            Business Assistant (off)
+            Saved conversations
           </Link>
           <Link href={CLIENT_LINK_PREVIEW_HREF} onClick={close}>
             Preview a client link

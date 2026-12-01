@@ -1,5 +1,6 @@
 import { Card, ListRow, StatusPill } from "@/components/ui";
 import { formatDate } from "@/lib/time/format-date";
+import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import type { OverviewData } from "./load-overview-data";
 
@@ -23,7 +24,7 @@ export function SummaryActivityCard({ data }: SummaryActivityCardProps) {
           />
         ) : null}
         {audit.map((a) => (
-          <ListRow key={a.id} title={a.summary} subtitle={a.actorName + " · " + formatRelativeDateTime(a.at)} />
+          <ListRow key={a.id} title={plainAuditSummary(a.summary)} subtitle={a.actorName + " · " + formatRelativeDateTime(a.at)} />
         ))}
         {!envelope && audit.length === 0 ? <div className="empty">No activity yet</div> : null}
       </div>

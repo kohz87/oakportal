@@ -564,8 +564,6 @@ src/app/(staff)/tasks/_lib/task-status-view.test.ts — Tests for taskStatusView
 src/app/(staff)/tasks/_lib/task-status-view.ts — Label and pill tone for a task status (NOT_STARTED, IN_PROGRESS, ...)
 src/app/(staff)/tasks/_lib/to-task-view.test.ts — Tests for toTaskView
 src/app/(staff)/tasks/_lib/to-task-view.ts — What the task table and board show for one task
-src/app/(staff)/tasks/_lib/weekday-due-label.test.ts — Tests for weekday-due-label
-src/app/(staff)/tasks/_lib/weekday-due-label.ts — Due date with its weekday, such as Thu 26 Nov (the year only when not this year)
 
 ## src/app/(staff)/tasks/actions
 src/app/(staff)/tasks/actions/cancel-task-action.ts — Cancels a task with the typed reason

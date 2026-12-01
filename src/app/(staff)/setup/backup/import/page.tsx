@@ -28,7 +28,7 @@ export default async function Page() {
     return (
       <>
         {heading}
-        <EmptyState title="The Oakcloud import is switched off" description="It was turned off on this server with OAKCLOUD_IMPORT_ENABLED=false." />
+        <EmptyState title="The Oakcloud import is switched off" description="Whoever runs this server has turned it off. Ask them to switch it back on if you need it." />
       </>
     );
   }

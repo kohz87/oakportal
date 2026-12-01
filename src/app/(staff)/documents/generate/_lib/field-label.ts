@@ -1,10 +1,12 @@
-// "meeting.venue" or "meetingVenue" to "Meeting venue", for field labels and category names.
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
+
+// "meeting.venue", "meetingVenue" or "custom.agm_time" to "Meeting venue", "Meeting venue" and "AGM time", for field labels
+// and category names. A leading "custom." (a value the batch asks for) is dropped; acronyms such as AGM stay in capitals.
 export function fieldLabel(key: string): string {
   const spaced = key
+    .replace(/^custom\./i, "")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/[._-]+/g, " ")
-    .trim()
-    .toLowerCase();
-  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : key;
+    .replace(/[._-]+/g, "_")
+    .trim();
+  return spaced ? humanizeEnum(spaced) : key;
 }
-

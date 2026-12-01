@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 import { auditActionWord } from "./audit-action-word";
 
 describe("auditActionWord", () => {
-  it("uses the last word in capitals, in the present tense where the mockup does", () => {
-    expect(auditActionWord("COMPANY_OFFICER_ADDED")).toBe("ADD");
-    expect(auditActionWord("contact_updated")).toBe("UPDATE");
-    expect(auditActionWord("VIEW")).toBe("VIEW");
+  it("uses the last word as plain words with a capital", () => {
+    expect(auditActionWord("COMPANY_OFFICER_ADDED")).toBe("Added");
+    expect(auditActionWord("contact_updated")).toBe("Updated");
+    expect(auditActionWord("REMINDER_SENT")).toBe("Sent");
+    expect(auditActionWord("FORM_SUBMITTED")).toBe("Submitted");
   });
-  it("keeps the words the mockup leaves in the past tense", () => {
-    expect(auditActionWord("FORM_SUBMITTED")).toBe("SUBMITTED");
-    expect(auditActionWord("SIGNED")).toBe("SIGNED");
-    expect(auditActionWord("REMINDER_SENT")).toBe("SENT");
+  it("puts a bare present-tense word in the past tense, so no pill reads SAVE, VIEW or CREATE", () => {
+    expect(auditActionWord("VIEW")).toBe("Viewed");
+    expect(auditActionWord("CREATE")).toBe("Created");
+    expect(auditActionWord("SAVE")).toBe("Saved");
+    expect(auditActionWord("CHANGED")).toBe("Changed");
   });
   it("copes with an empty key", () => {
     expect(auditActionWord("")).toBe("");

@@ -14,7 +14,7 @@ export async function f05DocumentRequest(page) {
   await openDialog(page, page.getByRole("button", { name: "Request from client" }));
   await dialog(page).locator('input[name="contactId"]').check();
   await dialog(page).locator('input[name="item"]').first().check();
-  await dialog(page).locator('[name="dueDate"]').fill("2026-12-31");
+  await dialog(page).locator('[data-date-field="dueDate"]').fill("2026-12-31");
   await dialog(page).locator('[name="message"]').fill("E2E: please upload the listed documents.");
   await dialog(page).locator('button[type="submit"]').click();
   await dialog(page).waitFor({ state: "detached", timeout: 20000 });

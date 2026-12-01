@@ -23,6 +23,10 @@ describe("buildAuditWhere", () => {
     });
   });
 
+  it("matches an action typed as words against the stored code", () => {
+    expect(buildAuditWhere({ ...base, action: " company  updated " }).action).toEqual({ contains: "company\\_updated", mode: "insensitive" });
+  });
+
   it("adds nothing for empty filters", () => {
     expect(buildAuditWhere(base)).toEqual({});
   });

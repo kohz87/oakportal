@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Button,
-  ButtonLink,
-  MoreMenu,
-  SelectInput,
-  TextInput,
-} from "@/components/ui";
+import { Button, ButtonLink, DateInput, MoreMenu, SelectInput, TextInput } from "@/components/ui";
 import type { AuditPageFilter } from "@/server/audit-log/schemas";
 
 const CHANNELS = [
@@ -59,7 +53,7 @@ export function AuditFilterBar({ filter, exportHref }: AuditFilterBarProps) {
             <TextInput
               name="action"
               aria-label="Action"
-              placeholder="Action, for example COMPANY_UPDATED"
+              placeholder="Action, for example company updated"
               defaultValue={filter.action}
               maxLength={100}
               autoComplete="off"
@@ -70,14 +64,12 @@ export function AuditFilterBar({ filter, exportHref }: AuditFilterBarProps) {
               defaultValue={filter.channel}
               options={CHANNELS}
             />
-            <TextInput
-              type="date"
+            <DateInput
               name="from"
               aria-label="From"
               defaultValue={filter.from}
             />
-            <TextInput
-              type="date"
+            <DateInput
               name="to"
               aria-label="To"
               defaultValue={filter.to}

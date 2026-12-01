@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
+import { DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput } from "@/components/ui";
 import type { StageSettingOptions } from "@/server/pipelines/load-stage-setting-options";
 import { loadStageOptionsAction } from "../../actions/load-stage-options-action";
 import { pickOptions } from "../../_lib/pick-options";
@@ -80,7 +80,7 @@ export function StageSettingsFields({ actionType, saved }: StageSettingsFieldsPr
           />
         </Field>
         <Field label="Date (for a set date)">
-          <TextInput name="cfg_date" type="date" defaultValue={settingText(saved.date)} />
+          <DateInput name="cfg_date" defaultValue={settingText(saved.date)} />
         </Field>
         <Field label="Days after the due date (negative for before)">
           <TextInput name="cfg_offsetDays" inputMode="numeric" maxLength={4} defaultValue={typeof saved.offsetDays === "number" ? String(saved.offsetDays) : ""} />

@@ -1,4 +1,4 @@
-import { Field, TextArea, TextInput } from "@/components/ui";
+import { DateInput, Field, TextArea, TextInput } from "@/components/ui";
 import { firstFieldError } from "../_lib/first-field-error";
 import type { PartyRowProps } from "../_lib/party-row-props";
 import { FieldError } from "./FieldError";
@@ -26,7 +26,7 @@ export function ChargeRow({ position, values, errors }: PartyRowProps) {
         {error("amountSecured", [name("amountSecuredCents")])}
       </Field>
       <Field label="Registered on">
-        <TextInput name={name("registrationDate")} type="date" defaultValue={values?.[name("registrationDate")]} />
+        <DateInput name={name("registrationDate")} defaultValue={values?.[name("registrationDate")]} />
         {error("registrationDate")}
       </Field>
       <Field label="Description">

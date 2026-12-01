@@ -23,8 +23,8 @@ describe("toAuditRowView", () => {
       actorName: "Mei Ling Tan",
       channel: "MCP",
     });
-    expect(view.when).toBe("Wed 25 Nov 11:24");
-    expect(view.actionLabel).toBe("ADD");
+    expect(view.when).toBe("25 Nov 2026, 11:24");
+    expect(view.actionLabel).toBe("Added");
     expect(view.tone).toBe("green");
     expect(view.through).toBe("Agent (MCP)");
   });

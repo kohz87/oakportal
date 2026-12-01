@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Card, Field, TextInput } from "@/components/ui";
+import { Button, Card, DateInput, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { buildDraftPayload, type DraftState } from "@/app/(staff)/money/agreements/_lib/build-draft-payload";
@@ -27,10 +27,10 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
         <input type="hidden" name="payload" value={"payload" in built ? JSON.stringify(built.payload) : ""} />
         <div className="grid min-200">
           <Field label="Agreement date">
-            <TextInput type="date" value={draft.agreementDate} onChange={(e) => setDraft({ ...draft, agreementDate: e.target.value })} />
+            <DateInput value={draft.agreementDate} onChange={(e) => setDraft({ ...draft, agreementDate: e.target.value })} />
           </Field>
           <Field label="Effective date (blank: on signing)">
-            <TextInput type="date" value={draft.effectiveDate} onChange={(e) => setDraft({ ...draft, effectiveDate: e.target.value })} />
+            <DateInput value={draft.effectiveDate} onChange={(e) => setDraft({ ...draft, effectiveDate: e.target.value })} />
           </Field>
           <Field label="Term in months">
             <TextInput type="number" min={1} max={120} value={draft.termMonths} onChange={(e) => setDraft({ ...draft, termMonths: e.target.value })} />
@@ -43,7 +43,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
               <h3>{view_?.variantName ?? "Service"}</h3>
               <div className="grid min-200">
                 <Field label="Starts">
-                  <TextInput type="date" value={item.startDate} onChange={(e) => setItem(index, (cur) => ({ ...cur, startDate: e.target.value }))} />
+                  <DateInput value={item.startDate} onChange={(e) => setItem(index, (cur) => ({ ...cur, startDate: e.target.value }))} />
                 </Field>
                 {Object.keys(item.fieldValues).map((key) => (
                   <Field key={key} label={labels.get(key) ?? key}>

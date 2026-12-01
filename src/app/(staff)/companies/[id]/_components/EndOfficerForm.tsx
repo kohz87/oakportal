@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, DateInput, Field } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { endOfficerAction } from "../actions/end-officer-action";
 import { formErrorText } from "./form-error-text";
@@ -28,7 +28,7 @@ export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOffice
       <input type="hidden" name="officerId" value={officerId} />
       <p className="foot-note">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
       <Field label="Cessation date">
-        <TextInput name="cessationDate" type="date" required />
+        <DateInput name="cessationDate" required />
       </Field>
       <FieldErrorText errors={errors.cessationDate} />
       <FormMessage message={formErrorText(state, ["cessationDate"])} />

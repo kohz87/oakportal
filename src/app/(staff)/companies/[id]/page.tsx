@@ -8,7 +8,7 @@ import { loadCompany } from "./_components/load-company";
 import { normalizeTab } from "./_components/company-tabs";
 import { TabBody } from "./_components/TabBody";
 
-export const metadata: Metadata = { title: "Client page · Oakportal" };
+export const metadata: Metadata = { title: "Company · Oakportal" };
 
 // The client page: the head card with stage, risk and owner, then the tab named in ?tab=. ?more=1 shows the extra cards the card's More menu offers on the Profile and Billing tabs.
 export default async function Page(props: {

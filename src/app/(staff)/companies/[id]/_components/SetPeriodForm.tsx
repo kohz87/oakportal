@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { confirmFinancialPeriodAction } from "../actions/confirm-financial-period-action";
 import { formErrorText } from "./form-error-text";
@@ -25,11 +25,11 @@ export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
       <input type="hidden" name="companyId" value={companyId} />
       <p className="foot-note">A financial period normally runs year end to year end. Use this when a period was shorter or longer, for example a first period of up to 18 months. Deadlines are planned again from it.</p>
       <Field label="Starts on">
-        <TextInput name="periodStart" type="date" required />
+        <DateInput name="periodStart" required />
       </Field>
       <FieldErrorText errors={errors.periodStart} />
       <Field label="Ends on">
-        <TextInput name="periodEnd" type="date" required />
+        <DateInput name="periodEnd" required />
       </Field>
       <FieldErrorText errors={errors.periodEnd} />
       <Field label="Note (optional)">

@@ -1,5 +1,6 @@
 "use client";
 
+import { codeLabel } from "@/lib/labels/code-label";
 import { useActionState, useState } from "react";
 import { Button, Field, SelectInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -32,7 +33,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
           name="ruleId"
           value={current.id}
           onChange={(event) => setChosen(event.target.value)}
-          options={rules.map((rule) => ({ value: rule.id, label: rule.code + " · " + rule.name }))}
+          options={rules.map((rule) => ({ value: rule.id, label: rules.filter((other) => other.name === rule.name).length > 1 ? rule.name + " · " + codeLabel(rule.code) : rule.name }))}
         />
       </Field>
       <FieldMessages messages={errors.ruleId} />

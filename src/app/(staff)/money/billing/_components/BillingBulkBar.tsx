@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import { markOccurrencesBilledAction } from "../actions/mark-occurrences-billed-action";
@@ -26,7 +26,7 @@ export function BillingBulkBar({ ids, defaultBilledDate, onDone, onCancel }: Bil
         <input key={id} type="hidden" name="ids" value={id} />
       ))}
       <Field label="Billed date">
-        <TextInput type="date" name="billedDate" required defaultValue={defaultBilledDate} />
+        <DateInput name="billedDate" required defaultValue={defaultBilledDate} />
       </Field>
       <Field label="Invoice reference">
         <TextInput name="externalReference" maxLength={200} placeholder="For example: INV-0412" />

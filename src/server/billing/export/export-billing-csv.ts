@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { listBillingOccurrences } from "../list/list-billing-occurrences";
 import { buildBillingCsv, type BillingCsvRow } from "../csv/build-billing-csv";
@@ -20,12 +21,12 @@ export async function exportBillingCsv(
     service: item.serviceName,
     feeLine: item.feeDescription,
     period: item.billingPeriodKey,
-    expectedDate: item.expectedDate,
+    expectedDate: formatDayKey(item.expectedDate),
     amount: centsToAmountText(BigInt(item.amountCents)),
     currency: item.currency,
     status: occurrenceStatusLabel(item),
     statusCode: item.status,
-    billedDate: item.billedDate ?? "",
+    billedDate: formatDayKey(item.billedDate),
     invoiceReference: item.externalReference ?? "",
   }));
   const tab: BillingStatusTab = filter.tab && (BILLING_STATUS_TABS as readonly string[]).includes(filter.tab) ? filter.tab : "open";

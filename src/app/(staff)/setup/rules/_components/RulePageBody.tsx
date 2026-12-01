@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { codeLabel } from "@/lib/labels/code-label";
 import { Card, EmptyState, PageHead } from "@/components/ui";
 import type { getRule } from "@/server/rules/get-rule";
 import { describeApplicability } from "../_lib/describe-applicability";
@@ -35,7 +36,7 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
       <PageHead
         breadcrumb={<Link href="/setup/rules">Deadline rules</Link>}
         title={rule.name}
-        subtitle={rule.code + " · " + authority}
+        subtitle={codeLabel(rule.code) + " · " + authority}
         actions={
           draft ? (
             <PublishRuleButton ruleId={rule.id} code={rule.code} draftRevision={draft.draftRevision} nextVersion={nextVersion} />

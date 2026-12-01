@@ -10,7 +10,7 @@ import { PreviewCompanySearch } from "./_components/PreviewCompanySearch";
 import { loadClientLinkItems } from "./_lib/load-client-link-items";
 import { loadPreviewCompany } from "./_lib/load-preview-company";
 
-export const metadata: Metadata = { title: "Client link on a phone · Oakportal" };
+export const metadata: Metadata = { title: "Preview a client link · Oakportal" };
 
 // A staff-side preview of the page a client opens from a secure link: what is left to sign and upload for one company.
 // It only reads. Each card opens the single-item preview (envelope or document request).
@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <PageHead
         breadcrumb="Client view"
-        title="Client link on a phone"
+        title="Preview a client link"
         subtitle="What a client sees from their secure link; no account needed"
       />
       <PreviewCompanySearch />

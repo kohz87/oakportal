@@ -1,5 +1,5 @@
 // Words that stay upper case when an enum value is shown as text.
-const ACRONYMS = new Set(["NRIC", "FIN", "UEN", "CEO", "CFO", "GST", "IPC", "FYE", "AGM", "SSIC", "ACRA", "MCP", "POC"]);
+const ACRONYMS = new Set(["NRIC", "FIN", "UEN", "CEO", "CFO", "GST", "IPC", "FYE", "AGM", "SSIC", "ACRA", "MCP", "POC", "CPF", "IR8A", "IR8S", "ECI", "KYC", "AML", "PDF", "CSV", "SMS", "API", "ID", "SG"]);
 
 // Turns an enum value such as PRIVATE_LIMITED into "Private limited". A blank value reads "Not set".
 export function humanizeEnum(value: string | null | undefined): string {

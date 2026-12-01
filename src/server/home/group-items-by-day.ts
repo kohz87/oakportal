@@ -1,4 +1,4 @@
-import { formatDayLabel } from "./format-day-label";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import type { HomeItem } from "./home-item";
 
 export interface DayGroup {
@@ -18,7 +18,7 @@ export function groupItemsByDay(items: readonly HomeItem[]): DayGroup[] {
   }
   return [...byDay.keys()].sort().map((dayKey) => ({
     dayKey,
-    label: formatDayLabel(dayKey),
+    label: formatDayKey(dayKey),
     items: byDay.get(dayKey) ?? [],
   }));
 }

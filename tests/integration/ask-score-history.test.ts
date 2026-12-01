@@ -195,13 +195,13 @@ describe("downloads", () => {
     const body = (await res.text()).replace(BOM, "");
     const lines = body.split("\r\n");
     expect(lines.pop()).toBe("");
-    expect(lines[0]).toBe('"asked_at","question","answered_at","answer","status"');
+    expect(lines[0]).toBe('"Asked","Question","Answered","Answer","Status"');
     // Newest first: unanswered, then the @ question, then the quoted one with a formula answer.
-    expect(lines[1]).toBe('"2026-11-01T02:03:00.000Z","Not answered yet","","","waiting"');
-    expect(lines[2]!.startsWith('"2026-11-01T02:02:00.000Z","\'@sum question"')).toBe(true);
+    expect(lines[1]).toBe('"1 Nov 2026, 10:03","Not answered yet","","","Waiting for Score"');
+    expect(lines[2]!.startsWith('"1 Nov 2026, 10:02","\'@sum question"')).toBe(true);
     expect(body).toContain('"He said ""hello"", then left"');
     expect(body).toContain('"\'=HYPERLINK(""http://example.test"")\nSecond line, with comma"');
-    expect(body).toContain(',"answered"');
+    expect(body).toContain(',"Answered"');
     expect(body).not.toMatch(/Wei private|Other workspace/);
   });
 

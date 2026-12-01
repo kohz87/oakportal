@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextArea, TextInput, WarnedDateInput, type SelectOption } from "@/components/ui";
+import { Button, Field, SelectInput, type SelectOption, TextArea, TextInput, WarnedDateInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
 import { updateTaskAction } from "../../actions/update-task-action";
@@ -44,7 +44,7 @@ export function EditTaskForm(props: EditTaskFormProps) {
         <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...props.owners]} defaultValue={props.ownerId} />
       </Field>
       <Field label="Due">
-        <WarnedDateInput name="dueDate" type="date" defaultValue={props.dueDate} />
+        <WarnedDateInput name="dueDate" defaultValue={props.dueDate} />
       </Field>
       <Field label="Priority">
         <SelectInput name="priority" options={PRIORITY_OPTIONS} defaultValue={props.priority} />

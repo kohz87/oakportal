@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, TextInput } from "@/components/ui";
 import { endServiceAction } from "../actions/end-service-action";
 import type { ActionState } from "../../_shared/action-result";
 import { FormError } from "../../_shared/FormError";
@@ -12,7 +12,7 @@ export function EndServiceForm({ clientServiceId }: { clientServiceId: string })
     <form action={formAction} className="work-form">
       <input type="hidden" name="clientServiceId" value={clientServiceId} />
       <Field label="End date">
-        <TextInput name="endDate" type="date" required />
+        <DateInput name="endDate" required />
       </Field>
       <Field label="Reason (optional)">
         <TextInput name="reason" maxLength={500} />

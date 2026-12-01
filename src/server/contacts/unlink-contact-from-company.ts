@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { codeInSentence } from "@/lib/labels/code-in-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
@@ -28,7 +29,7 @@ export async function unlinkContactFromCompany(ctx: Ctx, input: unknown) {
       action: "COMPANY_CONTACT_UNLINKED",
       resource: "companies",
       resourceId: companyId,
-      summary: "Ended " + (contact?.fullName ?? "contact") + " as " + (relationship ?? "all roles") + (company ? " at " + company.name : ""),
+      summary: "Ended " + (contact?.fullName ?? "contact") + " as " + (relationship ? codeInSentence(relationship) : "all roles") + (company ? " at " + company.name : ""),
     });
     return { companyId, contactId, endedCount: result.count };
   });

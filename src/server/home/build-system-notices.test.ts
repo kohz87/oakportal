@@ -8,7 +8,8 @@ describe("buildSystemNotices", () => {
   it("explains outbox mode and a stopped scheduler", () => {
     const notices = buildSystemNotices({ mailMode: "outbox", schedulerOn: false });
     expect(notices.map((notice) => notice.id)).toEqual(["mail-outbox", "scheduler-off"]);
-    expect(notices[0]!.text).toMatch(/nothing leaves/i);
+    expect(notices[0]!.text).toMatch(/nothing is emailed/i);
+    for (const notice of notices) expect(notice.title + " " + notice.text).not.toMatch(/MAIL_MODE|SCHEDULER_ENABLED|\b[A-Z]+_[A-Z_]+\b|=smtp/);
     expect(notices[1]!.text).toMatch(/reminders/i);
   });
   it("flags a mail mode that cannot be read", () => {

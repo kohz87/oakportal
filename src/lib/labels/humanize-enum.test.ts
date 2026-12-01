@@ -10,6 +10,10 @@ describe("humanizeEnum", () => {
     expect(humanizeEnum("CEO")).toBe("CEO");
     expect(humanizeEnum("NRIC")).toBe("NRIC");
   });
+  it("keeps filing and form names right", () => {
+    expect(humanizeEnum("CPF_SUBMISSION")).toBe("CPF submission");
+    expect(humanizeEnum("IR8A")).toBe("IR8A");
+  });
   it("reads blank values as not set", () => {
     expect(humanizeEnum(null)).toBe("Not set");
     expect(humanizeEnum(undefined)).toBe("Not set");

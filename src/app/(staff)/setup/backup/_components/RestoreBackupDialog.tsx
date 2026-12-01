@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Dialog } from "@/components/ui";
 import type { RestoreReport } from "@/lib/backup/restore/restore-types";
+import { formatDateTime } from "@/lib/time/format-date-time";
 import type { RestorePreview } from "@/server/backups/restore-preview-types";
 import { lastRestoreAction } from "../actions/last-restore-action";
 import { restoreBackupAction } from "../actions/restore-backup-action";
@@ -98,7 +99,7 @@ export function RestoreBackupDialog({ open, onClose, backupId, name, locked }: R
           />
           {lastRestore ? (
             <p role="status" className="mut">
-              Last restore recorded: {lastRestore.summary} ({new Date(lastRestore.at).toLocaleString("en-SG")}, by {lastRestore.by}). If it is not the one you started, the restore is still running.
+              Last restore recorded: {lastRestore.summary} ({formatDateTime(new Date(lastRestore.at))}, by {lastRestore.by}). If it is not the one you started, the restore is still running.
             </p>
           ) : null}
           {relation === "older" ? (

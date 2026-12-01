@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Card, Field, TextInput } from "@/components/ui";
+import { Button, Card, DateInput, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import type { PreviewData } from "../_lib/preview-cycle";
 import { previewRuleAction } from "../actions/preview-rule-action";
@@ -24,10 +24,10 @@ export function PreviewDatesCard({ ruleId, versionId, versionLabel }: PreviewDat
         <input type="hidden" name="versionId" value={versionId ?? ""} />
         <div className="form-grid">
           <Field label="Period start">
-            <TextInput type="date" name="periodStart" required />
+            <DateInput name="periodStart" required />
           </Field>
           <Field label="Period end">
-            <TextInput type="date" name="periodEnd" required />
+            <DateInput name="periodEnd" required />
           </Field>
           <Field label="Financial year end, day">
             <TextInput type="number" name="fyeDay" min={1} max={31} />
@@ -36,7 +36,7 @@ export function PreviewDatesCard({ ruleId, versionId, versionLabel }: PreviewDat
             <TextInput type="number" name="fyeMonth" min={1} max={12} />
           </Field>
           <Field label="Incorporation date">
-            <TextInput type="date" name="incorporationDate" />
+            <DateInput name="incorporationDate" />
           </Field>
         </div>
         <FormErrorList state={state} />

@@ -1,5 +1,30 @@
+import * as enums from "@/generated/prisma/enums";
+import { codeInSentence } from "./code-in-sentence";
+import { CODE_LABELS, EXTRA_WORD_CODES } from "./code-label-map";
+
+const CODE = "[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*";
+const KEEP_CAPITALS = new Set(["ACRA", "UEN", "NRIC", "FIN", "GST", "PDF", "CSV", "SMS", "MCP", "API", "AGM", "ECI", "IRAS", "CPF"]);
+// Codes the services used to write into old summaries: enum values (PROSPECT, SECRETARY, REGISTERED_OFFICE) and stored share
+// classes (ORDINARY). Only these are ever rewritten, and only in the fixed places below.
+const KNOWN = new Set(
+  [...EXTRA_WORD_CODES, ...Object.keys(CODE_LABELS), ...Object.values(enums).flatMap((group) => (typeof group === "object" && group ? Object.values(group as Record<string, string>) : []))].filter(
+    (value) => !KEEP_CAPITALS.has(value),
+  ),
+);
+
+// The places an old summary holds a code, each anchored to the wording a service wrote: prefix, code, then the rest.
+const PLACES: readonly RegExp[] = [
+  new RegExp("^(Set )(" + CODE + ")( address)$"),
+  new RegExp("^(Saved share capital \\()(" + CODE + ")(\\))$"),
+  new RegExp("^(Linked .+ as )(" + CODE + ")()$"),
+  new RegExp("^(Ended .+ as )(" + CODE + ")((?: at .+)?)$"),
+];
+const STAGE = new RegExp("^(Stage of .+ changed from )(" + CODE + ")( to )(" + CODE + ")$");
+
 // Audit summaries are written by the services as program text ("2 field(s)", "to SHARE_LINK"). This turns one into plain
-// English for display: the right singular or plural, no empty "(0 ... finding(s))" bracket, and the delivery code as words. Other codes (SG_ECI) stay as written.
+// English for display: the right singular or plural, no empty "(0 ... finding(s))" bracket, delivery words, and the codes older
+// entries hold in the fixed places above. New entries are written as words by the services. Every other word is left exactly as
+// stored, so names, file names and addresses in capitals are never touched.
 export function plainAuditSummary(summary: string): string {
   let text = summary.replace(/\s*\(0 [^()]*\([a-z]+\)\)/g, "");
   text = text.replace(/(\d+) ([A-Za-z ]*?)([A-Za-z]+)\((s|es)\)/g, (_all, count: string, lead: string, word: string, ending: string) => {
@@ -7,6 +32,8 @@ export function plainAuditSummary(summary: string): string {
     const noun = n === 1 ? word : word + ending;
     return (n === 0 ? "no" : count) + " " + lead + noun;
   });
-  text = text.replace(/\bSHARE_LINK\b/g, "share link");
-  return text.replace(/ to EMAIL\b/g, " to email");
+  const words = (token: string) => (KNOWN.has(token) ? codeInSentence(token) : token);
+  text = text.replace(STAGE, (_all, a: string, b: string, c: string, d: string) => a + words(b) + c + words(d));
+  for (const place of PLACES) text = text.replace(place, (_all, a: string, b: string, c: string) => a + words(b) + c);
+  return text.replace(/\bSHARE_LINK\b/g, "share link").replace(/ to EMAIL\b/g, " to email");
 }

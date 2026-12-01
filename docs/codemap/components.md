@@ -264,6 +264,18 @@ src/components/ui/TableToolbar.tsx — Shared list toolbar: search and filters o
 src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
 src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
-src/components/ui/WarnedDateInput.tsx — Date or date-and-time box that warns, without blocking, when the date is over five years away
+src/components/ui/WarnedDateInput.tsx — Date box (DateInput) that warns, without blocking, when the date is over five years away
 src/components/ui/field-label-context.ts — React context holding the Field label id
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
+src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages
+src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026 or day-first 01/12/2026, posts YYYY-MM-DD, with a calendar button
+src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
+src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box (not a date, before min, after max)
+src/components/ui/date-input-text.ts — A YYYY-MM-DD day as the text the date box shows
+src/components/ui/statusLabel.test.ts — Tests for statusLabel
+src/components/ui/date-input-wire.ts — What the date box posts: empty, an ISO day, or the text as typed
+src/components/ui/date-input-typing.ts — What a parent hears while the date box is typed in
+src/components/ui/date-input-leave.ts — What the date box does on leaving: app format, or keep and pass up unreadable text
+src/components/ui/date-input-sync.ts — The text a controlled date box should show for a new value, or null
+src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
+src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
