@@ -170,8 +170,11 @@ describe("create company proposal", () => {
       createCompanyProposalTool.run(agent, { uen: "201100121P", name: "Nric Pte. Ltd.", reason: "Holder S1234567A" }),
     ).rejects.toThrow(/Remove ID numbers/);
     await expect(
-      createCompanyProposalTool.run(agent, { uen: "201100143M", name: "Ssic Pte. Ltd.", reason: "Check the code.", primarySsicCode: "S1234567D" }),
+      createCompanyProposalTool.run(agent, { uen: "201100143M", name: "Ssic Pte. Ltd.", reason: "Check the code.", primarySsicDescription: "S1234567D" }),
     ).rejects.toThrow(/Remove ID numbers/);
+    await expect(
+      (async () => createCompanyProposalTool.run(agent, { uen: "201100144L", name: "Ssic Pte. Ltd.", reason: "Check the code.", primarySsicCode: "S1234567D" }))(),
+    ).rejects.toThrow(/5-digit SSIC code/);
     await expect(
       createCompanyProposalTool.run(agent, { uen: "201100132N", name: "Owner Pte. Ltd.", reason: "Owner check.", ownerUserId: "not-a-member" }),
     ).rejects.toThrow(/Choose an owner/);

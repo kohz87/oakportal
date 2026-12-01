@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { FormFieldType } from "@/generated/prisma/enums";
 import { revealReasonSchema } from "@/lib/validation/reveal-reason-schema";
+import { choiceCountMessage } from "./choice-count-message";
 import { MAPPING_TARGET_KEYS } from "./mapping-targets";
 
 const FIELD_TYPES = Object.values(FormFieldType) as [FormFieldType, ...FormFieldType[]];
@@ -30,6 +31,9 @@ export const addFormFieldSchema = z.object({
   label: z.string().trim().min(1, "Give the question a label.").max(200),
   isRequired: z.boolean().default(false),
   choices: choiceList.default([]),
+}).superRefine((value, ctx) => {
+  const message = choiceCountMessage(value.type, value.choices);
+  if (message) ctx.addIssue({ code: "custom", path: ["choices"], message });
 });
 
 export const updateFormFieldSchema = z.object({

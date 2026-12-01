@@ -570,7 +570,7 @@ src/app/(staff)/tasks/_lib/weekday-due-label.ts — Due date with its weekday, s
 ## src/app/(staff)/tasks/actions
 src/app/(staff)/tasks/actions/cancel-task-action.ts — Cancels a task with the typed reason
 src/app/(staff)/tasks/actions/complete-task-stage-action.ts — Completes one stage with its outcome (when the stage type has one) and any notes
-src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the New task dialog
+src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the Create task dialog, with the typed title and a company or an explicit no-company choice
 src/app/(staff)/tasks/actions/is-status-change.ts — Type guard for a valid task status change name
 src/app/(staff)/tasks/actions/mark-task-failed-action.ts — Server action that marks a task failed with a reason
 src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, completes, marks waiting on the client, retries or reopens a task (cancel has its own action because it needs a reason)
@@ -641,6 +641,8 @@ src/app/(staff)/tasks/actions/hand-stage-to-score-action.ts — server action: A
 src/app/(staff)/tasks/actions/send-stage-form-action.ts — server action: Form request stage sends the form link
 src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Document request stage sends the request
 src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage
+src/app/(staff)/tasks/actions/new-task-errors.test.ts — Test for the Create task form checks
+src/app/(staff)/tasks/actions/new-task-errors.ts — Checks the Create task form: a title, and a company or an explicit no-company choice
 src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.ts — Edit task company options; archived company shown with "(archived)"

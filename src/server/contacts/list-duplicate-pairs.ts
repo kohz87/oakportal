@@ -22,16 +22,13 @@ export interface DuplicatePairView extends DuplicatePair {
 export async function listDuplicatePairs(ctx: Ctx): Promise<DuplicatePairView[]> {
   await requirePermission(ctx, "contacts", "read");
   const db = getScopedDb(ctx);
-  // The database finds the hashes and names held by more than one live contact; only those contacts are loaded.
-  const [sharedHashes, sharedNames] = await Promise.all([
-    db.contact.groupBy({ by: ["idNumberHash"], where: { deletedAt: null, idNumberHash: { not: null } }, having: { idNumberHash: { _count: { gt: 1 } } } }),
-    db.contact.groupBy({ by: ["canonicalName"], where: { deletedAt: null, canonicalName: { not: null } }, having: { canonicalName: { _count: { gt: 1 } } } }),
-  ]);
-  const hashes = sharedHashes.flatMap((row) => (row.idNumberHash === null ? [] : [row.idNumberHash]));
-  const names = sharedNames.flatMap((row) => (row.canonicalName === null ? [] : [row.canonicalName]));
-  if (hashes.length === 0 && names.length === 0) return [];
+  // Names are compared loosely (case, spacing, punctuation, brackets, company endings), which the database cannot do, so
+  // every live contact's name and hash is read first; only the contacts that share one with another are loaded in full.
+  const everyone = await db.contact.findMany({ where: { deletedAt: null }, select: { id: true, fullName: true, idNumberHash: true } });
+  const candidateIds = sharedIdentityIds(everyone);
+  if (candidateIds.size < 2) return [];
   const live = await db.contact.findMany({
-    where: { deletedAt: null, OR: [{ idNumberHash: { in: hashes } }, { canonicalName: { in: names } }] },
+    where: { deletedAt: null, id: { in: [...candidateIds] } },
     select: {
       id: true,
       fullName: true,
@@ -44,9 +41,7 @@ export async function listDuplicatePairs(ctx: Ctx): Promise<DuplicatePairView[]>
       createdAt: true,
     },
   });
-  const sharedIds = sharedIdentityIds(live);
-  const contacts = live.filter((contact) => sharedIds.has(contact.id));
-  if (contacts.length < 2) return [];
+  const contacts = live;
 
   const ids = contacts.map((contact) => contact.id);
   const [details, decisions, links] = await Promise.all([

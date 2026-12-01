@@ -1,3 +1,5 @@
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
+
 export const RATE_SOURCE_FILTERS = ["ALL", "MANUAL", "MAS_DAILY", "MAS_MONTHLY"] as const;
 export type RateSourceFilter = (typeof RATE_SOURCE_FILTERS)[number];
 
@@ -6,6 +8,8 @@ export type RateFilters = {
   source: RateSourceFilter;
   from: string;
   to: string;
+  // Set when To is before From. Neither date is applied, and the page says why.
+  rangeMessage: string | null;
 };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,12 +22,16 @@ export function parseRateFilters(raw: Record<string, string | string[] | undefin
   };
   const currency = first("currency").trim().toUpperCase();
   const source = first("source");
-  const from = first("from");
-  const to = first("to");
+  const fromText = first("from");
+  const toText = first("to");
+  const from = DAY.test(fromText) ? fromText : "";
+  const to = DAY.test(toText) ? toText : "";
+  const rangeMessage = dateRangeMessage(from, to);
   return {
     currency: /^[A-Z]{3}$/.test(currency) ? currency : "",
     source: (RATE_SOURCE_FILTERS as readonly string[]).includes(source) ? (source as RateSourceFilter) : "ALL",
-    from: DAY.test(from) ? from : "",
-    to: DAY.test(to) ? to : "",
+    from: rangeMessage ? "" : from,
+    to: rangeMessage ? "" : to,
+    rangeMessage,
   };
 }

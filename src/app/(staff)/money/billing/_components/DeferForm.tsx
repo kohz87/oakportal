@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
+import { addCalendarDays } from "@/lib/deadlines/add-calendar-days";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import type { ActionState } from "../../../_shared/action-result";
@@ -24,8 +27,9 @@ export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps)
     <form action={formAction} className="svc-form">
       <input type="hidden" name="id" value={occurrenceId} />
       <Field label="New expected date">
-        <TextInput type="date" name="date" required defaultValue={currentDate} />
+        <TextInput type="date" name="date" required min={addCalendarDays(singaporeDayKey(new Date()), 1)} />
       </Field>
+      <p className="foot-note">Now expected {formatDayKey(currentDate)}. Choose a date after today.</p>
       <FieldMessages messages={errors.date} />
       <Field label="Reason">
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />

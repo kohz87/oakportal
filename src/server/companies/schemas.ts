@@ -21,6 +21,12 @@ const ADDRESS_TYPES = ["REGISTERED_OFFICE", "MAILING", "RESIDENTIAL", "BUSINESS"
 export const idSchema = z.string().trim().min(1).max(64);
 const textSchema = z.string().trim().min(1).max(200);
 const shortText = z.string().trim().max(200).nullable().optional();
+// An SSIC activity code is exactly five digits.
+// A blank code means none.
+const ssicCode = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+  z.string().trim().regex(/^\d{5}$/, "Enter the 5-digit SSIC code, for example 62011.").nullable().optional(),
+);
 const longText = z.string().trim().max(2000).nullable().optional();
 const noteText = z.string().max(20000).nullable().optional();
 const currencyCode = z.string().trim().length(3).toUpperCase();
@@ -70,9 +76,9 @@ const companyProfileFields = z.object({
   entityType: z.enum(ENTITY_TYPES).optional(),
   status: z.enum(COMPANY_STATUSES).optional(),
   riskRating: z.enum(RISK_RATINGS).optional(),
-  primarySsicCode: shortText,
+  primarySsicCode: ssicCode,
   primarySsicDescription: shortText,
-  secondarySsicCode: shortText,
+  secondarySsicCode: ssicCode,
   secondarySsicDescription: shortText,
   financialYearEndDay: z.number().int().min(1).max(31).nullable().optional(),
   financialYearEndMonth: z.number().int().min(1).max(12).nullable().optional(),

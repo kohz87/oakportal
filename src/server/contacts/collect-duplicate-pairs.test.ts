@@ -89,4 +89,44 @@ describe("collectDuplicatePairs", () => {
     expect(collectDuplicatePairs(contacts, details, [stored])).toHaveLength(0);
     expect(duplicatePairKey("b", "a")).toBe("a|b");
   });
+
+  it("matches names ignoring case, spacing and punctuation when an email is shared", () => {
+    const pairs = collectDuplicatePairs(
+      [contact("a", "Tan  Wei-Ming"), contact("b", "TAN WEI MING")],
+      [
+        { contactId: "a", detailType: "EMAIL", value: "wm@x.example" },
+        { contactId: "b", detailType: "EMAIL", value: "wm@x.example" },
+      ],
+      [],
+    );
+    expect(pairs.map((p) => p.reasons)).toEqual([["SAME_NAME_AND_CONTACT"]]);
+  });
+
+  it("pairs two companies whose names differ only by an ending or an (ACRA) tag, with no shared email", () => {
+    const corporate = (id: string, name: string) => contact(id, name, { contactType: "CORPORATE", canonicalName: name.toLowerCase() });
+    const pairs = collectDuplicatePairs(
+      [corporate("a", "Kopi Lane Pte. Ltd."), corporate("b", "Kopi Lane Pte Ltd (ACRA)"), corporate("c", "Kopi Lanes Pte Ltd")],
+      [],
+      [],
+    );
+    expect(pairs.map((p) => [p.leftContactId, p.rightContactId, p.reasons])).toEqual([["a", "b", ["SIMILAR_NAME"]]]);
+  });
+
+  it("does not pair two people whose names only match loosely and who share nothing", () => {
+    expect(collectDuplicatePairs([contact("a", "Tan Wei Ming"), contact("b", "tan wei-ming")], [], [])).toHaveLength(0);
+  });
+
+  it("pairs two companies with the very same name, however the name is written, with no shared email", () => {
+    const corporate = (id: string, name: string, canonicalName: string | null) => contact(id, name, { contactType: "CORPORATE", canonicalName });
+    const pairs = collectDuplicatePairs(
+      [corporate("a", "Kopi Lane Pte Ltd", "kopi lane pte ltd"), corporate("b", "Kopi Lane Pte Ltd", "kopi lane pte ltd"), corporate("c", "KOPI-LANE PTE. LTD.", null)],
+      [],
+      [],
+    );
+    expect(pairs.map((p) => [p.leftContactId, p.rightContactId, p.reasons])).toEqual([
+      ["a", "b", ["SIMILAR_NAME"]],
+      ["a", "c", ["SIMILAR_NAME"]],
+      ["b", "c", ["SIMILAR_NAME"]],
+    ]);
+  });
 });

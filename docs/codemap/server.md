@@ -1562,7 +1562,6 @@ src/server/esigning/event-change.ts — Reads the "change" note from event metad
 src/server/esigning/public/access-code-locked-message.ts — The signer-facing locked text
 src/server/esigning/public/certificate-event-label.test.ts — Certificate wording test
 src/server/esigning/public/lock-access-code.ts — Guarded lock write that an unlock cannot be undone by
-src/server/tasks/build-task-title.ts — Builds the task title from the checked pipeline and company names
 src/server/intake/extraction/bizfile-model-choice.ts — The BizFile AI model choices (Auto, Mistral, GPT, Claude, Gemini), their labels and zod schema
 src/server/intake/extraction/pick-configured-model.test.ts — Its test
 src/server/intake/extraction/pick-configured-model.ts — Picks the connector model that names the chosen family
@@ -1712,7 +1711,9 @@ src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a
 src/server/contacts/build-contact-where.ts — Contact list where clause (type, search, ID hash), shared by the list and the count
 src/server/contacts/check-id-number.ts — Zod refinement that checks the NRIC/FIN check letter when the ID type is NRIC or FIN
 src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search and type as the list (pager total)
+src/server/contacts/find-similar-contacts.ts — Finds existing contacts that look like a contact about to be added (matching name, email or phone)
 src/server/contacts/id-number-problem.ts — One shared rule: message for an NRIC/FIN number with a wrong check letter, or null
+src/server/contacts/name-match-reason.ts — Says why two contacts with matching names are a possible duplicate, if they are
 src/server/esigning/public/is-draft-edit.test.ts — Tests for it
 src/server/esigning/public/is-draft-edit.ts — Decides whether a CORRECTED event is a pre-send draft edit
 src/server/forms/public/page-field-errors.test.ts — Tests it.
@@ -1725,6 +1726,8 @@ src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-f
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
 src/server/forms/public/upload-rejected-text.ts — The reason line shown under a file question whose file failed the type or size check.
 src/server/forms/public/submit-token-from-form.ts — Reads the hidden "submit" token from a posted public form
+src/server/forms/choice-count-message.test.ts — Test for the two-choices rule on choice questions
+src/server/forms/choice-count-message.ts — The message for a Single or Multiple choice question with fewer than two choices, or null
 src/server/forms/submission-id-for-token.ts — Derives a deterministic submission id from a one-time submit token
 src/server/forms/list-forms.test.ts — Test that counts use groupBy
 src/server/forms/validate-field-answer.test.ts — Unit tests for ID-number form answers
@@ -1744,6 +1747,7 @@ src/server/esigning/public/notify-completion-certificate.test.ts — CC and extr
 src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
 src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer
 src/server/admin-identity/check-agent-member-change.ts — raw-client check that an agent member change is not on the token creator, the last Admin or an MCP-granted role
+src/server/billing/date-rules.test.ts — Test for the billing defer date and reversed date range rules
 src/server/billing/describe-occurrence-for-agent.ts — reads a billing occurrence for an agent proposal: status, expected day and label
 src/server/communication/resolve-client-email-recipients.ts — resolves contact ids to live email addresses on the server, all or nothing
 src/server/communication/send-client-email.ts — emails chosen contacts of one live company and logs the communication
@@ -1791,6 +1795,8 @@ src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
 src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing and Date to check filters
+src/server/companies/assert-shareholder-total.ts — Refuses a shareholder save that would take current holdings past 100 %
+src/server/companies/company-fields.test.ts — Test for the SSIC code and company name limits
 src/server/companies/shareholder-percentage.test.ts — Shareholder percentage must be 0 to 100
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits

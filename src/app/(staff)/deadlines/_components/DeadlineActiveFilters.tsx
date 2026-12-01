@@ -1,4 +1,5 @@
 import { ActiveFilterChips, type ActiveFilterItem, type SelectOption } from "@/components/ui";
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
 import { optionLabel as labelOf } from "../../_shared/option-label";
@@ -22,5 +23,11 @@ export function DeadlineActiveFilters({ search, companies, owners }: DeadlineAct
   if (search.ownerId) items.push({ key: "owner", label: "Owner: " + labelOf(owners, search.ownerId), href: without({ ownerId: undefined }) });
   if (search.from) items.push({ key: "from", label: "From " + dayLabel(search.from), href: without({ from: undefined }) });
   if (search.to) items.push({ key: "to", label: "To " + dayLabel(search.to), href: without({ to: undefined }) });
-  return <ActiveFilterChips items={items} />;
+  const rangeMessage = search.reversedRange ? dateRangeMessage(search.reversedRange.from, search.reversedRange.to) : null;
+  return (
+    <>
+      <ActiveFilterChips items={items} />
+      {rangeMessage ? <p className="form-error" role="alert">{rangeMessage} The dates were not applied.</p> : null}
+    </>
+  );
 }

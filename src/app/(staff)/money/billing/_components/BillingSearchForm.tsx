@@ -1,7 +1,7 @@
 "use client";
 
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, MoreMenu, SelectInput, TextInput, type SelectOption } from "@/components/ui";
+import { Button, DateRangeFields, MoreMenu, SelectInput, type SelectOption } from "@/components/ui";
 import type { OccurrenceFilter } from "@/server/billing/billing-types";
 
 export interface BillingSearchFormProps {
@@ -23,8 +23,7 @@ export function BillingSearchForm({ filter, companies, families }: BillingSearch
             {filter.q ? <input type="hidden" name="q" value={filter.q} /> : null}
             {companies ? <CompanyPicker name="companyId" aria-label="Company" options={companies} defaultValue={filter.companyId ?? ""} emptyLabel="All companies" /> : null}
             <SelectInput name="family" aria-label="Service family" options={familyOptions} defaultValue={filter.family ?? ""} />
-            <TextInput name="from" type="date" aria-label="Expected from" defaultValue={filter.from ?? ""} />
-            <TextInput name="to" type="date" aria-label="Expected to" defaultValue={filter.to ?? ""} />
+            <DateRangeFields fromName="from" toName="to" fromLabel="Expected from" toLabel="Expected to" defaultFrom={filter.from ?? ""} defaultTo={filter.to ?? ""} />
             <Button type="submit" variant="primary" size="sm">Apply</Button>
           </form>
         )}

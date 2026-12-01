@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY_ADDRESS_KEY } from "../appliers/field-keys";
 import { buildBizfileFieldDrafts, type CompanySnapshot } from "./bizfile-field-drafts";
+import { bizfileExtractionSchema } from "./bizfile-extraction-schema";
 import { buildBizfileFlags } from "./bizfile-flags";
 
 const CURRENT: CompanySnapshot = {
@@ -56,5 +57,13 @@ describe("buildBizfileFlags", () => {
   it("flags a UEN already held by another company as a possible duplicate", () => {
     const flags = buildBizfileFlags({ extractedUen: "201900001Z", companyUen: "201900001Z", otherCompanyName: "Harbourline Logistics Pte. Ltd." });
     expect(flags).toEqual(["This UEN is already on another company in this workspace: Harbourline Logistics Pte. Ltd.. Possible duplicate."]);
+  });
+});
+
+describe("BizFile SSIC code", () => {
+  it("keeps a five-digit code and drops anything else", () => {
+    expect(bizfileExtractionSchema.parse({ primarySsicCode: "62011" }).primarySsicCode).toBe("62011");
+    for (const bad of ["6201", "62O11", "620111", "", "S1234567D"]) expect(bizfileExtractionSchema.parse({ primarySsicCode: bad }).primarySsicCode).toBeNull();
+    expect(bizfileExtractionSchema.parse({ primarySsicCode: null }).primarySsicCode).toBeNull();
   });
 });

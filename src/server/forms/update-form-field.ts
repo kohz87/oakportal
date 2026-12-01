@@ -1,6 +1,8 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { ValidationError } from "@/lib/errors";
+import { choiceCountMessage } from "./choice-count-message";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertConditionOrder } from "./assert-condition-order";
 import { parseFieldCondition } from "./parse-field-condition";
@@ -28,6 +30,8 @@ export async function updateFormField(ctx: Ctx, input: unknown) {
       })),
     );
   }
+  const choiceProblem = data.choices === undefined ? null : choiceCountMessage(field.type, data.choices);
+  if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
   const options = data.choices !== undefined
     ? toFieldOptionsJson({ ...readFieldOptions(field.options), choices: data.choices })
     : undefined;

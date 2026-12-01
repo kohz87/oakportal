@@ -33,7 +33,7 @@ export function CompanyFormAddressCard({ values, errors }: CompanyFormCardProps)
       </div>
       <div className="grid co-field-grid">
         <Field label="Primary activity (SSIC)">
-          <TextInput name="primarySsicCode" placeholder="62011" defaultValue={values.primarySsicCode} />
+          <TextInput name="primarySsicCode" inputMode="numeric" maxLength={5} placeholder="5 digits" defaultValue={values.primarySsicCode} />
           <FieldError message={firstFieldError(errors, ["primarySsicCode"])} />
         </Field>
         <Field label="Activity description">

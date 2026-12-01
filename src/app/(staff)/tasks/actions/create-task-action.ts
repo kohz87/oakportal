@@ -2,27 +2,29 @@
 
 import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
-import { buildTaskTitle } from "@/server/tasks/build-task-title";
+import { summariseFieldErrors } from "@/lib/validation/summarise-field-errors";
 import { createTask } from "@/server/tasks/create-task";
 import type { ActionResult, ActionState } from "../../_shared/action-result";
 import { formText } from "../../_shared/form-text";
 import { mapActionError } from "../../_shared/map-action-error";
+import { newTaskErrors } from "./new-task-errors";
 
-// Creates a task from the New task dialog. Without a pipeline the task goes into the ad hoc pipeline.
+// Creates a task from the Create task dialog. It needs a title and a company (or the explicit choice of no company).
+// Without a pipeline the task goes into the ad hoc pipeline.
 export async function createTaskAction(_previous: ActionState, formData: FormData): Promise<ActionResult<{ taskId: string }>> {
+  const title = formText(formData, "title") ?? "";
+  const companyId = formText(formData, "companyId") ?? "";
+  const fieldErrors = newTaskErrors({ title, companyId, noCompany: formData.get("noCompany") === "on" });
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, error: summariseFieldErrors(fieldErrors), fieldErrors };
   try {
     const ctx = await requireCtx();
-    // The title is built here from the checked pipeline and company; any title in the form is ignored.
-    const companyId = formText(formData, "companyId") ?? null;
-    const pipelineVersionId = formText(formData, "pipelineVersionId");
-    const title = await buildTaskTitle(ctx, { pipelineVersionId, companyId });
     const result = await createTask(ctx, {
       title,
-      companyId,
+      companyId: companyId || null,
       ownerId: formText(formData, "ownerId") ?? null,
       dueDate: formText(formData, "dueDate") ?? null,
       priority: formText(formData, "priority") ?? "MEDIUM",
-      pipelineVersionId,
+      pipelineVersionId: formText(formData, "pipelineVersionId"),
     });
     if (!("id" in result)) return { ok: false, error: "This task needs approval before it starts.", fieldErrors: {} };
     revalidatePath("/tasks", "layout");

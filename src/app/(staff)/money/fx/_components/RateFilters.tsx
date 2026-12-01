@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, MoreMenu, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateRangeFields, MoreMenu, SelectInput, TextInput } from "@/components/ui";
 import type { RateFilters as Filters } from "../_lib/parse-rate-filters";
 
 const SOURCE_OPTIONS = [
@@ -19,8 +19,7 @@ export function RateFilters({ filters }: { filters: Filters }) {
         <form method="get" className="money-form" role="search" aria-label="Filter rates">
           <TextInput name="currency" aria-label="Currency" defaultValue={filters.currency} placeholder="Currency, for example USD" maxLength={3} />
           <SelectInput name="source" aria-label="Source" defaultValue={filters.source} options={SOURCE_OPTIONS} />
-          <TextInput name="from" type="date" aria-label="From" defaultValue={filters.from} />
-          <TextInput name="to" type="date" aria-label="To" defaultValue={filters.to} />
+          <DateRangeFields fromName="from" toName="to" fromLabel="From" toLabel="To" defaultFrom={filters.from} defaultTo={filters.to} />
           <Button type="submit" variant="primary" size="sm">Apply</Button>
         </form>
       )}

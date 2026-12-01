@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
+import { Button, Field, SelectInput, TextArea, TextInput, WarnedDateInput, type SelectOption } from "@/components/ui";
 import { logCommunicationAction, type LogCommunicationState } from "../actions/log-communication-action";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
@@ -62,7 +62,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
         <FieldMessages messages={errors.direction} />
       </Field>
       <Field label="When (optional)">
-        <TextInput name="sentAt" type="datetime-local" />
+        <WarnedDateInput name="sentAt" type="datetime-local" />
         <FieldMessages messages={errors.sentAt} />
       </Field>
       <Field label="Subject (optional)">

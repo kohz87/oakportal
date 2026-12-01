@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { rateTextToScaled } from "./rate-text-to-scaled";
 
 const isoCode = z
@@ -32,7 +33,7 @@ export const listRatesSchema = z.object({
   source: z.enum(["ALL", "MANUAL", "MAS_DAILY", "MAS_MONTHLY"]).optional(),
   from: dayKey.optional(),
   to: dayKey.optional(),
-});
+}).refine((value) => !dateRangeMessage(value.from, value.to), { message: "The To date can't be before the From date.", path: ["to"] });
 
 export const createManualRateSchema = z.object({
   sourceCurrency: manualCode,

@@ -1241,6 +1241,7 @@ src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component
 src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
 src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
 src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
+src/app/(staff)/money/billing/_lib/billing-range-message.ts — The message for a billing From/To range in the address that has To before From
 src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection context
 src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
 src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
@@ -1733,6 +1734,7 @@ src/app/(staff)/_shared/use-toasted-action.ts — Hook wrapping a form action wi
 src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Shares the company between the upload card and the settings card
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.test.ts — Its test
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.ts — Decides when a BizFile is sent
+src/app/(staff)/contacts/_components/PossibleMatchWarning.tsx — Warning on Add contact listing existing contacts that look the same, with Create anyway
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.test.ts — Its test
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.ts — Caps the duplicates dialog at 50 pairs
 src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.test.ts — Its test
@@ -1740,6 +1742,7 @@ src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.ts — Deci
 src/app/(staff)/setup/backup/_lib/read-schedule-frequency.test.ts — Its test
 src/app/(staff)/setup/backup/_lib/read-schedule-frequency.ts — Reads Off, Every day or Every week and refuses anything else
 src/app/(staff)/acra/_components/AcraProspectDialog.tsx — Dialog opened by an ACRA row click for an entity that is not a client yet; offers Add as prospect
+src/app/(staff)/companies/[id]/_components/ShareholderPercentField.tsx — Percentage-held box that warns live when the company's shareholdings would pass 100 %
 src/app/(staff)/companies/[id]/_components/format-audit-when.test.ts — Its test
 src/app/(staff)/companies/[id]/_components/format-audit-when.ts — Audit When cell text, "25 Nov 2026 11:24" with no comma
 src/app/(staff)/documents/vault/_lib/normal-money-text.ts — Turns an amount into comparable cents text
@@ -1898,6 +1901,10 @@ src/app/(staff)/_shared/claim-submit.test.ts — Tests for the double-submit gua
 src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips browser checks and starts disabled before the page is ready
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
 src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages
+src/app/(staff)/contacts/actions/possible-match-failure.ts — The form result that says an existing contact looks like the one being added
+src/app/(staff)/contacts/actions/read-possible-matches.ts — Reads the possible matches out of a form result, if it has any
+src/app/(staff)/contacts/actions/is-confirmed-match.ts — Says whether Create anyway still matches the name, email and phone that were warned about
+src/app/(staff)/contacts/actions/is-confirmed-match.test.ts — Test for Create anyway only counting for the warned name, email and phone
 
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.

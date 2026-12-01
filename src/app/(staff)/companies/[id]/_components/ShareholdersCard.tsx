@@ -2,6 +2,7 @@ import { Card, DataTable, type DataColumn, type SelectOption } from "@/component
 import type { CompanyView } from "./company-view";
 import { AddShareholderButton } from "./AddShareholderButton";
 import { RemoveShareholderButton } from "./RemoveShareholderButton";
+import { percentToHundredths } from "@/lib/companies/percent-to-hundredths";
 import { sharesText } from "./shares-text";
 
 type HolderRow = {
@@ -25,6 +26,9 @@ export function ShareholdersCard({ companyId, view, contactOptions }: Shareholde
     shares: sharesText(holder.numberOfShares),
     held: (holder.percentageHeld ? holder.percentageHeld + "%" : "Not set") + (holder.isCurrent ? "" : " (former)"),
   }));
+  const currentTotal = String(
+    view.shareholders.filter((holder) => holder.isCurrent).reduce((sum, holder) => sum + percentToHundredths(holder.percentageHeld), 0) / 100,
+  );
   const columns: DataColumn<HolderRow>[] = [
     { key: "name", label: "Name", render: (row) => <b>{row.name}</b> },
     { key: "shares", label: "Shares", numeric: true },
@@ -33,7 +37,7 @@ export function ShareholdersCard({ companyId, view, contactOptions }: Shareholde
   return (
     <Card
       title="Shareholders"
-      actions={<AddShareholderButton companyId={companyId} contacts={contactOptions} />}
+      actions={<AddShareholderButton companyId={companyId} contacts={contactOptions} currentTotal={currentTotal} />}
     >
       <DataTable
         columns={columns}

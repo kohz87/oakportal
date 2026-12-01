@@ -1,4 +1,5 @@
 import { mapAcraEntityType } from "@/lib/companies/map-acra-entity-type";
+import { ssicOrNull } from "@/lib/companies/ssic-or-null";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -60,7 +61,7 @@ export async function loadAcraPrefill(ctx: Ctx, uen: string): Promise<AcraPrefil
     name: row.entityName,
     entityType: mapAcraEntityType(row.entityType, row.companyTypeDescription ?? ""),
     incorporationDate: /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null,
-    primarySsicCode: row.primarySsicCode || null,
+    primarySsicCode: ssicOrNull(row.primarySsicCode),
     primarySsicDescription: row.primarySsicDescription || null,
     registeredAddress: address,
     dataAsOf: row.dataAsOf,

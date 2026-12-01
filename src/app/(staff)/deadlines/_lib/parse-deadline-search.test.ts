@@ -14,7 +14,12 @@ describe("parseDeadlineSearch", () => {
 
   it("keeps valid day keys and drops a range that runs backwards", () => {
     expect(parseDeadlineSearch({ from: "2026-11-01", to: "2026-11-30" })).toMatchObject({ from: "2026-11-01", to: "2026-11-30" });
-    expect(parseDeadlineSearch({ from: "2026-12-01", to: "2026-11-30" })).toMatchObject({ from: undefined, to: undefined });
+    expect(parseDeadlineSearch({ from: "2026-12-01", to: "2026-11-30" })).toMatchObject({
+      from: undefined,
+      to: undefined,
+      reversedRange: { from: "2026-12-01", to: "2026-11-30" },
+    });
+    expect(parseDeadlineSearch({ from: "2026-11-01", to: "2026-11-30" }).reversedRange).toBeUndefined();
     expect(parseDeadlineSearch({ from: "01/11/2026" })).toMatchObject({ from: undefined });
   });
 

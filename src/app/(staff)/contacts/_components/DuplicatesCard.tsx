@@ -21,6 +21,7 @@ export interface DuplicatesCardProps {
 const REASON_LABEL: Record<string, string> = {
   SAME_ID_NUMBER: "Same ID number",
   SAME_NAME_AND_CONTACT: "Same name and a shared email or phone",
+  SIMILAR_NAME: "Very similar company name",
 };
 
 // Possible duplicates of this contact. Hidden when there are none.

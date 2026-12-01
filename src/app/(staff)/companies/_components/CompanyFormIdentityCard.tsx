@@ -1,4 +1,4 @@
-import { Card, Field, SelectInput, TextInput } from "@/components/ui";
+import { Card, CountedTextInput, Field, SelectInput, TextInput } from "@/components/ui";
 import { CompanyStatusField } from "./CompanyStatusField";
 import { ENTITY_TYPE_OPTIONS } from "../_lib/company-options";
 import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
@@ -20,7 +20,7 @@ export function CompanyFormIdentityCard({ values, errors, editing }: CompanyForm
           <FieldError message={firstFieldError(errors, ["uen"])} />
         </Field>
         <Field label="Name">
-          <TextInput name="name" required placeholder="Example Pte. Ltd." defaultValue={values.name} />
+          <CountedTextInput name="name" limit={200} required placeholder="Example Pte. Ltd." defaultValue={values.name} />
           <FieldError message={firstFieldError(errors, ["name"])} />
         </Field>
         <Field label="Entity type">

@@ -7,9 +7,10 @@ import { AddShareholderForm } from "./AddShareholderForm";
 export interface AddShareholderButtonProps {
   companyId: string;
   contacts: SelectOption[];
+  currentTotal: string;
 }
 
-export function AddShareholderButton({ companyId, contacts }: AddShareholderButtonProps) {
+export function AddShareholderButton({ companyId, contacts, currentTotal }: AddShareholderButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
@@ -19,7 +20,7 @@ export function AddShareholderButton({ companyId, contacts }: AddShareholderButt
       </Button>
       <Dialog open={open} onClose={close} label="Add shareholder">
         <h2>Add shareholder</h2>
-        <AddShareholderForm companyId={companyId} contacts={contacts} onDone={close} />
+        <AddShareholderForm companyId={companyId} contacts={contacts} currentTotal={currentTotal} onDone={close} />
       </Dialog>
     </>
   );

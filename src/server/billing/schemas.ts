@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { isRealDayKey } from "@/lib/time/is-real-day-key";
+import { dateRangeMessage } from "@/lib/validation/date-range-message";
 import { BILLING_BULK_LIMIT } from "./billing-limits";
 import { BILLING_STATUS_TABS, POSTPAID_TRIGGERS } from "./billing-constants";
 import { timingRules } from "./timing-rules";
@@ -74,7 +76,9 @@ export const setBillingDispositionSchema = z.discriminatedUnion("disposition", [
   z.object({ clientServiceId: id, disposition: z.literal("REVIEW_AGAIN") }),
 ]);
 export const waiveOccurrenceSchema = z.object({ id, reason });
-export const deferOccurrenceSchema = z.object({ id, date: dayKey, reason });
+// A deferred date must be in the future: today and earlier days are refused (checked against today in Singapore).
+const futureDayKey = dayKey.refine((day) => day > singaporeDayKey(new Date()), "Choose a date after today.");
+export const deferOccurrenceSchema = z.object({ id, date: futureDayKey, reason });
 export const reopenOccurrenceSchema = z.object({ id });
 export const enterQuantitySchema = z.object({ id, quantity: quantityText });
 
@@ -86,6 +90,8 @@ export const billingFilterSchema = z.object({
   from: dayKey.optional(),
   to: dayKey.optional(),
   family: z.string().trim().max(200).optional(),
-});
+}).refine((value) => !dateRangeMessage(value.from, value.to), { message: "The To date can't be before the From date.", path: ["to"] });
 
-export const generateBillingSchema = z.object({ from: dayKey, to: dayKey });
+export const generateBillingSchema = z
+  .object({ from: dayKey, to: dayKey })
+  .refine((value) => !dateRangeMessage(value.from, value.to), { message: "The To date can't be before the From date.", path: ["to"] });

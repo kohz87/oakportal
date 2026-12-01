@@ -31,7 +31,7 @@ export const createCompanyProposalTool = defineMcpTool({
     entityType: z.enum(COMPANY_ENTITY_TYPES).optional(),
     status: z.enum(Object.values(CompanyStatus) as [CompanyStatus, ...CompanyStatus[]]).optional(),
     incorporationDate: z.iso.date().optional(),
-    primarySsicCode: z.string().trim().max(200).optional(),
+    primarySsicCode: z.string().trim().regex(/^\d{5}$/, "Enter the 5-digit SSIC code, for example 62011.").optional(),
     primarySsicDescription: z.string().trim().max(200).optional(),
     financialYearEnd: z.object({ day: z.number().int().min(1).max(31), month: z.number().int().min(1).max(12) }).optional(),
     registeredAddress: registeredAddressSchema.omit({ effectiveFrom: true }).optional(),
