@@ -2,10 +2,11 @@ import { check } from "../lib/check.mjs";
 import { go } from "../lib/go.mjs";
 import { NAME } from "../lib/config.mjs";
 import { state } from "../lib/state.mjs";
+import { randomNric } from "../lib/random-nric.mjs";
 
 // 13. A contact's ID number stays masked until a reason is given, then shows and hides again on Hide now.
 export async function f13RevealIdNumber(page) {
-  const plain = "S1234567D";
+  const plain = randomNric();
   await go(page, "/contacts/new");
   await page.fill('[name="fullName"]', NAME + " Reveal " + state.stamp);
   await page.locator('[name="identificationType"]').selectOption("NRIC");

@@ -606,6 +606,7 @@ scripts/e2e/flows/f07-esign.mjs — opens the Issued documents menu to check the
 scripts/e2e/flows/f08-vault-invoice.mjs — uses the "Upload without AI extraction" checkbox and no Start upload click
 scripts/e2e/flows/f09-log-communication.mjs — E2E: log a call from the Matched emails More menu.
 scripts/e2e/flows/f10-home-cards.mjs — flow 10: Home shows its cards
+scripts/e2e/lib/random-nric.mjs — a random S-prefix NRIC with a correct check letter, so each e2e run creates a fresh contact
 scripts/e2e/lib/read-oakcloud-password.mjs — reads the backup password for flow 12 from the env or the file beside the backup (never printed)
 scripts/e2e/lib/wait-for-import-status.mjs — waits for a status pill label on the import page
 scripts/e2e/flows/f12-oakcloud-import.mjs — flow 12: upload, preview and import the fixture Oakcloud backup, then check both workspaces verified (runs only with E2E_OAKCLOUD_BACKUP)
