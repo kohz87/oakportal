@@ -2,7 +2,8 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, type DataColumn, StatusPill, useColumnVisibility } from "@/components/ui";
+import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, StatusPill, useColumnVisibility } from "@/components/ui";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatRelativeDate } from "@/lib/time/format";
 
 export interface GeneratedRow {
@@ -35,11 +36,19 @@ export interface GeneratedTableProps {
   /** The search, shown on the left of the same row as the Columns button. */
   toolbar: ReactNode;
   statusFilter: string;
+  /** The search text, so an empty result names it. */
+  searchText: string;
 }
 
 // The generated documents table. Each row opens the document; the Columns button chooses which columns show.
-export function GeneratedTable({ rows, toolbar, statusFilter }: GeneratedTableProps) {
+export function GeneratedTable({ rows, toolbar, statusFilter, searchText }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const empty = describeEmpty({
+    noun: "documents",
+    search: searchText,
+    filters: statusFilter === "all" ? [] : ["Status: " + humanizeEnum(statusFilter)],
+    firstRun: { title: "No generated documents yet", hint: "Generate documents from a template to see them here." },
+  });
   return (
     <>
       <div className="tools">
@@ -52,8 +61,9 @@ export function GeneratedTable({ rows, toolbar, statusFilter }: GeneratedTablePr
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/generated/" + row.id}
-        emptyText={statusFilter === "all" ? "No generated documents yet" : "No documents with this status"}
-        emptyHint={statusFilter === "all" ? "Generate documents from a template to see them here." : "Change the filter to see more."}
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href="/documents/generated" />}
       />
     </>
   );

@@ -3,3 +3,22 @@
 .filter-pop{top:42px;left:0;right:auto;min-width:240px;max-width:calc(100vw - 32px);padding:12px;gap:14px}
 .filter-pop label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .filter-chip{gap:6px;text-decoration:none}
+/* The one search box: a spinner while results catch up and its own clear button. */
+.search-field input::-webkit-search-cancel-button{display:none}
+.search-field .search-clear{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;flex:0 0 auto}
+.search-field .search-clear:hover{color:var(--ink)}
+.search-spin{width:14px;height:14px;border-radius:50%;border:2px solid light-dark(#E4E4E7,#34343B);border-top-color:var(--muted);animation:sp 0.8s linear infinite;flex:0 0 auto}
+@media(prefers-reduced-motion:reduce){.search-spin{animation-duration:2.4s}}
+/* While the list is behind the search box, its rows and pager cannot be clicked. */
+[data-searching="true"] :is(table.t tbody,.list,.qh-list,.board-col,.esg-cards){pointer-events:none;opacity:.55;transition:opacity .15s}
+/* The "Filtered by" line: chips, then Clear filters. */
+.filtered-by{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.filtered-by .chips{min-width:0}
+.filtered-by-label{font-size:13px;font-weight:600;color:var(--muted)}
+.empty .empty-clear{margin-top:4px}
+.date-range-field{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.filter-pop.filter-pop-right{left:auto;right:0}
+/* A chip that switches something on or off (the deadline filing types): on is filled with a tick, off is a plain outline. */
+.chip.chip-toggle{gap:6px}
+.chip.chip-toggle.on{background:var(--oakSoft);color:var(--ink);font-weight:700}
+.chip.chip-toggle:not(.on){font-weight:500;box-shadow:inset 0 0 0 1px light-dark(#D4D4D8,#45454D)}

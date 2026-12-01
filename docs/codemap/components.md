@@ -68,6 +68,7 @@ src/components/shell/notification-storage-key.ts — notificationStorageKey(): t
 src/components/shell/short-hash.ts — shortHash(): short non-secret fingerprint of a text
 
 ## src/components/ui
+src/components/ui/ActiveFilterChips.test.tsx — Tests for the Filtered by line
 src/components/ui/Avatar.tsx — Initials circle
 src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
@@ -81,15 +82,19 @@ src/components/ui/ChipGroup.tsx — Single or multi-select chip set
 src/components/ui/ColumnsChooser.tsx — Columns n/total button and checkbox popover (an empty-label option is the counted, unlisted action column)
 src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with white text (mockup .cmk)
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
+src/components/ui/EmptyClear.test.tsx — Tests for the Clear button under an emptied list
+src/components/ui/EmptyClear.tsx — The Clear button under a list that a search or filter emptied
+src/components/ui/SearchField.test.tsx — Tests for the search box: clear button and spinner
+src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
 src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
-src/components/ui/Dialog.tsx — Modal dialog
-src/components/ui/Drawer.tsx — Side drawer
-src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
 src/components/ui/Drawer.tsx — Side drawer with the same X button and discard question as Dialog
 src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
+src/components/ui/count-search-results.ts — How many results the page shows now, for the screen reader announcement
+src/components/ui/describe-empty.test.ts — Tests for describeEmpty
+src/components/ui/describe-empty.ts — The words for an empty list: names the active search and filters and says to clear them, or the first-use text
 src/components/ui/empty-line.ts — The one-line empty text: title and description as two sentences
 src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
@@ -122,16 +127,28 @@ src/components/ui/default-column-keys.ts — Column keys shown before the person
 src/components/ui/icons.ts — ICONS map of SVG markup from the prototype
 src/components/ui/index.ts — barrel now also exports MoreMenu
 src/components/ui/initials.ts — Initials from a name
+src/components/ui/is-company-scope-href.test.ts — Tests for isCompanyScopeHref
+src/components/ui/is-company-scope-href.ts — True for a link through the route that clears the top-bar company, which must be a plain link
+src/components/ui/is-search-stale.test.ts — Tests for isSearchStale
+src/components/ui/is-search-stale.ts — True while the results on screen do not match the text in the search box
+src/components/ui/live-search-href.test.ts — Tests for liveSearchHref
+src/components/ui/live-search-href.ts — The address after a search change: search set or removed, page dropped, other filters kept
+src/components/ui/mark-search-scope.ts — Dims the list and makes rows, tabs, tiles, chips and pager inert while search results are out of date
 src/components/ui/pick-visible-columns.test.ts — Tests for pickVisibleColumns
 src/components/ui/pick-visible-columns.ts — Filters DataTable columns to the visible keys
 src/components/ui/read-stored-columns.test.ts — Tests for readStoredColumns
 src/components/ui/read-stored-columns.ts — Reads saved column keys for a table
 src/components/ui/default-storage.ts — The browser localStorage, or null when unavailable
+src/components/ui/reconcile-live-search.test.ts — Tests for reconcileLiveSearch
+src/components/ui/reconcile-live-search.ts — What the search box does when the address changes from outside: follow it, or keep typing that is still waiting
 src/components/ui/resolve-visible-columns.test.ts — Tests for resolveVisibleColumns
 src/components/ui/resolve-visible-columns.ts — Works out which column keys to show (required ones stay); column option type with defaultHidden
+src/components/ui/schedule-live-search.test.ts — Tests for scheduleLiveSearch
+src/components/ui/schedule-live-search.ts — Applies a search change after a pause; a cleared box applies at once; returns a cancel function
 src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
+src/components/ui/use-live-search.ts — State of a search box that lives in the address: debounced typing, instant clear and Enter, follows outside changes, announces results
 src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert (through holdInert, so overlapping panels cannot leave it inert)
 src/components/ui/hold-inert.ts — holdInert(): makes elements inert and returns a release function; counted, so overlapping panels closing in any order never leave the menu inert
 src/components/ui/hold-inert.test.ts — Test: nested panels closing in either order leave the elements usable
@@ -145,9 +162,9 @@ src/components/ui/write-stored-columns.ts — Saves column keys for a table
 src/components/ui/with-search-param.ts — Returns a query string with one parameter set, or removed when blank
 src/components/ui/with-search-param.test.ts — Tests for withSearchParam
 src/components/ui/use-url-filter.ts — Hook returning setFilter(key, value): changes one URL search parameter with router.replace
-src/components/ui/InlineSearch.tsx — Compact search box for the .tools row; submits to the URL on Enter
+src/components/ui/InlineSearch.tsx — The search box above a list: live as you type, clear button resets the list, spinner and blocked clicks while results catch up
 src/components/ui/FilterPopover.tsx — The "Filters" pill button with an active count that opens a small popover of filter fields
-src/components/ui/ActiveFilterChips.tsx — Row of removable chips for active filters; each chip links to the same page without that filter
+src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable chips for active filters and a Clear filters link
 
 ## src/styles
 src/styles/auth.css — Sign-in and public page styles
@@ -161,7 +178,6 @@ src/styles/forms.css — forms screens styles (list cards, builder, drop-off, pr
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
-src/styles/nav.css — 900px top-bar rule as in the mockup; bell badge, notification read/unread look, menu divider (.pop-sep)
 src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
@@ -281,7 +297,7 @@ src/components/shell/focus-after-more.ts — Moves focus after a pick from the M
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
-src/components/ui/DateRangeFields.tsx — From and To date boxes that say so, and hold back the form, when To is before From
+src/components/ui/DateRangeFields.tsx — From and To date boxes with visible labels, that hold back the form when To is before From
 src/components/ui/Dialog.test.tsx — Tests for Dialog and Drawer: the X button and leaving it out
 src/components/ui/DialogCloseButton.tsx — The X button at the top right of a dialog or panel
 src/components/ui/DialogFrame.tsx — The bare dialog (scrim, panel, Escape, focus) that Dialog and ConfirmDialog are built on

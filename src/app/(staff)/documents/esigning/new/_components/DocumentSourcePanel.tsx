@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MoreMenu, SearchBox } from "@/components/ui";
+import { MoreMenu, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
 import { SourceSeg } from "./SourceSeg";
@@ -54,7 +54,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
       ) : (
         <>
           {searching && sourceRows.length > LONG_FROM ? (
-            <SearchBox placeholder="Search documents" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <SearchField placeholder="Search documents" value={query} onChange={setQuery} />
           ) : null}
           <PickerDocumentList
             rows={matches(sourceRows)}

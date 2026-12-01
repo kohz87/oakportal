@@ -16,6 +16,7 @@ import { VaultViewTabs } from "./_components/VaultViewTabs";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { readVaultListParams } from "./_lib/read-vault-list-params";
 import { buildVaultHref } from "./_lib/vault-href";
+import { vaultFilterLabels } from "./_lib/vault-filter-labels";
 import { toQueueRow } from "./_lib/to-queue-row";
 
 const VAULT_PAGE_SIZE = 50;
@@ -74,6 +75,8 @@ export default async function Page({ searchParams }: PageProps) {
               q={params.q}
               toolbar={<VaultFilterForm params={params} companies={companies} categories={categories} />}
               more={<VaultMoreFilters params={params} companies={companies} categories={categories} />}
+              filterLabels={vaultFilterLabels(params, companies, categories)}
+              clearHref={buildVaultHref(params, { q: "", status: "all", category: "", companyId: "" })}
             />
             <Pager page={page} pageSize={VAULT_PAGE_SIZE} total={list.total} baseHref={buildVaultHref(params, {})} noun={["document", "documents"]} />
           </section>

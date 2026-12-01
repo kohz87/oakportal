@@ -11,6 +11,9 @@ describe("readBillingFilter dates", () => {
     expect(filter.from).toBeUndefined();
     expect(filter.to).toBeUndefined();
   });
+  it("cuts a very long search", () => {
+    expect(readBillingFilter({ q: "x".repeat(500) }).q).toHaveLength(200);
+  });
   it("drops a reversed range instead of applying half of it", () => {
     const filter = readBillingFilter({ from: "2026-12-01", to: "2026-01-01" });
     expect(filter.from).toBeUndefined();

@@ -275,7 +275,6 @@ src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service draw
 src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
 src/app/(staff)/services/_components/ServicesFamilyChips.tsx — family filter chips
-src/app/(staff)/services/_components/ServicesSearchActive.tsx — The active client search on the services page as a removable chip
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status tabs with counts (Active, Paused, Ended, All); Archived moved to the "…" menu
 src/app/(staff)/services/_components/ServicesTable.tsx — Services table; the "…" Archived menu sits beside Columns
 
@@ -286,6 +285,8 @@ src/app/(staff)/services/_lib/enum-options.ts — The ENUM choices of a paramete
 src/app/(staff)/services/_lib/first-search-text.ts — The first value of a search param, trimmed and cut to max characters; undefined when blank
 src/app/(staff)/services/_lib/group-service-cycles.test.ts — Tests for groupServiceCycles
 src/app/(staff)/services/_lib/group-service-cycles.ts — Groups a service's deadlines by cycle period, earliest period first
+src/app/(staff)/services/_lib/service-filter-labels.test.ts — Tests for serviceFilterLabels
+src/app/(staff)/services/_lib/service-filter-labels.ts — The status view and family that narrow the services list, in plain words, for the empty list
 src/app/(staff)/services/_lib/service-status-view.test.ts — Tests for service status view
 src/app/(staff)/services/_lib/service-status.ts — The word and colour for a service's status
 src/app/(staff)/services/_lib/services-href.ts — The /services address with some values changed
@@ -568,6 +569,8 @@ src/app/(staff)/tasks/_lib/stage-status-view.ts — Label and pill tone for a st
 src/app/(staff)/tasks/_lib/task-drawer-href.ts — builds the `?task=` link
 src/app/(staff)/tasks/_lib/task-filter-href.test.ts — Tests for buildTaskListHref
 src/app/(staff)/tasks/_lib/task-filter-href.ts — The /tasks link for a set of filters
+src/app/(staff)/tasks/_lib/task-filter-labels.test.ts — Tests for taskFilterLabels
+src/app/(staff)/tasks/_lib/task-filter-labels.ts — Every task filter that is on, in plain words, for the empty list
 src/app/(staff)/tasks/_lib/task-status-view.test.ts — Tests for taskStatusView
 src/app/(staff)/tasks/_lib/task-status-view.ts — Label and pill tone for a task status (NOT_STARTED, IN_PROGRESS, ...)
 src/app/(staff)/tasks/_lib/to-task-view.test.ts — Tests for toTaskView

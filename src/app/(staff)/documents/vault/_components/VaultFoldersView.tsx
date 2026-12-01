@@ -32,7 +32,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
   const folders = countVaultFolders(groups);
   const open = params.folder || folders.find((entry) => entry.count > 0)?.folder || folders[0].folder;
   const match = folderMatchOf(groups, open as VaultFolderKey).map((entry) => ({ category: entry.category as DocumentCategory | null, documentType: entry.documentType }));
-  const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: 200 }) : { rows: [], total: 0 };
+  const list = companyId && match.length > 0 ? await listVaultDocuments(ctx, { companyId, folderMatch: match, limit: 200, withCounts: false }) : { rows: [], total: 0 };
   const docs = list.rows;
   // The picker list holds only the first few companies, so a client outside it is named on its own.
   const listed = companies.find((company) => company.value === companyId)?.label;

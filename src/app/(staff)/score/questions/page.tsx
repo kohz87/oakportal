@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ButtonLink, Card, EmptyState, PageHead, Pager } from "@/components/ui";
+import { Suspense } from "react";
+import { Button, ButtonLink, Card, describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { ASK_SCORE_EXPORT_LIMIT, ASK_SCORE_HISTORY_PAGE_SIZE } from "@/lib/score/ask-score-history";
 import { listAskScoreHistory } from "@/server/score/list-ask-score-history";
 import { QuestionHistoryItem } from "./_components/QuestionHistoryItem";
-import { QuestionSearchForm } from "./_components/QuestionSearchForm";
 import { readQuestionSearch } from "./_lib/read-question-search";
 
 export const metadata: Metadata = { title: "Earlier questions · Oakportal" };
@@ -14,6 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const { q, page } = readQuestionSearch(await searchParams);
   const ctx = await requireCtx();
   const result = await listAskScoreHistory(ctx, { q, page });
+  const empty = describeEmpty({ noun: "questions", search: q, firstRun: { title: "No questions yet", hint: "Questions you ask Score in the Ask Score window show here." } });
   const query = q ? "?q=" + encodeURIComponent(q) : "";
   return (
     <>
@@ -38,9 +39,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </p>
       ) : null}
       <Card title={q ? "Questions matching “" + q + "”" : "Your questions"} subtitle={result.total + (result.total === 1 ? " question" : " questions")}>
-        <QuestionSearchForm q={q} />
+        <div className="tools qh-search">
+          <Suspense fallback={null}>
+            <InlineSearch maxLength={100} placeholder="Search questions and answers" />
+          </Suspense>
+          <noscript>
+            <form method="get" action="/score/questions" role="search" className="tools">
+              <input type="search" name="q" className="input" defaultValue={q} maxLength={100} aria-label="Search questions and answers" />
+              <Button type="submit">Search</Button>
+            </form>
+          </noscript>
+        </div>
         {result.rows.length === 0 ? (
-          <EmptyState title={q ? "No questions match" : "No questions yet"} description={q ? "Try a different word." : "Questions you ask Score in the Ask Score window show here."} />
+          <EmptyState title={empty.title} description={empty.hint} action={<EmptyClear empty={empty} href="/score/questions" />} />
         ) : (
           <ul className="qh-list">
             {result.rows.map((row) => (

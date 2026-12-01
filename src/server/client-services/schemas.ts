@@ -15,6 +15,8 @@ export const rosterSchema = z.object({
   status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
   // Matches company name, UEN or service name.
   q: z.string().trim().max(100).optional(),
+  // One service family: only the tab counts follow it (the page keeps that family's rows).
+  family: z.string().trim().max(200).optional(),
 });
 
 export const assignServiceSchema = z.object({

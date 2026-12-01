@@ -43,6 +43,7 @@ export const ICONS = {
   maximise: "<path d=\"M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7\"></path>",
   restore: "<path d=\"M14 10h6M14 10V4M10 14H4M10 14v6M20 4l-6 6M4 20l6-6\"></path>",
   eye: "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle>",
+  columns: "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"></rect><path d=\"M9 4v16M15 4v16\"></path>",
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { ButtonLink, PageHead, Pager, withSort } from "@/components/ui";
+import { ButtonLink, InlineSearch, PageHead, Pager, withSort } from "@/components/ui";
+import { Suspense } from "react";
 import { readPage } from "@/lib/url/read-page";
 import { readSort } from "@/lib/sort/read-sort";
 import { COMPANY_SORT_KEYS } from "@/server/companies/company-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { clearCompanyScopeHref } from "../_shared/clear-company-scope-href";
 import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
 import { loadShellCompanies } from "../_shared/load-shell-companies";
 import { readCompanyScope } from "../_shared/read-company-scope";
@@ -14,7 +16,6 @@ import { countContacts } from "@/server/contacts/count-contacts";
 import { loadIfPermitted } from "./_lib/load-if-permitted";
 import { CompanyOwnerChip } from "./_components/CompanyOwnerChip";
 import { CompanySavedViews } from "./_components/CompanySavedViews";
-import { CompanySearch } from "./_components/CompanySearch";
 import { CompanyStageChips } from "./_components/CompanyStageChips";
 import { companySubtitleCount } from "./_lib/company-subtitle-count";
 import { CompanyTable } from "./_components/CompanyTable";
@@ -22,6 +23,7 @@ import { RelationshipsCard } from "./_components/RelationshipsCard";
 import { ScreeningKycCard } from "./_components/ScreeningKycCard";
 import { buildCompaniesHref } from "./_lib/build-companies-href";
 import { buildOwnerOptions } from "./_lib/build-owner-options";
+import { companyFilterLabels } from "./_lib/company-filter-labels";
 import { companySavedViewsKey } from "./_lib/company-saved-views-key";
 import { readCompanyListFilters } from "./_lib/read-company-list-filters";
 
@@ -80,13 +82,18 @@ export default async function Page({ searchParams }: PageProps) {
             ownerOptions={ownerOptions}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            search={<CompanySearch filters={filters} />}
-            viewsActive={filters.mine ? 1 : 0}
+            search={
+              <Suspense fallback={null}>
+                <InlineSearch maxLength={100} placeholder="Search name, UEN, officer, address" />
+              </Suspense>
+            }
+            filters={<CompanyOwnerChip filters={filters} />}
             searchText={filters.q}
             sort={{ current: sort, baseHref: buildCompaniesHref(filters), presorted: true }}
+            filterLabels={[...(scopeId ? [scopeName ?? "One company"] : []), ...companyFilterLabels(filters)]}
+            clearHref={scopeId ? clearCompanyScopeHref("/companies") : "/companies"}
             views={
               <>
-                <CompanyOwnerChip filters={filters} />
                 <CompanySavedViews filters={filters} storageKey={companySavedViewsKey(ctx.workspaceId, ctx.userId ?? "anonymous")} />
               </>
             }

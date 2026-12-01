@@ -33,6 +33,7 @@ tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
+tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
@@ -48,6 +49,7 @@ tests/integration/onboarding-approval-flow.test.ts — integration: the real app
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
 tests/integration/word-template-agreement.test.ts — Tests for a Word template in agreements, MCP and agent generation
 tests/integration/word-template-generation.test.ts — Tests for generating from an Oakcloud Word template, replacing and downloading a template's Word file
+tests/integration/vault-counts-follow-search.test.ts — Integration: the vault status counts follow the search and category, not the status
 tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
 tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fixes
 tests/integration/esigning-core.test.ts — covers the email-fix rotation and the refused link copy for read-only and agent callers.

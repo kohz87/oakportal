@@ -13,7 +13,7 @@ import { lapsedWhere } from "./lapsed-where";
 
 export const ENVELOPE_PAGE_SIZE = 50;
 
-// The envelope list: rows for one page, the total that matches, and the tab counts (which ignore search).
+// The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search, but not the tab).
 // Relations are read in separate scoped queries: the scoped client does not allow nested selects.
 export async function listEnvelopes(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(listEnvelopesSchema, input);
@@ -35,12 +35,14 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
         ],
       }
     : null;
+  // The tab counts follow the search, so they agree with the list under it; they never follow the tab.
+  const counted = searchWhere ? { AND: [searchWhere] as never } : {};
   const and = [statuses ? effectiveStatusWhere(statuses, now) : null, searchWhere].filter((part) => part !== null);
   const where = { ...scope, ...(and.length > 0 ? { AND: and as never } : {}) };
   const [total, grouped, lapsed, rows] = await Promise.all([
     scoped.esigningEnvelope.count({ where }),
-    scoped.esigningEnvelope.groupBy({ by: ["status"], where: scope, _count: { _all: true } }),
-    scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...lapsedWhere(now) } as never, _count: { _all: true } }),
+    scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...counted }, _count: { _all: true } }),
+    scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...counted, ...lapsedWhere(now) } as never, _count: { _all: true } }),
     scoped.esigningEnvelope.findMany({
       where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],

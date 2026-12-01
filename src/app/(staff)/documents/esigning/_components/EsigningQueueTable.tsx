@@ -2,6 +2,7 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
+import type { EmptyDescription } from "@/components/ui";
 import {
   ColumnsChooser,
   TableToolbar,
@@ -33,10 +34,13 @@ export interface EsigningQueueTableProps {
   rows: EnvelopeListRow[];
   search: ReactNode;
   views: ReactNode;
+  /** The words for an empty list, and the Clear button when a search or tab emptied it. */
+  empty: EmptyDescription;
+  emptyAction: ReactNode;
 }
 
 // The envelope table. The envelope name opens the envelope; the Columns button chooses which columns show.
-export function EsigningQueueTable({ rows, search, views }: EsigningQueueTableProps) {
+export function EsigningQueueTable({ rows, search, views, empty, emptyAction }: EsigningQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
@@ -48,8 +52,9 @@ export function EsigningQueueTable({ rows, search, views }: EsigningQueueTablePr
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/esigning/" + row.id}
-        emptyText="No envelopes to show"
-        emptyHint="Try another tab or search, or start a new envelope."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={emptyAction}
       />
     </>
   );

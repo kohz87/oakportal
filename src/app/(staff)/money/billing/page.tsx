@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, EmptyState, InlineSearch, PageHead, Pager, withSort, type SelectOption } from "@/components/ui";
+import { ActiveFilterChips, ButtonLink, describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, Pager, withSort, type SelectOption } from "@/components/ui";
 import { readSort } from "@/lib/sort/read-sort";
 import { sortRows } from "@/lib/sort/sort-rows";
 import { paginateRows } from "@/lib/sort/paginate-rows";
@@ -24,6 +24,8 @@ import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
+import { billingClearHref } from "./_lib/billing-clear-href";
+import { billingFilterItems } from "./_lib/billing-filter-items";
 import { billingParams } from "./_lib/billing-href";
 import { BILLING_PAGE_SIZE, BILLING_SORT_KEYS } from "./_lib/billing-sort-keys";
 import { billingSortValue } from "./_lib/billing-sort-value";
@@ -60,6 +62,14 @@ export default async function Page({ searchParams }: PageProps) {
     listBillingFamilies(ctx),
   ]);
   const companyOptions: SelectOption[] | null = companies;
+  const filterItems = billingFilterItems(filter);
+  const clearHref = billingClearHref(filter);
+  const empty = describeEmpty({
+    noun: "billing lines",
+    search: filter.q,
+    filters: [...(filter.companyId ? [optionLabel(companyOptions, filter.companyId)] : []), ...filterItems.map((item) => item.label)],
+    firstRun: { title: "No billing to show", hint: "Billing comes from the fee lines on client services. If you have some, try another tab or the company selector." },
+  });
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   // The sort covers the whole list; the table shows one page of it, with the total of the amounts under it.
   const sort = readSort(params, BILLING_SORT_KEYS);
@@ -101,11 +111,13 @@ export default async function Page({ searchParams }: PageProps) {
             sort={{ current: sort, baseHref: listHref, presorted: true }}
             totals={{ amountLabel: billingTotalsText(pageRows) }}
             totalsLabel={billingTotalsLabel(pageRows.length, sorted.length, matching)}
-            emptyText="No billing to show"
-            emptyHint="Billing comes from the fee lines on client services. If you have some, change the filters or the company selector."
+            emptyText={empty.title}
+            emptyHint={empty.hint}
+            emptyAction={<EmptyClear empty={empty} href={clearHref} />}
+            filtersLine={<ActiveFilterChips items={filterItems} clearHref={billingClearHref(filter, true)} />}
             search={
               <Suspense fallback={null}>
-                <InlineSearch placeholder="Search company or fee line" />
+                <InlineSearch maxLength={200} placeholder="Search company or fee line" />
               </Suspense>
             }
             more={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}

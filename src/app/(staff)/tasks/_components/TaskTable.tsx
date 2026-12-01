@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DataTable, Pill, type DataColumn, ColumnsChooser, TableToolbar } from "@/components/ui";
+import { DataTable, describeEmpty, EmptyClear, Pill, type DataColumn, ColumnsChooser, TableToolbar } from "@/components/ui";
 import { resolveVisibleColumns, type ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { taskDrawerHref } from "../_lib/task-drawer-href";
 import type { TaskRowView } from "../_lib/to-task-view";
@@ -47,13 +47,23 @@ export interface TaskTableProps {
   search: ReactNode;
   /** The Filters pill, shown beside the column chooser. */
   filters: ReactNode;
+  /** The search text and the filters that are on, so an empty result names them, with the link that clears them. */
+  searchText: string;
+  filterLabels: string[];
+  clearHref: string;
 }
 
 // Task list card: search on the left, filters and the column chooser on the right. A row opens the drawer.
-export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
+export function TaskTable({ rows, hrefBase, search, filters, searchText, filterLabels, clearHref }: TaskTableProps) {
   const [chosen, setChosen] = useState<string[]>(OPTIONS.filter((option) => !option.defaultHidden).map((option) => option.key));
   const shown = resolveVisibleColumns(OPTIONS, chosen);
   const columns = ALL_COLUMNS.filter((column) => shown.includes(column.key));
+  const empty = describeEmpty({
+    noun: "tasks",
+    search: searchText,
+    filters: filterLabels,
+    firstRun: { title: "No tasks to show", hint: "Create a task from a pipeline to see it here." },
+  });
   return (
     <>
       <TableToolbar search={search} more={filters} columns={<ColumnsChooser tableId="tasks" columns={OPTIONS} value={chosen} onChange={setChosen} />} />
@@ -63,8 +73,9 @@ export function TaskTable({ rows, hrefBase, search, filters }: TaskTableProps) {
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => taskDrawerHref(hrefBase, row.id)}
-        emptyText="No tasks to show"
-        emptyHint="Create a task from a pipeline, or try another filter."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

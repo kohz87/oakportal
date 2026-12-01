@@ -17,6 +17,7 @@ export interface ContactTypeChipsProps {
 export function ContactTypeChips({ search, contactType }: ContactTypeChipsProps) {
   return (
     <div className="chips" role="group" aria-label="Contact type">
+      <span className="filtered-by-label">Type</span>
       {OPTIONS.map((option) => {
         const on = (option.value || undefined) === contactType;
         return (

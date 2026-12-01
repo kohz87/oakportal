@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Card, SearchBox } from "@/components/ui";
+import { Button, Card, SearchField } from "@/components/ui";
 import type { SignerSource } from "../_lib/signer-source-types";
 import { loadSignerSourcesAction } from "../actions/load-signer-sources-action";
 
@@ -37,7 +37,7 @@ export function ContactSearchCard({ isAdded, onAdd }: ContactSearchCardProps) {
   }, [query]);
   return (
     <Card title="Anyone in Contacts" subtitle="Name, email and address are filled in from the contact record">
-      <SearchBox placeholder="Search contacts by name or email" value={query} onChange={(event) => setQuery(event.target.value)} />
+      <SearchField placeholder="Search contacts by name or email" value={query} onChange={setQuery} />
       {contacts.length > 0 ? (
         <div className="list">
           {contacts.map((contact) => (

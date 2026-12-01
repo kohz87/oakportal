@@ -13,7 +13,7 @@ export function readGeneratedFilters(params: Record<string, string | string[] | 
     const value = params[key];
     return (Array.isArray(value) ? value[0] : value) ?? "";
   };
-  const parsed = listGeneratedDocumentsSchema.safeParse({ status: first("status") || "all", q: first("q"), batchId: first("batch") || undefined });
+  const parsed = listGeneratedDocumentsSchema.safeParse({ status: first("status") || "all", q: first("q").trim().slice(0, 120), batchId: first("batch") || undefined });
   if (!parsed.success) return { status: "all", q: "" };
   return { status: parsed.data.status, q: parsed.data.q, ...(parsed.data.batchId ? { batchId: parsed.data.batchId } : {}) };
 }

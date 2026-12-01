@@ -1,5 +1,6 @@
 import { Stat, StatRow } from "@/components/ui";
 import type { StatusFilterKey } from "@/server/vault/vault-status-groups";
+import { VAULT_TILES } from "../_lib/vault-tiles";
 import { buildVaultHref } from "../_lib/vault-href";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
 
@@ -8,23 +9,11 @@ export interface VaultStatusTilesProps {
   params: VaultListParams;
 }
 
-// Order, notes and number colours follow the mockup: Pending review amber, Failed red, Duplicates violet.
-const TILES: { key: StatusFilterKey; label: string; sub: string; tone?: "red" | "amber" | "violet" }[] = [
-  { key: "all", label: "Total", sub: "Documents" },
-  { key: "queued", label: "Queued", sub: "AI extraction" },
-  { key: "processing", label: "Processing", sub: "AI extraction" },
-  { key: "review", label: "Pending review", sub: "Check extraction", tone: "amber" },
-  { key: "approved", label: "Approved", sub: "AI extraction" },
-  { key: "filed", label: "Filed, not read", sub: "No reading needed" },
-  { key: "failed", label: "Failed", sub: "Could not read", tone: "red" },
-  { key: "duplicates", label: "Duplicates", sub: "Possible copies", tone: "violet" },
-];
-
-// Status tiles. Each one is a link that sets the status filter and keeps the other filters.
+// Status tiles. Each one is a link that sets the status filter and keeps the other filters. Their counts follow the search.
 export function VaultStatusTiles({ counts, params }: VaultStatusTilesProps) {
   return (
     <StatRow min={130}>
-      {TILES.map((tile) => (
+      {VAULT_TILES.map((tile) => (
         <Stat
           key={tile.key}
           label={tile.label}

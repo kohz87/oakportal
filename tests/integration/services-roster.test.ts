@@ -1,5 +1,6 @@
 import "./load-test-env";
 import { describe, expect, it } from "vitest";
+import { db } from "@/lib/db/client";
 import { createCompany } from "@/server/companies/create-company";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
 import { makeMembership } from "./helpers/make-membership";
@@ -33,6 +34,34 @@ describe("getServicesRoster", () => {
     expect(typeof roster.showBilling).toBe("boolean");
     expect(roster.statusCounts).toEqual({ active: 0, paused: 0, ended: 0 });
     expect(roster.serviceRows).toEqual([]);
+  });
+
+  it("counts the status tabs for the search text only", async () => {
+    const ws = await makeWorkspace("roster-search-counts");
+    const role = await makeRole(ws.id, [
+      ["companies", "CREATE"],
+      ["companies", "READ"],
+      ["services", "READ"],
+    ]);
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    await makeMembership(user.id, ws.id, role.id);
+    const ctx = personCtx(user.id, ws.id, role.id);
+    const lantern = await createCompany(ctx, { uen: "202699003K", name: "Lantern Foods" });
+    const orchid = await createCompany(ctx, { uen: "202699004K", name: "Orchid Supplies" });
+    const catalog = await makeServiceCatalog(ws.id);
+    const base = { workspaceId: ws.id, serviceVariantId: catalog.variant.id, serviceName: "Annual accounts", familyName: catalog.family.name, serviceCadence: "ANNUALLY" as const, startDate: new Date("2026-01-01T00:00:00Z") };
+    await db.clientService.create({ data: { ...base, companyId: lantern.id, status: "ACTIVE" } });
+    await db.clientService.create({ data: { ...base, companyId: orchid.id, status: "ACTIVE" } });
+    await db.clientService.create({ data: { ...base, companyId: orchid.id, status: "PAUSED" } });
+
+    expect((await getServicesRoster(ctx, {})).statusCounts).toEqual({ active: 2, paused: 1, ended: 0 });
+    expect((await getServicesRoster(ctx, { q: "lantern" })).statusCounts).toEqual({ active: 1, paused: 0, ended: 0 });
+    expect((await getServicesRoster(ctx, { q: "zzqqxx" })).statusCounts).toEqual({ active: 0, paused: 0, ended: 0 });
+    // The family chip narrows the tab counts too, and a deleted company's services are not counted.
+    expect((await getServicesRoster(ctx, { family: catalog.family.name })).statusCounts).toEqual({ active: 2, paused: 1, ended: 0 });
+    expect((await getServicesRoster(ctx, { family: "No such family" })).statusCounts).toEqual({ active: 0, paused: 0, ended: 0 });
+    await db.company.update({ where: { id: orchid.id }, data: { deletedAt: new Date() } });
+    expect((await getServicesRoster(ctx, {})).statusCounts).toEqual({ active: 1, paused: 0, ended: 0 });
   });
 
   it("accepts the All status", async () => {

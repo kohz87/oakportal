@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, describeEmpty, EditRowLink, EmptyClear, Pill, type DataColumn } from "@/components/ui";
 import type { ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { resolveVisibleColumns } from "@/components/ui/resolve-visible-columns";
 import { serviceStatusView } from "../_lib/service-status";
@@ -56,14 +56,24 @@ export interface ServicesTableProps {
   /** True while the Archived view is showing, and the link that toggles it. */
   archived: boolean;
   archivedHref: string;
+  /** The search text and the filters that are on, so an empty result names them, with the link that clears them. */
+  searchText: string;
+  filterLabels: string[];
+  clearHref: string;
 }
 
 // One row per client service (mockup table("services")): the row opens the client, Edit opens the service drawer.
-export function ServicesTable({ rows, search, showBilling, archived, archivedHref }: ServicesTableProps) {
+export function ServicesTable({ rows, search, showBilling, archived, archivedHref, searchText, filterLabels, clearHref }: ServicesTableProps) {
   const options = showBilling ? OPTIONS : OPTIONS.filter((option) => option.key !== "billing");
   const [chosen, setChosen] = useState<string[]>(DEFAULT_KEYS);
   const shown = resolveVisibleColumns(options, chosen);
   const columns = COLUMNS.filter((column) => shown.includes(column.key));
+  const empty = describeEmpty({
+    noun: "services",
+    search: searchText,
+    filters: filterLabels,
+    firstRun: { title: "No services to show", hint: "Add a service for a client (the service catalogue in Setup lists what you can add)." },
+  });
   return (
     <>
       <TableToolbar
@@ -77,8 +87,9 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}
-        emptyText="No services to show"
-        emptyHint="Add a service for a client (the service catalogue in Setup lists what you can add), or try another status or family."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

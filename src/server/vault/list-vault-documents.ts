@@ -9,7 +9,7 @@ import { loadFinancialSummaries } from "./load-financial-summaries";
 import { loadProcessingRows } from "./load-processing-rows";
 import { loadVaultStatusCounts } from "./load-vault-status-counts";
 import { buildVaultWhere } from "./vault-list-where";
-import { NO_RECORD_PIPELINE_STATUS } from "./vault-status-groups";
+import { NO_RECORD_PIPELINE_STATUS, STATUS_FILTER_KEYS, type StatusFilterKey } from "./vault-status-groups";
 
 // The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text.
 export async function listVaultDocuments(ctx: Ctx, input: unknown) {
@@ -42,7 +42,9 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
       },
     }),
     scoped.document.count({ where }),
-    loadVaultStatusCounts(ctx),
+    args.withCounts === false
+      ? Promise.resolve(Object.fromEntries(STATUS_FILTER_KEYS.map((key) => [key, 0])) as Record<StatusFilterKey, number>)
+      : loadVaultStatusCounts(ctx, { category: args.category ?? null, companyId: args.companyId ?? null, q: args.q }),
   ]);
   const processing = await loadProcessingRows(ctx, found.map((row) => row.id));
   const companies = await loadCompanyNames(ctx, found.flatMap((row) => (row.companyId ? [row.companyId] : [])));

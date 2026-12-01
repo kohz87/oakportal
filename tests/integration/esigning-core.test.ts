@@ -288,7 +288,8 @@ describe("e-signing draft edits, resend and listing", () => {
       expect(none.rows).toEqual([]);
       const searched = await listEnvelopes(ctx, { status: "all", q: "nobody-by-this-name" });
       expect(searched.rows).toEqual([]);
-      expect(searched.counts.all).toBe(1);
+      // The tab counts follow the search, so a search that finds nothing counts nothing.
+      expect(searched.counts.all).toBe(0);
 
       await expect(removeEnvelopeDocument(ctx, { envelopeId, envelopeDocumentId: doc.envelopeDocumentId })).rejects.toBeInstanceOf(ConflictError);
     } finally {

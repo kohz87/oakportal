@@ -72,7 +72,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
       .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
   );
   const shownServices = services;
-  const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx)]);
+  const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx, { q: args.q, family: args.family })]);
   // One row per service for the Services table; warnings are the service's own, billing is the company's next.
   const serviceRows = shownServices
     .map((s) => {

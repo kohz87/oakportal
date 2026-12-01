@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ActiveFilterChips, ButtonLink, PageHead } from "@/components/ui";
+import { Suspense } from "react";
+import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
-import { GeneratedSearchForm } from "./_components/GeneratedSearchForm";
 import { GeneratedStatusChips } from "./_components/GeneratedStatusChips";
 import { GeneratedTable } from "./_components/GeneratedTable";
 import { generatedListHref } from "./_lib/generated-list-href";
@@ -38,7 +38,23 @@ export default async function Page({ searchParams }: PageProps) {
         ) : null}
       </div>
       <section className="card" aria-label="Generated documents">
-        <GeneratedTable rows={rows} statusFilter={filters.status} toolbar={<GeneratedSearchForm filters={filters} />} />
+        <GeneratedTable rows={rows} statusFilter={filters.status} searchText={filters.q}
+          toolbar={
+            <>
+              <Suspense fallback={null}>
+                <InlineSearch maxLength={120} placeholder="Search by title, company or template" />
+              </Suspense>
+              <noscript>
+                <form method="get" action="/documents/generated" role="search" className="tools-search">
+                  {filters.batchId ? <input type="hidden" name="batch" value={filters.batchId} /> : null}
+                  {filters.status !== "all" ? <input type="hidden" name="status" value={filters.status} /> : null}
+                  <input type="search" name="q" className="input" defaultValue={filters.q} maxLength={120} aria-label="Search by title, company or template" />
+                  <Button type="submit">Search</Button>
+                </form>
+              </noscript>
+            </>
+          }
+        />
       </section>
     </>
   );

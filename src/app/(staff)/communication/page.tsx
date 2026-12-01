@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Card, DataTable, DeferredControl, PageHead } from "@/components/ui";
+import { ActiveFilterChips, Card, DataTable, DeferredControl, describeEmpty, EmptyClear, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
@@ -9,6 +9,8 @@ import { loadCompanyNames } from "../_shared/load-company-names";
 import { CommunicationFilters } from "./_components/CommunicationFilters";
 import { LogCommunicationButton } from "./_components/LogCommunicationButton";
 import { MailboxSettingsCard } from "./_components/MailboxSettingsCard";
+import { communicationFilterItems } from "./_lib/communication-filter-items";
+import { communicationHref } from "./_lib/communication-href";
 import { parseCommunicationFilters } from "./_lib/parse-communication-filters";
 import { communicationColumns } from "./_lib/communication-columns";
 import { toCommunicationRows } from "./_lib/to-communication-rows";
@@ -38,6 +40,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const emails = toCommunicationRows(communications.filter((item) => item.channel === "EMAIL_CHANNEL"), names, senders);
   const logged = toCommunicationRows(communications.filter((item) => item.channel !== "EMAIL_CHANNEL"), names, senders);
 
+  const filterItems = communicationFilterItems(filters, companyOptions);
+  const empty = describeEmpty({
+    noun: "calls, meetings or notes",
+    filters: filterItems.map((item) => item.label),
+    firstRun: { title: "Nothing logged yet", hint: "Log a call, meeting or note against a company." },
+  });
   return (
     <>
       <PageHead
@@ -70,12 +78,14 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
                 <CommunicationFilters companies={companyOptions ?? undefined} filters={filters} />
               </span>
             </div>
+            <ActiveFilterChips items={filterItems} clearHref={communicationHref({})} />
             <DataTable
               columns={communicationColumns(canReadCompanies, true)}
               rows={logged}
               rowKey={(row) => row.id}
-              emptyText="Nothing logged yet"
-              emptyHint="Log a call, meeting or note against a company."
+              emptyText={empty.title}
+              emptyHint={empty.hint}
+              emptyAction={<EmptyClear empty={empty} href={communicationHref({})} />}
             />
           </section>
           ) : null}

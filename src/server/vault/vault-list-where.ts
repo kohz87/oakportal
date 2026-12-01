@@ -3,6 +3,9 @@ import { searchableTerm } from "./searchable-term";
 import { NO_RECORD_PIPELINE_STATUS, QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
 import { escapeLike } from "@/lib/db/escape-like";
 
+// The fewest characters that search the text inside documents.
+export const MIN_PAGE_TEXT_SEARCH = 2;
+
 export interface VaultListFilters {
   status: StatusFilterKey;
   category?: DocumentCategory | null;
@@ -44,7 +47,10 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
           ? [{ id: { in: [] } }]
           : [
               { fileName: { contains: escapeLike(safeTerm), mode: "insensitive" } },
-              { processingDocument: { is: { pages: { some: { text: { contains: escapeLike(safeTerm), mode: "insensitive" } } } } } },
+              // One character matches nearly every page, so page text is searched from two characters up.
+              ...(safeTerm.length >= MIN_PAGE_TEXT_SEARCH
+                ? [{ processingDocument: { is: { pages: { some: { text: { contains: escapeLike(safeTerm), mode: "insensitive" as const } } } } } }]
+                : []),
             ],
     });
   }

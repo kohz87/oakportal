@@ -1,13 +1,13 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { StatusPill } from "@/components/ui";
+import type { CSSProperties, ReactNode } from "react";
+import { EmptyState, StatusPill, type EmptyDescription } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
 import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 
 // The cards view: one card per envelope, with its status and signing progress.
-export function EsigningCards({ rows }: { rows: EnvelopeListRow[] }) {
-  if (rows.length === 0) return <p className="empty">No envelopes to show.</p>;
+export function EsigningCards({ rows, empty, emptyAction }: { rows: EnvelopeListRow[]; empty: EmptyDescription; emptyAction: ReactNode }) {
+  if (rows.length === 0) return <EmptyState title={empty.title} description={empty.hint} action={emptyAction} />;
   return (
     <section className="grid esg-cards">
       {rows.map((row) => {

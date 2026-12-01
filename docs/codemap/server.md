@@ -158,7 +158,6 @@ src/server/generation/build-document-title.test.ts — tests for build document 
 src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
 src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
-src/server/generation/count-generated-documents.ts — counts of generated documents per status for the status control
 src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one batch when given)
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
@@ -340,7 +339,7 @@ src/server/vault/load-vault-duplicates.ts — Duplicate state of a document: the
 src/server/vault/load-vault-history.ts — The latest 100 history lines of a document, newest first. Client uploads have no user and read "Client"
 src/server/vault/load-vault-links.ts — Links between this document and other vault documents, in either direction
 src/server/vault/load-vault-pages.ts — Load vault pages
-src/server/vault/load-vault-status-counts.ts — Count per queue tile. Each tile counts the whole vault, so the tiles do not change with the other filters
+src/server/vault/load-vault-status-counts.ts — Count per queue tile, following the search, category and company filters but not the status
 src/server/vault/load-vault-tags.ts — Tags on one document, oldest first
 src/server/vault/png-size.test.ts — tests for png size
 src/server/vault/png-size.ts — Reads width and height from the IHDR chunk. Returns null when the bytes are not a PNG
@@ -1825,6 +1824,7 @@ src/server/companies/company-fields.test.ts — Test for the SSIC code and compa
 src/server/companies/shareholder-percentage.test.ts — Shareholder percentage must be 0 to 100
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
+src/server/client-services/roster-search-where.ts — The services a search text matches: service name, company name or UEN
 src/server/agreements/term-months.test.ts — Agreement term must be a positive whole number of months
 
 ## template files restore

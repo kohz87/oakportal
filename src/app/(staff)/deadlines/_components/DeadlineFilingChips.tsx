@@ -5,7 +5,7 @@ import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
 const ALL_CODES: string[] = FILING_CHIPS.map((chip) => chip.code);
 
-// The ECI, Form C, AGM and AR chips (mockup): all four start on and turning one off hides that filing. No "rules" param
+// The ECI, Form C, AGM and AR chips (mockup): all four start on (filled, with a tick) and turning one off hides that filing (plain outline). No "rules" param
 // means all four are on; turning all but one off keeps that one, and turning the last one off goes back to all four.
 export function DeadlineFilingChips({ search }: { search: DeadlineSearch }) {
   const picked = search.rules ?? ALL_CODES;
@@ -20,9 +20,11 @@ export function DeadlineFilingChips({ search }: { search: DeadlineSearch }) {
             key={chip.code}
             href={deadlineHref(search, { rules, page: 1, deadline: undefined })}
             scroll={false}
-            className={on ? "chip on" : "chip"}
+            className={on ? "chip chip-toggle on" : "chip chip-toggle"}
             aria-current={on ? "true" : undefined}
+            title={on ? "Showing " + chip.label + " deadlines. Select to hide them." : "Hiding " + chip.label + " deadlines. Select to show them."}
           >
+            {on ? <span aria-hidden="true">✓</span> : null}
             {chip.label}
           </Link>
         );

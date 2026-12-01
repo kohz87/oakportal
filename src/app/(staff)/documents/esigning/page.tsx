@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ButtonLink, InlineSearch, PageHead } from "@/components/ui";
+import { Suspense } from "react";
+import { ButtonLink, describeEmpty, EmptyClear, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { EsigningCards } from "./_components/EsigningCards";
@@ -10,6 +11,8 @@ import { EsigningMoreMenu } from "./_components/EsigningMoreMenu";
 import { savedViewsKey } from "./_lib/saved-views-key";
 import { EsigningDropStrip } from "./_components/EsigningDropStrip";
 import { EsigningViewToggle } from "./_components/EsigningViewToggle";
+import { buildEnvelopeListHref } from "./_lib/envelope-list-href";
+import { envelopeFilterLabels } from "./_lib/envelope-filter-labels";
 import { readEnvelopeListParams } from "./_lib/read-envelope-list-params";
 import { withRelativeDates } from "./_lib/with-relative-dates";
 
@@ -26,6 +29,18 @@ export default async function Page({ searchParams }: PageProps) {
   const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page });
   // Relative dates are written here on the server; the table is a client component and must not compute "today" itself.
   const rows = withRelativeDates(list.rows);
+  const empty = describeEmpty({
+    noun: "envelopes",
+    search: params.q,
+    filters: envelopeFilterLabels(params.tab),
+    firstRun: { title: "No envelopes to show", hint: "Start a new envelope to send a document for signature." },
+  });
+  const clear = <EmptyClear empty={empty} href={buildEnvelopeListHref(params, { tab: "all", q: "" })} />;
+  const search = (
+    <Suspense fallback={null}>
+      <InlineSearch maxLength={200} placeholder="Search envelopes, documents, recipients" />
+    </Suspense>
+  );
   return (
     <>
       <PageHead
@@ -46,12 +61,17 @@ export default async function Page({ searchParams }: PageProps) {
         <section className="card">
           <EsigningQueueTable
             rows={rows}
-            search={<InlineSearch placeholder="Search envelopes, documents, recipients" />}
+            search={search}
+            empty={empty}
+            emptyAction={clear}
             views={<EsigningMoreMenu params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />}
           />
         </section>
       ) : (
-        <EsigningCards rows={rows} />
+        <>
+          <div className="tools">{search}</div>
+          <EsigningCards rows={rows} empty={empty} emptyAction={clear} />
+        </>
       )}
       <EsigningPager params={params} total={list.total} pageSize={list.pageSize} shown={list.rows.length} />
     </>

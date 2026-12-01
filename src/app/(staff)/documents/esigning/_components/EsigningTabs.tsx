@@ -3,21 +3,14 @@ import { cx } from "@/components/ui/cx";
 import { ENVELOPE_TAB_KEYS, type EnvelopeTabKey } from "@/server/esigning/envelope-tabs";
 import { buildEnvelopeListHref } from "../_lib/envelope-list-href";
 import type { EnvelopeListParams } from "../_lib/read-envelope-list-params";
-
-const LABELS: Record<EnvelopeTabKey, string> = {
-  all: "All",
-  attn: "Needs attention",
-  wait: "Waiting",
-  done: "Completed",
-  void: "Voided or expired",
-};
+import { ENVELOPE_TAB_LABELS } from "../_lib/envelope-tab-labels";
 
 export interface EsigningTabsProps {
   params: EnvelopeListParams;
   counts: Record<EnvelopeTabKey, number>;
 }
 
-// The five tabs of the list. Counts ignore the search text, as in the mockup.
+// The five tabs of the list. Their counts follow the search text, so they agree with the list.
 export function EsigningTabs({ params, counts }: EsigningTabsProps) {
   return (
     <nav className="seg seg-compact" aria-label="Envelope filter">
@@ -30,7 +23,7 @@ export function EsigningTabs({ params, counts }: EsigningTabsProps) {
             className={cx(on && "on")}
             aria-current={on ? "page" : undefined}
           >
-            {LABELS[key]} <span className="n">{counts[key]}</span>
+            {ENVELOPE_TAB_LABELS[key]} <span className="n">{counts[key]}</span>
           </Link>
         );
       })}
