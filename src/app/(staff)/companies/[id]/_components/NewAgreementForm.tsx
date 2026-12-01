@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
+import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
 import { CheckGroup } from "./CheckGroup";
@@ -19,7 +20,11 @@ export interface NewAgreementFormProps {
 export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(createAgreementAction, null);
   const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
-  const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
+  const templates = options.templates.map((t) => ({
+    value: t.id,
+    label: t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.name,
+    disabled: t.wordTemplate,
+  }));
   return (
     <form action={formAction} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />

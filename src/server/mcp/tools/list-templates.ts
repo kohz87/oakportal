@@ -13,6 +13,6 @@ export const listTemplatesTool = defineMcpTool({
   },
   run: async (ctx, args) => {
     const rows = await listTemplates(ctx, args);
-    return rows.filter((row) => row.isActive).map(toAgentTemplate);
+    return rows.filter((row) => row.isActive && !row.wordTemplate).map(toAgentTemplate);
   },
 });

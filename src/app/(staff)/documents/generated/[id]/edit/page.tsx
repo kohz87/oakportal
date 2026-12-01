@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHead, StatusPill } from "@/components/ui";
+import { EmptyState, PageHead, StatusPill } from "@/components/ui";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { getEditableDocument } from "@/server/generation/get-editable-document";
@@ -30,7 +31,12 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
         subtitle={doc.title}
         actions={<StatusPill status={doc.status} />}
       />
-      {isDraft ? (
+      {isDraft && isBlankHtml(doc.html) ? (
+        <EmptyState
+          title="Nothing to edit yet"
+          description="This draft has no text. It was not generated, or its template had no text. Generate it again from Generate documents."
+        />
+      ) : isDraft ? (
         <DocumentEditor documentId={doc.id} revision={doc.revision} initialHtml={doc.html} />
       ) : (
         <ReadOnlyNotice documentId={doc.id} status={doc.status} signed={doc.signed} />

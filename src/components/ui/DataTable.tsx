@@ -20,7 +20,7 @@ export interface DataTableProps<T> {
   rows: readonly T[];
   rowKey?: (row: T, index: number) => string;
   /** Makes the whole row a link: the first cell's link stretches over the row (class row-link). */
-  rowHref?: (row: T) => string;
+  rowHref?: (row: T) => string | undefined;
   /** When given, only the columns with these keys are shown. */
   visibleKeys?: readonly string[];
   /** Buttons for the last cell of each row, such as Edit. */

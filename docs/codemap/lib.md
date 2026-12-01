@@ -498,6 +498,8 @@ src/lib/templates/expand-repeat.test.ts — tests for expand repeat
 src/lib/templates/expand-repeat.ts — The body of a repeat block, once per item of the list, with the item bound to the alias. An empty
 src/lib/templates/extract-placeholders.test.ts — tests for extract placeholders
 src/lib/templates/extract-placeholders.ts — Tokens in one piece of text, without repeats. Partial references come first
+src/lib/templates/fill-sanitised-html-tokens.test.ts — Tests for filling stored HTML: escaping, missing values, values never entering links or attributes
+src/lib/templates/fill-sanitised-html-tokens.ts — Fills {{field}} tokens in the text of already-sanitised stored template HTML (never inside tags), for templates with no editor JSON
 src/lib/templates/fill-tokens.ts — Escapes the text and fills in its field tokens. A missing value shows the token in a marker
 src/lib/templates/financial-year-end-text.ts — "31 Dec" from the stored day and month, or null when either is missing
 src/lib/templates/find-each-close.ts — Index of the {{/each}} that closes the repeat block opened at 'from', or -1. Nested repeats are skipped
@@ -505,8 +507,13 @@ src/lib/templates/format-officer-role.ts — "Managing director" from "MANAGING_
 src/lib/templates/format-token-value.ts — Text for a resolved value. Null means the value is missing, so the renderer shows a marker
 src/lib/templates/has-own.ts — True when the object has the key as its own property (not inherited)
 src/lib/templates/image-data-uri.ts — A data URI for embedding an image in HTML that is printed by the PDF renderer
+src/lib/templates/is-blank-html.test.ts — Tests for blank-page detection, non-breaking spaces and the Word template notice
+src/lib/templates/is-blank-html.ts — True when HTML would print as an empty page: no text, picture, rule or table, ignoring the Oakcloud Word notice
 src/lib/templates/is-company-derived-key.ts — True for placeholder keys the system fills (the catalogue groups and the repeat items), so a batch never asks for them
+src/lib/templates/is-oak-doc-template.test.ts — Tests for recognising Oakcloud Word templates
+src/lib/templates/is-oak-doc-template.ts — True for a template imported from Oakcloud as a Word file (editor JSON holds an oakDoc record)
 src/lib/templates/is-tiptap-node.ts — True for a plain object with a string type, which is all the renderer needs to walk it
+src/lib/templates/letterhead-band.test.ts — Tests that a letterhead band never prints a picture without a real source
 src/lib/templates/letterhead-band.ts — One band of the letterhead: the image, then the sanitized text. Images must already be data URIs
 src/lib/templates/letterhead-chrome.ts — The header and footer HTML the PDF renderer repeats on every page. Empty bands are ""
 src/lib/templates/lookup-path.ts — Resolves a token path against the scope. A first segment that names a repeat alias
@@ -523,6 +530,7 @@ src/lib/templates/render-node.ts — Renders one node of the tiptap document. Co
 src/lib/templates/render-table.ts — The body of a table, with its rows and cells; the wrapper is added by renderNode
 src/lib/templates/render-template-body.test.ts — tests for render template body
 src/lib/templates/render-template-body.ts — Renders the body of a template document as HTML. In preview mode the data fills the tokens and
+src/lib/templates/render-template-html.test.ts — Tests for rendering a template page: editor JSON, stored-HTML fallback, Word notice and unsupported blocks
 src/lib/templates/render-template-html.ts — The tiptap JSON stored on the template (DocumentTemplate.contentJson). Anything else renders empty
 src/lib/templates/render-text-node.ts — Renders a text node: escaped, with its field tokens filled in (preview) and its marks applied
 src/lib/templates/render-types.ts — Values for tokens. aliases hold the current item inside a repeat block
@@ -540,6 +548,7 @@ src/lib/templates/template-partial-keys.ts — The partial reference names used 
 src/lib/templates/template-placeholders.ts — Every field and partial reference in a template, in first-seen order, without repeats
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
+src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
 src/lib/templates/wrap-mark.ts — Wraps already-escaped inline HTML in the tag for one mark. Unknown marks are dropped
 src/lib/templates/money-text-or-null.ts — MoneyTextOrNull (renamed from money-text.ts)
 src/lib/uploads/accepted-upload-types.ts — accepted real MIME types

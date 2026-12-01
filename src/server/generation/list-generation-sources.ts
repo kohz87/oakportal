@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { findWordTemplateIds } from "@/server/templates/find-word-template-ids";
 import { readPlaceholderKeys } from "./read-placeholder-keys";
 
 // What the Generate wizard offers: active templates with their placeholder keys, presets and companies.
@@ -8,7 +9,7 @@ export async function listGenerationSources(ctx: Ctx) {
   await requirePermission(ctx, "templates", "read");
   await requirePermission(ctx, "companies", "read");
   const db = getScopedDb(ctx);
-  const [templates, presets, presetItems, companies] = await Promise.all([
+  const [templates, presets, presetItems, companies, word] = await Promise.all([
     db.documentTemplate.findMany({
       where: { deletedAt: null, isActive: true },
       orderBy: { name: "asc" },
@@ -25,6 +26,7 @@ export async function listGenerationSources(ctx: Ctx) {
       take: 500,
       select: { id: true, name: true, uen: true },
     }),
+    findWordTemplateIds(ctx),
   ]);
   return {
     templates: templates.map((template) => ({
@@ -32,6 +34,7 @@ export async function listGenerationSources(ctx: Ctx) {
       name: template.name,
       category: template.category,
       placeholderKeys: readPlaceholderKeys(template.placeholders),
+      wordTemplate: word.has(template.id),
     })),
     presets: presets.map((preset) => ({
       id: preset.id,

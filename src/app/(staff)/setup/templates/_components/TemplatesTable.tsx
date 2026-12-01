@@ -2,12 +2,18 @@
 
 import { useState, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, MoreMenu, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { TemplateListRow } from "../_lib/template-rows";
 
 const COLUMNS: DataColumn<TemplateListRow>[] = [
-  { key: "name", label: "Template", render: (row) => <b>{row.name}</b> },
+  {
+    key: "name",
+    label: "Template",
+    render: (row) => <b>{row.name}</b>,
+    sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT : null),
+  },
   { key: "category", label: "Category", render: (row) => <Pill tone="blue">{TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
   { key: "isActive", label: "Status", render: (row) => (row.isActive ? <Pill tone="green">Active</Pill> : <Pill tone="grey">Inactive</Pill>) },
   { key: "version", label: "Version", render: (row) => "v" + row.version },
@@ -45,9 +51,9 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.id}
-        rowHref={(row) => (editing ? "/setup/templates/" + row.id : "/documents/generate?template=" + row.id)}
+        rowHref={(row) => (editing ? "/setup/templates/" + row.id : row.wordTemplate ? undefined : "/documents/generate?template=" + row.id)}
         emptyText="No templates yet"
-        emptyHint="Create a Word template to generate documents from it."
+        emptyHint="Create a template to generate documents from it."
       />
     </>
   );

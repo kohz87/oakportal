@@ -8,6 +8,8 @@ export type TemplateListRow = {
   updatedAt: Date;
   fieldCount: number;
   documents: number;
+  /** An Oakcloud Word template: it cannot be used to generate documents yet. */
+  wordTemplate: boolean;
 };
 
 type ServerRow = {
@@ -18,6 +20,7 @@ type ServerRow = {
   version: number;
   updatedAt: Date;
   placeholders: unknown;
+  wordTemplate?: boolean;
 };
 
 export function templateRows(rows: readonly ServerRow[], documents: ReadonlyMap<string, number> = new Map()): TemplateListRow[] {
@@ -29,6 +32,7 @@ export function templateRows(rows: readonly ServerRow[], documents: ReadonlyMap<
     version: row.version,
     updatedAt: row.updatedAt,
     documents: documents.get(row.id) ?? 0,
+    wordTemplate: row.wordTemplate ?? false,
     fieldCount: Array.isArray(row.placeholders) ? row.placeholders.filter((ref) => (ref as { type?: unknown }).type === "field").length : 0,
   }));
 }

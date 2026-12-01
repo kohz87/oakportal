@@ -149,6 +149,7 @@ src/server/relationships/normalize-address.ts — Comparison key for addresses
 
 src/server/generation/add-document-comment.ts — Adds an open comment to a generated document
 src/server/generation/assert-draft-document.ts — Only drafts can be rendered or edited. A finalised document must be unlocked first
+src/server/generation/assert-not-out-for-signing.ts — Refuses to unlock or change a document that sits in an envelope that is out for signing
 src/server/generation/batch-status-rollup.test.ts — tests for batch status rollup
 src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every item is generated, PARTIAL when some are, and DRAFT before any
 src/server/generation/build-document-title.test.ts — tests for build document title
@@ -160,6 +161,9 @@ src/server/generation/file-data-uri.ts — A stored image as a data URI for the 
 src/server/generation/finalise-generated-document.ts — Locks the document and files a copy of its PDF in the company's vault (source GENERATED)
 src/server/generation/find-missing-placeholders.test.ts — tests for find missing placeholders
 src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
+src/server/generation/find-pdf-file-id.ts — The stored PDF to show for a document: signed copy, its own PDF, then the vault copy, each only if the person may read it
+src/server/generation/find-signed-at.ts — When a document was signed, as the person may see it: needs e-signing read and ignores dates before the last unlock
+src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
 src/server/generation/list-generated-documents.ts — Generated documents, newest first. Search matches the title, the company name or the template name
@@ -175,7 +179,8 @@ src/server/generation/load-template-data.ts — template data for one company, f
 src/server/generation/mark-item-failed.ts — Records a render failure on the item. Only the message is stored, never the stack
 src/server/generation/plan-batch-items.test.ts — tests for plan batch items
 src/server/generation/plan-batch-items.ts — One item per company and template, companies first, in the order picked
-src/server/generation/read-generated-pdf.ts — The PDF of a generated document, for the preview and the download route
+src/server/generation/print-document-pdf.ts — Prints document HTML to PDF bytes with page size and letterhead, storing nothing
+src/server/generation/read-generated-pdf.ts — The PDF of a generated document (signed copy, stored PDF, vault copy, else printed on the spot) for the preview and the download route
 src/server/generation/read-page-margins.test.ts — tests for read page margins
 src/server/generation/read-page-margins.ts — Margins in millimetres from the letterhead JSON. Missing or invalid sides fall back to the defaults
 src/server/generation/read-placeholder-keys.test.ts — tests for read placeholder keys
@@ -247,6 +252,7 @@ src/server/templates/archive-partial.ts — soft-deletes a partial with audit
 src/server/templates/archive-template.ts — soft-deletes a template with audit
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
+src/server/templates/find-word-template-ids.ts — Which templates are Oakcloud Word templates, checked in the database without loading their editor JSON
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
 src/server/templates/get-partial.ts — one live partial or NotFound
 src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
@@ -256,7 +262,7 @@ src/server/templates/letterhead-image-uri.ts — letterhead image as a data URI
 src/server/templates/letterhead-print.ts — letterhead for the PDF renderer
 src/server/templates/list-partials.ts — lists live partials with search and category
 src/server/templates/list-presets.ts — presets with their template ids in order
-src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first. The HTML body is not loaded
+src/server/templates/list-templates.ts — Live templates in the caller's workspace, newest edits first, marking Oakcloud Word templates. The HTML body is not loaded
 src/server/templates/load-company-snapshot.ts — one company, its officers, shareholders, primary contact and firm name as a snapshot (the single source of template data)
 src/server/templates/load-partial-map.ts — loads partials and the partials they reference
 src/server/templates/load-preview-contact.ts — primary contact name, e-mail and phone

@@ -3,6 +3,8 @@ export interface WizardTemplate {
   name: string;
   category: string;
   placeholderKeys: string[];
+  /** An Oakcloud Word template: it cannot be used to generate documents yet. */
+  wordTemplate: boolean;
 }
 
 export interface WizardPreset {

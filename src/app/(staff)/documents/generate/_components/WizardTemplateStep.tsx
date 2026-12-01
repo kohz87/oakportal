@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button, Chip, EmptyState, SearchBox } from "@/components/ui";
+import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { fieldLabel } from "../_lib/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
 import type { WizardPreset, WizardTemplate } from "../_lib/wizard-types";
@@ -48,7 +49,7 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
       </div>
       {templates.length === 0 ? (
         <>
-          <EmptyState title="No templates yet" description="Documents are made from Word templates, so add one first." />
+          <EmptyState title="No templates yet" description="Documents are made from templates, so add one first." />
           <p className="foot-note">
             <Link href="/setup/templates">Set up templates</Link>
           </p>
@@ -64,8 +65,13 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
                 <span className="a">
                   <b>{template.name}</b>
                   <span>{fieldLabel(template.category)}</span>
+                  {template.wordTemplate ? (
+                    <span>
+                      {WORD_TEMPLATE_LABEL}. {WORD_TEMPLATE_HINT}
+                    </span>
+                  ) : null}
                 </span>
-                <Button size="sm" icon={picked ? undefined : "plus"} onClick={() => props.onToggle(template.id)}>
+                <Button size="sm" icon={picked ? undefined : "plus"} disabled={template.wordTemplate} onClick={() => props.onToggle(template.id)}>
                   {picked ? "Added" : "Add"}
                 </Button>
               </div>

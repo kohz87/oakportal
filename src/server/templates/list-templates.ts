@@ -4,12 +4,13 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { listTemplatesSchema } from "./schemas";
 import { escapeLike } from "@/lib/db/escape-like";
+import { findWordTemplateIds } from "./find-word-template-ids";
 
-// Live templates in the caller's workspace, newest edits first. The HTML body is not loaded.
+// Live templates in the caller's workspace, newest edits first. The HTML body is not returned; wordTemplate marks Oakcloud Word templates.
 export async function listTemplates(ctx: Ctx, input: unknown = {}) {
   const filter = parseOrThrow(listTemplatesSchema, input);
   await requirePermission(ctx, "templates", "read");
-  return getScopedDb(ctx).documentTemplate.findMany({
+  const rows = await getScopedDb(ctx).documentTemplate.findMany({
     where: {
       deletedAt: null,
       ...(filter.category ? { category: filter.category } : {}),
@@ -28,4 +29,6 @@ export async function listTemplates(ctx: Ctx, input: unknown = {}) {
       placeholders: true,
     },
   });
+  const word = await findWordTemplateIds(ctx, rows.map((row) => row.id));
+  return rows.map((row) => ({ ...row, wordTemplate: word.has(row.id) }));
 }
