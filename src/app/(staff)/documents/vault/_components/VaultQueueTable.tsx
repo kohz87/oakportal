@@ -5,6 +5,8 @@ import {
   ColumnsChooser,
   TableToolbar,
   DataTable,
+  describeEmpty,
+  EmptyClear,
   Pill,
   type DataColumn,
   useColumnVisibility,
@@ -58,11 +60,20 @@ export interface VaultQueueTableProps {
   toolbar: ReactNode;
   /** The "…" menu with the category and company filters, before the Columns button. */
   more: ReactNode;
+  /** The filters that are on, so an empty result names them, with the link that clears the search and the filters. */
+  filterLabels: string[];
+  clearHref: string;
 }
 
 // The queue table. The document name opens the document; the Columns button chooses which columns show.
-export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps) {
+export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHref }: VaultQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const empty = describeEmpty({
+    noun: "documents",
+    search: q,
+    filters: filterLabels,
+    firstRun: { title: "No documents to show", hint: "Upload a file or request one from a client." },
+  });
   return (
     <>
       <TableToolbar search={toolbar} more={more} columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />} />
@@ -73,8 +84,9 @@ export function VaultQueueTable({ rows, q, toolbar, more }: VaultQueueTableProps
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => `/documents/vault/${row.id}${q ? "?q=" + encodeURIComponent(q) : ""}`}
-        emptyText="No documents to show"
-        emptyHint="Upload a file or request one from a client, or try another filter."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

@@ -1,8 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { CompanyMoreMenu } from "../../companies/_components/CompanyMoreMenu";
+import { ColumnsChooser, TableToolbar, DataTable, describeEmpty, EditRowLink, EmptyClear, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
 
 export interface ContactListRow {
   id: string;
@@ -47,24 +46,28 @@ export interface ContactsTableProps {
   rows: readonly ContactListRow[];
   /** The search box, left of the tools row. */
   search: ReactNode;
-  /** The type filter, inside the Views menu. */
+  /** The type filter chips, beside the search box. */
   typeFilter: ReactNode;
-  typeActive: boolean;
+  /** The search text and the filters that are on, so an empty result names them. */
+  searchText: string;
+  filterLabels: string[];
 }
 
 // Contacts list (mockup): search left, Columns right (5 of 7; Email and Phone start hidden), the whole row opens the
-// contact and Edit sits at the end. The Individual/Corporate filter is in the Views menu.
-export function ContactsTable({ rows, search, typeFilter, typeActive }: ContactsTableProps) {
+// contact and Edit sits at the end. The Individual/Corporate filter is a row of chips beside the search box.
+export function ContactsTable({ rows, search, typeFilter, searchText, filterLabels }: ContactsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const empty = describeEmpty({
+    noun: "contacts",
+    search: searchText,
+    filters: filterLabels,
+    firstRun: { title: "No contacts to show", hint: "Add a contact to start. If you already have contacts, change the company selector." },
+  });
   return (
     <>
       <TableToolbar
         search={search}
-        more={
-          <CompanyMoreMenu selecting={false} onSelecting={() => undefined} canSelect={false} activeCount={typeActive ? 1 : 0}>
-            {typeFilter}
-          </CompanyMoreMenu>
-        }
+        filters={typeFilter}
         columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
       />
       <DataTable
@@ -75,8 +78,9 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
         rowKey={(row) => row.id}
         rowHref={(row) => "/contacts/" + row.id}
         rowActions={(row) => <EditRowLink href={"/contacts/" + row.id + "/edit"} label={"Edit " + row.fullName} />}
-        emptyText="No contacts to show"
-        emptyHint="Add a contact to start. If you already have contacts, change the filters or the company selector."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href="/contacts" />}
       />
     </>
   );

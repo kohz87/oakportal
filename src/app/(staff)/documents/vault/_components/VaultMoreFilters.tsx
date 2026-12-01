@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { MoreMenu, type SelectOption } from "@/components/ui";
+import { FilterPopover, type SelectOption } from "@/components/ui";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
 import { VaultFilterFields } from "./VaultFilterFields";
 
@@ -11,15 +11,13 @@ export interface VaultMoreFiltersProps {
   categories: SelectOption[];
 }
 
-// The "…" menu next to Columns: the category and company filters (the mockup's toolbar has only search and Columns).
+// The labelled Filters button next to Columns, with how many filters are on: the category and company filters.
 export function VaultMoreFilters({ params, companies, categories }: VaultMoreFiltersProps) {
   return (
-    <MoreMenu label="More filters">
-      {() => (
-        <Suspense fallback={null}>
-          <VaultFilterFields params={params} companies={companies} categories={categories} />
-        </Suspense>
-      )}
-    </MoreMenu>
+    <FilterPopover activeCount={[params.category, params.companyId].filter(Boolean).length} align="right">
+      <Suspense fallback={null}>
+        <VaultFilterFields params={params} companies={companies} categories={categories} />
+      </Suspense>
+    </FilterPopover>
   );
 }

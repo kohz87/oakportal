@@ -7,7 +7,7 @@ export interface VaultViewTabsProps {
   params: VaultListParams;
 }
 
-// The three views of the vault: the processing queue, client folders, and search inside documents.
+// The three views of the vault: the processing queue, client folders, and search inside documents. Each view starts with an empty search box.
 export function VaultViewTabs({ params }: VaultViewTabsProps) {
   const views = [
     { value: "queue", label: "Processing queue" },
@@ -21,7 +21,7 @@ export function VaultViewTabs({ params }: VaultViewTabsProps) {
         return (
           <Link
             key={view.value}
-            href={buildVaultHref(params, { view: view.value, folder: "" })}
+            href={buildVaultHref(params, { view: view.value, folder: "", q: "" })}
             className={cx(on && "on")}
             aria-current={on ? "page" : undefined}
           >

@@ -14,7 +14,7 @@
   .tbar-r{order:2}
   /* The menu hangs from the right-hand group, not from the narrow "..." button, so it stays inside the card. */
   .tbar-r{position:relative}
-  .tbar-r>.colsel,.tbar-r>.co-more{position:static}
+  .tbar-r>.colsel,.tbar-r>.co-more,.tbar-r>.filter-wrap{position:static}
   .tbar-r .pop{right:0;left:auto;min-width:0;width:min(300px,calc(100vw - 48px))}
 }
 

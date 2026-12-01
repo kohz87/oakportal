@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DataTable, PageHead, type DataColumn } from "@/components/ui";
+import { ActiveFilterChips, DataTable, describeEmpty, EmptyClear, PageHead, type DataColumn } from "@/components/ui";
 import { Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
@@ -13,6 +13,7 @@ import { RateRowActions } from "./_components/RateRowActions";
 import { SyncButtons } from "./_components/SyncButtons";
 import { formatRate } from "./_lib/format-rate";
 import { parseRateFilters } from "./_lib/parse-rate-filters";
+import { rateFilterItems } from "./_lib/rate-filter-items";
 
 export const metadata: Metadata = { title: "Exchange rates · Oakportal" };
 
@@ -58,6 +59,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     from: filters.from || undefined,
     to: filters.to || undefined,
   });
+  const filterItems = rateFilterItems(filters);
+  const empty = describeEmpty({
+    noun: "rates",
+    filters: filterItems.map((item) => item.label),
+    firstRun: { title: "No rates yet", hint: "Sync the MAS rates or add a manual rate." },
+  });
   return (
     <>
       <PageHead
@@ -74,12 +81,14 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       <DefaultSourceCard />
       {filters.rangeMessage ? <p className="form-error" role="alert">{filters.rangeMessage} The dates were not applied.</p> : null}
       <section className="card">
+        <ActiveFilterChips items={filterItems} clearHref="/money/fx" />
         <DataTable
           columns={COLUMNS}
           rows={rates}
           rowKey={(rate) => rate.id}
-          emptyText="No rates match these filters"
-          emptyHint="Change the filters or add a manual rate."
+          emptyText={empty.title}
+          emptyHint={empty.hint}
+          emptyAction={<EmptyClear empty={empty} href="/money/fx" />}
         />
       </section>
     </>

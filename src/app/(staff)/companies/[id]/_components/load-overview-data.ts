@@ -19,7 +19,7 @@ export async function loadOverviewData(ctx: Ctx, companyId: string) {
     loadIfPermitted(() => listEnvelopes(ctx, { companyId })),
     loadIfPermitted(() => listCompanyBilling(ctx, companyId)),
     loadIfPermitted(() => listTasks(ctx, { companyId, limit: 200 })),
-    loadIfPermitted(() => listVaultDocuments(ctx, { companyId, limit: 2 })),
+    loadIfPermitted(() => listVaultDocuments(ctx, { companyId, limit: 2, withCounts: false })),
     loadCompanyGenerated(ctx, companyId),
     loadIfPermitted(() => listAuditForCompany(ctx, { companyId, limit: 2 })),
     loadIfPermitted(() => listCompanyFeeLines(ctx, companyId)),

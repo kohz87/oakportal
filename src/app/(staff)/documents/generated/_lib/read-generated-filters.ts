@@ -11,7 +11,7 @@ export function readGeneratedFilters(params: Record<string, string | string[] | 
     const value = params[key];
     return (Array.isArray(value) ? value[0] : value) ?? "";
   };
-  const parsed = listGeneratedDocumentsSchema.safeParse({ status: first("status") || "all", q: first("q") });
+  const parsed = listGeneratedDocumentsSchema.safeParse({ status: first("status") || "all", q: first("q").trim().slice(0, 120) });
   if (!parsed.success) return { status: "all", q: "" };
   return parsed.data;
 }

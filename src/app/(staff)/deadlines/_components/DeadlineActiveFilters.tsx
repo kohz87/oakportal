@@ -26,7 +26,10 @@ export function DeadlineActiveFilters({ search, companies, owners }: DeadlineAct
   const rangeMessage = search.reversedRange ? dateRangeMessage(search.reversedRange.from, search.reversedRange.to) : null;
   return (
     <>
-      <ActiveFilterChips items={items} />
+      <ActiveFilterChips
+        items={items}
+        clearHref={clearCompanyScopeHref(without({ overdue: undefined, status: undefined, companyId: undefined, ownerId: undefined, from: undefined, to: undefined }))}
+      />
       {rangeMessage ? <p className="form-error" role="alert">{rangeMessage} The dates were not applied.</p> : null}
     </>
   );

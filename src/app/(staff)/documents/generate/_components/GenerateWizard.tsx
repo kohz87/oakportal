@@ -111,9 +111,9 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           <WizardCompanyStep
             companies={companies}
             selectedIds={state.companyIds}
-            query={state.query}
+            query={state.companyQuery}
             onToggle={(id) => update({ companyIds: toggleId(state.companyIds, id) })}
-            onQuery={(query) => update({ query })}
+            onQuery={(companyQuery) => update({ companyQuery })}
           />
         ),
         nav: (

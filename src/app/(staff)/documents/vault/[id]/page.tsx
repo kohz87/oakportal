@@ -62,7 +62,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     hasPermission(ctx, "vault", "approve"),
     loadCompanyChoices(ctx, [detail.document.companyId]),
     listVaultContactOptions(ctx),
-    listVaultDocuments(ctx, { limit: 200 }),
+    listVaultDocuments(ctx, { limit: 200, withCounts: false }),
   ]);
   const { document: doc, processing } = detail;
   const view = doc.deletedAt ? null : await getFinancialExtraction(ctx, { documentId: doc.id });

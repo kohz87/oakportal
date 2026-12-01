@@ -27,6 +27,8 @@ import { TaskBoardPipelinePicker } from "./_components/TaskBoardPipelinePicker";
 import { groupTasksForBoard } from "./_lib/group-tasks-for-board";
 import { readTaskListFilters } from "./_lib/read-task-list-filters";
 import { toTaskView } from "./_lib/to-task-view";
+import { taskFilterLabels } from "./_lib/task-filter-labels";
+import { clearCompanyScopeHref } from "../_shared/clear-company-scope-href";
 
 const TABLE_PAGE_SIZE = 50;
 const BOARD_PAGE_SIZE = 200;
@@ -79,7 +81,7 @@ export default async function Page({ searchParams }: PageProps) {
   const hrefBase = buildTaskListHref(filters.view === "board" ? { ...filters, pipeline: boardPick.selected ?? undefined } : filters);
   const search = (
     <Suspense fallback={null}>
-      <InlineSearch placeholder="Search tasks" />
+      <InlineSearch maxLength={200} placeholder="Search tasks" />
     </Suspense>
   );
   const filterBar = (
@@ -118,7 +120,15 @@ export default async function Page({ searchParams }: PageProps) {
         </>
       ) : (
         <section className="card" aria-label="Tasks">
-          <TaskTable rows={rows} hrefBase={hrefBase} search={search} filters={filterBar} />
+          <TaskTable
+            rows={rows}
+            hrefBase={hrefBase}
+            search={search}
+            filters={filterBar}
+            searchText={filters.q}
+            filterLabels={taskFilterLabels(filters, companyOptions, ownerOptions)}
+            clearHref={clearCompanyScopeHref(buildTaskListHref({ view: filters.view }))}
+          />
         </section>
       )}
       {taskId ? (

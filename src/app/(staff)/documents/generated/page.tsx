@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ButtonLink, PageHead } from "@/components/ui";
+import { Suspense } from "react";
+import { Button, ButtonLink, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
-import { GeneratedSearchForm } from "./_components/GeneratedSearchForm";
 import { GeneratedStatusChips } from "./_components/GeneratedStatusChips";
 import { GeneratedTable } from "./_components/GeneratedTable";
 import { readGeneratedFilters } from "./_lib/read-generated-filters";
@@ -34,7 +34,22 @@ export default async function Page({ searchParams }: PageProps) {
         <GeneratedStatusChips filters={filters} counts={counts} />
       </div>
       <section className="card" aria-label="Generated documents">
-        <GeneratedTable rows={rows} statusFilter={filters.status} toolbar={<GeneratedSearchForm filters={filters} />} />
+        <GeneratedTable rows={rows} statusFilter={filters.status} searchText={filters.q}
+          toolbar={
+            <>
+              <Suspense fallback={null}>
+                <InlineSearch maxLength={120} placeholder="Search by title, company or template" />
+              </Suspense>
+              <noscript>
+                <form method="get" action="/documents/generated" role="search" className="tools-search">
+                  {filters.status !== "all" ? <input type="hidden" name="status" value={filters.status} /> : null}
+                  <input type="search" name="q" className="input" defaultValue={filters.q} maxLength={120} aria-label="Search by title, company or template" />
+                  <Button type="submit">Search</Button>
+                </form>
+              </noscript>
+            </>
+          }
+        />
       </section>
     </>
   );

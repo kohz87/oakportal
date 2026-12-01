@@ -1,6 +1,7 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Metadata } from "next";
-import { ButtonLink, PageHead, Pager } from "@/components/ui";
+import { Suspense } from "react";
+import { ButtonLink, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readPage } from "@/lib/url/read-page";
@@ -13,7 +14,8 @@ import { listContacts } from "@/server/contacts/list-contacts";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
 import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
 import { duplicatePairsPreview } from "./_components/duplicate-pairs-preview";
-import { ContactSearch } from "./_components/ContactSearch";
+import { contactFilterLabels } from "./_components/contact-filter-labels";
+import { contactSubtitle } from "./_components/contact-subtitle";
 import { ContactTypeChips } from "./_components/ContactTypeChips";
 import { ReviewDuplicatesButton } from "./_components/ReviewDuplicatesButton";
 import { ContactsTable, type ContactListRow } from "./_components/ContactsTable";
@@ -50,7 +52,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   if (search) query.set("q", search);
   if (contactType) query.set("type", contactType);
   const contactsHref = query.size ? "/contacts?" + query.toString() : "/contacts";
-  const subtitle = total + " individual and corporate contacts";
+  const subtitle = contactSubtitle(total, matching, Boolean(search || contactType));
   const dupCount = duplicates?.length ?? 0;
   const preview = duplicatePairsPreview(duplicates ?? []);
 
@@ -75,9 +77,14 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
       <section className="card">
         <ContactsTable
           rows={rows}
-          search={<ContactSearch search={search} contactType={contactType} />}
+          search={
+            <Suspense fallback={null}>
+              <InlineSearch maxLength={100} placeholder="Search name, email, ID number" />
+            </Suspense>
+          }
           typeFilter={<ContactTypeChips search={search} contactType={contactType} />}
-          typeActive={Boolean(contactType)}
+          searchText={search}
+          filterLabels={contactFilterLabels(contactType)}
         />
         <Pager page={page} pageSize={LIST_LIMIT} total={matching} baseHref={contactsHref} noun={["contact", "contacts"]} />
       </section>

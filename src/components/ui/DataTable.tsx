@@ -29,6 +29,8 @@ export interface DataTableProps<T> {
   emptyText?: string;
   /** The line under the title, for example "Change the filters or the company selector to see more." */
   emptyHint?: string;
+  /** A button under the empty text, such as Clear when a search emptied the table. */
+  emptyAction?: ReactNode;
   /** false keeps the page scroll position when a row link opens a drawer (Link scroll={false}). */
   scroll?: boolean;
   /**
@@ -50,6 +52,7 @@ export function DataTable<T>({
   rowActions,
   emptyText = "Nothing here",
   emptyHint,
+  emptyAction,
   scroll = true,
   columnWidths,
   reservePx,
@@ -74,7 +77,7 @@ export function DataTable<T>({
         {rows.length === 0 ? (
           <tr>
             <td colSpan={span}>
-              <EmptyState table title={emptyText} description={emptyHint} />
+              <EmptyState table title={emptyText} description={emptyHint} action={emptyAction} />
             </td>
           </tr>
         ) : (

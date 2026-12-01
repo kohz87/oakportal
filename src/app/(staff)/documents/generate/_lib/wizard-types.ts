@@ -24,7 +24,9 @@ export interface WizardState {
   templateIds: string[];
   companyIds: string[];
   category: string;
+  /** The template search (step 1) and the company search (step 2) are separate, so text typed in one never shows in the other. */
   query: string;
+  companyQuery: string;
   masterValues: Record<string, string>;
 }
 
@@ -34,6 +36,7 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   companyIds: [],
   category: "All",
   query: "",
+  companyQuery: "",
   masterValues: {},
 };
 

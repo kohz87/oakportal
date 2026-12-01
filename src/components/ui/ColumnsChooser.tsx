@@ -50,7 +50,7 @@ export function ColumnsChooser({ tableId, columns, value, onChange }: ColumnsCho
         aria-controls={popId}
         onClick={() => setOpen((current) => !current)}
       >
-        <Icon name="filter" size={15} />
+        <Icon name="columns" size={15} />
         Columns {shown.length}/{columns.length}
       </button>
       {open ? (

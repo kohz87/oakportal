@@ -56,7 +56,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       <section className="card">
         <AcraTable
           rows={rows}
-          search={<InlineSearch placeholder="Search entity name or UEN" />}
+          search={<InlineSearch maxLength={100} placeholder="Search entity name or UEN" />}
           emptyText={query ? "No ACRA entities match" : "No ACRA entities yet"}
           emptyHint={query ? "Try part of the name or the first digits of the UEN." : "The ACRA sync is not available yet because it needs the ACRA connection. Records will appear here once it is set up and has run."}
         />

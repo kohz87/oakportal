@@ -15,7 +15,7 @@ import type { DocumentPickers } from "../_lib/picker-types";
 export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   const [choices, vault, generated] = await Promise.all([
     loadCompanyChoices(ctx),
-    listVaultDocuments(ctx, { limit: 500 }),
+    listVaultDocuments(ctx, { limit: 500, withCounts: false }),
     listGeneratedDocuments(ctx, {}),
   ]);
   const companies = (choices ?? []).map((company) => ({ id: company.value, name: company.label }));

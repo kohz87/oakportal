@@ -16,9 +16,9 @@ import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
 import { ServicesFamilyChips } from "./_components/ServicesFamilyChips";
 import { ServicesTable } from "./_components/ServicesTable";
+import { serviceFilterLabels } from "./_lib/service-filter-labels";
 import { toServiceTableRow } from "./_lib/to-service-table-row";
 import { ServicesSwitches } from "./_components/ServicesSwitches";
-import { ServicesSearchActive } from "./_components/ServicesSearchActive";
 
 const ROSTER_PAGE_SIZE = 200;
 
@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   );
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page, status: search.status ?? "active", q: search.q });
+    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page, status: search.status ?? "active", q: search.q, family: search.family });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -76,7 +76,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="tools">
         <div className="tools-l">
           <ServicesSwitches search={search} counts={roster.statusCounts} />
-          <ServicesSearchActive search={search} />
         </div>
         <ServicesFamilyChips search={search} families={roster.families.map((family) => family.name)} />
       </div>
@@ -84,11 +83,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <ServicesTable
           rows={rows}
           showBilling={roster.showBilling}
+          searchText={search.q ?? ""}
+          filterLabels={serviceFilterLabels(search)}
+          clearHref="/services"
           archived={search.status === "archived"}
           archivedHref={servicesHref(search, { status: search.status === "archived" ? "active" : "archived", service: undefined })}
           search={
             <Suspense fallback={null}>
-              <InlineSearch placeholder="Search companies or services" />
+              <InlineSearch maxLength={100} placeholder="Search companies or services" />
             </Suspense>
           }
         />

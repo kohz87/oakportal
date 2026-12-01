@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Chip, EmptyState, SearchBox } from "@/components/ui";
+import { Button, Chip, describeEmpty, EmptyState, SearchField } from "@/components/ui";
 import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { fieldLabel } from "../_lib/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
@@ -24,14 +24,16 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
   const { templates, presets, selectedIds, category, query } = props;
   const categories = ["All", ...new Set(templates.map((template) => template.category))];
   const visible = filterTemplates(templates, category, query);
+  const empty = describeEmpty({
+    noun: "templates",
+    search: query,
+    filters: category === "All" ? [] : ["Category: " + fieldLabel(category)],
+    firstRun: { title: "No templates yet", hint: "Documents are made from templates, so add one first." },
+  });
   return (
     <section className="card" aria-label="Documents">
       <div className="tools">
-        <SearchBox
-          placeholder="Search templates by name"
-          value={query}
-          onChange={(event) => props.onQuery(event.target.value)}
-        />
+        <SearchField placeholder="Search templates by name" value={query} onChange={props.onQuery} />
         <span className="acts">
           {presets.map((preset) => (
             <Button key={preset.id} size="sm" onClick={() => props.onPreset(preset.templateIds)}>
@@ -55,7 +57,21 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
           </p>
         </>
       ) : visible.length === 0 ? (
-        <EmptyState title="No templates match" description="Try another search or category." />
+        <EmptyState
+          title={empty.title}
+          description={empty.hint}
+          action={
+            <Button
+              size="sm"
+              onClick={() => {
+                props.onQuery("");
+                props.onCategory("All");
+              }}
+            >
+              {empty.clearLabel}
+            </Button>
+          }
+        />
       ) : (
         <div className="list">
           {visible.map((template) => {

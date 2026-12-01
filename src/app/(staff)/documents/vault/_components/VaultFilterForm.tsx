@@ -11,13 +11,12 @@ export interface VaultFilterFormProps {
   categories: SelectOption[];
 }
 
-// The left side of the vault table toolbar: inline search and one removable chip per active filter.
-// The category and company filters sit in the "…" menu on the right (VaultMoreFilters).
+// The left side of the vault table toolbar: inline search and one removable chip per active filter, with Clear filters.
+// The category and company filters sit in the Filters card on the right (VaultMoreFilters); the search has its own clear button.
 // Without JavaScript the noscript form does the same with a plain GET.
 export function VaultFilterForm({ params, companies, categories }: VaultFilterFormProps) {
   const placeholder = params.view === "search" ? "Search inside documents" : "Search file name, vendor, document number";
   const items: ActiveFilterItem[] = [];
-  if (params.q) items.push({ key: "q", label: "Search: " + params.q, href: buildVaultHref(params, { q: "" }) });
   if (params.category) {
     items.push({ key: "category", label: "Category: " + optionLabel(categories, params.category), href: buildVaultHref(params, { category: "" }) });
   }
@@ -27,9 +26,9 @@ export function VaultFilterForm({ params, companies, categories }: VaultFilterFo
   return (
     <div className="tools-l fill vault-toolbar">
       <Suspense fallback={null}>
-        <InlineSearch placeholder={placeholder} />
+        <InlineSearch maxLength={200} placeholder={placeholder} />
       </Suspense>
-      <ActiveFilterChips items={items} />
+      <ActiveFilterChips items={items} clearHref={buildVaultHref(params, { category: "", companyId: "" })} />
       <noscript>
         <form method="get" action="/documents/vault" role="search" className="work-filter" aria-label="Filter documents">
           {params.view !== "queue" ? <input type="hidden" name="view" value={params.view} /> : null}

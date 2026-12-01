@@ -18,6 +18,10 @@ export interface BillingTableProps {
   rows: OccurrenceDto[];
   emptyText: string;
   emptyHint?: string;
+  /** The Clear button under the empty text when a search or filter emptied the table. */
+  emptyAction?: ReactNode;
+  /** The "Filtered by" chips under the toolbar. */
+  filtersLine?: ReactNode;
   /** The search box, at the left of the card's toolbar. */
   search: ReactNode;
   /** The "..." filters menu, at the right of the toolbar before Columns. */
@@ -26,7 +30,7 @@ export interface BillingTableProps {
 
 // The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
 // pill and Waive per row (other actions open from the company name).
-export function BillingTable({ rows, emptyText, emptyHint, search, more }: BillingTableProps) {
+export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersLine, search, more }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
   const { selected, toggle } = useBillingSelection();
@@ -61,6 +65,7 @@ export function BillingTable({ rows, emptyText, emptyHint, search, more }: Billi
   return (
     <div className="stack billing-table">
       <TableToolbar search={search} more={more} columns={<ColumnsChooser tableId={BILLING_TABLE_ID} columns={BILLING_COLUMN_OPTIONS} value={visible} onChange={setVisible} />} />
+      {filtersLine}
       <DataTable
         columns={columns}
         rows={views}
@@ -70,6 +75,7 @@ export function BillingTable({ rows, emptyText, emptyHint, search, more }: Billi
         reservePx={360}
         emptyText={emptyText}
         emptyHint={emptyHint}
+        emptyAction={emptyAction}
         rowActions={(row) => <BillingRowActions row={row} />}
       />
     </div>

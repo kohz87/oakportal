@@ -211,6 +211,9 @@ src/app/(staff)/communication/_components/MailboxSettingsCard.tsx — disabled M
 
 ## src/app/(staff)/communication/_lib
 src/app/(staff)/communication/_lib/communication-columns.tsx — Matched emails table columns
+src/app/(staff)/communication/_lib/communication-filter-items.test.ts — Tests for communicationFilterItems and communicationHref
+src/app/(staff)/communication/_lib/communication-filter-items.ts — One chip per calls, meetings and notes filter that is on
+src/app/(staff)/communication/_lib/communication-href.ts — The communication page address for these filters, with the calls card open
 src/app/(staff)/communication/_lib/parse-communication-filters.test.ts — Tests for parse-communication-filters
 src/app/(staff)/communication/_lib/parse-communication-filters.ts — Reads company, channel and direction filters from the URL
 src/app/(staff)/communication/_lib/to-communication-rows.test.ts — Tests for to-communication-rows
@@ -361,7 +364,6 @@ src/app/(staff)/companies/_components/CompanyFormParties.tsx — Optional office
 src/app/(staff)/companies/_components/CompanyMoreMenu.tsx — Views popover for the Companies and Contacts lists (my companies, saved views, bulk select, type filter)
 src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles the owner = me filter
 src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
-src/app/(staff)/companies/_components/CompanySearch.tsx — Search box that writes ?q= into the URL
 src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
 src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list; Company column shows the full legal name.
 src/app/(staff)/companies/_components/FieldError.tsx — Error message under a form field
@@ -388,6 +390,8 @@ src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cent
 src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
 src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
 src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
+src/app/(staff)/companies/_lib/company-filter-labels.test.ts — Tests for companyFilterLabels
+src/app/(staff)/companies/_lib/company-filter-labels.ts — The stage and owner filters that are on, in plain words, for the empty list
 src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
 src/app/(staff)/companies/_lib/company-form-defaults.test.ts — Tests for company-form-defaults
 src/app/(staff)/companies/_lib/company-form-defaults.ts — Form default values for an existing company
@@ -480,7 +484,6 @@ src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details 
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
 src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card
-src/app/(staff)/contacts/_components/ContactSearch.tsx — search-as-you-type for the contacts list
 src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
 src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
 src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
@@ -493,9 +496,13 @@ src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that op
 src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — "Remove <detail>" item of the details More menu.
 src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Reveal button: asks for a reason, shows the full ID number, hides it after 30 seconds
 src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — "Unlink <company> (<role>)" item of the companies More menu.
+src/app/(staff)/contacts/_components/contact-filter-labels.test.ts — Tests for contactFilterLabels
+src/app/(staff)/contacts/_components/contact-filter-labels.ts — The contact type filter in plain words for the empty list
 src/app/(staff)/contacts/_components/contact-form-initial.ts — Initial values for the contact form
 src/app/(staff)/contacts/_components/contact-list-href.test.ts — Tests for contactListHref
 src/app/(staff)/contacts/_components/contact-list-href.ts — Builds contacts list links with search and type
+src/app/(staff)/contacts/_components/contact-subtitle.test.ts — Tests for contactSubtitle
+src/app/(staff)/contacts/_components/contact-subtitle.ts — The contacts page subtitle: the total, or how many match the search and type
 src/app/(staff)/contacts/_components/id-type-select-options.test.ts — Tests for idTypeSelectOptions
 src/app/(staff)/contacts/_components/id-type-select-options.ts — Select options for ID types
 src/app/(staff)/contacts/_components/identification-type-options.test.ts — Tests for identificationTypeOptions
@@ -610,7 +617,10 @@ src/app/(staff)/documents/esigning/_components/EsigningViewToggle.tsx — Switch
 src/app/(staff)/documents/esigning/_components/envelope-list-row.ts — Envelope list row
 
 ## src/app/(staff)/documents/esigning/_lib
+src/app/(staff)/documents/esigning/_lib/envelope-filter-labels.test.ts — Tests for envelopeFilterLabels
+src/app/(staff)/documents/esigning/_lib/envelope-filter-labels.ts — The tab that narrows the envelope list, in plain words, for the empty list
 src/app/(staff)/documents/esigning/_lib/envelope-list-href.ts — The list link for a set of params
+src/app/(staff)/documents/esigning/_lib/envelope-tab-labels.ts — The words on the five envelope list tabs
 src/app/(staff)/documents/esigning/_lib/error-response.ts — Plain-text failure for a file route
 src/app/(staff)/documents/esigning/_lib/file-response.ts — File response
 src/app/(staff)/documents/esigning/_lib/first-search-value.ts — First search value
@@ -997,7 +1007,6 @@ src/app/(staff)/documents/generated/[id]/edit/page.tsx — edit page for a gener
 src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline preview and download)
 
 ## src/app/(staff)/documents/generated/_components
-src/app/(staff)/documents/generated/_components/GeneratedSearchForm.tsx — A plain GET form, so search works without JavaScript and the URL holds the filter
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
 src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
 
@@ -1136,6 +1145,8 @@ src/app/(staff)/documents/vault/_lib/to-vault-action-state.ts — Maps a thrown 
 src/app/(staff)/documents/vault/_lib/vault-action-state.ts — What a vault form gets back from its server action
 src/app/(staff)/documents/vault/_lib/vault-event-label.test.ts — tests for vault event label
 src/app/(staff)/documents/vault/_lib/vault-event-label.ts — The history line for an event type. Unknown types read as plain words
+src/app/(staff)/documents/vault/_lib/vault-filter-labels.test.ts — Tests for vaultFilterLabels
+src/app/(staff)/documents/vault/_lib/vault-filter-labels.ts — The status, category and company filters that are on, in plain words, for the empty list
 src/app/(staff)/documents/vault/_lib/vault-href.test.ts — tests for vault href
 src/app/(staff)/documents/vault/_lib/vault-href.ts — The vault list address for these filters, with the defaults left out. Overrides replace single fields
 src/app/(staff)/documents/vault/_lib/save-extracted-reading.ts — Saves the Extracted tab's vendor, number, date and amount as the financial reading, only when one changed
@@ -1238,9 +1249,13 @@ src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and f
 src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
 
 ## src/app/(staff)/money/billing/_lib
+src/app/(staff)/money/billing/_lib/billing-clear-href.ts — The billing view for this tab with no search and no filters
 src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
+src/app/(staff)/money/billing/_lib/billing-filter-items.test.ts — Tests for billingFilterItems and billingClearHref
+src/app/(staff)/money/billing/_lib/billing-filter-items.ts — One chip per billing filter that is on (company, family, expected dates)
 src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing filters round-trip through the URL
 src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
+src/app/(staff)/money/billing/_lib/billing-view-href.ts — The billing page address for these filters
 src/app/(staff)/money/billing/_lib/billing-range-message.ts — The message for a billing From/To range in the address that has To before From
 src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection context
 src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
@@ -1308,6 +1323,10 @@ src/app/(staff)/money/fx/_lib/format-rate.test.ts — Tests for format-rate
 src/app/(staff)/money/fx/_lib/format-rate.ts — Formats an exchange rate with four decimals, a few more for small rates
 src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
 src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
+src/app/(staff)/money/fx/_lib/rate-filter-items.test.ts — Tests for rateFilterItems
+src/app/(staff)/money/fx/_lib/rate-filter-items.ts — One chip per exchange rate filter that is on
+src/app/(staff)/money/fx/_lib/rate-filters-href.ts — The exchange rates address for these filters
+src/app/(staff)/money/fx/_lib/rate-source-options.ts — The source choices of the exchange rates filter
 src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
 
 ## src/app/(staff)/money/fx/actions
@@ -1369,7 +1388,6 @@ src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own
 
 ## src/app/(staff)/score/questions/_components
 src/app/(staff)/score/questions/_components/QuestionHistoryItem.tsx — One question with its status, asked and answered times and Score's answer as Markdown
-src/app/(staff)/score/questions/_components/QuestionSearchForm.tsx — Plain GET search box for the Earlier questions page
 
 ## src/app/(staff)/score/questions/_lib
 src/app/(staff)/score/questions/_lib/ask-score-export-response.ts — Shared download response for the two export routes (session check, own rows only, attachment headers, no-store)
@@ -1750,6 +1768,7 @@ src/app/(staff)/documents/vault/_lib/plan-extracted-reading.ts — Checks the Ex
 src/app/(staff)/documents/vault/_lib/reading-form-values.ts — Reads the four reading values (typed or loaded) from the form
 src/app/(staff)/documents/vault/_lib/reading-values-changed.test.ts — Tests for the reading comparison
 src/app/(staff)/documents/vault/_lib/reading-values-changed.ts — Tells whether typed reading values differ from the loaded ones
+src/app/(staff)/documents/vault/_lib/vault-tiles.ts — The vault status tiles: order, labels, notes and colours
 src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for vaultUpdateInput
 src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted
 src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the short audit action labels (whole-word matching)
@@ -1853,8 +1872,6 @@ src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messag
 src/app/(staff)/companies/_lib/read-fye-change.ts — Reads the year-end choice from the form
 src/app/(staff)/companies/_lib/fye-value-label.test.ts — Test for that label helper
 src/app/(staff)/companies/_lib/fye-value-label.ts — Label for an unlisted month-day year-end value
-src/app/(staff)/companies/_lib/company-empty-text.test.ts — Test for it
-src/app/(staff)/companies/_lib/company-empty-text.ts — Empty-table text, with a no-match version for searches
 src/app/(staff)/companies/_lib/company-subtitle-count.test.ts — Test for it
 src/app/(staff)/companies/_lib/company-subtitle-count.ts — Subtitle count (match count while searching)
 src/app/(staff)/companies/_lib/group-companies-by-relationship.test.ts — Unit tests for the grouping and for relationshipLabel

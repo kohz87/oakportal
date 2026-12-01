@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
+import { Button, DataTable, describeEmpty, EditRowLink, EmptyClear, type DataColumn, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { listCompanies } from "@/server/companies/list-companies";
 import { fyeLabel } from "@/lib/labels/fye-label";
@@ -9,7 +9,6 @@ import { riskLabel } from "@/lib/labels/risk-label";
 import { riskTone } from "@/lib/labels/risk-tone";
 import { stageLabel } from "@/lib/labels/stage-label";
 import { stageTone } from "@/lib/labels/stage-tone";
-import { companyEmptyText } from "../_lib/company-empty-text";
 import { toCompanyRowView, type CompanyRowView } from "../_lib/to-company-row-view";
 import { CompanyBulkBar } from "./CompanyBulkBar";
 import { CompanyMoreMenu } from "./CompanyMoreMenu";
@@ -64,18 +63,27 @@ export interface CompanyTableProps {
   search: ReactNode;
   /** Content of the Views menu: "My companies" and saved views. */
   views: ReactNode;
-  /** How many of the Views menu filters are set ("My companies"). */
-  viewsActive: number;
-  /** The search text, so an empty result says nothing matches it. */
+  /** The filter chips beside the search box ("My companies"). */
+  filters: ReactNode;
+  /** The search text and the filters that are on, so an empty result names them. */
   searchText?: string;
+  filterLabels: string[];
+  /** The list with no search and no filters, for the Clear button under an empty result. */
+  clearHref: string;
 }
 
 // Companies list as in the mockup: company (bold name, UEN under it), stage, risk, FYE and owner by default; the other
 // nine columns come from Columns. The whole row opens the company; Edit opens the edit form. The Views menu holds
 // "My companies", saved views and bulk selection (a tick-box column at the end, then the bulk bar).
-export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, viewsActive, searchText }: CompanyTableProps) {
+export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, filters, searchText, filterLabels, clearHref }: CompanyTableProps) {
   const [selecting, setSelecting] = useState(false);
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const empty = describeEmpty({
+    noun: "companies",
+    search: searchText,
+    filters: filterLabels,
+    firstRun: { title: "No companies to show", hint: "Add a company or upload a BizFile to start. If you already have companies, change the company selector." },
+  });
   const views = useMemo(() => rows.map(toCompanyRowView), [rows]);
   const [selected, setSelected] = useState<string[]>([]);
   const clearSelection = useCallback(() => setSelected([]), []);
@@ -92,6 +100,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
     <>
       <TableToolbar
         search={search}
+        filters={filters}
         more={
           <>
             {showSelect ? (
@@ -106,7 +115,6 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
                 if (!next) clearSelection();
               }}
               canSelect={bulk}
-              activeCount={viewsActive}
             >
               {viewsMenu}
             </CompanyMoreMenu>
@@ -126,8 +134,9 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}
         rowActions={(row) => <EditRowLink href={`/companies/${row.id}/edit`} label={`Edit ${row.name}`} />}
-        emptyText={companyEmptyText(searchText ?? "").text}
-        emptyHint={companyEmptyText(searchText ?? "").hint}
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

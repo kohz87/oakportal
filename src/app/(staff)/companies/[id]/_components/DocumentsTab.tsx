@@ -31,7 +31,7 @@ export async function DocumentsTab({ companyId, ctx, folderName, companyName }: 
   const vaultName = (short.endsWith("s") ? short + "’" : short + "’s") + " vault";
   try {
     const [vault, requests, contacts, generated, envelopes] = await Promise.all([
-      listVaultDocuments(ctx, { companyId }),
+      listVaultDocuments(ctx, { companyId, withCounts: false }),
       listRequestsForCompany(ctx, companyId),
       listRequestContacts(ctx, companyId),
       loadCompanyGenerated(ctx, companyId),

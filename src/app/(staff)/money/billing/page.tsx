@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
+import { ActiveFilterChips, ButtonLink, describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
@@ -20,6 +20,8 @@ import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
+import { billingClearHref } from "./_lib/billing-clear-href";
+import { billingFilterItems } from "./_lib/billing-filter-items";
 import { billingParams } from "./_lib/billing-href";
 import { billingRangeMessage } from "./_lib/billing-range-message";
 import { readBillingFilter } from "./_lib/read-billing-filter";
@@ -50,6 +52,14 @@ export default async function Page({ searchParams }: PageProps) {
     listBillingFamilies(ctx),
   ]);
   const companyOptions: SelectOption[] | null = companies;
+  const filterItems = billingFilterItems(filter);
+  const clearHref = billingClearHref(filter);
+  const empty = describeEmpty({
+    noun: "billing lines",
+    search: filter.q,
+    filters: [...(filter.companyId ? [optionLabel(companyOptions, filter.companyId)] : []), ...filterItems.map((item) => item.label)],
+    firstRun: { title: "No billing to show", hint: "Billing comes from the fee lines on client services. If you have some, try another tab or the company selector." },
+  });
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   // The provider is keyed on the tab and filters (company scope included), so ticked rows never carry over to a view where they are not on screen.
   return (
@@ -79,11 +89,13 @@ export default async function Page({ searchParams }: PageProps) {
         <section className="card grow billing-main">
           <BillingTable
             rows={list.items}
-            emptyText="No billing to show"
-            emptyHint="Billing comes from the fee lines on client services. If you have some, change the filters or the company selector."
+            emptyText={empty.title}
+            emptyHint={empty.hint}
+            emptyAction={<EmptyClear empty={empty} href={clearHref} />}
+            filtersLine={<ActiveFilterChips items={filterItems} clearHref={billingClearHref(filter, true)} />}
             search={
               <Suspense fallback={null}>
-                <InlineSearch placeholder="Search company or fee line" />
+                <InlineSearch maxLength={200} placeholder="Search company or fee line" />
               </Suspense>
             }
             more={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}

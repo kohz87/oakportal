@@ -21,5 +21,7 @@ export function TaskActiveFilters({ filters, companies, owners }: TaskActiveFilt
   if (filters.status) items.push({ key: "status", label: "Status: " + humanizeEnum(filters.status), href: buildTaskListHref({ ...filters, status: undefined }) });
   if (filters.companyId) items.push({ key: "company", label: labelOf(companies, filters.companyId), href: clearCompanyScopeHref(buildTaskListHref({ ...filters, companyId: undefined })), plain: true });
   if (filters.ownerId) items.push({ key: "owner", label: "Owner: " + labelOf(owners, filters.ownerId), href: buildTaskListHref({ ...filters, ownerId: undefined }) });
-  return <ActiveFilterChips items={items} />;
+  // Clearing keeps the view, the board's pipeline and the search; the company choice goes through the route that also clears the top-bar one.
+  const clearHref = clearCompanyScopeHref(buildTaskListHref({ view: filters.view, pipeline: filters.pipeline, q: filters.q }));
+  return <ActiveFilterChips items={items} clearHref={clearHref} />;
 }

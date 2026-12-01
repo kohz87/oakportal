@@ -8,7 +8,7 @@ import { firstParam } from "@/lib/url/first-param";
 // The billing screen's filters from the URL. Unknown tabs fall back to Open; a malformed or impossible date (2026-13-01) is dropped, never sent to the database.
 export function readBillingFilter(params: Record<string, string | string[] | undefined>): OccurrenceFilter {
   const tab = firstParam(params.tab) ?? "open";
-  const q = firstParam(params.q)?.trim();
+  const q = firstParam(params.q)?.trim().slice(0, 200);
   const companyId = firstParam(params.companyId)?.trim();
   const family = firstParam(params.family)?.trim();
   const from = firstParam(params.from)?.trim();
