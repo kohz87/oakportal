@@ -38,6 +38,7 @@ form.stack,
 .li .a > b:not(:has(*)),
 .drop b:not(:has(*)),
 .tgl b:not(:has(*)),
+.board-co:not(:has(*)),
 .kv dd > a:not(:has(*)),
 .head .sub:not(:has(*)) {
   display: -webkit-box;
@@ -57,6 +58,16 @@ form.stack,
   overflow: hidden;
   overflow-wrap: anywhere;
   min-width: 0;
+}
+
+/* A name inside a sentence (ClipName): about forty characters, then an ellipsis; the full name is its hover title. */
+.clip-name {
+  display: inline-block;
+  max-width: min(40ch, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .overlay-soft {

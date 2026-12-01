@@ -28,6 +28,7 @@ export { TextArea, type TextAreaProps } from "./TextArea";
 export { SearchBox, type SearchBoxProps } from "./SearchBox";
 export { DataTable, type DataTableProps, type DataTableSort, type DataColumn } from "./DataTable";
 export { ClipText, type ClipTextProps } from "./ClipText";
+export { ClipName, type ClipNameProps } from "./ClipName";
 export { BulkBar, type BulkBarProps } from "./BulkBar";
 export { sortHref } from "./sort-href";
 export { withSort } from "./with-sort";

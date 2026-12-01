@@ -2,7 +2,9 @@
 .filter-wrap{position:relative;display:inline-flex}
 .filter-pop{top:42px;left:0;right:auto;min-width:240px;max-width:calc(100vw - 32px);padding:12px;gap:14px}
 .filter-pop label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
-.filter-chip{gap:6px;text-decoration:none}
+.filter-chip{gap:6px;text-decoration:none;max-width:100%}
+/* A long company or owner name inside a chip stops at about forty characters; the chip never runs off the screen. */
+.filter-chip .chip-label{min-width:0;max-width:min(40ch,70vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* The one search box: a spinner while results catch up and its own clear button. */
 .search-field input::-webkit-search-cancel-button{display:none}
 .search-field .search-clear{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;flex:0 0 auto}

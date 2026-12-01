@@ -1,4 +1,4 @@
-import { Card, EmptyState } from "@/components/ui";
+import { Card, ClipName, EmptyState } from "@/components/ui";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
@@ -28,7 +28,13 @@ export interface DocumentsTabProps {
 // The company's Documents tab: the vault with its drop zone and request button, then open requests and the SharePoint folder. Generated documents sit in the same table.
 export async function DocumentsTab({ companyId, ctx, folderName, companyName }: DocumentsTabProps) {
   const short = shortCompanyName(companyName);
-  const vaultName = (short.endsWith("s") ? short + "’" : short + "’s") + " vault";
+  // A long name stops at about forty characters (ClipName) so the subtitle and the drop zone stay short.
+  const vaultName = (
+    <>
+      <ClipName name={short} />
+      {short.endsWith("s") ? "’" : "’s"} vault
+    </>
+  );
   try {
     const [vault, requests, contacts, generated, envelopes] = await Promise.all([
       listVaultDocuments(ctx, { companyId, withCounts: false }),
@@ -44,7 +50,7 @@ export async function DocumentsTab({ companyId, ctx, folderName, companyName }: 
         <div className="grow">
           <Card
             title="Documents"
-            subtitle={rows.length + " in " + vaultName + " and generated documents"}
+            subtitle={<>{rows.length} in {vaultName} and generated documents</>}
             actions={<RequestDocumentsButton companyId={companyId} contacts={contacts} />}
           >
             <DocumentDropZone companyId={companyId} vaultName={vaultName} />

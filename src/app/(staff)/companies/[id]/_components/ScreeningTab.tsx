@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Ctx } from "@/lib/ctx/types";
 import { hasPermission } from "@/lib/permissions/has-permission";
-import { Card, DeferredControl, ListRow, Pill, StatusPill } from "@/components/ui";
+import { Card, ClipText, DeferredControl, ListRow, Pill, StatusPill } from "@/components/ui";
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
 import type { CompanyView } from "./company-view";
@@ -42,12 +42,12 @@ export async function ScreeningTab({ companyId, view, ctx }: ScreeningTabProps) 
       <div className="list">
         <ListRow title="Risk rating" subtitle="Set by hand with More actions" right={<Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>} />
         <ListRow
-          title={c.name}
+          title={<ClipText text={c.name} />}
           subtitle={"Entity" + (c.screenedAt ? " · last screened " + dateText(c.screenedAt) : "")}
           right={<StatusPill status={status} />}
         />
         {people.map((person) => (
-          <ListRow key={person.id} title={person.name} subtitle={humanizeEnum(person.role)} right={<StatusPill status={status} />} />
+          <ListRow key={person.id} title={<ClipText text={person.name} />} subtitle={humanizeEnum(person.role)} right={<StatusPill status={status} />} />
         ))}
       </div>
     </Card>

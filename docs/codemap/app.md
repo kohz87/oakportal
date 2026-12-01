@@ -1785,7 +1785,9 @@ src/app/(staff)/setup/users/_components/EditMemberDialog.tsx — Edit user dialo
 src/app/(staff)/setup/users/_components/InviteUserDialog.tsx — opens the invite form
 src/app/(staff)/setup/users/_components/InviteUserForm.tsx — name, email and role form
 src/app/(staff)/setup/users/_components/InviteUserForm.test.tsx — Test: the role starts on a disabled "Choose a role" and is required
-src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell
+src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell (the email wraps only after the @)
+src/app/(staff)/setup/users/_lib/email-parts.tsx — emailParts(): an email with a line break allowed only after the @
+src/app/(staff)/setup/users/_components/MemberIdentity.test.tsx — Tests that the email wraps only after the @ and keeps its hover title
 src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
 src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
 src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with row actions

@@ -24,7 +24,7 @@ export interface AskScoreProps {
 }
 
 const COMPANY_PATH = /^\/companies\/([^/?#]+)/;
-const NOT_A_COMPANY = new Set(["new", "import"]);
+const NOT_A_COMPANY = new Set(["new", "import", "bizfile"]);
 
 /**
  * Owns the Ask Score window state (see askScoreWindowReducer). Minimise (Ctrl J, Escape, the dash) hides the window but

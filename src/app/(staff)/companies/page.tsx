@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: PageProps) {
         }
       />
       <div className="row">
-        <section className="card grow" aria-label="Companies">
+        <section className="card grow grow-table" aria-label="Companies">
           {scopeId ? <CompanyScopeChip label={scopeName ?? "One company"} next={buildCompaniesHref(filters)} /> : null}
           <CompanyStageChips filters={filters} counts={result.stageCounts} total={total} />
           <CompanyTable

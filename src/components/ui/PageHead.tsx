@@ -7,12 +7,14 @@ export interface PageHeadProps {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** The client this page is about (company edit and audit pages): Ask Score names it in its "Looking at" line. */
+  clientName?: string;
 }
 
 // The page heading. A long name is cut to two lines (breadcrumb: one) so it never widens the page; the hover text holds the whole name.
-export function PageHead({ breadcrumb, title, subtitle, actions }: PageHeadProps) {
+export function PageHead({ breadcrumb, title, subtitle, actions, clientName }: PageHeadProps) {
   return (
-    <div className="head">
+    <div className="head" data-client-name={clientName}>
       <div className="stack">
         {breadcrumb && typeof breadcrumb !== "string" ? (
           <span className="crumb" title={nodeText(breadcrumb) || undefined}>

@@ -22,6 +22,10 @@ describe("ScorePanel", () => {
     expect(staff).toContain("Score is not connected");
     expect(staff).not.toContain("/setup/mcp");
   });
+  it("shows what the window is looking at on its own line under the header, not squeezed between the buttons", () => {
+    const html = render({ connected: false, canSetUp: false });
+    expect(html).toMatch(/<\/div><p class="sp-ctx" title="Looking at: Home">Looking at: Home<\/p>/);
+  });
   it("hides Settings from staff even where Score is connected", () => {
     expect(render({ connected: true, canSetUp: true })).toContain("Settings");
     expect(render({ connected: true, canSetUp: false })).not.toContain("Settings");

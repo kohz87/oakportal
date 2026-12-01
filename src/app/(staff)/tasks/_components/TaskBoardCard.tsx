@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pill } from "@/components/ui";
+import { ClipName, Pill } from "@/components/ui";
 import type { TaskRowView } from "../_lib/to-task-view";
 
 export interface TaskBoardCardProps {
@@ -16,7 +16,9 @@ export function TaskBoardCard({ task, href }: TaskBoardCardProps) {
         <b className="board-co">{task.title}</b>
         <Pill tone={task.statusTone}>{task.statusLabel}</Pill>
       </span>
-      <span className="board-note">{task.companyName} · {task.latest}</span>
+      <span className="board-note">
+        <ClipName name={task.companyName} /> · {task.latest}
+      </span>
       <span className="board-foot">
         <span>{task.ownerName}</span>
         <span>{task.dueLabel}</span>

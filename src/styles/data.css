@@ -58,6 +58,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t a.row-link{color:inherit;font-weight:600}.t a.row-link:hover{color:inherit;text-decoration:none}
 .t a.row-link::after{content:"";position:absolute;inset:0}
 .t a.row-link:focus-visible{outline:none}.t a.row-link:focus-visible::after{outline:2px solid var(--violet);outline-offset:-2px;border-radius:8px}
+/* A row's open menu stays above the rows under it (every row's action cell is its own layer). */
+.t tr td.act:focus-within,.t tr td.act:has([aria-expanded="true"]){z-index:3}
 .t tr.click td a:not(.row-link),.t tr.click td button,.t tr.click td input,.t tr.click td label,.t tr.click td select,.t tr.click td.act{position:relative;z-index:1}
 @media(min-width:761px) and (max-width:1180px){.t td.act .lbl{display:none}.t td.act{padding-left:4px;padding-right:4px}}.t .mut{color:var(--muted);font-size:13px}
 .colsel{position:relative}
@@ -78,6 +80,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;overflow-wrap:break-word;min-width:0}
 .empty h1{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:0}
 .empty{padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px}
+/* An empty result that names a very long search or filter breaks inside its box instead of stretching the table. */
+.empty b,.empty span,.empty p{max-width:100%;overflow-wrap:anywhere}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border-radius:18px;border:1.5px dashed light-dark(#D4D4D8,#3F3F46);background:light-dark(rgba(255,255,255,.6),rgba(39,39,44,.5));text-align:center;cursor:pointer}
 .avatar{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--onOak);flex:0 0 auto}
 .foot-note{font-size:13px;color:var(--muted);margin:0}
@@ -98,7 +102,12 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .cmk{width:44px;height:44px;border-radius:13px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
 .cmk.sm{width:28px;height:28px;border-radius:9px;font-size:11px}
 @media(max-width:900px){
- table.t thead{display:none}
+ table.t thead{display:block}
+ table.t thead tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0 8px 8px;border-bottom:1px solid var(--hair)}
+ table.t thead tr:not(:has(a.th-sort)){display:none}
+ table.t thead tr:has(a.th-sort)::before{content:"Sort by:";font-size:12.5px;color:var(--muted)}
+ table.t thead th{display:none;padding:0;border:0;min-width:0!important;width:auto!important}
+ table.t thead th:has(a.th-sort){display:block}
  table.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
  table.t td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
  table.t td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
@@ -116,7 +125,9 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 /* Narrow screens and high zoom: a row is a compact block, its cells side by side as small label over value (as many per line as fit), not one full-width line each. */
 @media(max-width:640px){
  table.t tr{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));column-gap:6px;padding:6px 2px}
- table.t td{flex-direction:column;align-items:flex-start;gap:0;padding:2px 6px;text-align:left}
+ table.t td{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:2px 6px;text-align:left}
+ /* A cell with a second line (a subject with its channel and "Edited by" note) gets the whole row, so that line is readable; every value starts right under its label even when a neighbour wraps. */
+ table.t td:has(>.cell-stack),table.t td:has(.who){grid-column:1/-1}
  table.t td.num{text-align:left}
  table.t td.w-grow,table.t td[colspan]{grid-column:1/-1}
  table.t td.act{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end}

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition, type ChangeEvent, type DragEvent } from "react";
+import { useState, useTransition, type ChangeEvent, type DragEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui";
 import { uploadVaultFileAction } from "../../actions/upload-vault-file-action";
 
 export interface DocumentDropZoneProps {
   companyId: string;
   /** "Kopi Lane's vault": the vault the files go to, in the hint. */
-  vaultName: string;
+  vaultName: ReactNode;
 }
 
 // Drop files here, or click to pick them. Each file goes to the company vault as its own upload.

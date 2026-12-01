@@ -72,6 +72,17 @@ describe("DataTable", () => {
     expect(html).toContain('<th class="num act fx">');
     expect(html).toContain('<td class="num act fx"><a href="/edit">Edit</a></td>');
   });
+  it("gives long text in a table with set widths its hover title from the start, and leaves short text to TruncationTitles", () => {
+    const long = "Corporate Secretarial Services Annual";
+    const html = renderToStaticMarkup(<DataTable columns={[columns[1]!]} rows={[{ select: "", name: long, amount: 1 }, { select: "", name: "Zeta", amount: 2 }]} columnWidths={{ name: 1 }} />);
+    expect(html).toContain('title="' + long + '"');
+    expect(html).not.toContain('title="Zeta"');
+  });
+  it("does not count the second line when deciding that a cell needs a hover title from the start", () => {
+    const col: DataColumn<{ name: string; uen: string }> = { key: "name", label: "Name", sub: (row) => row.uen };
+    const html = renderToStaticMarkup(<DataTable columns={[col]} rows={[{ name: "Zeta", uen: "201511132Z, a long second line of text" }]} columnWidths={{ name: 1 }} />);
+    expect(html).not.toMatch(/<td[^>]* title=/);
+  });
   it("keeps a cell's full text for the hover title, which TruncationTitles sets only when the text is actually cut", () => {
     const html = renderToStaticMarkup(<DataTable columns={[columns[1]!]} rows={rows.slice(0, 1)} columnWidths={{ name: 1 }} />);
     expect(html).toContain('data-full="Zeta"');

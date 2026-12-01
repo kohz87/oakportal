@@ -35,7 +35,9 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
               <Link href="/companies">Companies</Link>
               {" / " + c.name}
             </span>
-            <h1 title={c.name}>{c.name}</h1>
+            <h1 title={c.name} data-client-name={c.name}>
+              {c.name}
+            </h1>
             <span className="co-meta-line">
               <span>{"UEN " + c.uen}</span>
               <span title={verified.tooltip}>{verified.badge}</span>
