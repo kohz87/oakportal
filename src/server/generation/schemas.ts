@@ -8,7 +8,12 @@ export const MAX_BATCH_ITEMS = 100;
 export const startGenerationBatchSchema = z.object({
   templateIds: z.array(id).min(1, "Choose at least one template.").max(20, "Choose at most 20 templates."),
   companyIds: z.array(id).min(1, "Choose at least one company.").max(25, "Choose at most 25 companies."),
-  masterValues: z.record(z.string().trim().min(1).max(100), z.string().trim().max(500)).default({}),
+  masterValues: z
+    .record(z.string().trim().min(1).max(100), z.string().trim().max(5000))
+    .refine((values) => Object.entries(values).every(([key, value]) => key === "resolution.items" || value.length <= 500), {
+      message: "Values are at most 500 characters.",
+    })
+    .default({}),
 });
 
 export const batchItemRefSchema = z.object({ batchId: id, itemId: id });

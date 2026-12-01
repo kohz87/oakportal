@@ -21,8 +21,8 @@ export interface RenderedItemWrite {
 // Saves the rendered HTML, the PDF file and the data used, and marks the item generated. One short transaction. The cached Word file
 // is cleared too (it was built from the old text); its stored file is deleted after the commit.
 export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Promise<void> {
-  const oldDocx = await getScopedDb(ctx).$transaction(async (tx) => {
-    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true } });
+  const old = await getScopedDb(ctx).$transaction(async (tx) => {
+    const before = await tx.generatedDocument.findFirst({ where: { id: input.documentId }, select: { docxFileId: true, pdfFileId: true } });
     const updated = await tx.generatedDocument.updateMany({
       where: { id: input.documentId, status: "DRAFT", deletedAt: null },
       data: {
@@ -52,8 +52,10 @@ export async function writeRenderedItem(ctx: Ctx, input: RenderedItemWrite): Pro
       resourceId: input.documentId,
       summary: "Generated " + input.title,
     });
-    return before?.docxFileId ?? null;
+    return { docx: before?.docxFileId ?? null, pdf: before?.pdfFileId ?? null };
   });
-  await discardReplacedDocx(ctx, oldDocx);
+  // The Word file (built from the old text) and the old PDF are no longer linked from the draft: remove them.
+  await discardReplacedDocx(ctx, old.docx);
+  if (old.pdf !== input.pdfFileId) await discardReplacedDocx(ctx, old.pdf);
 }
 

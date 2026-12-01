@@ -3,8 +3,12 @@ export interface WizardTemplate {
   name: string;
   category: string;
   placeholderKeys: string[];
-  /** An Oakcloud Word template: it cannot be used to generate documents yet. */
+  /** An Oakcloud Word template. */
   wordTemplate: boolean;
+  /** A Word template whose Word file has not been imported: it cannot be used to generate documents yet. */
+  wordFileMissing: boolean;
+  /** What a Word template needs that Oakportal cannot fill yet ("reusable partials"); empty when it is ready. */
+  wordNeeds?: string[];
 }
 
 export interface WizardPreset {

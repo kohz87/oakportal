@@ -5,6 +5,7 @@ import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
@@ -12,7 +13,7 @@ import { CheckGroup } from "./CheckGroup";
 
 const SHOWN_KEYS = ["templateId", "agreementDate", "effectiveDate", "termMonths", "items", "representativeOfficerIds", "signerOfficerIds"];
 
-const ALL_WORD_TEMPLATES = "No templates can be used yet: all templates are Word templates from Oakcloud.";
+const ALL_WORD_TEMPLATES = "No templates can be used yet: the Word files for all templates haven't been imported yet.";
 
 export interface NewAgreementFormProps {
   companyId: string;
@@ -28,10 +29,10 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
   const bad = (key: string) => (errors[key] ? true : undefined);
   const templates = options.templates.map((t) => ({
     value: t.id,
-    label: t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.name,
-    disabled: t.wordTemplate,
+    label: t.wordFileMissing ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.wordNeeds?.length ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + wordTemplateNeedsText(t.wordNeeds) + ")" : t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ")" : t.name,
+    disabled: t.wordFileMissing || (t.wordNeeds?.length ?? 0) > 0,
   }));
-  const usable = options.templates.filter((t) => !t.wordTemplate).length;
+  const usable = options.templates.filter((t) => !t.wordFileMissing && !t.wordNeeds?.length).length;
   const allWord = options.templates.length > 0 && usable === 0;
   return (
     <form {...formProps} className="co-form">

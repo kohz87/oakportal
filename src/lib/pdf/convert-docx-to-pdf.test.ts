@@ -1,0 +1,97 @@
+import { spawnSync } from "node:child_process";
+import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { buildDocx } from "@/lib/docx/build-docx";
+import { convertDocxToPdf } from "./convert-docx-to-pdf";
+
+const original = process.env.OAK_SOFFICE;
+afterEach(() => {
+  if (original === undefined) delete process.env.OAK_SOFFICE;
+  else process.env.OAK_SOFFICE = original;
+  delete process.env.FAKE_SOFFICE_PIDFILE;
+});
+
+// A stand-in for soffice: a script run with the same arguments.
+async function fakeSoffice(body: string): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), "fake-soffice-"));
+  const path = join(folder, "soffice");
+  await writeFile(path, "#!/bin/sh\n" + body + "\n");
+  await chmod(path, 0o755);
+  return path;
+}
+const alive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const sample = () => buildDocx({ title: "T", bodyHtml: "<p>Hello from the converter</p>", pageSize: "A4", margins: { top: 20, right: 20, bottom: 20, left: 20 }, headerHtml: "", footerHtml: "" });
+
+describe("convertDocxToPdf with a stand-in", () => {
+  it("says unavailable, rather than failing, when LibreOffice is not installed", async () => {
+    process.env.OAK_SOFFICE = "/nonexistent/soffice-for-tests";
+    expect(await convertDocxToPdf(await sample())).toEqual({ kind: "unavailable" });
+  });
+
+  it("returns the PDF LibreOffice writes, run with a profile of its own", async () => {
+    process.env.OAK_SOFFICE = await fakeSoffice('while [ "$1" != "--outdir" ]; do shift; done; printf "%%PDF-fake" > "$2/document.pdf"');
+    const result = await convertDocxToPdf(await sample());
+    expect(result.kind === "pdf" ? new TextDecoder().decode(result.bytes) : "").toBe("%PDF-fake");
+  });
+
+  it("passes the profile as a file URL and runs headless", async () => {
+    const log = join(await mkdtemp(join(tmpdir(), "fake-log-")), "args.txt");
+    process.env.OAK_SOFFICE = await fakeSoffice('echo "$@" > ' + log + '; while [ "$1" != "--outdir" ]; do shift; done; printf x > "$2/document.pdf"');
+    await convertDocxToPdf(await sample());
+    const args = await readFile(log, "utf8");
+    expect(args).toMatch(/--headless/);
+    expect(args).toMatch(/-env:UserInstallation=file:\/\/\/\S+\/profile/);
+  });
+
+  it("fails, and is not 'unavailable', when LibreOffice runs and cannot convert", async () => {
+    process.env.OAK_SOFFICE = await fakeSoffice("exit 1");
+    await expect(convertDocxToPdf(await sample())).rejects.toThrow("LibreOffice could not turn the Word file into a PDF.");
+  });
+
+  it("fails in plain words when LibreOffice exits well but leaves no PDF", async () => {
+    process.env.OAK_SOFFICE = await fakeSoffice("exit 0");
+    await expect(convertDocxToPdf(await sample())).rejects.toThrow("LibreOffice could not turn the Word file into a PDF.");
+  });
+
+  it("kills the whole process group when a run takes too long", async () => {
+    const pidFile = join(await mkdtemp(join(tmpdir(), "fake-pid-")), "pid");
+    process.env.FAKE_SOFFICE_PIDFILE = pidFile;
+    process.env.OAK_SOFFICE = await fakeSoffice('sleep 60 &\necho $! > "$FAKE_SOFFICE_PIDFILE"\nwait');
+    await expect(convertDocxToPdf(await sample(), { timeoutMs: 600 })).rejects.toThrow("took too long");
+    const pid = Number((await readFile(pidFile, "utf8")).trim());
+    expect(pid).toBeGreaterThan(1);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(alive(pid)).toBe(false);
+  });
+});
+
+const hasSoffice = spawnSync("soffice", ["--version"]).status === 0;
+
+describe.skipIf(!hasSoffice)("convertDocxToPdf with the real LibreOffice", () => {
+  it("makes a real PDF, and two at a time share the machine", async () => {
+    delete process.env.OAK_SOFFICE;
+    const docx = await sample();
+    const results = await Promise.all([convertDocxToPdf(docx), convertDocxToPdf(docx), convertDocxToPdf(docx)]);
+    for (const result of results) {
+      expect(result.kind).toBe("pdf");
+      expect(result.kind === "pdf" ? new TextDecoder().decode(result.bytes.slice(0, 5)) : "").toBe("%PDF-");
+    }
+  }, 120_000);
+
+  it("stops a real run that is given too little time, and leaves nothing running", async () => {
+    delete process.env.OAK_SOFFICE;
+    await expect(convertDocxToPdf(await sample(), { timeoutMs: 80 })).rejects.toThrow("took too long");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const left = spawnSync("pgrep", ["-f", "oakportal-docx-"]);
+    expect(left.stdout.toString().trim()).toBe("");
+  }, 60_000);
+});

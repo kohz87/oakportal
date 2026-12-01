@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button, Chip, EmptyState, SearchBox } from "@/components/ui";
+import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { fieldLabel } from "../_lib/field-label";
 import { filterTemplates } from "../_lib/filter-templates";
@@ -67,11 +68,13 @@ export function WizardTemplateStep(props: WizardTemplateStepProps) {
                   <span>{fieldLabel(template.category)}</span>
                   {template.wordTemplate ? (
                     <span>
-                      {WORD_TEMPLATE_LABEL}. {WORD_TEMPLATE_HINT}
+                      {template.wordFileMissing
+                        ? WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT
+                        : WORD_TEMPLATE_LABEL + ". " + wordTemplateNeedsText(template.wordNeeds ?? [])}
                     </span>
                   ) : null}
                 </span>
-                <Button size="sm" icon={picked ? undefined : "plus"} disabled={template.wordTemplate} onClick={() => props.onToggle(template.id)}>
+                <Button size="sm" icon={picked ? undefined : "plus"} disabled={template.wordFileMissing || (template.wordNeeds?.length ?? 0) > 0} onClick={() => props.onToggle(template.id)}>
                   {picked ? "Added" : "Add"}
                 </Button>
               </div>

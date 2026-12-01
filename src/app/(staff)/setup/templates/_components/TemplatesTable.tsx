@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { ColumnsChooser, DataTable, MoreMenu, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
-import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
+import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
+import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
 import { TEMPLATE_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { TemplateListRow } from "../_lib/template-rows";
@@ -12,7 +13,7 @@ const COLUMNS: DataColumn<TemplateListRow>[] = [
     key: "name",
     label: "Template",
     render: (row) => <b>{row.name}</b>,
-    sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT : null),
+    sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + (row.wordFileMissing ? (row.wordFileState === "mismatch" ? WORD_TEMPLATE_MISMATCH_HINT : WORD_TEMPLATE_HINT) : wordTemplateNeedsText(row.wordNeeds)) : null),
   },
   { key: "category", label: "Category", render: (row) => <Pill tone="blue">{TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
   { key: "isActive", label: "Status", render: (row) => (row.isActive ? <Pill tone="green">Active</Pill> : <Pill tone="grey">Inactive</Pill>) },
@@ -27,7 +28,7 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
 // The templates table: search on the left, Columns and a single "…" on the right, as in the mockup. A row opens Generate with
 // that template; the "…" switches rows to open the editor instead (to change the wording and preview the PDF). A Word template
-// opens neither: the name column says why.
+// always opens its own page (download or replace its Word file); without its file it cannot be generated from.
 export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [editing, setEditing] = useState(false);
@@ -52,7 +53,13 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.id}
-        rowHref={(row) => (row.wordTemplate ? undefined : editing ? "/setup/templates/" + row.id : "/documents/generate?template=" + row.id)}
+        rowHref={(row) =>
+          row.wordTemplate && (editing || row.wordFileMissing)
+            ? "/setup/templates/" + row.id
+            : editing
+              ? "/setup/templates/" + row.id
+              : "/documents/generate?template=" + row.id
+        }
         emptyText="No templates yet"
         emptyHint="Create a template to generate documents from it."
       />

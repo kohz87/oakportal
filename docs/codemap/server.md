@@ -157,6 +157,7 @@ src/server/generation/batch-status-rollup.ts — A batch is COMPLETED when every
 src/server/generation/build-document-title.test.ts — tests for build document title
 src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
+src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
 src/server/generation/count-generated-documents.ts — counts of generated documents per status for the status control
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
@@ -172,13 +173,20 @@ src/server/generation/list-generated-documents.ts — Generated documents, newes
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
+src/server/generation/load-contact-details.ts — Each contact's primary e-mail and phone, by contact id.
 src/server/generation/load-generation-companies.ts — The chosen companies in the order given. Any that are deleted or missing stop the batch
+src/server/generation/load-left-blank.ts — The fields of a Word document that Oakportal holds no record of and so printed blank (a shareholder's address, say), from its generation record. Plain tags such as "shareholder.address"; empty for any other document.
 src/server/generation/load-letterhead-chrome.ts — The running header and footer for a letterhead, with its images embedded
 src/server/generation/load-letterhead.ts — The workspace letterhead when it is switched on, otherwise null
 src/server/generation/load-live-document.ts — A generated document that has not been deleted, in the caller's workspace
+src/server/generation/load-oak-doc-company-extras.ts — The company details Oakcloud templates print beyond the standard data: the registered address in parts, the main and second business activities, the auditor, and the first financial year end. Returns the printed values and the date behind the year end.
+src/server/generation/load-oak-doc-fill.ts — What one company's Word document is filled with: the same snapshot the other templates use (company record, primary contact, firm, current directors and shareholders), the batch's typed values for the template's custom fields, and who is generating it.
+src/server/generation/load-oak-doc-people.ts — The people a Word template's lists print, from the company record: its contacts, its current officers, and (for an engagement letter) the signers and authorised representatives chosen on the agreement. E-mail and phone are each person's primary ones; ID
 src/server/generation/load-partials.ts — Reusable partials in the workspace, handed to the template renderer for {{partial}} references
 src/server/generation/load-template-data.ts — template data for one company, from the same snapshot and builder the preview uses
 src/server/generation/mark-item-failed.ts — Records a render failure on the item. Only the message is stored, never the stack
+src/server/generation/officer-person.ts — An officer as a person in a list: role in words, masked ID number, the linked contact's primary e-mail and phone.
+src/server/generation/officer-select.ts — The officer columns a Word template's lists read (the ID number only as its stored prefix and last four).
 src/server/generation/plan-batch-items.test.ts — tests for plan batch items
 src/server/generation/plan-batch-items.ts — One item per company and template, companies first, in the order picked
 src/server/generation/print-document-pdf.ts — Prints document HTML to PDF bytes with page size and letterhead, storing nothing
@@ -189,6 +197,9 @@ src/server/generation/read-placeholder-keys.test.ts — tests for read placehold
 src/server/generation/read-placeholder-keys.ts — Placeholder keys from a template's stored JSON. Entries are plain strings or objects with a "key" string
 src/server/generation/refresh-batch-status.ts — Sets the batch status from its items' statuses
 src/server/generation/render-batch-item.ts — Renders one draft to PDF and keeps the file; a person or the generate_document act
+src/server/generation/render-word-batch-item.ts — Generates one draft from an Oakcloud Word template: the Word file is read from storage (checked against its checksum), filled with the company's data, kept as the document's Word file, and turned into a PDF when LibreOffice is installed. Without it the document is
+src/server/generation/representative-person.ts — An authorised representative as the agreement pinned it (name, role, and the e-mail and phone copied when it was drafted).
+src/server/generation/schemas.test.ts — Tests for batch master values
 src/server/generation/schemas.ts — Schemas
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
@@ -252,9 +263,12 @@ src/server/requests/summarize-request-items.ts — How many checklist items are 
 src/server/requests/unique-text.ts — Trims each value, drops empty ones and removes repeats, keeping the first order
 src/server/templates/archive-partial.ts — soft-deletes a partial with audit
 src/server/templates/archive-template.ts — soft-deletes a template with audit
+src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
+src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
-src/server/templates/find-word-template-ids.ts — Which templates are Oakcloud Word templates, checked in the database without loading their editor JSON
+src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
+src/server/templates/find-word-template-states.ts — The Oakcloud Word templates among the given ones (or all live ones), by id. The database filters on the one key, so the editor JSON of ordinary templates is never loaded.
 src/server/templates/get-letterhead.ts — the workspace letterhead or null
 src/server/templates/get-partial.ts — one live partial or NotFound
 src/server/templates/get-template.ts — One live template with its editor JSON, or NotFoundError
@@ -274,10 +288,14 @@ src/server/templates/normalize-preset-name.ts — normalized preset name
 src/server/templates/partial-preview-html.ts — partial filled with the sample company
 src/server/templates/partial-usage.ts — counts templates using each partial
 src/server/templates/prepare-template-write.ts — What a save stores next to the editor JSON: the sanitized source HTML (tokens kept as written) and the
+src/server/templates/read-word-template-download.ts — The Word file of a Word template, for the download on its Setup page. Checked against its checksum, and every download is audited.
+src/server/templates/read-word-template-file-state.ts — The Word file of an Oakcloud Word template, read from storage and checked against the checksum recorded with it. "missing": no usable record, or the file is not in storage. "mismatch": the file is there but is not the one recorded (a changed or damaged file
 src/server/templates/render-template-pdf.ts — renders a template to PDF with sample data and letterhead
+src/server/templates/replace-word-template-file.ts — Replaces the Word file of an Oakcloud Word template with an uploaded one. The file must be a real Word document (a zip with word/document.xml). Its checksum and size are worked out here, never taken from the browser, and its field tags are read from the
 src/server/templates/require-person-writer.ts — Template and partial changes are made by a signed-in person, never by an agent. Returns the user id
 src/server/templates/save-letterhead.ts — saves the letterhead (sanitized, images stored)
 src/server/templates/save-preset.ts — creates or updates a preset and its items
+src/server/templates/scan-failures.ts — When each Word template file (by storage key and checksum) last failed to be read or scanned, so a bad file is not rescanned on every list view.
 src/server/templates/schemas.ts — A tiptap document. Only the root shape is checked here; the renderer ignores unknown nodes
 src/server/templates/store-letterhead-image.ts — checks and stores a PNG or JPEG letterhead image
 src/server/templates/template-document-counts.ts — documents generated per template, for the Documents column
@@ -1553,6 +1571,9 @@ tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and t
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
+tests/integration/word-template-backfill.test.ts — Tests for saving what a Word template needs
+tests/integration/word-template-features.test.ts — Tests for Word templates: resolutions, address, contacts and officers
+tests/integration/word-template-real-pdf.test.ts — Tests for a Word document with a real PDF
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
@@ -1679,6 +1700,7 @@ src/server/backups/missing-files-warning.ts — Warning text
 src/server/backups/read-last-restore.ts — Last restore audit entry
 src/server/backups/read-manifest-or-refuse.ts — Reads the manifest with the cap
 src/server/generation/discard-replaced-docx.ts — Deletes the old stored DOCX row and bytes after commit when a document's content or PDF is rewritten
+src/server/generation/write-rendered-word-item.ts — Saves a filled Word file as the document's file and marks the item generated. The text is blank on purpose (a Word document has no editable text here); contentJson keeps the Word record, which is how the document is known to be a Word document. One short transaction.
 src/server/migration-import/run/created-workspace-entry.ts — Type and parser for the {workspaceId, createdById} entries recorded by an import
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
 src/server/migration-import/run/is-active-admin-of.ts — True when a person is an active Admin of a workspace
@@ -1701,6 +1723,7 @@ src/server/templates/scope-users-message.ts — Archive-refusal wording (dedupe,
 src/server/templates/live-templates-using-partial.ts — Names of live templates that reference a partial, read inside a transaction
 src/server/templates/template-users-message.ts — Refusal message when live templates still use a partial
 src/server/templates/partial-usage.test.ts — Test for paging
+src/server/templates/word-file-cache.ts — What the last check of each Word template file found, so lists need not read every file each time. Keyed by storage key and checksum (a replaced file has a new key). Entries expire after ten minutes, and a generation that finds the file wrong forgets its entry.
 src/server/agreements/live-agreement-envelope-where.ts — Where-clause for live agreement envelopes, using effective status
 src/server/esigning/assert-not-lapsed.ts — Refuses staff link actions on an envelope past its expiry (void stays allowed)
 src/server/esigning/public/certificate-event-text.test.ts — Tests for staff lines on the certificate input

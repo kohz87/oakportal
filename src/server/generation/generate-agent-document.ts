@@ -3,6 +3,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
 import { isCompanyDerivedKey } from "@/lib/templates/is-company-derived-key";
 import { checkAgentAnswers } from "./check-agent-answers";
 import { generateBatchItem } from "./generate-batch-item";
@@ -20,12 +21,12 @@ export async function generateAgentDocument(
   await requirePermission(ctx, "templates", "read");
   const template = await getScopedDb(ctx).documentTemplate.findFirst({
     where: { id: input.templateId, deletedAt: null, isActive: true },
-    select: { placeholders: true },
+    select: { placeholders: true, contentJson: true, category: true },
   });
   if (!template) throw new NotFoundError("This template is not available.");
   // The batch schema sets the length limits and trims the keys, so the same rules apply to agent answers.
   const masterValues = parseOrThrow(startGenerationBatchSchema.shape.masterValues, input.answers);
-  const neededKeys = readPlaceholderKeys(template.placeholders).filter((key) => !isCompanyDerivedKey(key));
+  const neededKeys = [...readPlaceholderKeys(template.placeholders), ...readOakDocAskedTags(template.contentJson, template.category)].filter((key) => !isCompanyDerivedKey(key));
   checkAgentAnswers(neededKeys, masterValues);
 
   const started = await startGenerationBatch(ctx, {

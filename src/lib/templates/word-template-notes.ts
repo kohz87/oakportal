@@ -1,5 +1,10 @@
 // What staff are told about a template that came from Oakcloud as a Word file.
 export const WORD_TEMPLATE_LABEL = "Word template (from Oakcloud)";
-export const WORD_TEMPLATE_HINT = "Word templates can't be used to generate documents yet.";
-export const WORD_TEMPLATE_EDIT_REFUSAL = "This is a Word template from Oakcloud. It can't be edited here yet.";
-export const WORD_TEMPLATE_REFUSAL = "This is a Word template from Oakcloud. " + WORD_TEMPLATE_HINT;
+export const WORD_TEMPLATE_HINT = "Its Word file hasn't been imported yet.";
+export const WORD_TEMPLATE_MISMATCH_HINT = "Its Word file doesn't match its record.";
+export const WORD_TEMPLATE_EDIT_REFUSAL = "Word templates can't be edited here. Replace the Word file instead.";
+export const WORD_TEMPLATE_REFUSAL =
+  "The Word file for this template hasn't been imported yet. An administrator can restore template files in Setup › Backup.";
+export const WORD_TEMPLATE_MISMATCH = "The Word file for this template doesn't match its record. An administrator can replace it in Setup › Templates.";
+export const PDF_UNAVAILABLE_NOTE = "PDF not available yet: LibreOffice isn't installed on the server";
+export const WORD_DOCUMENT_NO_EDIT = "This document is a Word file, so its text can't be edited here. Download the Word file to change it.";

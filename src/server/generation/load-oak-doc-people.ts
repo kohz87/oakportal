@@ -1,0 +1,44 @@
+import type { Ctx } from "@/lib/ctx/types";
+import { getScopedDb } from "@/lib/db/scoped";
+import type { OakDocPeople } from "@/lib/templates/oak-doc/oak-doc-types";
+import { contactPerson } from "./contact-person";
+import { loadContactDetails } from "./load-contact-details";
+import { OFFICER_SELECT } from "./officer-select";
+import { officerPerson } from "./officer-person";
+import { representativePerson } from "./representative-person";
+
+const CONTACT_SELECT = { id: true, contactType: true, fullName: true, identificationType: true, idNumberPrefix: true, idNumberLast4: true, nationality: true, fullAddress: true, corporateUen: true } as const;
+
+// The people a Word template's lists print, from the company record: its contacts, its current officers, and (for an engagement
+// letter) the signers and authorised representatives chosen on the agreement. E-mail and phone are each person's primary ones; ID
+// numbers are masked, the full number is never read.
+export async function loadOakDocPeople(ctx: Ctx, input: { companyId: string; documentId: string }): Promise<OakDocPeople> {
+  const db = getScopedDb(ctx);
+  const [linkRows, officers, agreement] = await Promise.all([
+    db.companyContact.findMany({
+      where: { companyId: input.companyId, deletedAt: null },
+      orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+      select: { contactId: true, relationship: true },
+    }),
+    db.companyOfficer.findMany({ where: { companyId: input.companyId, isCurrent: true }, orderBy: { name: "asc" }, select: OFFICER_SELECT }),
+    db.serviceAgreement.findFirst({ where: { generatedDocumentId: input.documentId }, select: { authorizedRepresentativeSnapshots: true, signerContactIds: true } }),
+  ]);
+  const contacts = linkRows.length ? await db.contact.findMany({ where: { id: { in: linkRows.map((link) => link.contactId) }, deletedAt: null }, select: CONTACT_SELECT }) : [];
+  const links = linkRows.flatMap((link) => {
+    const contact = contacts.find((row) => row.id === link.contactId);
+    return contact ? [{ relationship: link.relationship, contact }] : [];
+  });
+  const signerIds = Array.isArray(agreement?.signerContactIds) ? (agreement.signerContactIds as unknown[]).filter((id): id is string => typeof id === "string") : [];
+  const signerOfficers = signerIds.length ? await db.companyOfficer.findMany({ where: { id: { in: signerIds } }, select: OFFICER_SELECT }) : [];
+  const details = await loadContactDetails(ctx, [
+    ...links.map((link) => link.contact.id),
+    ...[...officers, ...signerOfficers].flatMap((officer) => (officer.contactId ? [officer.contactId] : [])),
+  ]);
+  const snapshots = Array.isArray(agreement?.authorizedRepresentativeSnapshots) ? (agreement.authorizedRepresentativeSnapshots as Record<string, unknown>[]) : [];
+  return {
+    contacts: links.map((link) => contactPerson(link, details)),
+    officers: officers.map((officer) => officerPerson(officer, details)),
+    signers: signerIds.flatMap((id) => signerOfficers.filter((officer) => officer.id === id).map((officer) => officerPerson(officer, details))),
+    representatives: snapshots.map(representativePerson),
+  };
+}

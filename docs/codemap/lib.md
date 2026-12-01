@@ -495,6 +495,8 @@ src/lib/jobs/jobs/bin-purge.ts — 30-day bin purge job per workspace (not regis
 src/lib/jobs/jobs/workspace-backups.ts — Job: runs every workspace backup schedule that is due (every 15 minutes)
 src/lib/pdf/chrome-path.test.ts — tests for chrome path
 src/lib/pdf/chrome-path.ts — Chromium binary used by puppeteer-core for HTML to PDF. OAK_CHROME overrides the default install path
+src/lib/pdf/convert-docx-to-pdf.test.ts — Tests for convertDocxToPdf
+src/lib/pdf/convert-docx-to-pdf.ts — Turns a Word file into a PDF with LibreOffice (OAK_SOFFICE overrides the "soffice" command). "unavailable" means LibreOffice is not installed, which is not an error: the document stays Word-only. A conversion that was started and failed throws.
 src/lib/pdf/html-band.ts — One running band (header or footer) for Chromium's header and footer templates
 src/lib/pdf/html-to-pdf.test.ts — tests: Smoke test: needs a Chromium binary (OAK_CHROME or the default path). Skipped when it is not there
 src/lib/pdf/html-to-pdf.ts — Millimetres
@@ -536,6 +538,73 @@ src/lib/templates/letterhead-chrome.ts — The header and footer HTML the PDF re
 src/lib/templates/lookup-path.ts — Resolves a token path against the scope. A first segment that names a repeat alias
 src/lib/templates/masked-id.ts — The ID number as shown in documents: the stored prefix, masked dots and the last four characters
 src/lib/templates/notice-block.ts — A paragraph that shows a notice instead of content, such as a missing partial
+src/lib/templates/oak-doc/agreement-term-text.ts — "1 year", "2 years", "18 months", as Oakcloud words an agreement's term. Blank when the months are not a whole number above zero.
+src/lib/templates/oak-doc/apply-field-case.ts — A value printed in the case a field asks for: "TAN WEI JIE" as title case is "Tan Wei Jie".
+src/lib/templates/oak-doc/build-oak-doc-address.ts — The company.address.* fields from the company's current registered address.
+src/lib/templates/oak-doc/build-oak-doc-data.test.ts — Tests for buildOakDocValues, buildOakDocItems and dates, describeUnsupportedOakDocTags, Word template record
+src/lib/templates/oak-doc/build-oak-doc-dates.ts — The calendar date behind each date field, so a control can print it in its own pattern.
+src/lib/templates/oak-doc/build-oak-doc-items.ts — The people a Word template's repeating sections list: each current director and each current shareholder, with the fields Oakportal holds for them. Fields it does not hold (a shareholder's address, say) are left out, so their controls stay visible.
+src/lib/templates/oak-doc/build-oak-doc-list-items.ts — The people of each contact, officer, signer and authorised-representative list in the template, by the list's tag. Contact lists (named or not) print the company's contacts; an officers list prints the current officers of its roles, each person once. Signers
+src/lib/templates/oak-doc/build-oak-doc-values.ts — The printed value of each Oakcloud field tag, from the data Oakportal already collects: the company record and primary contact, the batch's typed values ("custom.<key>" tags, blank until answered), who generated the document, and whether more than one
+src/lib/templates/oak-doc/build-resolution-nodes.ts — The paragraphs of the numbered resolutions: an optional bold subject, then each resolution as a bold "1.<tab>HEADING" line followed by its text (a blank line starts a paragraph, a single newline a line break).
+src/lib/templates/oak-doc/check-xml-depth.ts — Refuses a Word XML part nested more than 1,000 elements deep, counting tags in the raw text (no parsing), so a file built to overflow the stack of anything that walks the tree is stopped first.
+src/lib/templates/oak-doc/child-named.ts — The first direct child element with this name, if any.
+src/lib/templates/oak-doc/clean-word-tables.ts — Makes the filled part valid Word: a table with no rows is removed, then every table cell gets the paragraph Word requires. (Filling can empty a cell by removing a condition block, or empty a table by removing every row.) Returns how many things it fixed.
+src/lib/templates/oak-doc/compose-resolutions.ts — Replaces the numbered-resolutions slot (the block control tagged "resolution.items") with the resolutions typed in the wizard, as Oakcloud does: an optional bold subject, then each resolution as a bold "1.<tab>HEADING" line followed by its paragraphs. The
+src/lib/templates/oak-doc/condition-tag.ts — The prefix of the tag on a condition block; the rest is the id of its definition in the file's custom properties.
+src/lib/templates/oak-doc/decode-xml-text.ts — Plain text from raw XML text: the five named entities and numeric references.
+src/lib/templates/oak-doc/describe-unsupported-oak-doc-tags.ts — What a Word template contains that Oakportal cannot fill: reusable partials, numbered resolutions, agreement services and fees, and lists of contacts or officers. Plain words, each once; empty when everything can be filled.
+src/lib/templates/oak-doc/detach-node.ts — Takes a node out of its parent.
+src/lib/templates/oak-doc/element-text.ts — The text of a content control or run: every w:t below it, joined, as plain text.
+src/lib/templates/oak-doc/escape-xml-text.ts — Text made safe to place inside an XML element: &, < and > escaped, and characters XML forbids dropped.
+src/lib/templates/oak-doc/evaluate-condition.ts — Whether a condition holds for the values. "Has a value" is false for blank, "No", "0" and an amount of nothing such as "S$0.00".
+src/lib/templates/oak-doc/fill-oak-doc.test.ts — Tests for fillOakDoc fields, fillOakDoc conditions, fillOakDoc repeating sections, scanOakDocTags
+src/lib/templates/oak-doc/fill-oak-doc.ts — Fills an Oakcloud Word template the way Oakcloud does, in the same order: conditions on company fields, repeating sections (with the conditions on each item's own fields), leftover item conditions, then the plain fields, in the document, headers and footers.
+src/lib/templates/oak-doc/find-descendants.ts — Every element named `name` (such as "w:sdt") below the root, in document order.
+src/lib/templates/oak-doc/first-financial-year-end.ts — The first financial year end as "2026-12-31": the first year-end day on or after incorporation (a 29th to 31st in a shorter month falls on that month's last day). Null without an incorporation date or a valid year end.
+src/lib/templates/oak-doc/format-letter-address.ts — "Sample Building\n123 Sample Street, #01-01\nSingapore 123456": a company's registered address laid out for a letter, from its parts. Null when there are no parts.
+src/lib/templates/oak-doc/format-pattern-date.ts — A calendar date (YYYY-MM-DD) in a Word-style pattern: d, dd, do (3rd), M, MM, MMM, MMMM, yy, yyyy. The default is "1 Dec 2026".
+src/lib/templates/oak-doc/hardening.test.ts — Tests for zip bombs, conditions on empty company details, valid Word after filling, conditions and sections in headers and footers, dates typed day first, weekday date patterns, own-property lookups, characters XML forbids
+src/lib/templates/oak-doc/id-label.ts — The label for an ID number: "NRIC no.", "UEN"... from its recorded type; a company's without a type is a registration number.
+src/lib/templates/oak-doc/is-item-field-tag.ts — A field of a repeating section's item (director.name, shareholder.numberOfShares): known only inside the section.
+src/lib/templates/oak-doc/iso-from-text.ts — "2026-12-01" from "1 Dec 2026" (how the batch stores an agreement's dates), or null when the text is not a date.
+src/lib/templates/oak-doc/lists-and-resolutions.test.ts — Tests for numbered resolutions, contact, officer, signer and representative lists, company address parts and company details, readiness text
+src/lib/templates/oak-doc/move-edge-text.ts — Text typed right beside a field's {{tag}} token lands inside its control in the editor, and filling would overwrite it. This moves that text out of the control, into runs of its own either side (with the control's formatting), so it survives. Returns how
+src/lib/templates/oak-doc/next-control-id.ts — One more than the highest content control id in the part, so copies can be given ids that are free.
+src/lib/templates/oak-doc/oak-doc-scalar-sources.ts — Where each Oakcloud field tag takes its value from in the data Oakportal fills templates with (see build-snapshot-data.ts). A tag that is not listed has no source here: its control keeps its placeholder and the document lists it as missing.
+src/lib/templates/oak-doc/oak-doc-types.ts — A parsed Word XML part: the XML declaration kept as written, and the tree. Text and attributes stay as raw XML (entities not decoded). What one condition block tests (stored in the file's custom properties).
+src/lib/templates/oak-doc/officer-roles-for-tag.ts — The roles an officers list is limited to: "repeat.officers" is any role (empty list), "repeat.officers.secretary+ceo" those roles (as stored: SECRETARY, CEO). Null when the tag is not an officers list.
+src/lib/templates/oak-doc/open-docx-zip.ts — Opens a Word file, refusing a zip bomb before anything is unpacked: at most 2,000 entries, 20 MB for any one XML part and 100 MB in all, judged from the sizes the zip declares. (Parts are also read with a running count, see read-zip-part.ts, so a zip that
+src/lib/templates/oak-doc/parse-resolution-items.ts — The numbered resolutions typed in the Generate wizard. Each resolution starts with a line "## HEADING" followed by its text; any text above the first "##" line is the subject heading. A blank line in the text starts a new paragraph.
+src/lib/templates/oak-doc/parse-word-xml.ts — Parses one Word XML part. Entities are kept raw so the part is written back exactly as it was read; the XML declaration is set aside because the parser would mangle it.
+src/lib/templates/oak-doc/person-item.ts — One person of a contact, officer, signer or authorised representative list, as the item values under the list's name ("contact", "officer", "signer", "authorisedRepresentative"). Details Oakportal does not hold are blank.
+src/lib/templates/oak-doc/prune-deleted-fields.ts — Clears fields that were deleted in the editor, as Oakcloud does before it fills a template: a field control that still shows Word's placeholder state, is empty, or holds only "Click here to enter text." is not a live field. Its text is dropped and the
+src/lib/templates/oak-doc/read-condition-definitions.ts — The conditions a Word template defines, by id, read from its custom properties (docProps/custom.xml). A definition that is malformed is ignored rather than guessed.
+src/lib/templates/oak-doc/read-docx-parts.ts — The names of the Word parts that hold text and fields: the main document, then headers and footers.
+src/lib/templates/oak-doc/read-oak-doc-asked-tags.ts — Fields only a person can answer, one per generation: "custom.<key>" fields, and the fields of a chosen director, shareholder or contact or a resolution that Oakportal holds no record of. The Generate wizard asks for them like a plain template's own placeholders. Fields the
+src/lib/templates/oak-doc/read-oak-doc-metadata.ts — The Word file record of an Oakcloud Word template (contentJson.oakDoc), or null when it does not carry a usable one.
+src/lib/templates/oak-doc/read-title-options.ts — How a field prints, from its Word title: "Full address · UPPERCASE" or "Resolution date · dd/MM/yyyy". Everything after the first separator is an option: a case, or a date pattern.
+src/lib/templates/oak-doc/read-zip-part.ts — The text of one part of a Word file, or undefined when it has none. The inflated size is counted as it streams and the read stops at 20 MB, whatever size the zip declared.
+src/lib/templates/oak-doc/reseed-copy.ts — Gives a copied paragraph and content control fresh ids so Word does not see duplicates. `nextId` hands out control ids, `nextHex` Word's paragraph ids.
+src/lib/templates/oak-doc/resolution-paragraph.ts — One paragraph of the resolutions in the slot's paragraph formatting. A heading keeps with the next paragraph and has a tab stop at half an inch, and drops the slot's indent, so its text lines up after "1.<tab>".
+src/lib/templates/oak-doc/resolution-paragraphs.ts — Custom resolution text as paragraphs of lines: a blank line starts a new paragraph, a single newline a line break.
+src/lib/templates/oak-doc/resolution-prototype.ts — The formatting of the resolutions slot: the properties of its first paragraph and its first run.
+src/lib/templates/oak-doc/resolution-run.ts — One run of the resolutions in the slot's run formatting, optionally bold (the bold goes after any style and font).
+src/lib/templates/oak-doc/resolution-text-run.ts — A run holding some text.
+src/lib/templates/oak-doc/resolve-conditions.ts — Resolves the condition blocks below the root: a block whose condition holds is replaced by its content, any other is removed. Returns the fields conditions test that have no value.
+src/lib/templates/oak-doc/resolve-repeaters.ts — Repeats each repeating section (a block control tagged "repeat.directors" and so on) once per item, filling the item's fields and resolving the conditions that test them. A section with no items is removed. Sections whose tag has no entry in `items` are left
+src/lib/templates/oak-doc/resolve-scalar-fields.ts — Fills every field control below the root that has a value, and returns the tags that ended up without one: controls with no value are left as they were (the placeholder stays visible), and a value that is blank counts as missing too. Condition blocks, repeating
+src/lib/templates/oak-doc/scan-oak-doc-file.ts — One read of a Word file for everything the app wants to know about its fields. Throws (plain English) when it is not a Word file, or is too large to read safely.
+src/lib/templates/oak-doc/sdt-property-val.ts — The w:val of one property of a content control ("tag", "alias", "id"), or "" when it has none.
+src/lib/templates/oak-doc/serialise-word-xml.ts — Writes a parsed Word XML part back out, with its original declaration.
+src/lib/templates/oak-doc/set-text-value.ts — Replaces the text of one w:t element. Leading or trailing spaces are kept with xml:space="preserve".
+src/lib/templates/oak-doc/singapore-iso-date.ts — "2026-12-01" from a date, using the Singapore calendar day, or null for no date.
+src/lib/templates/oak-doc/unsupported-label.ts — What a control tag needs that Oakportal cannot fill yet, in plain words, or null when it can be filled.
+src/lib/templates/oak-doc/unwrap-sdt.ts — Replaces a content control by what is inside it. Returns the nodes that took its place.
+src/lib/templates/oak-doc/word-element.ts — A new Word element with its children attached.
+src/lib/templates/oak-doc/word-template-needs-text.ts — "Needs: reusable partials and per-person answers": what a Word template needs before it can be used, for lists and refusals.
+src/lib/templates/oak-doc/write-control-value.ts — Writes a value into a field's content control, as Oakcloud does: the first text keeps its run formatting, line breaks become Word line breaks, other text in the control is cleared, and the value prints in the case and date pattern the field's title asks for.
+src/lib/templates/oak-doc/xml-round-trip.test.ts — Tests for Word XML round trip, text helpers, formatPatternDate, field options in the title, evaluateCondition
 src/lib/templates/officer-row.ts — One officer as a repeat-block item
 src/lib/templates/partial-map.ts — Partials by reference name, keeping only those whose stored JSON is a tiptap document
 src/lib/templates/placeholder-catalogue.test.ts — tests that every catalogue key and repeat field resolves from the one builder
@@ -915,8 +984,13 @@ src/lib/jobs/job-label.ts — Plain-English names for the core jobs
 src/lib/jobs/judge-job-status.test.ts — Tests for the cron interval and job status judge
 src/lib/jobs/judge-job-status.ts — Decides whether a job is ok, late, failed or waiting
 src/lib/jobs/list-job-status.ts — Lists registered jobs with their last JobRun and health
+src/lib/pdf/limit-soffice-runs.test.ts — Tests for limitSofficeRuns
+src/lib/pdf/limit-soffice-runs.ts — Runs one LibreOffice job when a place is free: at most two at once, the rest wait their turn in order. A job that fails still frees its place.
 src/lib/pdf/report-chrome-missing.test.ts — Test for the one-time error.
 src/lib/pdf/report-chrome-missing.ts — Logs the "Set OAK_CHROME" error once when the Chrome binary is missing.
+src/lib/pdf/run-soffice.ts — Runs LibreOffice (or a stand-in) as the leader of its own process group, so a run that hangs can be stopped with everything it started. Resolves "missing" when the command does not exist, "timeout" after the time limit (the whole group is killed), else
+src/lib/pdf/strip-external-links.test.ts — Tests for stripExternalLinks
+src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside links to pictures, embedded objects, templates and frames removed (web links stay), so LibreOffice never goes to the network while it makes the PDF. Returns the bytes unchanged when there is nothing to remove.
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed

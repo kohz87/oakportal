@@ -55,7 +55,7 @@ export default async function Page(props: {
         actions={
           <>
             <StatusPill status={doc.status} />
-            {isDraft ? (
+            {isDraft && !doc.wordFile ? (
               <ButtonLink href={"/documents/generated/" + doc.id + "/edit"} icon="pen">
                 Edit content
               </ButtonLink>
@@ -77,7 +77,7 @@ export default async function Page(props: {
               </a>
             ) : null}
             <a className={buttonClasses({})} href={"/documents/generated/" + doc.id + "/docx"} download>
-              Download DOCX
+              {doc.wordFile ? "Download Word file" : "Download DOCX"}
             </a>
             <GeneratedMoreMenu
               documentId={doc.id}
@@ -101,7 +101,7 @@ export default async function Page(props: {
             {doc.hasPdf ? (
               <GeneratedPdfPreview src={"/documents/generated/" + doc.id + "/file"} />
             ) : (
-              <EmptyState title="No PDF to show" description={noPdfText(isDraft)} />
+              <EmptyState title={doc.wordFile ? "PDF not available yet" : "No PDF to show"} description={noPdfText(isDraft, doc.wordFile)} />
             )}
           </section>
         </section>

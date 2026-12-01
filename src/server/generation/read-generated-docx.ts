@@ -1,4 +1,6 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { NotFoundError } from "@/lib/errors";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -28,6 +30,10 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
   }
   let result = stored;
   let fileId = doc.docxFileId;
+  if (!result && isOakDocTemplate(doc.contentJson)) {
+    // The Word file is the document: it is never rebuilt from text.
+    throw new NotFoundError("The Word file for this document is missing. Generate the document again from Generate documents.");
+  }
   if (!result) {
     const bytes = await renderDocumentDocx(ctx, doc);
     const file = await storeFile(ctx, { name: sanitizeFileName(doc.title) + ".docx", mimeType: DOCX_MIME_TYPE, bytes });
