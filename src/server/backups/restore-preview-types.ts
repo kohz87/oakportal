@@ -24,4 +24,6 @@ export interface RestorePreview {
   /** Only for an older backup: record types it lacks (they did not exist then) whose current records would be cleared. */
   cleared: RestorePreviewCleared[];
   files: { inBackup: number; current: number };
+  /** Word template files carried in the backup, and how many the backup could not include (missing or changed on disk when it was made). */
+  templateFiles: { inBackup: number; leftOut: number };
 }

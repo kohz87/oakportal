@@ -9,6 +9,8 @@ export interface RestoreArchive {
   rows: Record<string, BackupRow[]>;
   files: Map<string, Uint8Array>;
   fileCount: number;
+  // Word template files by storage key. They have no stored-file row; they are put back where their records point.
+  templateFiles?: Map<string, Uint8Array>;
   // Ids of stored files the backup lists as missing on disk: their rows come back, their files stay missing.
   missingFileIds: Set<string>;
   // Models this version has that the backup's manifest does not list (they did not exist when it was made).

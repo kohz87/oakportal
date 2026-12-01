@@ -55,5 +55,6 @@ export async function previewWorkspaceRestore(ctx: Ctx, input: unknown): Promise
     models,
     cleared,
     files: { inBackup: manifest.files.length, current: currentFiles },
+    templateFiles: { inBackup: manifest.templateFiles.length, leftOut: manifest.missingTemplateFiles.length },
   };
 }

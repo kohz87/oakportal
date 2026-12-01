@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { assertSafeKey } from "./assert-safe-key";
 import type { StorageProvider } from "./types";
@@ -16,6 +16,28 @@ export class LocalDiskProvider implements StorageProvider {
     const full = this.pathFor(key);
     await mkdir(dirname(full), { recursive: true });
     await writeFile(full, bytes);
+  }
+
+  async putNew(key: string, bytes: Uint8Array): Promise<boolean> {
+    const full = this.pathFor(key);
+    await mkdir(dirname(full), { recursive: true });
+    let handle;
+    try {
+      handle = await open(full, "wx");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "EEXIST") return false;
+      throw err;
+    }
+    // This call created the file, so it may remove it again: a write that fails part way must not leave a short file behind.
+    try {
+      await handle.writeFile(bytes);
+    } catch (err) {
+      await handle.close().catch(() => undefined);
+      await rm(full, { force: true });
+      throw err;
+    }
+    await handle.close();
+    return true;
   }
 
   async get(key: string): Promise<Uint8Array> {

@@ -932,3 +932,11 @@ src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTo
 src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool
 src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given when revealing an ID number (5 to 200 characters, trimmed)
 src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema
+
+## template files in backups
+src/lib/backup/template-file-entry-name.ts — Archive entry name for one template file.
+src/lib/backup/restore/stage-template-files.ts — Puts a backup's template files back before the restore, never replacing one.
+
+## template files follow-ups
+src/lib/storage/local-disk-provider-put-new.test.ts — putNew creates once and cleans up a failed write.
+src/lib/backup/restore/older-manifest-template-files.test.ts — A backup without template file lists still reads and restores.

@@ -8,6 +8,8 @@ export interface BuildManifestInput {
   models: Record<string, number>;
   files: BackupManifest["files"];
   missingFiles?: BackupManifest["missingFiles"];
+  templateFiles?: BackupManifest["templateFiles"];
+  missingTemplateFiles?: BackupManifest["missingTemplateFiles"];
 }
 
 // The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
@@ -20,6 +22,8 @@ export function buildManifest(input: BuildManifestInput): BackupManifest {
     schemaMigration: input.schemaMigration,
     models: input.models,
     missingFiles: input.missingFiles ?? [],
+    templateFiles: input.templateFiles ?? [],
+    missingTemplateFiles: input.missingTemplateFiles ?? [],
     files: input.files,
   };
 }

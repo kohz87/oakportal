@@ -26,6 +26,8 @@ export async function buildWorkspaceArchive(
     schemaMigration: options.schemaMigration,
     models: payload.models,
     missingFiles: payload.missingFiles,
+    missingTemplateFiles: payload.missingTemplateFiles,
+    templateFiles: payload.templateFiles.map(({ key, sizeBytes, sha256, entry }) => ({ key, sizeBytes, sha256, entry })),
     files: payload.files.map((file) => ({
       id: file.id,
       name: file.name,
@@ -40,11 +42,12 @@ export async function buildWorkspaceArchive(
     { name: MANIFEST_ENTRY, bytes: encodeJsonBytes(manifest), mtimeSeconds: mtime },
     ...payload.dataEntries.map((entry) => ({ ...entry, mtimeSeconds: mtime })),
     ...payload.files.map((file) => ({ name: file.entry, bytes: file.bytes, mtimeSeconds: mtime })),
+    ...payload.templateFiles.map((file) => ({ name: file.entry, bytes: file.bytes, mtimeSeconds: mtime })),
   ];
   return {
     archive: buildTarArchive(entries),
     manifest,
     dataBytes: payload.dataEntries.reduce((sum, entry) => sum + entry.bytes.byteLength, 0),
-    fileBytes: payload.files.reduce((sum, file) => sum + file.bytes.byteLength, 0),
+    fileBytes: [...payload.files, ...payload.templateFiles].reduce((sum, file) => sum + file.bytes.byteLength, 0),
   };
 }

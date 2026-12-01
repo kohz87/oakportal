@@ -31,4 +31,6 @@ export interface SourcePort {
 export interface SourceFilesPort {
   /** The bytes of one stored file, or null when it is missing, unsafe or larger than maxBytes. */
   readFile(key: string, maxBytes: number): Promise<Uint8Array | null>;
+  /** What the source says about a file without reading it: its size and SHA-256 (a backup lists both and checks the bytes against them when read). Null when the source has no such file. Absent on sources that cannot say. */
+  inspectFile?(key: string): { size: number; sha256: string } | null;
 }
