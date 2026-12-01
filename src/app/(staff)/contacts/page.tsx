@@ -2,6 +2,7 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ButtonLink, InlineSearch, PageHead, Pager, withSort } from "@/components/ui";
+import { formatPhone } from "@/lib/contacts/format-phone";
 import { readSort } from "@/lib/sort/read-sort";
 import { CONTACT_SORT_KEYS } from "@/server/contacts/contact-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -48,7 +49,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
     idNumber: row.idNumberMasked ? (row.identificationType ? humanizeEnum(row.identificationType) + " " : "") + row.idNumberMasked : null,
     nationality: row.nationality,
     email: row.email,
-    phone: row.phone,
+    phone: row.phone ? formatPhone(row.phone) : null,
     companies: row.companies.map((company) => shortCompanyName(company.name)),
   }));
   const query = new URLSearchParams();
@@ -82,7 +83,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           rows={rows}
           search={
             <Suspense fallback={null}>
-              <InlineSearch maxLength={100} placeholder="Search name, email, ID number" />
+              <InlineSearch maxLength={100} placeholder="Search name, email, phone or ID number" />
             </Suspense>
           }
           typeFilter={<ContactTypeChips search={search} contactType={contactType} />}

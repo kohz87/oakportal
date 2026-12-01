@@ -5,7 +5,7 @@ import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import { escapeLike } from "@/lib/db/escape-like";
 
 // The where clause for the contact list: live contacts, optionally one type and a search text (name, corporate name,
-// email or phone; an exact ID number only when matchIdNumber is set, never for agents).
+// email or phone; an exact ID number or an ID's last four characters only when matchIdNumber is set, never for agents).
 export async function buildContactWhere(
   ctx: Ctx,
   filters: { search?: string; contactType?: Prisma.ContactWhereInput["contactType"] },
@@ -17,8 +17,11 @@ export async function buildContactWhere(
   if (search) {
     const normalizedId = normalizeIdNumber(search);
     const idHash = options.matchIdNumber === true && ctx.actor !== "agent" && normalizedId.length >= 5 && /\d/.test(normalizedId) ? hashIdNumber(normalizedId) : null;
+    // Four letters or digits can be the visible last four characters of an ID number (the list shows "S••••861G").
+    const lastFour = options.matchIdNumber === true && ctx.actor !== "agent" && /^[A-Z0-9]{4}$/.test(normalizedId) ? normalizedId : null;
     where.OR = [
       ...(idHash ? [{ idNumberHash: idHash }] : []),
+      ...(lastFour ? [{ idNumberLast4: lastFour }] : []),
       { fullName: { contains: escapeLike(search), mode: "insensitive" as const } },
       { corporateName: { contains: escapeLike(search), mode: "insensitive" as const } },
       // A relation filter, so the database matches the details: no list of ids is built in memory.

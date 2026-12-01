@@ -1,14 +1,15 @@
 "use client";
 
-import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Button, DateInput, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { FormSummary } from "../../../_shared/FormSummary";
+import { useKeptForm } from "../../../_shared/use-kept-form";
 import { confirmFinancialPeriodAction } from "../actions/confirm-financial-period-action";
-import { formErrorText } from "./form-error-text";
 import { formErrors } from "./form-errors";
 import { FieldErrorText } from "./FieldErrorText";
-import { FormMessage } from "./FormMessage";
+
+const SHOWN_KEYS = ["periodStart", "periodEnd", "notes"];
 
 export interface SetPeriodFormProps {
   companyId: string;
@@ -16,14 +17,15 @@ export interface SetPeriodFormProps {
 }
 
 export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(confirmFinancialPeriodAction, null);
-  useSavedToast(state, "Period saved");
+  // Required dates are checked on the server and shown beside the field (no browser pop-up); what was typed stays.
+  const { state, blocked, formProps } = useKeptForm<ActionState>(confirmFinancialPeriodAction, null, "Period saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = formErrors(state);
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="companyId" value={companyId} />
       <p className="foot-note">A financial period normally runs year end to year end. Use this when a period was shorter or longer, for example a first period of up to 18 months. Deadlines are planned again from it.</p>
       <Field label="Starts on">
@@ -36,11 +38,11 @@ export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
       <FieldErrorText errors={errors.periodEnd} />
       <Field label="Note (optional)">
         <TextInput name="notes" maxLength={1000} />
+        <FieldErrorText errors={errors.notes} />
       </Field>
-      <FormMessage message={formErrorText(state, ["periodStart", "periodEnd", "notes"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Save period
         </Button>
       </div>

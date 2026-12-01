@@ -7,6 +7,7 @@ import { listConnectors } from "@/server/connectors/list-connectors";
 import { listConnectorUsage } from "@/server/connectors/list-connector-usage";
 import { ConnectorDrawer } from "./_components/ConnectorDrawer";
 import { ConnectorGroups } from "./_components/ConnectorGroups";
+import { MailboxSettingsCard } from "./_components/MailboxSettingsCard";
 import { ConnectorUsageCard } from "./_components/ConnectorUsageCard";
 import { readConnectorSearch } from "./_lib/read-connector-search";
 
@@ -42,7 +43,14 @@ export default async function Page({ searchParams }: PageProps) {
         }
       />
       <SystemNoticeStrip notices={notices} />
-      {search.tab === "usage" ? <ConnectorUsageCard rows={usage} /> : <ConnectorGroups connectors={connectors} />}
+      {search.tab === "usage" ? (
+        <ConnectorUsageCard rows={usage} />
+      ) : (
+        <>
+          <ConnectorGroups connectors={connectors} />
+          <MailboxSettingsCard />
+        </>
+      )}
       {drawerOpen ? (
         <ConnectorDrawer
           key={editing?.id ?? "new-" + search.newType}

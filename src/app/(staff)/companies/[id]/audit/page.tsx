@@ -5,7 +5,7 @@ import { listCompanyHistory } from "@/server/audit-history/list-company-history"
 import { AuditRowsTable } from "../_components/AuditRowsTable";
 import { parseAuditKindFilter } from "../_components/audit-kind-filter";
 import { loadCompany } from "../_components/load-company";
-import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
 import { firstParam } from "@/lib/url/first-param";
 import { KindFilterChips } from "../_components/KindFilterChips";
 
@@ -51,7 +51,7 @@ export default async function Page(props: {
           <>
             <Link href="/companies">Companies</Link>
             {" / "}
-            <Link href={"/companies/" + id}>{loaded.view.company.displayAlias ?? shortCompanyName(name)}</Link>
+            <Link href={"/companies/" + id}>{name}</Link>
             {" / Audit history"}
           </>
         }
@@ -64,7 +64,7 @@ export default async function Page(props: {
         subtitle={name + " · every change, document and signing event, with who made it and how"}
       />
       <section className="card">
-        <AuditRowsTable rows={rows} emptyText="Nothing in this filter" emptyHint="Pick another kind of change to see more." filters={<KindFilterChips kind={kind} />} />
+        <AuditRowsTable rows={rows} emptyText={kind === "all" ? "No history recorded" : "Nothing in this filter"} emptyHint={kind === "all" ? NO_HISTORY_TEXT : "Pick another kind of change to see more."} filters={<KindFilterChips kind={kind} />} />
         {page > 1 || hasMore ? (
           <div className="acts end">
             {page > 1 ? <ButtonLink href={pageHref(page - 1)} size="sm">Newer</ButtonLink> : null}

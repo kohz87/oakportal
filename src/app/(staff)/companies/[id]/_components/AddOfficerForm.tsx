@@ -3,6 +3,7 @@
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput } from "@/components/ui";
+import { CountrySelect } from "../../../_shared/CountrySelect";
 import type { ActionState } from "../../../_shared/action-result";
 import { useRevealNewRow } from "../../../_shared/use-reveal-new-row";
 import { addOfficerAction } from "../actions/add-officer-action";
@@ -59,7 +60,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <FieldErrorText errors={errors.idNumber} />
       <Field label="Nationality">
-        <TextInput name="nationality" maxLength={200} />
+        <CountrySelect name="nationality" />
       </Field>
       <Field label="Address">
         <TextArea name="address" rows={2} maxLength={2000} />

@@ -16,10 +16,15 @@ export async function linkContactToCompany(ctx: Ctx, input: unknown) {
     if (!company) throw new NotFoundError("Company not found.");
     const contact = await tx.contact.findFirst({ where: { id: data.contactId, deletedAt: null }, select: { id: true, fullName: true } });
     if (!contact) throw new NotFoundError("Contact not found.");
-    const existing = await tx.companyContact.findFirst({
-      where: { companyId: data.companyId, contactId: data.contactId, relationship: data.relationship },
+    // The role is matched ignoring case ("DIRECTOR" and "Director" are one role). An active match refuses the link; otherwise the most
+    // recently ended match is brought back, so there is never a second active link for the same role.
+    const matches = await tx.companyContact.findMany({
+      where: { companyId: data.companyId, contactId: data.contactId, relationship: { equals: data.relationship, mode: "insensitive" } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
-    if (existing && existing.deletedAt === null) {
+    const active = matches.find((link) => link.deletedAt === null);
+    const existing = active ?? matches[0];
+    if (active) {
       throw new ConflictError("This contact already holds that role at the company.");
     }
     const link = existing

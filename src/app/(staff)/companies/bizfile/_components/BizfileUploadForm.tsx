@@ -19,9 +19,11 @@ export interface BizfileUploadFormProps {
   /** The name of a file that is waiting for a company, if any. */
   waitingFile: string | null;
   onWaiting: (name: string | null) => void;
+  /** Show the link to Setup › Connectors (only for people who can open it). */
+  canOpenSetup: boolean;
 }
 
-export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting }: BizfileUploadFormProps) {
+export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting, canOpenSetup }: BizfileUploadFormProps) {
   const [state, formAction, pending] = useActionState(uploadBizfileAction, IDLE_BIZFILE_STATE);
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   // The company line is shown above; the form message adds only what that line does not already say.
@@ -63,11 +65,16 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting 
       {state.status === "notConfigured" ? (
         <div className="li">
           <span className="a">
-            <b>AI connector not set up</b>
+            <b>Document reading is not set up</b>
             <span>
               The file is saved in the{" "}
-              <Link href={"/documents/vault/" + state.documentId}>document vault</Link>. Add an AI connector in{" "}
-              <Link href="/setup/connectors">Setup › Connectors</Link>, then upload the file again.
+              <Link href={"/documents/vault/" + state.documentId}>document vault</Link>. {canOpenSetup ? (
+                <>
+                  Set it up in <Link href="/setup/connectors">Setup › Connectors</Link>, then upload the file again.
+                </>
+              ) : (
+                "Ask an administrator to set it up, then upload the file again."
+              )}
             </span>
           </span>
         </div>

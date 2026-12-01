@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
 import { auditActionTone } from "@/lib/labels/audit-action-tone";
 import { auditActionWord } from "@/lib/labels/audit-action-word";
 import { AuditThrough } from "../../companies/[id]/_components/AuditThrough";
@@ -41,8 +42,8 @@ export function ContactAuditTable({ rows }: { rows: readonly AuditRowView[] }) {
         visibleKeys={visible}
         rows={rows}
         rowKey={(row) => row.id}
-        emptyText="No history yet"
-        emptyHint="Changes to this contact appear here."
+        emptyText="No history recorded"
+        emptyHint={NO_HISTORY_TEXT}
       />
     </>
   );

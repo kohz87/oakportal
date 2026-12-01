@@ -897,4 +897,12 @@ scripts/deadlines/lib/write-regenerate-audit.ts — Writes the per-workspace aud
 ## tests (deadline regeneration)
 tests/integration/deadline-regeneration.test.ts — Service copied in without rule rows gets rules and deadlines, linking, displays and the regeneration script
 tests/scripts/regenerate-args.test.ts — Reads the regeneration script arguments
+tests/scripts/build-nationality-report.test.ts — Tests for the nationality cleanup report and arguments
 tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages
+
+## scripts/contacts/lib
+scripts/contacts/lib/build-nationality-report.ts — builds the dry-run report that maps free-text nationalities to countries
+scripts/contacts/lib/parse-nationality-args.ts — reads the nationality cleanup arguments (--out, --workspace; no apply option)
+
+## scripts/contacts
+scripts/contacts/map-nationalities.ts — dry-run only: reads contact nationalities and writes the proposed country mapping to a report file

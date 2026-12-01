@@ -1,4 +1,9 @@
-import { ButtonLink, Card, EmptyState, ListRow } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow, StatusPill } from "@/components/ui";
+import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
+import { formatDate } from "@/lib/time/format-date";
+import { CommunicationLogCard } from "../../../communication/_components/CommunicationLogCard";
+import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { listAuditForCompany } from "@/server/audit-history/list-audit-for-company";
@@ -27,7 +32,11 @@ export async function ActivityTab({ companyId, ctx }: ActivityTabProps) {
     throw err;
   }
   const views = rows.map((row) => toAuditRowView(row));
+  // The latest signing envelope is listed here too, as on the Overview, so the two never disagree about whether anything happened.
+  const envelope = (await loadIfPermitted(() => listEnvelopes(ctx, { companyId })))?.rows[0];
   return (
+    <div className="co-stack">
+    <CommunicationLogCard ctx={ctx} companyId={companyId} subtitle="Logged by the team for this company" />
     <Card title="Activity" subtitle="Everything that happened to this company">
       <div className="acts">
         <ButtonLink href={"/companies/" + companyId + "/audit"} size="sm" icon="eye">
@@ -35,6 +44,14 @@ export async function ActivityTab({ companyId, ctx }: ActivityTabProps) {
         </ButtonLink>
       </div>
       <div className="list">
+        {envelope ? (
+          <ListRow
+            href={"/documents/esigning/" + envelope.id}
+            title={envelope.title}
+            subtitle={envelope.sentAt ? "Sent " + formatDate(envelope.sentAt) : "Not sent yet"}
+            right={<StatusPill status={envelope.status} />}
+          />
+        ) : null}
         {views.map((row) => (
           <ListRow
             key={row.id}
@@ -42,8 +59,9 @@ export async function ActivityTab({ companyId, ctx }: ActivityTabProps) {
             subtitle={row.when + " · " + row.who + " · " + row.through}
           />
         ))}
-        {views.length === 0 ? <div className="empty">No activity yet</div> : null}
+        {views.length === 0 && !envelope ? <div className="empty">{NO_HISTORY_TEXT}</div> : null}
       </div>
     </Card>
+    </div>
   );
 }

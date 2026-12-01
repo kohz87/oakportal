@@ -83,6 +83,15 @@ src/lib/companies/ssic-or-null.test.ts — Test for the five-digit SSIC rule
 src/lib/contacts/company-suffix-words.ts — The company-ending words ignored when two names are compared
 src/lib/contacts/name-match-key.test.ts — Test for the forgiving contact-name key
 src/lib/contacts/name-match-key.ts — A forgiving key for comparing contact names: ignores case, spaces, punctuation, brackets and company endings
+src/lib/contacts/contact-role-options.ts — the roles offered in the Role drop-down
+src/lib/contacts/countries.ts — the countries offered for nationality and country of incorporation
+src/lib/contacts/country-aliases.ts — nationality words and short forms that stand for a country, for the cleanup
+src/lib/contacts/format-phone.test.ts — Tests for format-phone
+src/lib/contacts/format-phone.ts — shows a phone number in one format (+65 8849 5113)
+src/lib/contacts/map-nationality-to-country.test.ts — Tests for map-nationality-to-country
+src/lib/contacts/map-nationality-to-country.ts — the country a free-text nationality stands for, or null
+src/lib/contacts/tel-href.test.ts — Tests for tel-href
+src/lib/contacts/tel-href.ts — the tel: link for a phone number
 
 ## src/lib/crypto
 src/lib/crypto/cipher-format.ts — Cipher constants (v1, aes-256-gcm)
@@ -388,6 +397,8 @@ src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower 
 src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
 src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value
 src/lib/labels/code-label.ts — Plain words for any ALL_CAPS code (the one label map); other text is returned as it is
+src/lib/labels/no-history-text.test.ts — Tests for no-history-text
+src/lib/labels/no-history-text.ts — what an empty history says (history before an import is not available)
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param

@@ -202,16 +202,19 @@ src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing
 src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace
 
 ## src/app/(staff)/communication
-src/app/(staff)/communication/page.tsx — Communication page; calls card shows via More or filters.
+src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log.
 
 ## src/app/(staff)/communication/_components
 src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
-src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Matched emails More menu: Log a call or meeting, show/hide the calls card.
+src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog.
 src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
-src/app/(staff)/communication/_components/MailboxSettingsCard.tsx — disabled Mailbox settings card
+src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page
+src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note
+src/app/(staff)/communication/_components/EditCommunicationForm.tsx — form to change a logged call, meeting or note
+src/app/(staff)/communication/_components/LoggedCommunicationTable.tsx — calls, meetings and notes table with Logged by, When and row actions
 
 ## src/app/(staff)/communication/_lib
-src/app/(staff)/communication/_lib/communication-columns.tsx — Matched emails table columns
+src/app/(staff)/communication/_lib/communication-columns.tsx — Table columns: emails (From, Received) and the log (Logged by, When)
 src/app/(staff)/communication/_lib/communication-filter-items.test.ts — Tests for communicationFilterItems and communicationHref
 src/app/(staff)/communication/_lib/communication-filter-items.ts — One chip per calls, meetings and notes filter that is on
 src/app/(staff)/communication/_lib/communication-href.ts — The communication page address for these filters, with the calls card open
@@ -226,6 +229,8 @@ src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapo
 src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
 src/app/(staff)/communication/actions/form-to-log-input.ts — Reads the log-communication form into service input
 src/app/(staff)/communication/actions/log-communication-action.ts — Server action: logs a communication for the signed-in person
+src/app/(staff)/communication/actions/remove-communication-action.ts — removes a logged call, meeting or note
+src/app/(staff)/communication/actions/update-communication-action.ts — saves changes to a logged call, meeting or note
 
 ## src/app/(staff)/companies
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
@@ -234,7 +239,7 @@ src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relat
 src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras.
 
 ## src/app/(staff)/companies/[id]/_components
-src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab; rows have no action pill.
+src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab: call log card, latest envelope and audit rows; one empty wording.
 src/app/(staff)/companies/[id]/_components/AddOfficerButton.tsx — Button that opens the add-officer form
 src/app/(staff)/companies/[id]/_components/AddOfficerForm.tsx — Form to add an officer
 src/app/(staff)/companies/[id]/_components/AddShareholderButton.tsx — Button that opens the add-shareholder form
@@ -246,7 +251,7 @@ src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing regi
 src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name.
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
-src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab; plain table, links and unlinks in the card More menu.
+src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person with Role, mailto and tel links, and an Unlink on each row.
 src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle and drop hint use the "<Short>'s vault" wording.
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
@@ -255,7 +260,7 @@ src/app/(staff)/companies/[id]/_components/FormMessage.tsx — Success or error 
 src/app/(staff)/companies/[id]/_components/FormerNamesCard.tsx — Card listing former company names
 src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, entity type and status
 src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
-src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: a Link contact button (dialog) plus an Unlink… menu.
+src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
 src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; Next filing sub uses the short filing label and period.
@@ -265,7 +270,8 @@ src/app/(staff)/companies/[id]/_components/OwnerForm.tsx — Owner picker in the
 src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the register cards show only with `?more=1`.
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
-src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab; the risk rating is in the card More menu.
+src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for ScreeningTab
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: visible reason Run check is off, risk rating row.
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
@@ -481,7 +487,7 @@ src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — Details card
 src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
 src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Contact Companies card; Primary and Point of contact in the subtitle.
 src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
-src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email, phone and purposes fields of the contact form
+src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email and phone (and, when adding, purposes) fields of the contact form
 src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details as plain rows; add and remove in the card More menu.
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
@@ -1558,6 +1564,7 @@ src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input sh
 src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
 src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
 src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
+src/app/(staff)/setup/connectors/_components/MailboxSettingsCard.tsx — Mailbox settings card (Microsoft Graph, switched off with the reason shown)
 
 ## src/app/(staff)/setup/connectors/_lib
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
@@ -1757,9 +1764,12 @@ src/app/(staff)/_shared/live-company-id.ts — Checks a company id is live and r
 src/app/(staff)/_shared/toast-on-failure.test.ts — Its test
 src/app/(staff)/_shared/toast-on-failure.ts — Runs a form action and toasts a failure
 src/app/(staff)/_shared/use-toasted-action.ts — Hook wrapping a form action with a failure toast
-src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Shares the company between the upload card and the settings card
+src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.test.tsx — Tests for BizfileUploadScreen
+src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Settings card first, then the upload card; the AI model choice only for connector admins
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.test.ts — Its test
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.ts — Decides when a BizFile is sent
+src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.ts — the BizFile model really used: Auto unless the person can update connectors
+src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.test.ts — Tests for effective-bizfile-model
 src/app/(staff)/contacts/_components/PossibleMatchWarning.tsx — Warning on Add contact listing existing contacts that look the same, with Create anyway
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.test.ts — Its test
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.ts — Caps the duplicates dialog at 50 pairs
@@ -1771,6 +1781,10 @@ src/app/(staff)/acra/_components/AcraProspectDialog.tsx — Dialog opened by an 
 src/app/(staff)/companies/[id]/_components/ShareholderPercentField.tsx — Percentage-held box that warns live when the company's shareholdings would pass 100 %
 src/app/(staff)/companies/[id]/_components/format-audit-when.test.ts — Its test
 src/app/(staff)/companies/[id]/_components/format-audit-when.ts — Audit When cell text, "25 Nov 2026, 11:24"
+src/app/(staff)/companies/[id]/_components/ContactRowActions.test.tsx — Tests for ContactRowActions
+src/app/(staff)/companies/[id]/_components/ContactRowActions.tsx — Unlink control on one person row of the Contact details tab
+src/app/(staff)/companies/[id]/_components/group-contact-links.test.ts — Tests for group-contact-links
+src/app/(staff)/companies/[id]/_components/group-contact-links.ts — groups a company's contact links into one row per person with their roles
 src/app/(staff)/documents/vault/_lib/normal-money-text.ts — Turns an amount into comparable cents text
 src/app/(staff)/documents/vault/_lib/plan-extracted-reading.ts — Checks the Extracted form's reading against its loaded values and stamp before anything is written
 src/app/(staff)/documents/vault/_lib/reading-form-values.ts — Reads the four reading values (typed or loaded) from the form
@@ -1785,6 +1799,10 @@ src/app/(public)/f/[publicId]/seen/route.ts — GET route the public form page l
 src/app/(staff)/communication/_lib/communication-from.ts — Who a logged communication shows as From (staff name for outbound, address for inbound)
 src/app/(staff)/communication/_lib/channel-slug.test.ts — Tests for channelSlug
 src/app/(staff)/communication/_lib/channel-slug.ts — A channel as plain words for the page address ("email", not EMAIL_CHANNEL)
+src/app/(staff)/communication/_lib/channel-choices.ts — the one list of communication channels for the Filter menu and the Log form
+src/app/(staff)/communication/_lib/channel-choices.test.ts — Tests for channel-choices
+src/app/(staff)/communication/_lib/load-logged-communications.ts — loads the logged calls, meetings and notes for a page, with edit and remove access
+src/app/(staff)/communication/_lib/load-edit-notes.ts — "Edited by X, date" notes from the latest edit in the audit history
 src/app/(staff)/setup/backup/import/_components/DeleteEntryButton.tsx — Delete entry button with a confirm dialog
 src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts — Server action behind Delete entry
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
@@ -1934,6 +1952,11 @@ src/app/(staff)/_shared/saved-feedback.test.ts — Guards that saves show a toas
 src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips browser checks and starts disabled before the page is ready
 src/app/(staff)/_shared/use-reveal-new-row.ts — After a save that added a row, scrolls the new row (found by the id the action returns) into view
 src/app/(staff)/_shared/use-saved-toast.ts — The one "it worked" toast for a form result (useKeptForm takes the same text as its third argument)
+src/app/(staff)/_shared/ContactValueLink.test.tsx — Tests for ContactValueLink
+src/app/(staff)/_shared/ContactValueLink.tsx — an email or phone as a mailto or tel link, phone in the one house format
+src/app/(staff)/_shared/CountrySelect.test.tsx — Tests for CountrySelect
+src/app/(staff)/_shared/CountrySelect.tsx — drop-down of countries for nationality or country of incorporation
+src/app/(staff)/_shared/RoleSelectField.tsx — Role field for linking a contact to a company: usual roles, or Other with a box
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
 src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages
 src/app/(staff)/contacts/actions/possible-match-failure.ts — The form result that says an existing contact looks like the one being added

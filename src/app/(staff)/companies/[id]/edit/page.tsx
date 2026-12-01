@@ -28,7 +28,13 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb={<Link href={href}>{company.name}</Link>}
+        breadcrumb={
+          <>
+            <Link href="/companies">Companies</Link>
+            {" / "}
+            <Link href={href}>{company.name}</Link>
+          </>
+        }
         title="Edit company"
         subtitle={`${company.name} · changes are saved to the audit log`}
       />

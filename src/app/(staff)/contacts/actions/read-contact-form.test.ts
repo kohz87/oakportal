@@ -13,6 +13,16 @@ describe("readContactForm", () => {
     expect(values.purposes).toEqual([]);
   });
 
+  it("reads the saved email and phone the edit form was opened on", () => {
+    const form = new FormData();
+    form.set("emailDetailId", "d1");
+    form.set("emailSaved", " old@example.test ");
+    const values = readContactForm(form);
+    expect(values.emailDetailId).toBe("d1");
+    expect(values.emailSaved).toBe("old@example.test");
+    expect(values.phoneDetailId).toBe("");
+  });
+
   it("keeps every non-empty purpose and drops blanks", () => {
     const form = new FormData();
     form.append("purposes", "Finance matters");

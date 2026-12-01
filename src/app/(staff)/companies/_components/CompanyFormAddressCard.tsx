@@ -11,15 +11,14 @@ export function CompanyFormAddressCard({ values, errors }: CompanyFormCardProps)
     <Card title="Addresses and activity">
       <div className="grid co-field-grid-sm">
         <Field label="Postal code">
-          <TextInput name="addrPostalCode" inputMode="numeric" placeholder="049712" defaultValue={values.addrPostalCode} />
+          <TextInput name="addrPostalCode" inputMode="numeric" placeholder="e.g. 049712" defaultValue={values.addrPostalCode} />
           <FieldError message={err("postalCode")} />
         </Field>
         <Field label="Block">
           <TextInput name="addrBlock" defaultValue={values.addrBlock} />
         </Field>
-        <Field label="Street name">
-          <TextInput name="addrStreetName" placeholder="Kopi Lane" defaultValue={values.addrStreetName} />
-          <FieldError message={err("streetName")} />
+        <Field label={<>Street name<span style={{ color: "var(--red)", fontWeight: 700 }} title="Needed when you enter an address"> *</span></>}>
+          <TextInput name="addrStreetName" placeholder="e.g. Kopi Lane" defaultValue={values.addrStreetName} />          <FieldError message={err("streetName")} />
         </Field>
         <Field label="Level">
           <TextInput name="addrLevel" defaultValue={values.addrLevel} />
@@ -33,11 +32,11 @@ export function CompanyFormAddressCard({ values, errors }: CompanyFormCardProps)
       </div>
       <div className="grid co-field-grid">
         <Field label="Primary activity (SSIC)">
-          <TextInput name="primarySsicCode" inputMode="numeric" maxLength={5} placeholder="5 digits" defaultValue={values.primarySsicCode} />
+          <TextInput name="primarySsicCode" inputMode="numeric" maxLength={5} placeholder="e.g. 62011" defaultValue={values.primarySsicCode} />
           <FieldError message={firstFieldError(errors, ["primarySsicCode"])} />
         </Field>
         <Field label="Activity description">
-          <TextInput name="primarySsicDescription" placeholder="Software development" defaultValue={values.primarySsicDescription} />
+          <TextInput name="primarySsicDescription" placeholder="e.g. Software development" defaultValue={values.primarySsicDescription} />
           <FieldError message={firstFieldError(errors, ["primarySsicDescription"])} />
         </Field>
       </div>

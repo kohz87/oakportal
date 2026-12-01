@@ -9,6 +9,7 @@ import { bizfileModelChoiceSchema } from "@/server/intake/extraction/bizfile-mod
 import { resolveBizfileModel } from "@/server/intake/extraction/resolve-bizfile-model";
 import { extractDocument } from "@/server/intake/extraction/extract-document";
 import type { ExtractDocumentResult } from "@/server/intake/extraction/extract-document-result";
+import { effectiveBizfileModel } from "../_lib/effective-bizfile-model";
 import { updateVaultDocument } from "@/server/vault/update-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
 import type { BizfileUploadState } from "../_lib/bizfile-upload-state";
@@ -38,7 +39,8 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
     const ctx = await requireCtx();
     // Permission first, then the chosen model is checked against the AI connector before the file is stored.
     await requirePermission(ctx, "vault", "create");
-    await resolveBizfileModel(ctx, choice.data);
+    const model = await effectiveBizfileModel(ctx, choice.data);
+    await resolveBizfileModel(ctx, model);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const uploaded = await uploadVaultDocument(ctx, {
       file: { name: file.name, type: file.type, bytes },
@@ -54,7 +56,7 @@ export async function uploadBizfileAction(_previous: BizfileUploadState, formDat
       subCategory: "BIZFILE",
       companyId,
     });
-    result = await extractDocument(ctx, { documentId, additionalContext, aiModel: choice.data });
+    result = await extractDocument(ctx, { documentId, additionalContext, aiModel: model });
   } catch (err) {
     if (err instanceof ValidationError || err instanceof AppError) {
       return { status: "error", error: err.message, fieldErrors: err instanceof ValidationError ? err.fieldErrors : {} };

@@ -14,10 +14,10 @@ export async function listCommunications(ctx: Ctx, input: ListCommunicationsInpu
   const sentAt = data.from || data.to ? { gte: data.from, lte: data.to } : undefined;
   return getScopedDb(ctx).communication.findMany({
     where: {
-      companyId: data.companyId,
+      companyId: data.companyId ?? (data.companyIds ? { in: data.companyIds } : undefined),
       // Communications of deleted companies are not shown.
       company: { deletedAt: null },
-      channel: data.channel,
+      channel: data.channel ?? (data.channels ? { in: data.channels } : undefined),
       direction: data.direction,
       sentAt,
     },

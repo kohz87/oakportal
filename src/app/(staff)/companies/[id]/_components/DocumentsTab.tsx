@@ -52,7 +52,7 @@ export async function DocumentsTab({ companyId, ctx, folderName, companyName }: 
           </Card>
         </div>
         <div className="side-col">
-          <RequestsCard companyId={companyId} requests={requests} contacts={contacts} />
+          <RequestsCard companyId={companyId} requests={requests} />
           <SharePointFolderCard
             folderName={folderName}
             statements={inCategory("TREASURY")}

@@ -10,6 +10,7 @@ export interface ConfirmActionButtonProps {
   action: (state: ActionState, formData: FormData) => Promise<ActionResult>;
   fields: Record<string, string>;
   variant?: ButtonProps["variant"];
+  size?: ButtonProps["size"];
   icon?: IconName;
   /** The dialog's title. */
   title: string;
@@ -35,6 +36,7 @@ export function ConfirmActionButton({
   action,
   fields,
   variant,
+  size,
   icon,
   title,
   confirmLabel,
@@ -94,6 +96,7 @@ export function ConfirmActionButton({
     <div ref={rootRef}>
       <Button
         variant={variant}
+        size={size}
         icon={icon}
         reason={blockedReason}
         onClick={() => {

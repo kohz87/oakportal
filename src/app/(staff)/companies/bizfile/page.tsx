@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { readCompanyScope } from "../../_shared/read-company-scope";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { BizfileUploadScreen } from "./_components/BizfileUploadScreen";
@@ -12,15 +13,16 @@ export const metadata: Metadata = { title: "Upload BizFile · Oakportal" };
 export default async function Page() {
   const ctx = await requireCtx();
   const scopeId = await readCompanyScope(ctx);
+  const canChooseModel = await hasPermission(ctx, "connectors", "update");
   const companies = (await loadCompanyChoices(ctx, [scopeId])) ?? [];
   return (
     <>
       <PageHead
         breadcrumb={<Link href="/companies">Companies</Link>}
         title="Upload BizFile"
-        subtitle="AI reads the business profile; you review every change in the intake inbox before it is saved"
+        subtitle="The business profile is read for you; you review every change in the intake inbox before it is saved"
       />
-      <BizfileUploadScreen companies={companies.map((company) => ({ id: company.value, name: company.label }))}
+      <BizfileUploadScreen canChooseModel={canChooseModel} companies={companies.map((company) => ({ id: company.value, name: company.label }))}
         scopeCompanyId={companies.some((company) => company.value === scopeId) ? (scopeId ?? null) : null}
       />
     </>

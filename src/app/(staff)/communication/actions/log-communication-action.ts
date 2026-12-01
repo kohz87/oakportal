@@ -31,5 +31,7 @@ export async function logCommunicationAction(
     throw err;
   }
   revalidatePath("/communication");
+  revalidatePath("/companies/[id]", "page");
+  revalidatePath("/contacts/[id]", "page");
   return { ok: true };
 }

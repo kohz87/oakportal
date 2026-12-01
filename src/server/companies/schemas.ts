@@ -142,8 +142,8 @@ export const updateCompanySchema = companyProfileFields.extend({
 // A confirmed financial period: start and end days, optional years of assessment and a note.
 export const financialPeriodSchema = z.object({
   companyId: idSchema,
-  periodStart: z.iso.date(),
-  periodEnd: z.iso.date(),
+  periodStart: z.iso.date({ error: "Enter the date this period starts." }),
+  periodEnd: z.iso.date({ error: "Enter the date this period ends." }),
   yearsOfAssessment: z.array(z.number().int().min(1990).max(2200)).max(3).optional(),
   notes: z.string().trim().max(1000).nullable().optional(),
 });
