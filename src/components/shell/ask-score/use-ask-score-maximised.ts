@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-const KEY = "oakportal.askScore.maximised";
+import { ASK_SCORE_MAXIMISED_KEY as KEY } from "./ask-score-layout";
 
 // Whether the Ask Score window is maximised, kept for the browser session so closing and reopening it keeps the size. The
 // window only mounts after a click, never on the server, so reading storage while starting cannot mismatch the page.

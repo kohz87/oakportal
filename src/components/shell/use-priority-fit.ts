@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } fro
 /**
  * Priority+ fit for a one-line strip. Every item stays rendered (the hidden ones are only moved out of sight, so their
  * widths can still be measured); this returns the indexes that do not fit and belong in the "More" menu. The active item
- * always stays visible. Nothing ever scrolls sideways.
+ * always stays visible. (On a phone nav.css shows every tab and the strip scrolls sideways instead; the measuring still runs.)
  */
 export function usePriorityFit(box: RefObject<HTMLElement | null>, count: number, active: number): readonly number[] {
   const [off, setOff] = useState<readonly number[]>([]);

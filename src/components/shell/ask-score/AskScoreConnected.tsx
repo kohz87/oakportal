@@ -9,8 +9,10 @@ import { AskScoreQuestionForm } from "./AskScoreQuestionForm";
 import { AskScoreSuggestions } from "./AskScoreSuggestions";
 import { askScoreSuggestions } from "./ask-score-suggestions";
 import { ASK_SCORE_TIMING } from "./ask-score-timing";
+import { askScoreReloadOnReveal } from "./ask-score-reload-on-reveal";
 import { askScoreWatchOver } from "./ask-score-watch-over";
 import { scheduleAskScorePoll } from "./schedule-ask-score-poll";
+import { useAskScoreScrollLatest } from "./use-ask-score-scroll-latest";
 
 export interface AskScoreConnectedProps {
   path: string;
@@ -20,6 +22,8 @@ export interface AskScoreConnectedProps {
   scoreBaseUrl: string | null;
   /** Goes up by one each time Clear finishes; the window then loads again and shows no questions. */
   clears?: number;
+  /** The window is minimised: it stops polling, and loads again and scrolls to the newest question when it comes back. */
+  hidden?: boolean;
 }
 
 // The connected Ask Score window: the intro until the first question, the person's questions with Score's answer under
@@ -27,7 +31,7 @@ export interface AskScoreConnectedProps {
 // opens, after each send, on Refresh, and while a recent question is unanswered (every 4 s at first, then every 10 s,
 // paused while the tab is hidden). Watching stops 15 minutes after the window opened or the newest send. A failed load is
 // retried after 4, 8, 16 and 30 s; the fifth in a row stops it and says so, and only a load that works starts it again.
-export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears = 0 }: AskScoreConnectedProps) {
+export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears = 0, hidden = false }: AskScoreConnectedProps) {
   const [turns, setTurns] = useState<AskScoreTurn[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   // Loads that failed in a row (a rejected call counts like a null answer); a load that works sets it back to 0.
@@ -50,6 +54,10 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
   const formRef = useRef<HTMLFormElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const retryRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useAskScoreScrollLatest(bodyRef, turns, hidden);
+  const hiddenRef = useRef(hidden);
+  const wasHidden = useRef(hidden);
 
   const serverNow = useCallback(() => new Date(clock.current.server + (Date.now() - clock.current.local)), []);
 
@@ -90,6 +98,17 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
     void refresh();
   }, [refresh]);
 
+  // Minimised: stop polling. Shown again: questions may have been answered meanwhile, so load now and count the watch from here.
+  useEffect(() => {
+    hiddenRef.current = hidden;
+    if (askScoreReloadOnReveal(wasHidden.current, hidden)) {
+      watchStart.current = Date.now();
+      setWatchOver(false);
+      void refresh();
+    }
+    wasHidden.current = hidden;
+  }, [hidden, refresh]);
+
   // Clear hides the questions on the server; drop them here at once, then load again to agree with it.
   const clearsSeen = useRef(clears);
   useEffect(() => {
@@ -108,7 +127,7 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
       failures,
       now: serverNow,
       watchedMs: () => Date.now() - watchStart.current,
-      isHidden: () => document.visibilityState === "hidden",
+      isHidden: () => document.visibilityState === "hidden" || hiddenRef.current,
       load: () => {
         if (!inFlight.current) void refresh();
       },
@@ -134,7 +153,7 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
 
   return (
     <>
-      <div className="sp-body">
+      <div className="sp-body" ref={bodyRef}>
         {turns.length === 0 ? (
           <div className="s-intro">
             <b>Ask about anything in Oakportal</b>

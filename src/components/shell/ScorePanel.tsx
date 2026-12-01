@@ -3,13 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
+import { useOverlay } from "@/components/ui/useOverlay";
 import { AskScoreBudgetContext } from "./ask-score/AskScoreBudgetContext";
 import { AskScoreClearConfirm } from "./ask-score/AskScoreClearConfirm";
 import { AskScoreConnected } from "./ask-score/AskScoreConnected";
+import { useAskScoreCovers } from "./ask-score/use-ask-score-covers";
 import { useAskScoreMaximised } from "./ask-score/use-ask-score-maximised";
 import { useAskScoreTableBudget } from "./ask-score/use-ask-score-table-budget";
 
 export interface ScorePanelProps {
+  /** Minimised: the window stays mounted (the typed question is kept) but is not shown. */
+  hidden?: boolean;
   label: string;
   connected: boolean;
   path: string;
@@ -21,19 +25,34 @@ export interface ScorePanelProps {
 }
 
 /** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer shows in the window. Not connected, the window is one block with a Connect Score button. */
-export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
+export function ScorePanel({ hidden = false, label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [maximised, toggleMaximised] = useAskScoreMaximised();
   const tableBudget = useAskScoreTableBudget(panelRef, maximised);
+  // A window on top of the page is modal: Tab stays inside, the rest of the page is inert, Escape minimises it.
+  const covers = useAskScoreCovers(maximised);
+  const modal = !hidden && covers;
+  useOverlay(modal, panelRef, onMinimise);
   const [confirmingClear, setConfirmingClear] = useState(false);
   // Counts the clears, so the questions inside reload (and show none) when one finishes.
   const [clears, setClears] = useState(0);
 
-  // Put focus on the window itself so Escape works from the start.
+  // Showing the window puts focus in the question box (or on the window itself when there is none, or on a touch screen where
+  // focus would pull up the keyboard), so typing and Escape work at once. Hiding it hands focus to the round button.
   useEffect(() => {
     const panel = panelRef.current;
-    if (panel && !panel.contains(document.activeElement)) panel.focus();
-  }, []);
+    if (!panel) return;
+    if (hidden) {
+      // Hiding drops focus (a hidden element cannot keep it): give it to the round button, which is drawn in this same update.
+      const at = document.activeElement;
+      if (at === null || at === document.body || panel.contains(at)) document.querySelector<HTMLElement>(".sfab")?.focus();
+      return;
+    }
+    const box = panel.querySelector<HTMLTextAreaElement>("textarea[name='question']");
+    const fine = typeof window.matchMedia !== "function" || window.matchMedia("(pointer: fine)").matches;
+    if (box && fine) box.focus({ preventScroll: true });
+    else if (!panel.contains(document.activeElement)) panel.focus();
+  }, [hidden]);
 
   // Not modal, so no focus trap. When the window goes away while focus was inside it, hand focus to the pill.
   useEffect(
@@ -48,12 +67,14 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
   );
 
   return (
-    <aside className={maximised ? "spanel max" : "spanel"} aria-label="Ask Score" ref={panelRef} tabIndex={-1}>
+    <aside className={maximised ? "spanel max" : "spanel"} aria-label="Ask Score" ref={panelRef} tabIndex={-1} hidden={hidden} role={modal ? "dialog" : undefined} aria-modal={modal ? true : undefined}>
       <div className="sp-head">
         <span className="smk">S</span>
         <div className="flex-fill">
           <b>Ask Score</b>
-          <span>Looking at: {label}</span>
+          <span className="sp-ctx" title={"Looking at: " + label}>
+            Looking at: {label}
+          </span>
         </div>
         {connected ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmingClear(true)} title="Hide your questions from this window">
@@ -72,7 +93,7 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
         >
           <Icon name={maximised ? "restore" : "maximise"} size={16} />
         </button>
-        <button type="button" className="iconbtn" onClick={onMinimise} aria-label="Minimise Score" title="Minimise">
+        <button type="button" className="iconbtn" onClick={onMinimise} aria-label="Minimise Score" title="Minimise: hide the window and keep your question">
           –
         </button>
         <button
@@ -80,7 +101,7 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
           className="iconbtn"
           onClick={onClose}
           aria-label="Close"
-          title="Close the window"
+          title="Close: hide the window and discard what you typed"
         >
           ×
         </button>
@@ -96,7 +117,7 @@ export function ScorePanel({ label, connected, path, companyId, scoreBaseUrl, on
       ) : null}
       {connected ? (
         <AskScoreBudgetContext.Provider value={tableBudget}>
-          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} clears={clears} />
+          <AskScoreConnected path={path} title={label} companyId={companyId} scoreBaseUrl={scoreBaseUrl} clears={clears} hidden={hidden} />
         </AskScoreBudgetContext.Provider>
       ) : (
         <div className="sp-body">

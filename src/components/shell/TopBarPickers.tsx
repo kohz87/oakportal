@@ -1,0 +1,49 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui";
+import { useDismiss } from "./useDismiss";
+
+export interface TopBarPickersProps {
+  /** The company the page is showing (or "All companies"), for the button's hover text. */
+  summary: string;
+  /** True when one company is picked, so the narrow-screen button shows a dot. */
+  filtered: boolean;
+  /** True when there is more than one workspace to pick from. */
+  hasWorkspaces: boolean;
+  children: ReactNode;
+}
+
+/** The workspace and company pickers. On a wide screen they sit in the top bar as before; on a phone or at high zoom they fold into one icon button that opens them as a row under the bar. The row closes on Escape, on a click outside, on a page change and after a pick. */
+export function TopBarPickers({ summary, filtered, hasWorkspaces, children }: TopBarPickersProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  useDismiss(ref, open, () => setOpen(false));
+  return (
+    <span className="top-pick" ref={ref}>
+      <button
+        type="button"
+        className="iconbtn top-pick-btn"
+        aria-expanded={open}
+        aria-controls="top-pickers"
+        aria-label={hasWorkspaces ? "Workspace and company" : "Company"}
+        title={"Showing: " + summary}
+        data-on={filtered ? "" : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="clients" size={18} />
+      </button>
+      <div
+        className="top-pickers"
+        id="top-pickers"
+        data-open={open ? "" : undefined}
+        onChange={() => setOpen(false)}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest(".cpick-opt")) setOpen(false);
+        }}
+      >
+        {children}
+      </div>
+    </span>
+  );
+}
