@@ -70,7 +70,7 @@ details[open]>.ver-sum::before{transform:rotate(45deg)}
 .wl-row{display:flex;flex-direction:column;gap:6px}
 .wl-head{display:flex;justify-content:space-between;gap:12px}
 .wl-count{color:var(--muted)}
-.bar>span.wl-red{background:var(--red)}
+.bar>span.wl-split{display:flex;background:none;border-radius:4px;overflow:hidden}.wl-split>span{display:block;height:100%}.wl-split>span.wl-red{background:var(--red)}.wl-split>span.wl-rest{background:var(--ink)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-wd{font-size:12px;font-weight:700;color:var(--muted)}
 .cal-day{min-height:64px;padding:4px;border-radius:8px;display:flex;flex-direction:column;gap:2px;background:var(--bg);color:var(--ink);overflow:hidden}

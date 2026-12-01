@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
         <section className="card">
           <EmptyState
             title="All caught up"
-            description="New form answers, BizFiles, emails and agent proposals land here."
+            description="Nothing is waiting for a decision. Form answers that update a company or contact, BizFiles, emails and agent proposals land here. Other form responses stay on their form, and vault files wait for review in the Document vault."
           />
         </section>
       ) : (

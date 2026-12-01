@@ -14,6 +14,7 @@ import { deadlineHref } from "./_lib/deadline-href";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { DEADLINE_VIEWS, parseDeadlineSearch, type RawSearch } from "./_lib/parse-deadline-search";
 import { DeadlineActiveFilters } from "./_components/DeadlineActiveFilters";
+import { DeadlineCheckChip } from "./_components/DeadlineCheckChip";
 import { DeadlineDrawerBody } from "./_components/DeadlineDrawerBody";
 import { DeadlineDrawerFrame } from "./_components/DeadlineDrawerFrame";
 import { DeadlineFilingChips } from "./_components/DeadlineFilingChips";
@@ -34,15 +35,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
     throw err;
   }
   const search = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
-  const [overdue, open, completed, unconfirmed, companies, members] = await Promise.all([
+  const [overdue, open, completed, unconfirmed, pending, companies, members] = await Promise.all([
     countOverdueDeadlines(ctx),
     listDeadlines(ctx, { status: ["OPEN"], limit: 1 }),
     listDeadlines(ctx, { status: ["COMPLETED"], limit: 1 }),
     listDeadlines(ctx, { unconfirmed: true, limit: 1 }),
+    listDeadlines(ctx, { pending: true, limit: 1 }),
     loadCompanyChoices(ctx, [search.companyId]),
     listWorkspaceMembers(ctx),
   ]);
-  const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total, unconfirmed: unconfirmed.total };
+  const stats: DeadlineStats = { overdue, open: open.total, completed: completed.total, unconfirmed: unconfirmed.total, pending: pending.total };
   const viewHrefs = Object.fromEntries(
     DEADLINE_VIEWS.map((view) => [view, deadlineHref(search, { view, page: 1, deadline: undefined })]),
   );
@@ -65,8 +67,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       <div className="tools">
         <div className="tools-l">
           <DeadlineFilingChips search={search} />
-          {search.status || search.overdue || search.unconfirmed ? (
-            <ButtonLink size="sm" href={deadlineHref(search, { status: undefined, overdue: undefined, unconfirmed: undefined, from: undefined, to: undefined, page: 1, deadline: undefined })}>
+          <DeadlineCheckChip search={search} />
+          {search.status || search.overdue || search.unconfirmed || search.pending || search.check ? (
+            <ButtonLink size="sm" href={deadlineHref(search, { status: undefined, overdue: undefined, unconfirmed: undefined, pending: undefined, check: undefined, from: undefined, to: undefined, page: 1, deadline: undefined })}>
               Clear status filter
             </ButtonLink>
           ) : null}

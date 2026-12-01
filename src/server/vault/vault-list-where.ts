@@ -1,6 +1,6 @@
 import type { DocumentCategory, Prisma } from "@/generated/prisma/client";
 import { searchableTerm } from "./searchable-term";
-import { QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
+import { NO_RECORD_PIPELINE_STATUS, QUEUE_STATUS_GROUPS, type StatusFilterKey } from "./vault-status-groups";
 import { escapeLike } from "@/lib/db/escape-like";
 
 export interface VaultListFilters {
@@ -21,7 +21,10 @@ export function buildVaultWhere(filters: VaultListFilters): Prisma.DocumentWhere
   } else if (filters.status === "approved") {
     clauses.push({ financialExtraction: { is: { reviewStatus: "APPROVED" } } });
   } else if (filters.status !== "all") {
-    clauses.push({ processingDocument: { is: { pipelineStatus: { in: [...QUEUE_STATUS_GROUPS[filters.status]] } } } });
+    const group: readonly string[] = QUEUE_STATUS_GROUPS[filters.status];
+    const byStatus: Prisma.DocumentWhereInput = { processingDocument: { is: { pipelineStatus: { in: [...QUEUE_STATUS_GROUPS[filters.status]] } } } };
+    // A document with no processing record is listed in the NO_RECORD state, so the filter finds it there too.
+    clauses.push(group.includes(NO_RECORD_PIPELINE_STATUS) ? { OR: [byStatus, { processingDocument: { is: null } }] } : byStatus);
   }
   if (filters.category) clauses.push({ category: filters.category });
   if (filters.companyId) clauses.push({ companyId: filters.companyId });

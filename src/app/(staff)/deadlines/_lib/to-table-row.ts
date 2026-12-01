@@ -2,6 +2,7 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
 import type { PillTone } from "@/components/ui";
 import { deadlineHref } from "./deadline-href";
+import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import { deadlineStatusView } from "./deadline-status-view";
 import type { DeadlineSearch } from "./parse-deadline-search";
 import { periodLabel } from "./period-label";
@@ -46,8 +47,7 @@ export type DeadlineTableRow = {
 
 // One table row, with the text already formatted and the link that opens its drawer.
 export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch): DeadlineTableRow {
-  const view = deadlineStatusView(row.status, row.timing);
-  const tbc = row.status === "OPEN" && row.filingStatusUnconfirmed === true && row.timing !== "OVERDUE";
+  const view = deadlineStatusView(row.status, row.timing, deadlineNeedsCheck(row));
   return {
     id: row.id,
     status: row.status,
@@ -61,7 +61,7 @@ export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch)
     due: formatDate(new Date(row.dueDay + "T00:00:00.000Z")),
     owner: row.ownerName ?? "Unassigned",
     responsibility: responsibilityLabel(row.filingResponsibility),
-    statusLabel: tbc ? "To be confirmed" : view.label,
-    statusTone: tbc ? "blue" : view.tone,
+    statusLabel: view.label,
+    statusTone: view.tone,
   };
 }

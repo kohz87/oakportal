@@ -392,6 +392,8 @@ src/lib/deadlines/day-key-to-db-date.ts — A "YYYY-MM-DD" day as the UTC midnig
 src/lib/deadlines/day-of-month.ts — The given day in the month of the date, clamped to the month length
 src/lib/deadlines/days-between.ts — Whole calendar days from one date to another (negative when "to" is earlier)
 src/lib/deadlines/days-in-month.ts — month is 1-based (1 = January)
+src/lib/deadlines/deadline-needs-check.ts — whether a deadline's date still needs checking (unconfirmed filing status or provisional period)
+src/lib/deadlines/deadline-needs-check.test.ts — unit tests for deadlineNeedsCheck
 src/lib/deadlines/earliest-date.ts — The earliest of one or more dates
 src/lib/deadlines/evaluate-coalesce.ts — COALESCE returns the first candidate that has every input it needs, and reports the last missing input when none does
 src/lib/deadlines/evaluate-date-expression.ts — Evaluates one stored expression for the current cycle

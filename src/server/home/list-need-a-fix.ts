@@ -1,15 +1,13 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { HOME_ROW_LIMIT } from "./home-limits";
-import type { HomeItem, HomeSource, SectionResult } from "./home-item";
+import type { HomeItem, SectionResult } from "./home-item";
 import type { HomeSources } from "./load-home-sources";
 import { loadFailedBatchItems } from "./load-failed-batch-items";
 import { loadFailedConnectorItems } from "./load-failed-connector-items";
 import { loadFailedEnvelopeItems } from "./load-failed-envelope-items";
 import { loadFailedExtractionItems } from "./load-failed-extraction-items";
+import { SHARED_SOURCES } from "./need-a-fix-shared-sources";
 import { softSection } from "./soft-section";
-
-// Start here kinds that Need a fix also covers: that one item is shown at the top, so it is left out here.
-const SHARED_SOURCES: readonly HomeSource[] = ["overdue-deadline", "overdue-task", "coverage-error"];
 
 // Everything that needs a fix: overdue deadlines, overdue or due-today tasks, billing gaps and failed work, without
 // the Start here item. The count adds every source; the rows are the first few across them.

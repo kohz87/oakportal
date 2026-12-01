@@ -10,11 +10,8 @@ describe("statTileView", () => {
     }
   });
 
-  it("switches matrix and workload to the table for Pending filing, which needs a date range", () => {
-    expect(statTileView("matrix", "pending")).toBe("table");
-    expect(statTileView("workload", "pending")).toBe("table");
-    expect(statTileView("calendar", "pending")).toBe("calendar");
-    expect(statTileView("table", "pending")).toBe("table");
+  it("keeps every view for the Pending filing tile, which filters by its own flag", () => {
+    for (const view of DEADLINE_VIEWS) expect(statTileView(view, "pending")).toBe(view);
   });
 
   it("switches only the workload to the table for Filed, which needs a status filter", () => {

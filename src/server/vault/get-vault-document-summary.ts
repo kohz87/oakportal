@@ -6,6 +6,7 @@ import { loadCompanyNames } from "./load-company-names";
 import { loadFinancialSummaries } from "./load-financial-summaries";
 import { loadProcessingRows } from "./load-processing-rows";
 import { loadVaultDocumentRow } from "./load-vault-document-row";
+import { NO_RECORD_PIPELINE_STATUS } from "./vault-status-groups";
 
 // The safe metadata of one vault document, in the same shape as a list_documents row: no file, no page text and no extracted
 // lines. The file name is masked here; the vendor name and document number (from the financial summary) are not, and rely on
@@ -31,7 +32,7 @@ export async function getVaultDocumentSummary(ctx: Ctx, documentId: string) {
     companyName: document.companyId ? (companies.get(document.companyId) ?? null) : null,
     uploadedByName: document.uploadedByName,
     createdAt: document.createdAt,
-    pipelineStatus: pd?.pipelineStatus ?? "UPLOADED",
+    pipelineStatus: pd?.pipelineStatus ?? NO_RECORD_PIPELINE_STATUS,
     duplicateStatus: pd?.duplicateStatus ?? "NONE",
     pageCount: pd?.pageCount ?? null,
     financialStatus: fin?.status ?? null,

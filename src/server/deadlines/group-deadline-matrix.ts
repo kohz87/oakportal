@@ -1,3 +1,5 @@
+import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
+import { deadlineTiming, type DeadlineTiming } from "./deadline-timing";
 import { matrixCellStatus, type MatrixCellStatus } from "./matrix-cell-status";
 
 export type DeadlineGroupRow = {
@@ -12,10 +14,12 @@ export type DeadlineGroupRow = {
   ruleName: string | null;
   servicePaused: boolean;
   filingStatusUnconfirmed?: boolean;
+  periodProvisional?: boolean;
   linkedTask: { id: string; title: string } | null;
 };
 
 // One cell: the next open due date for a client and filing type, or the latest filed one when nothing is open.
+// openCount is every open deadline of the pair, so a cell with more than one says how many more there are.
 export type MatrixCell = {
   status: MatrixCellStatus;
   dueDay: string;
@@ -23,8 +27,10 @@ export type MatrixCell = {
   openCount: number;
   filedCount: number;
   servicePaused: boolean;
-  // Set when the open deadline was created after its due date, so its filing status is still to be confirmed.
-  unconfirmed?: boolean;
+  // Timing of the open deadline shown (null when the cell shows a filed one), for the shared status wording.
+  timing: DeadlineTiming | null;
+  // Set when the open deadline shown still needs its date checked (see deadlineNeedsCheck).
+  needsCheck?: boolean;
   linkedTask: { id: string; title: string } | null;
 };
 
@@ -45,12 +51,12 @@ export function groupDeadlineMatrix(rows: DeadlineGroupRow[], todayKey: string) 
     if (row.status === "OPEN") {
       if (!cell || cell.status === "filed") {
         const counts = { openCount: (cell?.openCount ?? 0) + 1, filedCount: cell?.filedCount ?? 0 };
-        byRule[key] = { status: matrixCellStatus(row.dueDay, todayKey), dueDay: row.dueDay, deadlineId: row.id, servicePaused: row.servicePaused, linkedTask: row.linkedTask, ...counts, ...(row.filingStatusUnconfirmed ? { unconfirmed: true } : {}) };
+        byRule[key] = { status: matrixCellStatus(row.dueDay, todayKey), dueDay: row.dueDay, deadlineId: row.id, servicePaused: row.servicePaused, linkedTask: row.linkedTask, timing: deadlineTiming("OPEN", row.dueDay, todayKey), ...counts, ...(deadlineNeedsCheck(row) ? { needsCheck: true } : {}) };
       } else {
         cell.openCount += 1;
       }
     } else if (!cell) {
-      byRule[key] = { status: "filed", dueDay: row.dueDay, deadlineId: row.id, openCount: 0, filedCount: 1, servicePaused: row.servicePaused, linkedTask: row.linkedTask };
+      byRule[key] = { status: "filed", dueDay: row.dueDay, deadlineId: row.id, openCount: 0, filedCount: 1, servicePaused: row.servicePaused, linkedTask: row.linkedTask, timing: null };
     } else {
       cell.filedCount += 1;
       if (cell.status === "filed") Object.assign(cell, { dueDay: row.dueDay, deadlineId: row.id });

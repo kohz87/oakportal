@@ -17,7 +17,7 @@ export function TaskBoardPipelinePicker({ options, selected, hrefFor }: TaskBoar
     <div className="chips board-pipelines" role="group" aria-label="Pipeline">
       {options.map((option) => (
         <Link key={option.id} href={hrefFor(option.id)} className={option.id === selected ? "chip on" : "chip"} aria-current={option.id === selected ? "true" : undefined}>
-          {option.name} ({option.open})
+          {option.name} ({option.open} open)
         </Link>
       ))}
     </div>

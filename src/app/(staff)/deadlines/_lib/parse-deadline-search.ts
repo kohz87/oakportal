@@ -18,6 +18,10 @@ export type DeadlineSearch = {
   overdue?: boolean;
   // Open deadlines still to be confirmed (the To be confirmed tile).
   unconfirmed?: boolean;
+  // Open deadlines not yet late whose date is settled (the Pending filing tile).
+  pending?: boolean;
+  // Every open deadline whose date needs checking, late or not (the Date to check filter).
+  check?: boolean;
   // Filing types picked with the chips, by rule code.
   rules?: string[];
   page: number;
@@ -46,6 +50,8 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     to,
     overdue: first(raw.overdue) === "1" ? true : undefined,
     unconfirmed: first(raw.unconfirmed) === "1" ? true : undefined,
+    pending: first(raw.pending) === "1" ? true : undefined,
+    check: first(raw.check) === "1" ? true : undefined,
     rules: readRules(first(raw.rules)),
     page: Number.isFinite(page) && page >= 1 ? Math.min(page, 10000) : 1,
     deadline: first(raw.deadline),

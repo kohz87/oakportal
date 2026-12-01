@@ -18,6 +18,10 @@ const filterFields = {
   overdue: z.boolean().optional(),
   // Open deadlines whose filing status is still to be confirmed (the To be confirmed tile).
   unconfirmed: z.boolean().optional(),
+  // Open deadlines not yet late whose date is settled (the Pending filing tile).
+  pending: z.boolean().optional(),
+  // Open deadlines whose date needs checking, late or not (the Date to check filter).
+  needsCheck: z.boolean().optional(),
   // Only these filing types, by rule code (the ECI, Form C, AGM and AR chips).
   ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
 };
@@ -52,6 +56,8 @@ export const deadlineMatrixSchema = z.object({
   ruleCodes: z.array(z.string().min(1).max(100)).max(20).optional(),
   overdue: z.boolean().optional(),
   unconfirmed: z.boolean().optional(),
+  pending: z.boolean().optional(),
+  needsCheck: z.boolean().optional(),
   status: z.array(z.enum(DEADLINE_STATUSES)).max(4).optional(),
 });
 export const deadlineWorkloadSchema = deadlineMatrixSchema;

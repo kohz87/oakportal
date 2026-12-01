@@ -28,7 +28,11 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
     ruleCodes: search.rules,
   };
   const overdueOnly = search.overdue ? { overdue: true, status: ["OPEN"] } : {};
-  const unconfirmedOnly = search.unconfirmed ? { unconfirmed: true } : {};
+  const unconfirmedOnly = {
+    ...(search.unconfirmed ? { unconfirmed: true } : {}),
+    ...(search.pending ? { pending: true } : {}),
+    ...(search.check ? { needsCheck: true } : {}),
+  };
   try {
     if (search.view === "table") {
       const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50 });

@@ -1156,6 +1156,10 @@ src/app/(staff)/money/agreements/[id]/actions/terminate-agreement-action.ts — 
 src/app/(staff)/money/agreements/[id]/actions/update-agreement-draft-action.ts — Update agreement draft server action for the agreements screen.
 
 ## src/app/(staff)/money/agreements/_lib
+src/app/(staff)/money/agreements/_lib/agreement-effective-text.ts — the one effective date text the agreement page shows (set date, else activation day, else on signing)
+src/app/(staff)/money/agreements/_lib/agreement-effective-sentence.test.ts — unit tests for the effective-date sentence
+src/app/(staff)/money/agreements/_lib/agreement-effective-sentence.ts — the Activation card's effective-date sentence (since, takes effect on, or from signing)
+src/app/(staff)/money/agreements/_lib/agreement-effective-text.test.ts — unit tests for the agreement effective date text
 src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests for agreement status view (agreements).
 src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
@@ -1770,6 +1774,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.test.ts — Tes
 src/app/(staff)/documents/esigning/[id]/_lib/stopped-signer-text.ts — Exact signer line for stopped envelopes.
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.test.ts — Tests for it
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.ts — IDLE_ESIGNING_STATE in its own file
+src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.ts — title and description of the Signing links card when there is no link to copy
+src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.test.ts — unit tests for the Signing links empty text
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.

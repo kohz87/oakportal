@@ -6,6 +6,7 @@ import { makeHomeClock } from "./home-clock";
 import type { HomeItem, SectionResult } from "./home-item";
 import { listDueThisWeek, type DueThisWeek } from "./list-due-this-week";
 import { listNeedAFix } from "./list-need-a-fix";
+import { needFixTotal } from "./need-fix-total";
 import { loadHomeSources } from "./load-home-sources";
 import { loadScoreJobsSoft } from "./load-score-jobs-soft";
 import { loadScoreWork } from "./load-score-work";
@@ -18,6 +19,8 @@ export interface HomeData {
   // Which Score box the Start here card shows. Null when there is no Start here item.
   startHereScore: StartHereScore | null;
   needAFix: SectionResult;
+  // Everything that needs a fix, the Start here item included when it is one: the headline number.
+  needFixTotal: number;
   forApproval: SectionResult;
   dueThisWeek: DueThisWeek;
   // Score's recent jobs for the "Score is working on" strip.
@@ -52,6 +55,7 @@ export async function loadHomeData(ctx: Ctx, now: Date, companyId?: string): Pro
     startHere,
     startHereScore,
     needAFix: { ...needAFix, items: tagScoreItems(needAFix.items, work) },
+    needFixTotal: needFixTotal(needAFix.count, picked),
     forApproval: { ...sources.proposals, items: tagScoreItems(sources.proposals.items, work) },
     dueThisWeek: {
       ...dueThisWeek,

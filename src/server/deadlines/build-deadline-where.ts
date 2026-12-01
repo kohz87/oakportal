@@ -10,6 +10,8 @@ export type DeadlineFilters = {
   serviceId?: string;
   overdue?: boolean;
   unconfirmed?: boolean;
+  pending?: boolean;
+  needsCheck?: boolean;
   ruleCodes?: string[];
 };
 
@@ -33,7 +35,16 @@ export function buildDeadlineWhere(filters: DeadlineFilters): Prisma.DeadlineOcc
       ],
     });
   }
-  if (filters.unconfirmed) and.push({ status: "OPEN", filingStatusUnconfirmed: true });
+  // Pending filing: open, not yet late, and the date is settled (the rest of the open deadlines once Overdue and To be confirmed are taken out).
+  if (filters.pending) {
+    and.push({ status: "OPEN", operativeDueDate: { gte: sgToday() }, filingStatusUnconfirmed: false, periodProvisional: false });
+  }
+  // Date to check: every open deadline whose date needs checking, late or not.
+  if (filters.needsCheck) and.push({ status: "OPEN", OR: [{ filingStatusUnconfirmed: true }, { periodProvisional: true }] });
+  // To be confirmed: open, not yet late, and the date still needs checking (the same split deadlineStatusView shows on a row).
+  if (filters.unconfirmed) {
+    and.push({ status: "OPEN", operativeDueDate: { gte: sgToday() }, OR: [{ filingStatusUnconfirmed: true }, { periodProvisional: true }] });
+  }
   if (filters.ruleCodes && filters.ruleCodes.length > 0) and.push({ cycle: { rule: { code: { in: filters.ruleCodes } } } });
   if (filters.serviceId) and.push({ clientServiceId: filters.serviceId });
   return { AND: and };

@@ -1,3 +1,4 @@
+import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import type { DeadlineGroupRow } from "./group-deadline-matrix";
 
 // One deadline on a calendar day, with what the day cell needs to show it as a chip.
@@ -26,7 +27,7 @@ export function groupDeadlineCalendar(rows: DeadlineGroupRow[]): CalendarDay[] {
       ruleName: row.ruleName,
       companyName: row.companyName,
       status: row.status,
-      unconfirmed: row.filingStatusUnconfirmed === true,
+      unconfirmed: deadlineNeedsCheck(row),
     });
     byDay.set(row.dueDay, entry);
   }

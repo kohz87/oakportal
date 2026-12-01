@@ -4,7 +4,7 @@ import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
 type WorkloadData = Awaited<ReturnType<typeof getDeadlineWorkload>>;
 
-// Open filings per owner (mockup: "n open, n overdue", a bar that turns red when the owner has overdue items).
+// Open filings per owner (mockup: "n open, n overdue"). The bar is as long as the owner's open filings, and its red part is the overdue share.
 // Owner here is the monitoring owner, or the client's owner when none is set; deadlines with neither are in Unassigned.
 export function DeadlineWorkloadView({ data }: { data: WorkloadData; search: DeadlineSearch }) {
   if (data.owners.length === 0) {
@@ -25,8 +25,11 @@ export function DeadlineWorkloadView({ data }: { data: WorkloadData; search: Dea
                 <b>{owner.ownerName}</b>
                 <span className="wl-count">{owner.open + " open" + (overdue > 0 ? ", " + overdue + " overdue" : "")}</span>
               </span>
-              <div className="bar" role="img" aria-label={owner.ownerName + ": " + String(owner.open) + " open"}>
-                <span className={overdue > 0 ? "wl-red" : undefined} style={{ width: width + "%" }} />
+              <div className="bar" role="img" aria-label={owner.ownerName + ": " + String(owner.open) + " open" + (overdue > 0 ? ", " + String(overdue) + " overdue" : "")}>
+                <span className="wl-split" style={{ width: width + "%" }}>
+                  {overdue > 0 ? <span className="wl-red" style={{ flexGrow: overdue }} /> : null}
+                  {owner.open - overdue > 0 ? <span className="wl-rest" style={{ flexGrow: owner.open - overdue }} /> : null}
+                </span>
               </div>
             </div>
           );
