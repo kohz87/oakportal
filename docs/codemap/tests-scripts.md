@@ -841,3 +841,4 @@ tests/integration/mcp-act-sends.test.ts — integration: act tools that send doc
 tests/integration/mcp-billing-agency.test.ts — integration: billing act tool and billing proposals with approver checks
 tests/integration/mcp-delete-settings-backup.test.ts — integration: delete, setting and backup proposals and their appliers
 tests/integration/mcp-member-proposals.test.ts — integration: team-member proposals and the agent rules at proposal and apply time
+scripts/e2e/flows/f13-reveal-id-number.mjs — flow 13: a contact ID number needs a reason to reveal, then hides on Hide now

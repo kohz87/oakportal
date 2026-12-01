@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { revealReasonSchema } from "@/lib/validation/reveal-reason-schema";
 import { checkIdNumber } from "./check-id-number";
 
 export const contactTypeSchema = z.enum(["INDIVIDUAL", "CORPORATE"]);
@@ -72,7 +73,7 @@ export const createContactSchema = contactFieldsSchema
 
 export const updateContactSchema = contactFieldsSchema.partial().extend({ contactId: id }).superRefine(checkIdNumber);
 
-export const revealIdNumberSchema = z.object({ contactId: id });
+export const revealIdNumberSchema = z.object({ contactId: id, reason: revealReasonSchema });
 
 export const linkContactSchema = z.object({
   companyId: id,

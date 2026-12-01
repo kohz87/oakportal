@@ -1,7 +1,7 @@
 import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db/client";
-import { PermissionError } from "@/lib/errors";
+import { PermissionError, ValidationError } from "@/lib/errors";
 import { getAuditEntry } from "@/server/audit-log/get-audit-entry";
 import { exportAuditLog } from "@/server/audit-log/export-audit-log";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
@@ -30,6 +30,7 @@ vi.mock("@/lib/ai/complete", () => ({ complete: vi.fn() }));
 
 // ID numbers in imported JSON and text stay as they are in storage and are masked (S••••345D) wherever they are shown.
 const RAW = "S8812345D";
+const REASON = "Checking identity (KYC)";
 const MASKED = "S••••345D";
 let user: Awaited<ReturnType<typeof makeVaultUser>>;
 
@@ -80,11 +81,28 @@ describe("form responses", () => {
 
   it("reveals with the contacts update permission and writes a VIEW audit entry without the number", async () => {
     const { form, submission } = await formWithResponse();
-    const shown = await revealResponseIdNumbers(user.ctx, { formId: form.id, submissionId: submission.id });
+    const shown = await revealResponseIdNumbers(user.ctx, { formId: form.id, submissionId: submission.id, reason: REASON });
     expect(shown).toEqual([{ label: "Director ID", values: ["NRIC " + RAW] }]);
     const entries = await db.auditLog.findMany({ where: { workspaceId: user.workspaceId, action: "VIEW", resource: "forms", resourceId: submission.id } });
     expect(entries).toHaveLength(1);
     expect(JSON.stringify(entries[0])).not.toContain(RAW);
+    expect(entries[0].summary).toContain("Reason: " + REASON);
+    expect(entries[0].after).toEqual({ answers: 1, reason: REASON });
+  });
+
+  it("stores the reason masked when it holds an ID number", async () => {
+    const { form, submission } = await formWithResponse();
+    await revealResponseIdNumbers(user.ctx, { formId: form.id, submissionId: submission.id, reason: "Checking " + RAW + " for filing" });
+    const entry = await db.auditLog.findFirstOrThrow({ where: { workspaceId: user.workspaceId, action: "VIEW", resourceId: submission.id } });
+    expect(JSON.stringify(entry)).not.toContain(RAW);
+  });
+
+  it("refuses a reveal without a valid reason and writes no entry", async () => {
+    const { form, submission } = await formWithResponse();
+    for (const reason of [undefined, "abcd", "a".repeat(201)]) {
+      await expect(revealResponseIdNumbers(user.ctx, { formId: form.id, submissionId: submission.id, reason })).rejects.toBeInstanceOf(ValidationError);
+    }
+    expect(await db.auditLog.count({ where: { workspaceId: user.workspaceId, action: "VIEW", resourceId: submission.id } })).toBe(0);
   });
 
   it("refuses a reveal without the permission and writes no entry", async () => {
@@ -93,7 +111,7 @@ describe("form responses", () => {
     const reader = await makeUser({ name: "Aisha Rahman" });
     await makeMembership(reader.id, user.workspaceId, role.id);
     const ctx = personCtx(reader.id, user.workspaceId, role.id);
-    await expect(revealResponseIdNumbers(ctx, { formId: form.id, submissionId: submission.id })).rejects.toBeInstanceOf(PermissionError);
+    await expect(revealResponseIdNumbers(ctx, { formId: form.id, submissionId: submission.id, reason: REASON })).rejects.toBeInstanceOf(PermissionError);
     expect(await db.auditLog.count({ where: { workspaceId: user.workspaceId, action: "VIEW", resourceId: submission.id } })).toBe(0);
   });
 });

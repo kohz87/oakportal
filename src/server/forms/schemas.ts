@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { FormFieldType } from "@/generated/prisma/enums";
+import { revealReasonSchema } from "@/lib/validation/reveal-reason-schema";
 import { MAPPING_TARGET_KEYS } from "./mapping-targets";
 
 const FIELD_TYPES = Object.values(FormFieldType) as [FormFieldType, ...FormFieldType[]];
@@ -76,6 +77,8 @@ export const listSubmissionsSchema = z.object({
 });
 
 export const submissionRefSchema = z.object({ formId: idField, submissionId: idField });
+
+export const revealResponseIdNumbersSchema = submissionRefSchema.extend({ reason: revealReasonSchema });
 
 export const submissionUploadRefSchema = submissionRefSchema.extend({ uploadId: idField });
 

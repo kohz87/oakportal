@@ -127,7 +127,7 @@ src/server/contacts/record-duplicate-decision.ts — Service: records that two c
 src/server/contacts/remove-contact-detail.ts — Service: soft-deletes a contact detail
 src/server/contacts/rethrow-unique-conflict.test.ts — Tests for rethrowUniqueConflict
 src/server/contacts/rethrow-unique-conflict.ts — Turns a Prisma unique violation (P2002) into a ConflictError
-src/server/contacts/reveal-id-number.ts — Service: decrypts and returns an ID number (needs contacts:update), with an audit row
+src/server/contacts/reveal-id-number.ts — Service: decrypts and returns an ID number (needs contacts:update), with an audit row that holds the required reason
 src/server/contacts/schemas.ts — Zod schemas for all contact services, including create-time details
 src/server/contacts/shared-identity-ids.ts — Ids of contacts that share an identity value with another
 src/server/contacts/count-by.ts — Counts items per non-empty key
@@ -1587,7 +1587,7 @@ src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked 
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
 src/server/vault/financial/mask-financial-view.ts — Masks ID numbers in the vendor, document number and line descriptions of the reading as shown
 src/server/vault/financial/keep-stored-when-masked.ts — Keeps the stored original when a save posts back the masked display text of a vendor, document number or line description
-src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers kept in one response (contacts update + forms read, person only), with a VIEW audit entry
+src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers kept in one response (contacts update + forms read, person only), with a VIEW audit entry that holds the required reason
 src/server/assistant/continue-conversation.ts — Appends masked messages and audits it
 src/server/assistant/delete-conversation.ts — Deletes one own conversation and audits it
 src/server/assistant/find-own-conversation.ts — Loads own conversation; others read as not found

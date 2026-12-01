@@ -908,3 +908,5 @@ src/lib/mcp/act-tool-names.ts — the closed list of agent tools that act direct
 src/lib/permissions/agent-act-passes.test.ts — tests that an agent act ctx passes only the guard named for its own tool
 src/lib/permissions/agent-act-passes.ts — true only for the agent ctx runMcpTool builds for one named act tool
 src/lib/permissions/assert-person-or-agent-act.ts — person-only guard with one narrow pass for the named act tool
+src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given when revealing an ID number (5 to 200 characters, trimmed)
+src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema

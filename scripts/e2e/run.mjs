@@ -18,6 +18,7 @@ import { f09LogCommunication } from "./flows/f09-log-communication.mjs";
 import { f10HomeCards } from "./flows/f10-home-cards.mjs";
 import { f11VaultMerge } from "./flows/f11-vault-merge.mjs";
 import { f12OakcloudImport } from "./flows/f12-oakcloud-import.mjs";
+import { f13RevealIdNumber } from "./flows/f13-reveal-id-number.mjs";
 import { checkMailMode } from "./lib/check-mail-mode.mjs";
 
 async function main() {
@@ -42,6 +43,7 @@ async function main() {
       await runFlow("09-log-communication", page, f09LogCommunication);
       await runFlow("10-home-cards", page, f10HomeCards);
       await runFlow("11-vault-merge", page, f11VaultMerge);
+      await runFlow("13-reveal-id-number", page, f13RevealIdNumber);
       // Needs a real .oakbackup file, so it runs only when E2E_OAKCLOUD_BACKUP names one.
       if (process.env.E2E_OAKCLOUD_BACKUP) await runFlow("12-oakcloud-import", page, f12OakcloudImport);
     }

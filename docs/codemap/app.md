@@ -484,7 +484,7 @@ src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card Mo
 src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
 src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that merges a duplicate into this contact
 src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — "Remove <detail>" item of the details More menu.
-src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Button that reveals the full ID number
+src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Reveal button: asks for a reason, shows the full ID number, hides it after 30 seconds
 src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — "Unlink <company> (<role>)" item of the companies More menu.
 src/app/(staff)/contacts/_components/contact-form-initial.ts — Initial values for the contact form
 src/app/(staff)/contacts/_components/contact-list-href.test.ts — Tests for contactListHref
@@ -510,7 +510,7 @@ src/app/(staff)/contacts/actions/read-contact-form.test.ts — Tests for readCon
 src/app/(staff)/contacts/actions/read-contact-form.ts — Reads the shared contact form fields
 src/app/(staff)/contacts/actions/record-duplicate-decision-action.ts — Server action: record a duplicate decision
 src/app/(staff)/contacts/actions/remove-contact-detail-action.ts — Server action: remove a contact detail
-src/app/(staff)/contacts/actions/reveal-id-number-action.ts — Server action: reveal a full ID number
+src/app/(staff)/contacts/actions/reveal-id-number-action.ts — Server action: reveal a full ID number (needs a reason)
 src/app/(staff)/contacts/actions/to-create-input.test.ts — Tests for toCreateInput
 src/app/(staff)/contacts/actions/to-create-input.ts — Turns the create form into createContact input
 src/app/(staff)/contacts/actions/to-detail-inputs.test.ts — Tests for toDetailInputs
@@ -1706,8 +1706,8 @@ src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown
 src/app/(staff)/_shared/use-copy-text.ts — Hook that copies text and shows a success or "press Ctrl C" toast
 src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps for a firm with no clients yet
 src/app/(staff)/setup/backup/import/_components/report/SkipReasons.tsx — "Why skipped" fold on the import page.
-src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/reveal-response-id-numbers-action.ts — Server action: reveal the ID numbers kept in one response (audited)
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/RevealResponseIdsButton.tsx — Reveal button and card for ID numbers kept in a response; hides after 30 seconds
+src/app/(staff)/documents/forms/[id]/responses/[rid]/actions/reveal-response-id-numbers-action.ts — Server action: reveal the ID numbers kept in one response (audited, needs a reason)
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/RevealResponseIdsButton.tsx — Reveal button and card for ID numbers kept in a response; asks for a reason, hides after 30 seconds
 src/app/(staff)/actions/workspace-id-schema.ts — Zod schema for a workspace id (cuid or UUID).
 src/app/(staff)/setup/backup/import/_components/report/CreatedUpdatedCounts.tsx — Rows created and overwritten per table in an import report.
 src/app/(staff)/setup/backup/import/_lib/existing-workspace-names.ts — Names of workspaces in a saved preview that already exist.
@@ -1806,3 +1806,16 @@ src/app/(staff)/companies/_lib/sort-by-client-count.test.ts — Unit test for th
 src/app/(staff)/companies/_lib/sort-by-client-count.ts — Sorts by client count descending, then by text
 src/app/(staff)/documents/esigning/_lib/file-response.test.ts — Test for non-Latin-1 names in `fileResponse`.
 src/app/(staff)/documents/intake/_lib/intake-target-label.test.ts — tests the inbox labels for the agent billing, delete, member, setting, backup and onboarding items
+src/app/(staff)/_shared/RevealReasonForm.tsx — Inline "Why do you need the full ID number?" step: required reason, three quick picks, Reveal and Cancel
+src/app/(staff)/_shared/RevealReasonForm.test.tsx — Tests for RevealReasonForm
+src/app/(staff)/_shared/use-reveal-flow.ts — Hook for an ID number reveal: reason step, fetch, 30-second auto-hide, focus return
+src/app/(staff)/_shared/create-auto-hide.ts — Countdown that ends a reveal after 30 seconds, on a hidden tab or on demand
+src/app/(staff)/_shared/create-auto-hide.test.ts — Tests for createAutoHide (fake timers)
+src/app/(staff)/_shared/should-apply-reveal.ts — Decides whether a slow reveal reply is still wanted
+src/app/(staff)/_shared/should-apply-reveal.test.ts — Tests for should-apply-reveal
+src/app/(staff)/_shared/should-restore-focus.ts — Decides whether focus goes back to the Reveal button
+src/app/(staff)/_shared/should-restore-focus.test.ts — Tests for should-restore-focus
+src/app/(staff)/_shared/hides-in-text.ts — "Hides in 30 seconds" countdown text
+src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
+src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
+src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement

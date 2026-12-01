@@ -2,7 +2,7 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PermissionAction } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
-import { ConflictError, PermissionError } from "@/lib/errors";
+import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import { addContactDetail } from "@/server/contacts/add-contact-detail";
 import { createContact } from "@/server/contacts/create-contact";
 import { findDuplicateContacts } from "@/server/contacts/find-duplicate-contacts";
@@ -23,6 +23,7 @@ import { uniqueSuffix } from "./helpers/unique-suffix";
 
 const ORIGINAL_KEY = process.env.ENCRYPTION_KEY;
 const PLAIN_NRIC = "S1234567D";
+const REASON = "Filing with ACRA";
 
 async function setup(label: string, extra: [string, PermissionAction][] = []) {
   const ws = await makeWorkspace(label);
@@ -132,12 +133,39 @@ describe("contacts CRUD", () => {
   it("reveals the full ID number and writes a VIEW audit entry", async () => {
     const { ws, ctx } = await setup("contacts-reveal");
     const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
-    expect(await revealIdNumber(ctx, { contactId: created.id })).toBe(PLAIN_NRIC);
+    expect(await revealIdNumber(ctx, { contactId: created.id, reason: REASON })).toBe(PLAIN_NRIC);
     const views = await db.auditLog.findMany({
       where: { workspaceId: ws.id, action: "VIEW", resourceId: created.id },
     });
     expect(views).toHaveLength(1);
-    expect(views[0].summary).toBe("Full ID number revealed");
+    expect(views[0].summary).toBe("Full ID number revealed. Reason: " + REASON);
+    expect(views[0].after).toEqual({ reason: REASON });
+  });
+
+  it("refuses a reveal without a valid reason and writes no entry", async () => {
+    const { ws, ctx } = await setup("contacts-reveal-reason");
+    const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
+    for (const reason of [undefined, "", "    ", "abcd", "a".repeat(201)]) {
+      await expect(revealIdNumber(ctx, { contactId: created.id, reason })).rejects.toBeInstanceOf(ValidationError);
+    }
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "VIEW", resourceId: created.id } })).toBe(0);
+  });
+
+  it("stores the reason masked when it holds an ID number", async () => {
+    const { ws, ctx } = await setup("contacts-reveal-mask");
+    const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
+    await revealIdNumber(ctx, { contactId: created.id, reason: "Checking " + PLAIN_NRIC + " against ACRA" });
+    const view = await db.auditLog.findFirstOrThrow({ where: { workspaceId: ws.id, action: "VIEW", resourceId: created.id } });
+    expect(JSON.stringify(view)).not.toContain(PLAIN_NRIC);
+    expect(view.summary).toContain("S••••567D");
+  });
+
+  it("trims the reason before it is audited", async () => {
+    const { ws, ctx } = await setup("contacts-reveal-trim");
+    const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
+    await revealIdNumber(ctx, { contactId: created.id, reason: "  Correcting a record  " });
+    const view = await db.auditLog.findFirstOrThrow({ where: { workspaceId: ws.id, action: "VIEW", resourceId: created.id } });
+    expect(view.after).toEqual({ reason: "Correcting a record" });
   });
 
   it("finds a duplicate by ID hash", async () => {
@@ -193,7 +221,7 @@ describe("contacts CRUD", () => {
     const created = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
     const readOnly = await makeRole(ws.id, [["contacts", "READ"]]);
     const auditor = personCtx(ctx.userId ?? "", ws.id, readOnly.id);
-    await expect(revealIdNumber(auditor, { contactId: created.id })).rejects.toBeInstanceOf(PermissionError);
+    await expect(revealIdNumber(auditor, { contactId: created.id, reason: REASON })).rejects.toBeInstanceOf(PermissionError);
     expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "VIEW" } })).toBe(0);
   });
 
@@ -275,7 +303,7 @@ describe("contacts CRUD", () => {
     const masterRow = await db.contact.findUniqueOrThrow({ where: { id: master.id } });
     expect(masterRow.identificationType).toBe("NRIC");
     expect(masterRow.idNumberLast4).toBe("567D");
-    expect(await revealIdNumber(ctx, { contactId: master.id })).toBe(PLAIN_NRIC);
+    expect(await revealIdNumber(ctx, { contactId: master.id, reason: REASON })).toBe(PLAIN_NRIC);
     const sourceRow = await db.contact.findUniqueOrThrow({ where: { id: source.id } });
     expect(sourceRow.deletedAt).not.toBeNull();
     expect([sourceRow.identificationType, sourceRow.idNumberEncrypted, sourceRow.idNumberHash, sourceRow.idNumberLast4, sourceRow.idNumberPrefix]).toEqual([null, null, null, null, null]);
@@ -288,7 +316,7 @@ describe("contacts CRUD", () => {
     const master = await createContact(ctx, { fullName: "Mei Ling Tan", identificationType: "NRIC", idNumber: PLAIN_NRIC });
     const source = await createContact(ctx, { fullName: "Mei Ling Tan (old)", identificationType: "PASSPORT", idNumber: "K3827109" });
     await mergeContacts(ctx, { masterContactId: master.id, sourceContactIds: [source.id], idempotencyKey: "merge-" + uniqueSuffix() });
-    expect(await revealIdNumber(ctx, { contactId: master.id })).toBe(PLAIN_NRIC);
+    expect(await revealIdNumber(ctx, { contactId: master.id, reason: REASON })).toBe(PLAIN_NRIC);
     expect((await db.contact.findUniqueOrThrow({ where: { id: source.id } })).idNumberHash).toBeNull();
   });
 
