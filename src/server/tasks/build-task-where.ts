@@ -16,6 +16,8 @@ export type TaskListFilters = {
   dueTo?: Date;
   /** Leaves cancelled tasks out unless a status is asked for. */
   hideCancelled?: boolean;
+  /** Only tasks still to do, unless a status is asked for. */
+  open?: boolean;
 };
 
 const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"];
@@ -25,6 +27,7 @@ export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: stri
   // Tasks of a soft-deleted company are hidden; tasks with no company stay.
   const and: Prisma.TaskWhereInput[] = [{ OR: [{ companyId: null }, { company: { deletedAt: null } }] }];
   if (filters.status) and.push({ status: filters.status });
+  else if (filters.open) and.push({ status: { in: OPEN_TASK_STATUSES } });
   else if (filters.hideCancelled) and.push({ status: { not: "CANCELLED" } });
   if (filters.companyId) and.push({ companyId: filters.companyId });
   if (filters.ownerId) and.push({ ownerId: filters.ownerId });

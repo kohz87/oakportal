@@ -29,6 +29,15 @@ describe("CurrentStageCard", () => {
     expect(html).not.toContain("Complete task");
   });
 
+  it("offers a picker of the company's generated documents on a Generate Document stage, not a typed ID", () => {
+    const gen = { ...stage, actionType: "DOCUMENT_GENERATION" } as unknown as TaskDetailStage;
+    const html = renderToStaticMarkup(<CurrentStageCard stage={gen} companies={null} documents={[{ value: "d1", label: "Board resolution · Draft" }]} />);
+    expect(html).toContain("Generated document");
+    expect(html).not.toContain("Generated document ID");
+    expect(html).toContain("<select");
+    expect(html).toContain("Board resolution · Draft");
+  });
+
   it("switches the checklist boxes off while the task is paused", () => {
     const withItem = { ...stage, checklistItems: [{ id: "i1", label: "Check the address", isCompleted: false }] } as unknown as TaskDetailStage;
     expect(renderToStaticMarkup(<CurrentStageCard stage={withItem} companies={null} paused />)).toMatch(/<input[^>]*disabled/);

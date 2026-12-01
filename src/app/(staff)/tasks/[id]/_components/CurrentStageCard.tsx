@@ -11,6 +11,10 @@ import { StageActionPanel } from "./StageActionPanel";
 export interface CurrentStageCardProps {
   stage: TaskDetailStage;
   companies: SelectOption[] | null;
+  /** The task company's generated documents (Generate Document stage). */
+  documents?: SelectOption[] | null;
+  /** Where to generate one, shown when the company has no documents and the person may generate. */
+  generateHref?: string;
   scoreOn?: boolean;
   approvalMode?: "APPROVER" | "MANAGER" | "NONE";
   taskHasDueDate?: boolean;
@@ -21,7 +25,7 @@ export interface CurrentStageCardProps {
 }
 
 // The stage the task is on now: its checklist and the form that completes it (hidden while the task is paused).
-export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMode = "NONE", taskHasDueDate = true, isLast = false, paused = false }: CurrentStageCardProps) {
+export function CurrentStageCard({ stage, companies, documents = null, generateHref, scoreOn = false, approvalMode = "NONE", taskHasDueDate = true, isLast = false, paused = false }: CurrentStageCardProps) {
   const view = stageStatusView(stage.status);
   const outcome = outcomeForActionType(stage.actionType);
   return (
@@ -41,7 +45,7 @@ export function CurrentStageCard({ stage, companies, scoreOn = false, approvalMo
       ) : (
         <StageActionPanel stage={stage} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={taskHasDueDate} />
       )}
-      {paused || stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} unticked={untickedLabels(stage.checklistItems)} isLast={isLast} />}
+      {paused || stage.actionType === "APPROVAL" ? null : <CompleteStageForm key={stage.id} stageId={stage.id} outcome={outcome} companies={companies} documents={documents} generateHref={generateHref} unticked={untickedLabels(stage.checklistItems)} isLast={isLast} />}
     </Card>
   );
 }

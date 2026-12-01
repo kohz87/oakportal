@@ -55,8 +55,11 @@ src/server/client-services/hash-json.ts — SHA-256 of a JSON value, for evaluat
 src/server/client-services/is-blank.ts — True for undefined, null and blank strings: a parameter with no usable value
 src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search and family match, for a column sort across pages
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
+src/server/client-services/list-company-level-deadlines.ts — The service drawer's fallback: the client's unlinked open deadlines for an enabled rule of the service, matched like the table
+src/server/client-services/find-company-level-occurrences.ts — The open deadlines no service holds, for given companies and rules, earliest first; the one place the fallback is matched
 src/server/client-services/load-business-holidays.ts — The active business calendar and its holidays, as Singapore midnights for the date engine
-src/server/client-services/load-next-deadline-days.ts — earliest open deadline per service
+src/server/client-services/load-company-level-next-deadlines.ts — Fallback next deadline for a service with none linked: the earliest unlinked open deadline of its client, matched by enabled rule id
+src/server/client-services/load-next-deadline-days.ts — earliest open deadline per service: its own or delivered one, else the client's unlinked deadline for an enabled rule of a running service (marked not linked)
 src/server/client-services/load-rule-catalog.ts — Loads the published rule versions that cycle planning needs
 src/server/client-services/load-service-rule-summaries.ts — Loads each rule of a service with its applicability and parameter values
 src/server/client-services/pause-client-service.ts — Pauses an active service
@@ -195,8 +198,10 @@ src/server/tasks/end-of-week.ts — Weeks run Monday to Sunday
 src/server/tasks/ensure-ad-hoc-version.ts — Returns the published version of the hand-started pipeline, creating the pipeline and version when missing
 src/server/tasks/ensure-company-in-workspace.ts — A linked company must be live in the caller's workspace
 src/server/tasks/ensure-deadline-for-task.ts — A task can only link a deadline of its own workspace; when the task has a company, the deadline must be that company's
-src/server/tasks/get-task-counts.ts — Counts of open tasks for the dock badge
+src/server/tasks/ensure-generated-document-for-task.ts — A generated document linked as a stage outcome must be live (not removed or archived) and belong to the task's company
+src/server/tasks/get-task-counts.ts — Counts of open tasks for the dock badge, or for one company
 src/server/tasks/get-task.ts — One task with its pipeline, company, owner and every stage (checklist and outcome included)
+src/server/tasks/list-board-stages.ts — Stages of a pipeline's live version, for the task board's columns
 src/server/tasks/list-tasks.ts — Lists live tasks with filters and quick filters
 src/server/tasks/load-task-refs.ts — Names for the company, owner and pipeline of a set of tasks, loaded with separate queries
 src/server/tasks/load-task-stage-rows.ts — Stages of one task in order, each with its checklist and outcome

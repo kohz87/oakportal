@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, CountedTextInput, Field, SelectInput, type SelectOption, useToast, WarnedDateInput } from "@/components/ui";
@@ -31,8 +32,9 @@ const SHOWN_KEYS = ["title", "companyId"];
 // starts at Medium and can be edited on the task's page. Without a pipeline the task is an ad hoc task. A failed save
 // keeps everything typed and shows each message under its field; a saved task shows a "Task created" toast.
 export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, fixedCompany, onDone, onCancel }: NewTaskFormProps) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(createTaskAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState<{ taskId: string }>>(createTaskAction, null);
   const { toast } = useToast();
+  const router = useRouter();
   const [companyId, setCompanyId] = useState(defaultCompanyId ?? "");
   const [noCompany, setNoCompany] = useState(false);
   const [pipelineId, setPipelineId] = useState(() => {
@@ -41,9 +43,10 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
   });
   useEffect(() => {
     if (!state?.ok) return;
-    toast("Task created");
+    const taskId = "taskId" in state ? state.taskId : null;
+    toast("Task created", taskId ? { action: { label: "Open", onClick: () => router.push("/tasks/" + taskId) } } : undefined);
     onDone();
-  }, [state, onDone, toast]);
+  }, [state, onDone, toast, router]);
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
     <form {...formProps} className="svc-form">

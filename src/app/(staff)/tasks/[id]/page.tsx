@@ -9,6 +9,9 @@ import { formatDate } from "@/lib/time/format";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
 import { canHandToScore } from "@/server/score/can-hand-to-score";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
+import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { getTask } from "@/server/tasks/get-task";
 import { approvalDecisionMode } from "@/server/tasks/stages/approval-decision-mode";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
@@ -50,6 +53,13 @@ export default async function Page({ params }: PageProps) {
   const current = findCurrentStage(stages);
   const approvalMode = current?.actionType === "APPROVAL" ? await approvalDecisionMode(ctx, current.id) : "NONE";
   const companyOptions = companyList ? companyOptionsForTask(companyList, task.company) : null;
+  // The Generate Document stage picks from the task company's documents (an internal task, or a person who may not read them, types the ID).
+  const documents =
+    current?.actionType === "DOCUMENT_GENERATION" && task.company && OPEN_STATUSES.includes(task.status) && (await hasPermission(ctx, "generation", "read"))
+      ? (await listGeneratedDocuments(ctx, { companyId: task.company.id, status: "all" })).map((doc) => ({ value: doc.id, label: doc.title + " · " + humanizeEnum(doc.status) }))
+      : null;
+  // An empty picker points to the wizard, for a person who may generate.
+  const canGenerate = documents !== null && documents.length === 0 && (await hasPermission(ctx, "generation", "create"));
   const ownerOptions = withCurrentOption(
     members.map((member) => ({ value: member.id, label: member.name })),
     task.owner,
@@ -76,7 +86,7 @@ export default async function Page({ params }: PageProps) {
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (
-            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} paused={task.status === "PAUSED"} />
+            <CurrentStageCard stage={current} companies={companyOptions} documents={documents} generateHref={canGenerate ? "/documents/generate" : undefined} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} paused={task.status === "PAUSED"} />
           ) : null}
           {/* Owner, due date and priority are in the form below, so they show once; only what the form cannot change is listed here. */}
           <Card title="Task details">

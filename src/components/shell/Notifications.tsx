@@ -17,10 +17,12 @@ export interface NotificationsProps {
   items: readonly NotificationItem[];
   /** "<userId>:<workspaceId>": whose read marks these are. */
   scope: string;
+  /** The workspace these belong to, named under the heading so the list is not mistaken for another workspace's. */
+  workspaceName?: string;
 }
 
 /** Bell with an unread count and a popover listing the items passed in; each can be marked read (remembered in this browser, for this person and workspace). */
-export function Notifications({ items, scope }: NotificationsProps) {
+export function Notifications({ items, scope, workspaceName }: NotificationsProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useDismiss(ref, open, () => setOpen(false));
@@ -45,6 +47,7 @@ export function Notifications({ items, scope }: NotificationsProps) {
         <div className="card notif-card">
           <div className="notif-head">
             <h3>Notifications</h3>
+            {workspaceName ? <span className="mut grow" title="Only this workspace's items are listed">in {workspaceName}</span> : null}
             {unread > 0 ? (
               <button type="button" className="btn sm" onClick={() => markNotificationsRead(scope, items.map(notificationKey))}>
                 Mark all as read

@@ -12,6 +12,7 @@ import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { listTasks } from "@/server/tasks/list-tasks";
 import { countTasksByPipeline } from "@/server/tasks/count-tasks-by-pipeline";
+import { listBoardStages } from "@/server/tasks/list-board-stages";
 import { readPage } from "@/lib/url/read-page";
 import { firstParam } from "@/lib/url/first-param";
 import { NewTaskButton } from "./_components/NewTaskButton";
@@ -58,7 +59,7 @@ export default async function Page({ searchParams }: PageProps) {
     ? await countTasksByPipeline(ctx, { quick: filters.quick, status: filters.status, companyId: filters.companyId, ownerId: filters.ownerId, search: filters.q || undefined })
     : [];
   const boardPick = pickBoardPipeline(boardCounts, filters.pipeline);
-  const [list, companies, members, pipelines] = await Promise.all([
+  const [list, companies, members, pipelines, boardStages] = await Promise.all([
     listTasks(ctx, {
       pipelineId: filters.view === "board" ? (boardPick.pipelineId ?? undefined) : undefined,
       quick: filters.quick,
@@ -75,6 +76,7 @@ export default async function Page({ searchParams }: PageProps) {
     loadCompanyChoices(ctx, [filters.companyId]),
     listWorkspaceMembers(ctx),
     canPipelines ? listPipelines(ctx, {}) : Promise.resolve([]),
+    boardPick.pipelineId ? listBoardStages(ctx, { pipelineId: boardPick.pipelineId }) : Promise.resolve([]),
   ]);
   const rows = list.rows.map((row) => toTaskView(row));
   const companyOptions: SelectOption[] | null = companies;
@@ -126,7 +128,7 @@ export default async function Page({ searchParams }: PageProps) {
       {filters.view === "board" ? (
         <>
           <TaskBoardPipelinePicker options={boardPick.options} selected={boardPick.selected} hrefFor={(pipelineId) => buildTaskListHref({ ...filters, pipeline: pipelineId })} />
-          <TaskBoard columns={groupTasksForBoard(rows)} hrefBase={hrefBase} />
+          <TaskBoard columns={groupTasksForBoard(rows, boardStages)} hrefBase={hrefBase} />
         </>
       ) : (
         <section className="card" aria-label="Tasks">

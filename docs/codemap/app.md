@@ -1069,6 +1069,7 @@ src/app/(staff)/documents/intake/_components/IntakeLinkRecord.tsx — the item c
 src/app/(staff)/documents/intake/_components/IntakeList.tsx — Pending items, newest first
 src/app/(staff)/documents/intake/_components/IntakeProposalActions.tsx — Accept all, Reject all and Apply accepted changes for one intake item
 src/app/(staff)/documents/intake/_components/IntakeSourceChips.tsx — Source filter
+src/app/(staff)/documents/intake/_components/VaultReviewLink.tsx — Line on the intake inbox that says how many vault files wait for review and links to them
 
 ## src/app/(staff)/documents/intake/_lib
 src/app/(staff)/documents/intake/_lib/intake-action-result.ts — What a person reads when an intake action fails

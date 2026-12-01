@@ -92,6 +92,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
         nextDeadlineDay: nextDays.get(s.id)?.day ?? null,
         nextDeadlineRuleCode: nextDays.get(s.id)?.ruleCode ?? null,
         nextDeadlineRuleName: nextDays.get(s.id)?.ruleName ?? null,
+        nextDeadlineLinked: nextDays.get(s.id)?.linked ?? true,
         warnings: signals.warningsByService.get(s.id) ?? [],
         billing: signal?.billing ?? null,
         billingSchedule: signals.scheduleByService.get(s.id) ?? "NONE",

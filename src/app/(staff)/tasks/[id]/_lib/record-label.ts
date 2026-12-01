@@ -2,7 +2,7 @@ import type { OutcomeKind } from "./outcome-kind";
 
 const RECORD_LABEL: Record<OutcomeKind, string> = {
   COMPANY: "Company",
-  GENERATED_DOCUMENT: "Generated document ID",
+  GENERATED_DOCUMENT: "Generated document",
   ESIGNING_ENVELOPE: "E-signing envelope ID",
 };
 

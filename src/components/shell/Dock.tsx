@@ -7,6 +7,7 @@ import { cx } from "@/components/ui/cx";
 import { SECTIONS } from "@/lib/nav/routes";
 import { dockSection } from "./dock-section";
 import { toIconName } from "./toIconName";
+import { badgeText } from "./badge-text";
 import type { BadgeMap } from "./types";
 
 export interface DockProps {
@@ -33,7 +34,7 @@ export function Dock({ badges = {} }: DockProps) {
             <Icon name={toIconName(section.icon)} size={20} />
             <span>{section.label}</span>
             {badge && badge.count > 0 ? (
-              <span className={cx("bd", badge.tone === "ink" && "ink")} aria-label={badge.count + " need attention"}>
+              <span className={cx("bd", badge.tone === "ink" && "ink")} aria-label={badgeText(badge) ?? badge.count + " need attention"} title={badgeText(badge)}>
                 {badge.count}
               </span>
             ) : null}

@@ -1249,6 +1249,7 @@ tests/integration/vault-financial-upload.test.ts — Tests for financial upload 
 tests/integration/companies-bulk.test.ts — integration test for the bulk owner, stage and archive services
 tests/integration/services-sorted-pages.test.ts — Integration: a Services column sort holds across pages (page 2 continues page 1)
 tests/integration/services-roster.test.ts — Integration: the Services roster loads (regression for the signals crash)
+tests/integration/services-next-deadline-linked.test.ts — Integration: Services next deadline reads owned, delivered and company-level deadlines (enabled rules of running services only), and the drawer fallback
 
 ## src/server/profile
 src/server/profile/schemas.ts — zod schemas for saving and removing a signature specimen
@@ -1557,6 +1558,8 @@ tests/integration/review-round-fixes.test.ts — Failing-first tests for the fiv
 tests/integration/billing-postpaid-reopen.test.ts — Postpaid reopen and Not required tests
 tests/integration/company-picker.test.ts — Company options and Services roster paging tests
 tests/integration/task-board-pipelines.test.ts — Tests the per-pipeline counts and the pipelineId list filter
+tests/integration/list-board-stages.test.ts — Tests the board stage list: live version's stages in order, tasks:read only
+tests/integration/task-generated-document-outcome.test.ts — Tests the document a Generate Document stage may link (live, the task company's)
 tests/integration/actions-backup-restore.test.ts — Restore backup server action
 tests/integration/actions-companies-update.test.ts — Update company server action
 tests/integration/actions-connectors-save.test.ts — Save connector server action
@@ -1661,6 +1664,9 @@ src/server/home/build-job-notices.ts — Builds the failed/late job notices
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
 src/server/home/need-a-fix-shared-sources.ts — Start here kinds that Need a fix also covers
 src/server/home/need-fix-total.ts — the Need a fix headline total: the More count plus the Start here item when it is a fix
+src/server/home/format-need-fix-categories.ts — " (a, b and c)" for the kinds of trouble that need a fix
+src/server/home/need-fix-categories.ts — The kinds of trouble the Need a fix rows are about, for the Home subtitle
+src/server/home/need-fix-categories.test.ts — unit tests for the Need a fix kinds
 src/server/home/need-fix-total.test.ts — unit tests for the Need a fix headline total
 src/server/home/pick-need-a-fix-rows.test.ts — Tests for the Need a fix row picker
 src/server/home/pick-need-a-fix-rows.ts — Need a fix rows: the first few, with the duplicated-charges row always kept

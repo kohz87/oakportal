@@ -18,6 +18,7 @@ export function NeedAFixCard({ section, connected, hasTop }: NeedAFixCardProps) 
       tone="red"
       title={hasTop ? "More that need a fix" : "Need a fix"}
       hasRows={section.items.length > 0}
+      hint="Counts overdue deadlines and tasks, tasks due today, billing gaps, duplicated charges and failed files, envelopes or imports. The Work badge counts only overdue deadlines and tasks."
       empty="Nothing else is late."
       footer={
         <>

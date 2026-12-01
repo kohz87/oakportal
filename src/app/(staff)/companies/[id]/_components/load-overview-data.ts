@@ -5,6 +5,7 @@ import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { getTaskCounts } from "@/server/tasks/get-task-counts";
 import { listTasks } from "@/server/tasks/list-tasks";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
@@ -18,7 +19,7 @@ export async function loadOverviewData(ctx: Ctx, companyId: string) {
     loadIfPermitted(() => listClientServices(ctx, { companyId })),
     loadIfPermitted(() => listEnvelopes(ctx, { companyId })),
     loadIfPermitted(() => listCompanyBilling(ctx, companyId)),
-    loadIfPermitted(() => listTasks(ctx, { companyId, limit: 200 })),
+    loadIfPermitted(async () => ({ rows: (await listTasks(ctx, { companyId, open: true, limit: 5 })).rows, open: (await getTaskCounts(ctx, { companyId })).open })),
     loadIfPermitted(() => listVaultDocuments(ctx, { companyId, limit: 2, withCounts: false })),
     loadCompanyGenerated(ctx, companyId),
     loadIfPermitted(() => listAuditForCompany(ctx, { companyId, limit: 2 })),

@@ -51,6 +51,38 @@ describe("groupTasksForBoard", () => {
     expect(columns).toHaveLength(7);
   });
 
+  it("shows one column per stage of the pipeline, empty ones too, whatever the stored positions start at", () => {
+    const stages = [
+      { position: 1, name: "Company Profile" },
+      { position: 2, name: "Generate Document" },
+      { position: 3, name: "E-signing" },
+    ];
+    const columns = groupTasksForBoard([row("a", "IN_PROGRESS", "Generate Document", 2)], stages);
+    expect(columns.map((column) => column.label)).toEqual(["Company Profile", "Generate Document", "E-signing", "Completed"]);
+    expect(columns[1]?.tasks.map((task) => task.id)).toEqual(["a"]);
+    // Positions counted from 0 still land every task in its own column.
+    const zero = groupTasksForBoard([row("p", "IN_PROGRESS", "Company Profile", 0), row("q", "IN_PROGRESS", "Generate Document", 1), row("r", "IN_PROGRESS", "E-signing", 2)], [
+      { position: 0, name: "Company Profile" },
+      { position: 1, name: "Generate Document" },
+      { position: 2, name: "E-signing" },
+    ]);
+    expect(zero.slice(0, 3).map((column) => column.tasks.map((task) => task.id))).toEqual([["p"], ["q"], ["r"]]);
+  });
+
+  it("puts a task in the column named like its stage before it goes by position, and keeps column keys unique", () => {
+    const stages = [
+      { position: 1, name: "Review" },
+      { position: 2, name: "File" },
+      { position: 3, name: "Review" },
+    ];
+    // A task started on an older version: its stage "File" was at position 1 then.
+    const columns = groupTasksForBoard([row("a", "IN_PROGRESS", "File", 1), row("b", "IN_PROGRESS", "Review", 3), row("c", "IN_PROGRESS", "Gone", 2)], stages);
+    expect(columns[1]?.tasks.map((task) => task.id)).toEqual(["a", "c"]);
+    expect(columns[2]?.tasks.map((task) => task.id)).toEqual(["b"]);
+    const keys = columns.map((column) => column.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
   it("keeps cancelled tasks in their own column after Completed", () => {
     const columns = groupTasksForBoard([row("x", "CANCELLED", "Risk review", 3)]);
     expect(columns.map((column) => column.label).slice(-2)).toEqual(["Completed", "Cancelled"]);
