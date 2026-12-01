@@ -1,5 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
-import { AppError, ValidationError } from "@/lib/errors";
+import { AppError, ConflictError, ValidationError } from "@/lib/errors";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 export const GENERIC_FORM_ERROR = "Something went wrong. Try again.";
@@ -13,6 +13,7 @@ export function errorToForm(err: unknown, context: string, generic: string = GEN
   // redirect(), notFound() and other Next control-flow errors must keep travelling, never become a form message.
   unstable_rethrow(err);
   if (err instanceof ValidationError) return { error: err.message, fieldErrors: err.fieldErrors, known: true, isValidation: true };
+  if (err instanceof ConflictError && Object.keys(err.fieldErrors).length > 0) return { error: err.message, fieldErrors: err.fieldErrors, known: true, isValidation: true };
   if (err instanceof AppError) return { error: err.message, fieldErrors: {}, known: true, isValidation: false };
   const errorId = logUnexpectedError(context, err);
   return { error: generic + " (Reference " + errorId + ")", fieldErrors: {}, known: false, isValidation: false, errorId };

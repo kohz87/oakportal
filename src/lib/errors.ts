@@ -41,7 +41,11 @@ export class ValidationError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = "This conflicts with the current state") {
+  // Set when the clash is with one field's value (a code already taken), so a form can show it beside that field.
+  readonly fieldErrors: Record<string, string[]>;
+
+  constructor(message = "This conflicts with the current state", fieldErrors: Record<string, string[]> = {}) {
     super(message, "CONFLICT", 409);
+    this.fieldErrors = fieldErrors;
   }
 }

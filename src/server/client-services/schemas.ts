@@ -21,7 +21,7 @@ export const assignServiceSchema = z.object({
   companyId: idInput,
   serviceVariantId: idInput,
   startDate: dayInput,
-  engagementStartYearOfAssessment: z.number().int().min(1900).max(2200).nullable().optional(),
+  engagementStartYearOfAssessment: z.number({ error: "Enter a four-digit year, such as 2027." }).int("Enter a four-digit year, such as 2027.").min(1900, "Enter a four-digit year, such as 2027.").max(2200, "Enter a four-digit year, such as 2027.").nullable().optional(),
   parameterValues: parameterValuesInput,
 });
 

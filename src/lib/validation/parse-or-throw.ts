@@ -11,7 +11,8 @@ export function parseOrThrow<S extends z.ZodType>(schema: S, input: unknown): z.
   const fieldErrors: Record<string, string[]> = {};
   for (const issue of result.error.issues) {
     const field = issue.path.length > 0 ? issue.path.map(String).join(".") : "_form";
-    (fieldErrors[field] ??= []).push(issue.message);
+    const messages = (fieldErrors[field] ??= []);
+    if (!messages.includes(issue.message)) messages.push(issue.message);
   }
   throw new ValidationError(summariseFieldErrors(fieldErrors), fieldErrors);
 }

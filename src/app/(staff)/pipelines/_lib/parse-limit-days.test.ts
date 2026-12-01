@@ -10,6 +10,16 @@ describe("parseLimitDays", () => {
   });
 
   it("refuses zero, fractions, words and more than a year", () => {
-    for (const bad of ["0", "1.5", "soon", "366", "-2"]) expect(() => parseLimitDays(bad)).toThrow(ValidationError);
+    for (const bad of ["0", "1.5", "soon", "366", "-2", "not a number"]) expect(() => parseLimitDays(bad)).toThrow(ValidationError);
+  });
+
+  it("says it once: the summary and the message under the field are the same words", () => {
+    try {
+      parseLimitDays("-3");
+      throw new Error("should have thrown");
+    } catch (err) {
+      const failure = err as ValidationError;
+      expect(failure.fieldErrors.limitDays).toEqual([failure.message]);
+    }
   });
 });

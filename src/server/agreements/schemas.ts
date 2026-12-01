@@ -50,7 +50,7 @@ export const agreementDraftBodySchema = z.object({
   relatedCompanyIds: z.array(id).max(20).default([]),
   agreementDate: day,
   effectiveDate: optionalDay,
-  termMonths: z.number().int().min(1, "Term is at least 1 month.").max(120).default(12),
+  termMonths: z.number({ error: "Enter the term as a whole number of months, at least 1." }).int("Enter the term as a whole number of months, at least 1.").min(1, "Enter the term as a whole number of months, at least 1.").max(120, "The term is at most 120 months.").default(12),
   representativeOfficerIds: z.array(id).min(1, "Choose at least one authorised representative.").max(10),
   signerOfficerIds: z.array(id).min(1, "Choose at least one signer.").max(10),
   items: z.array(agreementItemSchema).min(1, "Add at least one service.").max(30),

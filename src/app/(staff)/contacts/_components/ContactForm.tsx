@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useId, useState } from "react";
 import { ButtonLink, Card, ChipGroup, StatRow } from "@/components/ui";
 import type { FormAction, ActionState } from "../../_shared/action-result";
-import { formSummaryText } from "../../_shared/form-summary-text";
+import { FormSummary } from "../../_shared/FormSummary";
+import { useKeptForm } from "../../_shared/use-kept-form";
 import { ContactContactFields } from "./ContactContactFields";
 import type { ContactFormInitial } from "./contact-form-initial";
 import { ContactIdentityFields } from "./ContactIdentityFields";
@@ -20,24 +21,27 @@ const TYPE_OPTIONS = [
   { value: "CORPORATE", label: "Corporate" },
 ];
 
+// The fields that show their own message beside the input (email and phone only exist when adding).
+const SHOWN_KEYS = ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"];
+
 // Shared form for adding and editing a contact. The action redirects on success; errors show inline.
 export function ContactForm({ mode, action, initial, cancelHref }: ContactFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
   const [contactType, setContactType] = useState<string>(initial?.contactType ?? "INDIVIDUAL");
   const hintId = useId();
   const errors = state && !state.ok ? state.fieldErrors : {};
   const corporate = contactType === "CORPORATE";
   const actions = (
     <div className="acts end">
-      {formSummaryText(state, mode === "create" ? ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"] : ["fullName", "nationality", "identificationType", "idNumber"]) ? <p className="form-error" role="alert">{formSummaryText(state, mode === "create" ? ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"] : ["fullName", "nationality", "identificationType", "idNumber"])}</p> : null}
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
-      <button type="submit" className="btn p" disabled={pending}>
+      <button type="submit" className="btn p" disabled={blocked}>
         {mode === "create" ? "Create contact" : "Save changes"}
       </button>
     </div>
   );
   return (
-    <form action={formAction}>
+    <form {...formProps}>
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       {initial ? <input type="hidden" name="contactId" value={initial.contactId} /> : null}
       <input type="hidden" name="contactType" value={contactType} />
       <StatRow min={340}>

@@ -35,7 +35,14 @@ const wholeNumber = z
   .refine((value) => value <= MAX_BIGINT, "Enter a smaller number (at most 9,223,372,036,854,775,807).");
 const optionalWholeNumber = wholeNumber.nullable().optional();
 const parValueText = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, "Enter a par value with up to 4 decimal places.").nullable().optional();
-const percentText = z.string().regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter a percentage with up to 2 decimal places.").nullable().optional();
+const PERCENT_PATTERN = /^\d{1,3}(\.\d{1,2})?$/;
+// The 100 limit only runs on text of that shape: a failed pattern does not stop the checks after it.
+const percentText = z
+  .string()
+  .regex(PERCENT_PATTERN, "Enter a percentage from 0 to 100, with up to 2 decimal places.")
+  .refine((text) => !PERCENT_PATTERN.test(text) || Number(text) <= 100, "Enter a percentage from 0 to 100.")
+  .nullable()
+  .optional();
 const uenInput = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN.");
 const postalCode = z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit postal code.");
 const idNumberText = z.string().trim().min(1).max(40).nullable().optional();

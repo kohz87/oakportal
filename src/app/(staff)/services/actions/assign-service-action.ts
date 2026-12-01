@@ -21,7 +21,7 @@ export async function assignServiceAction(_previous: ActionState, formData: Form
       companyId: formText(formData, "companyId") ?? "",
       serviceVariantId: formText(formData, "serviceVariantId") ?? "",
       startDate: formText(formData, "startDate") ?? "",
-      engagementStartYearOfAssessment: year ? Number(year) : null,
+      engagementStartYearOfAssessment: year ? (/^\d+$/.test(year) ? Number(year) : Number.NaN) : null,
     });
     if (isProposed(assigned)) return { ok: false, error: PENDING, fieldErrors: {} };
     if (!("service" in assigned)) return { ok: false, error: PENDING, fieldErrors: {} };

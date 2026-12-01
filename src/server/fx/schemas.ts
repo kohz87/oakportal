@@ -5,21 +5,25 @@ const isoCode = z
   .string()
   .trim()
   .transform((value) => value.toUpperCase())
-  .refine((value) => /^[A-Z]{3}$/.test(value), "Use a three-letter currency code such as USD");
+  .refine((value) => /^[A-Z]{3}$/.test(value), "Use a three-letter currency code such as USD.");
 
-const manualCode = isoCode.refine((value) => value !== "SGD", "SGD is the home currency, so rates are entered against it");
+const manualCode = isoCode.refine((value) => value !== "SGD", "SGD is the home currency, so rates are entered against it.");
 
 const dayKey = z
   .string()
   .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date")
-  .refine((value) => !Number.isNaN(Date.parse(value + "T00:00:00Z")), "Use a real date");
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date.")
+  .refine((value) => !Number.isNaN(Date.parse(value + "T00:00:00Z")), "Use a real date.");
 
+const RATE_PATTERN = /^\d{1,9}(\.\d{1,8})?$/;
+
+// A rate is plain digits with up to eight decimals. The zero check only runs on text that has that shape: a failed
+// pattern does not stop the checks after it, and converting "abc" would throw a plain error instead of a form message.
 const rate = z
   .string()
   .trim()
-  .regex(/^\d{1,9}(\.\d{1,8})?$/, "Enter the rate with up to eight decimals, such as 1.2700")
-  .refine((value) => rateTextToScaled(value) > BigInt(0), "The rate must be above zero");
+  .regex(RATE_PATTERN, "Enter the rate as a number with up to eight decimals, such as 1.2700.")
+  .refine((value) => !RATE_PATTERN.test(value) || rateTextToScaled(value) > BigInt(0), "The rate must be above zero.");
 
 const reason = z.string().trim().max(500).nullable().optional();
 

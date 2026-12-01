@@ -1,14 +1,19 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
-import { failureMessages } from "../../../_shared/field-error-messages";
+import { FormSummary } from "../../../_shared/FormSummary";
+import { useKeptForm } from "../../../_shared/use-kept-form";
 import { saveStageAction } from "../../actions/save-stage-action";
+import { FieldMessages } from "../../../_shared/FieldMessages";
 import { STAGE_TYPE_OPTIONS } from "../../_lib/stage-type-labels";
 import type { DraftRow } from "../_lib/to-draft-rows";
 import { parseKeptSettings } from "../../_lib/parse-kept-settings";
 import { StageSettingsFields } from "./StageSettingsFields";
+
+// The fields that show their own message beside the input. Anything else a failure says is listed in the summary.
+const SHOWN_KEYS = ["name", "limitDays"];
 
 export interface StageFormProps {
   versionId: string;
@@ -20,15 +25,16 @@ export interface StageFormProps {
 
 // Adds a stage to the draft (no stage given) or edits one (stage given).
 export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }: StageFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveStageAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(saveStageAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const [actionType, setActionType] = useState(stage?.actionType ?? "MANUAL");
-  const messages = failureMessages(state);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   const branchChoices: SelectOption[] = [{ value: "", label: "No branch" }, ...branchOptions];
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       {stage ? (
         <>
           <input type="hidden" name="stageId" value={stage.id} />
@@ -40,6 +46,7 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       )}
       <Field label="Name">
         <TextInput name="name" required maxLength={200} defaultValue={stage?.name ?? ""} />
+        <FieldMessages messages={errors.name} />
       </Field>
       <Field label="Type">
         <SelectInput name="actionType" options={STAGE_TYPE_OPTIONS} value={actionType} onChange={(event) => setActionType(event.target.value)} />
@@ -49,7 +56,8 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
         <TextInput name="description" maxLength={2000} defaultValue={stage?.description ?? ""} />
       </Field>
       <Field label="Time limit in days (optional)">
-        <TextInput name="limitDays" inputMode="numeric" maxLength={3} defaultValue={stage?.limitDays ? String(stage.limitDays) : ""} />
+        <TextInput name="limitDays" type="number" min={1} max={365} step={1} defaultValue={stage?.limitDays ? String(stage.limitDays) : ""} />
+        <FieldMessages messages={errors.limitDays} />
       </Field>
       <label className="foot-note row-center">
         <input type="checkbox" name="isRequired" defaultChecked={stage ? stage.isRequired : true} /> Required before the
@@ -62,14 +70,9 @@ export function StageForm({ versionId, stage, branchOptions, onDone, onCancel }:
       <Field label="Checklist (one item per line)">
         <TextArea name="checklist" rows={4} defaultValue={stage?.checklistText ?? ""} />
       </Field>
-      {messages.map((message, index) => (
-        <p key={index} role="alert" className="form-error full">
-          {message}
-        </p>
-      ))}
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {stage ? "Save stage" : "Add stage"}
         </Button>
       </div>

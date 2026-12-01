@@ -13,7 +13,7 @@ import { toCompanyActionState } from "../_lib/to-company-action-state";
 // Saves a company's profile, owner, registered address and paid-up capital in one service call (one transaction).
 // Redirects to the company.
 export async function updateCompanyAction(
-  _previous: CompanyActionState,
+  previous: CompanyActionState,
   formData: FormData,
 ): Promise<CompanyActionState> {
   const companyId = String(formData.get("companyId") ?? "");
@@ -25,7 +25,7 @@ export async function updateCompanyAction(
       { requireFyeChoice: true },
     );
   } catch (err) {
-    return { ...toCompanyActionState(err), values: echoFormValues(formData) };
+    return { ...toCompanyActionState(err), values: echoFormValues(formData), attempt: (previous.attempt ?? 0) + 1 };
   }
   revalidatePath("/companies");
   revalidatePath(`/companies/${companyId}`);

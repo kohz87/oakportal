@@ -47,7 +47,7 @@ export async function updateManualRate(ctx: Ctx, input: unknown): Promise<Exchan
     });
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {
-      throw new ConflictError("A manual rate for this currency and date already exists.");
+      throw new ConflictError("A manual rate for this currency and date already exists.", { rateDate: ["A manual rate for this currency and date already exists."] });
     }
     throw err;
   }

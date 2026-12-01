@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
+import { useState } from "react";
+import { formSummaryTop } from "@/app/(staff)/_shared/form-summary-top";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button, ButtonLink, MoreMenu, type SelectOption } from "@/components/ui";
 import {
@@ -28,10 +29,10 @@ export interface CompanyFormProps {
   withParties?: boolean;
 }
 
-// The company form for create and edit. After an error the typed values come back in state.values,
-// so React's form reset does not lose them.
+// The company form for create and edit. It submits through useKeptForm, so after an error nothing the person typed is
+// cleared (the financial year end included) and the summary sits at the top. The typed values also come back in state.values.
 export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelHref, submitLabel, withParties = false }: CompanyFormProps) {
-  const [state, formAction, pending] = useActionState(action, INITIAL_COMPANY_ACTION_STATE);
+  const { state, blocked, formProps } = useKeptForm(action, INITIAL_COMPANY_ACTION_STATE);
   const values: CompanyFormDefaults = state.values ? { ...defaults, ...state.values } : defaults;
   const editing = companyId !== undefined;
   // The optional parties and the issued shares sit behind the More menu; they open by themselves when a row was typed
@@ -40,7 +41,7 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   const partyValues = ["officers", "shareholders", "charges"].some((kind) => partyRowCount(state.values, kind as "officers") > 0);
   const more = withParties && (moreChosen || partyValues || Boolean(state.fieldErrors?.["paidUpCapital.numberOfShares"]));
   // The summary: the count (or a message no field shows), without repeating what a field already says beside its input.
-  const summary = formSummaryText(state, companyFormShownKeys(state.fieldErrors, more));
+  const summary = formSummaryTop(state, companyFormShownKeys(state.fieldErrors, more)).join(" ");
   const buttons = (
     <div className="acts end co-full">
       {withParties ? (
@@ -53,13 +54,18 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
         </MoreMenu>
       ) : null}
       <ButtonLink href={cancelHref}>Cancel</ButtonLink>
-      <Button type="submit" variant="primary" disabled={pending}>
+      <Button type="submit" variant="primary" disabled={blocked}>
         {submitLabel}
       </Button>
     </div>
   );
   return (
-    <form action={formAction} className="grid co-form-grid">
+    <form {...formProps} className="grid co-form-grid">
+      {summary ? (
+        <div className="co-full" tabIndex={-1} data-form-summary="">
+          <AuthNotice tone="bad" title={summary} />
+        </div>
+      ) : null}
       {companyId ? <input type="hidden" name="companyId" value={companyId} /> : null}
       <CompanyFormIdentityCard values={values} errors={state.fieldErrors} editing={editing} />
       <CompanyFormAddressCard values={values} errors={state.fieldErrors} editing={editing} />
@@ -73,11 +79,6 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
         originalFye={editing ? defaults.fye : undefined}
       />
       {more ? <CompanyFormParties key={state.attempt ?? 0} state={state} /> : null}
-      {summary ? (
-        <div className="co-full">
-          <AuthNotice tone="bad" title={summary} />
-        </div>
-      ) : null}
     </form>
   );
 }
