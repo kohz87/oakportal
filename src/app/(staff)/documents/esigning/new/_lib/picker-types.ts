@@ -5,6 +5,8 @@ export interface PickerDocument {
   companyId: string | null;
   companyName: string | null;
   detail: string;
+  /** Why it cannot be added yet (a generated document that is not finalised); null when it can. */
+  blockedReason: string | null;
 }
 
 export interface PickerCompany {

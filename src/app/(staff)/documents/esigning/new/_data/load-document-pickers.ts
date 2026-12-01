@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/time/format";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { loadCompanyChoices } from "../../../../_shared/load-company-choices";
+import { generatedBlockedReason } from "../_lib/generated-blocked-reason";
 import type { DocumentPickers } from "../_lib/picker-types";
 
 // The documents and companies the step 1 pickers offer. The company list is only the first few (typing finds any other);
@@ -34,6 +35,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
       companyId: row.companyId,
       companyName: row.companyName,
       detail: humanizeEnum(row.category) + " · " + formatDate(row.createdAt),
+      blockedReason: null,
     })),
     generated: generated.map((row) => ({
       id: row.id,
@@ -41,6 +43,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
       companyId: row.companyName ? (idByName.get(row.companyName) ?? null) : null,
       companyName: row.companyName || null,
       detail: humanizeEnum(row.status),
+      blockedReason: generatedBlockedReason(row.status),
     })),
   };
 }

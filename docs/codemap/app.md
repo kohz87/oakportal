@@ -546,6 +546,7 @@ src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, link
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.tsx — Fetches one signer's link and copies it
 src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row
+src/app/(staff)/documents/esigning/[id]/_components/DiscardDraftForm.tsx — Discard draft: a confirmation dialog for a never-sent draft
 src/app/(staff)/documents/esigning/[id]/_components/EmailFailedNotice.tsx — lists signers whose email failed
 src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The outcome line under a form: a short success note or the error
 src/app/(staff)/documents/esigning/[id]/_components/FixRecipientEmailForm.tsx — Fix and resend is a dialog opened from the signer menu
@@ -562,6 +563,8 @@ src/app/(staff)/documents/esigning/[id]/_components/AuditTrailPanel.tsx — Audi
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
 src/app/(staff)/documents/esigning/[id]/_lib/artifact-kind-label.ts — Wording for an issued artifact kind
+src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.test.ts — Tests for draft send block
+src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.ts — Why a draft cannot be sent yet: needs a document and a signer
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, as the mockup shows it
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
@@ -572,6 +575,7 @@ src/app/(staff)/documents/esigning/[id]/_lib/signing-order-label.ts — How the 
 src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.ts — builds the menu entries from the envelope's artifacts
 
 ## src/app/(staff)/documents/esigning/[id]/actions
+src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Discards a never-sent draft, then returns to the e-signing list
 src/app/(staff)/documents/esigning/[id]/actions/fix-recipient-email-action.ts — Corrects a signer's email and sends them a fresh link to the new address
 src/app/(staff)/documents/esigning/[id]/actions/get-recipient-link-action.ts — The signing link of one signer, for the Copy button
 src/app/(staff)/documents/esigning/[id]/actions/remind-signers-action.ts — sends a new link to every waiting signer
@@ -614,6 +618,7 @@ src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (do
 
 ## src/app/(staff)/documents/esigning/new/_components
 src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.tsx — Component: access expiry card
+src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.tsx — Cancel: leaves at once, or once a draft exists asks to keep or discard it
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; the company can be changed until the envelope is sent
 src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — Component: completion card
 src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Component: contact search card
@@ -685,11 +690,15 @@ src/app/(staff)/documents/esigning/new/_lib/field-inputs.ts — fields as the sa
 src/app/(staff)/documents/esigning/new/_lib/field-kind-of.ts — stored field type to the four wizard kinds
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.test.ts — Tests for field preset for
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.ts — preset for a field kind
+src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.test.ts — Tests for generated blocked reason
+src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.ts — Why a generated document cannot be added yet (not finalised)
 src/app/(staff)/documents/esigning/new/_lib/field-presets.ts — six field tools with mockup sizes
 src/app/(staff)/documents/esigning/new/_lib/field-rect.ts — box as page fractions
 src/app/(staff)/documents/esigning/new/_lib/find-prefill.test.ts — Tests for find prefill
 src/app/(staff)/documents/esigning/new/_lib/find-prefill.ts — finds the ?doc= or ?generated= document
 src/app/(staff)/documents/esigning/new/_lib/first-open-step.ts — first step needing work on resume
+src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.test.ts — Tests for prefill blocked reason
+src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.ts — Why the document named in the link cannot start an envelope yet
 src/app/(staff)/documents/esigning/new/_lib/initial-wizard-state.ts — blank wizard with mockup defaults
 src/app/(staff)/documents/esigning/new/_lib/initials-of.test.ts — Tests for initials of
 src/app/(staff)/documents/esigning/new/_lib/initials-of.ts — initials, skipping honorifics
@@ -737,6 +746,8 @@ src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state sha
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
 src/app/(staff)/documents/esigning/new/actions/auto-place-action.ts — auto-places signature blocks, returns fields
 src/app/(staff)/documents/esigning/new/actions/contact-signer-source.ts — a contact as a signer
+src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.ts — Takes back a draft created by a refused first document
+src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.test.ts — Tests for discard fresh draft
 src/app/(staff)/documents/esigning/new/actions/ensure-draft.ts — creates the draft with default delivery
 src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company, and contacts matching the search text
 src/app/(staff)/documents/esigning/new/actions/officer-signer-source.ts — an officer as a signer, email from contact

@@ -6,6 +6,8 @@
 .esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
 .esg-block { display: block; }
+/* A picker row that cannot be added yet: greyed, with the reason on the row. */
+.esg-blocked { opacity: 0.6; }
 .esg-contents { display: contents; }
 .esg-split { display: flex; justify-content: space-between; gap: 8px; }
 .esg-between { justify-content: space-between; }
@@ -24,7 +26,6 @@
 .esg-bare-list { padding-left: 0; list-style: none; margin: 0; }
 .esg-page-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .esg-signer-end { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-a.esg-block { color: inherit; }
 .esg-signer-line { display: flex; justify-content: space-between; gap: 8px; padding-top: 5px; font-size: 13.5px; }
 .esg-role { font-weight: 500; color: var(--muted); }
 .esg-declined { color: var(--red); }

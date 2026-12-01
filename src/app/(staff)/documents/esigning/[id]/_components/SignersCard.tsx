@@ -1,4 +1,4 @@
-import { Card, EmptyState, ListRow } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow } from "@/components/ui";
 import type { EnvelopeView } from "../_lib/envelope-types";
 import { SignerRow } from "./SignerRow";
 
@@ -10,7 +10,14 @@ export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
     <Card className="esg-signers" title="Signers">
       {envelope.voidedAt ? <ListRow title="Voided" subtitle={envelope.voidReason ?? "No reason given"} /> : null}
       {signers.length === 0 ? (
-        <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />
+        <>
+          <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />
+          {envelope.status === "DRAFT" ? (
+            <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id} icon="plus">
+              Add signers
+            </ButtonLink>
+          ) : null}
+        </>
       ) : (
         signers.map((recipient) => <SignerRow key={recipient.id} recipient={recipient} envelopeStatus={envelope.status} />)
       )}

@@ -1661,6 +1661,7 @@ src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
 src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.
+src/server/esigning/discard-envelope-draft.ts — Throws away a never-sent draft (soft delete, audited); a sent envelope is refused
 src/server/esigning/effective-envelope-status.ts — Status staff see: an overdue sent or in-progress envelope reads EXPIRED.
 src/server/esigning/effective-status-where.test.ts — Tests for the status helper and filter.
 src/server/esigning/effective-status-where.ts — Database filter for "effective status is one of these".

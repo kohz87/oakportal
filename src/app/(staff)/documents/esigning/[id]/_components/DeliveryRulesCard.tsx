@@ -39,7 +39,7 @@ export function DeliveryRulesCard({ envelope }: { envelope: EnvelopeView }) {
     ],
   ];
   return (
-    <Card title="Delivery and rules" subtitle="Set when the envelope was sent">
+    <Card title="Delivery and rules" subtitle={envelope.status === "DRAFT" ? "Not sent yet. Change these in the wizard." : "Set when the envelope was sent"}>
       <KeyValue pairs={pairs} />
     </Card>
   );

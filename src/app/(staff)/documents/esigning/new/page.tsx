@@ -9,6 +9,7 @@ import { loadPrefillCompany } from "./_data/load-prefill-company";
 import { loadEnvelopeView } from "./_data/load-envelope-view";
 import type { EnvelopeViewData } from "./_lib/envelope-view-data";
 import { findPrefill } from "./_lib/find-prefill";
+import { prefillBlockedReason } from "./_lib/prefill-blocked-reason";
 import { initialWizardState } from "./_lib/initial-wizard-state";
 import { toWizardState } from "./_lib/to-wizard-state";
 
@@ -27,7 +28,15 @@ export default async function Page({ searchParams }: PageProps) {
   if (!envelopeId) {
     const prefill = findPrefill(pickers, firstParam(params.doc), firstParam(params.generated));
     const company = await loadPrefillCompany(ctx, firstParam(params.company));
-    return <NewEnvelopeWizard initial={initialWizardState(company?.id ?? null, company?.name ?? null)} pickers={pickers} prefill={prefill} />;
+    const notice = prefillBlockedReason(pickers, firstParam(params.generated), firstParam(params.doc));
+    return (
+      <NewEnvelopeWizard
+        initial={initialWizardState(company?.id ?? null, company?.name ?? null)}
+        pickers={pickers}
+        prefill={prefill}
+        notice={notice}
+      />
+    );
   }
   let view: EnvelopeViewData;
   try {
