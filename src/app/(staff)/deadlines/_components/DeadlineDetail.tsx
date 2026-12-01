@@ -1,6 +1,7 @@
 import { Card, KeyValue, Pill, type SelectOption } from "@/components/ui";
 import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
+import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import { deadlineStatusView } from "../_lib/deadline-status-view";
 import { periodLabel } from "../_lib/period-label";
 import { responsibilityLabel } from "../_lib/responsibility-label";
@@ -16,7 +17,7 @@ export type DeadlineDetailRow = Awaited<ReturnType<typeof getDeadline>>;
 
 // The drawer body: the deadline's facts, its proof once closed, and the forms that change it.
 export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; owners: SelectOption[] }) {
-  const view = deadlineStatusView(detail.status, detail.timing);
+  const view = deadlineStatusView(detail.status, detail.timing, deadlineNeedsCheck(detail));
   const isOpen = detail.status === "OPEN";
   const isClosed = detail.status === "COMPLETED" || detail.status === "WAIVED";
   const responsibility = responsibilityLabel(detail.filingResponsibility);

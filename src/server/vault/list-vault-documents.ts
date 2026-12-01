@@ -9,6 +9,7 @@ import { loadFinancialSummaries } from "./load-financial-summaries";
 import { loadProcessingRows } from "./load-processing-rows";
 import { loadVaultStatusCounts } from "./load-vault-status-counts";
 import { buildVaultWhere } from "./vault-list-where";
+import { NO_RECORD_PIPELINE_STATUS } from "./vault-status-groups";
 
 // The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text.
 export async function listVaultDocuments(ctx: Ctx, input: unknown) {
@@ -58,7 +59,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
       companyName: row.companyId ? (companies.get(row.companyId) ?? null) : null,
       uploadedByName: row.uploadedByName,
       createdAt: row.createdAt,
-      pipelineStatus: pd?.pipelineStatus ?? "UPLOADED",
+      pipelineStatus: pd?.pipelineStatus ?? NO_RECORD_PIPELINE_STATUS,
       duplicateStatus: pd?.duplicateStatus ?? "NONE",
       pageCount: pd?.pageCount ?? null,
       financialStatus: financial.get(row.id)?.status ?? null,

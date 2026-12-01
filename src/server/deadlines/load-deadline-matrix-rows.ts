@@ -13,6 +13,8 @@ type Filters = {
   ruleCodes?: string[];
   overdue?: boolean;
   unconfirmed?: boolean;
+  pending?: boolean;
+  needsCheck?: boolean;
   status?: ("OPEN" | "COMPLETED" | "WAIVED" | "CANCELLED")[];
 };
 
@@ -22,14 +24,14 @@ type Filters = {
 export async function loadDeadlineMatrixRows(ctx: Ctx, filters: Filters) {
   const scoped = getScopedDb(ctx);
   const todayKey = storedDayKey(sgToday());
-  const { overdue, unconfirmed, status, ...scope } = filters;
+  const { overdue, unconfirmed, pending, needsCheck, status, ...scope } = filters;
   // A stat tile narrows the matrix to one side: overdue, unconfirmed and Open are open work, Completed is filed work.
-  const only = overdue || unconfirmed || (status?.length === 1 && status[0] === "OPEN") ? "open" : status?.length === 1 && status[0] === "COMPLETED" ? "done" : null;
+  const only = overdue || unconfirmed || pending || needsCheck || (status?.length === 1 && status[0] === "OPEN") ? "open" : status?.length === 1 && status[0] === "COMPLETED" ? "done" : null;
   const [open, completed] = await Promise.all([
     only === "done"
       ? Promise.resolve([])
       : scoped.deadlineOccurrence.findMany({
-          where: buildDeadlineWhere({ ...scope, overdue, unconfirmed, status: ["OPEN"] }),
+          where: buildDeadlineWhere({ ...scope, overdue, unconfirmed, pending, needsCheck, status: ["OPEN"] }),
           orderBy: [{ operativeDueDate: "asc" }, { id: "asc" }],
           take: OPEN_ROW_CAP + 1,
         }),

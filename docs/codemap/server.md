@@ -338,7 +338,7 @@ src/server/vault/vault-constants.ts — Accepted vault file kinds and their MIME
 src/server/vault/vault-db.ts — The scoped client, or the scoped transaction client inside a write. Helpers accept either
 src/server/vault/vault-list-where.test.ts — tests for vault list where
 src/server/vault/vault-list-where.ts — The Prisma where for the vault list. Only the latest version of each document is listed, and deleted ones are
-src/server/vault/vault-status-groups.ts — Queue filters. Each one is a set of pipeline states; "duplicates" is a duplicate flag instead
+src/server/vault/vault-status-groups.ts — Queue filter groups of pipeline states, the filter keys, and the state a document with no processing record shows as
 src/server/vault/vault-types.ts — Vault types
 src/server/vault/filed-copy-processing-data.ts — fields of the processing record for copies filed outside upload
 src/server/vault/filed-copy-processing-data.test.ts — tests for filedCopyProcessingData
@@ -1529,6 +1529,8 @@ tests/integration/esigning-signer-file-route.test.ts — Integration tests for t
 tests/integration/intake-resume-precheck.test.ts — Integration tests for the resume pre-check
 tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal and happy-path tests for the staff Oakcloud upload route
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
+tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
+tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
@@ -1582,6 +1584,9 @@ src/server/home/load-system-notices.ts — Loads notices for Admins only (connec
 src/server/home/build-job-notices.test.ts — Tests for the job notices
 src/server/home/build-job-notices.ts — Builds the failed/late job notices
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
+src/server/home/need-a-fix-shared-sources.ts — Start here kinds that Need a fix also covers
+src/server/home/need-fix-total.ts — the Need a fix headline total: the More count plus the Start here item when it is a fix
+src/server/home/need-fix-total.test.ts — unit tests for the Need a fix headline total
 src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
 src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
@@ -1764,3 +1769,4 @@ src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_prop
 src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_proposal: proposes waiving a billing occurrence with a reason
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
+src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing and Date to check filters

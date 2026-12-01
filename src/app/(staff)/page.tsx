@@ -30,7 +30,7 @@ export default async function StaffHomePage() {
         greeting={greetingForHour(singaporeParts(now).hour)}
         name={givenNameOf(ctx.actorName)}
         subtitle={homeSubtitle({
-          needFix: home.needAFix.count,
+          needFix: home.needFixTotal,
           startHere: home.startHere !== null,
           weekCount: home.dueThisWeek.count,
           firstSteps: firstSteps !== null,

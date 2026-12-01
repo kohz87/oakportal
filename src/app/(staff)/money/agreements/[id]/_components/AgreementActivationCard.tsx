@@ -1,5 +1,6 @@
 import { Card, Pill } from "@/components/ui";
 import { dateText } from "@/lib/labels/date-text";
+import { agreementEffectiveSentence } from "../../_lib/agreement-effective-sentence";
 import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import { ActivateAgreementButton } from "./ActivateAgreementButton";
 import { TerminateAgreementForm } from "./TerminateAgreementForm";
@@ -17,7 +18,7 @@ export function AgreementActivationCard({ view }: { view: AgreementView }) {
   if (view.status === "EFFECTIVE") {
     return (
       <Card title="Activation" subtitle={view.liveServiceCount + " live services"}>
-        <p>Effective since {view.activatedAt ? dateText(view.activatedAt) : "signing"}.</p>
+        <p>{agreementEffectiveSentence(view)}</p>
         <TerminateAgreementForm agreementId={view.id} />
       </Card>
     );

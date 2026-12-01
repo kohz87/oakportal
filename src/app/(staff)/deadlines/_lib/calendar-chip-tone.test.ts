@@ -9,5 +9,6 @@ describe("calendarChipTone", () => {
     expect(calendarChipTone(item, "2026-11-01", "2026-11-27")).toBe("overdue");
     expect(calendarChipTone(item, "2026-12-01", "2026-11-27")).toBe("pending");
     expect(calendarChipTone({ ...item, unconfirmed: true }, "2026-12-01", "2026-11-27")).toBe("tbc");
+    expect(calendarChipTone({ ...item, unconfirmed: true }, "2026-11-01", "2026-11-27")).toBe("overdue");
   });
 });

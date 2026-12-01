@@ -1,5 +1,6 @@
 import { Card, EmptyState, ListRow } from "@/components/ui";
 import type { EnvelopeView } from "../_lib/envelope-types";
+import { signingLinksEmptyText } from "../_lib/signing-links-empty-text";
 import { CopyLinkButton } from "./CopyLinkButton";
 
 // One Copy button per signer with a live link. Links are fetched only when copied.
@@ -8,7 +9,7 @@ export function SigningLinksCard({ envelope }: { envelope: EnvelopeView }) {
   return (
     <Card title="Signing links" subtitle="Copy each link into WhatsApp, Teams, SMS or any chat">
       {signers.length === 0 ? (
-        <EmptyState title="No links are open" description="Links appear here once the first signers are notified." />
+        <EmptyState {...signingLinksEmptyText(envelope.recipients)} />
       ) : (
         <div className="list">
           {signers.map((recipient) => (

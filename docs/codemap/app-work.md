@@ -113,6 +113,7 @@ src/app/(staff)/deadlines/page.tsx — Deadlines page; filters menu sits in the 
 
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CalendarChip.tsx — one filing chip in a calendar day
+src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to check chip: every open deadline whose date needs checking, late or not
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
@@ -146,7 +147,7 @@ src/app/(staff)/deadlines/_lib/day-range.ts — Type for an inclusive from/to ra
 src/app/(staff)/deadlines/_lib/deadline-href.test.ts — Tests for deadlineHref
 src/app/(staff)/deadlines/_lib/deadline-href.ts — The /deadlines address for the current search with some values changed
 src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts — Tests for deadlineStatusView
-src/app/(staff)/deadlines/_lib/deadline-status-view.ts — The word and colour a deadline row shows
+src/app/(staff)/deadlines/_lib/deadline-status-view.ts — The one status a deadline shows everywhere (Filed, Waived, Cancelled, Overdue with or without "date to check", To be confirmed, Due today, Pending filing)
 src/app/(staff)/deadlines/_lib/deadline-window.test.ts — Tests for deadline window
 src/app/(staff)/deadlines/_lib/default-window.ts — Three calendar months from the month of today (a "YYYY-MM-DD" Singapore day key), inclusive
 src/app/(staff)/deadlines/_lib/filing-chips.ts — the four filing codes and labels
@@ -154,7 +155,8 @@ src/app/(staff)/deadlines/_lib/filing-order.ts — sort position of a filing typ
 src/app/(staff)/deadlines/_lib/first-search-value.ts — The first value of a search param, cut to 64 characters; undefined when blank
 src/app/(staff)/deadlines/_lib/last-day-key.ts — The last day of a month (month index 0 to 11, may overflow into the next year) as "YYYY-MM-DD"
 src/app/(staff)/deadlines/_lib/load-holiday-names.ts — holiday names for the calendar
-src/app/(staff)/deadlines/_lib/matrix-cell-view.ts — matrix cell label and tone
+src/app/(staff)/deadlines/_lib/matrix-cell-view.test.ts — unit tests for the matrix cell words, tone and "more open" count
+src/app/(staff)/deadlines/_lib/matrix-cell-view.ts — matrix cell label and colour from the shared deadline status, plus the "+N more" note
 src/app/(staff)/deadlines/_lib/month-bounds.ts — First and last day of one "YYYY-MM" month
 src/app/(staff)/deadlines/_lib/month-grid.test.ts — Tests for monthGrid
 src/app/(staff)/deadlines/_lib/month-grid.ts — Weeks start on Monday

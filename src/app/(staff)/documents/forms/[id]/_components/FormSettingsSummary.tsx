@@ -18,7 +18,7 @@ export function FormSettingsSummary({ status, link, tags }: FormSettingsSummaryP
         ["Access", "Public link with email check"],
         ["Save and continue later", "On · drafts kept 30 days"],
         ["File uploads", "PDF, PNG, JPEG, DOCX and XLSX, up to 25 MB"],
-        ["Send to intake inbox", "On"],
+        ["Send to intake inbox", "On, for answers that update a company or contact"],
         ["Tags", tags.length > 0 ? tags.join(", ") : "None"],
       ]}
     />

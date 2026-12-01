@@ -7,8 +7,16 @@ describe("buildVaultWhere", () => {
   });
 
   it("filters the queue by its status group", () => {
-    const where = buildVaultWhere({ status: "review" });
-    expect(where.AND).toEqual([{ processingDocument: { is: { pipelineStatus: { in: ["EXTRACTION_DONE"] } } } }]);
+    const where = buildVaultWhere({ status: "failed" });
+    expect(where.AND).toEqual([{ processingDocument: { is: { pipelineStatus: { in: ["FAILED_RETRYABLE", "FAILED_PERMANENT", "DEAD_LETTER"] } } } }]);
+  });
+
+  it("finds a document with no processing record in the state it is listed in", () => {
+    // Such a document is listed (and opens) as pending review, so the filter must include it too.
+    expect(buildVaultWhere({ status: "review" }).AND).toEqual([
+      { OR: [{ processingDocument: { is: { pipelineStatus: { in: ["EXTRACTION_DONE"] } } } }, { processingDocument: { is: null } }] },
+    ]);
+    expect(JSON.stringify(buildVaultWhere({ status: "queued" }).AND)).not.toContain('"is":null');
   });
 
   it("matches duplicates by their suspected flag", () => {

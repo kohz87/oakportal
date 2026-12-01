@@ -19,6 +19,8 @@ export function DeadlineMatrixView({ data, search }: { data: MatrixData; search:
     return <EmptyState title="No deadlines yet" description="Deadlines appear here once a client has a service with deadline rules." />;
   }
   const columns = [...data.columns].sort((a, b) => filingOrder(a.key) - filingOrder(b.key) || a.name.localeCompare(b.name));
+  // A tile, the date check or an owner narrows which deadlines are loaded, so "more" then counts only those.
+  const narrowed = Boolean(search.overdue || search.unconfirmed || search.pending || search.check || search.ownerId);
   const columnClass = "mx-" + String(Math.min(Math.max(columns.length, 1), 10));
   return (
     <section className="card">
@@ -38,11 +40,12 @@ export function DeadlineMatrixView({ data, search }: { data: MatrixData; search:
               if (!cell) {
                 return <span key={column.key} className="mx-cell none">—</span>;
               }
-              const view = matrixCellView(cell);
+              const view = matrixCellView(cell, narrowed);
               return (
                 <Link key={column.key} href={deadlineHref(search, { deadline: cell.deadlineId })} scroll={false} className={"mx-cell " + view.tone}>
                   {view.label + (cell.servicePaused ? " (paused)" : "")}
                   <span>{formatDate(new Date(cell.dueDay + "T00:00:00Z"))}</span>
+                  {view.more ? <span>{view.more}</span> : null}
                 </Link>
               );
             })}
