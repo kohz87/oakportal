@@ -63,13 +63,18 @@ describe("chart of accounts", () => {
     await expect(createAccount(ctx, { code: "7100", name: "Wrong type", accountType: "REVENUE", parentId: parent.id })).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it("rejects a duplicate code in the workspace but allows the same code for a company", async () => {
+  it("keeps each account code unique across the whole chart, for every scope and on rename", async () => {
     const { workspaceId, ctx } = await tenant("coa-code");
     await createAccount(ctx, { code: "8000", name: "Workspace account", accountType: "ASSET" });
     await expect(createAccount(ctx, { code: "8000", name: "Again", accountType: "ASSET" })).rejects.toBeInstanceOf(ConflictError);
     const company = await db.company.create({ data: { workspaceId, uen: "201900001A", name: "Harbourline Logistics Pte. Ltd." } });
-    const own = await createAccount(ctx, { code: "8000", name: "Company account", accountType: "ASSET", companyId: company.id });
-    expect(own.companyId).toBe(company.id);
+    // The same code is refused for a single-company account too, with the message on the code field.
+    await expect(createAccount(ctx, { code: "8000", name: "Company account", accountType: "ASSET", companyId: company.id })).rejects.toMatchObject({ fieldErrors: { code: [expect.stringContaining("code")] } });
+    const own = await createAccount(ctx, { code: "8001", name: "Company account", accountType: "ASSET", companyId: company.id });
+    await expect(createAccount(ctx, { code: "8001", name: "Top level copy", accountType: "ASSET" })).rejects.toBeInstanceOf(ConflictError);
+    await expect(updateAccount(ctx, { accountId: own.id, code: "8000" })).rejects.toBeInstanceOf(ConflictError);
+    const kept = await updateAccount(ctx, { accountId: own.id, name: "Renamed company account" });
+    expect(kept.code).toBe("8001");
   });
 
   it("keeps system accounts' code, type and parent fixed, and refuses cycles", async () => {
@@ -107,6 +112,10 @@ describe("chart of accounts", () => {
     const changed = await updateMapping(ctx, { mappingId: mapping.id, externalCode: "091", externalName: "Operating account" });
     expect(changed).toMatchObject({ externalCode: "091", externalName: "Operating account" });
     expect((await listMappings(ctx)).map((m) => m.id)).toContain(mapping.id);
+    // The code in the accounting system is required, on create and on change.
+    await expect(createMapping(ctx, { accountId: account.id, companyId: company.id, provider: "MYOB", externalCode: "  " })).rejects.toBeInstanceOf(ValidationError);
+    await expect(createMapping(ctx, { accountId: account.id, companyId: company.id, provider: "MYOB", externalCode: null })).rejects.toBeInstanceOf(ValidationError);
+    await expect(updateMapping(ctx, { mappingId: mapping.id, externalCode: "" })).rejects.toBeInstanceOf(ValidationError);
     await expect(deleteMapping(ctx, { mappingId: mapping.id })).resolves.toEqual({ id: mapping.id });
   });
 

@@ -2,7 +2,7 @@ import type { BillingFrequency, BillingTiming, BillingOccurrenceStatus, BillingC
 
 // Status tabs on the billing screen. "open" is the OPEN status. Upcoming, Due and Overdue are date slices of the open
 // rows (CONTRACTS §8c), judged on the occurrence's expected date against today in Singapore.
-export const BILLING_STATUS_TABS = ["open", "billed", "waived", "upcoming", "due", "overdue", "all"] as const;
+export const BILLING_STATUS_TABS = ["open", "billed", "waived", "upcoming", "due", "overdue", "cancelled", "all"] as const;
 export type BillingStatusTab = (typeof BILLING_STATUS_TABS)[number];
 
 export const BILLING_TAB_LABELS: Record<BillingStatusTab, string> = {
@@ -12,6 +12,7 @@ export const BILLING_TAB_LABELS: Record<BillingStatusTab, string> = {
   overdue: "Overdue",
   billed: "Billed",
   waived: "Waived",
+  cancelled: "Cancelled",
   all: "All",
 };
 

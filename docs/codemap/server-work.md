@@ -232,7 +232,7 @@ src/server/agreements/agreement-problems.ts — Agreement problems (service agre
 src/server/agreements/agreement-values.ts — Agreement values (service agreements).
 src/server/agreements/assert-agreement-draft.ts — Assert agreement draft (service agreements).
 src/server/agreements/assert-no-live-envelope.ts — Assert no live envelope (service agreements).
-src/server/agreements/create-agreement-draft.ts — Create agreement draft (service agreements).
+src/server/agreements/create-agreement-draft.ts — Create agreement draft (refuses a template that is not an engagement letter)
 src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
 src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
 src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
@@ -242,7 +242,7 @@ src/server/agreements/find-letter-batch-item.ts — Find letter batch item (serv
 src/server/agreements/generate-engagement-letter.ts — Generate engagement letter (service agreements).
 src/server/agreements/item-data.ts — Item data (service agreements).
 src/server/agreements/item-scalar-data.ts — Item scalar data (service agreements).
-src/server/agreements/list-agreement-form-options.ts — List agreement form options (service agreements).
+src/server/agreements/list-agreement-form-options.ts — List agreement form options (engagement-letter templates only, with the default)
 src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
 src/server/agreements/load-agreement-envelope.ts — Load agreement envelope (service agreements).
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
@@ -271,6 +271,14 @@ src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETR
 src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved.
 src/server/agreements/assert-distinct-signer-emails.ts — Refuses signers sharing an email before any envelope is created
 src/server/agreements/load-agreement-envelope.test.ts — Test for the permission check
+src/server/agreements/agreement-list-row.ts — Type: one row of the agreements list
+src/server/agreements/agreement-renewal-date.test.ts — Test: agreement renewal date
+src/server/agreements/agreement-renewal-date.ts — The day an agreement term runs out (effective date plus term)
+src/server/agreements/assert-engagement-letter-template.ts — Refuses a new agreement whose template is not an engagement letter
+src/server/agreements/default-engagement-template-id.ts — The template the new-agreement form starts on (master services agreement first)
+src/server/agreements/engagement-templates.test.ts — Test: which templates are engagement letters, and the default one
+src/server/agreements/is-engagement-letter-template.ts — Whether a template can be the letter of a service agreement
+src/server/agreements/list-agreements.ts — List every service agreement in the workspace (Money > Agreements)
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).
@@ -389,7 +397,7 @@ src/server/coa/assert-company-exists.ts — Assert company exists (chart of acco
 src/server/coa/assert-person-write.ts — Assert person write (chart of accounts).
 src/server/coa/build-account-tree.test.ts — Tests for build account tree (chart of accounts).
 src/server/coa/build-account-tree.ts — Build account tree (chart of accounts).
-src/server/coa/create-account.ts — Create account (chart of accounts).
+src/server/coa/create-account.ts — Create account (code unique across the whole chart)
 src/server/coa/create-mapping.ts — Create mapping (chart of accounts).
 src/server/coa/delete-account.ts — Delete account (chart of accounts).
 src/server/coa/delete-mapping.ts — Delete mapping (chart of accounts).
@@ -402,10 +410,11 @@ src/server/coa/resolve-parent.ts — Resolve parent (chart of accounts).
 src/server/coa/schemas.ts — Zod input schemas for chart of accounts.
 src/server/coa/to-account-dto.ts — To account dto (chart of accounts).
 src/server/coa/to-mapping-dto.ts — To mapping dto (chart of accounts).
-src/server/coa/update-account.ts — Update account (chart of accounts).
+src/server/coa/update-account.ts — Update account (code unique across the whole chart)
 src/server/coa/update-mapping.ts — Update mapping (chart of accounts).
 src/server/coa/would-create-cycle.test.ts — Tests for would create cycle (chart of accounts).
 src/server/coa/would-create-cycle.ts — Would create cycle (chart of accounts).
+src/server/coa/assert-unique-account-code.ts — Refuses an account code already used anywhere in the chart
 src/server/fx/assert-person-write.ts — Assert person write (exchange rates).
 src/server/fx/convert-amount.ts — Convert amount (exchange rates).
 src/server/fx/convert-cents-by-inverse.test.ts — Tests for convert cents by inverse (exchange rates).
@@ -418,7 +427,7 @@ src/server/fx/divide-round-half-up.test.ts — Tests for divide round half up (e
 src/server/fx/divide-round-half-up.ts — Divide round half up (exchange rates).
 src/server/fx/inverse-rate-scaled.test.ts — Tests for inverse rate scaled (exchange rates).
 src/server/fx/inverse-rate-scaled.ts — Inverse rate scaled (exchange rates).
-src/server/fx/list-rates.ts — List rates (exchange rates).
+src/server/fx/list-rates.ts — List rates to SGD with search, filters and the latest-per-currency view, worked out in the database
 src/server/fx/load-rate-candidates.ts — Load rate candidates (exchange rates).
 src/server/fx/lookup-rate-to-sgd.ts — Lookup rate to sgd (exchange rates).
 src/server/fx/mas/mas-currency-map.ts — Mas currency map (MAS rate feed).
@@ -448,6 +457,15 @@ src/server/fx/schemas.ts — Zod input schemas for exchange rates.
 src/server/fx/sync-mas-rates.ts — Sync mas rates (exchange rates).
 src/server/fx/to-rate-dto.ts — To rate dto (exchange rates).
 src/server/fx/update-manual-rate.ts — Update manual rate (exchange rates).
+src/server/fx/build-rate-where.ts — The where clause for the rates list (filters and search)
+src/server/fx/count-rates.ts — How many rates match the filters, and how many currencies they cover
+src/server/fx/latest-rate-per-currency.test.ts — Test: latest rate per currency
+src/server/fx/latest-rate-per-currency.ts — One rate per currency: the newest, a manual rate winning a tie
+src/server/fx/load-rate-freshness.ts — Newest MAS rate date and last import time, for the stale-rates warning
+src/server/fx/rate-staleness.test.ts — Test: when the rates count as out of date
+src/server/fx/rate-staleness.ts — How old the newest rate is and whether that is too old
+src/server/fx/rate-types-matching.test.ts — Test: rate sources matching typed text
+src/server/fx/rate-types-matching.ts — The rate types whose source name contains the typed text
 src/server/billing/list/build-occurrence-where.test.ts — Tests the Upcoming, Due and Overdue date rules and the range/family filters
 src/server/billing/list/find-family-service-ids.ts — Ids of client services in a named service family, for the billing family filter
 src/server/billing/list/list-billing-families.ts — Service family names with client services, for the billing family filter

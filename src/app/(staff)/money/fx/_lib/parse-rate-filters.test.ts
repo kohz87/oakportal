@@ -3,7 +3,9 @@ import { parseRateFilters } from "./parse-rate-filters";
 
 describe("parseRateFilters", () => {
   it("keeps valid values", () => {
-    expect(parseRateFilters({ currency: "usd", source: "MANUAL", from: "2026-11-01", to: "2026-11-30" })).toEqual({
+    expect(parseRateFilters({ currency: "usd", source: "MANUAL", from: "2026-11-01", to: "2026-11-30", q: " eur ", view: "latest" })).toEqual({
+      q: "eur",
+      view: "latest",
       currency: "USD",
       source: "MANUAL",
       from: "2026-11-01",
@@ -14,6 +16,8 @@ describe("parseRateFilters", () => {
 
   it("drops invalid values and takes the first of a repeated key", () => {
     expect(parseRateFilters({ currency: ["US", "EUR"], source: "BOGUS", from: "1 Nov", to: undefined })).toEqual({
+      q: "",
+      view: "all",
       currency: "",
       source: "ALL",
       from: "",

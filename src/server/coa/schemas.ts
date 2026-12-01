@@ -14,6 +14,8 @@ const id = z.string().min(1);
 const sortOrder = z.number().int().min(0).max(100000);
 const providerEnum = z.enum(["XERO", "QUICKBOOKS", "MYOB", "SAGE"]);
 const externalText = z.string().trim().max(200).nullable().optional();
+const REQUIRED_CODE = "Enter the code your accounting system uses for this account.";
+const externalCode = z.string({ error: REQUIRED_CODE }).trim().min(1, REQUIRED_CODE).max(200);
 
 export const createAccountSchema = z.object({
   code,
@@ -46,13 +48,13 @@ export const createMappingSchema = z.object({
   accountId: id,
   companyId: id,
   provider: providerEnum,
-  externalCode: externalText,
+  externalCode,
   externalName: externalText,
 });
 
 export const updateMappingSchema = z.object({
   mappingId: id,
-  externalCode: externalText,
+  externalCode: externalCode.optional(),
   externalName: externalText,
 });
 

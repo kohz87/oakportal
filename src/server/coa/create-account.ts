@@ -6,11 +6,12 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertCompanyExists } from "./assert-company-exists";
 import { assertPersonWrite } from "./assert-person-write";
+import { assertUniqueAccountCode } from "./assert-unique-account-code";
 import { resolveParent } from "./resolve-parent";
 import { createAccountSchema } from "./schemas";
 import { toAccountDto, type AccountDto } from "./to-account-dto";
 
-// Adds an account. Codes are unique per company, or per workspace for accounts that cover all companies.
+// Adds an account. A code is used once in the whole chart, for all-company and single-company accounts alike.
 export async function createAccount(ctx: Ctx, input: unknown): Promise<AccountDto> {
   const data = parseOrThrow(createAccountSchema, input);
   await requirePermission(ctx, "coa", "create");
@@ -18,6 +19,7 @@ export async function createAccount(ctx: Ctx, input: unknown): Promise<AccountDt
   const scoped = getScopedDb(ctx);
   const companyId = data.companyId ?? null;
   const parentId = data.parentId ?? null;
+  await assertUniqueAccountCode(ctx, data.code);
   if (companyId) await assertCompanyExists(ctx, companyId);
   if (parentId) await resolveParent(ctx, data.accountType, parentId);
   try {

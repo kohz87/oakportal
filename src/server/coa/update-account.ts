@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonWrite } from "./assert-person-write";
+import { assertUniqueAccountCode } from "./assert-unique-account-code";
 import { loadParentMap } from "./load-parent-map";
 import { resolveParent } from "./resolve-parent";
 import { updateAccountSchema } from "./schemas";
@@ -29,6 +30,7 @@ export async function updateAccount(ctx: Ctx, input: unknown): Promise<AccountDt
       throw new ValidationError("System accounts keep their parent.");
     }
   }
+  if (patch.code !== undefined && patch.code !== before.code) await assertUniqueAccountCode(ctx, patch.code, accountId);
   if (patch.parentId) {
     if (patch.parentId === accountId) throw new ValidationError("An account cannot be its own parent.");
     await resolveParent(ctx, nextType, patch.parentId);

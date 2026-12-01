@@ -1,12 +1,13 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
-import { Card, EmptyState, ListRow, Pill } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ListRow } from "@/components/ui";
 import type { OutsideEngagementRow } from "@/server/billing/outside/list-outside-engagement";
 
 export interface OutsideEngagementCardProps {
   rows: OutsideEngagementRow[];
 }
 
-// Work done for companies that no active fee covers, with the suggested action.
+// Work done for companies that no active fee covers, with the suggested action as a button. "Add fee" opens the company's fee lines
+// (it has an active service with no fee line); "Review" opens its services (it has no active service to bill against).
 export function OutsideEngagementCard({ rows }: OutsideEngagementCardProps) {
   return (
     <Card title="Outside the engagement" subtitle="Work done that no service covers">
@@ -14,15 +15,29 @@ export function OutsideEngagementCard({ rows }: OutsideEngagementCardProps) {
         <EmptyState title="Nothing outside the engagement" description="Every company with recent work has a fee line." />
       ) : (
         <div className="list">
-          {rows.map((row) => (
-            <ListRow
-              key={row.companyId}
-              href={"/companies/" + row.companyId + "?tab=billing"}
-              title={shortCompanyName(row.companyName)}
-              subtitle={row.documents + " document" + (row.documents === 1 ? "" : "s") + " and " + row.tasks + " completed task" + (row.tasks === 1 ? "" : "s") + " in the last 12 months"}
-              right={<Pill tone={row.action === "Add fee" ? "violet" : "grey"}>{row.action}</Pill>}
-            />
-          ))}
+          {rows.map((row) => {
+            const adding = row.action === "Add fee";
+            return (
+              <ListRow
+                key={row.companyId}
+                title={shortCompanyName(row.companyName)}
+                subtitle={
+                  row.documents + " document" + (row.documents === 1 ? "" : "s") + " and " + row.tasks + " completed task" + (row.tasks === 1 ? "" : "s") + " in the last 12 months. " +
+                  (adding ? "It has an active service with no fee line." : "It has no active service to bill.")
+                }
+                right={
+                  <ButtonLink
+                    size="sm"
+                    variant={adding ? "primary" : "default"}
+                    href={"/companies/" + row.companyId + (adding ? "?tab=billing&more=1#billing-fees" : "?tab=services")}
+                    aria-label={(adding ? "Add a fee for " : "Review the services of ") + row.companyName}
+                  >
+                    {row.action}
+                  </ButtonLink>
+                }
+              />
+            );
+          })}
         </div>
       )}
     </Card>

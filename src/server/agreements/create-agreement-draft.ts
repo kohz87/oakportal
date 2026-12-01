@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
+import { assertEngagementLetterTemplate } from "./assert-engagement-letter-template";
 import { agreementMasterValues } from "./agreement-master-values";
 import { asJson } from "./agreement-values";
 import { prepareDraftItems } from "./prepare-draft-items";
@@ -25,6 +26,7 @@ export async function createAgreementDraft(
   const data = parseOrThrow(createAgreementSchema, input);
   await requirePermission(ctx, "billing", "create");
   assertPersonWrite(ctx);
+  await assertEngagementLetterTemplate(ctx, data.templateId);
   const entities = await resolveAgreementEntities(ctx, data.primaryCompanyId, data.relatedCompanyIds);
   const entityIds = entities.map((entity) => entity.companyId);
   const people = await resolveRepresentatives(ctx, data.primaryCompanyId, data.representativeOfficerIds, data.signerOfficerIds);

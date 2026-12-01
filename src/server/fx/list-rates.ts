@@ -1,33 +1,29 @@
-import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
-import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { buildRateWhere } from "./build-rate-where";
+import { latestRatePerCurrency } from "./latest-rate-per-currency";
 import { listRatesSchema } from "./schemas";
 import { toRateDto, type ExchangeRateDto } from "./to-rate-dto";
 
-const LIST_LIMIT = 500;
+export const RATES_LIST_LIMIT = 500;
 
-// Rates to SGD, newest first. Filters: currency, source group and a rate-date range.
+// Rates to SGD, newest first. Filters: search text (currency or source), currency, source group and a rate-date range. With view "latest"
+// it is the newest rate of each currency within those filters, worked out in the database, not from the capped list.
 export async function listRates(ctx: Ctx, input: unknown = {}): Promise<ExchangeRateDto[]> {
   const filters = parseOrThrow(listRatesSchema, input);
   await requirePermission(ctx, "fx", "read");
-  const where: Prisma.ExchangeRateWhereInput = {};
-  if (filters.currency) where.sourceCurrency = filters.currency;
-  if (filters.source === "MANUAL") where.rateType = "MANUAL_RATE";
-  if (filters.source === "MAS_DAILY") where.rateType = "MAS_DAILY_RATE";
-  if (filters.source === "MAS_MONTHLY") where.rateType = "MAS_MONTHLY_RATE";
-  if (filters.from || filters.to) {
-    where.rateDate = {
-      ...(filters.from ? { gte: dayKeyToDbDate(filters.from) } : {}),
-      ...(filters.to ? { lte: dayKeyToDbDate(filters.to) } : {}),
-    };
+  const where = buildRateWhere(filters);
+  const db = getScopedDb(ctx);
+  if (filters.view === "latest") {
+    const newest = await db.exchangeRate.groupBy({ by: ["sourceCurrency"], where, _max: { rateDate: true } });
+    if (newest.length === 0) return [];
+    const rows = await db.exchangeRate.findMany({
+      where: { AND: [where, { OR: newest.map((group) => ({ sourceCurrency: group.sourceCurrency, rateDate: group._max.rateDate! })) }] },
+    });
+    return latestRatePerCurrency(rows.map(toRateDto));
   }
-  const rows = await getScopedDb(ctx).exchangeRate.findMany({
-    where,
-    orderBy: [{ rateDate: "desc" }, { sourceCurrency: "asc" }],
-    take: LIST_LIMIT,
-  });
+  const rows = await db.exchangeRate.findMany({ where, orderBy: [{ rateDate: "desc" }, { sourceCurrency: "asc" }], take: RATES_LIST_LIMIT });
   return rows.map(toRateDto);
 }

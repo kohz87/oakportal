@@ -4,6 +4,10 @@ export const RATE_SOURCE_FILTERS = ["ALL", "MANUAL", "MAS_DAILY", "MAS_MONTHLY"]
 export type RateSourceFilter = (typeof RATE_SOURCE_FILTERS)[number];
 
 export type RateFilters = {
+  /** Text typed in the search box: matches the currency code or the source name. */
+  q: string;
+  /** "all" lists every rate in the filters; "latest" lists the newest rate of each currency. */
+  view: "all" | "latest";
   currency: string;
   source: RateSourceFilter;
   from: string;
@@ -20,6 +24,7 @@ export function parseRateFilters(raw: Record<string, string | string[] | undefin
     const value = raw[key];
     return (Array.isArray(value) ? value[0] : value) ?? "";
   };
+  const q = first("q").trim().slice(0, 100);
   const currency = first("currency").trim().toUpperCase();
   const source = first("source");
   const fromText = first("from");
@@ -28,6 +33,8 @@ export function parseRateFilters(raw: Record<string, string | string[] | undefin
   const to = DAY.test(toText) ? toText : "";
   const rangeMessage = dateRangeMessage(from, to);
   return {
+    q,
+    view: first("view") === "latest" ? "latest" : "all",
     currency: /^[A-Z]{3}$/.test(currency) ? currency : "",
     source: (RATE_SOURCE_FILTERS as readonly string[]).includes(source) ? (source as RateSourceFilter) : "ALL",
     from: rangeMessage ? "" : from,

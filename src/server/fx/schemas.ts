@@ -29,6 +29,10 @@ const rate = z
 const reason = z.string().trim().max(500).nullable().optional();
 
 export const listRatesSchema = z.object({
+  /** Text in the search box: matches the currency code or the source name. */
+  q: z.string().trim().max(100).optional(),
+  /** "latest" lists only the newest rate of each currency. */
+  view: z.enum(["all", "latest"]).optional(),
   currency: isoCode.optional(),
   source: z.enum(["ALL", "MANUAL", "MAS_DAILY", "MAS_MONTHLY"]).optional(),
   from: dayKey.optional(),

@@ -1,8 +1,9 @@
-// A rate as the table shows it: four decimals (1.2731), a little more for small rates (0.00841).
-export function formatRate(text: string | null): string {
+// A rate as the table shows it: six decimals (1.273100, 0.008410), and more for a very small rate so it keeps at least four
+// significant figures (0.00007200 rather than 0.000072). The inverse has four decimals (0.7854, 11792.4817).
+export function formatRate(text: string | null, decimals = 6): string {
   if (text === null) return "—";
   const value = Number(text);
-  if (!Number.isFinite(value) || value === 0) return text;
-  const decimals = value >= 0.1 ? 4 : value >= 0.01 ? 5 : 6;
-  return value.toFixed(decimals);
+  if (!Number.isFinite(value)) return text;
+  const small = value > 0 && decimals === 6 ? 3 - Math.floor(Math.log10(value)) : 0;
+  return value.toFixed(Math.min(8, Math.max(decimals, small)));
 }

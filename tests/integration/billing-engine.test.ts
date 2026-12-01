@@ -231,6 +231,11 @@ describe("default fee lines and generation", () => {
     await removeFeeLine(ctx, { id: line.id, reason: "Client stopped this fee" });
     expect(await db.billingOccurrence.count({ where: { feeLineId: line.id, status: "CANCELLED" } })).toBe(2);
     expect((await listBillingOccurrences(ctx, { tab: "open", companyId: company.id })).items).toHaveLength(0);
+    // The Cancelled tab lists them, and the tab counts add up to the All count.
+    const cancelled = await listBillingOccurrences(ctx, { tab: "cancelled", companyId: company.id });
+    expect(cancelled.items).toHaveLength(2);
+    expect(cancelled.counts.cancelled).toBe(2);
+    expect(cancelled.counts.open + cancelled.counts.billed + cancelled.counts.waived + cancelled.counts.cancelled).toBe(cancelled.counts.all);
   });
 
   it("prices a tiered postpaid occurrence from the quantity entered", async () => {

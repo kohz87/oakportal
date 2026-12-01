@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: PageProps) {
         actions={
           <>
             <ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>
-            <MarkBilledButton defaultBilledDate={today} />
+            <MarkBilledButton defaultBilledDate={today} rows={pageRows} />
           </>
         }
       />

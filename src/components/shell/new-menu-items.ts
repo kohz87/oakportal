@@ -12,6 +12,7 @@ const ACTIONS: ReadonlyArray<{ pageId: string; label: string }> = [
   { pageId: "tasks", label: "Start a task" },
   { pageId: "generate", label: "Generate a document" },
   { pageId: "envnew", label: "Send for e-signature" },
+  { pageId: "agreementnew", label: "Start a service agreement" },
   { pageId: "vault", label: "Upload to the vault" },
   { pageId: "intake", label: "Upload a BizFile" },
 ];

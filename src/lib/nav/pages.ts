@@ -50,7 +50,9 @@ export const PAGES: readonly NavPage[] = [
   { id: "previewreq", label: "Preview as client", section: "docs", path: "/preview/request/[id]", hidden: true, parent: "intake" },
 
   { id: "billing", label: "Billing", section: "money", path: "/money/billing" },
-  { id: "agreement", label: "Service agreement", section: "money", path: "/money/agreements/[id]", hidden: true, parent: "billing" },
+  { id: "agreements", label: "Agreements", section: "money", path: "/money/agreements" },
+  { id: "agreementnew", label: "New agreement", section: "money", path: "/money/agreements/new", hidden: true, parent: "agreements" },
+  { id: "agreement", label: "Service agreement", section: "money", path: "/money/agreements/[id]", hidden: true, parent: "agreements" },
   { id: "fx", label: "Exchange rates", section: "money", path: "/money/fx" },
   { id: "coa", label: "Chart of accounts", section: "money", path: "/money/coa" },
 

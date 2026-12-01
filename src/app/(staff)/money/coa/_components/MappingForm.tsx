@@ -1,14 +1,19 @@
 "use client";
 
-import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { FormError } from "@/app/(staff)/_shared/FormError";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { useEffect } from "react";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import type { CompanyOption } from "@/server/coa/list-company-options";
 import type { MappingDto } from "@/server/coa/to-mapping-dto";
 import type { AccountDto } from "@/server/coa/to-account-dto";
+import { accountPickerLabel } from "../_lib/account-picker-label";
+import { AccountPicker } from "./AccountPicker";
+
+const SHOWN_KEYS = ["accountId", "companyId", "provider", "externalCode", "externalName"];
 
 export interface MappingFormProps {
   action: (state: ActionState, formData: FormData) => Promise<ActionResult>;
@@ -27,43 +32,47 @@ const PROVIDER_OPTIONS: SelectOption[] = [
   { value: "SAGE", label: "Sage" },
 ];
 
-// Add or edit one account-to-accounting-system mapping.
+// Add or edit one account-to-accounting-system mapping. The account is found by typing; the code in the accounting system is required.
 export function MappingForm({ action, mapping, accounts, companies, onDone, onCancel }: MappingFormProps) {
-  const [state, formAction, pending] = useActionState(action, null);
-  useSavedToast(state, "Mapping saved");
+  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null, "Mapping saved");
+  const errors = state && !state.ok ? state.fieldErrors : {};
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
-  const accountOptions: SelectOption[] = accounts
-    .filter((row) => !row.isHeader)
-    .map((row) => ({ value: row.id, label: row.code + " " + row.name }));
+  const companyNames = new Map(companies.map((company) => [company.id, company.name]));
+  const accountOptions = accounts.filter((row) => !row.isHeader).map((row) => ({ value: row.id, label: accountPickerLabel(row, companyNames) }));
   const companyOptions: SelectOption[] = companies.map((company) => ({ value: company.id, label: company.name }));
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       {mapping ? <input type="hidden" name="mappingId" value={mapping.id} /> : null}
       {mapping ? null : (
         <>
           <Field label="Account">
-            <SelectInput name="accountId" options={accountOptions} />
+            <AccountPicker name="accountId" options={accountOptions} required invalid={Boolean(errors.accountId)} />
+            <FieldMessages messages={errors.accountId} />
           </Field>
           <Field label="Company">
             <CompanyPicker name="companyId" options={companyOptions} required />
+            <FieldMessages messages={errors.companyId} />
           </Field>
           <Field label="Accounting system">
             <SelectInput name="provider" options={PROVIDER_OPTIONS} />
+            <FieldMessages messages={errors.provider} />
           </Field>
         </>
       )}
-      <Field label="External code">
-        <TextInput name="externalCode" maxLength={200} defaultValue={mapping?.externalCode ?? ""} />
+      <Field label="Code in the accounting system">
+        <TextInput name="externalCode" maxLength={200} required defaultValue={mapping?.externalCode ?? ""} aria-invalid={errors.externalCode ? true : undefined} />
+        <FieldMessages messages={errors.externalCode} />
       </Field>
-      <Field label="External name">
+      <Field label="Name in the accounting system (optional)">
         <TextInput name="externalName" maxLength={200} defaultValue={mapping?.externalName ?? ""} />
+        <FieldMessages messages={errors.externalName} />
       </Field>
-      <FormError state={state} />
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {mapping ? "Save mapping" : "Add mapping"}
         </Button>
       </div>

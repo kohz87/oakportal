@@ -3,6 +3,7 @@ import { formatMoneyCents } from "@/lib/time/format-money-cents";
 import { TIMING_LABELS } from "@/server/billing/billing-constants";
 import { occurrenceStatusLabel } from "@/server/billing/timing/occurrence-status-label";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
+import { billingPeriodLabel } from "@/lib/labels/billing-period-label";
 import { formatDayKey } from "@/lib/time/format-day-key";
 
 export type BillingRowView = OccurrenceDto & {
@@ -44,6 +45,6 @@ export function toBillingRowView(row: OccurrenceDto): BillingRowView {
     statusTone: tone ?? STATUS_TONE[row.status],
     timingLabel: TIMING_LABELS[row.timing],
     billedLabel: formatDayKey(row.billedDate),
-    periodLabel: row.billingPeriodKey,
+    periodLabel: billingPeriodLabel(row.billingPeriodKey),
   };
 }

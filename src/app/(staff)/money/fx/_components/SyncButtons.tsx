@@ -1,7 +1,7 @@
 import { DeferredControl } from "@/components/ui";
 
-// The MAS rate sync waits for the MAS connector (DECISIONS.md), so both buttons stay where the mockup puts them,
-// disabled, with a quiet note.
+// The MAS rate import is not switched on yet (DECISIONS.md), so both buttons stay where the mockup puts them, unavailable, and a
+// visible line says why: a button that looks live but can only fail would be worse than one that is plainly off.
 export function SyncButtons() {
   return (
     <>

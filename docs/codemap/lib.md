@@ -388,6 +388,8 @@ src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower 
 src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
 src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value
 src/lib/labels/code-label.ts — Plain words for any ALL_CAPS code (the one label map); other text is returned as it is
+src/lib/labels/billing-period-label.test.ts — Test: billing period keys read as words
+src/lib/labels/billing-period-label.ts — A billing period key as words ("2026-03" is "Mar 2026")
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
