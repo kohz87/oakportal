@@ -1,26 +1,43 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { envelopeFileUrl } from "../_lib/envelope-file-url";
 import { fieldPresetFor } from "../_lib/field-preset-for";
 import { placeField } from "../_lib/place-field";
 import { clampRect } from "../_lib/clamp-rect";
-import { removeField } from "../_lib/remove-field";
+import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
 import { signersForDocument } from "../_lib/signers-for-document";
 import { signatureGaps } from "../_lib/signature-gaps";
 import type { FieldRect } from "../_lib/field-rect";
 import type { FieldKind, WizardField } from "../_lib/wizard-types";
+import { FieldActionBar } from "./FieldActionBar";
 import { FieldCanvas } from "./FieldCanvas";
 import { FieldToolsCard } from "./FieldToolsCard";
+import { FullScreenFields } from "./FullScreenFields";
+import { FullScreenTools } from "./FullScreenTools";
 import { PageThumbs } from "./PageThumbs";
+import { useDeleteField } from "./use-delete-field";
+import { useFieldKeys } from "./use-field-keys";
 import { SelectedFieldCard } from "./SelectedFieldCard";
 import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
-// Step 3: place signature and other fields on each document, for each signer.
+// Step 3: place signature and other fields on each document, for each signer. The page can also fill the screen
+// (FullScreenFields); it shows the same canvas and the same wizard state, so there is one copy of the fields.
 export function StepFields({ ctl }: { ctl: WizardControls }) {
   const { state } = ctl;
+  const [full, setFull] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const deleteSelected = useDeleteField(ctl);
+  useFieldKeys({
+    rootRef,
+    selected: state.selectedFieldKey !== null,
+    fullScreen: full,
+    onDelete: deleteSelected,
+    onDeselect: () => ctl.update({ selectedFieldKey: null }),
+  });
   const doc = state.documents[state.documentIndex] ?? state.documents[0];
   if (!doc || !state.envelopeId) return null;
   const documentId = doc.envelopeDocumentId;
@@ -51,10 +68,43 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
     if (!selected) return;
     setFields(replaceField(state.fields, selected.key, change), save);
   };
+  const changeActive = (signerId: string) => {
+    ctl.update({ activeSignerId: signerId });
+    if (selected) patchSelected({ signerId }, true);
+  };
+  const goToPage = (page: number) => ctl.update({ page, selectedFieldKey: null });
+  const actionBar = (inline: boolean) =>
+    selected ? (
+      <FieldActionBar
+        inline={inline}
+        summary={fieldSummary(selected.kind, docSigners, selected.signerId)}
+        signerId={selected.signerId}
+        signers={docSigners}
+        onSigner={(signerId) => patchSelected({ signerId }, true)}
+        onDelete={deleteSelected}
+        onDone={() => ctl.update({ selectedFieldKey: null })}
+      />
+    ) : null;
+
+  const canvas = (
+    <FieldCanvas
+      src={envelopeFileUrl(state.envelopeId, documentId)}
+      pageNumber={state.page}
+      fields={pageFields}
+      signers={state.signers}
+      selectedKey={state.selectedFieldKey}
+      tool={tool}
+      onPlace={placeAt}
+      onSelect={(key) => ctl.update({ selectedFieldKey: key })}
+      onRect={(key, rect) => setFields(replaceField(state.fields, key, { rect }), false)}
+      onCommit={() => setFields(state.fields, true)}
+      onDelete={deleteSelected}
+    />
+  );
 
   return (
-    <div className="row">
-      <section className="card grow esg-soft">
+    <div className="row esg-fields-step" ref={rootRef}>
+      <section className="card grow esg-soft esg-fields-card">
         <div className="tools">
           <span className="acts">
             {state.documents.length > 1 ? (
@@ -76,40 +126,23 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             <Button size="sm" icon="spark" disabled={busy} onClick={() => void ctl.autoPlace()}>
               Auto-place signature blocks
             </Button>
+            <Button size="sm" icon="maximise" onClick={() => setFull(true)}>
+              Full screen
+            </Button>
           </span>
         </div>
         <div className="vview">
-          <PageThumbs
-            pageCount={doc.pageCount}
-            page={state.page}
-            markedPages={marked}
-            onPage={(page) => ctl.update({ page, selectedFieldKey: null })}
-          />
+          <PageThumbs pageCount={doc.pageCount} page={state.page} markedPages={marked} onPage={goToPage} />
           <div className="esg-page-col">
-            <FieldCanvas
-              src={envelopeFileUrl(state.envelopeId, documentId)}
-              pageNumber={state.page}
-              fields={pageFields}
-              signers={state.signers}
-              selectedKey={state.selectedFieldKey}
-              tool={tool}
-              onPlace={placeAt}
-              onSelect={(key) => ctl.update({ selectedFieldKey: key })}
-              onRect={(key, rect) => setFields(replaceField(state.fields, key, { rect }), false)}
-              onCommit={() => setFields(state.fields, true)}
-            />
+            {full ? null : canvas}
             <div className="vnav">
-              <Button size="sm" disabled={state.page <= 1} onClick={() => ctl.update({ page: state.page - 1, selectedFieldKey: null })}>
+              <Button size="sm" disabled={state.page <= 1} onClick={() => goToPage(state.page - 1)}>
                 Previous
               </Button>
               <span>
                 Page <b>{state.page}</b> of {doc.pageCount}
               </span>
-              <Button
-                size="sm"
-                disabled={state.page >= doc.pageCount}
-                onClick={() => ctl.update({ page: state.page + 1, selectedFieldKey: null })}
-              >
+              <Button size="sm" disabled={state.page >= doc.pageCount} onClick={() => goToPage(state.page + 1)}>
                 Next
               </Button>
             </div>
@@ -123,10 +156,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
           signers={docSigners}
           allSigners={state.signers}
           activeSignerId={active?.id ?? null}
-          onActive={(signerId) => {
-            ctl.update({ activeSignerId: signerId });
-            if (selected) patchSelected({ signerId }, true);
-          }}
+          onActive={changeActive}
           gaps={gaps}
           problems={ctl.problems}
         />
@@ -140,10 +170,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
               const rect = clampRect({ ...selected.rect, width: preset.width, height: preset.height }, preset.width, preset.height);
               patchSelected({ kind, rect }, true);
             }}
-            onDelete={() => {
-              setFields(removeField(state.fields, selected.key), true);
-              ctl.update({ selectedFieldKey: null });
-            }}
+            onDelete={deleteSelected}
             onDone={() => ctl.update({ selectedFieldKey: null })}
           />
         ) : null}
@@ -155,6 +182,33 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
           busy={busy}
         />
       </aside>
+      {selected && !full ? (
+        <>
+          <div className="fld-actbar-pad" aria-hidden="true" />
+          {actionBar(false)}
+        </>
+      ) : null}
+      {full ? (
+        <FullScreenFields
+          docName={doc.name}
+          page={state.page}
+          pageCount={doc.pageCount}
+          onPage={goToPage}
+          onDone={() => setFull(false)}
+          tools={
+            <FullScreenTools
+              tool={state.tool}
+              onTool={(kind: FieldKind) => ctl.update({ tool: kind })}
+              signers={docSigners}
+              activeSignerId={active?.id ?? null}
+              onActive={changeActive}
+            />
+          }
+          actions={actionBar(true)}
+        >
+          {canvas}
+        </FullScreenFields>
+      ) : null}
     </div>
   );
 }

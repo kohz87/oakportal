@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
 import { addDocumentAction } from "../actions/add-document-action";
 import { autoPlaceAction } from "../actions/auto-place-action";
@@ -20,6 +20,7 @@ import { defaultEnvelopeTitle } from "../_lib/default-title";
 import { defaultWording } from "../_lib/default-wording";
 import { fieldInputs } from "../_lib/field-inputs";
 import { recipientInputs } from "../_lib/payload-inputs";
+import { restoreDeletedField } from "../_lib/restore-deleted-field";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
 import { stripExtension } from "../_lib/strip-extension";
@@ -42,6 +43,12 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
   const [error, setError] = useState<string | null>(notice);
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [checked, setChecked] = useState(false);
+
+  // The newest state, for callbacks that outlive a render (the Undo toast).
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  });
 
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
 
@@ -233,6 +240,16 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
     if (save && state.envelopeId) void persistFields(state.envelopeId, fields);
   }
 
+  // Undo after Delete: restores from the newest state, and only while the field still makes sense (see restoreDeletedField).
+  function restoreDeleted(field: WizardField, index: number): boolean {
+    const patch = restoreDeletedField(latest.current, field, index);
+    if (!patch) return false;
+    latest.current = { ...latest.current, ...patch };
+    setState((previous) => ({ ...previous, ...patch }));
+    if (latest.current.envelopeId) void persistFields(latest.current.envelopeId, patch.fields);
+    return true;
+  }
+
   async function persistFields(envelopeId: string, fields: WizardField[]): Promise<boolean> {
     const result = await saveFieldsAction({ envelopeId, fields: fieldInputs(fields) });
     if (!result.ok) {
@@ -331,6 +348,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
     stepTo,
     nextFromSigners,
     setFields,
+    restoreDeleted,
     autoPlace,
     nextFromFields,
     nextFromDelivery,

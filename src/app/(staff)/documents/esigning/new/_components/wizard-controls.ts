@@ -23,6 +23,8 @@ export interface WizardControls {
   stepTo: (step: WizardStepNumber) => Promise<void>;
   nextFromSigners: () => Promise<void>;
   setFields: (fields: WizardField[], save: boolean) => void;
+  // Undo after Delete. False when the field can no longer be put back (the person moved on, or its document or signer went).
+  restoreDeleted: (field: WizardField, index: number) => boolean;
   autoPlace: () => Promise<void>;
   nextFromFields: () => Promise<void>;
   nextFromDelivery: () => Promise<void>;

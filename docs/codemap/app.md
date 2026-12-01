@@ -635,8 +635,12 @@ src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — Co
 src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — Who signs which document: a tick per signer and document, and who gets a copy of each
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
+src/app/(staff)/documents/esigning/new/_components/FieldActionBar.tsx — phone-only bottom bar for the selected field: summary, change signer, Delete, Done
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
-src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — tap-only placement with a 6 px slop.
+src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — tap-only placement with a 6 px slop; shows the selected field's toolbar
+src/app/(staff)/documents/esigning/new/_components/FullScreenFields.tsx — the page filling the screen for placing fields: zoom, page buttons, tools and selected-field actions
+src/app/(staff)/documents/esigning/new/_components/FullScreenTools.tsx — field type and signer lists for the full screen page
+src/app/(staff)/documents/esigning/new/_components/FieldToolbar.tsx — small bar attached to the selected field: summary and Delete, placed above or below inside the page
 src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.tsx — Component: field tools card
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.tsx — Component: manual signer form
 src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — crumb "E-signing / New envelope"
@@ -656,7 +660,7 @@ src/app/(staff)/documents/esigning/new/_components/SignerOrderControl.tsx — Co
 src/app/(staff)/documents/esigning/new/_components/SignerRow.tsx — Component: signer row
 src/app/(staff)/documents/esigning/new/_components/StepDelivery.tsx — Step 4: how signers get the envelope, access and expiry, reminders, and completion options
 src/app/(staff)/documents/esigning/new/_components/StepDocuments.tsx — company can change on a draft
-src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer
+src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer; toolbar, phone bar, keys, Undo and the full screen page
 src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews with the placed fields, the signers, the problems list, and the actions
 src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — passes busy and onVisibility to the matrix
 src/app/(staff)/documents/esigning/new/_components/ToggleRow.tsx — Component: toggle row
@@ -667,6 +671,9 @@ src/app/(staff)/documents/esigning/new/_components/colour-var.ts — turns a sig
 src/app/(staff)/documents/esigning/new/_components/load-pdf-document.ts — Load pdf document
 src/app/(staff)/documents/esigning/new/_components/render-pdf-page.ts — Render pdf page
 src/app/(staff)/documents/esigning/new/_components/save-signers-step.ts — Saves the signers and CC copies of step 2
+src/app/(staff)/documents/esigning/new/_components/use-delete-field.ts — deletes the selected field with an Undo toast
+src/app/(staff)/documents/esigning/new/_components/use-field-keys.ts — Delete/Backspace removes and Escape deselects the selected field
+src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — locks body scroll and hides Ask Score while the full screen page is open
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed
 src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany and setVisibility
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch with SharePoint disabled inside it
@@ -696,11 +703,15 @@ src/app/(staff)/documents/esigning/new/_lib/expires-at.test.ts — Tests for exp
 src/app/(staff)/documents/esigning/new/_lib/expires-at.ts — expiry time from days
 src/app/(staff)/documents/esigning/new/_lib/field-inputs.ts — fields as the save takes them
 src/app/(staff)/documents/esigning/new/_lib/field-kind-of.ts — stored field type to the four wizard kinds
+src/app/(staff)/documents/esigning/new/_lib/field-key-action.test.ts — Tests for field key action
+src/app/(staff)/documents/esigning/new/_lib/field-key-action.ts — what a key press does to the selected field
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.test.ts — Tests for field preset for
 src/app/(staff)/documents/esigning/new/_lib/field-preset-for.ts — preset for a field kind
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.test.ts — Tests for generated blocked reason
 src/app/(staff)/documents/esigning/new/_lib/generated-blocked-reason.ts — Why a generated document cannot be added yet (not finalised)
 src/app/(staff)/documents/esigning/new/_lib/field-presets.ts — six field tools with mockup sizes
+src/app/(staff)/documents/esigning/new/_lib/field-summary.test.ts — Tests for field summary
+src/app/(staff)/documents/esigning/new/_lib/field-summary.ts — "Signature for <signer>" text
 src/app/(staff)/documents/esigning/new/_lib/field-rect.ts — box as page fractions
 src/app/(staff)/documents/esigning/new/_lib/find-prefill.test.ts — Tests for find prefill
 src/app/(staff)/documents/esigning/new/_lib/find-prefill.ts — finds the ?doc= or ?generated= document
@@ -725,6 +736,10 @@ src/app/(staff)/documents/esigning/new/_lib/place-field.ts — new field for a c
 src/app/(staff)/documents/esigning/new/_lib/place-rect.test.ts — Tests for place rect
 src/app/(staff)/documents/esigning/new/_lib/place-rect.ts — centres a new box on a click
 src/app/(staff)/documents/esigning/new/_lib/remove-field.ts — removes a field
+src/app/(staff)/documents/esigning/new/_lib/restore-deleted-field.test.ts — Tests for restore deleted field
+src/app/(staff)/documents/esigning/new/_lib/restore-deleted-field.ts — the Undo after Delete, from the current state: skipped when the step, document or signer is gone
+src/app/(staff)/documents/esigning/new/_lib/restore-field.test.ts — Tests for restore field
+src/app/(staff)/documents/esigning/new/_lib/restore-field.ts — puts a deleted field back (Undo)
 src/app/(staff)/documents/esigning/new/_lib/remove-signer.ts — removes a signer and their fields
 src/app/(staff)/documents/esigning/new/_lib/replace-field.ts — changes one field
 src/app/(staff)/documents/esigning/new/_lib/resize-rect.test.ts — Tests for resize rect
@@ -741,12 +756,18 @@ src/app/(staff)/documents/esigning/new/_lib/signers-for-document.ts — signers 
 src/app/(staff)/documents/esigning/new/_lib/signing-order-input.ts — signing order as the service takes it
 src/app/(staff)/documents/esigning/new/_lib/source-label.ts — how a document's source reads
 src/app/(staff)/documents/esigning/new/_lib/strip-extension.ts — file name without extension
+src/app/(staff)/documents/esigning/new/_lib/toolbar-placement.test.ts — Tests for toolbar placement
+src/app/(staff)/documents/esigning/new/_lib/toolbar-placement.ts — above/below/inside placement of the field toolbar with its left edge clamped to the page
+src/app/(staff)/documents/esigning/new/_lib/step-zoom.test.ts — Tests for step zoom
+src/app/(staff)/documents/esigning/new/_lib/step-zoom.ts — one step of full screen zoom, between Fit and 3x
 src/app/(staff)/documents/esigning/new/_lib/to-fraction.test.ts — Tests for to fraction
 src/app/(staff)/documents/esigning/new/_lib/to-fraction.ts — pixels to a page fraction
 src/app/(staff)/documents/esigning/new/_lib/to-wizard-fields.ts — stored fields to wizard fields
 src/app/(staff)/documents/esigning/new/_lib/to-wizard-state.ts — resumes a saved envelope into wizard state
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.test.ts — Tests for toggle signer document
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.ts — ticks a signer onto a document
+src/app/(staff)/documents/esigning/new/_lib/zoom-reducer.test.ts — Tests for zoom reducer
+src/app/(staff)/documents/esigning/new/_lib/zoom-reducer.ts — zoom in, out or back to Fit
 src/app/(staff)/documents/esigning/new/_lib/wizard-schemas.ts — zod schemas for action inputs
 src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state shapes
 
