@@ -9,7 +9,7 @@ import type { JobContext } from "../types";
 // Idempotent: a second run on unchanged data changes nothing.
 export async function deadlinesReconcileJob(jobCtx: JobContext): Promise<string> {
   const workspaceIds = await listActiveWorkspaceIds();
-  const sum = { services: 0, created: 0, redated: 0, cancelled: 0, failed: 0 };
+  const sum = { services: 0, created: 0, redated: 0, cancelled: 0, rulesAttached: 0, linked: 0, failed: 0 };
   for (const workspaceId of workspaceIds) {
     try {
       const totals = await reconcileWorkspaceDeadlines(makeSystemCtx(workspaceId, "Deadline reconcile", DEADLINE_RECONCILE_GRANTS));
@@ -17,6 +17,8 @@ export async function deadlinesReconcileJob(jobCtx: JobContext): Promise<string>
       sum.created += totals.created;
       sum.redated += totals.redated;
       sum.cancelled += totals.cancelled;
+      sum.rulesAttached += totals.rulesAttached;
+      sum.linked += totals.linked;
       sum.failed += totals.failures.length;
       for (const failure of totals.failures) jobCtx.log.warn("service reconcile failed", { workspaceId, clientServiceId: failure.clientServiceId, error: failure.message });
       for (const warning of totals.warnings) jobCtx.log.warn(warning, { workspaceId });
@@ -26,5 +28,5 @@ export async function deadlinesReconcileJob(jobCtx: JobContext): Promise<string>
     }
   }
   jobCtx.log.info("deadline reconcile done", { ...sum, workspaces: workspaceIds.length });
-  return "Reconciled " + sum.services + " services in " + workspaceIds.length + " workspaces: " + sum.created + " added, " + sum.redated + " re-dated, " + sum.cancelled + " cancelled, " + sum.failed + " failed";
+  return "Reconciled " + sum.services + " services in " + workspaceIds.length + " workspaces: " + sum.created + " added, " + sum.redated + " re-dated, " + sum.cancelled + " cancelled, " + sum.rulesAttached + " rules attached, " + sum.linked + " linked, " + sum.failed + " failed";
 }

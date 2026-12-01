@@ -30,7 +30,7 @@ export function OverviewStats({ companyId, data }: OverviewStatsProps) {
         hero
         label="Next filing"
         value={data.deadlines ? (next ? dateText(next.dueDay) : "None") : DASH}
-        sub={next ? shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? "Deadline") + (next.periodKey ? ", " + periodLabel(next.periodKey, null, next.ruleCode ?? null) : "") : ""}
+        sub={next ? shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? "Deadline") + (next.periodKey ? ", " + periodLabel(next.periodKey, null, next.ruleCode ?? null) : "") : data.deadlines ? "No open deadlines" : ""}
         href={base + "services"}
       />
       <Stat label="Open tasks" value={openTasks ?? DASH} sub="In pipelines" href={"/tasks?company=" + companyId} />

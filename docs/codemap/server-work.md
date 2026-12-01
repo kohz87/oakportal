@@ -70,6 +70,13 @@ src/server/client-services/trigger-deadline-reconcile.ts — Best-effort reconci
 src/server/client-services/sync-rule-calculation-state.ts — Marks rules the date engine could not calculate as MISSING_INPUT and heals them when they calculate again
 src/server/client-services/reconcile-workspace-deadlines.ts — Reconciles all (or a filtered set of) active services of one workspace as the system, one try/catch per service
 src/server/client-services/reconcile-service-deadlines.ts — Re-plans one service's cycles and deadlines from current company facts, calendar and rules and applies the diff
+src/server/client-services/attach-missing-service-rules.ts — Gives a service with no rule rows the rows its variant defines (audited)
+src/server/client-services/draft-variant-rule-rows.ts — Builds the rule rows a service of a variant starts with, without saving them
+src/server/client-services/exclude-matched-from-plan.ts — Removes deadlines the company already holds from a cycle plan
+src/server/client-services/exclude-matched-from-plan.test.ts — Plan filtering for deadlines held elsewhere
+src/server/client-services/find-company-deadline-matches.ts — Finds service-less company deadlines that are the same filing as planned ones
+src/server/client-services/link-company-deadlines-to-service.ts — Names a service as the deliverer of open service-less deadlines (audited)
+src/server/client-services/plan-service-deadlines.ts — Builds one service's cycle and deadline plan from company facts, calendar and rule rows (read only)
 src/server/client-services/plan-period.ts — Type of a period handed to the cycle plan builder
 src/server/client-services/obligation-period-from-cycle.ts — Maps a planned period to the obligation period input of the date engine
 src/server/client-services/load-company-period-facts.ts — Loads the company facts the period planner needs (year end, incorporation date, confirmed periods)

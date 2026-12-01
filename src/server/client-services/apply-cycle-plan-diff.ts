@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import type { getScopedDb } from "@/lib/db/scoped";
 import { isWorkedOnDeadline } from "@/lib/deadlines/is-worked-on-deadline";
 import { newId } from "@/lib/ids/new-id";
+import { sgToday } from "@/lib/deadlines/sg-today";
 import type { CyclePlan } from "./build-cycle-plan";
 
 // Generation key of the rule-generated cycles (the same key writeCyclePlan used).
@@ -144,6 +145,7 @@ export async function applyCyclePlanDiff(
   // 2. Deadlines: insert missing, re-date OPEN ones, reinstate ones this diff cancelled that are planned again.
   const plannedKeys = new Set<string>();
   const newRows: Prisma.DeadlineOccurrenceCreateManyInput[] = [];
+  const today = sgToday();
   let created = 0;
   let redated = 0;
   for (const o of planned.occurrences) {
@@ -169,6 +171,8 @@ export async function applyCyclePlanDiff(
         status: "OPEN",
         origin: "RULE",
         periodProvisional: o.periodProvisional,
+        // Made after its due date: whether it was already filed is unknown until someone records it.
+        filingStatusUnconfirmed: o.dueDate < today,
       });
       created++;
       continue;
@@ -188,7 +192,7 @@ export async function applyCyclePlanDiff(
         periodProvisional: o.periodProvisional,
         calculatedDueDate: o.dueDate,
         ...(existing.dateOverridden ? {} : { operativeDueDate: o.dueDate }),
-        ...(reinstate ? { status: "OPEN", cancelledAt: null, cancelledById: null, cancellationReason: null } : {}),
+        ...(reinstate ? { status: "OPEN", cancelledAt: null, cancelledById: null, cancellationReason: null, ...(o.dueDate < today ? { filingStatusUnconfirmed: true } : {}) } : {}),
       },
     });
     if (reinstate) created++;

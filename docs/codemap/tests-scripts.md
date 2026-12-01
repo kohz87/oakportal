@@ -876,3 +876,18 @@ tests/integration/oakcloud-template-files-restore.test.ts — Restore template f
 ## template files in backups
 tests/integration/workspace-backup-template-files.test.ts — Workspace backup and restore carry Word template files.
 tests/migration/template-files/restoring-view.test.ts — The restoring flag on the import view.
+
+## scripts/deadlines
+scripts/deadlines/regenerate-deadlines.ts — Makes the deadlines that were never generated, through the daily reconcile (dry run by default, --apply to change, --out required for the ids-only report)
+scripts/deadlines/lib/parse-regenerate-args.ts — Reads the regeneration script arguments (--out, --dry-run, --apply, --workspace)
+scripts/deadlines/lib/regenerate-report-types.ts — Shape of the regeneration report (ids, counts and reason codes only)
+scripts/deadlines/lib/regenerate-deadlines.ts — Dry-runs or applies the regeneration for each workspace and writes the report
+scripts/deadlines/lib/describe-service-regeneration.ts — Dry run for one service: what the reconcile would add, link and cancel, with reason codes
+scripts/deadlines/lib/apply-service-regeneration.ts — Runs the reconcile for one service and reports what it did
+scripts/deadlines/lib/count-plan-effect.ts — Counts the deadlines a plan would add, re-date and cancel for a service (read only)
+scripts/deadlines/lib/list-companies-without-service.ts — Ids of companies with a year end and no active service
+scripts/deadlines/lib/write-regenerate-audit.ts — Writes the per-workspace audit row of an apply run (counts only)
+
+## tests (deadline regeneration)
+tests/integration/deadline-regeneration.test.ts — Service copied in without rule rows gets rules and deadlines, linking, displays and the regeneration script
+tests/scripts/regenerate-args.test.ts — Reads the regeneration script arguments
