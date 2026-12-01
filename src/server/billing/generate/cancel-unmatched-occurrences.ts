@@ -5,6 +5,8 @@ import type { ScopedTx } from "@/lib/db/scoped-types";
 import { expectedOccurrenceKey, type ExpectedOccurrence } from "./expected-occurrence";
 
 import { SCHEDULE_REPLACED_REASON } from "./cancellation-reasons";
+import { cancelOpenOccurrences } from "./cancel-open-occurrences";
+import { findPeriodsWithCurrentRow } from "./find-periods-with-current-row";
 
 export { SCHEDULE_REPLACED_REASON };
 
@@ -42,10 +44,16 @@ export async function cancelUnmatchedOccurrences(tx: ScopedTx, expected: Expecte
     if (wanted.has(expectedOccurrenceKey(row))) return false;
     return !(row.generationKey.startsWith(POSTPAID_GENERATION_PREFIX) && line.billingTiming === "POSTPAID" && !line.isIncluded);
   });
-  if (stale.length === 0) return 0;
-  const result = await tx.billingOccurrence.updateMany({
-    where: { id: { in: stale.map((row) => row.id) }, status: "OPEN" },
-    data: { status: "CANCELLED", cancelledAt: new Date(), cancellationReason: SCHEDULE_REPLACED_REASON },
+  // A planned period always keeps a live row: a row under other keys in a planned period is cancelled only when a live
+  // current-key row stands beside it, never when it is the only thing that bills the period (several earlier rows, or the
+  // current row cancelled).
+  const planned = new Set(expected.map((entry) => entry.feeLineId + "|" + entry.billingPeriodKey));
+  const inPlanned = stale.filter((row) => planned.has(row.feeLineId + "|" + row.billingPeriodKey));
+  const covered = await findPeriodsWithCurrentRow(tx, inPlanned);
+  const cancellable = stale.filter((row) => {
+    const key = row.feeLineId + "|" + row.billingPeriodKey;
+    return !planned.has(key) || covered.has(key);
   });
-  return result.count;
+  if (cancellable.length === 0) return 0;
+  return cancelOpenOccurrences(tx, cancellable.map((row) => row.id), SCHEDULE_REPLACED_REASON);
 }

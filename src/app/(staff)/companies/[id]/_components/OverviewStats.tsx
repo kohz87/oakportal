@@ -3,6 +3,7 @@ import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
 import { periodLabel } from "../../../deadlines/_lib/period-label";
 import { dateText } from "@/lib/labels/date-text";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
+import { countOpenOccurrences } from "@/server/billing/list/count-open-occurrences";
 import type { OverviewData } from "./load-overview-data";
 
 export interface OverviewStatsProps {
@@ -21,6 +22,7 @@ export function OverviewStats({ companyId, data }: OverviewStatsProps) {
   const envelopes = data.envelopes;
   const completed = envelopes ? envelopes.rows.filter((e) => e.status === "COMPLETED").length : 0;
   const open = data.billing ? data.billing.filter((b) => b.status === "OPEN") : null;
+  const openCount = data.billing ? countOpenOccurrences(data.billing) : 0;
   const openCents = open ? open.reduce((sum, b) => sum + b.amountCents, 0) : 0;
   return (
     <StatRow min={200}>
@@ -36,7 +38,7 @@ export function OverviewStats({ companyId, data }: OverviewStatsProps) {
       <Stat
         label="Open billing"
         value={open ? formatMoneyCents(openCents, "SGD") : DASH}
-        sub={(data.billing?.length ?? 0) + ((data.billing?.length ?? 0) === 1 ? " occurrence" : " occurrences")}
+        sub={openCount + (openCount === 1 ? " open occurrence" : " open occurrences")}
         href={base + "billing"}
       />
     </StatRow>

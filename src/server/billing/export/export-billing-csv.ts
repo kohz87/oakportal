@@ -3,7 +3,8 @@ import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { listBillingOccurrences } from "../list/list-billing-occurrences";
 import { buildBillingCsv, type BillingCsvRow } from "../csv/build-billing-csv";
 import { centsToAmountText } from "../cents-to-amount-text";
-import { BILLING_STATUS_TABS, OCCURRENCE_STATUS_LABELS, type BillingStatusTab } from "../billing-constants";
+import { occurrenceStatusLabel } from "../timing/occurrence-status-label";
+import { BILLING_STATUS_TABS, type BillingStatusTab } from "../billing-constants";
 import type { OccurrenceFilter } from "../billing-types";
 
 export const EXPORT_LIMIT = 10_000;
@@ -22,7 +23,8 @@ export async function exportBillingCsv(
     expectedDate: item.expectedDate,
     amount: centsToAmountText(BigInt(item.amountCents)),
     currency: item.currency,
-    status: OCCURRENCE_STATUS_LABELS[item.status],
+    status: occurrenceStatusLabel(item),
+    statusCode: item.status,
     billedDate: item.billedDate ?? "",
     invoiceReference: item.externalReference ?? "",
   }));

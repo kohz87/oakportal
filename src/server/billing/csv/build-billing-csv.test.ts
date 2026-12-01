@@ -11,6 +11,7 @@ const row: BillingCsvRow = {
   amount: "220.00",
   currency: "SGD",
   status: "Billed",
+  statusCode: "BILLED",
   billedDate: "2026-04-02",
   invoiceReference: 'INV "2026"',
 };
@@ -19,7 +20,7 @@ describe("buildBillingCsv", () => {
   it("writes a header and one line per row, quoting cells that need it", () => {
     const text = buildBillingCsv([row]);
     const lines = text.trimEnd().split("\r\n");
-    expect(lines[0]).toBe("Company,Service,Fee line,Period,Expected date,Amount,Currency,Status,Billed date,Invoice reference");
+    expect(lines[0]).toBe("Company,Service,Fee line,Period,Expected date,Amount,Currency,Status,Status code,Billed date,Invoice reference");
     expect(lines[1]).toContain('"Annual fee, Jul to Jun"');
     expect(lines[1]).toContain('"INV ""2026"""');
   });

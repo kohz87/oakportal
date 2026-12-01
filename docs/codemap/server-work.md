@@ -308,16 +308,30 @@ src/server/billing/generate/load-filings-by-rule.ts — completed filings by rul
 src/server/billing/generate/load-prepaid-fee-lines.ts — active prepaid lines for generation
 src/server/billing/generate/sync-open-occurrences.ts — reprices open rows dated today or later
 src/server/billing/generate/cancel-unmatched-occurrences.test.ts — tests for the cancel function.
-src/server/billing/generate/cancel-unmatched-occurrences.ts — cancels future open rows of a fee line whose period key is no longer planned.
+src/server/billing/generate/cancel-unmatched-occurrences.ts — cancels future open rows of a fee line whose period key is no longer planned, never leaving a planned period without a live current-key row
 src/server/billing/generate/expected-occurrence.ts — ExpectedOccurrence type and its key function
 src/server/billing/generate/realign-matched-occurrence-dates.ts — moves the date of future matched rows
 src/server/billing/generate/cancellation-reasons.ts — Reason constants for generator-made cancellations, and the list of reasons that may reopen
 src/server/billing/generate/reopen-cancelled-occurrences.ts — Reopens generator-cancelled rows the schedule expects again
 src/server/billing/generate/reopen-postpaid-occurrences.ts — Reopens generator-cancelled postpaid rows when their fee line and service are billable again
+src/server/billing/generate/adopt-legacy-occurrences.ts — Adopts the one live open (or system-cancelled) earlier row of a planned period by rewriting its keys; blocks periods with billed, waived or several live rows
+src/server/billing/generate/adopt-legacy-occurrences.test.ts — Tests for adopting, blocking and skipping earlier rows by status, count and cancellation reason
+src/server/billing/generate/cancel-open-occurrences.ts — The one system cancellation of open rows (status, time, reason), shared by the generator and the repair script
+src/server/billing/generate/duplicate-occurrence-types.ts — Types for the duplicate open-row check and its resolution
+src/server/billing/generate/find-periods-with-current-row.ts — Periods that already have a live row with the current generation keys
+src/server/billing/generate/find-duplicate-occurrences.ts — Finds the live rows of every fee line and period that has more than one, with their status
+src/server/billing/generate/find-repeated-period-keys.ts — Fee line and period pairs with more than one live row, counted by the database
+src/server/billing/generate/cancel-open-occurrences.test.ts — Tests that only open, un-overridden rows are cancelled
+src/server/billing/generate/group-duplicate-occurrences.ts — Groups live rows by fee line and period
+src/server/billing/generate/has-current-generation-keys.ts — True when a row has exactly the keys the generator writes today
+src/server/billing/generate/plan-duplicate-resolution.ts — Keeps the current-key row of a clean repeated set and cancels the rest, or skips the set with a reason
+src/server/billing/generate/plan-duplicate-resolution.test.ts — Tests for the key check, grouping and resolution plan
 src/server/billing/json-input.ts — Json input (billing).
 src/server/billing/list/build-occurrence-where.ts — where clause for the list
 src/server/billing/list/list-billing-occurrences.ts — list with tab counts, search and company filter
 src/server/billing/list/list-company-billing.ts — one company's occurrences for its tab
+src/server/billing/list/count-open-occurrences.ts — Counts open rows only (billed, waived and cancelled are left out)
+src/server/billing/list/count-open-occurrences.test.ts — Tests for counting open rows
 src/server/billing/list/load-occurrence-lookups.ts — names and fee terms for a page
 src/server/billing/list/occurrence-include.ts — occurrence row type
 src/server/billing/list/search-ids.ts — ids matching a search text
@@ -358,6 +372,8 @@ src/server/billing/tiered/tiered-money-text.ts — TieredMoneyText (renamed from
 src/server/billing/timing-rules.ts — Timing rules (billing).
 src/server/billing/timing/derive-billing-timing.test.ts — timing state tests
 src/server/billing/timing/derive-billing-timing.ts — Derive billing timing (billing).
+src/server/billing/timing/occurrence-status-label.ts — The one status wording for a billing row, shared by the company tab, Money billing and the CSV
+src/server/billing/timing/occurrence-status-label.test.ts — Tests for the shared status wording
 src/server/billing/billing-limits.ts — BILLING_BULK_LIMIT (500) and the generation transaction timeout options
 src/server/coa/account-type-label.test.ts — Tests for account type label (chart of accounts).
 src/server/coa/account-type-label.ts — Account type label (chart of accounts).

@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { COVERAGE_ISSUE_LABELS } from "../billing-constants";
+import { findRepeatedPeriodKeys } from "../generate/find-repeated-period-keys";
 import { coverageIssueMessage } from "./coverage-issue-message";
 
 export type CoverageIssueRow = {
@@ -20,6 +21,8 @@ export type BillingCoverageBanner = {
   servicesWithoutSchedule: number;
   // Services with any unresolved error.
   servicesNeedingSetup: number;
+  // Charges (a fee line and period) that have more than one live row, whatever their status, date or amount. Counted by the database at read time.
+  duplicateCharges: number;
   issues: CoverageIssueRow[];
 };
 
@@ -32,6 +35,7 @@ export async function listBillingCoverage(ctx: Ctx): Promise<BillingCoverageBann
     orderBy: [{ severity: "asc" }, { firstDetectedAt: "asc" }],
     select: { id: true, type: true, severity: true, clientServiceId: true, companyId: true },
   });
+  const repeated = await findRepeatedPeriodKeys(db);
   const serviceIds = [...new Set(rows.map((row) => row.clientServiceId))];
   const companyIds = [...new Set(rows.map((row) => row.companyId))];
   const [services, companies] = await Promise.all([
@@ -55,6 +59,7 @@ export async function listBillingCoverage(ctx: Ctx): Promise<BillingCoverageBann
   return {
     servicesWithoutSchedule: withoutFee.size,
     servicesNeedingSetup: new Set(errors.map((row) => row.clientServiceId)).size,
+    duplicateCharges: repeated.length,
     issues,
   };
 }

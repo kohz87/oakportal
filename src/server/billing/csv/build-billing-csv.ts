@@ -9,6 +9,7 @@ export const BILLING_CSV_HEADERS = [
   "Amount",
   "Currency",
   "Status",
+  "Status code",
   "Billed date",
   "Invoice reference",
 ] as const;
@@ -22,6 +23,8 @@ export type BillingCsvRow = {
   amount: string;
   currency: string;
   status: string;
+  // The stored status (OPEN, BILLED, WAIVED, CANCELLED), for filtering; "status" is the screen wording.
+  statusCode: string;
   billedDate: string;
   invoiceReference: string;
 };
@@ -39,6 +42,7 @@ export function buildBillingCsv(rows: readonly BillingCsvRow[]): string {
       row.amount,
       row.currency,
       row.status,
+      row.statusCode,
       row.billedDate,
       row.invoiceReference,
     ].map((cell) => csvCell(cell)).join(","));
