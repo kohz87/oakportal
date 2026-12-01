@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, EmptyState, Field, Pill, TextInput } from "@/components/ui";
+import { Card, EmptyState, Field, Pill, TextArea, TextInput } from "@/components/ui";
 import { fieldLabel } from "../_lib/field-label";
 
 export interface WizardMasterStepProps {
@@ -31,13 +31,24 @@ export function WizardMasterStep({ keys, values, missing, onChange }: WizardMast
       <div className="stack">
         {keys.map((key) => (
           <Field key={key} label={fieldLabel(key)}>
-            <TextInput
-              name={"master-" + key}
-              value={values[key] ?? ""}
-              maxLength={500}
-              placeholder="Leave blank to show a highlighted placeholder"
-              onChange={(event) => onChange(key, event.target.value)}
-            />
+            {key === "resolution.items" ? (
+              <TextArea
+                name={"master-" + key}
+                value={values[key] ?? ""}
+                maxLength={5000}
+                rows={8}
+                placeholder={"Subject of the resolutions (optional)\n## FIRST RESOLUTION HEADING\nRESOLVED that ...\n## SECOND RESOLUTION HEADING\nRESOLVED that ..."}
+                onChange={(event) => onChange(key, event.target.value)}
+              />
+            ) : (
+              <TextInput
+                name={"master-" + key}
+                value={values[key] ?? ""}
+                maxLength={500}
+                placeholder="Leave blank to show a highlighted placeholder"
+                onChange={(event) => onChange(key, event.target.value)}
+              />
+            )}
           </Field>
         ))}
       </div>

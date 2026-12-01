@@ -69,7 +69,7 @@ describe("document templates (integration)", () => {
       data: { workspaceId: user.workspaceId, name: "Imported letter", category: "OTHER", pageSize: "A4", content: notice, contentJson: oakDoc, placeholders: [], createdById: user.userId },
     });
     const input = { name: "Imported letter", category: "OTHER", pageSize: "A4" } as const;
-    await expect(updateTemplate(user.ctx, word.id, input)).rejects.toThrow("This is a Word template from Oakcloud. It can't be edited here yet.");
+    await expect(updateTemplate(user.ctx, word.id, input)).rejects.toThrow("Word templates can't be edited here. Replace the Word file instead.");
     await expect(updateTemplate(user.ctx, word.id, { ...input, contentJson: RESOLUTION_DOC })).rejects.toBeInstanceOf(ValidationError);
     const after = await db.documentTemplate.findUniqueOrThrow({ where: { id: word.id } });
     expect(after.contentJson).toEqual(oakDoc);

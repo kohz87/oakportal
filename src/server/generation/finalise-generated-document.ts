@@ -2,6 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { ConflictError, PermissionError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { PDF_UNAVAILABLE_NOTE } from "@/lib/templates/word-template-notes";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardOrphanVaultDocument } from "@/server/vault/discard-orphan-vault-document";
@@ -21,7 +23,9 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown) {
   if (!userId) throw new PermissionError("Sign in to finalise a document.");
   const doc = await loadLiveDocument(ctx, documentId);
   if (doc.status !== "DRAFT") throw new ConflictError("Only a draft can be finalised.");
-  if (!doc.pdfFileId) throw new ConflictError("Generate the PDF before finalising.");
+  if (!doc.pdfFileId) {
+    throw new ConflictError(isOakDocTemplate(doc.contentJson) ? PDF_UNAVAILABLE_NOTE + ". Finalising needs a PDF." : "Generate the PDF before finalising.");
+  }
   await assertNoMissingPlaceholders(ctx, documentId);
   const { bytes } = await readStoredFile(ctx, doc.pdfFileId);
   const vault = await uploadVaultDocument(ctx, {

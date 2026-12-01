@@ -8,8 +8,14 @@ export type TemplateListRow = {
   updatedAt: Date;
   fieldCount: number;
   documents: number;
-  /** An Oakcloud Word template: it cannot be used to generate documents yet. */
+  /** An Oakcloud Word template. */
   wordTemplate: boolean;
+  /** A Word template whose Word file has not been imported: it cannot be used to generate documents yet. */
+  wordFileMissing: boolean;
+  /** What a Word template needs that Oakportal cannot fill yet; empty when it is ready. */
+  wordNeeds: string[];
+  /** "missing" or "mismatch" when the Word file cannot be used; null otherwise. */
+  wordFileState: string | null;
 };
 
 type ServerRow = {
@@ -21,6 +27,9 @@ type ServerRow = {
   updatedAt: Date;
   placeholders: unknown;
   wordTemplate?: boolean;
+  wordFileMissing?: boolean;
+  wordNeeds?: string[];
+  wordFileState?: string | null;
 };
 
 export function templateRows(rows: readonly ServerRow[], documents: ReadonlyMap<string, number> = new Map()): TemplateListRow[] {
@@ -33,6 +42,9 @@ export function templateRows(rows: readonly ServerRow[], documents: ReadonlyMap<
     updatedAt: row.updatedAt,
     documents: documents.get(row.id) ?? 0,
     wordTemplate: row.wordTemplate ?? false,
+    wordFileMissing: row.wordFileMissing ?? false,
+    wordNeeds: row.wordNeeds ?? [],
+    wordFileState: row.wordFileState ?? null,
     fieldCount: Array.isArray(row.placeholders) ? row.placeholders.filter((ref) => (ref as { type?: unknown }).type === "field").length : 0,
   }));
 }

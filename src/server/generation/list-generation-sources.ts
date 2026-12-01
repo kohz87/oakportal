@@ -1,7 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
-import { findWordTemplateIds } from "@/server/templates/find-word-template-ids";
+import { findWordTemplateStates } from "@/server/templates/find-word-template-states";
 import { readPlaceholderKeys } from "./read-placeholder-keys";
 
 // What the Generate wizard offers: active templates with their placeholder keys, presets and companies.
@@ -26,15 +26,17 @@ export async function listGenerationSources(ctx: Ctx) {
       take: 500,
       select: { id: true, name: true, uen: true },
     }),
-    findWordTemplateIds(ctx),
+    findWordTemplateStates(ctx),
   ]);
   return {
     templates: templates.map((template) => ({
       id: template.id,
       name: template.name,
       category: template.category,
-      placeholderKeys: readPlaceholderKeys(template.placeholders),
+      placeholderKeys: [...new Set([...readPlaceholderKeys(template.placeholders), ...(word.get(template.id)?.customTags ?? [])])],
       wordTemplate: word.has(template.id),
+      wordFileMissing: word.has(template.id) && word.get(template.id)?.fileReady === false,
+      wordNeeds: word.get(template.id)?.needs ?? [],
     })),
     presets: presets.map((preset) => ({
       id: preset.id,

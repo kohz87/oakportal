@@ -71,7 +71,7 @@ describe("generated document text", () => {
     expect(editable.html).toBe("");
   });
 
-  it("refuses an Oakcloud Word template up front, stores nothing, and marks it in both lists", async () => {
+  it("refuses an Oakcloud Word template whose Word file is missing, up front, stores nothing, and marks it in both lists", async () => {
     const { ws, user, ctx } = await workspace("gd-oakdoc");
     const company = await createCompany(ctx, { uen: "202699203k", name: "Kopi Lane Holdings Pte Ltd" });
     const word = await db.documentTemplate.create({
@@ -84,32 +84,46 @@ describe("generated document text", () => {
     const docs = await db.generatedDocument.count({ where: { workspaceId: ws.id } });
     const attempt = startGenerationBatch(ctx, { templateIds: [word.id], companyIds: [company.id], masterValues: {} });
     await expect(attempt).rejects.toBeInstanceOf(ValidationError);
-    await expect(attempt).rejects.toThrow("This is a Word template from Oakcloud. Word templates can't be used to generate documents yet.");
+    await expect(attempt).rejects.toThrow("The Word file for this template hasn't been imported yet. An administrator can restore template files in Setup › Backup.");
     expect(await db.documentGenerationBatch.count({ where: { workspaceId: ws.id } })).toBe(batches);
     expect(await db.generatedDocument.count({ where: { workspaceId: ws.id } })).toBe(docs);
     expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(0);
     const sources = await listGenerationSources(ctx);
     expect(sources.templates.find((row) => row.id === word.id)?.wordTemplate).toBe(true);
+    expect(sources.templates.find((row) => row.id === word.id)?.wordFileMissing).toBe(true);
     expect(sources.templates.find((row) => row.id === plain.id)?.wordTemplate).toBe(false);
+    expect(sources.templates.find((row) => row.id === plain.id)?.wordFileMissing).toBe(false);
     const listed = await listTemplates(ctx, {});
     expect(listed.find((row) => row.id === word.id)?.wordTemplate).toBe(true);
+    expect(listed.find((row) => row.id === word.id)?.wordFileMissing).toBe(true);
     expect(listed.find((row) => row.id === plain.id)?.wordTemplate).toBe(false);
     expect(Object.keys(listed[0] ?? {})).not.toContain("contentJson");
   });
 
-  it("refuses at render time too, and the Word notice is never printed into a document", async () => {
+  it("refuses at render time too when the Word file is missing, and the Word notice is never printed into a document", async () => {
     const { ctx, batchId, itemId, documentId } = await setup("gd-oakdoc-render", { name: "Plain notice", content: "<p>Hello</p>" }, "202699204k");
     // The template is switched to a Word template after the batch was started.
     const item = await db.documentGenerationBatchItem.findFirstOrThrow({ where: { id: itemId } });
     await db.documentTemplate.update({ where: { id: item.templateId }, data: { content: OAK_NOTICE, contentJson: OAK_DOC } });
     const result = await renderBatchItem(ctx, { batchId, itemId });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toMatch(/Word template from Oakcloud/);
+    expect(result.message).toMatch(/Word file for this template hasn't been imported yet/);
     const failed = await db.documentGenerationBatchItem.findFirstOrThrow({ where: { id: itemId } });
     expect(failed.status).toBe("FAILED");
     const doc = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
     expect(doc.pdfFileId).toBeNull();
     expect(doc.content).toBe("");
+  });
+
+  it("removes the PDF of the earlier generation when a document is generated again", async () => {
+    const { ctx, batchId, itemId, documentId } = await setup("gd-again", { name: "Notice", content: "<p>Resolved by {{company.name}}</p>" }, "202699206k");
+    await renderBatchItem(ctx, { batchId, itemId });
+    const first = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
+    await renderBatchItem(ctx, { batchId, itemId });
+    const second = await db.generatedDocument.findUniqueOrThrow({ where: { id: documentId } });
+    expect(second.pdfFileId).not.toBe(first.pdfFileId);
+    expect(await db.storedFile.findFirst({ where: { id: first.pdfFileId! } })).toBeNull();
+    expect(await db.storedFile.findFirst({ where: { id: second.pdfFileId! } })).not.toBeNull();
   });
 
   it("refuses stored HTML that needs repeat blocks, marks the item failed, and stores nothing", async () => {

@@ -9,6 +9,8 @@ import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { assertDraftDocument } from "./assert-draft-document";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { loadLiveDocument } from "./load-live-document";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { WORD_DOCUMENT_NO_EDIT } from "@/lib/templates/word-template-notes";
 import { findUnfilledPlaceholders } from "./find-unfilled-placeholders";
 import { prepareDocumentBody } from "./prepare-document-body";
 import { refreshMissingPlaceholders } from "./refresh-missing-placeholders";
@@ -27,6 +29,7 @@ export async function updateDocumentContent(ctx: Ctx, input: unknown) {
   assertPersonWrite(ctx);
   const doc = await loadLiveDocument(ctx, documentId);
   assertDraftDocument(doc);
+  if (isOakDocTemplate(doc.contentJson)) throw new ValidationError(WORD_DOCUMENT_NO_EDIT);
   if (doc.revision !== revision) throw new ConflictError("This document was changed by someone else. Reload it and edit again.");
   const body = prepareDocumentBody(html);
   if (body.replace(/<[^>]*>/g, "").trim() === "" && !HAS_CONTENT.test(body)) {

@@ -5,7 +5,7 @@ import { listTemplates } from "@/server/templates/list-templates";
 import { loadVariantChoices } from "./load-variant-choices";
 
 export type AgreementFormOptions = {
-  templates: { id: string; name: string; wordTemplate: boolean }[];
+  templates: { id: string; name: string; wordTemplate: boolean; wordFileMissing: boolean; wordNeeds?: string[] }[];
   variants: { id: string; label: string }[];
   relatedCompanies: { id: string; name: string }[];
   officers: { id: string; name: string; role: string }[];
@@ -32,7 +32,7 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
     }),
   ]);
   return {
-    templates: templates.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate })),
+    templates: templates.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordNeeds: template.wordNeeds })),
     variants,
     relatedCompanies: companies,
     officers,

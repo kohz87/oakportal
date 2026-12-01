@@ -3,10 +3,12 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { findPdfFileId } from "./find-pdf-file-id";
 import { findSignedAt } from "./find-signed-at";
 import { findSignedEnvelope } from "./find-signed-envelope";
+import { loadLeftBlank } from "./load-left-blank";
 import { loadLiveDocument } from "./load-live-document";
 import { documentRefSchema } from "./schemas";
 
@@ -31,6 +33,9 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
   const names = await loadUserNames(ctx, userIds);
   const signed = await findSignedEnvelope(ctx, doc);
   const pdfFileId = await findPdfFileId(ctx, doc, signed);
+  // A document made from a Word template has no text of its own: its Word file (and PDF, when LibreOffice made one) is the document.
+  const wordFile = isOakDocTemplate(doc.contentJson);
+  const blankTags = await loadLeftBlank(ctx, documentId);
   const metadata = doc.metadata && typeof doc.metadata === "object" ? (doc.metadata as Record<string, unknown>) : {};
   return {
     document: {
@@ -38,10 +43,13 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       title: doc.title,
       status: doc.status,
       revision: doc.revision,
-      hasPdf: pdfFileId !== null || !isBlankHtml(doc.content),
+      wordFile,
+      // Fields of a Word document that Oakportal has no record of, printed blank.
+      leftBlank: blankTags,
+      hasPdf: pdfFileId !== null || (!wordFile && !isBlankHtml(doc.content)),
       signedPdf: pdfFileId !== null && pdfFileId === signed?.signedFileId,
       // True when no PDF was stored, so the preview is printed from the text each time it is opened.
-      printedOnDemand: pdfFileId === null && !isBlankHtml(doc.content),
+      printedOnDemand: pdfFileId === null && !wordFile && !isBlankHtml(doc.content),
       companyId: doc.companyId,
       companyName: company?.name ?? "",
       companyUen: company?.uen ?? "",

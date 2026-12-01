@@ -6,7 +6,6 @@ import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
-import { WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -21,6 +20,7 @@ import { markItemFailed } from "./mark-item-failed";
 import { failureMessage } from "./failure-message";
 import { readPageMargins, DEFAULT_PAGE_MARGINS } from "./read-page-margins";
 import { readPlaceholderKeys } from "./read-placeholder-keys";
+import { renderWordBatchItem } from "./render-word-batch-item";
 import { batchItemRefSchema } from "./schemas";
 import { withMasterValues } from "./with-master-values";
 import { writeRenderedItem } from "./write-rendered-item";
@@ -32,7 +32,7 @@ export interface RenderItemResult {
   message: string;
 }
 
-// Renders one draft to PDF and keeps the file. Rendering runs outside any transaction; failures are recorded on the item.
+// Renders one draft to PDF and keeps the file. An Oakcloud Word template is filled as a Word file instead (render-word-batch-item.ts). Rendering runs outside any transaction; failures are recorded on the item.
 export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderItemResult> {
   const { batchId, itemId } = parseOrThrow(batchItemRefSchema, input);
   await requirePermission(ctx, "generation", "update");
@@ -43,7 +43,10 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
     throw new ConflictError("This document is already being generated. Wait for it to finish.");
   }
   try {
-    if (isOakDocTemplate(template.contentJson)) throw new ValidationError(WORD_TEMPLATE_REFUSAL);
+    if (isOakDocTemplate(template.contentJson)) {
+      const missing = await renderWordBatchItem(ctx, { batchId, itemId, batch, template, document });
+      return { status: "GENERATED", missing, message: "" };
+    }
     const [partials, letterhead] = await Promise.all([loadPartials(ctx), loadLetterhead(ctx)]);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
