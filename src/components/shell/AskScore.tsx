@@ -19,6 +19,8 @@ export interface AskScoreProps {
   canConnect?: boolean;
   /** ScoreConnection.baseUrl, when Score is connected. */
   scoreBaseUrl?: string | null;
+  /** The person has saved conversations, so the window links to them even when it shows none. */
+  hasEarlierQuestions?: boolean;
 }
 
 const COMPANY_PATH = /^\/companies\/([^/?#]+)/;
@@ -32,7 +34,7 @@ const NOT_A_COMPANY = new Set(["new", "import"]);
  * Where Score is not connected, the button says so and opens the way to connect it; a person who cannot connect Score gets no button
  * and no Ctrl J, because there is nothing for them to do there.
  */
-export function AskScore({ connected, canSetUp = false, canConnect = false, scoreBaseUrl = null }: AskScoreProps) {
+export function AskScore({ connected, canSetUp = false, canConnect = false, scoreBaseUrl = null, hasEarlierQuestions = true }: AskScoreProps) {
   const pathname = usePathname();
   const [{ mounted, open }, dispatch] = useReducer(askScoreWindowReducer, ASK_SCORE_WINDOW_START);
   const lastPath = useRef(pathname);
@@ -51,14 +53,16 @@ export function AskScore({ connected, canSetUp = false, canConnect = false, scor
         return;
       }
       // Escape minimises only when focus is inside the Score window, so it does not fight the search palette.
-      if (event.key === "Escape" && document.activeElement?.closest(".spanel")) {
+      // A dialog or menu opened over it takes the Escape first.
+      if (event.key === "Escape" && !event.defaultPrevented && !askScoreBlockedByDialog(document) && document.activeElement?.closest(".spanel")) {
         dispatch({ type: "minimise" });
       }
     };
-    window.addEventListener("keydown", onKey);
+    // Capture phase: this runs before a dialog's own Escape handler closes it, so "a dialog is open" is still true here.
+    window.addEventListener("keydown", onKey, true);
     window.addEventListener(OPEN_SCORE_EVENT, show);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       window.removeEventListener(OPEN_SCORE_EVENT, show);
     };
   }, [available]);
@@ -82,6 +86,7 @@ export function AskScore({ connected, canSetUp = false, canConnect = false, scor
           path={pathname}
           companyId={companyId}
           scoreBaseUrl={scoreBaseUrl}
+          hasEarlierQuestions={hasEarlierQuestions}
           onMinimise={() => dispatch({ type: "minimise" })}
           onClose={() => dispatch({ type: "close" })}
         />

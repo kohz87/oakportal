@@ -7,6 +7,7 @@ import { emptySection } from "./empty-section";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
 import { instantDayKey } from "./instant-day-key";
+import { readableFileTitle } from "./readable-file-title";
 
 // Vault documents whose text or details could not be read. The model's reply is never shown.
 export async function loadFailedExtractionItems(ctx: Ctx, companyId?: string): Promise<SectionResult> {
@@ -30,7 +31,7 @@ export async function loadFailedExtractionItems(ctx: Ctx, companyId?: string): P
       return {
         id: "extraction-" + row.id,
         source: "failed-extraction" as const,
-        title: row.fileName,
+        title: readableFileTitle(row.fileName),
         context: "Could not be read. Check the file, or enter its details by hand.",
         href: "/documents/vault/" + row.id,
         tone: "red" as const,

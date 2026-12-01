@@ -36,6 +36,8 @@
 .cl-pick{max-width:390px;margin:0 auto;width:100%;flex-wrap:nowrap}
 .cl-pick>.filter{flex:0 0 auto;max-width:none}
 .cl-pick select{flex:1 1 auto;min-width:0}
+/* The hint under the centred search box is centred with it. */
+.cl-hint{text-align:center}
 .cl-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--card);border-bottom:1px solid var(--hair)}
 .cl-brand{display:flex;align-items:center;gap:8px;min-width:0}.cl-brand .mk{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--card);font-weight:700;font-size:14px}.cl-brand b{overflow-wrap:anywhere}
 .cl-secure{font-size:12px;color:var(--muted);display:flex;gap:4px;align-items:center}

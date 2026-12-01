@@ -993,6 +993,8 @@ src/server/home/load-failed-batch-items.ts — failed document generation batche
 src/server/home/load-failed-connector-items.ts — enabled connectors whose last test failed (Need a fix)
 src/server/home/load-failed-envelope-items.ts — envelopes whose signed copy failed (Need a fix)
 src/server/home/load-failed-extraction-items.ts — vault documents whose extraction failed (Need a fix)
+src/server/home/readable-file-title.ts — readableFileTitle(): a file saved under a bare ID reads "Unnamed file" in a list
+src/server/home/readable-file-title.test.ts — Tests for readableFileTitle
 src/server/home/load-home-data.ts — orchestrates the shared Home loading
 src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here)
 src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
@@ -1272,7 +1274,7 @@ src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line op
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
 src/server/shell/join-detail.ts — Joins the parts of a search result second line
 src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
-src/server/shell/search-palette.ts — Clients and people matching the typed text for the search palette, through the list services
+src/server/shell/search-palette.ts — Clients, people, documents, forms and open deadlines matching the typed text for the search palette, through the list services
 src/server/shell/overdue-deadline-notices.test.ts — Test: the overdue bell line and its link to the overdue filter
 
 ## src/server/companies
@@ -1590,6 +1592,7 @@ tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and t
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
 tests/integration/search-palette-documents.test.ts — Palette search finds documents, vault files and forms with a second line, and respects permissions
+tests/integration/search-palette-deadlines.test.ts — Palette search finds open deadlines by rule name with company and due date, only for a person who may read deadlines
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
 tests/integration/word-template-backfill.test.ts — Tests for saving what a Word template needs
 tests/integration/word-template-features.test.ts — Tests for Word templates: resolutions, address, contacts and officers
@@ -1759,6 +1762,7 @@ src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to
 src/server/shell/palette-contact-emails.ts — The first email of each palette contact, for the second line
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
 src/server/shell/palette-forms.ts — Forms whose title matches the typed text, for the search palette
+src/server/shell/palette-deadlines.ts — Open deadlines whose rule name matches the typed text, for the search palette
 src/server/shell/palette-generated-documents.ts — Generated documents whose title matches the typed text, for the search palette
 src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.

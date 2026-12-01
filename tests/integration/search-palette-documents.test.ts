@@ -47,7 +47,7 @@ describe("searchPalette", () => {
     expect(byKind("generated-").map((item) => item.label).sort()).toEqual(["Zephyr AGM list", "Zephyr letter for S••••567D"]);
     expect(byKind("generated-")[0]).toMatchObject({ hint: "Document", detail: "Kopi Lane Holdings Pte. Ltd. · Draft", href: expect.stringContaining("/documents/generated/") });
     expect(byKind("form-").map((item) => item.label).sort()).toEqual(["Zephyr form S••••567D", "Zephyr onboarding"]);
-    expect(byKind("form-").find((item) => item.label === "Zephyr onboarding")).toMatchObject({ hint: "Form", detail: "Published · 3 responses" });
+    expect(byKind("form-").find((item) => item.label === "Zephyr onboarding")).toMatchObject({ hint: "Form", detail: expect.stringMatching(/^Published · 3 responses · created \d{1,2} [A-Z][a-z]{2} \d{4}$/) });
     expect(JSON.stringify(found)).not.toContain("S1234567D");
   });
 

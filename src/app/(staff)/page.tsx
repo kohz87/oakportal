@@ -42,7 +42,7 @@ export default async function StaffHomePage() {
         })}
       />
       {firstSteps ? <FirstStepsCard steps={firstSteps} /> : <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />}
-      <SystemNoticeStrip notices={notices} />
+      <SystemNoticeStrip notices={notices} workspaceId={ctx.workspaceId} />
       <div className="big3">
         <NeedAFixCard section={home.needAFix} connected={connected} hasTop={home.startHere !== null} />
         <ForApprovalCard section={home.forApproval} connected={connected} />

@@ -17,6 +17,7 @@ import { pickVisibleColumns } from "./pick-visible-columns";
 import { SELECT_COLUMN_KEY } from "./fixed-column-widths";
 import { minWidthStyle } from "./min-width-style";
 import { widthClass } from "./width-class";
+import { wrapCell } from "./wrap-cell";
 
 export type { DataColumn };
 
@@ -114,7 +115,7 @@ export function DataTable<T>({
               )}
             </th>
           ))}
-          {rowActions ? <th className="num fx"><span className="sr-only">Actions</span></th> : null}
+          {rowActions ? <th className="num act fx"><span className="sr-only">Actions</span></th> : null}
         </tr>
       </thead>
       <tbody>
@@ -141,14 +142,16 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} title={columnWidths ? cellTitle(row, column, content, sub) : undefined}>
+                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} data-full={cellTitle(row, column, content, sub)}>
                       {sub ? (
                         <div className="cell-stack">
-                          {body}
-                          <div className="mut">{sub}</div>
+                          {columnWidths ? body : wrapCell(body)}
+                          <div className="mut">{columnWidths ? sub : wrapCell(sub)}</div>
                         </div>
-                      ) : (
+                      ) : columnWidths ? (
                         body
+                      ) : (
+                        wrapCell(body)
                       )}
                     </td>
                   );

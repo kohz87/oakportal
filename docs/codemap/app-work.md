@@ -55,7 +55,14 @@ src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cooki
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
 src/app/(staff)/_shared/use-menu-confirm.ts — Hook for menu items: ask() closes the menu and opens the confirmation
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
-src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices
+src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices, each with "Hide for now" that keeps it hidden in this workspace on every page for the browser session, until the notice changes
+src/app/(staff)/_shared/dismiss-notice.ts — dismissNotice(): hides one system notice (as it reads now) in a workspace for the rest of the browser session
+src/app/(staff)/_shared/dismissed-notices-key.ts — The per-workspace session storage key and the window event for hidden system notices
+src/app/(staff)/_shared/notice-token.ts — noticeToken(): what is stored for a hidden notice (id and text)
+src/app/(staff)/_shared/read-dismissed-notices.ts — readDismissedNotices(): the hidden notice ids of this browser session
+src/app/(staff)/_shared/subscribe-dismissed-notices.ts — subscribeDismissedNotices(): tells a strip when notices are hidden (for useSyncExternalStore)
+src/app/(staff)/_shared/notices-not-hidden.ts — noticesNotHidden(): the notices a person has not hidden (a notice whose text changed shows again)
+src/app/(staff)/_shared/notices-not-hidden.test.ts — Tests for noticesNotHidden
 src/app/(staff)/_shared/CompanyPicker.tsx — Shared type-ahead company picker for staff forms and filters (chosen company always shown)
 src/app/(staff)/_shared/load-company-choices.ts — Initial company picker options (the chosen company plus the first 20), null without permission
 src/app/(staff)/_shared/load-company-names.ts — Id-to-name map for the companies a page already lists

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import type { MdInline } from "@/lib/markdown/markdown-types";
+import { friendlyDates } from "./friendly-dates";
 
 export interface MarkdownInlineProps {
   nodes: readonly MdInline[];
@@ -13,7 +14,7 @@ export function MarkdownInline({ nodes }: MarkdownInlineProps) {
       {nodes.map((node, i) => {
         switch (node.type) {
           case "text":
-            return <Fragment key={i}>{node.text}</Fragment>;
+            return <Fragment key={i}>{friendlyDates(node.text)}</Fragment>;
           case "br":
             return <br key={i} />;
           case "code":

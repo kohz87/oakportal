@@ -33,6 +33,32 @@ form.stack,
   white-space: nowrap;
 }
 
+/* A long name or text in a heading, card subtitle, list row or key-value row stops after a few lines with an ellipsis (it never widens the box and never prints over ten lines). Titles and names stop at three lines, running text (subtitles, details, values) at five, so ordinary sentences are never cut. Only plain text is cut: a cell that holds links or pills keeps its own layout. TruncationTitles adds the full text as the hover title. */
+.clamp-2,
+.li .a > b:not(:has(*)),
+.drop b:not(:has(*)),
+.tgl b:not(:has(*)),
+.kv dd > a:not(:has(*)),
+.head .sub:not(:has(*)) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.card-h .s:not(:has(*)),
+.li .a > span:not(:has(*)),
+.kv dd:not(:has(*)) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
 .overlay-soft {
   background: rgba(10, 20, 15, 0.3);
 }

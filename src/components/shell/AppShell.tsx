@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { ToastProvider } from "@/components/ui";
 import { AskScore } from "./AskScore";
+import { askScoreAvailable } from "./ask-score/ask-score-available";
 import { Dock } from "./Dock";
 import { FlashToast } from "./FlashToast";
 import { PopClamp } from "./PopClamp";
 import { SearchPalette } from "./SearchPalette";
 import { SectionTabs } from "./SectionTabs";
 import { TopBar } from "./TopBar";
+import { TruncationTitles } from "./TruncationTitles";
 import type {
   BadgeMap,
   CompanyOption,
@@ -76,13 +78,15 @@ export function AppShell({
             notifications={notifications}
             notificationScope={notificationScope}
             signOut={signOut}
+            askScore={askScoreAvailable(connectedScore, canConnectScore) ? { connected: connectedScore } : undefined}
           />
           <SectionTabs badges={badges} />
           {children}
         </main>
-        <AskScore connected={connectedScore} canSetUp={canSetUpScore} canConnect={canConnectScore} scoreBaseUrl={scoreBaseUrl} />
+        <AskScore connected={connectedScore} canSetUp={canSetUpScore} canConnect={canConnectScore} scoreBaseUrl={scoreBaseUrl} hasEarlierQuestions={user.hasSavedConversations !== false} />
         <SearchPalette search={searchAction} />
         <PopClamp />
+        <TruncationTitles />
         <FlashToast />
       </div>
     </ToastProvider>

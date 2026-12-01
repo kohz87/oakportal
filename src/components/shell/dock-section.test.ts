@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { dockSection } from "./dock-section";
 
 describe("dockSection", () => {
-  it("lights Home on the profile pages", () => {
-    expect(dockSection("/profile/signature")).toBe("home");
-    expect(dockSection("/profile/assistant")).toBe("home");
-    expect(dockSection("/score/questions")).toBe("home");
+  it("lights nothing on the profile pages, which belong to the avatar menu", () => {
+    expect(dockSection("/profile/signature")).toBeNull();
+    expect(dockSection("/profile/assistant")).toBeNull();
+    expect(dockSection("/score/questions")).toBeNull();
+  });
+  it("still lights Home on Home", () => {
+    expect(dockSection("/")).toBe("home");
   });
 
   it("lights the section of every other page, preview pages included", () => {

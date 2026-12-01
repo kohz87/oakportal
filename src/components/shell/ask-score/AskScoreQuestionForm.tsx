@@ -54,7 +54,7 @@ export function AskScoreQuestionForm({ path, title, companyId, placeholder, form
         <TextArea
           ref={textRef}
           name="question"
-          rows={2}
+          rows={1}
           required
           maxLength={2000}
           placeholder={placeholder}

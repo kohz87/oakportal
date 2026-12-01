@@ -2,10 +2,9 @@
 
 import { useEffect, type RefObject } from "react";
 import { holdInert } from "./hold-inert";
+import { hasNewerModal } from "./has-newer-modal";
+import { trapTargets } from "./trap-targets";
 import { visibleFocusables } from "./visible-focusables";
-
-// The app-root siblings that are made inert while a trapped panel is open.
-const ROOT_SIBLINGS = "#main, main, [data-app-root-sibling], nav.side, header.top";
 
 // Keeps Tab and Shift+Tab inside ref while active. Makes the app-root siblings inert (counted, see holdInert) and restores them after.
 export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean): void {
@@ -14,13 +13,12 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     if (!active || !container) return;
 
     // Never make inert an element that contains the trapped panel (for example a wrapper around it).
-    const siblings = Array.from(document.querySelectorAll<HTMLElement>(ROOT_SIBLINGS)).filter(
-      (el) => !el.contains(container),
-    );
-    const releaseInert = holdInert(siblings);
+    const releaseInert = holdInert(trapTargets(document, container));
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
+      // A newer dialog or panel opened on top owns Tab; this one stays out of its way.
+      if (hasNewerModal(container)) return;
       const focusables = visibleFocusables(container);
       if (focusables.length === 0) {
         event.preventDefault();

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type RefObject } from "react";
 import { FORM_SAVED_EVENT } from "./form-saved-event";
+import { markDirtyAfterEvent } from "./mark-dirty-after-event";
 import { DIALOG_DIRTY_EVENT } from "./mark-dialog-dirty";
 
 // True once something in the form has been changed by the person (typed, picked or ticked), and false again only once a save has
@@ -12,7 +13,7 @@ export function useDirtyForm(formRef: RefObject<HTMLFormElement | null>): boolea
     const form = formRef.current;
     if (!form) return;
     const changed = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest("[data-no-discard]") === null) setDirty(true);
+      if (event.target instanceof Element && event.target.closest("[data-no-discard]") === null) markDirtyAfterEvent(() => setDirty(true));
     };
     const picked = () => setDirty(true);
     const saved = () => setDirty(false);

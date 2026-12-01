@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { companyScopeCookie } from "./company-scope-cookie";
+import { sortCompanyOptions } from "./sort-company-options";
 import { ALL_COMPANIES } from "./shell-keys";
 import type { CompanyOption } from "./types";
 
@@ -28,7 +29,7 @@ export function CompanySelect({ companies, value }: CompanySelectProps) {
       emptyLabel="All companies"
       placeholder="Type to search all companies"
       clearOnEmpty={false}
-      options={companies.map((company) => ({ value: company.id, label: company.name }))}
+      options={sortCompanyOptions(companies).map((company) => ({ value: company.id, label: company.name }))}
       value={value === ALL_COMPANIES ? "" : value}
       onChange={handleChange}
     />

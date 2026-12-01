@@ -1,6 +1,6 @@
 /* Document vault: sticky page thumbnails, PDF page canvases, the view switch and the duplicate note.
    Everything else on these screens comes from documents.css, controls.css and data.css. */
-.vthumbs{position:sticky;top:16px;align-self:flex-start}
+.vthumbs{position:sticky;top:calc(var(--top-h,0px) + 16px);align-self:flex-start}
 .vpage{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-width:0}
 .vpage canvas{display:block;width:100%;height:auto;border-radius:10px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .vpage-empty{font-size:14px;color:var(--muted)}

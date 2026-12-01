@@ -123,3 +123,15 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 }
 /* The buttons at the end of a table row (Open, Edit, Remove) sit side by side and never wrap. */
 .row-acts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+/* A long name in a table cell never pushes the other columns or the row's buttons off the card: plain text stops at three lines
+   with an ellipsis, other content wraps inside a limited width (DataTable wraps each cell of a table without set column widths). */
+.cell-clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:60ch}
+.cell-wrap{max-width:60ch;overflow-wrap:anywhere}
+/* A column that never wraps (dates, pills, short names) still cannot be pushed wide by one very long value: it stops at about 34 characters with an ellipsis. */
+.t td.w-nowrap .cell-clip{display:block;text-overflow:ellipsis;white-space:nowrap;max-width:34ch}
+.t td.w-nowrap .cell-wrap{max-width:34ch;overflow:clip;overflow-clip-margin:6px;text-overflow:ellipsis}
+.cell-wrap>a:not([class]):not(:has(*)),.cell-wrap>a.row-link:not(:has(.pill)),.cell-wrap>b:not(:has(*)),.cell-wrap>span:not([class]):not(:has(*)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* A table that scrolls sideways keeps its action column (Edit, Remove) pinned at the right edge, so the buttons are always reachable. */
+@media(min-width:901px){.t-scroll table.t th.act,.t-scroll table.t td.act,.t-scroll table.t tr.click td.act{position:sticky;right:0;z-index:2;background:var(--card);box-shadow:-10px 0 8px -8px rgba(0,0,0,.12)}.t-scroll table.t tr.click:hover td.act{background:light-dark(#FAFAFB,#1D1D22)}}
+/* Phones and narrow windows: a row is a card, so a long name in a row link stops at three lines. */
+@media(max-width:900px){.cell-clip,.cell-wrap,.t td.w-nowrap .cell-clip,.t td.w-nowrap .cell-wrap{max-width:100%}table.t td{min-width:0}table.t td.tx a.row-link,table.t td.tx .cell-stack>a.row-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;max-width:100%}}

@@ -68,7 +68,7 @@ export function SearchPalette({ search }: SearchPaletteProps) {
   return (
     <Dialog open={open} onClose={() => setOpen(false)} label="Search" hideClose keepWhenTyped>
       <SearchBox
-        placeholder="Jump to a page, client, person, document or form"
+        placeholder="Jump to a page, client, person, document, form or deadline"
         aria-label="Search"
         autoComplete="off"
         value={query}

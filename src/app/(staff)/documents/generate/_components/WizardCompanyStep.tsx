@@ -37,15 +37,16 @@ export function WizardCompanyStep({ companies, selectedIds, query, onToggle, onQ
         <div className="list">
           {visible.map((company) => (
             <label key={company.id} className="li wiz-pick">
-              <span className="a">
-                <b>{company.name}</b>
-                <span>UEN {company.uen}</span>
-              </span>
               <input
                 type="checkbox"
                 checked={selectedIds.includes(company.id)}
                 onChange={() => onToggle(company.id)}
+                aria-label={"Choose " + company.name}
               />
+              <span className="a">
+                <b>{company.name}</b>
+                <span>UEN {company.uen}</span>
+              </span>
             </label>
           ))}
         </div>

@@ -19,7 +19,7 @@ const columns: DataColumn<Row>[] = [
   { key: "amount", label: "Amount", numeric: true },
 ];
 
-const cellsOf = (html: string) => [...html.matchAll(/<td[^>]*data-l="Name"[^>]*>(?:<a[^>]*>)?([^<]*)/g)].map((match) => match[1]);
+const cellsOf = (html: string) => [...html.matchAll(/<td[^>]*data-l="Name"[^>]*>(?:<(?:a|span|div)[^>]*>)*([^<]*)/g)].map((match) => match[1]);
 
 describe("DataTable", () => {
   it("sorts the rows it is given without regard to capitals and marks the active header", () => {
@@ -52,8 +52,8 @@ describe("DataTable", () => {
   });
   it("puts the whole-row link on the first cell that is not the tick box", () => {
     const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows.slice(0, 1)} rowHref={() => "/open"} />);
-    expect(html).toMatch(/data-l="Name"[^>]*><a class="row-link" href="\/open">Zeta/);
-    expect(html).not.toMatch(/data-l="Select"[^>]*><a/);
+    expect(html).toMatch(/data-l="Name"[^>]*><div class="cell-wrap"><a class="row-link" href="\/open">Zeta/);
+    expect(html).not.toMatch(/data-l="Select"[^>]*>(<div class="cell-wrap">)?<a/);
   });
   it("keeps a table with too many columns a table in a sideways-scrolling box instead of cards", () => {
     const many: DataColumn<Record<string, string>>[] = Array.from({ length: 14 }, (_, i) => ({ key: "k" + i, label: "C" + i }));
@@ -64,8 +64,17 @@ describe("DataTable", () => {
     const fits = renderToStaticMarkup(<DataTable columns={columns.slice(1)} rows={rows} columnWidths={{ name: 10, amount: "6rem" }} />);
     expect(fits).not.toContain("t-scroll");
   });
-  it("gives a cut-off cell its full text as the hover title", () => {
+  it("cuts a very long name in a table without set widths, so it cannot push the buttons off the card", () => {
+    const long = "W".repeat(200);
+    const html = renderToStaticMarkup(<DataTable columns={[columns[1]!]} rows={[{ select: "", name: long, amount: 1 }]} rowActions={() => <a href="/edit">Edit</a>} />);
+    expect(html).toContain('<span class="cell-clip">' + long + "</span>");
+    expect(html).toContain('data-full="' + long + '"');
+    expect(html).toContain('<th class="num act fx">');
+    expect(html).toContain('<td class="num act fx"><a href="/edit">Edit</a></td>');
+  });
+  it("keeps a cell's full text for the hover title, which TruncationTitles sets only when the text is actually cut", () => {
     const html = renderToStaticMarkup(<DataTable columns={[columns[1]!]} rows={rows.slice(0, 1)} columnWidths={{ name: 1 }} />);
-    expect(html).toContain('title="Zeta"');
+    expect(html).toContain('data-full="Zeta"');
+    expect(html).not.toContain('title="Zeta"');
   });
 });

@@ -11,6 +11,9 @@ import { FormError } from "../../../_shared/FormError";
 import { saveSpecimenAction } from "../actions/save-specimen-action";
 import { drawImageOnPad } from "../_lib/draw-image-on-pad";
 
+// The pad is drawn at twice its size, so it stays sharp when the card is wide or the screen is dense; it is shown at most twice its nominal width.
+const PAD_SCALE = 2;
+
 export interface SpecimenEditorProps {
   kind: SpecimenKind;
   /** Draw on the pad with a mouse or finger, or choose a PNG that is shown on the pad before it is saved. */
@@ -38,7 +41,7 @@ export function SpecimenEditor({ kind, mode, width, height, label, onDirtyChange
   useEffect(() => onDirtyChange?.(dataUrl !== ""), [dataUrl, onDirtyChange]);
 
   function wipe() {
-    canvasRef.current?.getContext("2d")?.clearRect(0, 0, width, height);
+    canvasRef.current?.getContext("2d")?.clearRect(0, 0, width * PAD_SCALE, height * PAD_SCALE);
     setDataUrl("");
     setProblem("");
   }
@@ -65,7 +68,7 @@ export function SpecimenEditor({ kind, mode, width, height, label, onDirtyChange
     const context = event.currentTarget.getContext("2d");
     if (!context) return;
     const point = position(event);
-    context.lineWidth = 2.5;
+    context.lineWidth = 2.5 * PAD_SCALE;
     context.lineCap = "round";
     context.strokeStyle = readCssToken("--sig-ink");
     context.lineTo(point.x, point.y);
@@ -108,9 +111,9 @@ export function SpecimenEditor({ kind, mode, width, height, label, onDirtyChange
       <canvas
         ref={canvasRef}
         className={mode === "draw" ? "spec-pad" : "spec-pad spec-pad-view"}
-        style={{ maxWidth: width }}
-        width={width}
-        height={height}
+        style={{ maxWidth: width * 2 }}
+        width={width * PAD_SCALE}
+        height={height * PAD_SCALE}
         aria-label={mode === "draw" ? "Draw your " + label + " here" : "Your chosen image, before it is saved"}
         onPointerDown={start}
         onPointerMove={move}
