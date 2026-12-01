@@ -56,8 +56,12 @@ src/lib/auth/session-cookie-name.ts — Picks the session cookie name for the cu
 src/lib/auth/session-cookie.ts — Cookie name and options (op_session)
 src/lib/auth/session-secret.ts — Reads SESSION_SECRET as key bytes
 src/lib/auth/session-token.test.ts — Tests for session tokens
+src/lib/auth/session-ttl-for.ts — sessionTtlFor(): how long a new session lasts (12 hours, or 14 days with Keep me signed in)
+src/lib/auth/session-ttl-for.test.ts — Test: the two session lifetimes
+src/lib/auth/seen-cookie-name.ts — Name of the "was signed in" marker cookie (outlives a remembered session, so the sign-in page can say the session ended)
+src/lib/auth/no-access-message.ts — The error text for a membership or workspace that is gone, shared by requireCtx and the staff layout
 src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
-src/lib/auth/session-ttl.ts — Session lifetime (12 h)
+src/lib/auth/session-ttl.ts — Session lifetimes: 12 hours, 14 days with Keep me signed in, and 30 days for the "was signed in" marker
 src/lib/auth/set-session-cookie.ts — Sets the session cookie; the remember flag decides between a persistent and a session cookie
 src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
 src/lib/auth/verify-password.ts — re-export of the password/verify-password function
@@ -309,6 +313,7 @@ src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
 
 ## src/lib/workspace
 src/lib/workspace/first-active-ctx.ts — Oldest ACTIVE membership as Ctx
+src/lib/workspace/last-used-ctx.ts — The workspace the person used last (from their newest sessions) as Ctx, else the oldest active one
 src/lib/workspace/is-workspace-member.ts — True when a user is an active member of the caller's workspace (owner checks in services)
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
@@ -655,6 +660,12 @@ src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry ma
 ## prisma/schema
 
 src/lib/score/assert-no-sensitive-text.ts — Refuses ID-number-shaped text and secrets in a Score body.
+src/lib/score/read-ask-score-delivery.ts — Reads from a question's pageContext whether it is still being sent or failed to send
+src/lib/score/ask-score-send-failed.ts — askScoreSendFailed(): whether a question never reached Score (marked failed, or "sending" for over a minute, counted from its latest send)
+src/lib/score/ask-score-send-failed.test.ts — Test: failed, still sending, stale sending, a Retry of an old question, answered
+src/lib/score/ask-score-row-not-sent.ts — askScoreRowNotSent(): the same check on a saved row, for Earlier questions, the downloads and the Home strip
+src/lib/score/read-ask-score-send-state.ts — readAskScoreSendMarks(): the send marks (state, latest send time, failure reason) in a question's pageContext
+src/lib/score/read-ask-score-page-context.ts — readAskScorePageContext(): the page a question was asked from, as saved in its row
 src/lib/score/is-cloud-metadata-address.ts — Names the cloud IPv6 metadata address (fd00:ec2::254) that stays refused even for a listed origin
 src/lib/score/is-score-tls-error.ts — Tells a certificate-not-trusted TLS failure from other network errors
 src/lib/score/assert-score-host.ts — Allows loopback for Score, a private address for a listed SCORE_TRIGGER_ORIGINS https origin, otherwise applies the connector host rule.

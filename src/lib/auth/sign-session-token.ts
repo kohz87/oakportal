@@ -3,9 +3,9 @@ import { sessionSecret } from "./session-secret";
 import { SESSION_TTL_MS } from "./session-ttl";
 
 // Signs a session JWT (HS256) whose only claim of interest is the Session row id.
-export async function signSessionToken(sid: string): Promise<string> {
+export async function signSessionToken(sid: string, ttlMs: number = SESSION_TTL_MS): Promise<string> {
   const key = sessionSecret();
-  const expiresAt = Math.floor((Date.now() + SESSION_TTL_MS) / 1000);
+  const expiresAt = Math.floor((Date.now() + ttlMs) / 1000);
   return new SignJWT({ sid })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()

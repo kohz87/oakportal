@@ -6,13 +6,25 @@ const NOW = new Date("2026-11-30T03:15:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
 const MIN = 60_000;
 
-function turn(createdAt: Date, answer: string | null = null): Pick<AskScoreTurn, "answer" | "createdAt"> {
-  return { answer, createdAt };
+function turn(createdAt: Date, answer: string | null = null, delivery: AskScoreTurn["delivery"] = null, sendingAt: Date | null = null): Pick<AskScoreTurn, "answer" | "createdAt" | "delivery" | "sendingAt"> {
+  return { answer, createdAt, delivery, sendingAt };
 }
 const delay = (turns: ReturnType<typeof turn>[], extra: { watchedMs?: number; failures?: number } = {}) =>
   askScorePollDelay({ turns, now: NOW, watchedMs: 0, failures: 0, ...extra });
 
 describe("askScorePollDelay", () => {
+  it("keeps polling a question Retry has just sent again, though it was asked long ago", () => {
+    expect(delay([turn(ago(5 * MIN), null, "sending", ago(5_000))])).toBe(4_000);
+    expect(delay([turn(ago(20 * MIN), null, null, ago(5_000))])).toBe(4_000);
+  });
+
+  it("keeps polling a question that is still sending, and stops for one that was not sent", () => {
+    expect(delay([turn(ago(5_000), null, "sending")])).toBe(4_000);
+    expect(delay([turn(ago(5_000), null, "failed")])).toBeNull();
+    // Marked sending for over a minute: the send is over, so it counts as not sent.
+    expect(delay([turn(ago(2 * MIN), null, "sending")])).toBeNull();
+  });
+
   it("polls every 4 s for a question under 2 minutes old, then every 10 s", () => {
     expect(delay([turn(ago(5_000))])).toBe(4_000);
     expect(delay([turn(ago(119_000))])).toBe(4_000);

@@ -23,6 +23,8 @@ export const handToScoreSchema = z.object({
 
 export const askScoreSchema = z.object({
   question: z.string().trim().min(1, "Type a question first.").max(2000, "Keep the question under 2,000 characters."),
+  // The id of a question that could not be sent, when the person chose Retry: the send reuses that question.
+  retryId: idText.optional(),
   pageContext: z.object({
     // A path on this app only: "//host" and "/\\host" would read as another host.
     path: z.string().trim().min(1).max(500).regex(/^\/(?![/\\])/, "Use a path on this app."),

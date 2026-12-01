@@ -1,9 +1,10 @@
 import type { AskScoreTurn } from "@/lib/score/ask-score-turn";
 import { ASK_SCORE_TIMING } from "./ask-score-timing";
+import { askScoreSendFailed } from "@/lib/score/ask-score-send-failed";
 import { askScoreWatchOver } from "./ask-score-watch-over";
 
 export interface AskScorePollDelayInput {
-  turns: readonly Pick<AskScoreTurn, "answer" | "createdAt">[];
+  turns: readonly Pick<AskScoreTurn, "answer" | "createdAt" | "delivery" | "sendingAt">[];
   /** Server time (the window's copy of it), so a wrong clock in the browser cannot change a question's age. */
   now: Date;
   /** Time since the window opened or the newest question was sent, whichever is later; a duration, so it needs no server time. */
@@ -22,7 +23,9 @@ export function askScorePollDelay({ turns, now, watchedMs, failures }: AskScoreP
   let youngest: number | null = null;
   for (const turn of turns) {
     if (turn.answer) continue;
-    const age = now.getTime() - new Date(turn.createdAt).getTime();
+    // Not sent: nothing will arrive for it, so it needs no reloads.
+    if (askScoreSendFailed(turn, now)) continue;
+    const age = now.getTime() - new Date(turn.sendingAt ?? turn.createdAt).getTime();
     if (age >= t.staleMs) continue;
     if (youngest === null || age < youngest) youngest = age;
   }

@@ -12,7 +12,7 @@ import { changePasswordSchema } from "./schemas";
 
 // For the signed-in person changing their own password. Requires the current password.
 // Revokes every session of the user and returns a fresh token; the caller sets the cookie.
-export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token: string }> {
+export async function changePassword(ctx: Ctx, input: unknown, options: { remember?: boolean } = {}): Promise<{ token: string }> {
   const userId = ctx.userId;
   if (userId === null) throw new PermissionError("Sign in to continue.");
   const { currentPassword, newPassword } = parseOrThrow(changePasswordSchema, input);
@@ -42,7 +42,7 @@ export async function changePassword(ctx: Ctx, input: unknown): Promise<{ token:
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    const token = await createSession({ userId, workspaceId: ctx.workspaceId, ip: ctx.ip }, tx);
+    const token = await createSession({ userId, workspaceId: ctx.workspaceId, ip: ctx.ip, remember: options.remember ?? false }, tx);
     await writeAudit(tx, ctx, {
       action: "PASSWORD_CHANGED",
       resource: "users",

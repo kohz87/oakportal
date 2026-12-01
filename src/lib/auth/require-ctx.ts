@@ -4,6 +4,7 @@ import { clientIp } from "@/lib/http/client-ip";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { ctxForMembership } from "./ctx-for-membership";
+import { NO_ACCESS_MESSAGE } from "./no-access-message";
 import { readSession } from "./read-session";
 
 // Outside a request (a script or test) there are no headers, so no address.
@@ -26,7 +27,7 @@ export const requireCtx = cache(async (options: RequireCtxOptions = {}): Promise
     throw new PermissionError("Password change required");
   }
   const ctx = await ctxForMembership(loaded.user.id, loaded.session.workspaceId);
-  if (!ctx) throw new PermissionError("You no longer have access to this workspace.");
+  if (!ctx) throw new PermissionError(NO_ACCESS_MESSAGE);
   // The address comes from the socket header server.mjs signs for every request (never a client-sent one), so audit rows name
   // where the request came from. Behind a proxy that is the proxy's address, unless TRUST_PROXY=true makes the forwarded one count.
   return { ...ctx, sessionId: loaded.session.id, actorName: loaded.user.name, ip: await requestIp() };

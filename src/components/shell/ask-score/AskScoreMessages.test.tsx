@@ -8,7 +8,7 @@ import { AskScoreMessages } from "./AskScoreMessages";
 const NOW = new Date("2026-11-30T03:15:00Z");
 
 function turn(id: string, question: string, answer: string | null, over: Partial<AskScoreTurn> = {}): AskScoreTurn {
-  return { id, question, answer, answeredAt: answer ? NOW : null, createdAt: NOW, status: "SENT", ...over };
+  return { id, question, answer, answeredAt: answer ? NOW : null, createdAt: NOW, status: "SENT", delivery: null, sendingAt: null, failureReason: null, ...over };
 }
 
 describe("AskScoreMessages", () => {
@@ -93,5 +93,17 @@ describe("AskScoreMessages", () => {
     expect(html).not.toContain("<img");
     expect(html).not.toContain("<b>bold</b>");
     expect(html).toContain("&lt;img src=x");
+  });
+
+  it("shows Sending while the call to Score is in flight, and Retry with the question kept when it failed", () => {
+    const sending = renderToStaticMarkup(<AskScoreMessages turns={[turn("q5", "Who owes us money?", null, { delivery: "sending" })]} scoreUrl={null} now={NOW} watchOver={false} onRetry={() => undefined} />);
+    expect(sending).toContain("Sending");
+    expect(sending).not.toContain("Retry");
+    const failed = renderToStaticMarkup(<AskScoreMessages turns={[turn("q5", "Who owes us money?", null, { delivery: "failed", failureReason: "The saved Score secret can't be read. Enter it again in Setup › MCP." })]} scoreUrl={null} now={NOW} watchOver={false} onRetry={() => undefined} />);
+    expect(failed).toContain("Who owes us money?");
+    expect(failed).toContain("send this question to Score");
+    expect(failed).toContain("Retry");
+    expect(failed).toContain("Enter it again in Setup");
+    expect(failed).not.toContain("Thinking");
   });
 });

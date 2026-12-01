@@ -153,4 +153,12 @@ describe("middleware on the staff surface", () => {
     vi.stubEnv("APP_SURFACE", "staff");
     expect(passesThrough(middleware(request("/change-password", "signed-token")))).toBe(true);
   });
+
+  it("tells a person whose session cookie has gone that the session ended, only when a was-signed-in marker is left", () => {
+    const withMarker = middleware(new NextRequest("http://localhost/money/fx", { headers: { cookie: "op_session-seen=1" } }));
+    expect(withMarker.headers.get("location")).toContain("/login?expired=1&next=%2Fmoney%2Ffx");
+    const stranger = middleware(request("/money/fx"));
+    expect(stranger.headers.get("location")).toContain("/login?next=%2Fmoney%2Ffx");
+    expect(stranger.headers.get("location")).not.toContain("expired");
+  });
 });

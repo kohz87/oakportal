@@ -6,7 +6,7 @@ import type { AskScoreHistoryRow } from "@/lib/score/ask-score-history";
 import { askScoreHistoryStatus } from "@/lib/score/ask-score-history-status";
 import { formatDateTime } from "@/lib/time/format-date-time";
 
-const STATUS = { answered: ["green", "Answered"], queued: ["amber", "Queued"], waiting: ["blue", "Waiting for Score"] } as const;
+const STATUS = { answered: ["green", "Answered"], queued: ["amber", "Queued"], waiting: ["blue", "Waiting for Score"], "not sent": ["red", "Not sent"] } as const;
 
 // One question with Score's answer under it, drawn as Markdown like in the window. Client side because ScoreMarkdown is.
 export function QuestionHistoryItem({ row }: { row: AskScoreHistoryRow }) {

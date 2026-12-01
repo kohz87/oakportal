@@ -26,9 +26,10 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
   if (!ctx) redirect("/login?next=" + encodeURIComponent("/change-password"));
 
   try {
-    const { token } = await changePassword(ctx, { currentPassword, newPassword });
+    const remember = await readRememberChoice();
+    const { token } = await changePassword(ctx, { currentPassword, newPassword }, { remember });
     // The new session keeps the choice made at sign-in: no "Keep me signed in" means a browser-session cookie.
-    await setSessionCookie(token, await readRememberChoice());
+    await setSessionCookie(token, remember);
   } catch (err) {
     if (err instanceof ValidationError) {
       return { error: err.fieldErrors.newPassword?.[0] ?? err.message };

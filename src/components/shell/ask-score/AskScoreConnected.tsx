@@ -49,6 +49,7 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
   const latest = useRef(0);
   const formRef = useRef<HTMLFormElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const retryRef = useRef<HTMLInputElement>(null);
 
   const serverNow = useCallback(() => new Date(clock.current.server + (Date.now() - clock.current.local)), []);
 
@@ -57,10 +58,17 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
     setRefreshing(true);
     inFlight.current = true;
     let loaded: AskScoreList | null = null;
+    // A load that has not answered in 15 s counts as failed, so Refresh is never left disabled waiting for it.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), ASK_SCORE_TIMING.loadTimeoutMs);
+    });
     try {
-      loaded = await listAskScoreAction();
+      loaded = await Promise.race([listAskScoreAction(), timedOut]);
     } catch {
       // Offline, a dropped connection or a redeploy: the same as a failed load.
+    } finally {
+      clearTimeout(timer);
     }
     // A newer load owns the state and the flags; this one's result, good or bad, is dropped.
     if (mine !== latest.current) return;
@@ -115,6 +123,15 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
     formRef.current?.requestSubmit();
   }
 
+  // Sends a question that did not reach Score again: the text comes back from its row, and the form tells the server which
+  // row it is, so the question stays one row in the list.
+  function retry(turn: AskScoreTurn) {
+    if (!textRef.current || !retryRef.current || formRef.current?.dataset.pending === "true") return;
+    textRef.current.value = turn.question;
+    retryRef.current.value = turn.id;
+    formRef.current?.requestSubmit();
+  }
+
   return (
     <>
       <div className="sp-body">
@@ -137,7 +154,7 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
             {refreshing ? "Refreshing…" : "Refresh"}
           </Button>
         </div>
-        <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} now={now} watchOver={watchOver || failures >= ASK_SCORE_TIMING.maxFailures} />
+        <AskScoreMessages turns={turns} scoreUrl={scoreBaseUrl} now={now} watchOver={watchOver || failures >= ASK_SCORE_TIMING.maxFailures} onRetry={retry} />
         <AskScoreSuggestions questions={askScoreSuggestions(path, companyId)} onPick={pick} />
         <ButtonLink href="/score/questions" variant="ghost" size="sm" className="ask-earlier">
           Earlier questions
@@ -151,6 +168,7 @@ export function AskScoreConnected({ path, title, companyId, scoreBaseUrl, clears
           placeholder={"Ask Score about " + (companyId ? "this client" : "anything") + "…"}
           formRef={formRef}
           textRef={textRef}
+          retryRef={retryRef}
           onAsked={() => {
             watchStart.current = Date.now();
             setWatchOver(false);

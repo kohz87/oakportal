@@ -129,7 +129,7 @@ describe("argon2 accounts", () => {
 describe("sessions", () => {
   it("treats an expired session row as signed out", async () => {
     const { ws, user } = await setupMember();
-    const token = await createSession({ userId: user.id, workspaceId: ws.id });
+    const token = await createSession({ userId: user.id, workspaceId: ws.id, remember: false });
     expect(await loadSessionByToken(token)).not.toBeNull();
     const sid = await verifySessionToken(token);
     await db.session.update({ where: { id: sid! }, data: { expiresAt: new Date(Date.now() - 1000) } });
@@ -138,7 +138,7 @@ describe("sessions", () => {
 
   it("returns null for a revoked session", async () => {
     const { ws, user } = await setupMember();
-    const token = await createSession({ userId: user.id, workspaceId: ws.id });
+    const token = await createSession({ userId: user.id, workspaceId: ws.id, remember: false });
     await revokeSession((await verifySessionToken(token))!);
     expect(await loadSessionByToken(token)).toBeNull();
   }, TIMEOUT);

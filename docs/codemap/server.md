@@ -1147,7 +1147,7 @@ src/server/intake/appliers/read-request-recipients.ts — Reads the contact ids 
 src/server/intake/format-list-entry.ts — Text for one entry of a list value in the intake review.
 src/server/mcp/tools/send-envelope-proposal.ts — MCP tool send_envelope_proposal: proposes sending a ready draft envelope
 src/server/score/app-link.ts — Absolute Oakportal link from APP_URL.
-src/server/score/ask-score.ts — Sends a question through the ASK_SCORE trigger.
+src/server/score/ask-score.ts — Saves a question, sends it through the ASK_SCORE trigger and waits for the call (the window saves first and sends after its reply)
 src/server/score/assert-score-person.ts — Refuses agents and system work.
 src/server/score/assert-trigger-address-allowed.ts — Host rule for a trigger address written as an IP at save time (LAN only when its https origin is listed).
 src/server/score/build-ask-payload.ts — Body for an Ask Score question (company name, never an id; recordId is the question's own id).
@@ -1158,6 +1158,14 @@ src/server/score/clear-ask-score.ts — Clear in the Ask Score window: sets hidd
 src/server/score/export-ask-score-history.ts — The person's own questions for a download, newest first, capped at 5000
 src/server/score/build-hand-payload.ts — Dispatches to the payload builder for each kind.
 src/server/score/call-score-trigger.ts — Decrypts the secret, calls the trigger and records the outcome.
+src/server/score/ask-score-failure-reason.ts — A short plain-English reason a send failed, and its code for the audit trail
+src/server/score/audit-ask-score-delivery.ts — One audit row for each send of a question: sent with job or queue id, or failed with the reason code
+src/server/score/claim-ask-score-send.ts — Takes a failed question for a new send only if its row is unchanged and unanswered, so two Retry clicks cannot both pass
+src/server/score/deliver-ask-score.ts — Sends a saved Ask Score question within 30 s, records sent, queued or failed (with a reason) on its row and audits it, a retry too
+src/server/score/mark-ask-score-delivery.ts — Updates where a question is on its way to Score (sending, failed, or taken) on its row
+src/server/score/prepare-ask-score.ts — Checks and saves an Ask Score question (marked sending, or reusing a failed row on Retry) before anything is sent
+src/server/score/with-score-deadline.ts — Waits for a call to Score for at most a set time, then fails with a timeout
+src/server/score/with-score-deadline.test.ts — Test: answers in time, never answers, fails first
 src/server/score/can-hand-to-score.ts — Whether the hand-to-Score button shows: person, trigger on, can read the records.
 src/server/score/hand-to-score.ts — Hands one record to Score.
 src/server/score/list-ask-score-history.ts — One page (25) of the person's own Ask Score questions, hidden included, newest first, with search

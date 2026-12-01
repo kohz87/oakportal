@@ -1,6 +1,6 @@
 import { db } from "@/lib/db/client";
 import { signSessionToken } from "./session-token";
-import { SESSION_TTL_MS } from "./session-ttl";
+import { sessionTtlFor } from "./session-ttl-for";
 import type { SessionClient } from "./session-client";
 
 export type CreateSessionInput = {
@@ -8,19 +8,22 @@ export type CreateSessionInput = {
   workspaceId: string;
   ip?: string;
   userAgent?: string;
+  /** "Keep me signed in" was ticked: the session (and its cookie) last 14 days, not 12 hours. */
+  remember: boolean;
 };
 
 // Inserts the Session row and returns the signed token to store in the cookie.
 export async function createSession(input: CreateSessionInput, client: SessionClient = db): Promise<string> {
+  const ttlMs = sessionTtlFor(input.remember);
   const row = await client.session.create({
     data: {
       userId: input.userId,
       workspaceId: input.workspaceId,
-      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      expiresAt: new Date(Date.now() + ttlMs),
       ip: input.ip ?? null,
       userAgent: input.userAgent ?? null,
     },
     select: { id: true },
   });
-  return signSessionToken(row.id);
+  return signSessionToken(row.id, ttlMs);
 }
