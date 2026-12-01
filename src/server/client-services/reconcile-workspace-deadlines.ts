@@ -10,6 +10,8 @@ export type WorkspaceReconcileTotals = {
   redated: number;
   cancelled: number;
   kept: number;
+  rulesAttached: number;
+  linked: number;
   failures: { clientServiceId: string; message: string }[];
   warnings: string[];
 };
@@ -29,7 +31,7 @@ export async function reconcileWorkspaceDeadlines(ctx: Ctx, scope: ReconcileScop
     },
     select: { id: true },
   });
-  const totals: WorkspaceReconcileTotals = { services: services.length, created: 0, redated: 0, cancelled: 0, kept: 0, failures: [], warnings: [] };
+  const totals: WorkspaceReconcileTotals = { services: services.length, created: 0, redated: 0, cancelled: 0, kept: 0, rulesAttached: 0, linked: 0, failures: [], warnings: [] };
   for (const service of services) {
     try {
       const result = await reconcileServiceDeadlines(ctx, { clientServiceId: service.id });
@@ -37,6 +39,8 @@ export async function reconcileWorkspaceDeadlines(ctx: Ctx, scope: ReconcileScop
       totals.redated += result.redated;
       totals.cancelled += result.cancelled;
       totals.kept += result.kept;
+      totals.rulesAttached += result.rulesAttached;
+      totals.linked += result.linked;
       for (const warning of result.warnings) if (!totals.warnings.includes(warning)) totals.warnings.push(warning);
     } catch (err) {
       totals.failures.push({ clientServiceId: service.id, message: errorMessage(err) });

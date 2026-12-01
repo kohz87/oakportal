@@ -44,10 +44,14 @@ export async function loadRosterSignals(
       where: { clientServiceId: { in: services.map((service) => service.id) }, isActive: true, deletedAt: null },
       select: { clientServiceId: true },
     }),
-    scoped.deadlineOccurrence.groupBy({
-      by: ["clientServiceId"],
-      where: { clientServiceId: { in: ids }, status: "OPEN", operativeDueDate: { lt: dayKeyToDbDate(today) } },
-      _count: { _all: true },
+    // A deadline counts for the service that owns it and for the one named as delivering it, as everywhere else.
+    scoped.deadlineOccurrence.findMany({
+      where: {
+        OR: [{ clientServiceId: { in: ids } }, { deliveryClientServiceId: { in: ids } }],
+        status: "OPEN",
+        operativeDueDate: { lt: dayKeyToDbDate(today) },
+      },
+      select: { clientServiceId: true, deliveryClientServiceId: true },
     }),
     showBilling
       ? scoped.billingOccurrence.findMany({
@@ -57,7 +61,10 @@ export async function loadRosterSignals(
       : Promise.resolve([]),
   ]);
   const withFeeLine = new Set(feeLines.map((line) => line.clientServiceId));
-  const overdueBy = new Map(overdue.map((row) => [row.clientServiceId, row._count._all]));
+  const overdueBy = new Map<string, number>();
+  for (const row of overdue) {
+    for (const id of new Set([row.clientServiceId, row.deliveryClientServiceId])) if (id) overdueBy.set(id, (overdueBy.get(id) ?? 0) + 1);
+  }
   const byCompany: RosterSignals["byCompany"] = new Map();
   for (const companyId of companyIds) byCompany.set(companyId, { warnings: [], billing: null });
   const warningsByService: RosterSignals["warningsByService"] = new Map();

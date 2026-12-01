@@ -22,6 +22,10 @@ describe("buildDeadlineWhere", () => {
     expect(clause).not.toHaveProperty("operativeDueDate");
   });
 
+  it("puts a deadline under a service when the service owns it or delivers it", () => {
+    expect(clauses({ serviceId: "s1" })).toContainEqual({ OR: [{ clientServiceId: "s1" }, { deliveryClientServiceId: "s1" }] });
+  });
+
   it("counts Overdue as open and due before today", () => {
     expect(clauses({ overdue: true }).find((entry) => entry.status === "OPEN")?.operativeDueDate).toHaveProperty("lt");
   });

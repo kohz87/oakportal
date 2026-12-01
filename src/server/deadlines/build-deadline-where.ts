@@ -46,6 +46,7 @@ export function buildDeadlineWhere(filters: DeadlineFilters): Prisma.DeadlineOcc
     and.push({ status: "OPEN", operativeDueDate: { gte: sgToday() }, OR: [{ filingStatusUnconfirmed: true }, { periodProvisional: true }] });
   }
   if (filters.ruleCodes && filters.ruleCodes.length > 0) and.push({ cycle: { rule: { code: { in: filters.ruleCodes } } } });
-  if (filters.serviceId) and.push({ clientServiceId: filters.serviceId });
+  // A deadline belongs to a service when it owns it or is delivered by it.
+  if (filters.serviceId) and.push({ OR: [{ clientServiceId: filters.serviceId }, { deliveryClientServiceId: filters.serviceId }] });
   return { AND: and };
 }

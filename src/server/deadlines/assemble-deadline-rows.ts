@@ -23,7 +23,7 @@ export async function assembleDeadlineRows(
       select: { id: true, name: true, ownerUserId: true },
     }),
     scoped.clientService.findMany({
-      where: { id: { in: unique(occurrences.map((o) => o.clientServiceId)) } },
+      where: { id: { in: unique(occurrences.flatMap((o) => [o.clientServiceId, o.deliveryClientServiceId])) } },
       select: { id: true, serviceName: true, familyName: true, status: true },
     }),
     scoped.serviceCycle.findMany({
@@ -46,7 +46,8 @@ export async function assembleDeadlineRows(
   return toPlain(
     occurrences.map((occ, i) => {
       const company = companyById.get(occ.companyId);
-      const service = occ.clientServiceId ? serviceById.get(occ.clientServiceId) : undefined;
+      const serviceId = occ.clientServiceId ?? occ.deliveryClientServiceId;
+      const service = serviceId ? serviceById.get(serviceId) : undefined;
       const cycle = cycleById.get(occ.cycleId);
       const rule = cycle ? ruleById.get(cycle.ruleId) : undefined;
       const dueDay = storedDayKey(occ.operativeDueDate);

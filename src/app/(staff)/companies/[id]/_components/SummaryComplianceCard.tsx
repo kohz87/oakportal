@@ -18,6 +18,7 @@ export function SummaryComplianceCard({ view, data }: SummaryComplianceCardProps
   const c = view.company;
   const fye = fyeLabel(c.financialYearEndDay, c.financialYearEndMonth);
   const rows = data.deadlines ?? [];
+  const hasActiveService = (data.services ?? []).some((s) => s.status === "ACTIVE");
   return (
     <Card title="Compliance" subtitle={fye ? "Built from the " + fye + " year end" : "Built from the year end"} actions={<Link href="/deadlines">Matrix</Link>}>
       <div className="list">
@@ -33,7 +34,7 @@ export function SummaryComplianceCard({ view, data }: SummaryComplianceCardProps
             />
           );
         })}
-        {rows.length === 0 ? <div className="empty">No deadlines</div> : null}
+        {rows.length === 0 ? <div className="empty">{hasActiveService ? "No open deadlines." : "No open deadlines yet. They appear once this company has a service with deadline rules."}</div> : null}
       </div>
     </Card>
   );
