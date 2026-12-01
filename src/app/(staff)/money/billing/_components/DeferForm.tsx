@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { addCalendarDays } from "@/lib/deadlines/add-calendar-days";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
@@ -19,6 +20,7 @@ export interface DeferFormProps {
 // Moves the expected date of one open occurrence. The calculated date is kept in the record.
 export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(deferOccurrenceAction, null);
+  useSavedToast(state, "Occurrence deferred");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

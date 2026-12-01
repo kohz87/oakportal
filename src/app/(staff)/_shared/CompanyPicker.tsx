@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { searchCompanyOptionsAction } from "./search-company-options-action";
 import { cx } from "@/components/ui/cx";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import { useFieldLabelId } from "@/components/ui/use-field-label-id";
 import { companyPickerKeyAction } from "./company-picker-key-action";
 import { revealScrollTop } from "./reveal-scroll-top";
@@ -94,6 +95,8 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
     setTyped(false);
     setFound(null);
     onChange?.(row.value, row.value ? row.label : undefined);
+    // Picking from the list fires no input event, so the dialog or page around it is told by hand that something changed.
+    if (input.current) markDialogDirty(input.current);
   };
   const close = () => {
     setOpen(false);

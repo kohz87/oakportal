@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -10,6 +11,7 @@ import { markTaskFailedAction } from "../../actions/mark-task-failed-action";
 export function MarkFailedForm({ taskId }: { taskId: string }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(markTaskFailedAction, null);
+  useSavedToast(state, "Task marked as failed");
   const messages = failureMessages(state);
   const formRef = useRef<HTMLFormElement>(null);
   // The menu stays open while the form is filled in (so an error shows); once the task is marked failed it closes.

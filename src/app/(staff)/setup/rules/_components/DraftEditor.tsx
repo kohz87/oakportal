@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -33,6 +34,7 @@ export interface DraftEditorProps {
 // The open draft of a rule. Edits stay in the form until Save draft; the server checks the revision and the whole definition.
 export function DraftEditor(props: DraftEditorProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(updateDraftAction, null);
+  useSavedToast(state, "Draft saved");
   const [name, setName] = useState(props.name);
   const [description, setDescription] = useState(props.description);
   const [recurrence, setRecurrence] = useState<RecurrenceDraft>(() => recurrenceDraftOf(props.recurrence));
@@ -88,7 +90,6 @@ export function DraftEditor(props: DraftEditorProps) {
         <Button size="sm" icon="plus" onClick={milestones.add}>Add milestone</Button>
       </div>
       <FormErrorList state={state} inlinePrefixes={["definition.milestones.", "definition.parameters.", "definition.recurrence."]} />
-      {state && state.ok ? <p className="foot-note" role="status">Draft saved.</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending || hasLocalErrors}>Save draft</Button>
       </div>

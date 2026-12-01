@@ -1,8 +1,10 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { useRevealNewRow } from "../../../_shared/use-reveal-new-row";
 import { addOfficerAction } from "../actions/add-officer-action";
 import { formErrorText } from "./form-error-text";
 import { formErrors } from "./form-errors";
@@ -20,6 +22,8 @@ export interface AddOfficerFormProps {
 
 export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(addOfficerAction, null);
+  useSavedToast(state, "Officer added");
+  useRevealNewRow(state);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

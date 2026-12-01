@@ -3,6 +3,7 @@
 import { summariseFieldErrors } from "@/lib/validation/summarise-field-errors";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import type { Ctx } from "@/lib/ctx/types";
 import "@/lib/validation/install-zod-messages";
@@ -53,5 +54,6 @@ export async function createContactAction(_state: ActionState, formData: FormDat
     return mapActionError(err);
   }
   revalidatePath("/contacts");
+  await setFlashMessage("contact-created");
   redirect("/contacts/" + contactId);
 }

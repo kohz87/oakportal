@@ -852,6 +852,7 @@ tests/integration/workspace-restore-older.test.ts — New tests for older, requi
 tests/integration/agency-approval-flow.test.ts — integration: billing and delete proposals through applyProposal need the underlying permission
 tests/integration/agent-act-guards.test.ts — integration: each guarded service passes only its own act tool (8 acts) and refuses other agents
 tests/integration/contacts-similar-names.test.ts — Integration test: loose name matching in Review duplicates and the Add contact possible-match check
+tests/integration/flash-and-new-row-ids.test.ts — Tests that a redirecting save leaves a flash message and saves that add a row return its id
 tests/integration/mcp-act-ctx.test.ts — integration: runMcpTool gives agentAct only to act tools; act inputs carry idempotencyKey; one act never opens another tool's guard
 tests/integration/mcp-act-email.test.ts — integration: send_client_email recipients, refusals and outbox
 tests/integration/mcp-act-receipts.test.ts — integration: act idempotency receipts run once and replay

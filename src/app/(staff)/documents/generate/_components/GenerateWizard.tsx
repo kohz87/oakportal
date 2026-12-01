@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Card, PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
 import { masterFieldKeys } from "../_lib/master-field-keys";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
@@ -47,6 +47,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
       : INITIAL_WIZARD_STATE,
   );
+  // What was last saved as a draft (or the start): refreshing or leaving with anything different asks first, because the batch lives only in this page.
+  const [savedAs, setSavedAs] = useState(() => JSON.stringify(state));
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -156,11 +158,15 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   return (
     <>
+      <UnsavedChangesGuard dirty={!finished && JSON.stringify(state) !== savedAs} />
       <PageHead
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
-        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={setDraftId} />}
+        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={(id, sent) => {
+          setDraftId(id);
+          setSavedAs(JSON.stringify(sent));
+        }} />}
       />
       {finished ? null : <WizardDraftsCard drafts={savedDrafts} activeId={draftId} />}
       <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />

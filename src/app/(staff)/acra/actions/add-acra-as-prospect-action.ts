@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { setFlashMessage } from "@/lib/ui/set-flash-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, ValidationError } from "@/lib/errors";
 import { createCompany } from "@/server/companies/create-company";
@@ -41,5 +42,6 @@ export async function addAcraAsProspectAction(
     throw err;
   }
   revalidatePath("/companies");
+  await setFlashMessage("prospect-added");
   redirect("/companies/" + companyId);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea } from "@/components/ui";
 import { FieldMessages } from "../../../_shared/FieldMessages";
@@ -15,6 +16,7 @@ export interface WaiveFormProps {
 // Waives one open occurrence. The reason is kept in the audit log.
 export function WaiveForm({ occurrenceId, onDone }: WaiveFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(waiveOccurrenceAction, null);
+  useSavedToast(state, "Occurrence waived");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

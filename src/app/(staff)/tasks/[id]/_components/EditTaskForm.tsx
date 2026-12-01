@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
+import { useActionState, useRef } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextArea, TextInput, WarnedDateInput, type SelectOption } from "@/components/ui";
+import { Button, Field, SelectInput, TextArea, TextInput, UnsavedChangesGuard, WarnedDateInput, useDirtyForm, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { failureMessages } from "../../../_shared/field-error-messages";
 import { updateTaskAction } from "../../actions/update-task-action";
@@ -29,8 +30,12 @@ const PRIORITY_OPTIONS: SelectOption[] = [
 export function EditTaskForm(props: EditTaskFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(updateTaskAction, null);
   const messages = failureMessages(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useSavedToast(state, "Task saved", formRef);
+  const dirty = useDirtyForm(formRef);
   return (
-    <form action={formAction} className="stack">
+    <form ref={formRef} action={formAction} className="stack">
+      <UnsavedChangesGuard dirty={dirty} />
       <input type="hidden" name="taskId" value={props.taskId} />
       <Field label="Title">
         <TextInput name="title" required maxLength={300} defaultValue={props.title} />
@@ -57,7 +62,6 @@ export function EditTaskForm(props: EditTaskFormProps) {
           {message}
         </p>
       ))}
-      {state?.ok ? <p role="status" className="foot-note row-center">Saved.</p> : null}
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>
           Save changes

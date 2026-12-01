@@ -14,7 +14,7 @@ export interface DeadlineDrawerFrameProps {
 export function DeadlineDrawerFrame({ closeHref, children }: DeadlineDrawerFrameProps) {
   const router = useRouter();
   return (
-    <Drawer open label="Deadline" onClose={() => router.push(closeHref, { scroll: false })}>
+    <Drawer open hideClose label="Deadline" onClose={() => router.push(closeHref, { scroll: false })}>
       {children}
       <DrawerClose href={closeHref} label="Close deadline panel" />
     </Drawer>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ButtonLink, Card, ChipGroup, StatRow } from "@/components/ui";
+import { ButtonLink, Card, ChipGroup, StatRow, UnsavedChangesGuard, useDirtyForm } from "@/components/ui";
 import type { FormAction, ActionState } from "../../_shared/action-result";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
@@ -30,6 +30,7 @@ const SHOWN_KEYS = ["fullName", "nationality", "identificationType", "idNumber",
 export function ContactForm({ mode, action, initial, cancelHref }: ContactFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
   const [contactType, setContactType] = useState<string>(initial?.contactType ?? "INDIVIDUAL");
+  const dirty = useDirtyForm(formProps.ref);
   const hintId = useId();
   const errors = state && !state.ok ? state.fieldErrors : {};
   const corporate = contactType === "CORPORATE";
@@ -49,6 +50,7 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
   );
   return (
     <form {...formProps}>
+      <UnsavedChangesGuard dirty={dirty} />
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       {mode === "create" ? <PossibleMatchWarning matches={possible.matches} /> : null}
       {mode === "create" && possible.warned ? (

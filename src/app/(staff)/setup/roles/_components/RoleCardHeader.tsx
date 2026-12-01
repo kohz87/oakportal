@@ -34,7 +34,7 @@ export function RoleCardHeader({ role, canRename, canDelete, canSave }: RoleCard
         <span className="acts">
           {canRename ? <Button size="sm" onClick={() => setRenaming(true)}>Rename</Button> : null}
           {canDelete && role.memberCount === 0 ? (
-            <FormActionButton label="Delete role" variant="danger" action={deleteRoleAction} fields={{ roleId: role.id }} />
+            <FormActionButton label="Delete role" doneText="Role deleted" variant="danger" action={deleteRoleAction} fields={{ roleId: role.id }} />
           ) : null}
           {canDelete && role.memberCount > 0 ? (
             <span className="foot-note">Move its {role.memberCount} {role.memberCount === 1 ? "person" : "people"} before deleting</span>

@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Button } from "./Button";
-import { Dialog } from "./Dialog";
+import { DialogFrame } from "./DialogFrame";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -36,8 +36,9 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
   return (
-    <Dialog open={open} onClose={onCancel} label={title}>
+    <DialogFrame open={open} onClose={onCancel} label={title} panelRef={panelRef}>
       <h2>{title}</h2>
       {children}
       {error ? (
@@ -53,6 +54,6 @@ export function ConfirmDialog({
           {confirmLabel}
         </Button>
       </div>
-    </Dialog>
+    </DialogFrame>
   );
 }

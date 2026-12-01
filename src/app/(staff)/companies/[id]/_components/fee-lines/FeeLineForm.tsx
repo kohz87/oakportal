@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
@@ -25,6 +26,7 @@ export interface FeeLineFormProps {
 export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLineFormProps) {
   const action = line ? updateFeeLineAction : createFeeLineAction;
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, null);
+  useSavedToast(state, "Fee saved");
   const tiers = line ? parseTieredPricing(line.tieredPricing) : null;
   const [tiered, setTiered] = useState(Boolean(tiers));
   useEffect(() => {

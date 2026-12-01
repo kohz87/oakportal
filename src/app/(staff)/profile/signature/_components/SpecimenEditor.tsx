@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent, type PointerEvent } from "react";
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { Button } from "@/components/ui";
+import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import { readCssToken } from "@/lib/ui/read-css-token";
 import type { SpecimenKind } from "@/server/profile/schemas";
 import { FormError } from "../../../_shared/FormError";
@@ -22,6 +24,7 @@ export function SpecimenEditor({ kind, width, height, label }: SpecimenEditorPro
   const [dataUrl, setDataUrl] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [state, action, pending] = useActionState(saveSpecimenAction, null);
+  useSavedToast(state, kind === "signature" ? "Signature saved" : "Initials saved");
 
   function position(event: PointerEvent<HTMLCanvasElement>) {
     const canvas = event.currentTarget;
@@ -54,6 +57,7 @@ export function SpecimenEditor({ kind, width, height, label }: SpecimenEditorPro
   function finish(event: PointerEvent<HTMLCanvasElement>) {
     if (!drawing.current) return;
     drawing.current = false;
+    markDialogDirty(event.currentTarget);
     setDataUrl(event.currentTarget.toDataURL("image/png"));
   }
 
@@ -102,7 +106,6 @@ export function SpecimenEditor({ kind, width, height, label }: SpecimenEditorPro
       </div>
       {uploadError ? <p className="form-error full" role="alert">{uploadError}</p> : null}
       <FormError state={state} />
-      {state?.ok ? <p className="mut" role="status">Saved.</p> : null}
     </form>
   );
 }

@@ -46,7 +46,7 @@ export default async function Page({ params }: PageProps) {
           draft ? (
             <PublishVersionButton versionId={draft.id} version={draft.version} stageCount={rows.length} />
           ) : (
-            <FormActionButton label="Open a new draft" action={openDraftAction} fields={{ pipelineId: pipeline.id }} icon="plus" />
+            <FormActionButton label="Open a new draft" doneText="Draft opened" action={openDraftAction} fields={{ pipelineId: pipeline.id }} icon="plus" />
           )
         }
       />

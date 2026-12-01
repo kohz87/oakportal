@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { FormError } from "@/app/(staff)/_shared/FormError";
@@ -29,6 +30,7 @@ const PROVIDER_OPTIONS: SelectOption[] = [
 // Add or edit one account-to-accounting-system mapping.
 export function MappingForm({ action, mapping, accounts, companies, onDone, onCancel }: MappingFormProps) {
   const [state, formAction, pending] = useActionState(action, null);
+  useSavedToast(state, "Mapping saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

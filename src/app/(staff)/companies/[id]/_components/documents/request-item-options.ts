@@ -1,4 +1,4 @@
-// The checklist the request dialog offers. The first DEFAULT_CHECKED_ITEMS are ticked when it opens.
+// The checklist the request panel offers. Nothing is ticked when it opens, so a request is never sent to the wrong person or for the wrong documents by accident.
 export const REQUEST_ITEM_OPTIONS: readonly string[] = [
   "Bank statements, last 2 months",
   "Signed financial statements",
@@ -7,8 +7,6 @@ export const REQUEST_ITEM_OPTIONS: readonly string[] = [
   "Tenancy agreement",
   "Payroll register",
 ];
-
-export const DEFAULT_CHECKED_ITEMS = 2;
 
 export const DEFAULT_REQUEST_MESSAGE =
   "Please upload the documents below. You can take a photo or upload a PDF. Thank you!";

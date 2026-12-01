@@ -39,6 +39,9 @@
 .chip{display:inline-flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;text-decoration:none;height:34px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px light-dark(#E4E4E7,#34343B);background:var(--card);font-weight:600;font-size:13.5px;color:var(--muted);cursor:pointer}
 .chip.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+/* A field that must be filled in carries a red star after its label (the browser's "required" attribute is the source, so no label needs editing). The label wrapper turns into a block so the star sits on the same line. */
+.field:has(:is(input,select,textarea)[required])>span[id]{display:block!important}
+.field:has(:is(input,select,textarea)[required])>span[id]::after{content:" *";color:var(--red);font-weight:700}
 /* A field that holds a checkbox is a row: box then label text. */
 .field.row-center{flex-direction:row;align-items:center;font-weight:500;color:var(--ink);font-size:14px}
 .field:has(>input[type=checkbox]){flex-direction:row;align-items:center;font-weight:500;color:var(--ink);font-size:14px}

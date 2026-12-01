@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -20,6 +21,7 @@ export interface LinkContactFormProps {
 export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(linkContactAction, null);
   const result = state as LinkContactResult | null;
+  useSavedToast(result?.ok && result.linked ? result : null, "Contact linked");
   useEffect(() => {
     if (result?.ok && result.linked) onDone();
   }, [result, onDone]);

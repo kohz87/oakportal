@@ -8,11 +8,12 @@ import { mapActionError } from "../../../_shared/map-action-error";
 import { revalidateCompany } from "./revalidate-company";
 
 // Adds an officer. A typed ID number is encrypted by the service; only its last four digits are shown afterwards.
-export async function addOfficerAction(_previous: unknown, formData: FormData): Promise<ActionResult> {
+export async function addOfficerAction(_previous: unknown, formData: FormData): Promise<ActionResult<{ id: string }>> {
   const companyId = formText(formData, "companyId") ?? "";
+  let row: { id: string };
   try {
     const ctx = await requireCtx();
-    await addOfficer(ctx, {
+    row = await addOfficer(ctx, {
       companyId,
       role: formText(formData, "role"),
       name: formText(formData, "name"),
@@ -27,5 +28,5 @@ export async function addOfficerAction(_previous: unknown, formData: FormData): 
     return mapActionError(err);
   }
   revalidateCompany(companyId);
-  return { ok: true };
+  return { ok: true, id: row.id };
 }

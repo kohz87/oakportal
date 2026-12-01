@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -20,6 +21,7 @@ export interface RenameFormProps {
 // The saved PDF and the vault copy keep the name they were made with.
 export function RenameForm({ documentId, title, onDone }: RenameFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(useToastedAction(renameGeneratedAction, actionFailureText), null);
+  useSavedToast(state, "Document renamed");
   const [typed, setTyped] = useState(title);
   useEffect(() => {
     if (state?.ok) onDone();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { lockPageScroll } from "./lock-page-scroll";
 import { registerOverlay } from "./register-overlay";
 import { useErrorIntoView } from "./useErrorIntoView";
 import { useFocusTrap } from "./useFocusTrap";
@@ -24,16 +25,18 @@ export function useOverlay(open: boolean, panelRef: RefObject<HTMLElement | null
     const panel = panelRef.current;
     // Focus goes to the first field. When the opener was clicked (no keyboard focus ring on it), the field takes no ring either.
     const quiet = previous !== null && !previous.matches(":focus-visible");
-    const firstField = panel ? visibleFocusables(panel)[0] : undefined;
+    const firstField = panel ? visibleFocusables(panel).find((el) => !el.hasAttribute("data-overlay-close")) : undefined;
     (firstField ?? panel)?.focus(quiet ? ({ focusVisible: false } as FocusOptions) : undefined);
     // With dialogs open inside dialogs, Escape closes only the top one.
     const entry = registerOverlay();
+    const unlockPage = lockPageScroll();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && entry.isTop()) closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       entry.release();
+      unlockPage();
       document.removeEventListener("keydown", onKey);
       previous?.focus();
     };

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EmptyState, Icon, Pill } from "@/components/ui";
+import { REVEAL_ROW_EVENT } from "@/components/ui/reveal-new-row";
 import { accountTypeLabel } from "@/server/coa/account-type-label";
 import type { CompanyOption } from "@/server/coa/list-company-options";
 import type { AccountDto } from "@/server/coa/to-account-dto";
@@ -19,6 +20,18 @@ export interface AccountTreeProps {
 // time (the first by default), with its accounts indented under it. A child row opens its edit dialog on click.
 export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
   const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
+  // A new account is searched for by id (see revealNewRow); when it lands in a group that is closed, that group opens.
+  useEffect(() => {
+    const openHome = () => {
+      const wanted = document.documentElement.dataset.revealRow;
+      const home = wanted ? groups.find((group) => group.root.id === wanted || group.children.some((node) => node.id === wanted)) : undefined;
+      if (home) setOpenId(home.root.id);
+    };
+    openHome();
+    // The page may refresh before or after the search starts, so look again when it starts.
+    document.addEventListener(REVEAL_ROW_EVENT, openHome);
+    return () => document.removeEventListener(REVEAL_ROW_EVENT, openHome);
+  }, [groups]);
   if (groups.length === 0) return <EmptyState title="No accounts yet" description="Use Add account to start your chart of accounts." />;
   return (
     <div className="list">
@@ -26,7 +39,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
         const open = openId === root.id;
         return (
           <div key={root.id} className="coa-group">
-            <div className="li boxed coa-row">
+            <div className="li boxed coa-row" data-row-id={root.id}>
               <button
                 type="button"
                 className="coa-head"
@@ -46,7 +59,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
             </div>
             {open
               ? children.map((node) => (
-                  <div key={node.id} className={"li boxed coa-row coa-node coa-depth-" + Math.min(node.depth - 1, 6)}>
+                  <div key={node.id} data-row-id={node.id} className={"li boxed coa-row coa-node coa-depth-" + Math.min(node.depth - 1, 6)}>
                     <AccountRowActions account={node} accounts={accounts} companies={companies}>
                       <span className="a">
                         <b>{node.code} · {node.name}</b>

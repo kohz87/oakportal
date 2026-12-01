@@ -8,6 +8,7 @@ import { allowedTaskActions } from "../[id]/_lib/allowed-task-actions";
 import { canMarkFailed } from "../[id]/_lib/can-mark-failed";
 import { outcomeForActionType } from "../[id]/_lib/outcome-for-action-type";
 import { TASK_ACTION_LABEL } from "../[id]/_lib/task-action-label";
+import { TASK_ACTION_DONE_TEXT } from "../[id]/_lib/task-action-done-text";
 import type { TaskDetailStage } from "../[id]/_lib/task-detail-types";
 import { CompleteStageNotes } from "../[id]/_components/CompleteStageNotes";
 import { untickedLabels } from "../[id]/_lib/unticked-labels";
@@ -52,22 +53,22 @@ export function TaskDrawerActions({ taskId, status, current, isLast }: TaskDrawe
             <CompleteStageNotes unticked={unticked} isLast={isLast} />
           </ConfirmActionButton>
         ) : (
-          <FormActionButton label={completeLabel} action={completeTaskStageAction} fields={{ stageId: current.id }} variant="primary" />
+          <FormActionButton label={completeLabel} action={completeTaskStageAction} fields={{ stageId: current.id }} variant="primary" doneText="Stage completed" />
         )
       ) : null}
       {resume ? (
-        <FormActionButton label={TASK_ACTION_LABEL.resume} action={setTaskStatusAction} fields={{ taskId, action: "resume" }} variant="primary" />
+        <FormActionButton label={TASK_ACTION_LABEL.resume} action={setTaskStatusAction} fields={{ taskId, action: "resume" }} doneText={TASK_ACTION_DONE_TEXT.resume} variant="primary" />
       ) : null}
       {actions.includes("reopen") ? (
-        <FormActionButton label={TASK_ACTION_LABEL.reopen} action={setTaskStatusAction} fields={{ taskId, action: "reopen" }} variant="primary" />
+        <FormActionButton label={TASK_ACTION_LABEL.reopen} action={setTaskStatusAction} fields={{ taskId, action: "reopen" }} doneText={TASK_ACTION_DONE_TEXT.reopen} variant="primary" />
       ) : null}
       {actions.includes("waitClient") ? (
-        <FormActionButton label={TASK_ACTION_LABEL.waitClient} action={setTaskStatusAction} fields={{ taskId, action: "waitClient" }} />
+        <FormActionButton label={TASK_ACTION_LABEL.waitClient} action={setTaskStatusAction} fields={{ taskId, action: "waitClient" }} doneText={TASK_ACTION_DONE_TEXT.waitClient} />
       ) : null}
       <HandToScoreSlot kind="PIPELINE_STEP" resource="tasks" resourceId={taskId} />
       <TaskMoreMenu>
         {actions.includes("pause") ? (
-          <FormActionButton label={TASK_ACTION_LABEL.pause} action={setTaskStatusAction} fields={{ taskId, action: "pause" }} />
+          <FormActionButton label={TASK_ACTION_LABEL.pause} action={setTaskStatusAction} fields={{ taskId, action: "pause" }} doneText={TASK_ACTION_DONE_TEXT.pause} />
         ) : null}
         {actions.includes("cancel") ? <CancelTaskButton taskId={taskId} /> : null}
         {canMarkFailed(status) ? <MarkFailedForm taskId={taskId} /> : null}

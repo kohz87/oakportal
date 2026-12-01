@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
@@ -24,6 +25,7 @@ const STATUS_OPTIONS = [
 // Edit service (mockup): the service and start date for reference, the status to change, and the hint. Ending asks for the end date.
 export function EditServiceForm({ clientServiceId, serviceName, status, startDay, onDone, onCancel }: EditServiceFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(changeServiceStatusAction, null);
+  useSavedToast(state, "Service updated");
   const [picked, setPicked] = useState(status);
   useEffect(() => {
     if (state?.ok) onDone();

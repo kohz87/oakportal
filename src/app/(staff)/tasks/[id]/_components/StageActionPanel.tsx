@@ -25,9 +25,9 @@ export function StageActionPanel({ stage, scoreOn, approvalMode = "NONE", taskHa
   return (
     <div className="stack">
       <p className="foot-note">{text}</p>
-      {stage.actionType === "FORM_REQUEST" && !stage.linkedRecordId ? <FormActionButton label="Send the form" action={sendStageFormAction} fields={fields} variant="primary" /> : null}
-      {stage.actionType === "DOCUMENT_REQUEST" && !stage.linkedRecordId ? <FormActionButton label="Send the request" action={sendStageRequestAction} fields={fields} variant="primary" /> : null}
-      {stage.actionType === "CREATE_SERVICE" ? <FormActionButton label="Create the service" action={createStageServiceAction} fields={fields} variant="primary" /> : null}
+      {stage.actionType === "FORM_REQUEST" && !stage.linkedRecordId ? <FormActionButton label="Send the form" doneText="Form sent" action={sendStageFormAction} fields={fields} variant="primary" /> : null}
+      {stage.actionType === "DOCUMENT_REQUEST" && !stage.linkedRecordId ? <FormActionButton label="Send the request" doneText="Request sent" action={sendStageRequestAction} fields={fields} variant="primary" /> : null}
+      {stage.actionType === "CREATE_SERVICE" ? <FormActionButton label="Create the service" doneText="Service created" action={createStageServiceAction} fields={fields} variant="primary" /> : null}
       {stage.actionType === "AGENT_STEP" && stage.decidedAt ? (
         <>
           {stage.decisionNote ? <p className="foot-note">{(stage.decidedByName ?? "Score") + ": " + stage.decisionNote}</p> : null}
@@ -41,7 +41,7 @@ export function StageActionPanel({ stage, scoreOn, approvalMode = "NONE", taskHa
       ) : null}
       {stage.actionType === "AGENT_STEP" && !stage.linkedRecordId ? (
         scoreOn ? (
-          <FormActionButton label="Hand to Score" action={handStageToScoreAction} fields={fields} variant="primary" />
+          <FormActionButton label="Hand to Score" doneText="Handed to Score" action={handStageToScoreAction} fields={fields} variant="primary" />
         ) : (
           <p className="foot-note">Score is switched off, so this stage cannot be handed over. Complete it by hand.</p>
         )

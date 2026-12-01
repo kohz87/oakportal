@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, SelectInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -17,6 +18,7 @@ export interface OwnerFormProps {
 // Owner picker: any member of the workspace, or unassigned. Closes the dialog once saved.
 export function OwnerForm({ companyId, ownerUserId, ownerOptions, onDone }: OwnerFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(assignCompanyOwnerAction, null);
+  useSavedToast(state, "Owner changed");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

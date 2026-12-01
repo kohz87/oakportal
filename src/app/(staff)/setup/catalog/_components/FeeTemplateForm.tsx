@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import type { FeeTemplateRow } from "@/server/billing/fee-templates/list-fee-templates";
@@ -33,6 +34,7 @@ const TIER_ROWS = 5;
 // Add or change one default fee on a variant. Errors stay on the form. Tiers are optional for postpaid fees.
 export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveFeeTemplateAction, null);
+  useSavedToast(state, "Default fees saved");
   const tiers = template ? parseTieredPricing(template.tieredPricing) : null;
   const [tiered, setTiered] = useState(Boolean(tiers));
   useEffect(() => {

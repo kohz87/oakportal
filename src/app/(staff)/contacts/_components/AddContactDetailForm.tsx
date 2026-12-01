@@ -19,7 +19,7 @@ const SHOWN_KEYS = ["detailType", "value", "label"];
 
 // Adds an email, phone or web address to a contact. A wrong value says so under the value, and nothing typed is lost.
 export function AddContactDetailForm({ contactId, onDone }: { contactId: string; onDone: () => void }) {
-  const { state, blocked, formProps } = useKeptForm<ActionState>(addContactDetailAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(addContactDetailAction, null, "Detail added");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

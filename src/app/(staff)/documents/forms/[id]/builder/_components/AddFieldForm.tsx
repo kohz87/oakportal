@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
@@ -10,6 +11,7 @@ import { CHOICE_TYPES, FIELD_TYPE_OPTIONS } from "../../../_lib/field-type-label
 // Adds a question at the end of the form. Choices are read only for choice types.
 export function AddFieldForm({ formId, onClose }: { formId: string; onClose: () => void }) {
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(addFormFieldAction, null);
+  useSavedToast(state, "Question added");
   const [type, setType] = useState("SHORT_TEXT");
   return (
     <form action={formAction} className="stack">

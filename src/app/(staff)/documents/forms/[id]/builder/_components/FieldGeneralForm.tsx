@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { useActionState, useState } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
@@ -29,6 +30,7 @@ export interface FieldGeneralFormProps {
 // Wording, required, the choices for a choice question, and a condition on an earlier question.
 export function FieldGeneralForm({ formId, field, earlierFields }: FieldGeneralFormProps) {
   const [state, formAction, pending] = useActionState<FormActionState, FormData>(updateFormFieldAction, null);
+  useSavedToast(state, "Question saved");
   const [conditionKey, setConditionKey] = useState(field.condition?.fieldKey ?? "");
   const isChoice = CHOICE_TYPES.includes(field.type);
   const conditionOptions = [{ value: "", label: "Always shown" }, ...earlierFields.map((f) => ({ value: f.key, label: f.label }))];

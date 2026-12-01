@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -25,6 +26,7 @@ export interface FamilyFormProps {
 // Create or edit a service family. Errors stay on the form.
 export function FamilyForm({ family, onDone }: FamilyFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveFamilyAction, null);
+  useSavedToast(state, "Family saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

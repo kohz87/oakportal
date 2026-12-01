@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -16,6 +17,7 @@ export interface SetPeriodFormProps {
 
 export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(confirmFinancialPeriodAction, null);
+  useSavedToast(state, "Period saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
@@ -25,6 +26,7 @@ export interface ConnectorFormProps {
 // The configure form. Saving keeps the drawer open on error and closes it on success.
 export function ConnectorForm({ connector, initialType, onDone, onCancel }: ConnectorFormProps) {
   const [state, formAction, pending] = useActionState(saveConnectorAction, null);
+  useSavedToast(state, "Connector saved");
   const [type, setType] = useState<ConnectorType>(connector?.type ?? initialType);
   useEffect(() => {
     if (state?.ok) onDone();

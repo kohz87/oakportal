@@ -8,13 +8,15 @@ import { createAccount } from "@/server/coa/create-account";
 import { readAccountForm } from "../_lib/read-account-form";
 
 // Adds an account to the chart.
-export async function createAccountAction(_previous: ActionState, formData: FormData): Promise<ActionResult> {
+export async function createAccountAction(_previous: ActionState, formData: FormData): Promise<ActionResult<{ id: string }>> {
+  let createdId = "";
   try {
     const ctx = await requireCtx();
-    await createAccount(ctx, readAccountForm(formData));
+    const account = await createAccount(ctx, readAccountForm(formData));
+    createdId = account.id;
   } catch (err) {
     return mapActionError(err);
   }
   revalidatePath("/money/coa");
-  return { ok: true };
+  return { ok: true, id: createdId };
 }
