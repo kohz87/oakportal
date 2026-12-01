@@ -21,7 +21,7 @@ export function VaultViewTabs({ params }: VaultViewTabsProps) {
         return (
           <Link
             key={view.value}
-            href={buildVaultHref(params, { view: view.value, folder: "", q: "" })}
+            href={buildVaultHref(params, { view: view.value, folder: "", q: "", sort: undefined })}
             className={cx(on && "on")}
             aria-current={on ? "page" : undefined}
           >

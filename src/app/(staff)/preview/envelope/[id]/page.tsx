@@ -51,6 +51,9 @@ export default async function Page({
   const now = new Date();
   const link = publicSigningCtx(ctx.workspaceId, "Preview", chosen.id);
   const session = await loadSigningSession(link, { recipientId: chosen.id, accessVerified: true, now });
+  // The one-time agreement and code come first for a real signer. Staff are not asked for them: the preview opens on the document
+  // itself (frozen), so the file and the fields to fill in can be checked.
+  const shown = session.state === "consent" || session.state === "code" ? { ...session, state: "sign" as const } : session;
   return (
     <>
       {header}
@@ -70,13 +73,20 @@ export default async function Page({
           </nav>
         ) : null}
       </PreviewBanner>
+      {shown === session ? null : (
+        <p className="foot-note pv-note">
+          A signer is first asked to agree and, if the envelope needs it, enter a code. This preview skips that and opens on what {chosen.name} sees next: the document and where they sign.
+        </p>
+      )}
       <div className="pv-stage">
-        <SigningPageView
-          token=""
-          link={{ ctx: link, envelopeId: id, recipientId: chosen.id, accessVerified: true, session, now }}
-          notice={null}
-          preview={{ envelopeId: id }}
-        />
+        <div className="pv-phone">
+          <SigningPageView
+            token=""
+            link={{ ctx: link, envelopeId: id, recipientId: chosen.id, accessVerified: true, session: shown, now }}
+            notice={null}
+            preview={{ envelopeId: id }}
+          />
+        </div>
       </div>
     </>
   );

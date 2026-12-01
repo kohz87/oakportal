@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cx } from "@/components/ui/cx";
 import { normalizePath, pageForPath, pagesInSection } from "@/lib/nav/routes";
 import { currentTabPage } from "./resolve-tab-page";
+import { badgeText } from "./badge-text";
 import { pageBadge } from "./page-badge";
 import { SetupTabs } from "./SetupTabs";
 import type { BadgeMap } from "./types";
@@ -38,7 +39,7 @@ export function SectionTabs({ badges = {} }: SectionTabsProps) {
             render: (inMenu: boolean) => (
               <Link href={page.path} className={inMenu ? undefined : cx("sn", on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
                 {inMenu ? page.label : <span className="sn-l" data-text={page.label}>{page.label}</span>}
-                {badge ? <span className={cx("n", badge.tone === "red" && "red")}>{badge.count}</span> : null}
+                {badge ? <span className={cx("n", badge.tone === "red" && "red")} title={badgeText(badge)}>{badge.count}</span> : null}
               </Link>
             ),
           };

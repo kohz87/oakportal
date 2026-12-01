@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { cx } from "@/components/ui/cx";
 import type { NavPage } from "@/lib/nav/routes";
+import { badgeText } from "./badge-text";
 import { pageBadge } from "./page-badge";
 import type { BadgeMap } from "./types";
 import { PriorityNav } from "./PriorityNav";
@@ -30,7 +31,7 @@ export function SubPagePills({ group, pages, currentId, badges }: SubPagePillsPr
           render: (inMenu: boolean) => (
             <Link href={page.path} className={cx(!inMenu && on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
               {page.label}
-              {badge ? <span className="n">{badge.count}</span> : null}
+              {badge ? <span className="n" title={badgeText(badge)}>{badge.count}</span> : null}
             </Link>
           ),
         };

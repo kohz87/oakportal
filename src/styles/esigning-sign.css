@@ -30,3 +30,9 @@
 }
 .sgn-box-label { padding: 0 6px; font: 600 12px Geist, sans-serif; color: #18181B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
+/* Staff preview of the signing page: a frame with a 390px inside width (a phone), so the page is checked at the width a signer has. It is a size
+   container, so rules written for a narrow screen (the container rule below) apply to what is inside it, whatever the staff window's width. */
+.pv-phone{container-type:inline-size;box-sizing:content-box;width:min(390px,calc(100% - 44px));border:10px solid var(--ink);border-radius:34px;padding:12px;background:var(--bg);overflow:hidden}
+.pv-phone .phone-page{width:100%}
+@container (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
+.pv-note{text-align:center}

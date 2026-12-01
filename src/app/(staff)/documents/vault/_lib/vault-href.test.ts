@@ -22,4 +22,12 @@ describe("readVaultListParams and buildVaultHref", () => {
       "/documents/vault?status=duplicates&category=CONTRACTS&companyId=c1",
     );
   });
+
+  it("keeps the sort in every link, in both directions", () => {
+    const params = readVaultListParams({ sort: "companyName", dir: "desc", status: "review" });
+    expect(params.sort).toEqual({ key: "companyName", dir: "desc" });
+    expect(buildVaultHref(params, { status: "failed" })).toBe("/documents/vault?status=failed&sort=companyName&dir=desc");
+    expect(buildVaultHref(readVaultListParams({ sort: "category" }))).toBe("/documents/vault?sort=category");
+    expect(readVaultListParams({ sort: "amount" }).sort).toBeUndefined();
+  });
 });

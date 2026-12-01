@@ -901,3 +901,4 @@ tests/integration/deadline-list-sort.test.ts — Tests for deadline-list-sort
 tests/integration/service-deadline-setup.test.ts — Tests for service-deadline-setup
 tests/integration/task-resume-sort.test.ts — Tests for task-resume-sort
 tests/integration/deadline-list-sort-order.test.ts — Tests for deadline-list-sort-order
+tests/integration/vault-esign-lists.test.ts — integration tests for the vault queue sort, company-limited contact options, indexed text, and the envelope list sort

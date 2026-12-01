@@ -1712,6 +1712,12 @@ src/server/vault/sync-version-latest.ts — Keeps the isLatest flag of the repla
 src/server/vault/file-vault-document-without-reading.ts — Service: file a pending document without reading (permission, audit, history)
 src/server/vault/leave-filed-not-read.ts — Helper: leaves FILED_NOT_READ for pending review when a financial reading is saved
 src/server/vault/move-vault-document-back-to-review.ts — Undo of File without reading: FILED_NOT_READ back to Pending review (vault:approve, audit, history event)
+src/server/vault/vault-sort-keys.ts — the vault queue columns that sort the list
+src/server/vault/has-vault-ai.ts — whether the workspace has an AI connector that can read vault documents
+src/server/vault/has-indexed-vault-text.ts — whether any vault page has text, so search inside can explain an empty result
+src/server/vault/sort-vault-ids.ts — the ids of one page of the vault queue in a column sort order
+src/server/vault/vault-file-kind.ts — what the vault viewer and Split treat a file as, from its stored file type (shared by the button and the split action)
+src/server/vault/vault-file-kind.test.ts — tests for vaultFileKind
 src/server/backups/read-archive-or-refuse.ts — Turns archive errors into a `ValidationError`.
 src/server/backups/restore-schemas.ts — Zod schema (backup id, password, typed `RESTORE`).
 src/server/backups/restore-workspace-backup.ts — The restore service.
@@ -1788,6 +1794,9 @@ src/server/esigning/public/lost-completion-claim.ts — Error that rolls back th
 src/server/esigning/public/notify-completion-certificate.test.ts — CC and extra copy get no certificate link
 src/server/esigning/public/restricted-document-label.ts — Neutral label for a signers-only document
 src/server/esigning/with-send-guard.ts — In-process guard against two parallel mail sends for the same envelope or signer
+src/server/esigning/envelope-sort-keys.ts — the envelope list columns that sort it
+src/server/esigning/sort-envelope-ids.ts — the ids of one page of envelopes in a column sort order
+src/server/esigning/load-envelope-page.ts — one page of envelope rows, newest first or in a column sort order
 src/server/admin-identity/check-agent-member-change.ts — raw-client check that an agent member change is not on the token creator, the last Admin or an MCP-granted role
 src/server/billing/date-rules.test.ts — Test for the billing defer date and reversed date range rules
 src/server/billing/describe-occurrence-for-agent.ts — reads a billing occurrence for an agent proposal: status, expected day and label

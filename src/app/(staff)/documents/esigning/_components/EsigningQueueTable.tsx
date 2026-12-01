@@ -9,6 +9,7 @@ import {
   DataTable,
   StatusPill,
   type DataColumn,
+  type DataTableSort,
   useColumnVisibility,
 } from "@/components/ui";
 import { signedText, type EnvelopeListRow } from "./envelope-list-row";
@@ -17,7 +18,7 @@ const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "status", label: "Status", render: (row) => <StatusPill status={row.status} /> },
   { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
   { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : <span className="mut">Ad hoc</span>) },
-  { key: "signedCount", label: "Details", render: (row) => signedText(row) },
+  { key: "signedCount", sortable: false, label: "Details", render: (row) => signedText(row) },
   { key: "sentAt", label: "Sent", render: (row) => row.sentText },
   { key: "createdAt", label: "Created", render: (row) => row.createdText },
 ];
@@ -37,10 +38,12 @@ export interface EsigningQueueTableProps {
   /** The words for an empty list, and the Clear button when a search or tab emptied it. */
   empty: EmptyDescription;
   emptyAction: ReactNode;
+  /** The order now and the list's own link, so a header can sort it (the signing count does not sort). */
+  sort: DataTableSort;
 }
 
 // The envelope table. The envelope name opens the envelope; the Columns button chooses which columns show.
-export function EsigningQueueTable({ rows, search, views, empty, emptyAction }: EsigningQueueTableProps) {
+export function EsigningQueueTable({ rows, search, views, empty, emptyAction, sort }: EsigningQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
@@ -50,6 +53,7 @@ export function EsigningQueueTable({ rows, search, views, empty, emptyAction }: 
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}
         rows={rows}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/esigning/" + row.id}
         emptyText={empty.title}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Card, Field, SelectInput } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, SelectInput } from "@/components/ui";
 import type { FinancialModelOptions } from "@/server/vault/financial/financial-types";
 import { FinancialUploadOptionsPanel, type UploadOptionsValue } from "../../_components/financial/FinancialUploadOptionsPanel";
 import { runUploadQueue } from "../_lib/run-upload-queue";
@@ -57,6 +57,9 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
   }
 
   const waiting = files.filter((item) => item.status === "waiting").length;
+  // Without an AI connector there is nothing to choose about reading, so those options are left out.
+  const hasAi = models.models.length > 0;
+  const sent = files.some((item) => item.status === "done" || item.status === "duplicate");
   const mergeTooBig = options.merge && waiting > 1 && waitingBytes(files) > MAX_MERGE_BATCH_BYTES;
   const change = (patch: Partial<UploadOptionsValue>) => setOptions((current) => ({ ...current, ...patch }));
   return (
@@ -74,7 +77,7 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
         />
       </Field>
       <VaultDropZone onFiles={addFiles} disabled={running} />
-      <UploadChoiceChips value={options} disabled={running} onChange={change} />
+      <UploadChoiceChips value={options} disabled={running} hasAi={hasAi} onChange={change} />
       {files.length > 0 ? (
         <div className="list">
           {files.map((item) => (
@@ -95,20 +98,23 @@ export function VaultUploadPanel({ companies, categories, models }: VaultUploadP
           <Button onClick={() => setOptions((current) => ({ ...current, merge: false }))}>Send the files one at a time, without merging</Button>
         </div>
       ) : null}
-      {waiting > 0 && !running ? (
-        <div className="acts">
+      <div className="acts">
+        {running ? null : <ButtonLink href="/documents/vault">{sent ? "Back to the vault" : "Cancel"}</ButtonLink>}
+        {waiting > 0 && !running ? (
           <Button variant="primary" icon="upload" disabled={mergeTooBig} onClick={() => void start(files)}>
             Start upload
           </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
       </div>
     </section>
-    <aside className="side-col">
-      <Card title="Extraction" actions={<UploadReadingMenu value={options} disabled={running} onChange={change} />}>
-        <FinancialUploadOptionsPanel models={models} value={options} disabled={running} onChange={change} />
-      </Card>
-    </aside>
+    {hasAi ? (
+      <aside className="side-col">
+        <Card title="Extraction" actions={<UploadReadingMenu value={options} disabled={running} onChange={change} />}>
+          <FinancialUploadOptionsPanel models={models} value={options} disabled={running} onChange={change} />
+        </Card>
+      </aside>
+    ) : null}
     </div>
   );
 }

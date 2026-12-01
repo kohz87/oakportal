@@ -17,6 +17,20 @@ describe("readEnvelopeListParams", () => {
   });
 });
 
+describe("the list sort", () => {
+  it("reads a sortable column and its direction, and ignores any other", () => {
+    expect(readEnvelopeListParams({ sort: "title", dir: "desc" }).sort).toEqual({ key: "title", dir: "desc" });
+    expect(readEnvelopeListParams({ sort: "sentAt" }).sort).toEqual({ key: "sentAt", dir: "asc" });
+    expect(readEnvelopeListParams({ sort: "signedCount" }).sort).toBeUndefined();
+  });
+
+  it("keeps the sort in the link, in both directions", () => {
+    const base = { tab: "all" as const, q: "", view: "table" as const, page: 1 };
+    expect(buildEnvelopeListHref({ ...base, sort: { key: "title", dir: "asc" } })).toBe("/documents/esigning?sort=title");
+    expect(buildEnvelopeListHref({ ...base, sort: { key: "createdAt", dir: "desc" } }, { tab: "wait" })).toBe("/documents/esigning?tab=wait&sort=createdAt&dir=desc");
+  });
+});
+
 describe("buildEnvelopeListHref", () => {
   const base = { tab: "all" as const, q: "", view: "table" as const, page: 1 };
 

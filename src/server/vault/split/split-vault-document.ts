@@ -11,6 +11,7 @@ import { discardStoredFile } from "../discard-stored-file";
 import { loadVaultDocumentRow } from "../load-vault-document-row";
 import { loadVaultPages } from "../load-vault-pages";
 import { sha256Hex } from "../sha256-hex";
+import { vaultFileKind } from "../vault-file-kind";
 import { assertValidRanges } from "./assert-valid-ranges";
 import { buildPartPdf } from "./build-part-pdf";
 import { buildSplitPartName } from "./build-split-part-name";
@@ -33,7 +34,8 @@ export async function splitVaultDocument(ctx: Ctx, input: unknown): Promise<Spli
   if (!ctx.userId) throw new PermissionError("Sign in to split documents.");
   const db = getScopedDb(ctx);
   const original = await loadVaultDocumentRow(db, valid.documentId);
-  if (original.document.documentType !== "PDF") {
+  const sourceFile = await db.storedFile.findFirst({ where: { id: original.document.fileId }, select: { mimeType: true } });
+  if (vaultFileKind(original.document.documentType, sourceFile?.mimeType) !== "PDF") {
     throw new ValidationError("Only PDF documents can be split.");
   }
   if (original.processing.pipelineStatus === "SPLIT_DONE") throw new ConflictError("This document was already split.");

@@ -9,6 +9,7 @@ import { loadFinancialSummaries } from "./load-financial-summaries";
 import { loadProcessingRows } from "./load-processing-rows";
 import { loadVaultStatusCounts } from "./load-vault-status-counts";
 import { buildVaultWhere } from "./vault-list-where";
+import { sortVaultIds } from "./sort-vault-ids";
 import { NO_RECORD_PIPELINE_STATUS, STATUS_FILTER_KEYS, type StatusFilterKey } from "./vault-status-groups";
 
 // The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text.
@@ -25,12 +26,8 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
   });
   const scoped = getScopedDb(ctx);
   const [found, total, counts] = await Promise.all([
-    scoped.document.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      skip: ((args.page ?? 1) - 1) * (args.limit ?? 200),
-      take: args.limit ?? 200,
-      select: {
+    (async () => {
+      const select = {
         id: true,
         fileName: true,
         documentType: true,
@@ -39,8 +36,15 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
         companyId: true,
         uploadedByName: true,
         createdAt: true,
-      },
-    }),
+      } as const;
+      if (!args.sort) {
+        return scoped.document.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip: ((args.page ?? 1) - 1) * (args.limit ?? 200), take: args.limit ?? 200, select });
+      }
+      // A column sort puts the whole match in order first, then the page's rows are read in that order.
+      const ids = await sortVaultIds(ctx, where, args.sort, args.page ?? 1, args.limit ?? 200);
+      const byId = new Map((await scoped.document.findMany({ where: { id: { in: ids } }, select })).map((row) => [row.id, row]));
+      return ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
+    })(),
     scoped.document.count({ where }),
     args.withCounts === false
       ? Promise.resolve(Object.fromEntries(STATUS_FILTER_KEYS.map((key) => [key, 0])) as Record<StatusFilterKey, number>)

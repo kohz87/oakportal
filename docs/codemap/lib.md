@@ -388,6 +388,10 @@ src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower 
 src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
 src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value
 src/lib/labels/code-label.ts — Plain words for any ALL_CAPS code (the one label map); other text is returned as it is
+src/lib/labels/is-code-file-name.ts — true for a file name that is only a machine code (a uuid or hex string)
+src/lib/labels/is-code-file-name.test.ts — tests for isCodeFileName
+src/lib/labels/readable-file-name.ts — the name a list shows for a file: code-like names read as category, company and date
+src/lib/labels/readable-file-name.test.ts — tests for readableFileName
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
@@ -1045,6 +1049,8 @@ src/lib/validation/far-future-date-message.test.ts — Test for the far-future d
 src/lib/validation/far-future-date-message.ts — A warning for a date more than five years from today, or null
 src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given when revealing an ID number (5 to 200 characters, trimmed)
 src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema
+src/lib/validation/looks-like-email.ts — a quick shape check for an email address typed in a form
+src/lib/validation/looks-like-email.test.ts — tests for looksLikeEmail
 
 ## template files in backups
 src/lib/backup/template-file-entry-name.ts — Archive entry name for one template file.
