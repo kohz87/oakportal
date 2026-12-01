@@ -4,6 +4,7 @@ import { NewMenu } from "./NewMenu";
 import { Notifications } from "./Notifications";
 import { ProfileMenu } from "./ProfileMenu";
 import { SearchTrigger } from "./SearchTrigger";
+import { TopBarPickers } from "./TopBarPickers";
 import { ThemeToggle } from "./ThemeToggle";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import type { CompanyOption, NotificationItem, ShellUser, WorkspaceOption } from "./types";
@@ -36,10 +37,12 @@ export function TopBar({
         <span className="mk" aria-hidden="true">O</span>
         <b>Oakportal</b>
       </Link>
-      {workspaces.length >= 2 ? (
-        <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} onSwitch={onSwitchWorkspace} />
-      ) : null}
-      <CompanySelect companies={companies} value={currentCompanyId} />
+      <TopBarPickers hasWorkspaces={workspaces.length >= 2} summary={companies.find((company) => company.id === currentCompanyId)?.name ?? "All companies"} filtered={companies.some((company) => company.id === currentCompanyId)}>
+        {workspaces.length >= 2 ? (
+          <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} onSwitch={onSwitchWorkspace} />
+        ) : null}
+        <CompanySelect companies={companies} value={currentCompanyId} />
+      </TopBarPickers>
       <SearchTrigger />
       <span className="sp">
         <NewMenu />

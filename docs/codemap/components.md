@@ -12,16 +12,17 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
-src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J or the open event); knows the open company from the path
+src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open event, ignored while a dialog is open); state in askScoreWindowReducer; knows the open company from the path
 src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
-src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
-src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise and Close (maximised is still the floating window, bigger); one not-connected block with Connect Score, or the connected body (AskScoreConnected)
+src/components/shell/ScoreFab.tsx — Round "Ask Score" button shown while the window is hidden (words on hover or focus)
+src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise (keeps the typed question) and Close (discards it); modal (focus trap, rest of the page inert, Escape minimises) when it covers the page; hides itself when minimised; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
+src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline on wide screens, one icon button that opens them as a row under the bar on phones and at high zoom (closes on Escape, outside click, page change and after a pick)
 src/components/shell/company-scope-cookie.test.ts — Tests for the company choice cookie text
 src/components/shell/company-scope-cookie.ts — Cookie text that keeps the top-bar company choice, or removes it for all companies
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -30,15 +31,17 @@ src/components/shell/SectionTabs.tsx — Underline tabs for the current section 
 src/components/shell/SetupTabs.tsx — Setup group tabs plus sub-page pills
 src/components/shell/SubPagePills.tsx — Pill switcher for pages in a Setup group
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
-src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar, in step with the profile menu toggle
+src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar (hidden on phones, where the profile menu toggle is used), in step with the profile menu toggle
 
-src/components/shell/TopBar.tsx — top bar; workspace picker only with 2+ workspaces
+src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New, theme, bell, profile
 src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cosel.ws-sel select, so search keeps its row at 768) calling a switch action
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
 src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map
 src/components/shell/page-badge.ts — Live badge count for a nav page
+src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip
+src/components/shell/priority-scroll-left.test.ts — Test: sideways tab scrolling moves the least needed
 src/components/shell/palette-items.ts — palette items: visible pages first ("Dashboard"), then hidden jump pages, then found clients and people
 src/components/shell/resolve-tab-page.ts — Resolves hidden pages to their visible tab ancestor
 src/components/shell/shell-keys.ts — Theme storage key and change event, company cookie names, and the open-search and open-Score events
@@ -134,14 +137,14 @@ src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
 src/styles/contacts.css — Contact page layout helpers
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
-src/styles/data.css — Tables (whole-row link, one 900px phone layout, table empty state), lists (boxed rows), stats, bars, empty states, company mark
+src/styles/data.css — Tables (whole-row link, one 900px phone layout, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
 src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
-src/styles/nav.css — 900px top-bar rule as in the mockup; bell badge CSS removed
+src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
 src/styles/overlays.css — Scrim, modal, drawer, toast
-src/styles/score.css — Ask Score window (not-connected block, chips, bubbles, question box), hand-to-Score button and working strip
+src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/esigning.css — `.esg-signer-end`, plain-colour document links
@@ -199,12 +202,29 @@ src/components/shell/ask-score/AskScoreBudgetContext.ts — React context carryi
 src/components/shell/ask-score/ask-score-table-budget.ts — askScoreTableBudget(): the table width budget for the maximised window from its measured width, undefined when normal, not measured or the panel is no wider than the normal window
 src/components/shell/ask-score/use-ask-score-table-budget.ts — useAskScoreTableBudget(): measures the Ask Score panel width with a ResizeObserver while maximised and returns the table budget
 src/components/shell/ask-score/use-ask-score-maximised.ts — useAskScoreMaximised(): maximised state of the Ask Score window, kept in sessionStorage for the session (storage errors tolerated)
+src/components/shell/ask-score/use-ask-score-scroll-latest.ts — useAskScoreScrollLatest(): scrolls the message area to the newest question when it opens, when a question is sent and when its answer arrives
 src/components/shell/ask-score/ask-score-maximise.test.ts — Test: Maximise/Restore label and aria-pressed, sessionStorage restore and failure tolerance, table budget switching with window mode
 src/components/shell/ask-score/ask-score-timing.ts — The Ask Score watch timings: 4 s and 10 s reload pace, 2 minute fast phase, 15 minute stale age and watch cap, failure backoff (4, 8, 16, 30 s) and the five-failure stop
 src/components/shell/ask-score/ask-score-status.ts — askScoreStatus(): the status text and kind (thinking, queued only behind an older open question, stale) for an unanswered question at server time; stale too once polling has stopped
+src/components/shell/ask-score/ask-score-covers-page.ts — askScoreCoversPage(): true when the open window sits on top of the page (maximised or too narrow to dock), so it minimises on navigation
+src/components/shell/ask-score/ask-score-latest-key.ts — askScoreLatestKey(): changes when a question is added or the newest gets its answer
+src/components/shell/ask-score/ask-score-layout.ts — Shared Ask Score layout constants: the maximised storage key and the width from which the window docks beside the page
+src/components/shell/ask-score/ask-score-covers-page.test.ts — Test: covers the page when maximised or too narrow to dock; falls back to width when storage is blocked
+src/components/shell/ask-score/ask-score-latest-key.test.ts — Test: the key changes on a new question or an answer, not on a plain reload
+src/components/shell/ask-score/ask-score-blocked-by-dialog.ts — askScoreBlockedByDialog(): true while a dialog or drawer is open, so Ctrl J does nothing
+src/components/shell/ask-score/ask-score-should-scroll.ts — askScoreShouldScroll(): scroll to the newest question only when it changed and the window is shown with a height
+src/components/shell/ask-score/ask-score-reload-on-reveal.ts — askScoreReloadOnReveal(): true when the window comes back from minimised, so it loads its questions again
+src/components/shell/ask-score/use-ask-score-covers.ts — useAskScoreCovers(): whether the open window sits on top of the page now; follows resize and Maximise
+src/components/shell/ask-score/ask-score-window-state.test.ts — Test: open, minimise keeps the window, close discards it, toggle, navigation at narrow widths
+src/components/shell/ask-score/ask-score-blocked-by-dialog.test.ts — Test: Ctrl J is blocked by a dialog but not by the Score window
+src/components/shell/ask-score/ask-score-should-scroll.test.ts — Test: no scroll while hidden or without height, so the change is not marked seen
+src/components/shell/ask-score/ask-score-reload-on-reveal.test.ts — Test: reload only on the change from hidden to shown
 src/components/shell/ask-score/ask-score-poll-delay.ts — askScorePollDelay(): milliseconds to the next reload (pace, backoff after failures), or null after 15 minutes of watching, five failures, or when no question is open
+src/components/shell/ask-score/ask-score-window-state.ts — askScoreWindowReducer(): open, minimise (keeps the window), close (discards it), toggle, and minimise on navigation when it covers the page
 src/components/shell/ask-score/ask-score-watch-over.ts — askScoreWatchOver(): whether the window has stopped reloading for good (15 minutes watched or five failures), shared by the poller and the status line
 src/components/shell/ask-score/ask-score-watch-over.test.ts — Test: the 15 minute and five-failure limits
+src/components/shell/ask-score/ask-score-scroll-target.ts — askScoreScrollTarget(): the scrollTop that puts a question at the top of the message area
+src/components/shell/ask-score/ask-score-scroll-target.test.ts — Test: scroll position for the newest question, never negative
 src/components/shell/ask-score/schedule-ask-score-poll.ts — scheduleAskScorePoll(): plans one reload, waits while the tab is hidden, returns a cancel function
 src/components/shell/ask-score/ask-score-poll-delay.test.ts — Test: poll pace, 15 minute watch cap, failure backoff and the stop after five failures
 src/components/shell/ask-score/AskScoreConnected.tsx — Connected Ask Score body: intro, the person's questions with Score's answer or note (loaded on open, after a send, on Refresh and every 4 to 10 s while a recent one is unanswered; backs off on failures and stops after 15 minutes), question chips and the question box
@@ -235,8 +255,9 @@ src/components/shell/schedule-palette-search.test.ts — Tests that a slow answe
 src/components/shell/schedule-palette-search.ts — Runs one palette search after a pause and delivers the answer only while it is the newest; returns a cancel function.
 src/components/ui/visible-focusables.ts — Focusable elements in a root, skipping closed-details content.
 src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
-src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible.
+src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible; at 600px and below the strip scrolls sideways instead.
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
+src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.

@@ -4,6 +4,7 @@ import { createElement, Fragment, useRef, type ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
 import { PriorityMore } from "./PriorityMore";
 import { usePriorityFit } from "./use-priority-fit";
+import { usePriorityScrollActive } from "./use-priority-scroll-active";
 
 export interface PriorityItem {
   key: string;
@@ -25,12 +26,14 @@ export interface PriorityNavProps {
 
 /**
  * A strip of tabs on one line. The tabs that do not fit collapse into a trailing "More" menu and the active tab always
- * stays visible; nothing scrolls sideways. Shared by the section tabs, the Setup tabs and pills, and the tab rows of the
+ * stays visible. On a phone or at high zoom (600px and narrower, see nav.css) the strip scrolls sideways instead and More is not shown. Shared by the section tabs, the Setup tabs and pills, and the tab rows of the
  * client, form and document pages.
  */
 export function PriorityNav({ as = "div", className, moreClass = "", items, role, "aria-label": label }: PriorityNavProps) {
   const box = useRef<HTMLElement>(null);
-  const off = usePriorityFit(box, items.length, items.findIndex((item) => item.active));
+  const active = items.findIndex((item) => item.active);
+  const off = usePriorityFit(box, items.length, active);
+  usePriorityScrollActive(box, active);
   const hidden = off.length > 0;
   const entries = items.map((item, index) => (
     <span key={item.key} className="pn-i" data-off={off.includes(index) ? "" : undefined}>

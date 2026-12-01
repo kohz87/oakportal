@@ -12,7 +12,7 @@ import { MarkdownTable } from "./MarkdownTable";
 vi.mock("./AskScoreConnected", () => ({ AskScoreConnected: () => null }));
 vi.mock("./AskScoreClearConfirm", () => ({ AskScoreClearConfirm: () => null }));
 
-const props = { label: "Home", connected: false, path: "/", scoreBaseUrl: null, onMinimise: () => {}, onClose: () => {} };
+const props = { hidden: false, label: "Home", connected: false, path: "/", scoreBaseUrl: null, onMinimise: () => {}, onClose: () => {} };
 const t = (s: string): MdInline[] => [{ type: "text", text: s }];
 const cells = (...c: string[]) => c.map(t);
 const five = cells("Company", "Due", "Open", "Paid", "Total");
@@ -26,6 +26,14 @@ describe("maximise control", () => {
     const html = panel();
     expect(html).toContain('aria-label="Maximise"');
     expect(html).toContain('class="spanel"');
+  });
+
+  it("is not shown when minimised, but stays in the page so the typed question is kept", () => {
+    const html = renderToStaticMarkup(h(ScorePanel, { ...props, hidden: true }));
+    expect(html).toMatch(/<aside[^>]* hidden=""/);
+    expect(html).toContain("Minimise: hide the window and keep your question");
+    expect(html).toContain("Close: hide the window and discard what you typed");
+    expect(panel()).not.toMatch(/<aside[^>]* hidden/);
   });
 
   it("comes back maximised from sessionStorage: Restore label, max class", () => {
