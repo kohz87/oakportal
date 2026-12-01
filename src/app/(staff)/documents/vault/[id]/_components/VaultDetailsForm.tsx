@@ -80,7 +80,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
                 })
               }
             />
-            <span>{contact.fullName}</span>
+            <span title={contact.fullName}>{contact.fullName}</span>
           </label>
         ))}
         {hidden.map((id) => (

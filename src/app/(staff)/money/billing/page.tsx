@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, EmptyState, InlineSearch, PageHead, type SelectOption } from "@/components/ui";
+import { ButtonLink, EmptyState, InlineSearch, PageHead, Pager, withSort, type SelectOption } from "@/components/ui";
+import { readSort } from "@/lib/sort/read-sort";
+import { sortRows } from "@/lib/sort/sort-rows";
+import { paginateRows } from "@/lib/sort/paginate-rows";
+import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
@@ -21,6 +25,12 @@ import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
 import { billingParams } from "./_lib/billing-href";
+import { BILLING_PAGE_SIZE, BILLING_SORT_KEYS } from "./_lib/billing-sort-keys";
+import { billingSortValue } from "./_lib/billing-sort-value";
+import { billingViewKey } from "./_lib/billing-view-key";
+import { billingTotalsLabel } from "./_lib/billing-totals-label";
+import { billingTotalsNote } from "./_lib/billing-totals-note";
+import { billingTotalsText } from "./_lib/billing-totals-text";
 import { billingRangeMessage } from "./_lib/billing-range-message";
 import { readBillingFilter } from "./_lib/read-billing-filter";
 
@@ -51,9 +61,18 @@ export default async function Page({ searchParams }: PageProps) {
   ]);
   const companyOptions: SelectOption[] | null = companies;
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
-  // The provider is keyed on the tab and filters (company scope included), so ticked rows never carry over to a view where they are not on screen.
+  // The sort covers the whole list; the table shows one page of it, with the total of the amounts under it.
+  const sort = readSort(params, BILLING_SORT_KEYS);
+  const listHref = "/money/billing?" + billingParams(filter).toString();
+  const sorted = sortRows(list.items, sort, billingSortValue);
+  const page = readPage(params.page);
+  const pageRows = paginateRows(sorted, page, BILLING_PAGE_SIZE);
+  // The list is capped when more lines match than were loaded; the totals and the pager then say so.
+  const matching = Math.max(list.counts[filter.tab ?? "open"] ?? 0, sorted.length);
+  const totalsNote = billingTotalsNote(sorted.length, matching, BILLING_PAGE_SIZE, billingTotalsText(sorted));
+  // The provider is keyed on the tab, filters (company scope included), sort and page, so ticked rows never carry over to a view where they are not on screen.
   return (
-    <BillingSelectionProvider key={billingParams(filter).toString()}>
+    <BillingSelectionProvider key={billingViewKey(listHref, sort, page)}>
       <PageHead
         title="Billing"
         subtitle="Billing occurrences from active services and their fee lines"
@@ -78,7 +97,10 @@ export default async function Page({ searchParams }: PageProps) {
       <div className="row">
         <section className="card grow billing-main">
           <BillingTable
-            rows={list.items}
+            rows={pageRows}
+            sort={{ current: sort, baseHref: listHref, presorted: true }}
+            totals={{ amountLabel: billingTotalsText(pageRows) }}
+            totalsLabel={billingTotalsLabel(pageRows.length, sorted.length, matching)}
             emptyText="No billing to show"
             emptyHint="Billing comes from the fee lines on client services. If you have some, change the filters or the company selector."
             search={
@@ -88,6 +110,8 @@ export default async function Page({ searchParams }: PageProps) {
             }
             more={<BillingSearchForm filter={filter} companies={companyOptions} families={families} />}
           />
+          <Pager page={page} pageSize={BILLING_PAGE_SIZE} total={sorted.length} more={matching > sorted.length} baseHref={withSort(listHref, sort)} noun={["billing line", "billing lines"]} />
+          {totalsNote ? <p className="foot-note">{totalsNote}</p> : null}
         </section>
         <aside className="side-col">
           <OutsideEngagementCard rows={outside} />

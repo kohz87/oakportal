@@ -2,7 +2,11 @@
 .app{display:block;min-height:100%}
 .main{max-width:1720px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right,0px)) 96px 130px;display:flex;flex-direction:column;gap:22px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:4px}
-.head .crumb{font-size:13.5px;color:var(--muted)}
+.head .crumb{font-size:13.5px;color:var(--muted);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A long name in the page heading stops at two lines (the hover text and the page itself hold the rest) and never widens the page. */
+.head h1{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+.head .sub{overflow-wrap:anywhere}
+.head>.stack{min-width:0;max-width:100%}
 .head .sub{font-size:15px;color:var(--muted)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* A button row pushed to the right, as at the foot of a dialog or form. */

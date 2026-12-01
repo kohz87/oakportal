@@ -3,7 +3,9 @@
 .co-id{display:flex;gap:14px;align-items:center;min-width:0}
 .avatar.co-hero{width:56px;height:56px;border-radius:16px;font-size:19px;background:var(--hero);color:#fff}
 .co-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
-.co-meta h1{overflow-wrap:anywhere}
+.co-meta h1{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.08em}
+.co-meta .crumb{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--muted)}
+.co-meta-line>span{overflow-wrap:anywhere}
 .co-meta-line{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted)}
 .co-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
 .co-pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -38,8 +40,6 @@
 .co-views > form { flex-wrap: nowrap; }
 .co-views > form > :first-child { flex: 1 1 auto; min-width: 0; }
 .co-views .chips { flex-wrap: wrap; }
-.co-bulk { margin-bottom: 8px; gap: 10px; }
-.co-bulk > * { min-width: 0; }
 /* Documents tab: the inline drop strip and the request form's tight grid. */
 .co-drop-inline{flex-direction:row;justify-content:center;padding:16px;gap:10px}
 .co-drop-input{position:absolute;width:1px;height:1px;opacity:0}

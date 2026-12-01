@@ -1826,3 +1826,11 @@ src/server/backups/packed-template-file.ts — Type of one template file carried
 ## template files follow-ups
 src/server/backups/missing-template-files-warning.ts — Warning when template files were left out of a backup.
 src/server/migration-import/template-files/clear-stale-template-files-notes.ts — Marks a restore left running by a crash as interrupted.
+src/server/companies/company-list-select.ts — The company fields a list row needs, and their type
+src/server/companies/company-sort-keys.ts — The companies list columns that sort it, and the schema for the sort input
+src/server/companies/company-sort-value.ts — What a company list row sorts on under a column key
+src/server/companies/to-company-list-row.ts — One company list row from the stored company, owner name and address
+src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort it, and the schema for the sort input
+src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
+src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
+src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)

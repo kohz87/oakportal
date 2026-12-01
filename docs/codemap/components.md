@@ -67,7 +67,7 @@ src/components/ui/CompanyMark.tsx — Solid-colour company initials tile with wh
 src/components/ui/EditRowLink.tsx — Small Edit button for the last cell of a table row; the label hides at 761-1180px to leave the pen icon
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table: column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, sideways-scrolling box when columns do not fit, hover titles on cut-off cells): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/Dialog.tsx — Modal dialog
 src/components/ui/Drawer.tsx — Side drawer
 src/components/ui/EmptyState.tsx — Empty state: one muted line (title and description as two sentences) for lists, or with table the mockup table empty state (inbox icon, bold title, hint)
@@ -172,7 +172,6 @@ src/styles/billing.css — Billing coverage banner tints and the row actions
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
-src/styles/cards.css — Generated per-tier stacked-card and table-layout rules
 src/styles/work-ui.css — Board chips and fold, phone calendar count, rules fold
 src/styles/toolbar.css — Toolbar and company picker styles
 src/styles/relationships.css — Styles for the collapsible Relationships card
@@ -243,7 +242,6 @@ src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
 src/components/ui/DateRangeFields.tsx — From and To date boxes that say so, and hold back the form, when To is before From
 src/components/ui/fixed-column-widths.ts — Constants for the select, actions and minimum column widths and the percent share.
-src/components/ui/cards-tier.ts — Estimates the room a table needs and picks the card-layout screen tier
 src/components/ui/column-width-kind.ts — `ColumnWidthMap` type and the fixed-or-text column test
 src/components/ui/min-width-style.ts — Header min-width style for fixed columns
 src/components/ui/useErrorIntoView.ts — Scrolls a dialog's or drawer's first alert into view above the sticky footer
@@ -253,7 +251,6 @@ src/components/ui/stat-columns.test.ts — Tests for the above
 src/components/ui/stat-columns.ts — Picks balanced column counts for tile rows
 src/components/ui/visible-alerts.ts — Lists the alerts that have text in a panel
 src/components/ui/Pager.tsx — Shared Previous/Next pager with a "x-y of N · page p of n" summary
-src/components/ui/cards-tier.test.ts — Tests for the tier choice
 src/components/ui/pager-href.test.ts — Unit test for the pager link builder
 src/components/ui/pager-href.ts — Builds a list link with ?page=N, keeping the filters
 src/components/ui/MenuPop.test.tsx — Test for it
@@ -267,3 +264,20 @@ src/components/ui/FieldWarning.tsx — A soft warning under a field: it never bl
 src/components/ui/WarnedDateInput.tsx — Date or date-and-time box that warns, without blocking, when the date is over five years away
 src/components/ui/field-label-context.ts — React context holding the Field label id
 src/components/ui/use-field-label-id.ts — Hook that reads the Field label id
+src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats over the bottom of the page so the table does not move
+src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
+src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
+src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
+src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
+src/components/ui/cell-title.test.ts — Tests the cell hover title
+src/components/ui/cell-title.ts — The hover text of a DataTable cell that may be cut off
+src/components/ui/node-text.test.tsx — Tests reading plain text out of React content
+src/components/ui/node-text.ts — The plain text of React content, for hover titles
+src/components/ui/scroll-width.test.ts — Tests the width a table needs before it scrolls sideways
+src/components/ui/scroll-width.ts — The width a DataTable needs on a desktop screen; wider than the room means a sideways-scrolling box instead of cards
+src/components/ui/sort-href.test.ts — Tests the sort header and pager sort links
+src/components/ui/sort-href.ts — Builds the link a sortable column header opens (asc, desc, back to default)
+src/components/ui/use-table-sort.test.tsx — Tests the browser-side table sort hook
+src/components/ui/use-table-sort.ts — Hook: sorts a client table from ?sort= and ?dir= (names without regard to capitals)
+src/components/ui/with-sort.ts — Adds the sort to a list link so pager links keep the order
+src/components/ui/Pager.test.tsx — Tests the pager range text and the cut-off plus

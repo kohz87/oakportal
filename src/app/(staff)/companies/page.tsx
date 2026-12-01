@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink, PageHead, Pager } from "@/components/ui";
+import { ButtonLink, PageHead, Pager, withSort } from "@/components/ui";
 import { readPage } from "@/lib/url/read-page";
+import { readSort } from "@/lib/sort/read-sort";
+import { COMPANY_SORT_KEYS } from "@/server/companies/company-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
 import { loadShellCompanies } from "../_shared/load-shell-companies";
@@ -35,6 +37,7 @@ export default async function Page({ searchParams }: PageProps) {
   const rawParams = await searchParams;
   const filters = readCompanyListFilters(rawParams);
   const page = readPage(rawParams.page);
+  const sort = readSort(rawParams, COMPANY_SORT_KEYS);
   const ctx = await requireCtx();
   // The top-bar choice limits the list (and its counts) to that company; the chip clears it.
   const scopeId = await readCompanyScope(ctx);
@@ -45,6 +48,7 @@ export default async function Page({ searchParams }: PageProps) {
     ownerUserId: filters.mine ? (ctx.userId ?? undefined) : undefined,
     limit: COMPANIES_PAGE_SIZE,
     page,
+    sort,
   });
   const scopeName = scopeId ? (await loadShellCompanies(ctx, scopeId)).companies.find((c) => c.id === scopeId)?.name : undefined;
   const [canUpdate, canDelete] = await Promise.all([hasPermission(ctx, "companies", "update"), hasPermission(ctx, "companies", "delete")]);
@@ -79,6 +83,7 @@ export default async function Page({ searchParams }: PageProps) {
             search={<CompanySearch filters={filters} />}
             viewsActive={filters.mine ? 1 : 0}
             searchText={filters.q}
+            sort={{ current: sort, baseHref: buildCompaniesHref(filters), presorted: true }}
             views={
               <>
                 <CompanyOwnerChip filters={filters} />
@@ -86,7 +91,7 @@ export default async function Page({ searchParams }: PageProps) {
               </>
             }
           />
-          <Pager page={page} pageSize={COMPANIES_PAGE_SIZE} total={result.total} baseHref={buildCompaniesHref(filters)} noun={["company", "companies"]} />
+          <Pager page={page} pageSize={COMPANIES_PAGE_SIZE} total={result.total} baseHref={withSort(buildCompaniesHref(filters), sort)} noun={["company", "companies"]} />
         </section>
         <aside className="side-col" aria-label="Relationships and screening">
           <RelationshipsCard ctx={ctx} />

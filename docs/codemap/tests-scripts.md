@@ -874,3 +874,4 @@ tests/integration/oakcloud-template-files-restore.test.ts — Restore template f
 ## template files in backups
 tests/integration/workspace-backup-template-files.test.ts — Workspace backup and restore carry Word template files.
 tests/migration/template-files/restoring-view.test.ts — The restoring flag on the import view.
+tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages

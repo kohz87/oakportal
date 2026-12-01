@@ -88,8 +88,8 @@ export function SearchPalette({ search }: SearchPaletteProps) {
             aria-current={i === activeIndex ? "true" : undefined}
             onClick={() => setOpen(false)}
           >
-            <span>{item.label}</span>
-            <span>{item.hint}</span>
+            <span title={item.label}>{item.label}</span>
+            <span title={item.hint}>{item.hint}</span>
           </Link>
         ))}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, EditRowLink, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
 import { PARTIAL_CATEGORY_LABELS } from "../../_lib/template-options";
 import type { PartialListRow } from "../_lib/partial-rows";
@@ -13,6 +13,8 @@ const COLUMNS: DataColumn<PartialListRow>[] = [
   { key: "updatedAt", label: "Updated", render: (row) => formatRelativeDate(row.updatedAt) },
 ];
 
+const SORT_KEYS = ["label", "name", "category", "usedIn", "updatedAt"];
+
 const TABLE_ID = "partials";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "label" }));
 const DEFAULT_KEYS = ["label", "name", "category", "usedIn"];
@@ -20,6 +22,10 @@ const DEFAULT_KEYS = ["label", "name", "category", "usedIn"];
 // The partials table: the Columns button on the right, an Edit button on each row. A row opens the partial.
 export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  // The category sorts by the word shown, not the stored code.
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
+    key === "category" ? (PARTIAL_CATEGORY_LABELS[row.category] ?? row.category) : (row as Record<string, unknown>)[key],
+  );
   return (
     <>
       <div className="tools">
@@ -29,7 +35,8 @@ export function PartialsTable({ rows }: { rows: PartialListRow[] }) {
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/setup/partials/" + row.id}
         rowActions={(row) => <EditRowLink href={"/setup/partials/" + row.id} label={"Edit " + row.label} />}

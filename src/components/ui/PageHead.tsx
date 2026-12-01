@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { nodeText } from "./node-text";
 
 export interface PageHeadProps {
   /** Shown only when it is not plain text, that is, when it holds a link (detail pages), as in the mockup. */
@@ -8,12 +9,17 @@ export interface PageHeadProps {
   actions?: ReactNode;
 }
 
+// The page heading. A long name is cut to two lines (breadcrumb: one) so it never widens the page; the hover text holds the whole name.
 export function PageHead({ breadcrumb, title, subtitle, actions }: PageHeadProps) {
   return (
     <div className="head">
       <div className="stack">
-        {breadcrumb && typeof breadcrumb !== "string" ? <span className="crumb">{breadcrumb}</span> : null}
-        <h1>{title}</h1>
+        {breadcrumb && typeof breadcrumb !== "string" ? (
+          <span className="crumb" title={nodeText(breadcrumb) || undefined}>
+            {breadcrumb}
+          </span>
+        ) : null}
+        <h1 title={nodeText(title) || undefined}>{title}</h1>
         {subtitle ? <span className="sub">{subtitle}</span> : null}
       </div>
       <div className="acts">{actions}</div>

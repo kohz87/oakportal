@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 export interface TableToolbarProps {
   /** The search box. */
@@ -13,16 +13,18 @@ export interface TableToolbarProps {
 
 // The one toolbar above every list table, as in the mockup: search, then filters on the left; the "..." menu, then
 // Columns, on the right. It stays on one row down to a phone; on a phone the search takes its own full-width row above the buttons.
+// Each piece sits in a keyed fragment: pieces made by a server page arrive as elements React has not checked, and two of them side by side
+// in one parent made React log a missing-key warning on every list page.
 export function TableToolbar({ search, filters, more, columns }: TableToolbarProps) {
   return (
     <div className="tools tbar">
       <div className="tbar-l">
-        {search}
-        {filters}
+        <Fragment key="search">{search}</Fragment>
+        <Fragment key="filters">{filters}</Fragment>
       </div>
       <div className="tbar-r">
-        {more}
-        {columns}
+        <Fragment key="more">{more}</Fragment>
+        <Fragment key="columns">{columns}</Fragment>
       </div>
     </div>
   );

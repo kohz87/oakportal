@@ -4,6 +4,8 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
 import { listCompanyBilling } from "@/server/billing/list/list-company-billing";
+import { billingTotalsLabel } from "@/app/(staff)/money/billing/_lib/billing-totals-label";
+import { billingTotalsText } from "@/app/(staff)/money/billing/_lib/billing-totals-text";
 import { toBillingRowView, type BillingRowView } from "@/app/(staff)/money/billing/_lib/to-billing-row-view";
 import { QuantityDialog } from "@/app/(staff)/money/billing/_components/QuantityDialog";
 import { AgreementsCard } from "./AgreementsCard";
@@ -28,7 +30,7 @@ const COLUMNS: DataColumn<BillingRowView>[] = [
 // keep their quantity entry.
 export async function BillingTab({ companyId, showMore = false }: BillingTabProps) {
   const ctx = await requireCtx();
-  const [{ items }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
+  const [{ items, counts }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
   const canUpdate = await hasPermission(ctx, "billing", "update");
   const rows = items.map(toBillingRowView);
   return (
@@ -51,6 +53,8 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
             columns={COLUMNS}
             rows={rows}
             rowKey={(row) => row.id}
+            totals={{ amountLabel: billingTotalsText(items) }}
+            totalsLabel={billingTotalsLabel(items.length, items.length, counts.all)}
             emptyText="No billing yet"
             rowActions={(row) => (
               row.status === "OPEN" && row.isTiered

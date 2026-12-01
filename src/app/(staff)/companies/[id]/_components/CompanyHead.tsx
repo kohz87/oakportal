@@ -31,11 +31,11 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <div className="co-id">
           <Avatar name={c.name} className="co-hero" />
           <div className="co-meta">
-            <span className="crumb">
+            <span className="crumb" title={"Companies / " + (c.displayAlias ?? shortCompanyName(c.name))}>
               <Link href="/companies">Companies</Link>
               {" / " + (c.displayAlias ?? shortCompanyName(c.name))}
             </span>
-            <h1>{c.name}</h1>
+            <h1 title={c.name}>{c.name}</h1>
             <span className="co-meta-line">
               <span>{"UEN " + c.uen}</span>
               <span title={verified.tooltip}>{verified.badge}</span>

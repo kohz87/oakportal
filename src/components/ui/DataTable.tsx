@@ -1,11 +1,16 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cellContent } from "./cell-content";
 import { EmptyState } from "./EmptyState";
 import { columnClass } from "./column-class";
 import { ColumnWidths } from "./ColumnWidths";
 import type { ColumnWidthMap } from "./column-width-kind";
-import { cardsTier } from "./cards-tier";
+import { tableScrollWidth } from "./scroll-width";
+import { sortRows } from "@/lib/sort/sort-rows";
+import type { SortState } from "@/lib/sort/sort-types";
+import { cellTitle } from "./cell-title";
+import { SortHeader } from "./SortHeader";
+import { TotalsRow } from "./TotalsRow";
 import { cx } from "./cx";
 import type { DataColumn } from "./data-table-types";
 import { pickVisibleColumns } from "./pick-visible-columns";
@@ -14,6 +19,15 @@ import { minWidthStyle } from "./min-width-style";
 import { widthClass } from "./width-class";
 
 export type { DataColumn };
+
+/** Sortable headers. The table sorts the rows it is given, unless presorted (a list the page already sorted before cutting it into pages). */
+export interface DataTableSort {
+  /** The order now (from readSort), or none for the list's own order. */
+  current?: SortState;
+  /** The list's link with its filters, such as "/companies?stage=onboarding"; a header adds ?sort= and ?dir=. */
+  baseHref: string;
+  presorted?: boolean;
+}
 
 export interface DataTableProps<T> {
   columns: readonly DataColumn<T>[];
@@ -37,8 +51,14 @@ export interface DataTableProps<T> {
    * "7.5rem" marks a fixed column (pill, date, amount): it keeps its content's width, never less than that, and is never clipped.
    */
   columnWidths?: ColumnWidthMap;
-  /** Width of whatever sits beside the table (a side card). A table whose columns do not fit the room left stacks its rows as cards up to a wider screen. */
+  /** Width of whatever sits beside the table (a side card). A table whose columns do not fit the room left stays a table and scrolls sideways inside its own box. */
   reservePx?: number;
+  /** Makes the column headers sort (the select column and columns with sortable: false excepted). */
+  sort?: DataTableSort;
+  /** A foot row of totals under the amount columns, by column key. */
+  totals?: Readonly<Record<string, ReactNode>>;
+  /** The label at the start of the foot row. */
+  totalsLabel?: string;
 }
 
 export function DataTable<T>({
@@ -53,18 +73,42 @@ export function DataTable<T>({
   scroll = true,
   columnWidths,
   reservePx,
+  sort,
+  totals,
+  totalsLabel = "Total",
 }: DataTableProps<T>) {
   const columns = pickVisibleColumns(allColumns, visibleKeys);
-  const tier = columnWidths ? cardsTier(columns.map((column) => column.key), columnWidths, rowActions !== undefined, reservePx) : undefined;
+  const scrollWidth = columnWidths ? tableScrollWidth(columns.map((column) => column.key), columnWidths, rowActions !== undefined, reservePx) : undefined;
   const span = columns.length + (rowActions ? 1 : 0);
-  return (
-    <table className={cx("t", columnWidths && "cols-fixed", tier && "cards-" + tier)}>
+  // The cell that carries the whole-row link is the first one that is not the tick box.
+  const linkIndex = columns.findIndex((column) => column.key !== SELECT_COLUMN_KEY);
+  const shown =
+    sort?.current && !sort.presorted
+      ? sortRows(rows, sort.current, (row, key) => {
+          const column = columns.find((candidate) => candidate.key === key);
+          return column?.sortValue ? column.sortValue(row) : (row as Record<string, unknown>)[key];
+        })
+      : rows;
+  const table = (
+    <table className={cx("t", columnWidths && "cols-fixed")}>
       {columnWidths ? <ColumnWidths columns={columns} widths={columnWidths} /> : null}
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column.key} className={cx(columnClass(column), widthClass(column.key, columnWidths))} style={minWidthStyle(column.key, columnWidths)} title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}>
-              {columnWidths && column.key === SELECT_COLUMN_KEY ? <span className="sr-only">{column.label}</span> : column.label}
+            <th
+              key={column.key}
+              className={cx(columnClass(column), widthClass(column.key, columnWidths))}
+              style={minWidthStyle(column.key, columnWidths)}
+              title={columnWidths && column.key !== SELECT_COLUMN_KEY ? column.label : undefined}
+              aria-sort={sort?.current?.key === column.key ? (sort.current.dir === "asc" ? "ascending" : "descending") : undefined}
+            >
+              {columnWidths && column.key === SELECT_COLUMN_KEY ? (
+                <span className="sr-only">{column.label}</span>
+              ) : sort && column.sortable !== false && column.key !== SELECT_COLUMN_KEY ? (
+                <SortHeader label={column.label} columnKey={column.key} baseHref={sort.baseHref} current={sort.current} />
+              ) : (
+                column.label
+              )}
             </th>
           ))}
           {rowActions ? <th className="num fx"><span className="sr-only">Actions</span></th> : null}
@@ -78,7 +122,7 @@ export function DataTable<T>({
             </td>
           </tr>
         ) : (
-          rows.map((row, index) => {
+          shown.map((row, index) => {
             const href = rowHref ? rowHref(row) : undefined;
             return (
               <tr key={rowKey ? rowKey(row, index) : String(index)} className={cx(href && "click")}>
@@ -86,7 +130,7 @@ export function DataTable<T>({
                   const content = cellContent(row, column);
                   const sub = column.sub ? column.sub(row) : null;
                   const body =
-                    href && cellIndex === 0 ? (
+                    href && cellIndex === linkIndex ? (
                       <Link href={href} className="row-link" scroll={scroll}>
                         {content}
                       </Link>
@@ -94,7 +138,7 @@ export function DataTable<T>({
                       content
                     );
                   return (
-                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} title={columnWidths && typeof content === "string" ? content : undefined}>
+                    <td key={column.key} data-l={column.label} className={cx(columnClass(column), widthClass(column.key, columnWidths))} title={columnWidths ? cellTitle(row, column, content, sub) : undefined}>
                       {sub ? (
                         <div className="cell-stack">
                           {body}
@@ -112,6 +156,15 @@ export function DataTable<T>({
           })
         )}
       </tbody>
+      {totals && rows.length > 0 ? <TotalsRow columns={columns} totals={totals} label={totalsLabel} hasActions={rowActions !== undefined} /> : null}
     </table>
+  );
+  // Too many columns for the room: the table keeps its columns and scrolls sideways in its own box (it never turns into cards on a desktop screen).
+  return scrollWidth ? (
+    <div className="t-scroll" style={{ "--t-need": scrollWidth + "px" } as CSSProperties}>
+      {table}
+    </div>
+  ) : (
+    table
   );
 }

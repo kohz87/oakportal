@@ -5,7 +5,7 @@
 .row-acts form { display: contents; }
 .row-acts { gap: 6px; }
 .row-acts .colsel .btn { padding: 0 10px; }
-/* The table card asks for 880px (the default columns on one line each, see cardsTier), so the side cards stay beside it from about 1440px and wrap under it below that. */
+/* The table card asks for 880px (the default columns on one line each, see tableScrollWidth), so the side cards stay beside it from about 1440px and wrap under it below that. */
 .billing-main { flex: 1 1 880px; min-width: 0; }
 /* The company name in a billing row opens the row's actions; it looks like the plain bold name. */
 .cell-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
