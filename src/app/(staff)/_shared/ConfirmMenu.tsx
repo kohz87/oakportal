@@ -6,15 +6,15 @@ import { MenuConfirmContext, type MenuConfirmRequest } from "./menu-confirm-cont
 
 export interface ConfirmMenuProps {
   label: string;
-  /** Items shown first (for example "Add detail"); closeMenu closes the menu. */
-  lead?: (closeMenu: () => void) => ReactNode;
+  /** Words on the menu button instead of the three dots (for example "Unlink…"). */
+  text?: string;
   /** Items that confirm first (they call useMenuConfirm().ask). */
   children?: ReactNode;
 }
 
 // A More menu whose Remove and Unlink items ask first. The menu closes when an item is chosen and the confirmation is shown
 // here, outside the menu, so it does not disappear with it.
-export function ConfirmMenu({ label, lead, children }: ConfirmMenuProps) {
+export function ConfirmMenu({ label, text, children }: ConfirmMenuProps) {
   const [request, setRequest] = useState<MenuConfirmRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -36,7 +36,7 @@ export function ConfirmMenu({ label, lead, children }: ConfirmMenuProps) {
 
   return (
     <>
-      <MoreMenu label={label}>
+      <MoreMenu label={label} text={text}>
         {(closeMenu) => (
           <MenuConfirmContext.Provider
             value={{
@@ -47,7 +47,6 @@ export function ConfirmMenu({ label, lead, children }: ConfirmMenuProps) {
               },
             }}
           >
-            {lead ? lead(closeMenu) : null}
             {children}
           </MenuConfirmContext.Provider>
         )}

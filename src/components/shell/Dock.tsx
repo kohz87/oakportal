@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { SECTIONS, sectionOfPath } from "@/lib/nav/routes";
+import { SECTIONS } from "@/lib/nav/routes";
+import { dockSection } from "./dock-section";
 import { toIconName } from "./toIconName";
 import type { BadgeMap } from "./types";
 
@@ -15,7 +16,7 @@ export interface DockProps {
 /** Left-hand section dock; becomes the bottom bar on phones (see nav.css). Always shows icon and label, as in the mockup. */
 export function Dock({ badges = {} }: DockProps) {
   const pathname = usePathname();
-  const active = sectionOfPath(pathname);
+  const active = dockSection(pathname);
 
   return (
     <nav className={"side"} aria-label="Main">

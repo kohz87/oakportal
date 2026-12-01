@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/ui";
+import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listAccounts } from "@/server/coa/list-accounts";
 import { listCompanyOptions } from "@/server/coa/list-company-options";
 import { listMappings } from "@/server/coa/list-mappings";
 import { AccountTree } from "./_components/AccountTree";
 import { AddAccountButton } from "./_components/AddAccountButton";
-import { MappingsMenu } from "./_components/MappingsMenu";
 import { MappingsPanel } from "./_components/MappingsPanel";
 import { groupAccountsByHeading } from "./_lib/group-accounts";
 import { loadCompanyNames } from "../../_shared/load-company-names";
 
 export const metadata: Metadata = { title: "Chart of accounts · Oakportal" };
 
-// The chart of accounts: one accordion row per heading account, then, from the More menu, the accounting-system mappings.
+// The chart of accounts: one accordion row per heading account (each with its own rename pen), then, from the page button, the accounting-system mappings.
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const showMappings = (await searchParams).mappings === "1";
   const ctx = await requireCtx();
@@ -31,14 +30,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         actions={
           <>
             <AddAccountButton accounts={accounts} companies={companies} />
-            <MappingsMenu shown={showMappings} headings={groups.map((group) => group.root)} accounts={accounts} companies={companies} />
+            <ButtonLink href={showMappings ? "/money/coa" : "/money/coa?mappings=1#mappings"}>
+              {showMappings ? "Hide accounting system mappings" : "Accounting system mappings"}
+            </ButtonLink>
           </>
         }
       />
       <section className="card">
         <AccountTree groups={groups} accounts={accounts} companies={companies} />
       </section>
-      {showMappings ? <MappingsPanel mappings={mappings} accounts={accounts} companies={companies} /> : null}
+      {showMappings ? (
+        <div id="mappings" className="registers-anchor">
+          <MappingsPanel mappings={mappings} accounts={accounts} companies={companies} />
+        </div>
+      ) : null}
     </>
   );
 }

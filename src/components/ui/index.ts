@@ -28,6 +28,7 @@ export { DataTable, type DataTableProps, type DataColumn } from "./DataTable";
 export { EditRowLink } from "./EditRowLink";
 export { MoreMenu, type MoreMenuProps } from "./MoreMenu";
 export { MenuPop, type MenuPopProps } from "./MenuPop";
+export { PopDivider } from "./PopDivider";
 export { ListRow, type ListRowProps } from "./ListRow";
 export { KeyValue, type KeyValueProps, type KeyValuePair } from "./KeyValue";
 export { Stepper, type StepperProps, type StepperStep } from "./Stepper";

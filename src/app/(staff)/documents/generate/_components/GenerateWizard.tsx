@@ -50,6 +50,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [batchId, setBatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
@@ -81,6 +82,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     if (outcome.ok) {
       // The saved draft is removed once the batch has started.
       setDraftId(null);
+      setBatchId(outcome.batchId);
       setFinished(true);
     }
     else setError(outcome.error);
@@ -146,6 +148,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           missingCount={missing.length}
           running={running}
           finished={finished}
+          batchId={batchId}
           error={error}
           onGenerate={generate}
         />

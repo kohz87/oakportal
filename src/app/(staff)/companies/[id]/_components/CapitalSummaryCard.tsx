@@ -1,5 +1,4 @@
 import { ButtonLink, Card, KeyValue } from "@/components/ui";
-import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import type { CompanyView } from "./company-view";
 import { fyeLabel } from "@/lib/labels/fye-label";
 import { moneyTextOrNotSet } from "./money-text-or-not-set";
@@ -18,11 +17,7 @@ export function CapitalSummaryCard({ view, moreHref, showMore }: CapitalSummaryC
   return (
     <Card
       title="Compliance and capital"
-      actions={
-        <TaskMoreMenu>
-          <ButtonLink href={moreHref}>{showMore ? "Hide registers" : "Show registrations and registers"}</ButtonLink>
-        </TaskMoreMenu>
-      }
+      actions={<ButtonLink href={moreHref} size="sm">{showMore ? "Hide registers" : "Show registrations and registers"}</ButtonLink>}
     >
       <KeyValue
         pairs={[

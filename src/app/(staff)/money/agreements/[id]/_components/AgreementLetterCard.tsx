@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { generatedDocumentHref } from "@/lib/links/generated-document-href";
 import { Card, Pill } from "@/components/ui";
 import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import { GenerateLetterButton } from "./GenerateLetterButton";
@@ -13,7 +14,7 @@ export function AgreementLetterCard({ view }: { view: AgreementView }) {
         <Pill tone={view.documentStatus === "FINALIZED" ? "green" : "amber"}>
           {view.documentStatus === "FINALIZED" ? "Final" : "Draft"}
         </Pill>
-        <Link href={"/documents/generated?document=" + view.generatedDocumentId}>Open the letter</Link>
+        <Link href={generatedDocumentHref(view.generatedDocumentId)}>Open the letter</Link>
       </div>
       {isDraft ? (
         <div className="money-after">

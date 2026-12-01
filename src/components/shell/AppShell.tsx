@@ -24,6 +24,8 @@ export interface AppShellProps {
   currentCompanyId: string;
   badges: BadgeMap;
   notifications: readonly NotificationItem[];
+  /** "<userId>:<workspaceId>": whose bell read marks are kept. */
+  notificationScope: string;
   signOut: () => Promise<void>;
   connectedScore?: boolean;
   scoreBaseUrl?: string | null;
@@ -42,6 +44,7 @@ export function AppShell({
   currentCompanyId,
   badges,
   notifications,
+  notificationScope,
   signOut,
   connectedScore = false,
   scoreBaseUrl = null,
@@ -64,6 +67,7 @@ export function AppShell({
             companies={companies}
             currentCompanyId={currentCompanyId}
             notifications={notifications}
+            notificationScope={notificationScope}
             signOut={signOut}
           />
           <SectionTabs badges={badges} />

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, KeyValue, PageHead, Pill } from "@/components/ui";
@@ -17,6 +16,7 @@ import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { taskStatusView } from "../_lib/task-status-view";
 import { CurrentStageCard } from "./_components/CurrentStageCard";
 import { EditTaskForm } from "./_components/EditTaskForm";
+import { titleMetadata } from "../../_shared/title-metadata";
 import { StageList } from "./_components/StageList";
 import { TaskFailureNote } from "./_components/TaskFailureNote";
 import { TaskStatusActions } from "./_components/TaskStatusActions";
@@ -26,7 +26,7 @@ import { companyOptionsForTask } from "./_lib/archived-company-option";
 import { withCurrentOption } from "./_lib/with-current-option";
 import type { TaskDetail } from "./_lib/task-detail-types";
 
-export const metadata: Metadata = { title: "Task · Oakportal" };
+export const generateMetadata = titleMetadata("task");
 
 type PageProps = {
   params: Promise<{ id: string }>;

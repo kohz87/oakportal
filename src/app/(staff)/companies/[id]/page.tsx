@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { buildOwnerOptions } from "../_lib/build-owner-options";
 import { CompanyHead } from "./_components/CompanyHead";
 import { firstParam } from "@/lib/url/first-param";
+import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompany } from "./_components/load-company";
 import { normalizeTab } from "./_components/company-tabs";
 import { TabBody } from "./_components/TabBody";
 
-export const metadata: Metadata = { title: "Client page · Oakportal" };
+export const generateMetadata = titleMetadata("company");
 
-// The client page: the head card with stage, risk and owner, then the tab named in ?tab=. ?more=1 shows the extra cards the card's More menu offers on the Profile and Billing tabs.
+// The client page: the head card with stage, risk and owner, then the tab named in ?tab=. ?more=1 shows the extra cards the Profile and Billing tabs' buttons reveal.
 export default async function Page(props: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string | string[]; more?: string | string[] }>;

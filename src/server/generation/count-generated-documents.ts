@@ -9,10 +9,10 @@ export interface GeneratedCounts {
   ARCHIVED: number;
 }
 
-// How many generated documents are in each status. "All" leaves out archived ones, as the list does.
-export async function countGeneratedDocuments(ctx: Ctx): Promise<GeneratedCounts> {
+// How many generated documents are in each status (only those of one batch when a batch is given). "All" leaves out archived ones, as the list does.
+export async function countGeneratedDocuments(ctx: Ctx, batchId?: string): Promise<GeneratedCounts> {
   await requirePermission(ctx, "generation", "read");
-  const groups = await getScopedDb(ctx).generatedDocument.groupBy({ by: ["status"], where: { deletedAt: null }, _count: { _all: true } });
+  const groups = await getScopedDb(ctx).generatedDocument.groupBy({ by: ["status"], where: { deletedAt: null, ...(batchId ? { batchItem: { batchId } } : {}) }, _count: { _all: true } });
   const counts: GeneratedCounts = { all: 0, DRAFT: 0, FINALIZED: 0, ARCHIVED: 0 };
   for (const group of groups) {
     if (group.status === "DRAFT" || group.status === "FINALIZED" || group.status === "ARCHIVED") counts[group.status] = group._count._all;

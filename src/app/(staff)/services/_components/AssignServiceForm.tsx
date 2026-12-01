@@ -9,23 +9,26 @@ import type { ActionState } from "../../_shared/action-result";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
+import type { FixedCompany } from "../../_shared/fixed-company";
+import { FixedCompanyField } from "../../_shared/FixedCompanyField";
 
 const SHOWN_KEYS = ["companyId", "serviceVariantId", "startDate", "engagementStartYearOfAssessment"];
 
 export interface AssignServiceFormProps {
   companies: SelectOption[] | null;
   variants: SelectOption[];
+  fixedCompany?: FixedCompany;
   onDone: () => void;
 }
 
 // Picks a client and a service variant, then starts the service. Generating its deadlines follows in the same action.
-export function AssignServiceForm({ companies, variants, onDone }: AssignServiceFormProps) {
+export function AssignServiceForm({ companies, variants, fixedCompany, onDone }: AssignServiceFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(assignServiceAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
-  if (variants.length === 0 || companies === null || companies.length === 0) {
+  if (variants.length === 0 || (!fixedCompany && (companies === null || companies.length === 0))) {
     return (
       <div className="work-form">
         <p className="mut">
@@ -38,11 +41,15 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
   }
   return (
     <form {...formProps} className="work-form">
-      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
-      <Field label="Client">
-        <CompanyPicker name="companyId" options={companies} required />
-        <FieldMessages messages={errors.companyId} />
-      </Field>
+      <FormSummary state={state} shownKeys={fixedCompany ? SHOWN_KEYS.filter((key) => key !== "companyId") : SHOWN_KEYS} />
+      {fixedCompany ? (
+        <FixedCompanyField company={fixedCompany} label="Client" />
+      ) : (
+        <Field label="Client">
+          <CompanyPicker name="companyId" options={companies ?? []} required />
+          <FieldMessages messages={errors.companyId} />
+        </Field>
+      )}
       <Field label="Service">
         <SelectInput name="serviceVariantId" options={variants} />
         <FieldMessages messages={errors.serviceVariantId} />

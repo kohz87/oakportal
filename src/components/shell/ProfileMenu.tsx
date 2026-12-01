@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import { MenuPop } from "@/components/ui/MenuPop";
 import { initials } from "@/components/ui/initials";
+import { clearNotificationMarks } from "./clear-notification-marks";
 import { useDismiss } from "./useDismiss";
 import { useTheme } from "./use-theme";
 import {
@@ -60,7 +61,13 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
           <Link href={CHANGE_PASSWORD_HREF} onClick={close}>
             Change password
           </Link>
-          <form action={signOut} onSubmit={clearPendingUpload}>
+          <form
+            action={signOut}
+            onSubmit={() => {
+              clearPendingUpload();
+              clearNotificationMarks();
+            }}
+          >
             <button type="submit" className="pop-out">
               Log out
             </button>

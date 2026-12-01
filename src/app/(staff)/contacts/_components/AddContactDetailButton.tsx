@@ -1,30 +1,29 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
-import { Dialog } from "@/components/ui";
+import { Children, useCallback, useState, type ReactNode } from "react";
+import { Button, Dialog } from "@/components/ui";
 import { ConfirmMenu } from "../../_shared/ConfirmMenu";
 import { AddContactDetailForm } from "./AddContactDetailForm";
 
 export interface AddContactDetailButtonProps {
   contactId: string;
-  /** One "Remove <detail>" item per email, phone or other detail, shown under Add detail. */
+  /** One "Remove <detail>" item per email, phone or other detail, in the Remove menu (each asks first). */
   children?: ReactNode;
 }
 
-// The details card's More menu: Add detail opens its form in a dialog beside the menu; Remove items follow it.
+// The details card's actions: a labelled Add detail button (its form opens in a dialog) and, when there is something to
+// take away, a Remove menu whose items each ask before they delete.
 export function AddContactDetailButton({ contactId, children }: AddContactDetailButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <ConfirmMenu
-        label="More actions for details"
-        lead={(closeMenu) => (
-          <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Add detail</button>
-        )}
-      >
-        {children}
-      </ConfirmMenu>
+      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+        Add detail
+      </Button>
+      {Children.toArray(children).length > 0 ? (
+        <ConfirmMenu label="Remove a detail" text="Remove…">{children}</ConfirmMenu>
+      ) : null}
       <Dialog open={open} onClose={close} label="Add detail">
         <h2>Add detail</h2>
         <AddContactDetailForm contactId={contactId} onDone={close} />

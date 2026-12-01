@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, ButtonLink, Card, Pill } from "@/components/ui";
+import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { summariseRows } from "../_lib/summarise-rows";
 import type { RunRow } from "../_lib/wizard-types";
 import { RequestMissingPanel } from "./RequestMissingPanel";
@@ -11,12 +12,14 @@ export interface WizardReviewStepProps {
   missingCount: number;
   running: boolean;
   finished: boolean;
+  /** The batch just generated; "Open generated documents" shows only its documents. */
+  batchId: string | null;
   error: string | null;
   onGenerate: () => void;
 }
 
 // Step 4: the drafts and their status. Generate starts the batch; each draft is rendered in turn.
-export function WizardReviewStep({ rows, missingCount, running, finished, error, onGenerate }: WizardReviewStepProps) {
+export function WizardReviewStep({ rows, missingCount, running, finished, batchId, error, onGenerate }: WizardReviewStepProps) {
   const started = rows.some((row) => row.status !== "NOT_STARTED");
   return (
     <Card
@@ -37,7 +40,7 @@ export function WizardReviewStep({ rows, missingCount, running, finished, error,
       ) : null}
       <div className="acts">
         {finished ? (
-          <ButtonLink href="/documents/generated" variant="primary">
+          <ButtonLink href={batchId ? generatedBatchHref(batchId) : "/documents/generated"} variant="primary">
             Open generated documents
           </ButtonLink>
         ) : (

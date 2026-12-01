@@ -16,6 +16,7 @@ export interface TopBarProps {
   companies: readonly CompanyOption[];
   currentCompanyId: string;
   notifications: readonly NotificationItem[];
+  notificationScope: string;
   signOut: () => Promise<void>;
 }
 
@@ -28,6 +29,7 @@ export function TopBar({
   companies,
   currentCompanyId,
   notifications,
+  notificationScope,
   signOut,
 }: TopBarProps) {
   return (
@@ -44,7 +46,7 @@ export function TopBar({
       <span className="sp">
         <NewMenu />
         <ThemeToggle />
-        <Notifications items={notifications} />
+        <Notifications items={notifications} scope={notificationScope} />
         <ProfileMenu user={user} signOut={signOut} />
       </span>
     </header>

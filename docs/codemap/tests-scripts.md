@@ -52,6 +52,7 @@ tests/integration/esigning-core.test.ts — covers the email-fix rotation and th
 tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent draft, and refusing to send an empty envelope
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
+tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace

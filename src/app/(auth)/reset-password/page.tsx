@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { peekResetEmail } from "@/server/auth/peek-reset-email";
 import { ResetPasswordForm } from "./ResetPasswordForm";
+
+export const metadata: Metadata = { title: "Reset password · Oakportal" };
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token } = await searchParams;

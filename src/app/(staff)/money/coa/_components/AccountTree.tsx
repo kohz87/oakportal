@@ -16,7 +16,7 @@ export interface AccountTreeProps {
 }
 
 // The chart as the mockup's accordion: one row per heading account (type and System pills, "N accounts"), one open at a
-// time (the first by default), with its accounts indented under it. A child row opens its edit dialog on click.
+// time (the first by default), with its accounts indented under it. A heading has its own edit pen, so renaming it needs no menu. A child row opens its edit dialog on click.
 export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
   const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
   if (groups.length === 0) return <EmptyState title="No accounts yet" description="Use Add account to start your chart of accounts." />;
@@ -43,6 +43,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
                 <Pill tone={accountTypeTone(root.accountType)}>{accountTypeLabel(root.accountType)}</Pill>
                 {root.isSystem ? <Pill tone="violet">System</Pill> : null}
               </span>
+              <AccountRowActions account={root} accounts={accounts} companies={companies} />
             </div>
             {open
               ? children.map((node) => (

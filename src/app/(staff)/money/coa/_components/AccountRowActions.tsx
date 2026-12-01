@@ -16,21 +16,18 @@ export interface AccountRowActionsProps {
   companies: readonly CompanyOption[];
   /** When given, the row's own content is the button that opens the account's read-only view (a row click); otherwise an Edit pen shows. */
   children?: ReactNode;
-  /** Controlled mode: the parent opens and closes the dialog (straight on the edit form), and no trigger shows. */
-  controlled?: { open: boolean; onClose: () => void };
 }
 
 // A click on an account row opens a read-only view; Edit is an explicit button there (the pen opens the form directly).
 // Delete sits inside the edit form, and only for accounts that are not system accounts.
-export function AccountRowActions({ account, accounts, companies, children, controlled }: AccountRowActionsProps) {
+export function AccountRowActions({ account, accounts, companies, children }: AccountRowActionsProps) {
   const [openOwn, setOpenOwn] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const open = controlled ? controlled.open : openOwn;
-  const editing = controlled ? true : editMode;
+  const open = openOwn;
+  const editing = editMode;
   const close = () => {
     setEditMode(false);
-    if (controlled) controlled.onClose();
-    else setOpenOwn(false);
+    setOpenOwn(false);
   };
   const [archiveState, archiveAction, archiving] = useActionState(archiveAccountAction, null);
   return (
@@ -39,7 +36,7 @@ export function AccountRowActions({ account, accounts, companies, children, cont
         <button type="button" className="coa-head" aria-haspopup="dialog" title={"View " + account.code} onClick={() => setOpenOwn(true)}>
           {children}
         </button>
-      ) : controlled ? null : (
+      ) : (
         <Button
           size="sm"
           icon="pen"
