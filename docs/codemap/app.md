@@ -26,6 +26,7 @@ src/app/(auth)/forgot-password/page.tsx — Forgot-password page
 src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
 
 ## src/app/(auth)/login
+src/app/(auth)/login/LoginForm.test.tsx — Tests for the sign-in form keeping the email after a wrong password
 src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction, with the "Keep me signed in" choice
 src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, and shows the signed-out or no-access notice
 
@@ -1401,6 +1402,7 @@ src/app/(staff)/money/fx/actions/delete-manual-rate-action.ts — Delete manual 
 src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual rate server action for the exchange rates screen.
 
 ## src/app/(staff)/preview/_lib
+src/app/(staff)/preview/_lib/load-client-link-greeting.ts — The first name the client link page greets
 src/app/(staff)/preview/_lib/load-client-link-items.ts — Open envelopes and requests for one company
 src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, writing nothing
 src/app/(staff)/preview/_lib/or-empty.ts — Empty list when read permission is missing
@@ -1427,10 +1429,9 @@ src/app/(staff)/preview/_components/PreviewFormPages.tsx — Staff form preview,
 src/app/(staff)/profile/signature/page.tsx — Signature specimen page: a Saved signature card with a typed-signature preview, Save and Remove; draw, upload and initials sit under a fold
 
 ## src/app/(staff)/profile/signature/_components
-src/app/(staff)/profile/signature/_components/RemoveSpecimenForm.tsx — form with a button that removes one saved specimen
-src/app/(staff)/profile/signature/_components/SpecimenMoreMenu.tsx — the signature card's "…": opens the draw, upload and initials cards in a dialog
-src/app/(staff)/profile/signature/_components/SpecimenCard.tsx — one specimen card: saved image, remove button and the pad to replace it
+src/app/(staff)/profile/signature/_components/RemoveSpecimenButton.tsx — Remove the saved signature or initials, after asking
 src/app/(staff)/profile/signature/_components/SpecimenEditor.tsx — client drawing pad with PNG upload; posts the pad as a PNG data URL
+src/app/(staff)/profile/signature/_components/SpecimenPanel.tsx — One card for a signature or initials: saved image, Remove, and Type / Draw / Upload tabs
 src/app/(staff)/profile/signature/_components/TypedSignatureForm.tsx — Live script preview, Save and red Remove
 
 ## src/app/(staff)/profile/signature/_lib
@@ -1902,16 +1903,13 @@ src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Serve
 src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
 src/app/(staff)/documents/vault/actions/file-without-reading-action.ts — Server action for the new service
 src/app/(staff)/documents/vault/actions/move-back-to-review-action.ts — Server action for Move back to review
-src/app/(staff)/profile/assistant/_components/ContinueConversationForm.tsx — Add-message form
 src/app/(staff)/profile/assistant/_components/ConversationList.tsx — List rows with Open and Delete
+src/app/(staff)/profile/assistant/_components/ConversationMessage.tsx — One saved message drawn as Markdown
 src/app/(staff)/profile/assistant/_components/DeleteConversationButton.tsx — Delete button
-src/app/(staff)/profile/assistant/_components/NewConversationForm.tsx — Save form (title and first message)
 src/app/(staff)/profile/assistant/_components/OpenConversation.tsx — Transcript card with rename and continue
 src/app/(staff)/profile/assistant/_components/RenameConversationForm.tsx — Rename form
-src/app/(staff)/profile/assistant/actions/continue-conversation-action.ts — Server action that adds a message
 src/app/(staff)/profile/assistant/actions/delete-conversation-action.ts — Server action that deletes
 src/app/(staff)/profile/assistant/actions/rename-conversation-action.ts — Server action that renames
-src/app/(staff)/profile/assistant/actions/save-conversation-action.ts — Server action that saves, then opens the conversation
 src/app/(staff)/setup/partials/[id]/_components/PartialDraftRow.tsx — Draft row with Discard draft button
 src/app/(staff)/setup/partials/[id]/actions/discard-partial-draft-action.ts — Server action: discard draft
 src/app/(staff)/setup/backup/_components/RestoreConfirmFields.tsx — The typed RESTORE field and the restore buttons in the Restore dialog

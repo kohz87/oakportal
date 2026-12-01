@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import { Card, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatDate } from "@/lib/time/format";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { getSignatureSpecimen } from "@/server/profile/get-signature-specimen";
-import { SpecimenCard } from "./_components/SpecimenCard";
-import { SpecimenMoreMenu } from "./_components/SpecimenMoreMenu";
-import { TypedSignatureForm } from "./_components/TypedSignatureForm";
+import { SpecimenPanel } from "./_components/SpecimenPanel";
 
 export const metadata: Metadata = { title: "Signature specimen · Oakportal" };
 
-// Your own saved signature. Only you can see and change it. Drawing, uploading and initials sit behind the card's "…".
+// Your own saved signature and initials, each on one card with Type, Draw and Upload. Only you can see and change them. They are kept
+// per workspace (the files belong to the workspace's storage and backups), so the page says which workspace this is.
 export default async function Page() {
   const ctx = await requireCtx();
-  const specimen = await getSignatureSpecimen(ctx);
+  const [specimen, firm] = await Promise.all([getSignatureSpecimen(ctx), getWorkspaceFirm(ctx.workspaceId)]);
+  const saved = (image: string | null) => (image && specimen.updatedAt ? "Saved · last updated " + formatDate(specimen.updatedAt) : "Not saved yet");
   return (
     <>
       <PageHead
@@ -20,18 +21,14 @@ export default async function Page() {
         title="Signature specimen"
         subtitle="Used to fill your signature fields faster; you are always asked before it is applied"
       />
-      <Card
-        className="spec-card"
-        title="Saved signature"
-        subtitle={specimen.signature && specimen.updatedAt ? "Last updated " + formatDate(specimen.updatedAt) : "Not saved yet"}
-        actions={
-          <SpecimenMoreMenu>
-            <SpecimenCard kind="signature" title="Signature" image={specimen.signature} width={600} height={180} />
-            <SpecimenCard kind="initials" title="Initials" image={specimen.initials} width={300} height={180} />
-          </SpecimenMoreMenu>
-        }
-      >
-        <TypedSignatureForm initialName={ctx.actorName ?? ""} image={specimen.signature} />
+      <p className="foot-note" role="note">
+        {"Saved for the " + (firm.name || "current") + " workspace only. If you work in another workspace too, save your signature there as well."}
+      </p>
+      <Card className="spec-card" title="Signature" subtitle={saved(specimen.signature)}>
+        <SpecimenPanel kind="signature" label="signature" modes={["type", "draw", "upload"]} image={specimen.signature} initialName={ctx.actorName ?? ""} width={600} height={180} />
+      </Card>
+      <Card className="spec-card" title="Initials" subtitle={saved(specimen.initials)}>
+        <SpecimenPanel kind="initials" label="initials" modes={["draw", "upload"]} image={specimen.initials} initialName="" width={300} height={180} />
       </Card>
     </>
   );

@@ -10,6 +10,9 @@ import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { templatePartialKeys } from "@/lib/templates/template-partial-keys";
 import type { TiptapNode } from "@/lib/templates/tiptap-types";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { ValidationError } from "@/lib/errors";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { WORD_TEMPLATE_PREVIEW_REFUSAL } from "@/lib/templates/word-template-notes";
 import { getLetterhead } from "./get-letterhead";
 import { getTemplate } from "./get-template";
 import { letterheadPrint } from "./letterhead-print";
@@ -19,10 +22,12 @@ import { marginsOf } from "./margins-of";
 
 export type RenderedTemplatePdf = { bytes: Uint8Array; fileName: string };
 
-// Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled.
+// Fills a live template with the sample company and renders it to PDF, with the letterhead when enabled. Refuses a Word template.
 export async function renderTemplatePdf(ctx: Ctx, templateId: string): Promise<RenderedTemplatePdf> {
   await requirePermission(ctx, "templates", "read");
   const template = await getTemplate(ctx, templateId);
+  // A Word template is filled from its Word file, not rendered from editor content, so it has no PDF preview here (the page hides the button too).
+  if (isOakDocTemplate(template.contentJson)) throw new ValidationError(WORD_TEMPLATE_PREVIEW_REFUSAL);
   const doc: TiptapNode = isTiptapNode(template.contentJson) ? template.contentJson : EMPTY_TEMPLATE_DOC;
   const partialKeys = templatePartialKeys(doc);
   const [partials, snapshot, letterhead] = await Promise.all([

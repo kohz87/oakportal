@@ -12,6 +12,8 @@ import { db } from "@/lib/db/client";
 import { LocalDiskProvider } from "@/lib/storage/local-disk-provider";
 import { buildBackupManifest } from "../../scripts/migration/fixture/backup/build-backup-manifest";
 import { writeOakcloudArchive } from "../../scripts/migration/fixture/backup/archive-writer";
+import { toImportView } from "@/server/migration-import/record/to-import-view";
+import { switchableBackupWorkspaces } from "@/server/migration-import/template-files/switchable-backup-workspaces";
 import { startTemplateFilesRestore } from "@/server/migration-import/template-files/start-template-files-restore";
 import { uploadOakcloudBackup } from "@/server/migration-import/upload/upload-oakcloud-backup";
 import { createTestWorkspace, type TestWorkspace } from "./helpers/create-test-workspace";
@@ -30,6 +32,8 @@ let ws: TestWorkspace;
 let adminCtx: Ctx;
 let plainCtx: Ctx;
 let other: TestWorkspace;
+let third: TestWorkspace;
+let thirdAdminCtx: Ctx;
 let importId = "";
 let provider: LocalDiskProvider;
 let key: (name: string) => string;
@@ -81,6 +85,7 @@ beforeAll(async () => {
   provider = new LocalDiskProvider(storage);
   ws = await createTestWorkspace(db, "tplrestore");
   other = await createTestWorkspace(db, "tplother");
+  third = await createTestWorkspace(db, "tplthird");
   otherKey = other.workspaceId + "/templates/oakdoc/assets/theirs.docx";
   key = (name) => ws.workspaceId + "/templates/oakdoc/assets/" + name + ".docx";
   const admin = await makeUser({ name: "Mei Ling Tan" });
@@ -105,6 +110,12 @@ beforeAll(async () => {
     await db.documentTemplate.create({ data: { workspaceId: ws.workspaceId, name, content: "", contentJson: contentJson as object, createdById: adminCtx.userId ?? "" } });
   }
   await db.documentTemplate.create({ data: { workspaceId: other.workspaceId, name: "Theirs", content: "", contentJson: { oakDoc: { storageKey: otherKey, sha256: sha("other workspace bytes"), fileSize: 21 }, oakDocPartials: [] }, createdById: adminCtx.userId ?? "" } });
+  // The same Admin also administers a workspace that the backup does not hold (it lists ws and other only).
+  const thirdRole = await db.role.create({
+    data: { workspaceId: third.workspaceId, name: "Admin", description: "Test admin", isSystem: true, permissions: { create: [{ resource: "backup", action: "UPDATE" }] } },
+  });
+  await db.membership.create({ data: { userId: admin.id, workspaceId: third.workspaceId, roleId: thirdRole.id } });
+  thirdAdminCtx = personCtx(admin.id, third.workspaceId, thirdRole.id);
   await provider.put(key("kept"), Buffer.from("the file already on the server"));
   const archive = join(storage, "build.oakbackup");
   await buildBackup(archive);
@@ -121,7 +132,8 @@ afterAll(async () => {
   await db.oakcloudImport.deleteMany({ where: { startedInWorkspaceId: ws.workspaceId } });
   await db.documentTemplate.deleteMany({ where: { workspaceId: { in: [ws.workspaceId, other.workspaceId] } } });
   await deleteTestWorkspace(db, other.workspaceId);
-  await db.membership.deleteMany({ where: { workspaceId: ws.workspaceId } });
+  await db.membership.deleteMany({ where: { workspaceId: { in: [ws.workspaceId, third.workspaceId] } } });
+  await deleteTestWorkspace(db, third.workspaceId);
   await deleteTestWorkspace(db, ws.workspaceId);
   await db.$disconnect();
   await rm(storage, { recursive: true, force: true });
@@ -197,4 +209,28 @@ describe("restore template files", () => {
     expect(await restore(adminCtx)).toContain("1 restored");
     expect(await provider.exists(otherKey)).toBe(false);
   });
+
+  it("run in a workspace the backup does not hold, keeps only a generic note and workspace ids; names show only to a viewer who can switch to them", async () => {
+    const started = await startTemplateFilesRestore(thirdAdminCtx, { importId, password: PASSWORD });
+    if (started.kind !== "started") throw new Error("expected the restore to start");
+    await started.finished;
+    const row = await db.oakcloudImport.findUniqueOrThrow({ where: { id: importId } });
+    const notes = row.runNotes.join(" | ");
+    const current = await db.workspace.findUniqueOrThrow({ where: { id: ws.workspaceId }, select: { name: true } });
+    const theirs = await db.workspace.findUniqueOrThrow({ where: { id: other.workspaceId }, select: { name: true } });
+    expect(notes).toContain("Template files: this backup has no data for this workspace.");
+    for (const name of [current.name, theirs.name, "Harbourline Pte Ltd", "Kopi Lane Holdings"]) expect(notes).not.toContain(name);
+    const audit = await db.auditLog.findFirst({ where: { workspaceId: third.workspaceId, resourceId: importId }, orderBy: { at: "desc" } });
+    expect(audit).not.toBeNull();
+    expect(JSON.stringify(audit)).not.toContain(current.name);
+    const view = toImportView(row);
+    expect([...view.backupWorkspaceIds].sort()).toEqual([ws.workspaceId, other.workspaceId].sort());
+    expect(view.notes.join(" ")).not.toContain("backup workspaces");
+    // A member of one of the backup's workspaces is told its current name; a stranger is told nothing by name.
+    expect(await switchableBackupWorkspaces(adminCtx.userId, view.backupWorkspaceIds)).toEqual([current.name]);
+    const stranger = await makeUser({ name: "Siti Ahmad" });
+    expect(await switchableBackupWorkspaces(stranger.id, view.backupWorkspaceIds)).toEqual([]);
+    expect(await provider.exists(otherKey)).toBe(false);
+  });
+
 });

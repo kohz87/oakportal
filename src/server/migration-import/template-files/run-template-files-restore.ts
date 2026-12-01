@@ -10,6 +10,7 @@ import { stagingFolderFor } from "../run/staging-folder-for";
 import { resolveImportFile } from "../upload/resolve-import-file";
 import { describeTemplateFileCounts } from "./describe-template-file-counts";
 import { recordTemplateFilesNote } from "./record-template-files-note";
+import { backupWorkspacesNote } from "./backup-workspaces-note";
 import { restoreTemplateFiles } from "./restore-template-files";
 
 const WRONG_PASSWORD_NOTE = "Template files: the restore did not finish. Wrong backup password, or the backup file is damaged.";
@@ -23,8 +24,9 @@ export async function runTemplateFilesRestore(input: { record: OakcloudImportRow
     await mkdir(stagingRoot, { recursive: true, mode: 0o700 });
     const result = await restoreTemplateFiles({ backupPath: resolveImportFile(record.storedPath ?? ""), password: input.password, stagingRoot, workspaceId: ctx.workspaceId });
     let summary = result.inBackup ? describeTemplateFileCounts(result.counts, "restored") : "Template files: this backup has no data for this workspace.";
-    if (result.otherWorkspaces > 0) summary += " Skipped (other workspace): " + result.otherWorkspaces + ".";
-    await recordTemplateFilesNote(record.id, summary);
+    if (result.inBackup && result.otherWorkspaces > 0) summary += " Skipped (other workspace): " + result.otherWorkspaces + ".";
+    // Without data for this workspace, the backup's workspace ids are kept too; names are shown only to a viewer who can switch to them.
+    await recordTemplateFilesNote(record.id, summary, ...(result.inBackup || result.otherWorkspaceIds.length === 0 ? [] : [backupWorkspacesNote(result.otherWorkspaceIds)]));
     await writeImportAudit(ctx, { action: IMPORT_AUDIT.templateFilesFinished, resourceId: record.id, summary, after: { ...result.counts, otherWorkspacesSkipped: result.otherWorkspaces } });
   } catch (err) {
     const code = importFailureCode(err);

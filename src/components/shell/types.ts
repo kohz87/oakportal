@@ -34,6 +34,9 @@ export interface SearchExtraItem {
   id: string;
   label: string;
   href: string;
+  /** The kind, shown at the right ("Company", "Form"). */
   hint?: string;
+  /** A second line that tells similar results apart (a UEN, an email, the company a file belongs to). */
+  detail?: string;
 }
 

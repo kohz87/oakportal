@@ -7,6 +7,7 @@ import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { readCompanyScope } from "../_shared/read-company-scope";
 import { ClientLinkPhone } from "./_components/ClientLinkPhone";
 import { PreviewCompanySearch } from "./_components/PreviewCompanySearch";
+import { loadClientLinkGreeting } from "./_lib/load-client-link-greeting";
 import { loadClientLinkItems } from "./_lib/load-client-link-items";
 import { loadPreviewCompany } from "./_lib/load-preview-company";
 
@@ -23,6 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     getWorkspaceFirm(ctx.workspaceId),
     company ? loadClientLinkItems(ctx, company.id) : Promise.resolve([]),
   ]);
+  const greetingName = await loadClientLinkGreeting(ctx, items[0]);
   return (
     <>
       <PageHead
@@ -32,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       />
       <PreviewCompanySearch />
       {company ? (
-        <ClientLinkPhone firmName={firm.name} companyName={shortCompanyName(company.name)} items={items} />
+        <ClientLinkPhone firmName={firm.name} greetingName={greetingName} companyName={shortCompanyName(company.name)} items={items} />
       ) : (
         <p className="foot-note">{target ? "That company was not found." : "Search for a company to preview its client link."}</p>
       )}

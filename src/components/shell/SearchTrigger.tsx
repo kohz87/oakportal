@@ -10,11 +10,11 @@ export function SearchTrigger() {
       type="button"
       className="search"
       aria-label="Search"
-      title="Search clients, people, documents and pages (Ctrl K)"
+      title="Search clients, people, documents, forms and pages (Ctrl K)"
       onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}
     >
       <Icon name="search" size={17} />
-      <span>Search clients, people, documents and pages</span>
+      <span>Search Oakportal</span>
       <span className="kbd">Ctrl K</span>
     </button>
   );

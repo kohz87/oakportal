@@ -39,6 +39,7 @@
 .sfab-l,.sfab .k{display:none}
 .sfab:hover,.sfab:focus-visible{width:auto;padding:0 18px 0 6px;justify-content:flex-start}.sfab:hover .sfab-l,.sfab:focus-visible .sfab-l{display:inline}
 .sfab:hover{transform:translateY(-1px)}
+.sfab.off{opacity:.72}.sfab.off .smk{background:var(--muted)}
 .sp-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:16px 16px 12px;border-bottom:1px solid var(--hair)}
 .sp-head b{display:block;font-size:15.5px;font-weight:600}.sp-head div>span{font-size:12.5px;color:var(--muted)}
 /* The page the window is looking at stays on one line; the full text is in the hover title. */
