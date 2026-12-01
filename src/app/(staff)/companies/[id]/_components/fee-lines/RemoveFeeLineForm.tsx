@@ -27,7 +27,7 @@ export function RemoveFeeLineForm({ companyId, lineId, onDone }: RemoveFeeLineFo
       <Field label="Reason">
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client no longer needs this filing" />
       </Field>
-      <FieldMessages messages={errors.reason} />
+      <FieldMessages name="reason" messages={errors.reason} />
       <p className="form-error" role="alert">{formSummaryText(state, ["reason"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>

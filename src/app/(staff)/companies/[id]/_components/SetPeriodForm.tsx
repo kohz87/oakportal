@@ -31,14 +31,14 @@ export function SetPeriodForm({ companyId, onDone }: SetPeriodFormProps) {
       <Field label="Starts on">
         <DateInput name="periodStart" required />
       </Field>
-      <FieldErrorText errors={errors.periodStart} />
+      <FieldErrorText name="periodStart" errors={errors.periodStart} />
       <Field label="Ends on">
         <DateInput name="periodEnd" required />
       </Field>
-      <FieldErrorText errors={errors.periodEnd} />
+      <FieldErrorText name="periodEnd" errors={errors.periodEnd} />
       <Field label="Note (optional)">
         <TextInput name="notes" maxLength={1000} />
-        <FieldErrorText errors={errors.notes} />
+        <FieldErrorText name="notes" errors={errors.notes} />
       </Field>
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>

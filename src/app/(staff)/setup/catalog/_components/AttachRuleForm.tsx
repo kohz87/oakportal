@@ -36,7 +36,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
           options={rules.map((rule) => ({ value: rule.id, label: rules.filter((other) => other.name === rule.name).length > 1 ? rule.name + " · " + codeLabel(rule.code) : rule.name }))}
         />
       </Field>
-      <FieldMessages messages={errors.ruleId} />
+      <FieldMessages name="ruleId" messages={errors.ruleId} />
       <label className="svc-check">
         <input type="checkbox" name="enabledByDefault" defaultChecked />
         Enabled by default
@@ -50,7 +50,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
       ) : (
         <p className="foot-note">This rule has no parameters.</p>
       )}
-      <FieldMessages messages={errors.parameterDefaults} />
+      <FieldMessages name="parameterDefaults" messages={errors.parameterDefaults} />
       <p className="form-error" role="alert">{formSummaryText(state, ["ruleId", "parameterDefaults"])}</p>
       <div className="acts">
         <Button type="submit" variant="primary" disabled={pending}>

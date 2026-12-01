@@ -37,15 +37,15 @@ export function FamilyForm({ family, onDone }: FamilyFormProps) {
       <Field label="Code">
         <TextInput name="code" required maxLength={100} autoComplete="off" defaultValue={family?.code ?? ""} />
       </Field>
-      <FieldMessages messages={errors.code} />
+      <FieldMessages name="code" messages={errors.code} />
       <Field label="Name">
         <TextInput name="name" required maxLength={200} defaultValue={family?.name ?? ""} />
       </Field>
-      <FieldMessages messages={errors.name} />
+      <FieldMessages name="name" messages={errors.name} />
       <Field label="Description">
         <TextArea name="description" rows={2} defaultValue={family?.description ?? ""} />
       </Field>
-      <FieldMessages messages={errors.description} />
+      <FieldMessages name="description" messages={errors.description} />
       <div className="svc-two">
         <Field label="Colour">
           <TextInput type="color" name="displayColor" defaultValue={(family?.displayColor ?? DEFAULT_FAMILY_COLOUR).toLowerCase()} />

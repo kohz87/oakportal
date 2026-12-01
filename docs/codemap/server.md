@@ -14,11 +14,14 @@ src/server/audit-history/audit-kind-rules.ts — History kinds and the channel a
 src/server/audit-history/audit-kind-where.ts — Prisma filter for one audit history kind
 src/server/audit-history/classify-audit-kind.ts — Classifies an audit row into a history kind
 src/server/audit-history/list-audit-for-company.ts — Service: first page of a company's history, as plain rows
-src/server/audit-history/list-company-history.ts — Service: a company's history page by page, merging its vault and e-signing audit rows by time
+src/server/audit-history/list-company-history.ts — Service: a company's history page by page, merging its vault, e-signing and logged-call audit rows by time (only the logged, edited and removed entries of calls, meetings and notes)
+src/server/audit-history/list-company-history.test.ts — Checks a company's history includes its calls, meetings and notes (and leaves them out without permission)
 src/server/audit-history/load-company-resource-ids.ts — ids of a company's vault documents and envelopes the caller may read
 src/server/audit-history/list-audit-for-contact.ts — Service: audit history for a contact
 src/server/audit-history/list-audit-for-resource.ts — Service: audit history for any resource, filtered by kind
 src/server/audit-history/schemas.ts — Zod schemas for audit history input
+src/server/audit-history/load-company-communication-ids.ts — The ids of a company's calls, meetings and notes, for putting them in the company history (null when not allowed)
+src/server/audit-history/load-company-communication-ids.test.ts — Tests that a company's call ids are given only to someone who may read communication or audit.
 
 ## src/server/auth
 src/server/auth/assert-password-not-reused.ts — Refuses a password equal to the current one or any of the last five kept
@@ -1827,6 +1830,7 @@ src/server/communication/remove-communication.ts — removes a communication log
 src/server/communication/update-communication.ts — edits a communication logged by hand, with an audit entry
 src/server/communication/communication-audit-snapshot.ts — what the audit keeps of a logged communication (who, when, channel, subject, notes length and hash)
 src/server/communication/is-manual-communication.ts — true for a call, meeting or note logged by hand (the only editable kind)
+src/server/communication/update-communication.test.ts — Tests that editing a call keeps the logged time unless it was moved by a minute or more.
 src/server/intake/appliers/agency-field-keys.ts — field keys of the delete, workspace setting and backup agent proposals
 src/server/intake/appliers/apply-billing-change.ts — applies an accepted billing proposal as the approver, after the permission and unchanged-row checks
 src/server/intake/appliers/apply-member-change.ts — applies an accepted team-member proposal as the approver, re-checking the agent rules
@@ -1931,6 +1935,8 @@ src/server/companies/to-company-list-row.ts — One company list row from the st
 src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort it, and the schema for the sort input
 src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
 src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
+src/server/companies/whole-number-saying.test.ts — Checks paid-up capital and issued shares ask for each other by name, and the UEN message describes the format
+src/server/companies/whole-number-saying.ts — A whole number (cents, a share count) read as a BigInt, with its own message when left blank
 src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)
 
 ## src/server/forms
@@ -1946,6 +1952,12 @@ src/server/forms/set-form-save-later.ts — Turns clients saving and coming back
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
 src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction
 src/server/contacts/update-contact-in-tx.ts — the contact update, inside a transaction the caller holds
+src/server/contacts/contact-change-text.test.ts — Checks the contact audit line lists only real changes as "Name: old → new" and never the ID number
+src/server/contacts/contact-change-text.ts — The "Name: old → new; Nationality: …" text for a contact's audit line
+src/server/contacts/apply-contact-purposes.ts — Ticks and unticks Finance/HR on the contact's main email and phone when the Edit contact form toggles them (a main detail changed by the same save gets every tick), with audit
+src/server/contacts/apply-contact-purposes.test.ts — Tests ticking and unticking Finance and HR on the main email and phone, and ticks on a changed main detail.
+src/server/contacts/save-contact-form.test.ts — Tests that a wrong NRIC or FIN is flagged on the first save of the edit form, once.
+src/server/contacts/update-contact-in-tx.test.ts — Tests that the contact audit line says the ID number changed only when a different number was saved.
 ## word template extras (per-person answers, agreement slots, restore Word files)
 src/server/generation/agreement/agreement-entity-items.ts — The companies of an agreement as the items of a "repeat.agreementEntities" section: name and UEN from the agreement, and the company's type and registered address from its record (blank when it has none).
 src/server/generation/agreement/agreement-fee-text.ts — What a fee line prints in an engagement letter: "S$1,500.00 per month", "Included" for a fee included at no charge, or the quantity tiers for a postpaid fee priced by quantity.

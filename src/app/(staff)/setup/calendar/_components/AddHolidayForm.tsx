@@ -27,15 +27,15 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
       <Field label="Date">
         <DateInput name="date" required />
       </Field>
-      <FieldMessages messages={errors.date} />
+      <FieldMessages name="date" messages={errors.date} />
       <Field label="Name">
         <TextInput name="name" required maxLength={100} autoComplete="off" />
       </Field>
-      <FieldMessages messages={errors.name} />
+      <FieldMessages name="name" messages={errors.name} />
       <Field label="Note">
         <TextArea name="description" rows={2} />
       </Field>
-      <FieldMessages messages={errors.description} />
+      <FieldMessages name="description" messages={errors.description} />
       <p className="form-error" role="alert">{formSummaryText(state, ["date", "name", "description"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>

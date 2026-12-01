@@ -35,12 +35,12 @@ export function CompanyFormFyeField({ values, errors, editing, options, original
           </label>
         </fieldset>
       ) : null}
-      <FieldError message={allFieldErrors(errors, ["financialYearEndDay", "financialYearEndMonth"])} />
+      <FieldError name={["financialYearEndDay", "financialYearEndMonth"]} message={allFieldErrors(errors, ["financialYearEndDay", "financialYearEndMonth"])} />
     </Field>
     {clearing ? (
       <Field label="Why is the year end being cleared?">
         <TextInput name="fyeClearReason" required minLength={5} maxLength={200} defaultValue={values.fyeClearReason ?? ""} placeholder="For example, the company has not yet confirmed its year end" />
-        <FieldError message={firstFieldError(errors, ["fyeClearReason"])} />
+        <FieldError name="fyeClearReason" message={firstFieldError(errors, ["fyeClearReason"])} />
       </Field>
     ) : null}
     </>

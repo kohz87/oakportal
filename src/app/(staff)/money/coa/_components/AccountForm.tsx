@@ -82,12 +82,12 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
       {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
       <Field label="Code">
         <TextInput name="code" defaultValue={account?.code ?? ""} maxLength={20} required disabled={locked} aria-invalid={bad("code")} />
-        <FieldMessages messages={errors.code} />
+        <FieldMessages name="code" messages={errors.code} />
         {errors.code || locked ? null : <span className="foot-note">Letters, digits, dots or hyphens, for example 1100 or 4000-A.</span>}
       </Field>
       <Field label="Name">
         <TextInput name="name" defaultValue={account?.name ?? ""} maxLength={200} required aria-invalid={bad("name")} />
-        <FieldMessages messages={errors.name} />
+        <FieldMessages name="name" messages={errors.name} />
       </Field>
       <Field label="Type">
         <SelectInput
@@ -98,21 +98,21 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
           disabled={locked}
           aria-invalid={bad("accountType")}
         />
-        <FieldMessages messages={errors.accountType} />
+        <FieldMessages name="accountType" messages={errors.accountType} />
       </Field>
       <Field label="Parent">
         <SelectInput name="parentId" options={parentOptions} defaultValue={account?.parentId ?? ""} disabled={locked} />
-        <FieldMessages messages={errors.parentId} />
+        <FieldMessages name="parentId" messages={errors.parentId} />
       </Field>
       {account ? null : (
         <Field label="Applies to">
           <CompanyPicker name="companyId" options={companyOptions} emptyLabel="All companies (workspace account)" />
-          <FieldMessages messages={errors.companyId} />
+          <FieldMessages name="companyId" messages={errors.companyId} />
         </Field>
       )}
       <Field label="Description (optional)">
         <TextArea name="description" rows={2} maxLength={500} defaultValue={account?.description ?? ""} />
-        <FieldMessages messages={errors.description} />
+        <FieldMessages name="description" messages={errors.description} />
       </Field>
       <Field label="Heading only (no postings)">
         <SelectInput name="isHeader" options={YES_NO} defaultValue={account?.isHeader ? "yes" : "no"} />
@@ -122,7 +122,7 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
       </Field>
       <Field label="Sort order">
         <TextInput name="sortOrder" type="number" min={0} max={100000} defaultValue={account?.sortOrder ?? 0} aria-invalid={bad("sortOrder")} />
-        <FieldMessages messages={errors.sortOrder} />
+        <FieldMessages name="sortOrder" messages={errors.sortOrder} />
       </Field>
       {account ? (
         <Field label="Status">

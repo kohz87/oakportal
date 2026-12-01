@@ -10,6 +10,7 @@ import { maskIdNumber } from "@/lib/crypto/id-number/mask-id-number";
 import { normalizeIdNumber } from "@/lib/crypto/id-number/normalize-id-number";
 import type { ScopedTx } from "@/lib/db/scoped-types";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
+import { contactChangeText } from "./contact-change-text";
 import { idNumberProblem } from "./id-number-problem";
 import { canonicalText } from "./canonical-text";
 import { idTypeApplies } from "./id-type-applies";
@@ -84,13 +85,16 @@ export async function updateContactInTx(tx: ScopedTx, ctx: Ctx, contactId: strin
   }
 
   const after = await tx.contact.update({ where: { id: contactId }, data });
+  // Retyping the number that is already saved is not a change: only a different number (by its hash), or a cleared one, is.
+  const idNumberChanged = (normalized !== "" && hashIdNumber(normalized) !== before.idNumberHash) || (clearSaved && before.idNumberHash !== null);
+  const changes = contactChangeText(before, after, idNumberChanged);
   await writeAudit(tx, ctx, {
     action: "CONTACT_UPDATED",
     resource: "contacts",
     resourceId: contactId,
-    summary: "Updated contact " + after.fullName,
-    before: { fullName: before.fullName, contactType: before.contactType },
-    after: { changedFields: Object.keys(data), idNumberChanged: Boolean(normalized) || (clearSaved && before.idNumberHash !== null) },
+    summary: "Updated contact " + after.fullName + (changes ? " (" + changes + ")" : ""),
+    before: { fullName: before.fullName, contactType: before.contactType, nationality: before.nationality, identificationType: before.identificationType },
+    after: { changedFields: Object.keys(data), idNumberChanged, fullName: after.fullName, contactType: after.contactType, nationality: after.nationality, identificationType: after.identificationType },
   });
   return {
     id: after.id,

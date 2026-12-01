@@ -28,7 +28,7 @@ export function CompanyFormComplianceCard({ values, errors, editing, ownerOption
         <CompanyFormCapitalFields values={values} errors={errors} editing={editing} showShares={showShares} />
         <Field label="Owner">
           <SelectInput name="ownerUserId" options={ownerOptions} defaultValue={values.ownerUserId} />
-          <FieldError message={firstFieldError(errors, ["ownerUserId"])} />
+          <FieldError name="ownerUserId" message={firstFieldError(errors, ["ownerUserId"])} />
         </Field>
       </div>
       {actions}

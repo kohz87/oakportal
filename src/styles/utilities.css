@@ -36,3 +36,5 @@ form.stack,
 .overlay-soft {
   background: rgba(10, 20, 15, 0.3);
 }
+/* Text that may hold one very long unbroken word (a name): break it inside its own box instead of widening the page. */
+.wrap-any{overflow-wrap:anywhere}

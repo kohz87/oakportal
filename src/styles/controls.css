@@ -81,9 +81,12 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 .form-warn{font-size:13px;color:var(--amber);margin:0;overflow-wrap:anywhere}.possible-match{display:grid;gap:6px;margin:0 0 12px}.possible-match p{margin:0}
 .form-warn a{color:inherit;text-decoration:underline}
 .char-count{font-size:12px;color:var(--muted);text-align:right}.char-count.at-limit{color:var(--red)}
+.form-summary{flex-basis:100%;grid-column:1/-1;margin:0 0 4px}.form-summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:16px}
 .form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}.form-error.full{flex-basis:100%}
 /* An alert written with a quieter class (notice, foot-note, vault-bin) still reads as an error: red, 13px, wrapping. */
 .notice[role=alert],.foot-note[role=alert],.vault-bin[role=alert]{font-size:13px;color:var(--red);overflow-wrap:anywhere}
+/* A message the person has just corrected (see hideFieldErrors in the shared form hook) stays out of sight until the next result. */
+[data-cleared]{display:none!important}
 /* Forms: the button row sits 20px under the last field (14px field gap + 6px). */
 form:not(.acts)>.acts{margin-top:6px}
 .fs>.field+.field,.fs>.field+.tgl,.fs>.tgl+.field{margin-top:14px}

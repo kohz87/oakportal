@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { companySortSchema } from "./company-sort-keys";
+import { wholeNumberSaying } from "./whole-number-saying";
 
 export const COMPANY_STAGES = ["PROSPECT", "ONBOARDING", "ACTIVE", "DORMANT", "CEASED"] as const;
 const ENTITY_TYPES = [
@@ -35,11 +36,7 @@ const currencyCode = z.string().trim().length(3).toUpperCase();
 const dateInput = z.iso.date().transform((day) => new Date(day + "T00:00:00Z"));
 const optionalDate = dateInput.nullable().optional();
 // Money is integer cents and share counts are whole numbers; both arrive as numbers or digit strings.
-const MAX_BIGINT = BigInt("9223372036854775807");
-const wholeNumber = z
-  .union([z.number().int().nonnegative(), z.string().regex(/^\d{1,19}$/, "Enter a whole number.")])
-  .transform((value) => BigInt(value))
-  .refine((value) => value <= MAX_BIGINT, "Enter a smaller number (at most 9,223,372,036,854,775,807).");
+const wholeNumber = wholeNumberSaying("Enter a whole number.");
 const optionalWholeNumber = wholeNumber.nullable().optional();
 const parValueText = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, "Enter a par value with up to 4 decimal places.").nullable().optional();
 const PERCENT_PATTERN = /^\d{1,3}(\.\d{1,2})?$/;
@@ -50,7 +47,7 @@ const percentText = z
   .refine((text) => !PERCENT_PATTERN.test(text) || Number(text) <= 100, "Enter a percentage from 0 to 100.")
   .nullable()
   .optional();
-const uenInput = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN.");
+const uenInput = z.string().trim().toUpperCase().regex(/^[0-9A-Z]{8,10}$/, "Enter a valid UEN: 8 to 10 letters and numbers with no spaces, for example 202512345A.");
 const postalCode = z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit postal code.");
 const idNumberText = z.string().trim().min(1).max(40).nullable().optional();
 
@@ -109,8 +106,8 @@ export const registeredAddressSchema = z.object({
 // The paid-up capital line the company form edits: one ordinary-share line marked paid up.
 export const paidUpCapitalSchema = z.object({
   shareCapitalId: idSchema.nullable().optional(),
-  numberOfShares: wholeNumber,
-  totalValueCents: wholeNumber,
+  numberOfShares: wholeNumberSaying("Enter the issued shares. They go together with the paid-up capital."),
+  totalValueCents: wholeNumberSaying("Enter the paid-up capital. It goes together with the issued shares."),
   currency: currencyCode.default("SGD"),
 });
 

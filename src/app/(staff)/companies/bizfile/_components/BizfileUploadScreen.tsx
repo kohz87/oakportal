@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Card, Field, SelectInput, TextArea } from "@/components/ui";
@@ -52,7 +53,9 @@ export function BizfileUploadScreen({ companies, scopeCompanyId, canChooseModel 
           </Field>
         )}
         {scopeCompanyId ? null : (
-          <p className="foot-note">The company must already exist. For a new client, add the company first, then upload its BizFile here.</p>
+          <p className="foot-note">
+            The company must already exist. For a new client, <Link href="/companies/new">add the company first</Link>, then upload its BizFile here.
+          </p>
         )}
         {canChooseModel ? (
           <>

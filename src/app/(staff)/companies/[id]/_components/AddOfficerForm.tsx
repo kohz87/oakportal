@@ -35,15 +35,15 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <Field label="Name">
         <TextInput name="name" required autoComplete="off" aria-invalid={errors.name ? true : undefined} />
       </Field>
-      <FieldErrorText errors={errors.name} />
+      <FieldErrorText name="name" errors={errors.name} />
       <Field label="Role">
         <SelectInput name="role" options={toOptions(OFFICER_ROLE_VALUES)} defaultValue="DIRECTOR" aria-invalid={errors.role ? true : undefined} />
       </Field>
-      <FieldErrorText errors={errors.role} />
+      <FieldErrorText name="role" errors={errors.role} />
       <Field label="Appointed on">
         <DateInput name="appointmentDate" aria-invalid={errors.appointmentDate ? true : undefined} />
       </Field>
-      <FieldErrorText errors={errors.appointmentDate} />
+      <FieldErrorText name="appointmentDate" errors={errors.appointmentDate} />
       <Field label="Linked contact">
         <SelectInput name="contactId" options={withBlankOption(contacts, "Not linked")} defaultValue="" />
       </Field>
@@ -58,7 +58,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
         <TextInput name="idNumber" autoComplete="off" aria-invalid={errors.idNumber ? true : undefined} />
       </Field>
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
-      <FieldErrorText errors={errors.idNumber} />
+      <FieldErrorText name="idNumber" errors={errors.idNumber} />
       <Field label="Nationality">
         <CountrySelect name="nationality" />
       </Field>

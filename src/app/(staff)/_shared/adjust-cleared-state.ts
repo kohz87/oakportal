@@ -1,0 +1,19 @@
+import type { FormStateLike } from "./form-state-like";
+
+// What a failed result says once some of its fields were corrected: the person typed in them and their messages went (see
+// hideFieldErrors). Exactly the keys that were cleared are dropped from the field errors, so the "N fields need attention" count
+// is the number of fields still wrong, and when none is left the whole failure goes away. A failure that is not about fields (a
+// refusal, a conflict) is left as it is. Returns the same object when nothing changed.
+export function adjustClearedState<S extends FormStateLike>(state: S, clearedKeys: readonly string[]): S {
+  if (!state || state.ok || clearedKeys.length === 0) return state;
+  const wrong = (errors: Record<string, string[]>) => Object.values(errors).filter((messages) => messages.length > 0).length;
+  const before = state.fieldErrors ?? {};
+  const total = wrong(before);
+  if (total === 0) return state;
+  const remaining = Object.fromEntries(Object.entries(before).filter(([key]) => !clearedKeys.includes(key)));
+  const left = wrong(remaining);
+  if (left === total) return state;
+  if (left === 0) return { ...state, error: "", fieldErrors: {} };
+  const error = /^\d+ fields need attention$/.test(state.error ?? "") ? (left === 1 ? "1 field needs attention" : left + " fields need attention") : state.error;
+  return { ...state, error, fieldErrors: remaining };
+}

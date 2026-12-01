@@ -40,7 +40,7 @@ export function WizardReviewStep({ rows, missing, personProblems, checkingPeople
       ) : null}
       {personProblems.length > 0 && !finished ? (
         <div role="alert" className="form-error full">
-          <p>These answers about people need fixing before the documents can be made. Go back to Configure.</p>
+          <p>These answers need fixing before the documents can be made. Go back to Configure.</p>
           <ul>
             {personProblems.map((problem) => (
               <li key={problem}>{problem}</li>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button } from "@/components/ui";
 import type { FormActionState } from "../../../_lib/form-action-state";
@@ -9,6 +9,8 @@ import { FieldGeneralFields } from "./FieldGeneralFields";
 import { FieldMappingFields } from "./FieldMappingFields";
 import { FieldPresetFields } from "./FieldPresetFields";
 import type { FormPresetOption } from "./preset-option";
+
+const LABEL_MISSING = "Give the question a label.";
 
 export type FieldEditTab = "general" | "mapping" | "options";
 
@@ -28,27 +30,31 @@ export interface FieldEditFormProps {
 }
 
 // One form for the whole question panel, with one Save, so nothing typed on one tab is lost by moving to another.
-// The browser's own checks run here instead of on submit, so a missing label on a hidden tab opens that tab first.
+// The missing box is found here instead of by the browser's pop-up: its tab opens first, focus goes to it, and the message shows on the page
+// (beside the Label box when that is the one missing, marked invalid and described by the message).
 export function FieldEditForm({ formId, field, earlierFields, presets, tab, onTab, hasOptions, formAction, state, pending }: FieldEditFormProps) {
+  const [missing, setMissing] = useState<string | null>(null);
+  const labelMissing = missing === LABEL_MISSING;
   const checkFirst = (event: FormEvent<HTMLFormElement>) => {
     const bad = event.currentTarget.querySelector<HTMLInputElement>(":invalid");
-    if (!bad) return;
+    if (!bad) {
+      setMissing(null);
+      return;
+    }
     event.preventDefault();
+    setMissing(bad.name === "label" ? LABEL_MISSING : "Fill in the box that is marked with a star.");
     const pane = bad.closest<HTMLElement>("[data-tab]")?.dataset.tab as FieldEditTab | undefined;
     if (pane) onTab(pane);
-    requestAnimationFrame(() => {
-      bad.focus();
-      bad.reportValidity();
-    });
+    requestAnimationFrame(() => bad.focus());
   };
   return (
-    <form action={formAction} onSubmit={checkFirst} noValidate className="stack">
+    <form action={formAction} onSubmit={checkFirst} onInput={() => setMissing(null)} noValidate className="stack">
       <input type="hidden" name="formId" value={formId} />
       <input type="hidden" name="fieldId" value={field.id} />
       <input type="hidden" name="originalMapTo" value={field.mapTo ?? ""} />
       <input type="hidden" name="originalPresetId" value={field.presetId ?? ""} />
       <div hidden={tab !== "general"} data-tab="general">
-        <FieldGeneralFields field={field} earlierFields={earlierFields} />
+        <FieldGeneralFields field={field} earlierFields={earlierFields} labelError={labelMissing ? missing : undefined} />
       </div>
       <div hidden={tab !== "mapping"} data-tab="mapping">
         <FieldMappingFields field={field} />
@@ -57,6 +63,11 @@ export function FieldEditForm({ formId, field, earlierFields, presets, tab, onTa
         <div hidden={tab !== "options"} data-tab="options">
           <FieldPresetFields field={field} presets={presets} />
         </div>
+      ) : null}
+      {missing && !labelMissing ? (
+        <p className="form-error full" role="alert">
+          {missing}
+        </p>
       ) : null}
       <FormError state={state} />
       <div className="acts">

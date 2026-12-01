@@ -29,15 +29,15 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
       <Field label="Name">
         <TextInput name="name" required maxLength={120} autoComplete="off" />
       </Field>
-      <FieldMessages messages={errors.name} />
+      <FieldMessages name="name" messages={errors.name} />
       <Field label="Email">
         <TextInput name="email" type="email" required maxLength={254} autoComplete="off" />
       </Field>
-      <FieldMessages messages={errors.email} />
+      <FieldMessages name="email" messages={errors.email} />
       <Field label="Role">
         <SelectInput name="roleId" options={roles} />
       </Field>
-      <FieldMessages messages={errors.roleId} />
+      <FieldMessages name="roleId" messages={errors.roleId} />
       {notSent ? (
         <p className="foot-note" role="status">
           The invitation is saved, but the email could not be sent. The person can use Forgot password on the sign-in page to set a password.

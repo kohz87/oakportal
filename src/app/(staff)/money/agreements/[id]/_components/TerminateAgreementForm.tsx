@@ -72,7 +72,7 @@ export function TerminateAgreementForm({ agreementId, effective, liveServiceName
           <input type="hidden" name="agreementId" value={agreementId} />
           <Field label="Reason for terminating (kept in the audit log)">
             <TextArea name="reason" rows={3} aria-invalid={errors.reason ? true : undefined} />
-            <FieldMessages messages={errors.reason} />
+            <FieldMessages name="reason" messages={errors.reason} />
           </Field>
         </form>
       </ConfirmDialog>

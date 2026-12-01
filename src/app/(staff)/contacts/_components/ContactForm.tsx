@@ -82,7 +82,8 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
             initialPhone={initial?.phone}
             emailDetailId={initial?.emailDetailId}
             phoneDetailId={initial?.phoneDetailId}
-            withPurposes={mode === "create"}
+            initialPurposes={initial?.purposes}
+            editing={mode === "edit"}
           />
           {actions}
         </Card>

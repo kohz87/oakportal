@@ -6,7 +6,7 @@ import { FieldError } from "./FieldError";
 // One charge of the add-company form: the holder, number, type, amount secured in dollars and registration date.
 export function ChargeRow({ position, values, errors }: PartyRowProps) {
   const name = (field: string) => "charges." + position + "." + field;
-  const error = (field: string, keys: readonly string[] = [name(field)]) => <FieldError message={firstFieldError(errors, keys)} />;
+  const error = (field: string, keys: readonly string[] = [name(field)]) => <FieldError name={keys} message={firstFieldError(errors, keys)} />;
   return (
     <div className="grid co-field-grid">
       <Field label="Charge holder">

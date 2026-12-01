@@ -343,6 +343,12 @@ src/lib/time/month-names.ts — Month names and short names to month numbers, fo
 src/lib/time/parse-date-input.test.ts — Tests for parseDateInput and parseTimeInput
 src/lib/time/parse-date-input.ts — Reads a typed date (1 Dec 2026, 01/12/2026, 2026-12-01; day first) as a YYYY-MM-DD day key, or null
 src/lib/time/parse-time-input.ts — Reads a typed time of day (14:05, 2.05pm) as 24-hour HH:mm, or null
+src/lib/time/singapore-local-moment.test.ts — Checks a moment is written as Singapore wall time, across a day boundary
+src/lib/time/singapore-local-moment.ts — A moment as Singapore wall-clock text "YYYY-MM-DDTHH:mm", the shape the date and time box takes
+src/lib/time/is-time-key.ts — True for a template placeholder key that asks for a time of day (agm_time, meeting.time).
+src/lib/time/parse-time-input.test.ts — Tests reading a typed time of day: 14:00, 10:30am, 10.00 a.m., 1400 hrs and what is refused.
+src/lib/time/time-key-problem.ts — Says in plain words when a value typed in a time box is not a time of day (null when fine or blank).
+src/lib/time/time-key-problem.test.ts — Tests which keys are time boxes and which typed values are refused there.
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
@@ -1071,6 +1077,8 @@ src/lib/validation/reveal-reason-schema.ts — Zod schema for the reason given w
 src/lib/validation/reveal-reason-schema.test.ts — Tests for revealReasonSchema
 src/lib/validation/looks-like-email.ts — a quick shape check for an email address typed in a form
 src/lib/validation/looks-like-email.test.ts — tests for looksLikeEmail
+src/lib/validation/future-date-message.test.ts — Checks the warning for a day after today (and none for today, the past or blank)
+src/lib/validation/future-date-message.ts — Warns when a date that belongs in the past (date of incorporation) is after today in Singapore
 
 ## template files in backups
 src/lib/backup/template-file-entry-name.ts — Archive entry name for one template file.

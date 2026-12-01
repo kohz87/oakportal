@@ -13,6 +13,8 @@ export interface ContactFormValues {
   phoneDetailId?: string;
   phoneSaved?: string;
   purposes: string[];
+  /** Edit form only: the ticks the form was opened with, so only a toggled one is saved. */
+  purposesSaved?: string[];
 }
 
 // Reads the shared contact form. Text is trimmed; a missing field reads as an empty string.
@@ -35,5 +37,6 @@ export function readContactForm(formData: FormData): ContactFormValues {
       .getAll("purposes")
       .map((value) => String(value).trim())
       .filter((value) => value.length > 0),
+    purposesSaved: text("purposesSaved").split("|").filter((value) => value.length > 0),
   };
 }

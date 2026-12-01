@@ -67,7 +67,7 @@ export function LinkContactForm({ companyId, canReadContacts = false, onDone }: 
           ))}
         </div>
       ) : null}
-      <FieldErrorText errors={errors.contactId} />
+      <FieldErrorText name="contactId" errors={errors.contactId} />
       <RoleSelectField errors={errors.relationship} />
       <label className="tgl">
         <input type="checkbox" name="isPrimary" />

@@ -385,3 +385,4 @@ src/components/ui/date-input-leave.ts — What the date box does on leaving: app
 src/components/ui/date-input-sync.ts — The text a controlled date box should show for a new value, or null
 src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
 src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire
+src/components/ui/DateTimeInput.test.tsx — Checks the date and time box starts on a given moment and posts it unchanged

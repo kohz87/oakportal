@@ -41,20 +41,20 @@ export function ManualRateForm({ action, rate, onDone, onCancel }: ManualRateFor
           onChange={(event) => setChoice(event.target.value)}
         />
         {choice === OTHER_CURRENCY ? <TextInput name="otherCurrency" maxLength={3} placeholder="Three-letter code, for example NOK" aria-label="Currency code" /> : null}
-        <FieldMessages messages={errors.sourceCurrency} />
+        <FieldMessages name="sourceCurrency" messages={errors.sourceCurrency} />
       </Field>
       <Field label="Rate to SGD">
         <TextInput name="rate" inputMode="decimal" defaultValue={rate?.rate ?? ""} placeholder="For example: 1.3500" required />
-        <FieldMessages messages={errors.rate} />
+        <FieldMessages name="rate" messages={errors.rate} />
         {errors.rate ? null : <span className="foot-note">Singapore dollars for one unit of the currency, with up to eight decimals.</span>}
       </Field>
       <Field label="Rate date">
         <DateInput name="rateDate" defaultValue={rate?.rateDayKey ?? ""} required />
-        <FieldMessages messages={errors.rateDate} />
+        <FieldMessages name="rateDate" messages={errors.rateDate} />
       </Field>
       <Field label="Reason (optional)">
         <TextInput name="reason" maxLength={500} defaultValue={rate?.manualReason ?? ""} />
-        <FieldMessages messages={errors.reason} />
+        <FieldMessages name="reason" messages={errors.reason} />
       </Field>
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>

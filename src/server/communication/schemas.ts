@@ -22,13 +22,14 @@ export const listCommunicationsSchema = z
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to, { message: "From must be on or before to", path: ["to"] });
 
-// Changes to a call, meeting or note that staff logged by hand. When it happened is not changed here.
+// Changes to a call, meeting or note that staff logged by hand, including when it happened (left out or blank keeps it).
 export const updateCommunicationSchema = z.object({
   communicationId: z.string().min(1).max(64),
   channel: z.enum(MANUAL_CHANNELS),
   direction: z.enum(COMMUNICATION_DIRECTIONS),
   subject: z.string().trim().max(200).optional(),
-  body: z.string().trim().min(1).max(20000),
+  body: z.string().trim().min(1, "Enter some notes.").max(20000),
+  sentAt: sentAtSchema.optional(),
 });
 
 export const removeCommunicationSchema = z.object({ communicationId: z.string().min(1).max(64) });
@@ -38,7 +39,7 @@ export const logCommunicationSchema = z.object({
   channel: z.enum(COMMUNICATION_CHANNELS),
   direction: z.enum(COMMUNICATION_DIRECTIONS),
   subject: z.string().trim().min(1).max(200).optional(),
-  body: z.string().trim().min(1).max(20000),
+  body: z.string().trim().min(1, "Enter some notes.").max(20000),
   // The sender address of an email; shown as "From" in Matched emails. Left out for calls, meetings and notes.
   // Stored in lower case, so the same sender is one address however it was typed.
   fromEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)).optional(),

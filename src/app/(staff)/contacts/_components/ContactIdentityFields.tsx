@@ -24,11 +24,11 @@ export function ContactIdentityFields({ contactType, initial, errors }: ContactI
     <div className="grid contact-fields">
       <Field label={corporate ? "Name" : "Full name"}>
         <CountedTextInput name="fullName" limit={200} defaultValue={initial?.fullName ?? ""} required autoComplete="off" />
-        <FieldErrors messages={errors.fullName} />
+        <FieldErrors name="fullName" messages={errors.fullName} />
       </Field>
       <Field label={corporate ? "Country of incorporation" : "Nationality"}>
         <CountrySelect key={contactType} name="nationality" defaultValue={countryDefault} />
-        <FieldErrors messages={errors.nationality} />
+        <FieldErrors name="nationality" messages={errors.nationality} />
       </Field>
       <Field label="ID type">
         <SelectInput
@@ -37,11 +37,11 @@ export function ContactIdentityFields({ contactType, initial, errors }: ContactI
           defaultValue={idTypeDefault}
           options={idTypeSelectOptions(contactType, edit)}
         />
-        <FieldErrors messages={errors.identificationType} />
+        <FieldErrors name="identificationType" messages={errors.identificationType} />
       </Field>
       <Field label={corporate ? "UEN or registration number" : "ID number"}>
         <TextInput name="idNumber" defaultValue="" placeholder={idPlaceholder} maxLength={40} autoComplete="off" />
-        <FieldErrors messages={errors.idNumber} />
+        <FieldErrors name="idNumber" messages={errors.idNumber} />
       </Field>
     </div>
   );

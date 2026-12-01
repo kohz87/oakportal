@@ -28,7 +28,7 @@ export function QuantityForm({ occurrenceId, currentQuantity, onDone }: Quantity
       <Field label="Quantity">
         <TextInput name="quantity" inputMode="decimal" required placeholder="For example: 12 or 12.50" defaultValue={currentQuantity ?? ""} />
       </Field>
-      <FieldMessages messages={errors.quantity} />
+      <FieldMessages name="quantity" messages={errors.quantity} />
       <p className="form-error" role="alert">{formSummaryText(state, ["quantity"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>

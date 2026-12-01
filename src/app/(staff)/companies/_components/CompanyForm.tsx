@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { formSummaryTop } from "@/app/(staff)/_shared/form-summary-top";
+import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
-import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button, ButtonLink, MoreMenu, UnsavedChangesGuard, useDirtyForm, type SelectOption } from "@/components/ui";
 import {
   type CompanyActionState,
@@ -40,9 +39,11 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   // or the shares need fixing, so a returned error is never hidden.
   const [moreChosen, setMoreChosen] = useState(false);
   const partyValues = ["officers", "shareholders", "charges"].some((kind) => partyRowCount(state.values, kind as "officers") > 0);
-  const more = withParties && (moreChosen || partyValues || Boolean(state.fieldErrors?.["paidUpCapital.numberOfShares"]));
-  // The summary: the count (or a message no field shows), without repeating what a field already says beside its input.
-  const summary = formSummaryTop(state, companyFormShownKeys(state.fieldErrors, more)).join(" ");
+  // Once the shares needed fixing the section stays open, even after the message goes because the person has typed in it.
+  const [sharesOpened, setSharesOpened] = useState(false);
+  const sharesWrong = Boolean(state.fieldErrors?.["paidUpCapital.numberOfShares"]);
+  if (sharesWrong && !sharesOpened) setSharesOpened(true);
+  const more = withParties && (moreChosen || partyValues || sharesOpened);
   const buttons = (
     <div className="acts end co-full">
       {withParties ? (
@@ -63,11 +64,8 @@ export function CompanyForm({ action, defaults, ownerOptions, companyId, cancelH
   return (
     <form {...formProps} className="grid co-form-grid">
       <UnsavedChangesGuard dirty={dirty} />
-      {summary ? (
-        <div className="co-full" tabIndex={-1} data-form-summary="">
-          <AuthNotice tone="bad" title={summary} />
-        </div>
-      ) : null}
+      {/* The count (or a message no field shows), without repeating what a field already says beside its input. */}
+      <FormSummary state={state} shownKeys={companyFormShownKeys(state.fieldErrors, more)} />
       {companyId ? <input type="hidden" name="companyId" value={companyId} /> : null}
       <CompanyFormIdentityCard values={values} errors={state.fieldErrors} editing={editing} />
       <CompanyFormAddressCard values={values} errors={state.fieldErrors} editing={editing} />

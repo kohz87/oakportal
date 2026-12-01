@@ -30,15 +30,15 @@ export function AddContactDetailForm({ contactId, onDone }: { contactId: string;
       <input type="hidden" name="contactId" value={contactId} />
       <Field label="Detail type">
         <SelectInput name="detailType" options={DETAIL_TYPES} />
-        <FieldErrors messages={errors.detailType} />
+        <FieldErrors name="detailType" messages={errors.detailType} />
       </Field>
       <Field label="Email, phone or web address">
         <TextInput name="value" placeholder="Email, phone or web address" required maxLength={200} />
-        <FieldErrors messages={errors.value} />
+        <FieldErrors name="value" messages={errors.value} />
       </Field>
       <Field label="Purpose (optional)">
         <TextInput name="label" placeholder="Purpose, e.g. Work" maxLength={60} />
-        <FieldErrors messages={errors.label} />
+        <FieldErrors name="label" messages={errors.label} />
       </Field>
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>

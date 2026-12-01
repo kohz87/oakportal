@@ -325,6 +325,9 @@ src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum 
 src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
 src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
 src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
+src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.test.tsx — Checks Request documents with no contact links to adding one and says why Send is off
+src/app/(staff)/companies/[id]/_components/documents/due-date-example.test.ts — Checks the Due box example is two weeks after today
+src/app/(staff)/companies/[id]/_components/documents/due-date-example.ts — The example date shown in the Request documents Due box: a real future day, two weeks ahead
 
 ## src/app/(staff)/companies/[id]/actions
 src/app/(staff)/companies/[id]/actions/add-officer-action.ts — Server action: adds an officer
@@ -389,6 +392,7 @@ src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select w
 src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible section with a count, open from the start when it has 3 items or fewer
 src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
 src/app/(staff)/companies/_components/SharedPersonItem.tsx — Collapsible person row with bullets grouped by relationship and an Open contact link
+src/app/(staff)/companies/_components/CompanyFormCapitalFields.test.tsx — Checks paid-up capital and issued shares each show their star once the other is filled in
 
 ## src/app/(staff)/companies/_lib
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
@@ -1836,6 +1840,7 @@ src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.test.ts — Tests
 src/app/(staff)/contacts/_components/PossibleMatchWarning.tsx — Warning on Add contact listing existing contacts that look the same, with Create anyway
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.test.ts — Its test
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.ts — Caps the duplicates dialog at 50 pairs
+src/app/(staff)/contacts/_components/ContactContactFields.test.tsx — Tests that the Finance and HR boxes stay off, with a note, until the contact has an email or phone.
 src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.test.ts — Its test
 src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.ts — Decides when vault files start on their own
 src/app/(staff)/setup/backup/_lib/read-schedule-frequency.test.ts — Its test
@@ -1990,7 +1995,7 @@ src/app/(staff)/_shared/hides-in-text.ts — "Hides in 30 seconds" countdown tex
 src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
 src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
 src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement
-src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message
+src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message, each message goes (and the count follows) as the field is corrected
 src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save
 src/app/(staff)/_shared/form-summary-top.ts — The lines for the top summary, including "1 field needs attention" for a single wrong field
 src/app/(staff)/_shared/form-summary-top.test.ts — Tests for the top summary lines
@@ -2022,6 +2027,8 @@ src/app/(staff)/_shared/ContactValueLink.tsx — an email or phone as a mailto o
 src/app/(staff)/_shared/CountrySelect.test.tsx — Tests for CountrySelect
 src/app/(staff)/_shared/CountrySelect.tsx — drop-down of countries for nationality or country of incorporation
 src/app/(staff)/_shared/RoleSelectField.tsx — Role field for linking a contact to a company: usual roles, or Other with a box
+src/app/(staff)/_shared/FieldMessages.test.tsx — Tests that field messages carry the key they came from, so typing in the field can clear them.
+src/app/(staff)/_shared/field-error-key.ts — Writes the key (or keys) a server message came from, for the mark that lets typing in the field clear it.
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
 src/app/(staff)/pipelines/_lib/stage-count-text.test.ts — Tests for stage-count-text
 src/app/(staff)/pipelines/_lib/stage-count-text.ts — "1 stage" or "3 stages"
@@ -2032,6 +2039,9 @@ src/app/(staff)/contacts/actions/possible-match-failure.ts — The form result t
 src/app/(staff)/contacts/actions/read-possible-matches.ts — Reads the possible matches out of a form result, if it has any
 src/app/(staff)/contacts/actions/is-confirmed-match.ts — Says whether Create anyway still matches the name, email and phone that were warned about
 src/app/(staff)/contacts/actions/is-confirmed-match.test.ts — Test for Create anyway only counting for the warned name, email and phone
+src/app/(staff)/contacts/actions/purpose-change.ts — The Finance/HR purposes the Edit contact form toggled (added and removed) and every box ticked, or none when the saved ticks were not sent
+src/app/(staff)/contacts/actions/purpose-change.test.ts — Checks which Finance/HR ticks an Edit contact save adds and removes
+src/app/(staff)/contacts/_lib/contact-purposes.ts — The purposes the Finance and HR boxes on the contact form stand for.
 
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
@@ -2058,3 +2068,5 @@ src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The per-pers
 src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — The per-person questions the chosen Word templates ask, with the people in each chosen company.
 src/app/(staff)/documents/generate/_components/WizardPersonAnswers.test.tsx — Tests for the answers-about-each-person card in the Generate wizard.
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
+src/app/(staff)/documents/generate/_lib/master-value-problems.test.ts — Checks time keys are recognised and a typed value that is not a time is flagged
+src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed in Configure (a time box holding something that is not a time), by key

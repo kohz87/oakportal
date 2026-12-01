@@ -7,6 +7,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { saveContactForm } from "@/server/contacts/save-contact-form";
 import { mapActionError } from "../../_shared/map-action-error";
 import type { ActionResult, ActionState } from "../../_shared/action-result";
+import { purposeChange } from "./purpose-change";
 import { readContactForm } from "./read-contact-form";
 import { toUpdateInput } from "./to-update-input";
 
@@ -24,6 +25,7 @@ export async function updateContactAction(_state: ActionState, formData: FormDat
       contact: toUpdateInput(values),
       email: email && { ...email, detailType: "EMAIL" },
       phone: phone && { ...phone, detailType: "PHONE" },
+      purposes: formData.has("purposesSaved") ? purposeChange(values) : undefined,
     });
   } catch (err) {
     return mapActionError(err);
