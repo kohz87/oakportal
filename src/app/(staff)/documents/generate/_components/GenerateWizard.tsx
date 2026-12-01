@@ -3,12 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "@/components/ui";
+import { batchCountText } from "../_lib/batch-count-text";
 import { masterFieldKeys } from "../_lib/master-field-keys";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import { toggleId } from "../_lib/toggle-id";
+import { useWizardSession } from "../_lib/use-wizard-session";
 import {
   INITIAL_WIZARD_STATE,
   type RunRow,
@@ -31,6 +33,8 @@ export interface GenerateWizardProps {
   companies: WizardCompany[];
   /** A template chosen on the templates list (?template=); it starts ticked in step 1. */
   initialTemplateId?: string;
+  /** "userId:workspaceId", the key the batch is kept under in the browser tab. */
+  sessionScope: string;
   /** The person's saved drafts, for the Saved drafts card. */
   savedDrafts?: DraftListItem[];
   /** A draft being resumed (?draft=): its saved choices and id. */
@@ -38,7 +42,7 @@ export interface GenerateWizardProps {
 }
 
 // The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId, savedDrafts = [], resume }: GenerateWizardProps) {
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, sessionScope, savedDrafts = [], resume }: GenerateWizardProps) {
   const [draftId, setDraftId] = useState<string | null>(resume?.id ?? null);
   const [state, setState] = useState<WizardState>(() =>
     resume
@@ -47,13 +51,26 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
       : INITIAL_WIZARD_STATE,
   );
-  // What was last saved as a draft (or the start): refreshing or leaving with anything different asks first, because the batch lives only in this page.
-  const [savedAs, setSavedAs] = useState(() => JSON.stringify(state));
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template or a saved draft).
+  useWizardSession({
+    scope: sessionScope,
+    restore: !resume && !initialTemplateId,
+    started: running || finished,
+    state,
+    draftId,
+    templates,
+    companies,
+    onRestore: (kept, keptDraftId) => {
+      setState(kept);
+      setDraftId(keptDraftId);
+    },
+  });
 
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
@@ -106,7 +123,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             onQuery={(query) => update({ query })}
           />
         ),
-        nav: <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} />,
+        nav: <WizardNav onNext={() => update({ step: 2 })} nextLabel="Next: shared setup" nextDisabled={state.templateIds.length === 0} hint="Add at least one template to continue." />,
       };
     }
     if (state.step === 2) {
@@ -126,6 +143,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             onNext={() => update({ step: 3 })}
             nextLabel="Next: configure"
             nextDisabled={state.companyIds.length === 0}
+            hint="Pick at least one company to continue."
           />
         ),
       };
@@ -147,7 +165,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
       main: (
         <WizardReviewStep
           rows={drafts}
-          missingCount={missing.length}
+          missing={missing}
           running={running}
           finished={finished}
           batchId={batchId}
@@ -161,15 +179,13 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
 
   return (
     <>
-      <UnsavedChangesGuard dirty={!finished && JSON.stringify(state) !== savedAs} />
+      {/* While drafts are being made, leaving or reloading would cut the batch short. */}
+      <UnsavedChangesGuard dirty={running} />
       <PageHead
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"
         subtitle="Batch: pick documents, set them up once, check the data, then generate"
-        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={(id, sent) => {
-          setDraftId(id);
-          setSavedAs(JSON.stringify(sent));
-        }} />}
+        actions={<SaveDraftButton state={state} draftId={draftId} disabled={running || finished} onSaved={setDraftId} />}
       />
       {finished ? null : <WizardDraftsCard drafts={savedDrafts} activeId={draftId} />}
       <Stepper steps={steps} current={state.step} onStep={(step) => update({ step })} />
@@ -178,7 +194,9 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           {main}
         </section>
         <aside className="side-col gen-side" aria-label="This batch">
-          <Card title="This batch" subtitle={chosenTemplates.length * chosenCompanies.length + (chosenTemplates.length * chosenCompanies.length === 1 ? " document" : " documents")}>
+          {/* Back and Next come first so they stay where they are while the list under them grows. */}
+          {nav}
+          <Card title="This batch" subtitle={batchCountText(chosenTemplates.length, chosenCompanies.length)}>
             {chosenTemplates.length === 0 ? (
               <div className="empty">Pick templates from the catalogue</div>
             ) : (
@@ -193,7 +211,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
               </div>
             )}
           </Card>
-          {nav}
         </aside>
       </div>
     </>

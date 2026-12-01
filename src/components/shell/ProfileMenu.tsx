@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { clearWizardSessions } from "@/app/(staff)/documents/generate/_lib/clear-wizard-sessions";
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import { MenuPop } from "@/components/ui/MenuPop";
 import { initials } from "@/components/ui/initials";
@@ -65,6 +66,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
             action={signOut}
             onSubmit={() => {
               clearPendingUpload();
+              clearWizardSessions();
               clearNotificationMarks();
             }}
           >

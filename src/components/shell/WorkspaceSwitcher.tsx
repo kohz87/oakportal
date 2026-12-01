@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition, type ChangeEvent } from "react";
+import { clearWizardSessions } from "@/app/(staff)/documents/generate/_lib/clear-wizard-sessions";
 import { clearPendingUpload } from "@/app/(staff)/documents/esigning/_lib/clear-pending-upload";
 import type { WorkspaceOption } from "./types";
 
@@ -19,6 +20,7 @@ export function WorkspaceSwitcher({ workspaces, currentId, onSwitch }: Workspace
   function handleChange(event: ChangeEvent<HTMLSelectElement>) {
     const next = event.target.value;
     clearPendingUpload();
+    clearWizardSessions();
     startTransition(async () => {
       await onSwitch(next);
       router.refresh();

@@ -1862,3 +1862,14 @@ src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort
 src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
 src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
 src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)
+
+## src/server/forms
+src/server/forms/answer-plain-text.ts — A typed or chosen text answer as shown: days and stored codes in words
+src/server/forms/answer-row-text.ts — One entry of a repeating group as readable text
+src/server/forms/assert-form-title-free.ts — Refuses a form name another form already has
+src/server/forms/attachment-names.test.ts — test for the attachment names
+src/server/forms/attachment-names.ts — Names a response's attached files after their question, numbering look-alikes
+src/server/forms/given-company-name.test.ts — test for the typed company name
+src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
+src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
+src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings

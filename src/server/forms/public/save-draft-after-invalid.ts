@@ -29,7 +29,7 @@ export async function saveDraftAfterInvalid(
 ): Promise<string> {
   const link = formString(form, "link");
   const save = (answers: Record<string, unknown>, clearStoredKeys: string[] = []) =>
-    saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId: kept.contactLinkId, answers, clearStoredKeys });
+    saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId: kept.contactLinkId, answers, clearStoredKeys, recovery: true });
   try {
     let saved;
     let bad: string[] = [];

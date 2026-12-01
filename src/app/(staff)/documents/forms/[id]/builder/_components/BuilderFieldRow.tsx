@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Pill } from "@/components/ui";
 import { FieldEditDrawer } from "./FieldEditDrawer";
-import type { EditableField } from "./FieldGeneralForm";
+import type { EditableField } from "../_lib/editable-field";
 import type { FormPresetOption } from "./preset-option";
 import { FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
 import { mappingTargetLabel } from "@/server/forms/mapping-target-label";

@@ -11,6 +11,7 @@ export interface FormSettingsSectionProps {
   tags: string[];
   status: FormStatus;
   link: string;
+  saveAndContinue: boolean;
 }
 
 // The settings tab: one card of facts about the form; "Edit settings" opens the editable name, description and tags.
@@ -26,7 +27,7 @@ export function FormSettingsSection(props: FormSettingsSectionProps) {
         </span>
       }
     >
-      <FormSettingsSummary status={props.status} link={props.link} tags={props.tags} />
+      <FormSettingsSummary status={props.status} link={props.link} tags={props.tags} saveAndContinue={props.saveAndContinue} />
     </Card>
   );
 }

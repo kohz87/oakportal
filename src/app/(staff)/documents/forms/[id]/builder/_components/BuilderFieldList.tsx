@@ -1,4 +1,4 @@
-import type { EditableField } from "./FieldGeneralForm";
+import type { EditableField } from "../_lib/editable-field";
 import { BuilderFieldRow } from "./BuilderFieldRow";
 import type { FormPresetOption } from "./preset-option";
 import { groupFieldsBySection } from "../_lib/group-fields-by-section";

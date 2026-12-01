@@ -1,4 +1,4 @@
-import type { EditableField } from "../_components/FieldGeneralForm";
+import type { EditableField } from "./editable-field";
 
 export interface FieldSection {
   title: string | null;

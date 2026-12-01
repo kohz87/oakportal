@@ -838,15 +838,18 @@ src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldList.tsx �
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderResponsesPanel.tsx — subtitle, relative dates, no All responses link
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditDrawer.tsx — Question editor drawer
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralForm.tsx — Label, required, choices and condition form
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingForm.tsx — Record mapping form
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetForm.tsx — Option list form
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditForm.tsx — The one form (one Save) behind every tab of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.tsx — Label, required, choices and condition fields of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingFields.tsx — Record mapping field of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetFields.tsx — Option list field of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldRowActions.tsx — Up, down and remove buttons
 src/app/(staff)/documents/forms/[id]/builder/_components/FormBehaviourCard.tsx — How this form behaves card
 src/app/(staff)/documents/forms/[id]/builder/_components/FormDropoffCard.tsx — Where people stop as a reach funnel (how many got to each question)
+src/app/(staff)/documents/forms/[id]/builder/_components/SaveLaterToggle.tsx — Switch for clients saving and coming back, saved at once
 src/app/(staff)/documents/forms/[id]/builder/_components/preset-option.ts — Option-list type for the builder
 
 ## src/app/(staff)/documents/forms/[id]/builder/_lib
+src/app/(staff)/documents/forms/[id]/builder/_lib/editable-field.ts — The question as the builder edits it
 src/app/(staff)/documents/forms/[id]/builder/_lib/group-fields-by-section.test.ts — test for the section grouping
 src/app/(staff)/documents/forms/[id]/builder/_lib/group-fields-by-section.ts — splits questions into sections at page breaks
 src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns
@@ -855,9 +858,8 @@ src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Quest
 src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form from the builder's add panel
 src/app/(staff)/documents/forms/[id]/builder/actions/move-form-field-action.ts — Moves one question up or down by swapping it with its neighbour
 src/app/(staff)/documents/forms/[id]/builder/actions/remove-form-field-action.ts — Removes a question from the form
-src/app/(staff)/documents/forms/[id]/builder/actions/set-field-mapping-action.ts — Maps a question onto a record field, or clears the mapping when none is chosen
-src/app/(staff)/documents/forms/[id]/builder/actions/set-field-preset-action.ts — Sets the option list
-src/app/(staff)/documents/forms/[id]/builder/actions/update-form-field-action.ts — Saves a question
+src/app/(staff)/documents/forms/[id]/builder/actions/save-form-field-action.ts — Saves the whole question panel at once: wording, choices, condition, mapping and option list
+src/app/(staff)/documents/forms/[id]/builder/actions/set-form-save-later-action.ts — Turns clients saving and coming back on or off
 
 ## src/app/(staff)/documents/forms/[id]/drafts/[did]
 src/app/(staff)/documents/forms/[id]/drafts/[did]/page.tsx — relative saved date, short expiry
@@ -911,14 +913,22 @@ src/app/(staff)/documents/_lib/pdf-workers.test.ts — Regression: every pdf.js 
 ## src/app/(staff)/documents/forms/_lib
 src/app/(staff)/documents/forms/_lib/answer-display.ts — Answer text for screen (IDs masked)
 src/app/(staff)/documents/forms/_lib/answer-label.ts — Question label for an answer key
+src/app/(staff)/documents/forms/_lib/completion-text.test.ts — test for the completion pill words
+src/app/(staff)/documents/forms/_lib/completion-text.ts — Completion pill words, or "No responses yet"
+src/app/(staff)/documents/forms/_lib/field-count-text.test.ts — test for the field count words
+src/app/(staff)/documents/forms/_lib/field-count-text.ts — "1 field" or "12 fields"
 src/app/(staff)/documents/forms/_lib/field-type-label.ts — Type labels and choice-type list
 src/app/(staff)/documents/forms/_lib/form-action-state.ts — Action result type for forms
 src/app/(staff)/documents/forms/_lib/form-status-tone.ts — Status labels and tones
 src/app/(staff)/documents/forms/_lib/format-bytes.ts — File size text
 src/app/(staff)/documents/forms/_lib/mapping-select-options.ts — Record-field select options
+src/app/(staff)/documents/forms/_lib/match-form-search.test.ts — test for the forms list search match
+src/app/(staff)/documents/forms/_lib/match-form-search.ts — Whether a form matches the forms list search
 src/app/(staff)/documents/forms/_lib/read-lines.ts — One choice per line
 src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
 src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
+src/app/(staff)/documents/forms/_lib/response-company-label.test.ts — test for the response company cell
+src/app/(staff)/documents/forms/_lib/response-company-label.ts — Company cell of a response: linked, typed but not on file, or not linked yet
 src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
 src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
 src/app/(staff)/documents/forms/_lib/format-expiry-date.ts — formats link expiry as "15 Dec 2026"
@@ -947,6 +957,9 @@ src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: 
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
+src/app/(staff)/documents/generate/_lib/batch-count-text.test.ts — test for the batch count line
+src/app/(staff)/documents/generate/_lib/batch-count-text.ts — The line under "This batch": templates until a company is picked, then documents
+src/app/(staff)/documents/generate/_lib/clear-wizard-sessions.ts — Forgets every kept batch on sign-out and workspace switch
 src/app/(staff)/documents/generate/_lib/field-label.ts — placeholder key to plain label text ("custom.agm_time" is "AGM time")
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
@@ -958,6 +971,11 @@ src/app/(staff)/documents/generate/_lib/review-rows.ts — planned drafts before
 src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
 src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
 src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
+src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps the generate batch in the browser tab so a refresh brings it back
+src/app/(staff)/documents/generate/_lib/wizard-session-key.ts — Where one person's batch is kept in the browser, per person and workspace
+src/app/(staff)/documents/generate/_lib/wizard-session-values.ts — The shared values that may be kept in the browser: never ID numbers
+src/app/(staff)/documents/generate/_lib/wizard-session.test.ts — test for reading the kept batch
+src/app/(staff)/documents/generate/_lib/wizard-session.ts — Reads the batch kept in the browser tab, dropping what no longer exists
 src/app/(staff)/documents/generate/_lib/wizard-tests.test.ts — tests for the wizard helpers
 src/app/(staff)/documents/generate/_lib/wizard-types.ts — wizard state and row types
 
@@ -1345,6 +1363,8 @@ src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public
 src/app/(staff)/preview/_lib/or-empty.ts — Empty list when read permission is missing
 src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal
 src/app/(staff)/preview/_lib/safe-back-href.ts — Accepts only an in-portal path as the preview's Back link
+src/app/(staff)/preview/_lib/split-form-pages.test.ts — test for splitting a form into pages
+src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions into pages at its page breaks
 
 ## src/app/(staff)/preview/envelope/[id]
 src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
@@ -1358,6 +1378,7 @@ src/app/(staff)/preview/request/[id]/page.tsx — Staff preview of the client's 
 ## src/app/(staff)/preview/_components
 src/app/(staff)/preview/_components/ClientLinkCard.tsx — One client to-do card with full-width button
 src/app/(staff)/preview/_components/ClientLinkPhone.tsx — Phone frame with header, progress bar and cards
+src/app/(staff)/preview/_components/PreviewFormPages.tsx — Staff form preview, one page at a time with Previous and Next
 
 ## src/app/(staff)/profile/signature
 src/app/(staff)/profile/signature/page.tsx — Signature specimen page: a Saved signature card with a typed-signature preview, Save and Remove; draw, upload and initials sit under a fold

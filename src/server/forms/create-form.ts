@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { newId } from "@/lib/ids/new-id";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { assertFormTitleFree } from "./assert-form-title-free";
 import { createFormSchema } from "./schemas";
 import { ensureUniqueFormSlug } from "./ensure-unique-form-slug";
 import { generatePublicId } from "./generate-public-id";
@@ -16,6 +17,7 @@ export async function createForm(ctx: Ctx, input: unknown) {
   const slug = await ensureUniqueFormSlug(ctx, slugify(data.title));
   const id = newId();
   return getScopedDb(ctx).$transaction(async (tx) => {
+    await assertFormTitleFree(tx, ctx.workspaceId, data.title);
     const form = await tx.form.create({
       data: {
         id,

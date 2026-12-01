@@ -1,7 +1,7 @@
 "use client";
 
-import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ColumnsChooser, DataTable, ProgressBar, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { responseCompanyLabel } from "../../_lib/response-company-label";
 import type { DraftTableRow } from "../_lib/with-draft-times";
 
 const COLUMNS: DataColumn<DraftTableRow>[] = [
@@ -10,7 +10,7 @@ const COLUMNS: DataColumn<DraftTableRow>[] = [
     label: "Respondent",
     render: (row) => <b>{row.respondentEmail ?? row.respondentName ?? "Unnamed"}</b>,
   },
-  { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : "New company") },
+  { key: "companyName", label: "Company", render: (row) => responseCompanyLabel(row.companyName) },
   { key: "progress", label: "Progress", render: (row) => (
       <span className="frm-progress">
         <ProgressBar value={row.progress} label="Progress" className="frm-progress-bar" />

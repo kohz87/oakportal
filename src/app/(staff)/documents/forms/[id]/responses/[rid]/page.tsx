@@ -9,7 +9,9 @@ import { formatRelativeDateTime } from "@/lib/time/format";
 import { deriveResponseStatus } from "@/server/forms/derive-response-status";
 import { readIntakeFlags } from "@/server/intake/read-intake-flags";
 import { getSubmission } from "@/server/forms/get-submission";
+import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
 import { MarkReviewedButton } from "./_components/MarkReviewedButton";
 import { ResponseAiCard } from "./_components/ResponseAiCard";
@@ -64,12 +66,17 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
         </div>
         <div className="side-col">
           <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} />
-          <ResponseAttachmentsCard formId={id} submissionId={rid} files={files} />
+          <ResponseAttachmentsCard
+            formId={id}
+            submissionId={rid}
+            files={files}
+            labelOf={(fieldKey) => fields.find((field) => field.key === fieldKey)?.label ?? null}
+          />
           {canReveal ? <RevealResponseIdsButton formId={id} submissionId={rid} /> : null}
           <Card title="Record">
             <KeyValue
               pairs={[
-                ["Company", companyName ?? "New company"],
+                ["Company", responseCompanyLabel(companyName, givenCompanyName(fields, submission.answers))],
                 ["Status", <Pill key="status" tone={responseStatusTone(status)}>{reviewed ? "Reviewed" : status}</Pill>],
                 ["Respondent email", submission.respondentEmail ?? "Not given"],
               ]}

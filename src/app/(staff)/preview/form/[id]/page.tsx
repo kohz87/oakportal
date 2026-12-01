@@ -4,7 +4,7 @@ import { PreviewBanner } from "@/components/public/PreviewBanner";
 import { PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
-import { PublicFormView } from "@/app/(public)/f/[publicId]/_components/PublicFormView";
+import { PreviewFormPages } from "../../_components/PreviewFormPages";
 import { loadFormPreview } from "../../_lib/load-form-preview";
 import { safeBackHref } from "../../_lib/safe-back-href";
 
@@ -39,7 +39,7 @@ export default async function Page({
         </p>
       ) : null}
       <div className="pv-stage">
-        <PublicFormView form={preview.form} preview />
+        <PreviewFormPages form={preview.form} />
       </div>
     </>
   );
