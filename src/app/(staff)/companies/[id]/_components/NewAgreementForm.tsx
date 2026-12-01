@@ -1,12 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
-import { FormError } from "@/app/(staff)/_shared/FormError";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
 import { CheckGroup } from "./CheckGroup";
+
+const SHOWN_KEYS = ["templateId", "agreementDate", "effectiveDate", "termMonths", "items", "representativeOfficerIds", "signerOfficerIds"];
 
 export interface NewAgreementFormProps {
   companyId: string;
@@ -17,29 +20,36 @@ export interface NewAgreementFormProps {
 
 // Starts a draft agreement. On success the server opens the agreement page, where fees and field values are completed.
 export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(createAgreementAction, null);
-  const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
+  const { state, pending, blocked, formProps } = useKeptForm<ActionState>(createAgreementAction, null);
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  const bad = (key: string) => (errors[key] ? true : undefined);
   const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Engagement letter template">
         <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} aria-invalid={bad("templateId")} />
+        <FieldMessages messages={errors.templateId} />
       </Field>
       <Field label="Agreement date">
         <TextInput name="agreementDate" type="date" required aria-invalid={bad("agreementDate")} />
+        <FieldMessages messages={errors.agreementDate} />
       </Field>
       <Field label="Effective date (blank: on signing)">
         <TextInput name="effectiveDate" type="date" aria-invalid={bad("effectiveDate")} />
+        <FieldMessages messages={errors.effectiveDate} />
       </Field>
       <Field label="Term in months">
-        <TextInput name="termMonths" type="number" min={1} max={120} defaultValue={12} aria-invalid={bad("termMonths")} />
+        <TextInput name="termMonths" type="number" min={1} max={120} step={1} defaultValue={12} aria-invalid={bad("termMonths")} />
+        <FieldMessages messages={errors.termMonths} />
       </Field>
       <CheckGroup
         name="serviceVariantIds"
         legend="Services"
         options={options.variants.map((v) => ({ value: v.id, label: v.label }))}
         emptyText="No services with a scope of work yet. Add one in the catalog."
+        errors={errors.items}
       />
       <CheckGroup
         name="relatedCompanyIds"
@@ -54,18 +64,19 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         legend="Authorised representatives"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
         emptyText="This company has no current officers."
+        errors={errors.representativeOfficerIds}
       />
       <CheckGroup
         name="signerOfficerIds"
         legend="Signers"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
         emptyText="This company has no current officers."
+        errors={errors.signerOfficerIds}
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
-      <FormError state={state} />
       <div className="acts end">
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}
-        <Button type="submit" variant="primary" disabled={pending || templates.length === 0}>
+        <Button type="submit" variant="primary" disabled={blocked || templates.length === 0}>
           {pending ? "Creating…" : "Create draft"}
         </Button>
       </div>

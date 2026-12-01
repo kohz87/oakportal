@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TextInput } from "@/components/ui";
+import { FieldMessages } from "../../../_shared/FieldMessages";
 
 export interface CheckGroupProps {
   name: string;
@@ -12,12 +13,14 @@ export interface CheckGroupProps {
   noMatchText?: string;
   /** For a long list: a search box above it, the ticked rows first, and only a few of the others until the person types. */
   searchable?: boolean;
+  /** A message for this group, shown under it. */
+  errors?: readonly string[];
 }
 
 const SHOWN_UNTICKED = 8;
 
 // A set of checkboxes that post under one name. Used by the new-agreement form (mockup .fs and .tgl).
-export function CheckGroup({ name, legend, options, emptyText, noMatchText = "Nothing matches.", searchable = false }: CheckGroupProps) {
+export function CheckGroup({ name, legend, options, emptyText, noMatchText = "Nothing matches.", searchable = false, errors }: CheckGroupProps) {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
@@ -54,12 +57,13 @@ export function CheckGroup({ name, legend, options, emptyText, noMatchText = "No
           }}
         />
       ) : null}
-      {rows.map((option) => (
+      {rows.map((option, index) => (
         <label key={option.value} className="tgl">
           <input
             type="checkbox"
             name={name}
             value={option.value}
+            aria-invalid={errors && errors.length > 0 && index === 0 ? true : undefined}
             {...(searchable ? { checked: ticked.has(option.value), onChange: (e: React.ChangeEvent<HTMLInputElement>) => toggle(option.value, e.target.checked) } : {})}
           />
           <span>
@@ -69,6 +73,7 @@ export function CheckGroup({ name, legend, options, emptyText, noMatchText = "No
       ))}
       {searchable && hidden > 0 ? <p className="foot-note">{needle === "" ? hidden + " more. Type a name to find them." : hidden + " more"}</p> : null}
       {searchable && needle !== "" && rows.length === 0 ? <p className="foot-note">{noMatchText}</p> : null}
+      <FieldMessages messages={errors} />
     </fieldset>
   );
 }

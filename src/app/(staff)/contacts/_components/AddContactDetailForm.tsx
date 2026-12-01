@@ -1,10 +1,12 @@
 "use client";
 
-import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
-import { useActionState, useEffect } from "react";
-import { Button, SelectInput, TextInput } from "@/components/ui";
+import { useEffect } from "react";
+import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { addContactDetailAction } from "../actions/add-contact-detail-action";
 import type { ActionState } from "../../_shared/action-result";
+import { FormSummary } from "../../_shared/FormSummary";
+import { useKeptForm } from "../../_shared/use-kept-form";
+import { FieldErrors } from "./FieldErrors";
 
 const DETAIL_TYPES = [
   { value: "EMAIL", label: "Email" },
@@ -13,24 +15,34 @@ const DETAIL_TYPES = [
   { value: "OTHER", label: "Other" },
 ];
 
-export function AddContactDetailForm({ contactId, onDone }: { contactId: string; onDone: () => void }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(addContactDetailAction, null);
+const SHOWN_KEYS = ["detailType", "value", "label"];
 
+// Adds an email, phone or web address to a contact. A wrong value says so under the value, and nothing typed is lost.
+export function AddContactDetailForm({ contactId, onDone }: { contactId: string; onDone: () => void }) {
+  const { state, blocked, formProps } = useKeptForm<ActionState>(addContactDetailAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
-
-  const message = formSummaryText(state, []) || null;
+  const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="contactId" value={contactId} />
-      <SelectInput name="detailType" aria-label="Detail type" options={DETAIL_TYPES} />
-      <TextInput name="value" aria-label="Email, phone or web address" placeholder="Email, phone or web address" required maxLength={200} />
-      <TextInput name="label" aria-label="Purpose" placeholder="Purpose, e.g. Work (optional)" maxLength={60} />
-      {message ? <p className="form-error" role="alert">{message}</p> : null}
+      <Field label="Detail type">
+        <SelectInput name="detailType" options={DETAIL_TYPES} />
+        <FieldErrors messages={errors.detailType} />
+      </Field>
+      <Field label="Email, phone or web address">
+        <TextInput name="value" placeholder="Email, phone or web address" required maxLength={200} />
+        <FieldErrors messages={errors.value} />
+      </Field>
+      <Field label="Purpose (optional)">
+        <TextInput name="label" placeholder="Purpose, e.g. Work" maxLength={60} />
+        <FieldErrors messages={errors.label} />
+      </Field>
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Add detail
         </Button>
       </div>

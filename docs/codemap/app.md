@@ -1819,3 +1819,27 @@ src/app/(staff)/_shared/hides-in-text.ts — "Hides in 30 seconds" countdown tex
 src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
 src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
 src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement
+src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message
+src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save
+src/app/(staff)/_shared/form-summary-top.ts — The lines for the top summary, including "1 field needs attention" for a single wrong field
+src/app/(staff)/_shared/form-summary-top.test.ts — Tests for the top summary lines
+src/app/(staff)/_shared/focus-first-invalid.ts — Moves focus to the first control with an error message
+src/app/(staff)/_shared/focus-first-invalid.test.ts — Tests for the focus helper
+src/app/(staff)/_shared/mark-bad-input.ts — Sends text typed in a number box as "not a number" instead of blank
+src/app/(staff)/_shared/mark-bad-input.test.ts — Tests for the number-box helper
+src/app/(staff)/_shared/forms-use-kept-form.test.ts — Guards that the long forms submit through useKeptForm
+src/app/(staff)/companies/_lib/read-fye-input.ts — Reads the financial year end from the company form; a form that sends none keeps the saved one
+src/app/(staff)/companies/_lib/read-fye-input.test.ts — Tests for reading the year end
+src/app/(staff)/_shared/merge-field-errors.ts — Adds one set of field messages to another, each message once
+src/app/(staff)/_shared/merge-field-errors.test.ts — Tests for merging field messages
+src/app/(staff)/_shared/strip-error-prefix.ts — Names a service's field messages as the form names its inputs
+src/app/(staff)/_shared/strip-error-prefix.test.ts — Tests for stripping the wrapper from field keys
+src/app/(staff)/pipelines/_lib/read-stage-form.ts — Reads and checks the stage form step by step, keeping every wrong field
+src/app/(staff)/contacts/actions/base-contact-errors.ts — The contact's own field messages, checked apart from its email and phone
+src/app/(staff)/companies/[id]/actions/agreement-field-errors.ts — Names the new agreement's field messages as the form names its inputs
+src/app/(staff)/companies/[id]/actions/agreement-field-errors.test.ts — Tests for the agreement field messages
+src/app/(staff)/_shared/claim-submit.ts — Lets only one save be on its way at a time
+src/app/(staff)/_shared/claim-submit.test.ts — Tests for the double-submit guard
+src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips browser checks and starts disabled before the page is ready
+src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
+src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages

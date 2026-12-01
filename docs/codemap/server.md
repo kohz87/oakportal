@@ -1763,3 +1763,9 @@ src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_prop
 src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_proposal: proposes waiving a billing occurrence with a reason
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
+src/server/companies/shareholder-percentage.test.ts — Shareholder percentage must be 0 to 100
+src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
+src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
+src/server/agreements/term-months.test.ts — Agreement term must be a positive whole number of months
+tests/integration/forms-field-errors.test.ts — Server messages that land beside their own field (account code, rate, service)
+tests/integration/forms-keep-year-end.test.ts — Edit company keeps the financial year end through a failed save

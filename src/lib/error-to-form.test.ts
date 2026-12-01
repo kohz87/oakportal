@@ -22,6 +22,12 @@ describe("errorToForm", () => {
     expect(out).not.toHaveBeenCalled();
   });
 
+  it("a conflict on one field keeps that field's message, so the form can show it beside the input", () => {
+    const clash = errorToForm(new ConflictError("Code taken.", { code: ["Code taken."] }), "x");
+    expect(clash).toMatchObject({ error: "Code taken.", fieldErrors: { code: ["Code taken."] }, known: true });
+    expect(errorToForm(new ConflictError("Plain clash."), "x").fieldErrors).toEqual({});
+  });
+
   it("logs an unexpected error once, redacted, and shows a reference id", () => {
     const out = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const err = new Error("Invalid call\n{ data: { email: 'mei.ling@kopilane.example', idNumber: 'S1234567D' } }");

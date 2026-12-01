@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import { assignServiceAction } from "../actions/assign-service-action";
 import type { ActionState } from "../../_shared/action-result";
-import { FormError } from "../../_shared/FormError";
+import { FieldMessages } from "../../_shared/FieldMessages";
+import { FormSummary } from "../../_shared/FormSummary";
+import { useKeptForm } from "../../_shared/use-kept-form";
+
+const SHOWN_KEYS = ["companyId", "serviceVariantId", "startDate", "engagementStartYearOfAssessment"];
 
 export interface AssignServiceFormProps {
   companies: SelectOption[] | null;
@@ -16,7 +20,8 @@ export interface AssignServiceFormProps {
 
 // Picks a client and a service variant, then starts the service. Generating its deadlines follows in the same action.
 export function AssignServiceForm({ companies, variants, onDone }: AssignServiceFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(assignServiceAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(assignServiceAction, null);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
@@ -32,23 +37,27 @@ export function AssignServiceForm({ companies, variants, onDone }: AssignService
     );
   }
   return (
-    <form action={formAction} className="work-form">
+    <form {...formProps} className="work-form">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <Field label="Client">
         <CompanyPicker name="companyId" options={companies} required />
+        <FieldMessages messages={errors.companyId} />
       </Field>
       <Field label="Service">
         <SelectInput name="serviceVariantId" options={variants} />
+        <FieldMessages messages={errors.serviceVariantId} />
       </Field>
       <Field label="Start date">
         <TextInput name="startDate" type="date" required />
+        <FieldMessages messages={errors.startDate} />
       </Field>
       <Field label="First year of assessment (optional)">
         <TextInput name="engagementStartYearOfAssessment" inputMode="numeric" placeholder="For example 2027" maxLength={4} />
+        <FieldMessages messages={errors.engagementStartYearOfAssessment} />
       </Field>
-      <FormError state={state} />
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>Add service</Button>
+        <Button type="submit" variant="primary" disabled={blocked}>Add service</Button>
       </div>
     </form>
   );

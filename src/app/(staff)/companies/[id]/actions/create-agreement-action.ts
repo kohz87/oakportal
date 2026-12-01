@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import type { ActionResult } from "@/app/(staff)/_shared/action-result";
 import { formText } from "@/app/(staff)/_shared/form-text";
 import { mapActionError } from "@/app/(staff)/_shared/map-action-error";
+import { agreementFieldErrors } from "./agreement-field-errors";
 import { formList } from "@/app/(staff)/money/agreements/_lib/form-list";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 
@@ -24,7 +25,7 @@ export async function createAgreementAction(_previous: unknown, formData: FormDa
       templateId: formText(formData, "templateId") ?? "",
       agreementDate,
       effectiveDate: formText(formData, "effectiveDate") ?? null,
-      termMonths: Number(formText(formData, "termMonths") ?? "12"),
+      termMonths: Number(formText(formData, "termMonths") ?? "not a number"),
       representativeOfficerIds: formList(formData, "representativeOfficerIds"),
       signerOfficerIds: formList(formData, "signerOfficerIds"),
       items: formList(formData, "serviceVariantIds").map((serviceVariantId, displayOrder) => ({
@@ -39,7 +40,7 @@ export async function createAgreementAction(_previous: unknown, formData: FormDa
     });
     agreementId = created.agreementId;
   } catch (err) {
-    return mapActionError(err);
+    return agreementFieldErrors(mapActionError(err));
   }
   revalidatePath("/companies/" + companyId);
   redirect("/money/agreements/" + agreementId);

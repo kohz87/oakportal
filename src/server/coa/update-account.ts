@@ -69,7 +69,7 @@ export async function updateAccount(ctx: Ctx, input: unknown): Promise<AccountDt
     });
   } catch (err) {
     if ((err as { code?: string }).code === "P2002") {
-      throw new ConflictError("An account with this code already exists here. Choose another code.");
+      throw new ConflictError("An account with this code already exists here. Choose another code.", { code: ["An account with this code already exists here. Choose another code."] });
     }
     throw err;
   }

@@ -22,8 +22,9 @@ export interface CompanyFormInput {
   primarySsicCode: string | null;
   primarySsicDescription: string | null;
   incorporationDate: string | null;
-  financialYearEndDay: number | null;
-  financialYearEndMonth: number | null;
+  /** Left out (not null) when the form did not send a year end at all, so the stored one is kept. */
+  financialYearEndDay?: number | null;
+  financialYearEndMonth?: number | null;
   ownerUserId: string | null;
   /** Registered address; null when every address field is blank. */
   registeredAddress: CompanyFormAddressInput | null;

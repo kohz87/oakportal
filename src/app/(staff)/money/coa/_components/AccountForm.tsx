@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { FormError } from "@/app/(staff)/_shared/FormError";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
 import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { AccountType } from "@/generated/prisma/client";
@@ -10,6 +12,8 @@ import { accountTypeLabel } from "@/server/coa/account-type-label";
 import { ACCOUNT_TYPE_ORDER } from "@/server/coa/account-type-order";
 import type { AccountDto } from "@/server/coa/to-account-dto";
 import type { CompanyOption } from "@/server/coa/list-company-options";
+
+const SHOWN_KEYS = ["code", "name", "accountType", "parentId", "companyId", "description", "sortOrder"];
 
 export interface AccountFormProps {
   action: (state: ActionState, formData: FormData) => Promise<ActionResult>;
@@ -34,13 +38,14 @@ const STATUS_OPTIONS: SelectOption[] = [
 
 // Add or edit one account. The parent list follows the chosen type, since a sub-account must share its parent's type.
 export function AccountForm({ action, account, accounts, companies, onDone, onCancel }: AccountFormProps) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(action, null);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   const [type, setType] = useState<AccountType>(account?.accountType ?? "ASSET");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const locked = account?.isSystem ?? false;
-  const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
+  const bad = (key: string) => (errors[key] ? true : undefined);
   const parentOptions: SelectOption[] = useMemo(
     () => [
       { value: "", label: "No parent (top level)" },
@@ -52,13 +57,17 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
   );
   const companyOptions: SelectOption[] = companies.map((company) => ({ value: company.id, label: company.name }));
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
+      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
       <Field label="Code">
         <TextInput name="code" defaultValue={account?.code ?? ""} maxLength={20} required disabled={locked} aria-invalid={bad("code")} />
+        <FieldMessages messages={errors.code} />
+        {errors.code || locked ? null : <span className="foot-note">Letters, digits, dots or hyphens, for example 1100 or 4000-A.</span>}
       </Field>
       <Field label="Name">
         <TextInput name="name" defaultValue={account?.name ?? ""} maxLength={200} required aria-invalid={bad("name")} />
+        <FieldMessages messages={errors.name} />
       </Field>
       <Field label="Type">
         <SelectInput
@@ -69,17 +78,21 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
           disabled={locked}
           aria-invalid={bad("accountType")}
         />
+        <FieldMessages messages={errors.accountType} />
       </Field>
       <Field label="Parent">
         <SelectInput name="parentId" options={parentOptions} defaultValue={account?.parentId ?? ""} disabled={locked} />
+        <FieldMessages messages={errors.parentId} />
       </Field>
       {account ? null : (
         <Field label="Applies to">
           <CompanyPicker name="companyId" options={companyOptions} emptyLabel="All companies (workspace account)" />
+          <FieldMessages messages={errors.companyId} />
         </Field>
       )}
       <Field label="Description (optional)">
         <TextArea name="description" rows={2} maxLength={500} defaultValue={account?.description ?? ""} />
+        <FieldMessages messages={errors.description} />
       </Field>
       <Field label="Heading only (no postings)">
         <SelectInput name="isHeader" options={YES_NO} defaultValue={account?.isHeader ? "yes" : "no"} />
@@ -89,16 +102,16 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
       </Field>
       <Field label="Sort order">
         <TextInput name="sortOrder" type="number" min={0} max={100000} defaultValue={account?.sortOrder ?? 0} aria-invalid={bad("sortOrder")} />
+        <FieldMessages messages={errors.sortOrder} />
       </Field>
       {account ? (
         <Field label="Status">
           <SelectInput name="status" options={STATUS_OPTIONS} defaultValue={account.status === "ACTIVE" ? "ACTIVE" : "INACTIVE"} />
         </Field>
       ) : null}
-      <FormError state={state} />
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {account ? "Save account" : "Add account"}
         </Button>
       </div>
