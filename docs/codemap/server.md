@@ -964,7 +964,6 @@ src/server/home/day-key-difference.test.ts — unit test for day differences
 src/server/home/day-key-difference.ts — whole days between two day keys
 src/server/home/empty-section.ts — empty SectionResult
 src/server/home/fold-form-c-items.ts — folds several Form C deadlines of the week into one "Form C · N clients" row
-src/server/home/format-day-label.ts — "Wed 25 Nov 2026" for a "YYYY-MM-DD" day key
 src/server/home/greeting-for-hour.test.ts — unit test for greetings
 src/server/home/greeting-for-hour.ts — Good morning/afternoon/evening by Singapore hour
 src/server/home/group-items-by-day.test.ts — unit tests for day grouping
@@ -1279,6 +1278,8 @@ src/server/mcp/auth/trusted-socket-ip.ts — Socket address only when its signat
 src/server/mcp/auth/trusted-socket-ip.test.ts — Tests for the signed socket address
 src/server/mcp/inspect-mcp-body.ts — Classifies an MCP POST body as batch, tool call or other
 src/server/score/readable-job-resources.ts — The Score job resources a person may read
+src/server/score/build-ask-payload.test.ts — Tests for the Ask Score payload's answer-style line
+src/server/score/build-ask-score-csv.test.ts — Tests for the Ask Score CSV: plain headers, Singapore-time dates, plain-text answers
 
 ## Walkthrough polish: company parties in one transaction
 src/server/companies/write-charge-row.ts — Writes one charge inside the caller's transaction
@@ -1775,6 +1776,8 @@ src/server/billing/date-rules.test.ts — Test for the billing defer date and re
 src/server/billing/describe-occurrence-for-agent.ts — reads a billing occurrence for an agent proposal: status, expected day and label
 src/server/communication/resolve-client-email-recipients.ts — resolves contact ids to live email addresses on the server, all or nothing
 src/server/communication/send-client-email.ts — emails chosen contacts of one live company and logs the communication
+src/server/communication/sent-at-schema.ts — Zod schema for when a communication happened: local moment as Singapore time, or a full date-time, never free text
+src/server/communication/sent-at-schema.test.ts — Tests for sentAtSchema
 src/server/intake/appliers/agency-field-keys.ts — field keys of the delete, workspace setting and backup agent proposals
 src/server/intake/appliers/apply-billing-change.ts — applies an accepted billing proposal as the approver, after the permission and unchanged-row checks
 src/server/intake/appliers/apply-member-change.ts — applies an accepted team-member proposal as the approver, re-checking the agent rules

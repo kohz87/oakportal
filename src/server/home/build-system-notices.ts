@@ -12,21 +12,21 @@ export function buildSystemNotices(state: { mailMode: MailStatus; schedulerOn: b
   if (state.mailMode === "outbox") {
     notices.push({
       id: "mail-outbox",
-      title: "Mail is in outbox mode",
-      text: "Signing requests, document requests, invites and password resets are saved in the outbox and show as sent, but nothing leaves this machine. Set MAIL_MODE=smtp and add the email connector to send real mail.",
+      title: "Email is not being sent",
+      text: "Signing requests, document requests, invites and password resets are saved on this machine and show as sent, but nothing is emailed. To send real email, add the email connector in Setup and ask whoever runs the server to switch email sending on.",
     });
   } else if (state.mailMode === "invalid") {
     notices.push({
       id: "mail-invalid",
-      title: "Mail mode is not valid",
-      text: "MAIL_MODE must be outbox or smtp. Until it is fixed, mail cannot be sent.",
+      title: "Email sending is set up wrongly",
+      text: "Until this is fixed, no email can be sent. Ask whoever runs the server to check the email sending setting.",
     });
   }
   if (!state.schedulerOn) {
     notices.push({
       id: "scheduler-off",
       title: "The scheduler is off",
-      text: "No reminders, signing expiry or retries, billing and deadline updates or scheduled backups run on their own. Set SCHEDULER_ENABLED=true and restart the server to switch it on.",
+      text: "Reminders, signing expiry, retries, billing and deadline updates and scheduled backups do not run on their own. Ask whoever runs the server to switch the scheduler on and restart it.",
     });
   }
   return notices;

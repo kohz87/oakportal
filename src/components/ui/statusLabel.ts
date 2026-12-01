@@ -32,9 +32,10 @@ const LABELS = new Map<string, string>([
   ["VOIDED", "Voided"],
 ]);
 
-// A readable label for a status. Unknown upper-case keys are humanised; other text is shown as it is.
+// A readable label for a status. Unknown upper-case or lower-case single-word keys ("PENDING", "completed", "in_progress") are
+// written as words with a capital; other text is shown as it is.
 export function statusLabel(status: string): string {
   const known = LABELS.get(status);
   if (known) return known;
-  return /^[A-Z0-9_]+$/.test(status) ? humanizeEnum(status) : status;
+  return /^[A-Z0-9_]+$/.test(status) || /^[a-z]+(_[a-z]+)*$/.test(status) ? humanizeEnum(status) : status;
 }

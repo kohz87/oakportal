@@ -26,9 +26,33 @@ describe("plainAuditSummary", () => {
     expect(plainAuditSummary("Set delivery for Engagement letter to SHARE_LINK")).toBe("Set delivery for Engagement letter to share link");
   });
 
-  it("never lowercases other code-like tokens such as SG_ECI", () => {
-    expect(plainAuditSummary("Filed SG_ECI for Kopi Lane Holdings")).toBe("Filed SG_ECI for Kopi Lane Holdings");
-    expect(plainAuditSummary("Set delivery to SHARE_LINK and form SG_ECI")).toBe("Set delivery to share link and form SG_ECI");
+  it("writes the codes older entries hold in the fixed places as plain words", () => {
+    expect(plainAuditSummary("Stage of Kopi Lane Holdings changed from PROSPECT to ONBOARDING")).toBe("Stage of Kopi Lane Holdings changed from prospect to onboarding");
+    expect(plainAuditSummary("Set REGISTERED_OFFICE address")).toBe("Set registered office address");
+    expect(plainAuditSummary("Saved share capital (ORDINARY)")).toBe("Saved share capital (ordinary)");
+    expect(plainAuditSummary("Linked Mei Ling Tan to Kopi Lane as SECRETARY")).toBe("Linked Mei Ling Tan to Kopi Lane as secretary");
+    expect(plainAuditSummary("Ended Mei Ling Tan as SECRETARY at Kopi Lane")).toBe("Ended Mei Ling Tan as secretary at Kopi Lane");
+  });
+
+  it("leaves names, file names, addresses and other capitals exactly as stored", () => {
+    for (const text of [
+      "Renamed to ACTIVE",
+      "Renamed company to NOTE",
+      "ABC (CORPORATE) PTE LTD",
+      "TAN & PARTNERSHIP",
+      'Deleted "WEBSITE"',
+      "WEBSITE",
+      "Uploaded BANK_STATEMENT_JAN.pdf",
+      "Uploaded ACRA_BIZFILE_2026.pdf",
+      "Emailed JOHN_DOE@ACME.COM",
+      "Filed RECEIPT_VOUCHER_001",
+      "Filed SG_ECI for Kopi Lane Holdings",
+      "Connected SMTP",
+      "Synced ACRA records for Kopi Lane Holdings",
+      "Renamed pipeline to ONBOARDING",
+    ]) {
+      expect(plainAuditSummary(text), text).toBe(text);
+    }
   });
 
   it("leaves other text alone, including upper-case names", () => {

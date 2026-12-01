@@ -5,7 +5,7 @@ import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, TextInput } from "@/components/ui";
 import type { ExchangeRateDto } from "@/server/fx/to-rate-dto";
 
 const SHOWN_KEYS = ["sourceCurrency", "rate", "rateDate", "reason"];
@@ -38,7 +38,7 @@ export function ManualRateForm({ action, rate, onDone, onCancel }: ManualRateFor
         <FieldMessages messages={errors.rate} />
       </Field>
       <Field label="Rate date">
-        <TextInput name="rateDate" type="date" defaultValue={rate?.rateDayKey ?? ""} required />
+        <DateInput name="rateDate" defaultValue={rate?.rateDayKey ?? ""} required />
         <FieldMessages messages={errors.rateDate} />
       </Field>
       <Field label="Reason (optional)">

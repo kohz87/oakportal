@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { formatDayKey } from "@/lib/time/format-day-key";
 import type { Ctx } from "@/lib/ctx/types";
 import { addMonthsUtc } from "@/lib/deadlines/add-months-utc";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
@@ -56,7 +57,7 @@ export async function confirmFinancialPeriod(ctx: Ctx, input: unknown): Promise<
       action: "FINANCIAL_PERIOD_CONFIRMED",
       resource: "companies",
       resourceId: data.companyId,
-      summary: "Confirmed the financial period " + data.periodStart + " to " + data.periodEnd + " of " + company.name,
+      summary: "Confirmed the financial period " + formatDayKey(data.periodStart) + " to " + formatDayKey(data.periodEnd) + " of " + company.name,
       before: existing ? { start: storedDayKey(existing.periodStart), end: storedDayKey(existing.periodEnd) } : undefined,
       after: { start: data.periodStart, end: data.periodEnd },
     });

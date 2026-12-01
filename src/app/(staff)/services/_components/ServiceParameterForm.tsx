@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import { updateServiceParametersAction } from "../actions/update-service-parameters-action";
 import type { ActionState } from "../../_shared/action-result";
 import type { FieldDefinition } from "../_lib/to-field-definitions";
@@ -35,10 +35,12 @@ export function ServiceParameterForm({ clientServiceId, ruleId, definitions }: S
               name={"param:" + field.key}
               options={[{ value: "", label: "Keep current" }, ...field.options.map((option) => ({ value: option, label: option }))]}
             />
+          ) : field.type === "DATE" ? (
+            <DateInput name={"param:" + field.key} />
           ) : (
             <TextInput
               name={"param:" + field.key}
-              type={field.type === "DATE" ? "date" : "text"}
+              type="text"
               inputMode={field.type === "INTEGER" || field.type === "DECIMAL" ? "decimal" : undefined}
               placeholder={field.current ? "Keep current (" + field.current + ")" : "Keep current"}
               maxLength={200}

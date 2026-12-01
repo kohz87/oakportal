@@ -2,7 +2,7 @@
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect, useState } from "react";
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
 import { FieldMessages } from "../../../../_shared/FieldMessages";
 import type { ActionState } from "../../../../_shared/action-result";
@@ -59,7 +59,7 @@ export function FeeLineForm({ companyId, clientServiceId, line, onDone }: FeeLin
         </Field>
       </div>
       <Field label="Billing starts (optional)">
-        <TextInput type="date" name="billingStartDate" defaultValue={line?.billingStartDate ?? ""} />
+        <DateInput name="billingStartDate" defaultValue={line?.billingStartDate ?? ""} />
       </Field>
       <label className="svc-check">
         <input type="checkbox" name="isIncluded" defaultChecked={line?.isIncluded ?? false} />

@@ -323,7 +323,7 @@ src/components/ui/Field.test.tsx — Test for the label id and aria-labelledby
 src/components/ui/FieldLabelProvider.tsx — Client provider for that context
 src/components/ui/FieldWarning.tsx — A soft warning under a field: it never blocks the save
 src/components/ui/UnsavedChangesGuard.tsx — Warns before unsaved edits are lost: browser prompt on close or refresh, and "Leave without saving?" on any link that leaves the page
-src/components/ui/WarnedDateInput.tsx — Date or date-and-time box that warns, without blocking, when the date is over five years away
+src/components/ui/WarnedDateInput.tsx — Date box (DateInput) that warns, without blocking, when the date is over five years away
 src/components/ui/counts-as-typed.test.ts — Tests for which field changes count as typed
 src/components/ui/counts-as-typed.ts — Whether a field change counts as something typed worth keeping (inside a form, not a search box)
 src/components/ui/field-label-context.ts — React context holding the Field label id
@@ -360,3 +360,15 @@ src/components/ui/with-sort.ts — Adds the sort to a list link so pager links k
 src/components/ui/Pager.test.tsx — Tests the pager range text and the cut-off plus
 src/components/ui/watch-typed.test.ts — Tests for watchTyped: failed then corrected saves, nested dialogs
 src/components/ui/watch-typed.ts — Keeps the "something was typed" memory of a dialog or panel (set by changes, cleared only by a successful save)
+src/components/ui/DateInput.test.tsx — Tests for DateInput, DateTimeInput and the date box messages
+src/components/ui/DateInput.tsx — App date box: shows and accepts 1 Dec 2026 or day-first 01/12/2026, posts YYYY-MM-DD, with a calendar button
+src/components/ui/DateTimeInput.tsx — Date box plus a 24-hour time box that posts YYYY-MM-DDTHH:mm
+src/components/ui/date-input-message.ts — What is wrong with the text typed in a date box (not a date, before min, after max)
+src/components/ui/date-input-text.ts — A YYYY-MM-DD day as the text the date box shows
+src/components/ui/statusLabel.test.ts — Tests for statusLabel
+src/components/ui/date-input-wire.ts — What the date box posts: empty, an ISO day, or the text as typed
+src/components/ui/date-input-typing.ts — What a parent hears while the date box is typed in
+src/components/ui/date-input-leave.ts — What the date box does on leaving: app format, or keep and pass up unreadable text
+src/components/ui/date-input-sync.ts — The text a controlled date box should show for a new value, or null
+src/components/ui/date-time-wire.ts — What a date-and-time field posts (a date with no time is 00:00)
+src/components/ui/date-time-wire.test.ts — Tests for dateTimeWire

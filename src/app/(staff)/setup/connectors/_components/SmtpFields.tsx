@@ -3,7 +3,7 @@ import { fieldText } from "../_lib/field-value";
 import type { ConnectorFieldProps } from "./connector-field-props";
 import { SecretField } from "./SecretField";
 
-// Settings for the SMTP server that sends mail when MAIL_MODE is smtp.
+// Settings for the SMTP server that sends mail once email sending is switched on.
 export function SmtpFields({ values, secretsSet }: ConnectorFieldProps) {
   return (
     <>

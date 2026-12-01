@@ -20,6 +20,8 @@ export { FieldWarning } from "./FieldWarning";
 export { DateRangeFields, type DateRangeFieldsProps } from "./DateRangeFields";
 export { CountedTextInput, type CountedTextInputProps } from "./CountedTextInput";
 export { WarnedDateInput, type WarnedDateInputProps } from "./WarnedDateInput";
+export { DateInput, type DateInputProps } from "./DateInput";
+export { DateTimeInput, type DateTimeInputProps } from "./DateTimeInput";
 export { TextInput, type TextInputProps } from "./TextInput";
 export { SelectInput, type SelectInputProps, type SelectOption } from "./SelectInput";
 export { TextArea, type TextAreaProps } from "./TextArea";

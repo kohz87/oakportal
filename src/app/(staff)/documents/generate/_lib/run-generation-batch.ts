@@ -1,5 +1,6 @@
 import { generateBatchItemAction } from "../actions/generate-batch-item-action";
 import { startGenerationBatchAction, type StartBatchInput } from "../actions/start-generation-batch-action";
+import { fieldLabel } from "./field-label";
 import type { RunRow } from "./wizard-types";
 
 export type BatchRunOutcome = { ok: true; batchId: string } | { ok: false; error: string };
@@ -30,7 +31,7 @@ export async function runGenerationBatch(
     const next: Pick<RunRow, "status" | "message" | "missing"> = !result.ok
       ? { status: "FAILED", message: result.error, missing: [] }
       : result.status === "GENERATED"
-        ? { status: "GENERATED", message: result.missing.length ? "Missing " + result.missing.join(", ") : "", missing: result.missing }
+        ? { status: "GENERATED", message: result.missing.length ? "Missing: " + result.missing.map(fieldLabel).join(", ") : "", missing: result.missing }
         : { status: "FAILED", message: result.message, missing: [] };
     rows = rows.map((row, position) => (position === index ? { ...row, ...next } : row));
     onUpdate(rows);

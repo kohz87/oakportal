@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { dateRangeMessage } from "@/lib/validation/date-range-message";
+import { DateInput } from "./DateInput";
 
 export interface DateRangeFieldsProps {
   fromName: string;
@@ -17,26 +18,20 @@ export interface DateRangeFieldsProps {
 export function DateRangeFields({ fromName, toName, fromLabel, toLabel, defaultFrom = "", defaultTo = "" }: DateRangeFieldsProps) {
   const [from, setFrom] = useState(defaultFrom);
   const [to, setTo] = useState(defaultTo);
-  const toRef = useRef<HTMLInputElement>(null);
   const message = dateRangeMessage(from, to);
-  useEffect(() => {
-    toRef.current?.setCustomValidity(message ?? "");
-  }, [message]);
   return (
     <>
       <label className="date-range-field">
         <span>{fromLabel}</span>
-        <input className="input" name={fromName} type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+        <DateInput name={fromName} value={from} onChange={(event) => setFrom(event.target.value)} />
       </label>
       <label className="date-range-field">
         <span>{toLabel}</span>
-        <input
-          className="input"
-          ref={toRef}
+        <DateInput
           name={toName}
-          type="date"
           value={to}
           aria-invalid={message ? true : undefined}
+          invalidMessage={message}
           onChange={(event) => setTo(event.target.value)}
         />
       </label>

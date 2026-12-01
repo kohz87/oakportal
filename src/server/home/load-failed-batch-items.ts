@@ -32,7 +32,7 @@ export async function loadFailedBatchItems(ctx: Ctx, companyId?: string): Promis
         id: "batch-" + row.id,
         source: "failed-batch" as const,
         title: companyName ? companyName + " · document batch" : "Document batch",
-        context: "Generation did not finish. Open Generated documents to see what needs another try.",
+        context: "Generation did not finish. Open Document generation to see what needs another try.",
         href: generatedBatchHref(row.id),
         tone: "red" as const,
         companyId: row.primaryCompanyId,

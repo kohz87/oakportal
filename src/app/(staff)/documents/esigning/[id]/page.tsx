@@ -5,6 +5,7 @@ import { ButtonLink, PageHead, StatusPill } from "@/components/ui";
 import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { formatRelativeDate } from "@/lib/time/format";
 import { formatExpiryDate } from "@/app/(staff)/documents/forms/_lib/format-expiry-date";
 import { NotFoundError } from "@/lib/errors";
@@ -46,6 +47,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
+  const firm = await getWorkspaceFirm(ctx.workspaceId);
   const live = LIVE_STATUSES.includes(envelope.status);
   const firstWaiting = envelope.recipients.find(
     (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
@@ -134,7 +136,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         </div>
         <aside className="side-col">
           {envelope.deliveryMethod === "SHARE_LINK" && live ? <SigningLinksCard envelope={envelope} /> : null}
-          <SignerPreviewCard envelope={envelope} />
+          <SignerPreviewCard envelope={envelope} firmName={firm.name || "Your firm"} />
           <AuditTrailCard envelope={envelope} />
         </aside>
       </div>

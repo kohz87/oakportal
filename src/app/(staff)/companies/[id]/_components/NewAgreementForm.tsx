@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
@@ -44,11 +44,11 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         {allWord ? <span className="foot-note">{ALL_WORD_TEMPLATES}</span> : null}
       </Field>
       <Field label="Agreement date">
-        <TextInput name="agreementDate" type="date" required aria-invalid={bad("agreementDate")} />
+        <DateInput name="agreementDate" required aria-invalid={bad("agreementDate")} />
         <FieldMessages messages={errors.agreementDate} />
       </Field>
       <Field label="Effective date (blank: on signing)">
-        <TextInput name="effectiveDate" type="date" aria-invalid={bad("effectiveDate")} />
+        <DateInput name="effectiveDate" aria-invalid={bad("effectiveDate")} />
         <FieldMessages messages={errors.effectiveDate} />
       </Field>
       <Field label="Term in months">

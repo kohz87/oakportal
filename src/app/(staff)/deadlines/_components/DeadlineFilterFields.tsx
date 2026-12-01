@@ -2,7 +2,7 @@
 
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { dateRangeMessage } from "@/lib/validation/date-range-message";
-import { Field, SelectInput, TextInput, useUrlFilter, type SelectOption } from "@/components/ui";
+import { DateInput, Field, SelectInput, type SelectOption, useUrlFilter } from "@/components/ui";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 
 const STATUS_OPTIONS: SelectOption[] = [
@@ -45,10 +45,10 @@ export function DeadlineFilterFields({ search, companies, owners }: DeadlineFilt
         />
       </Field>
       <Field label="From">
-        <TextInput type="date" name="from" value={fromValue} onChange={(e) => setFilter("from", e.target.value, RESET)} />
+        <DateInput name="from" value={fromValue} onChange={(e) => setFilter("from", e.target.value, RESET)} />
       </Field>
       <Field label="To">
-        <TextInput type="date" name="to" value={toValue} aria-invalid={rangeMessage ? true : undefined} onChange={(e) => setFilter("to", e.target.value, RESET)} />
+        <DateInput name="to" value={toValue} aria-invalid={rangeMessage ? true : undefined} onChange={(e) => setFilter("to", e.target.value, RESET)} />
         {rangeMessage ? <p className="form-error" role="alert">{rangeMessage}</p> : null}
       </Field>
     </>

@@ -7,12 +7,12 @@ const row: BillingCsvRow = {
   service: "Corporate Secretarial Services",
   feeLine: "Annual fee, Jul to Jun",
   period: "2026",
-  expectedDate: "2026-04-01",
+  expectedDate: "1 Apr 2026",
   amount: "220.00",
   currency: "SGD",
   status: "Billed",
   statusCode: "BILLED",
-  billedDate: "2026-04-02",
+  billedDate: "2 Apr 2026",
   invoiceReference: 'INV "2026"',
 };
 

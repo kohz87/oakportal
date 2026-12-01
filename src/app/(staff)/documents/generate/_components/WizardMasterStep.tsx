@@ -2,6 +2,7 @@
 
 import { Card, EmptyState, Field, Pill, TextArea, TextInput } from "@/components/ui";
 import { fieldLabel } from "../_lib/field-label";
+import { isDateKey } from "../_lib/is-date-key";
 
 export interface WizardMasterStepProps {
   keys: string[];
@@ -45,7 +46,7 @@ export function WizardMasterStep({ keys, values, missing, onChange }: WizardMast
                 name={"master-" + key}
                 value={values[key] ?? ""}
                 maxLength={500}
-                placeholder="Leave blank to show a highlighted placeholder"
+                placeholder={isDateKey(key) ? "e.g. 1 Dec 2026" : key.endsWith("time") ? "e.g. 14:00" : "Leave blank to show a highlighted placeholder"}
                 onChange={(event) => onChange(key, event.target.value)}
               />
             )}

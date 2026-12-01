@@ -10,6 +10,12 @@ describe("parseCommunicationFilters", () => {
     });
   });
 
+  it("reads a channel written as plain words, and the old code form", () => {
+    expect(parseCommunicationFilters({ channel: "email" })).toEqual({ channel: "EMAIL_CHANNEL" });
+    expect(parseCommunicationFilters({ channel: "portal-message" })).toEqual({ channel: "PORTAL_MESSAGE_CHANNEL" });
+    expect(parseCommunicationFilters({ channel: "EMAIL_CHANNEL" })).toEqual({ channel: "EMAIL_CHANNEL" });
+  });
+
   it("drops unknown channels, directions and empty companies", () => {
     expect(parseCommunicationFilters({ company: "   ", channel: "FAX", direction: "SIDEWAYS" })).toEqual({});
   });

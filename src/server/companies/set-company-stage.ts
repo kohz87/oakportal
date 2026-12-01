@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { codeInSentence } from "@/lib/labels/code-in-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
@@ -30,7 +31,7 @@ export async function setCompanyStage(ctx: Ctx, input: unknown) {
       action: "COMPANY_STAGE_CHANGED",
       resource: "companies",
       resourceId: companyId,
-      summary: "Stage of " + after.name + " changed from " + before.stage + " to " + after.stage,
+      summary: "Stage of " + after.name + " changed from " + codeInSentence(before.stage) + " to " + codeInSentence(after.stage),
       before: auditJson({ stage: before.stage }),
       after: auditJson({ stage: after.stage }),
     });

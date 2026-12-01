@@ -11,7 +11,7 @@ export function buildAuditWhere(filter: AuditFilter): Prisma.AuditLogWhereInput 
   const where: Prisma.AuditLogWhereInput = {};
   if (filter.actor) where.actorName = { contains: escapeLike(filter.actor), mode: "insensitive" };
   if (filter.resource) where.resource = { contains: escapeLike(filter.resource), mode: "insensitive" };
-  if (filter.action) where.action = { contains: escapeLike(filter.action), mode: "insensitive" };
+  if (filter.action) where.action = { contains: escapeLike(filter.action.trim().replace(/\s+/g, "_")), mode: "insensitive" };
   if (filter.channel) where.channel = filter.channel;
   if (filter.from || filter.to) {
     const at: Prisma.DateTimeFilter = {};

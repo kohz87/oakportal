@@ -12,7 +12,7 @@ export async function f02AssignService(page) {
   await openDialog(page, page.getByRole("button", { name: "Add service" }));
   await pickCompany(dialog(page), "companyId", state.stamp);
   await dialog(page).locator('[name="serviceVariantId"]').selectOption({ index: 0 });
-  await dialog(page).locator('[name="startDate"]').fill("2026-01-01");
+  await dialog(page).locator('[data-date-field="startDate"]').fill("2026-01-01");
   await dialog(page).locator('button[type="submit"]').click();
   await dialog(page).waitFor({ state: "detached", timeout: 20000 });
   await go(page, "/services?q=" + encodeURIComponent(state.stamp));

@@ -1,4 +1,5 @@
 import { KeyValue } from "@/components/ui";
+import { codeLabel } from "@/lib/labels/code-label";
 import { formatDate } from "@/lib/time/format";
 
 export interface VaultFactsProps {
@@ -15,7 +16,7 @@ export function VaultFacts(props: VaultFactsProps) {
   return (
     <KeyValue
       pairs={[
-        ["File type", props.documentType],
+        ["File type", codeLabel(props.documentType)],
         ["Pages", props.pageCount === null ? "—" : String(props.pageCount)],
         ["Size", size],
         ["Uploaded", formatDate(props.createdAt) + " · " + (props.uploadedByName ?? "Client")],

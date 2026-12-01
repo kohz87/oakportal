@@ -2,7 +2,7 @@
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useEffect } from "react";
-import { Button, Field, TextArea, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { addHolidayAction } from "../actions/add-holiday-action";
@@ -25,7 +25,7 @@ export function AddHolidayForm({ calendarId, onDone }: AddHolidayFormProps) {
     <form action={formAction} className="svc-form">
       <input type="hidden" name="calendarId" value={calendarId} />
       <Field label="Date">
-        <TextInput type="date" name="date" required />
+        <DateInput name="date" required />
       </Field>
       <FieldMessages messages={errors.date} />
       <Field label="Name">

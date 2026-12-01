@@ -1,5 +1,6 @@
 "use client";
 
+import { DateInput } from "@/components/ui/DateInput";
 import { Field } from "@/components/ui/Field";
 import { SelectInput } from "@/components/ui/SelectInput";
 import { TextInput } from "@/components/ui/TextInput";
@@ -30,10 +31,10 @@ export function FinancialHeaderFields({ draft, onChange }: FinancialHeaderFields
         <TextInput value={draft.documentNumber} onChange={(event) => onChange({ documentNumber: event.target.value })} />
       </Field>
       <Field label="Document date">
-        <TextInput type="date" value={draft.documentDate} onChange={(event) => onChange({ documentDate: event.target.value })} />
+        <DateInput value={draft.documentDate} onChange={(event) => onChange({ documentDate: event.target.value })} />
       </Field>
       <Field label="Due date">
-        <TextInput type="date" value={draft.dueDate} onChange={(event) => onChange({ dueDate: event.target.value })} />
+        <DateInput value={draft.dueDate} onChange={(event) => onChange({ dueDate: event.target.value })} />
       </Field>
       <Field label="Currency">
         <TextInput maxLength={3} value={draft.currency} onChange={(event) => onChange({ currency: event.target.value.toUpperCase() })} />

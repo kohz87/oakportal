@@ -1,4 +1,4 @@
-import { Card, CountedTextInput, Field, SelectInput, TextInput } from "@/components/ui";
+import { Card, CountedTextInput, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import { CompanyStatusField } from "./CompanyStatusField";
 import { ENTITY_TYPE_OPTIONS } from "../_lib/company-options";
 import type { CompanyFormCardProps } from "../_lib/company-form-card-props";
@@ -32,7 +32,7 @@ export function CompanyFormIdentityCard({ values, errors, editing }: CompanyForm
           <FieldError message={firstFieldError(errors, ["status"])} />
         </Field>
         <Field label="Incorporation date">
-          <TextInput type="date" name="incorporationDate" defaultValue={values.incorporationDate} />
+          <DateInput name="incorporationDate" defaultValue={values.incorporationDate} />
           <FieldError message={firstFieldError(errors, ["incorporationDate"])} />
         </Field>
       </div>

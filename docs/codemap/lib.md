@@ -231,6 +231,8 @@ src/lib/markdown/safe-markdown-url.test.ts — Test: the link scheme allow-list 
 src/lib/markdown/parse-markdown-limits.test.ts — Test: every safety limit fails a test when removed (quote and inline depth, 20 columns, 200 rows, link label and address length, code and emphasis memos, linear growth from 1000 to 4000 characters)
 src/lib/markdown/is-numeric-markdown-cell.test.ts — Test: which table cells count as short numbers
 src/lib/markdown/markdown-table-fits.test.ts — Test: which tables stay side by side and which become stacked rows
+src/lib/markdown/markdown-to-plain-text.test.ts — Tests for markdownToPlainText
+src/lib/markdown/markdown-to-plain-text.ts — Score's Markdown answer as plain text for a spreadsheet cell
 
 ## src/lib/mail
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
@@ -308,21 +310,26 @@ src/lib/time/format-constants.ts — Time zone, month names and shared date form
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
 src/lib/time/format-date.ts — Formats a date like "25 Nov 2026"
 src/lib/time/format-money-cents.ts — Formats integer cents as money, e.g. S$1,200.00
-src/lib/time/format-relative-date-time.ts — Relative short datetime for lists, activity and audit: Today 09:30, Thu 26 Nov 09:30, absolute beyond a week
-src/lib/time/format-relative-date.ts — Relative short date for lists: Today, Yesterday, Thu 26 Nov, absolute beyond a week
+src/lib/time/format-relative-date-time.ts — List and audit date and time, always absolute: "25 Nov 2026, 11:24"
+src/lib/time/format-relative-date.ts — List date, always absolute: "25 Nov 2026"
 src/lib/time/format-types.ts — Type for Singapore date and time parts
 src/lib/time/format.test.ts — Tests for formatting
 src/lib/time/format.ts — Singapore date, datetime, relative date and SGD formatting
 src/lib/time/group-thousands.ts — Adds thousands separators to a number
 src/lib/time/pad-2.ts — Pads a number to two digits
 src/lib/time/relative-date.test.ts — Tests for the relative date formats
-src/lib/time/relative-day-label.ts — Today, Yesterday, Tomorrow or weekday and day within a week of now, else null
 src/lib/time/singapore-parts.ts — Calendar and clock fields of a moment in Singapore time
 src/lib/time/is-real-day-key.test.ts — Tests for isRealDayKey
 src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD that exists (2026-02-30 and 2026-13-01 do not)
 src/lib/time/format-day-key.test.ts — Tests for the shared formatDayKey
 src/lib/time/format-day-key.ts — Shared formatDayKey (day key to "25 Nov 2026", empty for null)
 src/lib/time/ms-constants.ts — Shared MINUTE_MS, HOUR_MS, DAY_MS constants
+src/lib/time/format-money-decimal.test.ts — Tests for formatMoneyDecimal
+src/lib/time/format-money-decimal.ts — A decimal amount kept as text as money: S$1.00, S$0.0125
+src/lib/time/month-names.ts — Month names and short names to month numbers, for typed dates
+src/lib/time/parse-date-input.test.ts — Tests for parseDateInput and parseTimeInput
+src/lib/time/parse-date-input.ts — Reads a typed date (1 Dec 2026, 01/12/2026, 2026-12-01; day first) as a YYYY-MM-DD day key, or null
+src/lib/time/parse-time-input.ts — Reads a typed time of day (14:05, 2.05pm) as 24-hour HH:mm, or null
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
@@ -347,7 +354,7 @@ src/middleware.ts — See Middleware
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
 src/lib/labels/audit-action-word.test.ts — tests for it
-src/lib/labels/audit-action-word.ts — one-word upper-case audit pill verb, present tense where the mockup uses it
+src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
 src/lib/labels/short-filing-name.ts — a filing name without its bracketed detail
 src/lib/labels/short-filing-name.test.ts — tests for shortFilingName
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
@@ -376,7 +383,11 @@ src/lib/labels/stage-tone.test.ts — Tests for stage-tone
 src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 src/lib/labels/dead-link-text.ts — One title and one sentence for every dead client link
 src/lib/labels/plain-audit-summary.test.ts — Tests for it
-src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English
+src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them
+src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower case, acronyms kept)
+src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
+src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value
+src/lib/labels/code-label.ts — Plain words for any ALL_CAPS code (the one label map); other text is returned as it is
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param
@@ -840,6 +851,7 @@ src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and mar
 src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
 src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
+src/lib/score/ask-score-status-labels.ts — The words for an Ask Score question's state, shared by the page and the downloads
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
 src/lib/workspace/list-all-workspace-ids.ts — Ids of every workspace, suspended included, for jobs

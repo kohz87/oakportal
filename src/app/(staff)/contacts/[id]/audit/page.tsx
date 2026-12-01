@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { listAuditForContact } from "@/server/audit-history/list-audit-for-contact";
 import { formatAuditWhen } from "../../../companies/[id]/_components/format-audit-when";
 import { ContactAuditTable } from "../../_components/ContactAuditTable";
@@ -18,7 +19,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     id: row.id,
     when: formatAuditWhen(row.at),
     action: row.action,
-    summary: row.summary,
+    summary: plainAuditSummary(row.summary),
     actor: row.actorName || "System",
     channel: row.channel,
   }));
@@ -36,7 +37,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
           </ButtonLink>
         }
         title="Audit history"
-        subtitle={contact.fullName + " · views of the ID number are logged here too"}
+        subtitle={contact.fullName + " · ID number views are also logged here"}
       />
       <section className="card">
         <ContactAuditTable rows={rows} />

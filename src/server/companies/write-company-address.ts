@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { codeInSentence } from "@/lib/labels/code-in-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import type { z } from "zod";
 import { auditJson } from "./audit-json";
@@ -47,7 +48,7 @@ export async function writeCompanyAddress(
     action: "COMPANY_ADDRESS_SET",
     resource: "companies",
     resourceId: companyId,
-    summary: "Set " + addressType + " address",
+    summary: "Set " + codeInSentence(addressType) + " address",
     before: previous ? auditJson(previous) : undefined,
     after: auditJson(row),
   });

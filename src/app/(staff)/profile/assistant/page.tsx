@@ -8,9 +8,9 @@ import { ConversationList } from "./_components/ConversationList";
 import { NewConversationForm } from "./_components/NewConversationForm";
 import { OpenConversation } from "./_components/OpenConversation";
 
-export const metadata: Metadata = { title: "Business Assistant · Oakportal" };
+export const metadata: Metadata = { title: "Saved conversations · Oakportal" };
 
-// The Business Assistant from Oakcloud is switched off here. Your saved conversations stay available, private to you.
+// The old assistant chat is switched off; Ask Score replaces it. Your saved conversations stay available, private to you.
 export default async function Page({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const ctx = await requireCtx();
   const { open } = await searchParams;
@@ -18,12 +18,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const opened = open ? await getConversation(ctx, { id: open }).catch((err: unknown) => (err instanceof AppError ? null : Promise.reject(err))) : null;
   return (
     <>
-      <PageHead breadcrumb="Profile" title="Business Assistant" subtitle="Oakcloud's Olaf chat" />
-      <Card title="Switched off in Oakportal" subtitle="Score becomes the assistant after launch">
+      <PageHead breadcrumb="Profile" title="Saved conversations" subtitle="Chats you saved earlier, private to you" />
+      <Card title="The assistant chat is switched off" subtitle="Ask Score replaces it">
         <p className="as-text">
-          The Business Assistant is not enabled for this workspace. Saved conversations stay available. After launch, use{" "}
-          <b>Hand to Score</b> on a client, filing, envelope or intake item; the Score team works on it and reports back as a
-          task comment.
+          Nobody answers messages saved here any more. Use Ask Score (Ctrl J) to ask a question, or <b>Hand to Score</b> on a company,
+          filing, envelope or intake item; Score works on it and reports back as a task comment.
         </p>
         <div className="acts">
           <ButtonLink href="/setup/mcp" variant="primary">

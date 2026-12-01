@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { codeInSentence } from "@/lib/labels/code-in-sentence";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
@@ -40,13 +41,13 @@ export async function linkContactToCompany(ctx: Ctx, input: unknown) {
       action: "CONTACT_LINKED",
       resource: "contacts",
       resourceId: contact.id,
-      summary: "Linked " + contact.fullName + " to " + company.name + " as " + data.relationship,
+      summary: "Linked " + contact.fullName + " to " + company.name + " as " + codeInSentence(data.relationship),
     });
     await writeAudit(tx, ctx, {
       action: "COMPANY_CONTACT_LINKED",
       resource: "companies",
       resourceId: company.id,
-      summary: "Linked " + contact.fullName + " as " + data.relationship,
+      summary: "Linked " + contact.fullName + " as " + codeInSentence(data.relationship),
     });
     return {
       linkId: link.id,

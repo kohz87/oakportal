@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, Field, SelectInput, TextArea, TextInput, useToast, type SelectOption } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput, useToast } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormSummary } from "../../../_shared/FormSummary";
 import { useKeptForm } from "../../../_shared/use-kept-form";
@@ -66,7 +66,7 @@ export function AddShareholderForm({ companyId, contacts, currentTotal, onDone }
         <FieldErrorText errors={errors.shareClass} />
       </Field>
       <Field label="Allotment date">
-        <TextInput name="allotmentDate" type="date" />
+        <DateInput name="allotmentDate" />
         <FieldErrorText errors={errors.allotmentDate} />
       </Field>
       <div className="co-row2">

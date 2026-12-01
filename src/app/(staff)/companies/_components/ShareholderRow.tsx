@@ -1,4 +1,4 @@
-import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { DateInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { firstFieldError } from "../_lib/first-field-error";
 import { ID_TYPE_OPTIONS, SHAREHOLDER_TYPE_OPTIONS } from "../_lib/party-options";
 import type { PartyRowProps } from "../_lib/party-row-props";
@@ -43,7 +43,7 @@ export function ShareholderRow({ position, values, errors }: PartyRowProps) {
         {error("nationality")}
       </Field>
       <Field label="Allotted on">
-        <TextInput name={name("allotmentDate")} type="date" defaultValue={values?.[name("allotmentDate")]} />
+        <DateInput name={name("allotmentDate")} defaultValue={values?.[name("allotmentDate")]} />
         {error("allotmentDate")}
       </Field>
       <Field label="Address">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, CountedTextInput, Field, SelectInput, useToast, WarnedDateInput, type SelectOption } from "@/components/ui";
+import { Button, CountedTextInput, Field, SelectInput, type SelectOption, useToast, WarnedDateInput } from "@/components/ui";
 import type { ActionState } from "../../_shared/action-result";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
@@ -83,7 +83,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
         <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...owners]} defaultValue={defaultOwnerId ?? ""} />
       </Field>
       <Field label="Due">
-        <WarnedDateInput name="dueDate" type="date" />
+        <WarnedDateInput name="dueDate" />
         <FieldMessages messages={errors.dueDate} />
       </Field>
       <div className="acts">

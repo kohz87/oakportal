@@ -49,7 +49,7 @@ export function EditTaskForm(props: EditTaskFormProps) {
         <SelectInput name="ownerId" options={[{ value: "", label: "Unassigned" }, ...props.owners]} defaultValue={props.ownerId} />
       </Field>
       <Field label="Due">
-        <WarnedDateInput name="dueDate" type="date" defaultValue={props.dueDate} />
+        <WarnedDateInput name="dueDate" defaultValue={props.dueDate} />
       </Field>
       <Field label="Priority">
         <SelectInput name="priority" options={PRIORITY_OPTIONS} defaultValue={props.priority} />

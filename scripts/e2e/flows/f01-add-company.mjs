@@ -15,7 +15,7 @@ export async function f01AddCompany(page) {
   await go(page, "/companies/new");
   await page.fill('[name="uen"]', state.uen);
   await page.fill('[name="name"]', state.companyName);
-  await page.fill('[name="incorporationDate"]', "2025-03-15");
+  await page.fill('[data-date-field="incorporationDate"]', "2025-03-15");
   await page.selectOption('[name="fye"]', { label: "31 Dec" });
   await page.fill('[name="addrPostalCode"]', "049712");
   await page.fill('[name="addrBlock"]', "1");
@@ -26,7 +26,7 @@ export async function f01AddCompany(page) {
   await page.fill('[name="officers.0.name"]', state.officerName);
   await page.selectOption('[name="officers.0.identificationType"]', { label: "Passport" });
   await page.fill('[name="officers.0.idNumber"]', "E2E" + STAMP.slice(-6));
-  await page.fill('[name="officers.0.appointmentDate"]', "2025-03-15");
+  await page.fill('[data-date-field="officers.0.appointmentDate"]', "2025-03-15");
   await clickUntil(page.getByRole("button", { name: "Add shareholder" }), page.locator('[name="shareholders.0.name"]'));
   await page.fill('[name="shareholders.0.name"]', state.shareholderName);
   await page.fill('[name="shareholders.0.numberOfShares"]', "1000");

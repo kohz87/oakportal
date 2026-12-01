@@ -2,7 +2,7 @@
 
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useEffect } from "react";
-import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../../_shared/action-result";
 import { createDocumentRequestAction } from "../../actions/create-document-request-action";
@@ -74,7 +74,7 @@ export function RequestDocumentsForm({ companyId, contacts, onDone }: RequestDoc
       </fieldset>
       <div className="grid min-160 co-gap12">
         <Field label="Due">
-          <TextInput type="date" name="dueDate" />
+          <DateInput name="dueDate" />
         </Field>
         <Field label="Reminders">
           <SelectInput name="reminderIntervalDays" options={REMINDER_OPTIONS} defaultValue="3" />

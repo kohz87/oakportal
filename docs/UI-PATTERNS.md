@@ -50,7 +50,9 @@ Nothing users can do today is removed; only where it sits changes. Use MoreMenu 
 
 ## Dates
 
-- Lists, activity and audit show the mockup's relative short dates: formatRelativeDate and formatRelativeDateTime (src/lib/time/format): "Today", "Yesterday", "Tomorrow", "Thu 26 Nov" within a week, then the absolute "25 Nov 2026" (datetimes: "Today 09:30", "25 Nov 2026, 11:24"). Forms, PDFs and exports keep formatDate and formatDateTime.
+- One display format everywhere (UX audit 1.9): dates are "25 Nov 2026", date and time "25 Nov 2026, 11:24" (24-hour, Singapore time), money "S$1,234.00". formatRelativeDate and formatRelativeDateTime are the same as formatDate and formatDateTime: no "Today", no weekday, the year always shown. CSV exports and Ask Score answers use the same formats.
+- Every date field is a DateInput (src/components/ui/DateInput.tsx), a date and time field a DateTimeInput. They show and accept "1 Dec 2026" and day-first "01/12/2026" (never month first), have a calendar button, and post YYYY-MM-DD (or YYYY-MM-DDTHH:mm), so servers are unchanged. Text that is not a date is posted as typed so the server refuses it. A native type="date" or "datetime-local" input is banned (tests/no-native-date-inputs.test.ts).
+- Codes never reach the screen (audit 1.10). Turn a code into words with codeLabel (src/lib/labels/code-label.ts; corrections in code-label-map.ts); services write words into audit summaries. tests/no-raw-codes-in-ui.test.ts fails on an ALL_CAPS code written as JSX text.
 
 ## Deferred features
 

@@ -3,6 +3,7 @@ import type { CompanyView } from "./company-view";
 import { dateText } from "@/lib/labels/date-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { moneyTextOrNotSet } from "./money-text-or-not-set";
+import { formatMoneyDecimal } from "@/lib/time/format-money-decimal";
 import { sharesText } from "./shares-text";
 
 type CapitalRow = {
@@ -24,7 +25,7 @@ export function ShareCapitalCard({ view }: ShareCapitalCardProps) {
     id: capital.id,
     shareClass: humanizeEnum(capital.shareClass),
     shares: sharesText(capital.numberOfShares),
-    par: capital.parValue ? capital.currency + " " + capital.parValue : "Not set",
+    par: capital.parValue ? formatMoneyDecimal(String(capital.parValue), capital.currency) : "Not set",
     total: moneyTextOrNotSet(capital.totalValueCents, capital.currency),
     paid: capital.isTreasury ? "Treasury" : capital.isPaidUp ? "Paid up" : "Not paid up",
     effective: dateText(capital.effectiveDate),

@@ -7,6 +7,7 @@ import { Field, Icon, SelectInput, type SelectOption } from "@/components/ui";
 import { COMMUNICATION_CHANNELS, COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
+import { channelSlug } from "../_lib/channel-slug";
 import type { CommunicationFilters as Filters } from "../_lib/parse-communication-filters";
 
 export interface CommunicationFiltersProps {
@@ -17,7 +18,7 @@ export interface CommunicationFiltersProps {
 
 const CHANNEL_OPTIONS: SelectOption[] = [
   { value: "", label: "All channels" },
-  ...COMMUNICATION_CHANNELS.map((channel) => ({ value: channel, label: channelLabel(channel) })),
+  ...COMMUNICATION_CHANNELS.map((channel) => ({ value: channelSlug(channel), label: channelLabel(channel) })),
 ];
 
 const DIRECTION_OPTIONS: SelectOption[] = [
@@ -74,7 +75,7 @@ export function CommunicationFilters({ companies, filters }: CommunicationFilter
             </Field>
           ) : null}
           <Field label="Channel">
-            <SelectInput name="channel" options={CHANNEL_OPTIONS} value={filters.channel ?? ""} onChange={change("channel")} />
+            <SelectInput name="channel" options={CHANNEL_OPTIONS} value={filters.channel ? channelSlug(filters.channel) : ""} onChange={change("channel")} />
           </Field>
           <Field label="Direction">
             <SelectInput name="direction" options={DIRECTION_OPTIONS} value={filters.direction ?? ""} onChange={change("direction")} />

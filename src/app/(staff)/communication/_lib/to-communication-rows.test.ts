@@ -30,7 +30,7 @@ describe("toCommunicationRows", () => {
       id: "c1",
       companyId: "co1",
       companyName: "Kopi Lane Holdings",
-      when: "Today 10:30",
+      when: "27 Nov 2026, 10:30",
       channel: "Call",
       direction: "Outbound",
       from: "Oaktree",
@@ -42,7 +42,7 @@ describe("toCommunicationRows", () => {
 
   it("falls back to createdAt and an unknown company name", () => {
     const [row] = toCommunicationRows([{ ...base, sentAt: null }], new Map());
-    expect(row?.when).toBe("Fri 20 Nov 09:00");
+    expect(row?.when).toBe("20 Nov 2026, 09:00");
     expect(row?.companyName).toBe("Unknown company");
   });
 

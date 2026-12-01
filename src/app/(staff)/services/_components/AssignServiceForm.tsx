@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
+import { Button, DateInput, Field, SelectInput, type SelectOption, TextInput } from "@/components/ui";
 import { assignServiceAction } from "../actions/assign-service-action";
 import type { ActionState } from "../../_shared/action-result";
 import { FieldMessages } from "../../_shared/FieldMessages";
@@ -55,7 +55,7 @@ export function AssignServiceForm({ companies, variants, fixedCompany, onDone }:
         <FieldMessages messages={errors.serviceVariantId} />
       </Field>
       <Field label="Start date">
-        <TextInput name="startDate" type="date" required />
+        <DateInput name="startDate" required />
         <FieldMessages messages={errors.startDate} />
       </Field>
       <Field label="First year of assessment (optional)">

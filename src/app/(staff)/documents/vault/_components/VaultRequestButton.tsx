@@ -7,7 +7,7 @@ import { Button, Dialog, Field, type SelectOption } from "@/components/ui";
 
 export interface VaultRequestButtonProps {
   companies: SelectOption[];
-  /** The button label; the intake inbox calls it "Send a data request". */
+  /** The button label. It is "Request from client" everywhere. */
   label?: string;
 }
 

@@ -1,27 +1,11 @@
-// Past-tense verbs the audit keys end in, and the present-tense word the mockup's pills show for them.
-const PRESENT: Record<string, string> = {
-  UPDATED: "UPDATE",
-  CREATED: "CREATE",
-  UPLOADED: "UPLOAD",
-  EXTRACTED: "EXTRACT",
-  ADDED: "ADD",
-  REMOVED: "REMOVE",
-  DELETED: "DELETE",
-  LINKED: "LINK",
-  UNLINKED: "UNLINK",
-  MERGED: "MERGE",
-  SAVED: "SAVE",
-  RECORDED: "RECORD",
-  ENDED: "END",
-  RESTORED: "RESTORE",
-  ASSIGNED: "ASSIGN",
-  GENERATED: "GENERATE",
-};
+import { humanizeEnum } from "./humanize-enum";
 
-// The one-word upper-case verb the audit pills show (mockup: UPDATE, CREATE, SENT, SIGNED, VIEW): the last word of
-// the action key, in the present tense where the mockup uses it, so COMPANY_OFFICER_ADDED reads ADD and SENT stays SENT.
+// The one word the audit pills show for an action: the last word of the action key, in plain words with a capital
+// ("COMPANY_OFFICER_ADDED" is "Added", "VIEW" is "Viewed", "contact_updated" is "Updated").
+const PAST: Record<string, string> = { VIEW: "Viewed", CREATE: "Created", SAVE: "Saved", CHANGE: "Changed", UPDATE: "Updated", DELETE: "Deleted" };
+
 export function auditActionWord(action: string): string {
   const words = action.split("_").filter(Boolean);
   const word = (words[words.length - 1] ?? action).toUpperCase();
-  return PRESENT[word] ?? word;
+  return word ? (PAST[word] ?? humanizeEnum(word)) : "";
 }

@@ -921,9 +921,13 @@ src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
 src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
 src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
 src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
-src/app/(staff)/documents/forms/_lib/format-expiry-date.ts — formats link expiry as "Wed 23 Dec"
-src/app/(staff)/documents/forms/_lib/format-updated-ago.ts — The form header's "updated 7 days ago"
+src/app/(staff)/documents/forms/_lib/format-expiry-date.ts — formats link expiry as "15 Dec 2026"
+src/app/(staff)/documents/forms/_lib/format-updated-ago.ts — The form header's "updated 25 Nov 2026" (plain date)
 src/app/(staff)/documents/forms/_lib/format-updated-ago.test.ts — Tests for the updated-ago wording
+src/app/(staff)/documents/forms/_lib/answer-display.test.ts — Tests for answerDisplay
+src/app/(staff)/documents/forms/_lib/format-expiry-date.test.ts — Tests for formatExpiryDate
+src/app/(staff)/documents/forms/_lib/page-title.test.ts — Tests for pageTitle
+src/app/(staff)/documents/forms/_lib/page-title.ts — Title of one page of form answers; never the builder's "Page break"
 
 ## src/app/(staff)/documents/forms/actions
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
@@ -943,7 +947,7 @@ src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: 
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
-src/app/(staff)/documents/generate/_lib/field-label.ts — key to label text
+src/app/(staff)/documents/generate/_lib/field-label.ts — placeholder key to plain label text ("custom.agm_time" is "AGM time")
 src/app/(staff)/documents/generate/_lib/filter-templates.ts — filters templates by category and name
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.test.ts — tests for group missing by company
 src/app/(staff)/documents/generate/_lib/group-missing-by-company.ts — Missing placeholder keys per company across its drafts
@@ -1766,7 +1770,7 @@ src/app/(staff)/setup/backup/_lib/read-schedule-frequency.ts — Reads Off, Ever
 src/app/(staff)/acra/_components/AcraProspectDialog.tsx — Dialog opened by an ACRA row click for an entity that is not a client yet; offers Add as prospect
 src/app/(staff)/companies/[id]/_components/ShareholderPercentField.tsx — Percentage-held box that warns live when the company's shareholdings would pass 100 %
 src/app/(staff)/companies/[id]/_components/format-audit-when.test.ts — Its test
-src/app/(staff)/companies/[id]/_components/format-audit-when.ts — Audit When cell text, "25 Nov 2026 11:24" with no comma
+src/app/(staff)/companies/[id]/_components/format-audit-when.ts — Audit When cell text, "25 Nov 2026, 11:24"
 src/app/(staff)/documents/vault/_lib/normal-money-text.ts — Turns an amount into comparable cents text
 src/app/(staff)/documents/vault/_lib/plan-extracted-reading.ts — Checks the Extracted form's reading against its loaded values and stamp before anything is written
 src/app/(staff)/documents/vault/_lib/reading-form-values.ts — Reads the four reading values (typed or loaded) from the form
@@ -1779,6 +1783,8 @@ src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the sh
 src/app/(staff)/setup/audit/_lib/audit-action-tone.test.ts — Tests for it
 src/app/(public)/f/[publicId]/seen/route.ts — GET route the public form page loads as a one-pixel image; counts one view per browser session.
 src/app/(staff)/communication/_lib/communication-from.ts — Who a logged communication shows as From (staff name for outbound, address for inbound)
+src/app/(staff)/communication/_lib/channel-slug.test.ts — Tests for channelSlug
+src/app/(staff)/communication/_lib/channel-slug.ts — A channel as plain words for the page address ("email", not EMAIL_CHANNEL)
 src/app/(staff)/setup/backup/import/_components/DeleteEntryButton.tsx — Delete entry button with a confirm dialog
 src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts — Server action behind Delete entry
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
@@ -1799,6 +1805,9 @@ src/app/(staff)/documents/generate/_components/SaveDraftButton.tsx — Save draf
 src/app/(staff)/documents/generate/_components/WizardDraftsCard.tsx — Saved drafts card with Resume and Delete
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.test.ts — Tests for the above
 src/app/(staff)/documents/generate/_lib/wizard-draft-state.ts — Turns a saved draft into wizard state, dropping missing items
+src/app/(staff)/documents/generate/_lib/field-label.test.ts — Tests for fieldLabel
+src/app/(staff)/documents/generate/_lib/is-date-key.test.ts — Tests for isDateKey
+src/app/(staff)/documents/generate/_lib/is-date-key.ts — True for a placeholder key that asks for a day, so the wizard shows a date box
 src/app/(staff)/documents/generate/actions/delete-wizard-draft-action.ts — Server action: delete draft
 src/app/(staff)/documents/generate/actions/save-wizard-draft-action.ts — Server action: save draft
 src/app/(staff)/documents/generated/[id]/docx/route.ts — GET route that downloads the Word file.

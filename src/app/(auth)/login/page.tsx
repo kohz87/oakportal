@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthCard
       title="Sign in"
-      subtitle="Use your Oaktree work email"
+      subtitle="Use your work email"
       foot="Trouble signing in? Ask an admin to reset your password."
     >
       {params.reset === "done" ? (

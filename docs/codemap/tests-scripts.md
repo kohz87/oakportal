@@ -162,6 +162,8 @@ tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
 tests/role-seeds.test.ts — Seeded role grants: backup and mcp Admin-only, connectors read-only for Manager, Auditor limits
 tests/global-setup.ts — Vitest global setup: after the run, deletes test workspaces left by earlier runs
+tests/no-native-date-inputs.test.ts — Fails when a native date input appears outside DateInput
+tests/no-raw-codes-in-ui.test.ts — Fails when an ALL_CAPS code is written as visible text in a component
 
 ## scripts/migration/fixture
 scripts/migration/fixture/create-fixture-db.ts — Creates oakcloud_fixture on Oakportal's container (127.0.0.1:5434) and applies
