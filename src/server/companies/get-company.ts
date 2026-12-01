@@ -5,6 +5,7 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
+import { loadCompanyVerification } from "./load-company-verification";
 import { getCompanySchema } from "./schemas";
 import { toPlain } from "./to-plain";
 import { pickPrimaryDetails } from "./pick-primary-details";
@@ -36,7 +37,7 @@ export async function getCompany(ctx: Ctx, input: unknown) {
   // Contact names, emails and phones are contacts data: without contacts:read the page gets a count only.
   const canReadContacts = await hasPermission(ctx, "contacts", "read");
   const contactIds = canReadContacts ? links.map((link) => link.contactId) : [];
-  const [contacts, details, owners] = await Promise.all([
+  const [contacts, details, owners, verification] = await Promise.all([
     contactIds.length === 0
       ? Promise.resolve([])
       : db.contact.findMany({
@@ -51,6 +52,7 @@ export async function getCompany(ctx: Ctx, input: unknown) {
           select: { contactId: true, detailType: true, value: true },
         }),
     loadUserNames(ctx, company.ownerUserId ? [company.ownerUserId] : []),
+    loadCompanyVerification(ctx, company),
   ]);
   const contactById = new Map(contacts.map((contact) => [contact.id, contact]));
   const detailsById = pickPrimaryDetails(details);
@@ -77,5 +79,6 @@ export async function getCompany(ctx: Ctx, input: unknown) {
     })),
     sharePointFolder,
     notes,
+    verification,
   });
 }

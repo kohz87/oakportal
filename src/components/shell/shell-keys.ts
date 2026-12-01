@@ -9,9 +9,6 @@ export const COMPANY_COOKIE = "op_company";
 
 export const ALL_COMPANIES = "all";
 
-/** The company picker's "search all companies" choice. It opens the Companies list instead of picking a company. */
-export const SEARCH_COMPANIES = "__search";
-
 /** Window event that opens the Ask Score window (sent by openAskScore). */
 export const OPEN_SCORE_EVENT = "op:open-score";
 

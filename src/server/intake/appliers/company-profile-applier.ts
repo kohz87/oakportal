@@ -1,6 +1,7 @@
 import { AppError } from "@/lib/errors";
 import { updateCompany } from "@/server/companies/update-company";
 import { assertLiveValuesUnchanged } from "./assert-live-values-unchanged";
+import { fyeClearReasonForProposal } from "./fye-clear-reason-for-proposal";
 import { buildCompanyProfilePatch } from "./build-company-profile-patch";
 import { COMPANY_KEY_PREFIX, COMPANY_PROFILE_KEYS, keyWithin } from "./field-keys";
 import type { IntakeApplier } from "./intake-applier";
@@ -15,6 +16,8 @@ export const companyProfileApplier: IntakeApplier = {
     const patch = buildCompanyProfilePatch(fields);
     if (Object.keys(patch).length === 0) return;
     await assertLiveValuesUnchanged(ctx, proposal, fields);
-    await updateCompany(ctx, { companyId: proposal.companyId, ...patch });
+    // An accepted proposal that clears the year end carries its own title as the reason, so the audit entry says where it came from.
+    const clears = patch.financialYearEndDay === null || patch.financialYearEndMonth === null;
+    await updateCompany(ctx, { companyId: proposal.companyId, ...patch, ...(clears ? { fyeClearReason: fyeClearReasonForProposal(proposal.title) } : {}) });
   },
 };

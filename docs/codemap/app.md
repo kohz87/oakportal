@@ -277,6 +277,8 @@ src/app/(staff)/companies/[id]/_components/audit-kind-options.ts — Options for
 src/app/(staff)/companies/[id]/_components/audit-row-input.ts — Type of one audit row read for display
 src/app/(staff)/companies/[id]/_components/company-tabs.test.ts — Tests for company-tabs
 src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs and tab name check
+src/app/(staff)/companies/[id]/_components/company-verification-text.test.ts — Tests for the ACRA and BizFile verification text
+src/app/(staff)/companies/[id]/_components/company-verification-text.ts — Header badge, tooltip and profile subtitle saying whether ACRA or BizFile backs the company (ACRA's own status, dates), or Not verified or Not checked
 src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the company record the client page renders
 src/app/(staff)/companies/[id]/_components/form-error-text.ts — Message text from a form result
 src/app/(staff)/companies/[id]/_components/form-errors.ts — Field errors from a form result
@@ -368,7 +370,7 @@ src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: peopl
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
 src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
-src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes
+src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes, and a reason box when it is cleared
 src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
 src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible section with a count, open from the start when it has 3 items or fewer
 src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
@@ -422,6 +424,8 @@ src/app/(staff)/companies/_lib/read-company-list-filters.test.ts — Tests for r
 src/app/(staff)/companies/_lib/read-company-list-filters.ts — Reads the company list filters (q, stage, owner=me) from the URL
 src/app/(staff)/companies/_lib/read-company-party-input.ts — Turns the party rows of the form into service input
 src/app/(staff)/companies/_lib/read-company-saved-views.ts — reads saved views from storage, dropping bad entries
+src/app/(staff)/companies/_lib/read-fye-clear-reason.test.ts — Tests for reading the year-end clear reason
+src/app/(staff)/companies/_lib/read-fye-clear-reason.ts — Reads the reason typed for clearing the year end
 src/app/(staff)/companies/_lib/read-party-rows.ts — Reads the filled-in rows of one repeatable section from the form
 src/app/(staff)/companies/_lib/to-company-action-state.test.ts — Tests for to-company-action-state
 src/app/(staff)/companies/_lib/to-company-action-state.ts — Maps a thrown error to a company form state

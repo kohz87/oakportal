@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { updateCompany } from "@/server/companies/update-company";
 import { readFyeChange } from "../_lib/read-fye-change";
+import { readFyeClearReason } from "../_lib/read-fye-clear-reason";
 import type { CompanyActionState } from "../_lib/company-action-state";
 import { echoFormValues } from "../_lib/echo-form-values";
 import { readCompanyFormInput } from "../_lib/read-company-form-input";
@@ -21,7 +22,7 @@ export async function updateCompanyAction(
     const ctx = await requireCtx();
     await updateCompany(
       ctx,
-      { ...readCompanyFormInput(formData), companyId, fyeChange: readFyeChange(formData) },
+      { ...readCompanyFormInput(formData), companyId, fyeChange: readFyeChange(formData), fyeClearReason: readFyeClearReason(formData) },
       { requireFyeChoice: true },
     );
   } catch (err) {

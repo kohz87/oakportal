@@ -24,7 +24,7 @@ export function CompanyFormComplianceCard({ values, errors, editing, ownerOption
   return (
     <Card title="Compliance and capital">
       <div className="grid co-field-grid">
-        <CompanyFormFyeField key={values.fye + "|" + (values.fyeChange ?? "")} values={values} errors={errors} editing={editing} options={FYE_WITH_BLANK} original={originalFye ?? values.fye} />
+        <CompanyFormFyeField key={values.fye + "|" + (values.fyeChange ?? "") + "|" + (values.fyeClearReason ?? "")} values={values} errors={errors} editing={editing} options={FYE_WITH_BLANK} original={originalFye ?? values.fye} />
         <CompanyFormCapitalFields values={values} errors={errors} editing={editing} showShares={showShares} />
         <Field label="Owner">
           <SelectInput name="ownerUserId" options={ownerOptions} defaultValue={values.ownerUserId} />

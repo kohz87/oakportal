@@ -21,8 +21,9 @@ import { isTerminalCompanyStatus } from "./terminal-company-status";
 // Changes profile fields, and in the same transaction the owner, registered address and paid-up capital when they
 // are given (undefined leaves them alone). Stage and deletion have their own services. UEN is not editable.
 // With requireFyeChoice (the staff form) a year-end change without fyeChange is refused: staff must say which it is.
+// Clearing a set year end is refused without fyeClearReason (5 to 200 characters), which goes into the audit entry.
 export async function updateCompany(ctx: Ctx, input: unknown, options: { requireFyeChoice?: boolean } = {}) {
-  const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, ...patch } = parseOrThrow(
+  const { companyId, ownerUserId, registeredAddress, paidUpCapital, fyeChange, fyeClearReason, ...patch } = parseOrThrow(
     updateCompanySchema,
     input,
   );
@@ -43,6 +44,13 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
     const nextMonth = patch.financialYearEndMonth !== undefined ? patch.financialYearEndMonth : before.financialYearEndMonth;
     const hadFye = before.financialYearEndDay !== null && before.financialYearEndMonth !== null;
     const willHaveFye = nextDay !== null && nextMonth !== null;
+    // Clearing a year end that was set always needs a reason (staff form, agents and accepted proposals alike).
+    const clearsFye = hadFye && !willHaveFye;
+    if (clearsFye && !fyeClearReason) {
+      throw new ValidationError("Say why the financial year end is being cleared.", {
+        fyeClearReason: ["Say why the financial year end is being cleared (5 to 200 characters)."],
+      });
+    }
     if (fyeChanges && hadFye && willHaveFye && options.requireFyeChoice && !fyeChange) {
       throw new ValidationError("Say whether the company changed its year end or the old one was wrong.", {
         financialYearEndDay: ["Choose whether the company changed its financial year end or the old year end was wrong."],
@@ -75,7 +83,11 @@ export async function updateCompany(ctx: Ctx, input: unknown, options: { require
         resourceId: companyId,
         summary: "Updated profile of " + row.name,
         before: auditJson(pickFields(before, keys)),
-        after: auditJson(fyeChanges && fyeChange ? { ...pickFields(row, keys), fyeChange } : pickFields(row, keys)),
+        after: auditJson({
+          ...pickFields(row, keys),
+          ...(fyeChanges && fyeChange ? { fyeChange } : {}),
+          ...(clearsFye ? { fyeClearReason } : {}),
+        }),
       });
     }
     if (ownerUserId !== undefined) row = await writeCompanyOwner(tx, ctx, row, ownerUserId);

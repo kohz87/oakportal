@@ -13,7 +13,7 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window state (Ctrl J or the open event); knows the open company from the path
-src/components/shell/CompanySelect.tsx — Top-bar company picker (names without the legal suffix); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; "Search all companies" opens /companies
+src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
@@ -22,6 +22,8 @@ src/components/shell/ScoreFab.tsx — Floating "Ask Score" pill
 src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise and Close (maximised is still the floating window, bigger); one not-connected block with Connect Score, or the connected body (AskScoreConnected)
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
+src/components/shell/company-scope-cookie.test.ts — Tests for the company choice cookie text
+src/components/shell/company-scope-cookie.ts — Cookie text that keeps the top-bar company choice, or removes it for all companies
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
 src/components/shell/profile-menu-links.ts — Paths the profile menu and the search palette link to (signature, Business Assistant, client-link preview, change password)
 src/components/shell/SectionTabs.tsx — Underline tabs for the current section (none on Home and profile pages)

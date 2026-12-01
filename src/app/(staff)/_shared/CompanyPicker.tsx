@@ -24,6 +24,10 @@ export interface CompanyPickerProps {
   /** The text for "no company" (for example "All clients"); with it the field can be cleared. Without it a company is needed. */
   emptyLabel?: string;
   required?: boolean;
+  /** The hint in the empty box; defaults to the empty label, or "Search companies". */
+  placeholder?: string;
+  /** False when emptying the box to type a search must not count as choosing "no company" (the top-bar picker). Default true. */
+  clearOnEmpty?: boolean;
   "aria-label"?: string;
   className?: string;
 }
@@ -32,7 +36,7 @@ const WAIT_MS = 200;
 
 // Type-ahead company picker for long lists: the chosen company's name always shows, and typing looks companies up on the
 // server (20 at a time), so no list is ever silently cut. The id travels in a hidden field named `name`.
-export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, disabled, className, ...rest }: CompanyPickerProps) {
+export function CompanyPicker({ name, options, value, defaultValue = "", onChange, emptyLabel, required, disabled, className, placeholder, clearOnEmpty = true, ...rest }: CompanyPickerProps) {
   const id = useId();
   const fieldLabelId = useFieldLabelId();
   const start: CompanyPickerChoice[] = options.map((o) => (typeof o === "string" ? { value: o, label: o } : { value: o.value, label: o.label }));
@@ -136,7 +140,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
         aria-activedescendant={open && active >= 0 ? id + "-" + active : undefined}
         aria-label={rest["aria-label"]}
         aria-labelledby={rest["aria-label"] ? undefined : fieldLabelId}
-        placeholder={emptyLabel ?? "Search companies"}
+        placeholder={placeholder ?? emptyLabel ?? "Search companies"}
         required={required}
         disabled={disabled}
         value={text}
@@ -148,7 +152,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
           // Drop the last search's rows until the new search answers, so Enter can never pick a stale match.
           setFound(null);
           setActive(-1);
-          if (event.target.value === "" && emptyLabel !== undefined && chosen !== "") {
+          if (clearOnEmpty && event.target.value === "" && emptyLabel !== undefined && chosen !== "") {
             setPicked("");
             onChange?.("");
           }

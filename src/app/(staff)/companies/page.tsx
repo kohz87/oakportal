@@ -36,10 +36,11 @@ export default async function Page({ searchParams }: PageProps) {
   const filters = readCompanyListFilters(rawParams);
   const page = readPage(rawParams.page);
   const ctx = await requireCtx();
-  // The top-bar choice is shown as a chip but does not filter this list: it is where a company is picked from.
+  // The top-bar choice limits the list (and its counts) to that company; the chip clears it.
   const scopeId = await readCompanyScope(ctx);
   const result = await listCompanies(ctx, {
     search: filters.q || undefined,
+    companyId: scopeId,
     stage: filters.stage,
     ownerUserId: filters.mine ? (ctx.userId ?? undefined) : undefined,
     limit: COMPANIES_PAGE_SIZE,

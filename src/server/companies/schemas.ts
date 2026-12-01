@@ -127,6 +127,8 @@ export const updateCompanySchema = companyProfileFields.extend({
   paidUpCapital: paidUpCapitalSchema.nullable().optional(),
   // Why the year end changes: the company changed it (past periods and deadlines stay) or the old one was wrong (nothing is kept).
   fyeChange: z.enum(["changed", "corrected"]).optional(),
+  // Why the year end is being cleared. Needed whenever an update takes a year end that was set back to not set.
+  fyeClearReason: z.string().trim().min(5, "Say why in at least 5 characters.").max(200, "Keep the reason to 200 characters or fewer.").optional(),
 });
 
 // A confirmed financial period: start and end days, optional years of assessment and a note.
