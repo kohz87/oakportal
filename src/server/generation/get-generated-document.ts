@@ -2,7 +2,11 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
+import { findPdfFileId } from "./find-pdf-file-id";
+import { findSignedAt } from "./find-signed-at";
+import { findSignedEnvelope } from "./find-signed-envelope";
 import { loadLiveDocument } from "./load-live-document";
 import { documentRefSchema } from "./schemas";
 
@@ -25,6 +29,8 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
     id ? [id] : [],
   );
   const names = await loadUserNames(ctx, userIds);
+  const signed = await findSignedEnvelope(ctx, doc);
+  const pdfFileId = await findPdfFileId(ctx, doc, signed);
   const metadata = doc.metadata && typeof doc.metadata === "object" ? (doc.metadata as Record<string, unknown>) : {};
   return {
     document: {
@@ -32,7 +38,10 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       title: doc.title,
       status: doc.status,
       revision: doc.revision,
-      hasPdf: doc.pdfFileId !== null,
+      hasPdf: pdfFileId !== null || !isBlankHtml(doc.content),
+      signedPdf: pdfFileId !== null && pdfFileId === signed?.signedFileId,
+      // True when no PDF was stored, so the preview is printed from the text each time it is opened.
+      printedOnDemand: pdfFileId === null && !isBlankHtml(doc.content),
       companyId: doc.companyId,
       companyName: company?.name ?? "",
       companyUen: company?.uen ?? "",
@@ -43,7 +52,8 @@ export async function getGeneratedDocument(ctx: Ctx, input: unknown) {
       finalizedAt: doc.finalizedAt,
       finalizedByName: doc.finalizedById ? (names.get(doc.finalizedById) ?? "") : "",
       unfinalizedAt: doc.unfinalizedAt,
-      signedAt: doc.signedAt,
+      // When the last signer finished, from the e-signing record.
+      signedAt: await findSignedAt(ctx, doc, signed),
       vaultDocumentId: typeof metadata.vaultDocumentId === "string" ? metadata.vaultDocumentId : null,
     },
     comments: comments.map((comment) => ({

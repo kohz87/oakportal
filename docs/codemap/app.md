@@ -940,15 +940,20 @@ src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx �
 src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
 src/app/(staff)/documents/generated/[id]/_components/ReadOnlyNotice.tsx — "Unlock to edit" card for non-draft documents
-src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form for a generated document
+src/app/(staff)/documents/generated/[id]/_components/RenameDialog.tsx — Dialog that renames a generated document; Save and Cancel, Escape closes it without saving
+src/app/(staff)/documents/generated/[id]/_components/RenameForm.tsx — Rename form inside the dialog: Save stays off until the name changes, Cancel closes it
 src/app/(staff)/documents/generated/[id]/_components/ResolveCommentForm.tsx — resolve or reopen button
 src/app/(staff)/documents/generated/[id]/_components/UnlockButton.tsx — Unlock button with reason dialog
 src/app/(staff)/documents/generated/[id]/_components/UnlockForm.tsx — unlock form with required reason
 src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF pages at least 600px wide, scrolling sideways on a phone
-src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: rename, archive, finalized note, vault copy link
+src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: opens the rename dialog, archive, finalized note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
 src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on
+src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.test.ts — Tests that the empty-preview text never tells staff to regenerate a finalized or signed document
+src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-preview text: a draft is sent to Generate documents, a finalized or signed document never is
+src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
+src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
 
 ## src/app/(staff)/documents/generated/[id]/actions
 src/app/(staff)/documents/generated/[id]/actions/add-document-comment-action.ts — add-comment server action

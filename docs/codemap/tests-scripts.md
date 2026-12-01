@@ -33,6 +33,8 @@ tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
+tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
+tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order

@@ -16,6 +16,7 @@ import { FinaliseForm } from "./_components/FinaliseForm";
 import { GeneratedPdfPreview } from "./_components/GeneratedPdfPreview";
 import { UnlockButton } from "./_components/UnlockButton";
 import { documentDetailPairs } from "./_lib/document-detail-pairs";
+import { noPdfText } from "./_lib/no-pdf-text";
 
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
 
@@ -41,7 +42,6 @@ export default async function Page(props: {
   });
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
-  const signedAt = envelopes?.find((envelope) => envelope.completedAt)?.completedAt ?? null;
   const finalizedNote = doc.finalizedAt
     ? "Finalized " + formatRelativeDateTime(doc.finalizedAt) + (doc.finalizedByName ? " by " + doc.finalizedByName : "")
     : null;
@@ -93,27 +93,27 @@ export default async function Page(props: {
         <section className="grow gen-main">
           <section className="card gen-stage">
             <div className="tools">
-              <span className="gen-caption">{doc.hasPdf ? (isFinal ? "Final PDF, locked" : "Draft PDF") : "Not rendered yet"}</span>
-              <ButtonLink href={showComments ? "/documents/generated/" + doc.id : "/documents/generated/" + doc.id + "?comments=1#comments"} size="sm">
+              <span className="gen-caption">{doc.hasPdf ? (doc.signedPdf ? "Signed PDF" : doc.printedOnDemand ? "Preview printed just now from the text" : isFinal ? "Final PDF, locked" : "Draft PDF") : "No PDF yet"}</span>
+              <ButtonLink href={showComments ? "/documents/generated/" + doc.id : "/documents/generated/" + doc.id + "?comments=1"} size="sm">
                 Comments{commentCount > 0 ? " (" + commentCount + ")" : ""}
               </ButtonLink>
             </div>
             {doc.hasPdf ? (
               <GeneratedPdfPreview src={"/documents/generated/" + doc.id + "/file"} />
             ) : (
-              <EmptyState title="No PDF yet" description="Generate this document from Generate documents." />
+              <EmptyState title="No PDF to show" description={noPdfText(isDraft)} />
             )}
           </section>
+        </section>
+        <aside className="side-col">
           {showComments ? (
             <Card id="comments" title="Comments" subtitle={commentCount === 1 ? "1 open comment" : commentCount + " open comments"}>
               <CommentList documentId={doc.id} comments={comments} />
               <AddCommentForm documentId={doc.id} />
             </Card>
           ) : null}
-        </section>
-        <aside className="side-col">
           <Card title="Details">
-            <KeyValue pairs={documentDetailPairs(doc, signedAt)} />
+            <KeyValue pairs={documentDetailPairs(doc, doc.signedAt)} />
           </Card>
           <DocumentEnvelopesCard envelopes={envelopes} />
         </aside>

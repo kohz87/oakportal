@@ -40,7 +40,8 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
       // Only if the text has not changed meanwhile; otherwise the file is served but not kept for later.
       await tx.generatedDocument.updateMany({
         where: { id: documentId, revision: doc.revision, deletedAt: null },
-        data: { docxFileId: fileId },
+        // Keeping the Word file is housekeeping, not an edit: the "Updated" time stays as it was.
+        data: { docxFileId: fileId, updatedAt: doc.updatedAt },
       });
     }
     await writeAudit(tx, ctx, {

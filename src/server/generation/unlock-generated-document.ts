@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertNotOutForSigning } from "./assert-not-out-for-signing";
 import { loadLiveDocument } from "./load-live-document";
 import { unlockDocumentSchema } from "./schemas";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
@@ -16,6 +17,7 @@ export async function unlockGeneratedDocument(ctx: Ctx, input: unknown) {
   assertPersonWrite(ctx);
   const doc = await loadLiveDocument(ctx, documentId);
   if (doc.status !== "FINALIZED") throw new ConflictError("Only a finalised document can be unlocked.");
+  await assertNotOutForSigning(ctx, documentId);
   await getScopedDb(ctx).$transaction(async (tx) => {
     const result = await tx.generatedDocument.updateMany({
       where: { id: documentId, status: "FINALIZED" },

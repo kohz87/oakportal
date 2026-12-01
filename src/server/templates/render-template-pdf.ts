@@ -36,6 +36,7 @@ export async function renderTemplatePdf(ctx: Ctx, templateId: string): Promise<R
   const chrome = useLetterhead ? letterheadChrome(await letterheadPrint(ctx, letterhead)) : undefined;
   const html = renderTemplateHtml({
     contentJson: doc,
+    contentHtml: template.content,
     data,
     partials: [...partials].map(([name, contentJson]) => ({ name, contentJson })),
   });

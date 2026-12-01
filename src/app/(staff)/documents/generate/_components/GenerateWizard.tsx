@@ -43,7 +43,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [state, setState] = useState<WizardState>(() =>
     resume
       ? wizardStateFromDraft(resume.state, templates, companies)
-      : initialTemplateId && templates.some((template) => template.id === initialTemplateId)
+      : initialTemplateId && templates.some((template) => template.id === initialTemplateId && !template.wordTemplate)
       ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
       : INITIAL_WIZARD_STATE,
   );

@@ -12,6 +12,7 @@ import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoLiveEnvelope } from "./assert-no-live-envelope";
 import { findLetterBatchItem } from "./find-letter-batch-item";
 import { prepareDraftItems } from "./prepare-draft-items";
+import { assertNotOutForSigning } from "@/server/generation/assert-not-out-for-signing";
 import { revertLetterToDraft } from "./revert-letter-to-draft";
 import { resolveAgreementEntities } from "./resolve-agreement-entities";
 import { resolveRepresentatives } from "./resolve-representatives";
@@ -39,6 +40,8 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
   const prepared = await prepareDraftItems(ctx, data.items, entities.map((entity) => entity.companyId));
   const letter = await findLetterBatchItem(ctx, agreement.generatedDocumentId);
 
+  // Saving the draft unlocks a finalised letter, which must not happen while the client is still signing it.
+  await assertNotOutForSigning(ctx, agreement.generatedDocumentId);
   await scoped.$transaction(async (tx) => {
     await tx.serviceAgreement.update({
       where: { id: agreement.id },

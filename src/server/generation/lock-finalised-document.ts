@@ -22,7 +22,7 @@ export async function lockFinalisedDocument(ctx: Ctx, input: LockInput): Promise
         status: "FINALIZED",
         finalizedAt: input.now,
         finalizedById: input.userId,
-        unfinalizedAt: null,
+        // unfinalizedAt is kept on purpose: it records the last unlock, so a signed copy made before it is known to be out of date.
         metadata: { ...input.metadata, vaultDocumentId: input.vaultDocumentId } as Prisma.InputJsonObject,
       },
     });

@@ -1,9 +1,12 @@
 import type { Ctx } from "@/lib/ctx/types";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
+import { isBlankHtml } from "@/lib/templates/is-blank-html";
+import { isOakDocTemplate } from "@/lib/templates/is-oak-doc-template";
+import { WORD_TEMPLATE_REFUSAL } from "@/lib/templates/word-template-notes";
 import { renderTemplateHtml } from "@/lib/templates/render-template-html";
 import { loadLetterheadChrome } from "./load-letterhead-chrome";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -40,11 +43,15 @@ export async function renderBatchItem(ctx: Ctx, input: unknown): Promise<RenderI
     throw new ConflictError("This document is already being generated. Wait for it to finish.");
   }
   try {
+    if (isOakDocTemplate(template.contentJson)) throw new ValidationError(WORD_TEMPLATE_REFUSAL);
     const [partials, letterhead] = await Promise.all([loadPartials(ctx), loadLetterhead(ctx)]);
     const activeLetterhead = document.useLetterhead ? letterhead : null;
     const chrome = activeLetterhead ? await loadLetterheadChrome(ctx, activeLetterhead) : null;
     const data = withMasterValues(batch.masterFieldValues, await loadTemplateData(ctx, document.companyId));
-    const html = renderTemplateHtml({ contentJson: template.contentJson, data, partials });
+    const html = renderTemplateHtml({ contentJson: template.contentJson, contentHtml: template.content, data, partials });
+    if (isBlankHtml(html)) {
+      throw new ValidationError("This template has no text yet, so the document would be blank. Add text to the template in Setup, then generate again.");
+    }
     const bytes = await htmlToPdf({
       html,
       pageSize: template.pageSize,

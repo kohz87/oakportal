@@ -5,6 +5,7 @@ import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { FormSummary } from "@/app/(staff)/_shared/FormSummary";
 import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
 import { CheckGroup } from "./CheckGroup";
@@ -23,7 +24,11 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
   const { state, pending, blocked, formProps } = useKeptForm<ActionState>(createAgreementAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
   const bad = (key: string) => (errors[key] ? true : undefined);
-  const templates = options.templates.map((t) => ({ value: t.id, label: t.name }));
+  const templates = options.templates.map((t) => ({
+    value: t.id,
+    label: t.wordTemplate ? t.name + " (" + WORD_TEMPLATE_LABEL + ". " + WORD_TEMPLATE_HINT + ")" : t.name,
+    disabled: t.wordTemplate,
+  }));
   return (
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />

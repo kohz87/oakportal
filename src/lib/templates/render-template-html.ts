@@ -1,15 +1,26 @@
+import { ValidationError } from "@/lib/errors";
 import { escapeHtml } from "./escape-html";
 import { formatDate } from "@/lib/time/format";
+import { fillSanitisedHtmlTokens } from "./fill-sanitised-html-tokens";
+import { isBlankHtml } from "./is-blank-html";
 import { isTiptapNode } from "./is-tiptap-node";
 import { partialMap } from "./partial-map";
 import { renderTemplateBody } from "./render-template-body";
+import { sanitizeTemplateHtml } from "./sanitize-template-html";
 import { templatePageCss } from "./template-page-css";
 import { EMPTY_TEMPLATE_DOC } from "./empty-template-doc";
 import type { TiptapNode } from "./tiptap-types";
 
+// Repeat blocks and shared sections are expanded from the editor JSON only; stored HTML cannot supply them.
+const STORED_ONLY_BLOCKS = /\{\{\s*(#each|\/each|>|&gt;)/;
+
 export type RenderTemplateInput = {
-  // The tiptap JSON stored on the template (DocumentTemplate.contentJson). Anything else renders empty.
+  // The tiptap JSON stored on the template (DocumentTemplate.contentJson). Anything else renders empty,
+  // unless contentHtml is given.
   contentJson: unknown;
+  // The template's stored HTML (DocumentTemplate.content). Used only when contentJson has no text, so a template
+  // that was saved without editor JSON still prints its text instead of a blank page.
+  contentHtml?: string | null;
   // Nested data from buildSnapshotData (plus flat typed keys such as "meeting.venue"); repeat blocks read the lists.
   data: Record<string, unknown>;
   // Partials by reference name (their contentJson is expanded for {{> name}}).
@@ -23,7 +34,13 @@ export type RenderTemplateInput = {
 export function renderTemplateHtml(input: RenderTemplateInput): string {
   const doc: TiptapNode = isTiptapNode(input.contentJson) ? input.contentJson : EMPTY_TEMPLATE_DOC;
   const data = "today" in input.data ? input.data : { ...input.data, today: formatDate(new Date()) };
-  const body = renderTemplateBody(doc, data, partialMap(input.partials), "preview");
+  const fromJson = renderTemplateBody(doc, data, partialMap(input.partials), "preview");
+  const stored = input.contentHtml ?? "";
+  const useStored = isBlankHtml(fromJson) && !isBlankHtml(stored);
+  if (useStored && STORED_ONLY_BLOCKS.test(stored)) {
+    throw new ValidationError("This template has repeating blocks or shared sections that can only be filled from the template editor. Open it in Setup, save it again, then generate.");
+  }
+  const body = useStored ? fillSanitisedHtmlTokens(sanitizeTemplateHtml(stored), data) : fromJson;
   return (
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' +
     escapeHtml("Document") +
