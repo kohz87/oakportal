@@ -702,6 +702,8 @@ tests/integration/helpers/accept-all-fields.ts — test helper: accepts every un
 tests/integration/vault-extracted-save.test.ts — Two-user stale save, BizFile refusal and partial update tests
 tests/integration/communication-from-email.test.ts — Integration tests for the optional sender address on a logged communication.
 tests/integration/forms-views.test.ts — Integration tests for counting form link views (cookie, rate limit, hashed address).
+tests/integration/forms-new-responses.test.ts — Integration tests for the count of form responses waiting for review (total and per form, scoped, permission)
+tests/integration/p5c-company-lookups.test.ts — Integration tests for findGenerationCompany and listCompanyEnvelopeChoices (scope, removed rows, permission)
 tests/integration/helpers/make-stage-task.ts — publishes a one-stage pipeline and starts a task on it
 tests/integration/helpers/make-stage-workspace.ts — a workspace with a member, a company and a primary contact for the stage tests
 tests/integration/helpers/stage-test-grants.ts — the read, create and update grants the stage tests use

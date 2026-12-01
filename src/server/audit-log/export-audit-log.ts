@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -27,7 +28,7 @@ export async function exportAuditLog(ctx: Ctx, input: unknown) {
     await writeAudit(tx, ctx, {
       action: "AUDIT_EXPORTED",
       resource: "audit",
-      summary: "Exported " + rows.length + " audit entries as CSV",
+      summary: "Exported " + countNoun(rows.length, "audit entry", "audit entries") + " as CSV",
       after: { rows: rows.length, truncated, channel: filter.channel, from: filter.from, to: filter.to },
     });
     return { rows, truncated };

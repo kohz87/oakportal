@@ -11,6 +11,7 @@ import { resolveBranchPlan } from "./resolve-branch-plan";
 import { requireTaskRow } from "./require-task-row";
 import type { completeStageSchema } from "./schemas";
 import { assertTaskAcceptsStageChange } from "./assert-task-accepts-stage-change";
+import { ensureEnvelopeForTask } from "./ensure-envelope-for-task";
 import { ensureGeneratedDocumentForTask } from "./ensure-generated-document-for-task";
 import { upsertStageOutcome } from "./upsert-stage-outcome";
 
@@ -37,6 +38,7 @@ export async function completeTaskStageInTx(tx: ScopedTx, ctx: Ctx, data: z.infe
   const outcome = normalizeStageOutcome(stage.actionType, data.outcome);
   if (outcome?.companyId) await ensureCompanyInWorkspace(tx, outcome.companyId);
   if (outcome?.generatedDocumentId) await ensureGeneratedDocumentForTask(tx, outcome.generatedDocumentId, task.companyId);
+  if (outcome?.esigningEnvelopeId) await ensureEnvelopeForTask(tx, outcome.esigningEnvelopeId, task.companyId);
   const siblings = await tx.taskStage.findMany({
     where: { taskId: task.id },
     orderBy: { position: "asc" },

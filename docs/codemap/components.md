@@ -131,7 +131,9 @@ src/components/ui/Stepper.tsx — Step indicator
 src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
-src/components/ui/Toast.tsx — ToastProvider and toast display; a toast with an action stays longer
+src/components/ui/Toast.tsx — ToastProvider and toast display; an action toast stays about 8 seconds, is held while its button is hovered or focused, and has a close button
+src/components/ui/toast-hold.ts — Toast timings and the hold step: an action toast is held while its button is hovered or focused, up to 30 seconds
+src/components/ui/toast-hold.test.ts — Tests for toastHoldStep
 src/components/ui/ToastContext.ts — Toast context, ToastApi type and the optional action (Undo)
 src/components/ui/buttonClasses.ts — Button variant/size to class names
 src/components/ui/cell-content.ts — Renders a table cell value, with a dash for empty

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Button, ButtonLink, Card, describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { ASSISTANT_HREF } from "@/components/shell/profile-menu-links";
 import { ASK_SCORE_EXPORT_LIMIT, ASK_SCORE_HISTORY_PAGE_SIZE } from "@/lib/score/ask-score-history";
 import { listAskScoreHistory } from "@/server/score/list-ask-score-history";
 import { QuestionHistoryItem } from "./_components/QuestionHistoryItem";
@@ -43,6 +45,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </>
         }
       />
+      <p className="foot-note">
+        Conversations you save appear under Profile › <Link href={ASSISTANT_HREF}>Saved conversations</Link>.
+      </p>
       {result.total > ASK_SCORE_EXPORT_LIMIT ? (
         <p className="sub" role="note">
           The downloads hold the newest {ASK_SCORE_EXPORT_LIMIT.toLocaleString("en-SG")} of {result.total.toLocaleString("en-SG")} matching

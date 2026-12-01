@@ -968,7 +968,7 @@ src/app/(staff)/documents/forms/_lib/page-title.ts — Title of one page of form
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
 
 ## src/app/(staff)/documents/generate
-src/app/(staff)/documents/generate/page.tsx — reads `?template=` to preselect a template
+src/app/(staff)/documents/generate/page.tsx — reads `?template=` to preselect a template and `?companyId=` to start with that company ticked (ignored when it is not found)
 
 ## src/app/(staff)/documents/generate/_components
 src/app/(staff)/documents/generate/_components/GenerateWizard.tsx — takes `initialTemplateId`
@@ -997,6 +997,8 @@ src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the b
 src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
 src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps the generate batch in the browser tab so a refresh brings it back
+src/app/(staff)/documents/generate/_lib/resolve-initial-company.ts — Resolves ?companyId= to the company to tick and the company list (looked up and placed by name when not listed)
+src/app/(staff)/documents/generate/_lib/resolve-initial-company.test.ts — Tests for it
 src/app/(staff)/documents/generate/_lib/wizard-session-key.ts — Where one person's batch is kept in the browser, per person and workspace
 src/app/(staff)/documents/generate/_lib/wizard-session-values.ts — The shared values that may be kept in the browser: never ID numbers
 src/app/(staff)/documents/generate/_lib/wizard-session.test.ts — test for reading the kept batch
@@ -1470,7 +1472,7 @@ src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
 src/app/(staff)/setup/_lib/template-options.ts — labels and options for templates and partials
 
 ## src/app/(staff)/score/questions
-src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging and the two download links
+src/app/(staff)/score/questions/page.tsx — Earlier questions: the person's own Ask Score questions (hidden ones too), newest first, with search, paging, the two download links and a line pointing to Profile › Saved conversations
 
 ## src/app/(staff)/score/questions/_components
 src/app/(staff)/score/questions/_components/QuestionHistoryItem.tsx — One question with its status, asked and answered times and Score's answer as Markdown
@@ -1770,10 +1772,13 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the single "…" together on the right
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the "Click a row to: Generate | Edit" switch on the right
+src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the templates table "Click a row to: Generate | Edit" switch
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
+src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Generate | Edit switch
+src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
 
 ## src/app/(staff)/setup/templates/actions
 src/app/(staff)/setup/templates/actions/create-template-action.ts — server action: create a template

@@ -31,7 +31,7 @@ export function SubPagePills({ group, pages, currentId, badges }: SubPagePillsPr
           render: (inMenu: boolean) => (
             <Link href={page.path} className={cx(!inMenu && on && "on")} role={inMenu ? "menuitem" : undefined} aria-current={on ? "page" : undefined}>
               {page.label}
-              {badge ? <span className="n" title={badgeText(badge)}>{badge.count}</span> : null}
+              {badge ? <span className="n" title={badgeText(badge)}>{badge.count}{badge.label ? <span className="sr-only"> {badge.label}</span> : null}</span> : null}
             </Link>
           ),
         };

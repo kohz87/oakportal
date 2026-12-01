@@ -173,6 +173,7 @@ src/server/generation/find-signed-envelope.ts — When a generated document was 
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
 src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name
+src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
@@ -415,6 +416,10 @@ src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the o
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
 src/server/esigning/list-envelopes.ts — E-signing: list envelopes
+src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, signer and file names (file names left out when the search holds an ID number)
+src/server/esigning/build-envelope-search-where.test.ts — Tests for it
+src/server/esigning/list-company-envelope-choices.ts — One company's newest envelopes (id, readable title, status) for the task E-signing stage picker
+src/server/esigning/load-envelope-document-names.ts — The document names of some envelopes, in order, to give a code-titled envelope a readable title
 src/server/esigning/live-statuses.ts — Statuses in which signers hold live links
 src/server/esigning/load-agent-envelope-sources.ts — Checks an agent envelope documents (company, draft, finalised, permission) and returns how each is referenced
 src/server/esigning/load-envelope.ts — The live envelope in the active workspace
@@ -573,7 +578,9 @@ src/server/forms/build-proposal-flags.ts — Intake flags for a response, stored
 src/server/forms/build-submission-flags.ts — Intake flags for one response: an ID number another contact already holds, and a company mapping with no company yet
 src/server/forms/completion-percent.test.ts — test for completion-percent
 src/server/forms/completion-percent.ts — finished responses as a percentage of finished plus open drafts
-src/server/forms/count-draft-forms.ts — Forms still in draft, for the Forms tab badge
+src/server/forms/count-new-responses.ts — One database count of form responses waiting for review (not reviewed, and flagged or not sent to intake), for the Forms tab badge
+src/server/forms/count-new-responses-by-form.ts — The same responses counted form by form, for the "N new" pill on the Forms list
+src/server/forms/new-responses-from.ts — The shared SQL (FROM and WHERE) of the responses waiting for review
 src/server/forms/collect-mapped-answers.ts — Clear text of the mapped answers that are not ID numbers, used to name the respondent
 src/server/forms/collect-upload-file-ids.ts — Every stored file id named in the answers to file questions
 src/server/forms/create-contact-form-link.ts — A personal link for one contact to fill in a form
@@ -1206,6 +1213,7 @@ src/server/score/load-score-base-url.ts — Address of the connected Score team 
 src/server/score/load-score-trigger.ts — Loads an enabled trigger or refuses.
 src/server/score/payloads/build-company-payload.ts — Company summary payload.
 src/server/score/payloads/build-declined-payload.ts — Declined envelope payload.
+src/server/score/payloads/build-declined-payload.test.ts — Tests that the declined payload names the envelope by its masked display title
 src/server/score/payloads/build-intake-payload.ts — Intake item payload.
 src/server/score/payloads/build-overdue-payload.ts — Overdue deadlines payload.
 src/server/score/payloads/build-pipeline-payload.ts — Pipeline task payload.

@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { PermissionError, ValidationError } from "@/lib/errors";
@@ -98,7 +99,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown) {
       action: "GENERATION_BATCH_STARTED",
       resource: "generation",
       resourceId: batch.id,
-      summary: "Started a batch of " + items.length + " documents",
+      summary: "Started a batch of " + countNoun(items.length, "document"),
     });
     return { batchId: batch.id, items };
   });

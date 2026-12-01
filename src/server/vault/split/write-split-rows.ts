@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, PermissionError } from "@/lib/errors";
@@ -101,7 +102,7 @@ export async function writeSplitRows(
       action: "DOCUMENT_SPLIT",
       resource: "vault",
       resourceId: document.id,
-      summary: "Split " + document.fileName + " into " + parts.length + " documents",
+      summary: "Split " + document.fileName + " into " + countNoun(parts.length, "document"),
       before: { pipelineStatus: processing.pipelineStatus },
       after: {
         pipelineStatus: "SPLIT_DONE",

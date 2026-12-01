@@ -199,6 +199,8 @@ src/server/tasks/ensure-ad-hoc-version.ts — Returns the published version of t
 src/server/tasks/ensure-company-in-workspace.ts — A linked company must be live in the caller's workspace
 src/server/tasks/ensure-deadline-for-task.ts — A task can only link a deadline of its own workspace; when the task has a company, the deadline must be that company's
 src/server/tasks/ensure-generated-document-for-task.ts — A generated document linked as a stage outcome must be live (not removed or archived) and belong to the task's company
+src/server/tasks/ensure-envelope-for-task.ts — An envelope linked as a stage outcome must be live (not removed) and belong to the task's company
+src/server/tasks/ensure-envelope-for-task.test.ts — Tests for ensureEnvelopeForTask
 src/server/tasks/get-task-counts.ts — Counts of open tasks for the dock badge, or for one company
 src/server/tasks/get-task.ts — One task with its pipeline, company, owner and every stage (checklist and outcome included)
 src/server/tasks/list-board-stages.ts — Stages of a pipeline's live version, for the task board's columns

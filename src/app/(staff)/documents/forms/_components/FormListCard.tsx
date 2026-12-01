@@ -16,6 +16,8 @@ export interface FormListCardProps {
   updatedAt: Date;
   completion: number | null;
   warning: boolean;
+  /** Responses waiting for review: the numbers behind the Forms tab badge. */
+  newResponses?: number;
 }
 
 // One form in the forms list: status, counts, completion and when it last changed. The whole card opens the form.
@@ -27,6 +29,7 @@ export function FormListCard(props: FormListCardProps) {
         <Pill tone="grey">{fieldCountText(props.fieldCount)}</Pill>
         <Pill tone="grey">{props.submissionsCount + (props.submissionsCount === 1 ? " response" : " responses")}</Pill>
         <Pill tone="grey">{completionText(props.submissionsCount, props.completion)}</Pill>
+        {props.newResponses ? <Pill tone="blue">{props.newResponses + " new"}</Pill> : null}
         {props.warning ? <Pill tone="amber">Warning</Pill> : null}
       </span>
       <b className="frm-title" title={props.title}>{props.title}</b>

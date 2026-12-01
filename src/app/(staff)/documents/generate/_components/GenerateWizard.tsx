@@ -39,6 +39,8 @@ export interface GenerateWizardProps {
   companies: WizardCompany[];
   /** A template chosen on the templates list (?template=); it starts ticked in step 1. */
   initialTemplateId?: string;
+  /** A company chosen elsewhere (?companyId=); it starts ticked in step 2. */
+  initialCompanyId?: string;
   /** "userId:workspaceId", the key the batch is kept under in the browser tab. */
   sessionScope: string;
   /** The person's saved drafts, for the Saved drafts card. */
@@ -48,14 +50,16 @@ export interface GenerateWizardProps {
 }
 
 // The four-step batch. The wizard keeps its choices in state; the batch is only created on Generate.
-export function GenerateWizard({ templates, presets, companies, initialTemplateId, sessionScope, savedDrafts = [], resume }: GenerateWizardProps) {
+export function GenerateWizard({ templates, presets, companies, initialTemplateId, initialCompanyId, sessionScope, savedDrafts = [], resume }: GenerateWizardProps) {
   const [draftId, setDraftId] = useState<string | null>(resume?.id ?? null);
   const [state, setState] = useState<WizardState>(() =>
     resume
       ? wizardStateFromDraft(resume.state, templates, companies)
       : initialTemplateId && templates.some((template) => template.id === initialTemplateId && !template.wordFileMissing && !template.wordNeeds?.length)
-      ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId] }
-      : INITIAL_WIZARD_STATE,
+      ? { ...INITIAL_WIZARD_STATE, templateIds: [initialTemplateId], companyIds: initialCompanyId ? [initialCompanyId] : [] }
+      : initialCompanyId
+        ? { ...INITIAL_WIZARD_STATE, companyIds: [initialCompanyId] }
+        : INITIAL_WIZARD_STATE,
   );
   const [rows, setRows] = useState<RunRow[] | null>(null);
   const [running, setRunning] = useState(false);
@@ -63,10 +67,10 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [batchId, setBatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template or a saved draft).
+  // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template, a company or a saved draft).
   useWizardSession({
     scope: sessionScope,
-    restore: !resume && !initialTemplateId,
+    restore: !resume && !initialTemplateId && !initialCompanyId,
     started: running || finished,
     state,
     draftId,
