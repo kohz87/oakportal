@@ -10,12 +10,12 @@ export function CompanyFormCapitalFields({ values, errors, showShares = true }: 
     <>
       <input type="hidden" name="shareCapitalId" value={values.shareCapitalId} />
       <Field label="Paid-up capital (S$)">
-        <TextInput name="capAmount" inputMode="decimal" placeholder="100000.00" defaultValue={values.capAmount} />
+        <TextInput name="capAmount" inputMode="decimal" placeholder="e.g. 100000.00" defaultValue={values.capAmount} />
         <FieldError message={firstFieldError(errors, ["paidUpCapital.totalValueCents"])} />
       </Field>
       {showShares ? (
         <Field label="Issued shares">
-          <TextInput name="capShares" inputMode="numeric" placeholder="100000" defaultValue={values.capShares} />
+          <TextInput name="capShares" inputMode="numeric" placeholder="e.g. 100000" defaultValue={values.capShares} />
           <FieldError message={firstFieldError(errors, ["paidUpCapital.numberOfShares"])} />
         </Field>
       ) : (

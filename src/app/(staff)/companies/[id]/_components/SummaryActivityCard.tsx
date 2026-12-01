@@ -1,4 +1,5 @@
 import { Card, ListRow, StatusPill } from "@/components/ui";
+import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
 import { formatDate } from "@/lib/time/format-date";
 import { plainAuditSummary } from "@/lib/labels/plain-audit-summary";
 import { formatRelativeDateTime } from "@/lib/time/format";
@@ -26,7 +27,7 @@ export function SummaryActivityCard({ data }: SummaryActivityCardProps) {
         {audit.map((a) => (
           <ListRow key={a.id} title={plainAuditSummary(a.summary)} subtitle={a.actorName + " · " + formatRelativeDateTime(a.at)} />
         ))}
-        {!envelope && audit.length === 0 ? <div className="empty">No activity yet</div> : null}
+        {!envelope && audit.length === 0 ? <div className="empty">{NO_HISTORY_TEXT}</div> : null}
       </div>
     </Card>
   );

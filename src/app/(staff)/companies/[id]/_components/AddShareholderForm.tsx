@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput, useToast } from "@/components/ui";
+import { CountrySelect } from "../../../_shared/CountrySelect";
 import type { ActionState } from "../../../_shared/action-result";
 import { FormSummary } from "../../../_shared/FormSummary";
 import { useKeptForm } from "../../../_shared/use-kept-form";
@@ -85,7 +86,7 @@ export function AddShareholderForm({ companyId, contacts, currentTotal, onDone }
       </div>
       <p className="foot-note">The ID number is stored encrypted. Only its last four digits show afterwards.</p>
       <Field label="Nationality">
-        <TextInput name="nationality" maxLength={200} />
+        <CountrySelect name="nationality" />
       </Field>
       <Field label="Address">
         <TextArea name="address" rows={2} maxLength={2000} />

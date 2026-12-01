@@ -121,3 +121,5 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.w-grow,table.t td[colspan]{grid-column:1/-1}
  table.t td.act{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end}
 }
+/* The buttons at the end of a table row (Open, Edit, Remove) sit side by side and never wrap. */
+.row-acts{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}

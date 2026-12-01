@@ -1578,6 +1578,7 @@ tests/integration/word-template-features.test.ts — Tests for Word templates: r
 tests/integration/word-template-real-pdf.test.ts — Tests for a Word document with a real PDF
 tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, permissions, template rule and choices
 tests/integration/fx-rates-list.test.ts — Test: exchange rate search and the latest-per-currency view in the database
+tests/integration/contacts-communication-phase2.test.ts — Integration tests: main email and phone, last-four search, role links, call log edit and remove
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components
 src/server/home/fold-form-c-items.test.ts — tests the folded Form C row and its link
 src/server/intake/claim-and-accept-fields.ts — phase 1 of accept-and-apply: one short transaction that claims the item and accepts the shown changes
@@ -1806,6 +1807,10 @@ src/server/communication/resolve-client-email-recipients.ts — resolves contact
 src/server/communication/send-client-email.ts — emails chosen contacts of one live company and logs the communication
 src/server/communication/sent-at-schema.ts — Zod schema for when a communication happened: local moment as Singapore time, or a full date-time, never free text
 src/server/communication/sent-at-schema.test.ts — Tests for sentAtSchema
+src/server/communication/remove-communication.ts — removes a communication logged by hand, with an audit entry
+src/server/communication/update-communication.ts — edits a communication logged by hand, with an audit entry
+src/server/communication/communication-audit-snapshot.ts — what the audit keeps of a logged communication (who, when, channel, subject, notes length and hash)
+src/server/communication/is-manual-communication.ts — true for a call, meeting or note logged by hand (the only editable kind)
 src/server/intake/appliers/agency-field-keys.ts — field keys of the delete, workspace setting and backup agent proposals
 src/server/intake/appliers/apply-billing-change.ts — applies an accepted billing proposal as the approver, after the permission and unchanged-row checks
 src/server/intake/appliers/apply-member-change.ts — applies an accepted team-member proposal as the approver, re-checking the agent rules
@@ -1917,3 +1922,6 @@ src/server/forms/given-company-name.test.ts — test for the typed company name
 src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
 src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
 src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
+src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
+src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction
+src/server/contacts/update-contact-in-tx.ts — the contact update, inside a transaction the caller holds

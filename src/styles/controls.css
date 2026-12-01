@@ -55,6 +55,10 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 .filter input{border:0;outline:none;background:transparent;flex:1 1 auto;min-width:0;text-overflow:ellipsis;font-size:14px;color:var(--ink)}
 .modal>.filter,.drawer>.filter,.card>.filter,.list>.filter{flex:0 0 auto}
 .field>.filter{flex:0 0 auto;max-width:none}
+/* An input in a field never shrinks when a message under it makes the field tall (a squashed Percentage box in the shareholder dialog). */
+.field>.input{flex-shrink:0}
+/* A read-only box (the UEN of an existing company) looks locked, not editable. */
+.input[readonly]{opacity:.7;cursor:not-allowed}
 .tools-search{display:flex;flex:1 1 220px;max-width:360px}.tools-search .filter{flex:1 1 auto;max-width:none}
 .tools-l.fill{flex:1 1 220px}
 .input[type=file]{padding:5px 6px;cursor:pointer}

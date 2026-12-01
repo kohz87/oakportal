@@ -23,7 +23,7 @@ const TYPE_OPTIONS = [
   { value: "CORPORATE", label: "Corporate" },
 ];
 
-// The fields that show their own message beside the input (email and phone only exist when adding).
+// The fields that show their own message beside the input.
 const SHOWN_KEYS = ["fullName", "nationality", "identificationType", "idNumber", "email", "phone"];
 
 // Shared form for adding and editing a contact. The action redirects on success; errors show inline.
@@ -74,14 +74,18 @@ export function ContactForm({ mode, action, initial, cancelHref }: ContactFormPr
         </Card>
         <Card title={corporate ? "Organisation" : "Personal information"}>
           <ContactIdentityFields contactType={contactType} initial={initial} errors={errors} />
-          {mode === "edit" ? actions : null}
         </Card>
-        {mode === "create" ? (
-          <Card title="Contact details">
-            <ContactContactFields errors={errors} />
-            {actions}
-          </Card>
-        ) : null}
+        <Card title="Contact details">
+          <ContactContactFields
+            errors={errors}
+            initialEmail={initial?.email}
+            initialPhone={initial?.phone}
+            emailDetailId={initial?.emailDetailId}
+            phoneDetailId={initial?.phoneDetailId}
+            withPurposes={mode === "create"}
+          />
+          {actions}
+        </Card>
       </StatRow>
     </form>
   );

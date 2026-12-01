@@ -101,6 +101,19 @@ export const unlinkContactSchema = z.object({
   relationship: z.string().trim().min(1).max(60).optional(),
 });
 
+// The main email or phone on the edit form. detailId and expected are the saved detail the form was opened on and its value then, so a
+// change made by someone else meanwhile is noticed. An empty value removes it. A value that is the saved one is not checked again.
+export const contactFormDetailSchema = z
+  .object({
+    detailType: z.enum(["EMAIL", "PHONE"]),
+    value: z.string().trim().max(200),
+    detailId: id.nullable().optional(),
+    expected: z.string().trim().max(200).default(""),
+  })
+  .superRefine((input, ctx) => {
+    if (input.value !== "" && input.value !== input.expected) checkDetailValue(input, ctx);
+  });
+
 export const removeContactDetailSchema = z.object({ detailId: id });
 
 export const findDuplicateContactsSchema = z.object({ contactId: id });

@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field, SelectInput, TextArea, TextInput, DateTimeInput, type SelectOption } from "@/components/ui";
 import { logCommunicationAction, type LogCommunicationState } from "../actions/log-communication-action";
-import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
+import { LOGGABLE_CHANNEL_CHOICES } from "../_lib/channel-choices";
 
 export interface LogCompanyOption {
   value: string;
@@ -18,25 +18,22 @@ export interface LogCompanyOption {
 export interface LogCommunicationFormProps {
   /** Left out when the person cannot read companies; the company select is then hidden. */
   companies?: readonly LogCompanyOption[];
+  /** A fixed company (a company's own page): sent as a hidden field, with no company box. */
+  companyId?: string;
   onDone: () => void;
   onCancel: () => void;
 }
 
 const INITIAL: LogCommunicationState = {};
 
-const SHOWN_KEYS = ["companyId", "channel", "direction", "sentAt", "subject", "fromEmail", "body"];
-
-const CHANNEL_OPTIONS: SelectOption[] = ["CALL", "MEETING", "NOTE", "EMAIL_CHANNEL"].map((channel) => ({
-  value: channel,
-  label: channelLabel(channel),
-}));
+const SHOWN_KEYS = ["companyId", "channel", "direction", "sentAt", "subject", "body"];
 
 const DIRECTION_OPTIONS: SelectOption[] = ["OUTBOUND", "INBOUND"].map((direction) => ({
   value: direction,
   label: directionLabel(direction),
 }));
 
-export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommunicationFormProps) {
+export function LogCommunicationForm({ companies, companyId, onDone, onCancel }: LogCommunicationFormProps) {
   const { state, blocked, formProps } = useKeptForm<LogCommunicationState>(logCommunicationAction, INITIAL, "Communication logged");
   useEffect(() => {
     if (state.ok) onDone();
@@ -47,6 +44,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
   return (
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
+      {companyId ? <input type="hidden" name="companyId" value={companyId} /> : null}
       {companies ? (
         <Field label="Company">
           <CompanyPicker name="companyId" options={companies} required />
@@ -54,7 +52,7 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
         </Field>
       ) : null}
       <Field label="Channel">
-        <SelectInput name="channel" options={CHANNEL_OPTIONS} />
+        <SelectInput name="channel" options={LOGGABLE_CHANNEL_CHOICES} />
         <FieldMessages messages={errors.channel} />
       </Field>
       <Field label="Direction">
@@ -68,10 +66,6 @@ export function LogCommunicationForm({ companies, onDone, onCancel }: LogCommuni
       <Field label="Subject (optional)">
         <TextInput name="subject" maxLength={200} />
         <FieldMessages messages={errors.subject} />
-      </Field>
-      <Field label="From email (optional)">
-        <TextInput name="fromEmail" type="email" maxLength={254} />
-        <FieldMessages messages={errors.fromEmail} />
       </Field>
       <Field label="Notes">
         <TextArea name="body" rows={4} maxLength={20000} required />

@@ -1,6 +1,7 @@
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { channelLabel } from "@/lib/labels/channel-label";
 import { directionLabel } from "@/lib/labels/direction-label";
+import { isManualCommunication } from "@/server/communication/is-manual-communication";
 import { communicationFrom } from "./communication-from";
 
 export interface CommunicationSource {
@@ -15,6 +16,8 @@ export interface CommunicationSource {
   fromUserId?: string | null;
   /** The sender address, when the email has one. */
   fromEmail?: string | null;
+  /** Set for a message that came from a mailbox; a call, meeting or note logged by hand has none. */
+  externalMessageId?: string | null;
 }
 
 export interface CommunicationRow {
@@ -27,6 +30,17 @@ export interface CommunicationRow {
   outbound: boolean;
   /** Who sent it: the staff member for an outbound message (never an address typed on the entry), the sender address for an inbound one when it has one, otherwise the client side. */
   from: string;
+  /** The staff member who logged the entry (for the calls, meetings and notes table). */
+  loggedBy: string;
+  /** The channel and direction as stored, for the edit form. */
+  channelCode: string;
+  directionCode: string;
+  /** The whole note, for the Open view. */
+  body: string;
+  /** A call, meeting or note logged by hand, so it can be edited and removed. */
+  manual: boolean;
+  /** "Edited by Mei Ling Tan, 1 Dec 2026" when the entry was edited, otherwise null. */
+  editedBy: string | null;
   subject: string | null;
   summary: string;
 }
@@ -39,6 +53,7 @@ export function toCommunicationRows(
   items: readonly CommunicationSource[],
   companyNames: ReadonlyMap<string, string>,
   senderNames: ReadonlyMap<string, string> = new Map(),
+  edits: ReadonlyMap<string, string> = new Map(),
 ): CommunicationRow[] {
   return items.map((item) => {
     const text = item.body.replace(/\s+/g, " ").trim();
@@ -51,6 +66,12 @@ export function toCommunicationRows(
       direction: directionLabel(item.direction),
       outbound: item.direction === "OUTBOUND",
       from: communicationFrom(item, senderNames),
+      loggedBy: (item.fromUserId ? senderNames.get(item.fromUserId) : undefined) ?? "Oaktree",
+      channelCode: item.channel,
+      directionCode: item.direction,
+      body: item.body,
+      manual: isManualCommunication({ channel: item.channel, externalMessageId: item.externalMessageId ?? null }),
+      editedBy: edits.get(item.id) ?? null,
       subject: item.subject,
       summary: text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH - 1) + "…" : text,
     };

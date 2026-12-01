@@ -1,5 +1,6 @@
 import { Card, KeyValue, type KeyValuePair } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { ContactValueLink } from "../../_shared/ContactValueLink";
 import { AddContactDetailButton } from "./AddContactDetailButton";
 import { purposePills } from "./purpose-pills";
 import { RemoveDetailButton } from "./RemoveDetailButton";
@@ -15,6 +16,8 @@ export interface ContactDetailRowView {
 
 export interface ContactDetailsCardProps {
   contactId: string;
+  /** A corporate contact shows "Country of incorporation" and "UEN or registration number" in place of the personal labels. */
+  corporate?: boolean;
   idNumberMasked: string | null;
   identificationType: string | null;
   nationality: string | null;
@@ -29,10 +32,10 @@ const DETAIL_TYPE_LABEL: Record<string, string> = {
 };
 
 // Profile of one contact: masked ID with reveal, nationality and contact details; add and remove are in the card's More menu.
-export function ContactDetailsCard({ contactId, idNumberMasked, identificationType, nationality, details }: ContactDetailsCardProps) {
+export function ContactDetailsCard({ contactId, corporate = false, idNumberMasked, identificationType, nationality, details }: ContactDetailsCardProps) {
   const pairs: KeyValuePair[] = [
     [
-      "ID",
+      corporate ? "UEN or registration number" : "ID number",
       <RevealIdNumberButton
         key="id"
         contactId={contactId}
@@ -40,10 +43,13 @@ export function ContactDetailsCard({ contactId, idNumberMasked, identificationTy
         typeLabel={identificationType ? humanizeEnum(identificationType) : undefined}
       />,
     ],
-    ["Nationality", nationality ?? "—"],
+    [corporate ? "Country of incorporation" : "Nationality", nationality || "Not recorded"],
   ];
   for (const detail of details) {
-    pairs.push([DETAIL_TYPE_LABEL[detail.detailType] ?? "Detail", detail.value]);
+    pairs.push([
+      DETAIL_TYPE_LABEL[detail.detailType] ?? "Detail",
+      detail.detailType === "EMAIL" ? <ContactValueLink key={detail.id} kind="email" value={detail.value} /> : detail.detailType === "PHONE" ? <ContactValueLink key={detail.id} kind="phone" value={detail.value} /> : detail.value,
+    ]);
   }
   return (
     <Card

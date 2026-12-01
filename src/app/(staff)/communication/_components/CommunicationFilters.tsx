@@ -4,10 +4,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Field, Icon, SelectInput, type SelectOption } from "@/components/ui";
-import { COMMUNICATION_CHANNELS, COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
-import { channelLabel } from "@/lib/labels/channel-label";
+import { COMMUNICATION_DIRECTIONS } from "@/server/communication/schemas";
 import { directionLabel } from "@/lib/labels/direction-label";
 import { channelSlug } from "../_lib/channel-slug";
+import { CHANNEL_CHOICES } from "../_lib/channel-choices";
 import type { CommunicationFilters as Filters } from "../_lib/parse-communication-filters";
 
 export interface CommunicationFiltersProps {
@@ -18,7 +18,7 @@ export interface CommunicationFiltersProps {
 
 const CHANNEL_OPTIONS: SelectOption[] = [
   { value: "", label: "All channels" },
-  ...COMMUNICATION_CHANNELS.map((channel) => ({ value: channelSlug(channel), label: channelLabel(channel) })),
+  ...CHANNEL_CHOICES.map((choice) => ({ value: channelSlug(choice.value), label: choice.label })),
 ];
 
 const DIRECTION_OPTIONS: SelectOption[] = [

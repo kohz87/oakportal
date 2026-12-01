@@ -5,7 +5,6 @@ import { Avatar, ButtonLink, DeferredControl, Pill, type SelectOption } from "@/
 import type { CompanyTab } from "./company-tabs";
 import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
-import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { fyeLabel } from "@/lib/labels/fye-label";
 import { companyVerificationText } from "./company-verification-text";
 import { CompanyNewTask } from "./CompanyNewTask";
@@ -32,9 +31,9 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <div className="co-id">
           <Avatar name={c.name} className="co-hero" />
           <div className="co-meta">
-            <span className="crumb" title={"Companies / " + (c.displayAlias ?? shortCompanyName(c.name))}>
+            <span className="crumb" title={"Companies / " + c.name}>
               <Link href="/companies">Companies</Link>
-              {" / " + (c.displayAlias ?? shortCompanyName(c.name))}
+              {" / " + c.name}
             </span>
             <h1 title={c.name}>{c.name}</h1>
             <span className="co-meta-line">

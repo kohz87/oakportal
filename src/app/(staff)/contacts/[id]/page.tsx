@@ -10,6 +10,7 @@ import { findDuplicateContacts } from "@/server/contacts/find-duplicate-contacts
 import { ContactKycCard } from "../_components/ContactKycCard";
 import { CompanyLinksCard } from "../_components/CompanyLinksCard";
 import { ContactDetailsCard } from "../_components/ContactDetailsCard";
+import { CommunicationLogCard } from "../../communication/_components/CommunicationLogCard";
 import { DuplicatesCard } from "../_components/DuplicatesCard";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompanyOptions } from "../_data/load-company-options";
@@ -28,13 +29,15 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     loadIfPermitted(() => listContactRoles(ctx, id)),
     loadIfPermitted(() => listContactFormLinks(ctx, id)),
   ]);
+  // The companies this contact is linked to, once each (a person with two roles at a company is one company).
+  const linkedCompanies = [...new Map(companies.map((link) => [link.companyId, { value: link.companyId, label: link.name }])).values()];
   const typeLabel = contact.contactType === "CORPORATE" ? "Corporate" : "Individual";
   return (
     <>
       <PageHead
         breadcrumb={<Link href="/contacts">Contacts</Link>}
         title={contact.fullName}
-        subtitle={typeLabel + " · " + (contact.nationality ?? "No nationality recorded")}
+        subtitle={typeLabel + (contact.nationality ? " · " + contact.nationality : "")}
         actions={
           <>
             <ButtonLink href={"/contacts/" + id + "/audit"} icon="eye">
@@ -49,12 +52,19 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       <StatRow min={340}>
         <ContactDetailsCard
           contactId={id}
+          corporate={contact.contactType === "CORPORATE"}
           idNumberMasked={contact.idNumberMasked}
           identificationType={contact.identificationType}
           nationality={contact.nationality}
           details={details}
         />
         <CompanyLinksCard contactId={id} links={companies} companyOptions={companyOptions} roles={roles ?? undefined} />
+        <CommunicationLogCard
+          ctx={ctx}
+          companyIds={linkedCompanies.map((company) => company.value)}
+          logCompanies={linkedCompanies}
+          subtitle="Logged against the companies this contact is linked to"
+        />
         {kycForms ? <ContactKycCard forms={kycForms} /> : null}
         {candidates.length > 0 ? <DuplicatesCard contactId={id} fullName={contact.fullName} candidates={candidates} canMerge={canMerge} /> : null}
       </StatRow>

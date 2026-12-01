@@ -7,6 +7,11 @@ export interface ContactFormValues {
   idNumber: string;
   email: string;
   phone: string;
+  /** Edit form only: the saved main email and phone the form was opened on (id and value), to notice a change made meanwhile. */
+  emailDetailId?: string;
+  emailSaved?: string;
+  phoneDetailId?: string;
+  phoneSaved?: string;
   purposes: string[];
 }
 
@@ -22,6 +27,10 @@ export function readContactForm(formData: FormData): ContactFormValues {
     idNumber: text("idNumber"),
     email: text("email"),
     phone: text("phone"),
+    emailDetailId: text("emailDetailId"),
+    emailSaved: text("emailSaved"),
+    phoneDetailId: text("phoneDetailId"),
+    phoneSaved: text("phoneSaved"),
     purposes: formData
       .getAll("purposes")
       .map((value) => String(value).trim())

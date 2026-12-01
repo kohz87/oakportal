@@ -1,38 +1,29 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Dialog, MoreMenu } from "@/components/ui";
+import { Button, Dialog } from "@/components/ui";
 import { LogCommunicationForm, type LogCompanyOption } from "./LogCommunicationForm";
 
 export interface LogCommunicationButtonProps {
-  /** Left out when the person cannot read companies; Log a call or meeting is then not offered. */
+  /** The companies to choose from. Left out when the person cannot read companies and none is fixed; the button is then not offered. */
   companies?: readonly LogCompanyOption[];
-  /** True while the "Calls, meetings and notes" card is on the page. */
-  logShown: boolean;
+  /** Set on a company's own page: the entry is logged against this company and the company box is not shown. */
+  companyId?: string;
+  label?: string;
 }
 
-// The Matched emails card's More menu: Log a call or meeting (its dialog opens beside the menu) and a link that shows
-// or hides the "Calls, meetings and notes" card, which the mockup does not have by default.
-export function LogCommunicationButton({ companies, logShown }: LogCommunicationButtonProps) {
+// A visible Log a call or note button; its form opens in a dialog.
+export function LogCommunicationButton({ companies, companyId, label = "Log a call or note" }: LogCommunicationButtonProps) {
   const [open, setOpen] = useState(false);
+  if (!companies && !companyId) return null;
   return (
     <>
-      <MoreMenu label="More actions for communication">
-        {(closeMenu) => (
-          <>
-            {companies ? (
-              <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Log a call or meeting</button>
-            ) : null}
-            <Link href={logShown ? "/communication" : "/communication?log=1"} onClick={closeMenu}>
-              {logShown ? "Hide calls, meetings and notes" : "Show calls, meetings and notes"}
-            </Link>
-          </>
-        )}
-      </MoreMenu>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Log a call or meeting">
-        <h2>Log a call or meeting</h2>
-        <LogCommunicationForm companies={companies} onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
+      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} label="Log a communication">
+        <h2>Log a communication</h2>
+        <LogCommunicationForm companies={companyId ? undefined : companies} companyId={companyId} onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
       </Dialog>
     </>
   );

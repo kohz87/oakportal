@@ -4,7 +4,8 @@ import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
 import { useActionState, useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
-import { Button, Field, TextInput } from "@/components/ui";
+import { Button, Field } from "@/components/ui";
+import { RoleSelectField } from "../../_shared/RoleSelectField";
 import type { ActionState } from "../../_shared/action-result";
 import { linkContactAction } from "../actions/link-contact-action";
 
@@ -29,9 +30,7 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
       <Field label="Company">
         <CompanyPicker name="companyId" options={companies} required />
       </Field>
-      <Field label="Role">
-        <TextInput name="relationship" placeholder="For example Director or Shareholder" required maxLength={60} />
-      </Field>
+      <RoleSelectField />
       <label className="tgl">
         <input type="checkbox" name="isPrimary" /> Primary
       </label>

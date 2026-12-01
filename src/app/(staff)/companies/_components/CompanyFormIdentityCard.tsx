@@ -11,16 +11,16 @@ export function CompanyFormIdentityCard({ values, errors, editing }: CompanyForm
   return (
     <Card title="Identity">
       <div className="grid co-field-grid">
-        <Field label="UEN">
+        <Field label={editing ? "UEN (locked, cannot be changed)" : "UEN"}>
           {editing ? (
-            <TextInput readOnly defaultValue={values.uen} />
+            <TextInput readOnly aria-readonly="true" defaultValue={values.uen} title="The UEN is set by ACRA and cannot be changed here." />
           ) : (
-            <TextInput name="uen" required placeholder="202512345A" defaultValue={values.uen} />
+            <TextInput name="uen" required placeholder="e.g. 202512345A" defaultValue={values.uen} />
           )}
           <FieldError message={firstFieldError(errors, ["uen"])} />
         </Field>
         <Field label="Name">
-          <CountedTextInput name="name" limit={200} required placeholder="Example Pte. Ltd." defaultValue={values.name} />
+          <CountedTextInput name="name" limit={200} required placeholder="e.g. Example Pte. Ltd." defaultValue={values.name} />
           <FieldError message={firstFieldError(errors, ["name"])} />
         </Field>
         <Field label="Entity type">

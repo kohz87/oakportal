@@ -12,7 +12,9 @@ export const metadata: Metadata = { title: "Edit contact · Oakportal" };
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   const ctx = await requireCtx();
-  const { contact } = await loadContactOrNotFound(ctx, id);
+  const { contact, details } = await loadContactOrNotFound(ctx, id);
+  // The main email and phone: the primary one of each kind, or the first.
+  const main = (type: string) => details.find((detail) => detail.detailType === type && detail.isPrimary) ?? details.find((detail) => detail.detailType === type);
   const initial: ContactFormInitial = {
     contactId: contact.id,
     contactType: contact.contactType,
@@ -20,11 +22,21 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     nationality: contact.nationality ?? "",
     identificationType: contact.identificationType ?? "",
     idNumberMasked: contact.idNumberMasked ?? "",
+    email: main("EMAIL")?.value ?? "",
+    phone: main("PHONE")?.value ?? "",
+    emailDetailId: main("EMAIL")?.id ?? "",
+    phoneDetailId: main("PHONE")?.id ?? "",
   };
   return (
     <>
       <PageHead
-        breadcrumb={<Link href={"/contacts/" + id}>{contact.fullName}</Link>}
+        breadcrumb={
+          <>
+            <Link href="/contacts">Contacts</Link>
+            {" / "}
+            <Link href={"/contacts/" + id}>{contact.fullName}</Link>
+          </>
+        }
         title="Edit contact"
         subtitle="Changes are saved to the audit log"
       />

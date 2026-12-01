@@ -1,5 +1,6 @@
 "use client";
 
+import { codeLabel } from "@/lib/labels/code-label";
 import { actionFailureText } from "../../../_shared/action-failure-text";
 import { useMenuConfirm } from "../../../_shared/use-menu-confirm";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
@@ -12,11 +13,11 @@ export interface UnlinkContactButtonProps {
   name: string;
 }
 
-// Ends one role of a contact at this company (an item in the contacts card's More menu). The menu closes and a confirmation
+// Ends one role of a contact at this company (an item in a person's Unlink menu when they hold several roles). The menu closes and a confirmation
 // asks first. The link row stays in the database.
 export function UnlinkContactButton({ companyId, contactId, relationship, name }: UnlinkContactButtonProps) {
   const { ask } = useMenuConfirm();
-  const text = name + (relationship ? " (" + relationship + ")" : "");
+  const text = name + (relationship ? " (" + codeLabel(relationship) + ")" : "");
   return (
     <button
       type="button"

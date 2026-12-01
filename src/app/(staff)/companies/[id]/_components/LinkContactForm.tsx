@@ -11,6 +11,7 @@ import { FieldErrorText } from "./FieldErrorText";
 import { FormMessage } from "./FormMessage";
 import { formErrorText } from "./form-error-text";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { RoleSelectField } from "../../../_shared/RoleSelectField";
 
 export interface LinkContactFormProps {
   companyId: string;
@@ -55,10 +56,7 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
         </div>
       ) : null}
       <FieldErrorText errors={errors.contactId} />
-      <Field label="Role at the company">
-        <TextInput name="relationship" required maxLength={60} placeholder="Director, Secretary, Accountant" />
-      </Field>
-      <FieldErrorText errors={errors.relationship} />
+      <RoleSelectField errors={errors.relationship} />
       <label className="tgl">
         <input type="checkbox" name="isPrimary" />
         Primary contact

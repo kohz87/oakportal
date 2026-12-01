@@ -34,10 +34,40 @@ describe("toCommunicationRows", () => {
       channel: "Call",
       direction: "Outbound",
       from: "Oaktree",
+      loggedBy: "Oaktree",
+      channelCode: "CALL",
+      directionCode: "OUTBOUND",
+      body: "Called about   the\nOctober statements.",
+      manual: true,
+      editedBy: null,
       outbound: true,
       subject: "Bank statements",
       summary: "Called about the October statements.",
     });
+  });
+
+  it("names the staff member who logged it and marks a mailbox message as not editable", () => {
+    const names = new Map([["u1", "Mei Ling Tan"]]);
+    const [call, mail] = toCommunicationRows(
+      [{ ...base, fromUserId: "u1", direction: "INBOUND" }, { ...base, id: "c2", channel: "EMAIL_CHANNEL", externalMessageId: "ext-1" }],
+      new Map(),
+      names,
+    );
+    expect(call?.loggedBy).toBe("Mei Ling Tan");
+    expect(call?.manual).toBe(true);
+    expect(mail?.manual).toBe(false);
+  });
+
+  it("marks only calls, meetings and notes as editable, and carries the edit note", () => {
+    const rows = toCommunicationRows(
+      [base, { ...base, id: "e1", channel: "EMAIL_CHANNEL" }, { ...base, id: "s1", channel: "SMS_CHANNEL" }, { ...base, id: "m1", channel: "NOTE", externalMessageId: "x" }],
+      new Map(),
+      new Map(),
+      new Map([["c1", "Edited by Mei Ling Tan, 1 Dec 2026"]]),
+    );
+    expect(rows.map((row) => row.manual)).toEqual([true, false, false, false]);
+    expect(rows[0]?.editedBy).toBe("Edited by Mei Ling Tan, 1 Dec 2026");
+    expect(rows[1]?.editedBy).toBeNull();
   });
 
   it("falls back to createdAt and an unknown company name", () => {
