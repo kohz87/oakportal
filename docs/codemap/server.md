@@ -1608,6 +1608,23 @@ src/server/intake/refresh-current-values.ts — Refreshes the stored current val
 src/server/intake/assert-can-end-company.ts — Before applying, checks the approver holds the vault and services update permissions when accepted fields move a company into a terminal status
 src/server/intake/assert-can-resume-company.ts — Pre-check that refuses a whole intake apply when moving a company back to live would resume services without services:update
 src/server/tasks/complete-task-stage-in-tx.ts — Completes a stage inside an open transaction, with a conditional close that refuses a second completion
+src/server/tasks/build-task-where.test.ts — Tests for build-task-where
+src/server/tasks/is-db-sorted-task-key.ts — True when the database can order the list under this sort (the task's own title and due date), so it can also cut the page
+src/server/tasks/previous-task-status.ts — The status a task had just before it moved into its current one, read from its status-change history (nothing extra is stored)
+src/server/tasks/resume-target-status.test.ts — Tests for resume-target-status
+src/server/tasks/resume-target-status.ts — The status a resumed task goes back to: the one it had before it was paused or marked waiting (when that is known), unless its
+src/server/tasks/status-in-json.test.ts — Tests for status-in-json
+src/server/tasks/status-in-json.ts — The "status" text inside an audit entry's before or after snapshot, or null when it has none
+src/server/tasks/task-order-by.test.ts — Tests for task-order-by
+src/server/tasks/task-order-by.ts — The database order of the task list
+src/server/tasks/task-sort-keys.ts — The columns of the tasks table that sort it (the keys are the table's column keys, so they are also the ?sort= values)
+src/server/tasks/task-sort-value.test.ts — Tests for task-sort-value
+src/server/tasks/task-sort-value.ts — What a task sorts on under a column key: the words the table shows (company, status, stage, owner) or the stored value (title,
+src/server/tasks/cap-task-matches.test.ts — Tests for cap-task-matches
+src/server/tasks/cap-task-matches.ts — Cuts a list read with one extra row (cap + 1) down to the cap, and says whether the cap cut anything off
+src/server/tasks/previous-task-status.test.ts — Tests for previous-task-status
+src/server/tasks/task-sort-cap.ts — The most tasks loaded at once for a sort done in memory (company, status, stage, owner)
+src/server/tasks/task-sort-order.test.ts — Tests for task-sort-order
 src/server/tasks/stages/approval-decision-mode.ts — What the current person may do on an Approval stage (approver, manager or nothing)
 src/server/tasks/stages/find-or-create-service.ts — Links the service a company already has or creates it, for the Create service stage
 src/server/tasks/stages/is-stage-claim.ts — Whether a linkedRecordId is only a claim marker
@@ -1822,12 +1839,28 @@ src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
 src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing and Date to check filters
+src/server/deadlines/deadline-sort-keys.ts — The columns of the Deadlines table that sort it (table column keys, so also the ?sort= values)
+src/server/deadlines/deadline-sort-value.test.ts — Tests for deadline-sort-value
+src/server/deadlines/deadline-sort-value.ts — What a deadline row sorts on under a column key
+src/server/deadlines/deadline-db-order.test.ts — Tests for deadline-db-order
+src/server/deadlines/deadline-db-order.ts — The database order for a sort on a real column: due date, period and the filing (rule code)
+src/server/deadlines/list-deadlines.test.ts — Tests for list-deadlines
 src/server/companies/assert-shareholder-total.ts — Refuses a shareholder save that would take current holdings past 100 %
 src/server/companies/company-fields.test.ts — Test for the SSIC code and company name limits
 src/server/companies/shareholder-percentage.test.ts — Shareholder percentage must be 0 to 100
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/client-services/roster-search-where.ts — The services a search text matches: service name, company name or UEN
+src/server/client-services/count-service-plan-effect.ts — The same count the regeneration script makes (scripts/deadlines/lib/count-plan-effect.ts), for the service panel
+src/server/client-services/load-setup-service.ts — The service whose deadlines are being set up
+src/server/client-services/preview-service-deadline-setup.ts — A dry run of setupServiceDeadlines for one active service: the same plan the real run builds, counted against what the service
+src/server/client-services/service-setup-notes.test.ts — Tests for service-setup-notes
+src/server/client-services/service-setup-notes.ts — The reasons a service may get fewer deadlines than expected, in plain words for the confirm dialog
+src/server/client-services/service-sort-keys.ts — The columns of the Services table that sort it (the table's column keys, so also the ?sort= values)
+src/server/client-services/set-service-owner.ts — Sets or clears the owner of the client a service belongs to (a service has no owner of its own: the "No owner" warning reads the
+src/server/client-services/setup-service-deadlines.ts — Sets up the deadlines of one active service: gives it the deadline rules of its service type when it has none, adds the deadlines
+src/server/client-services/plan-counts-match.test.ts — Tests for plan-counts-match
+src/server/client-services/plan-counts-match.ts — True when a fresh preview holds the same counts as the ones the person confirmed, so the setup applies only the plan they saw
 src/server/agreements/term-months.test.ts — Agreement term must be a positive whole number of months
 
 ## template files restore

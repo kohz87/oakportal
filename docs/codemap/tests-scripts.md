@@ -890,7 +890,6 @@ scripts/deadlines/lib/regenerate-report-types.ts — Shape of the regeneration r
 scripts/deadlines/lib/regenerate-deadlines.ts — Dry-runs or applies the regeneration for each workspace and writes the report
 scripts/deadlines/lib/describe-service-regeneration.ts — Dry run for one service: what the reconcile would add, link and cancel, with reason codes
 scripts/deadlines/lib/apply-service-regeneration.ts — Runs the reconcile for one service and reports what it did
-scripts/deadlines/lib/count-plan-effect.ts — Counts the deadlines a plan would add, re-date and cancel for a service (read only)
 scripts/deadlines/lib/list-companies-without-service.ts — Ids of companies with a year end and no active service
 scripts/deadlines/lib/write-regenerate-audit.ts — Writes the per-workspace audit row of an apply run (counts only)
 
@@ -898,3 +897,7 @@ scripts/deadlines/lib/write-regenerate-audit.ts — Writes the per-workspace aud
 tests/integration/deadline-regeneration.test.ts — Service copied in without rule rows gets rules and deadlines, linking, displays and the regeneration script
 tests/scripts/regenerate-args.test.ts — Reads the regeneration script arguments
 tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages
+tests/integration/deadline-list-sort.test.ts — Tests for deadline-list-sort
+tests/integration/service-deadline-setup.test.ts — Tests for service-deadline-setup
+tests/integration/task-resume-sort.test.ts — Tests for task-resume-sort
+tests/integration/deadline-list-sort-order.test.ts — Tests for deadline-list-sort-order

@@ -2,6 +2,7 @@ import { EmptyState, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { getTask } from "@/server/tasks/get-task";
+import { formatDate } from "@/lib/time/format-date";
 import { drawerNote } from "../_lib/drawer-note";
 import { taskStatusView } from "../_lib/task-status-view";
 import { TaskFailureNote } from "../[id]/_components/TaskFailureNote";
@@ -12,7 +13,7 @@ import type { TaskDetail } from "../[id]/_lib/task-detail-types";
 import { TaskDrawerActions } from "./TaskDrawerActions";
 import { TaskDrawerClose } from "./TaskDrawerClose";
 
-// Loads one task for the drawer (mockup taskDrawer): header with Close, the stage list, one action row, and for a failed task
+// Loads one task for the drawer (mockup taskDrawer): header with the task title, its company, status and due date, and Close, the stage list, one action row, and for a failed task
 // the reason. A stale or foreign id shows a plain message instead of an error page.
 export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; closeHref: string }) {
   const ctx = await requireCtx();
@@ -37,11 +38,12 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
     <>
       <div className="card-h drawer-head">
         <div className="stack">
-          <span className="mut">{task.pipeline?.name ?? "Ad hoc task"}</span>
-          <h2>{task.company?.name ?? "No company"}</h2>
+          <span className="mut">{(task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "No company")}</span>
+          <h2>{task.title}</h2>
           <span>
             <Pill tone={status.tone}>{status.label}</Pill>
           </span>
+          <span className="mut">{task.dueDate ? "Due " + formatDate(task.dueDate) : "No due date"}</span>
           <p className="mut">{note}</p>
         </div>
         <TaskDrawerClose href={closeHref} />

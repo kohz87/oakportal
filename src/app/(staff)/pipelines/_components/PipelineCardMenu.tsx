@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { MoreMenu } from "@/components/ui";
 import { archivePipelineAction } from "../actions/archive-pipeline-action";
-import { duplicatePipelineAction } from "../actions/duplicate-pipeline-action";
+import { DuplicatePipelineButton } from "./DuplicatePipelineButton";
 import { PipelineActionButton } from "./PipelineActionButton";
 
 export interface PipelineCardMenuProps {
@@ -23,7 +23,7 @@ export function PipelineCardMenu({ id, name, canCreate, canUpdate }: PipelineCar
           <Link href={"/pipelines/" + id} onClick={close}>
             Open
           </Link>
-          {canCreate ? <PipelineActionButton action={duplicatePipelineAction} pipelineId={id} label="Duplicate" size="menu" /> : null}
+          {canCreate ? <DuplicatePipelineButton pipelineId={id} name={name} inMenu /> : null}
           {canUpdate ? <PipelineActionButton action={archivePipelineAction} pipelineId={id} label="Archive" size="menu" /> : null}
           <Link href="/pipelines?show=archived" onClick={close}>
             Show archived pipelines

@@ -7,7 +7,7 @@ const MAX_STAGE_COLUMNS = 6;
 
 // The rows are one pipeline's tasks. There is a column for each stage up to the furthest one an open task is at (at least one, at
 // most six; later stages fold into the sixth), then Completed. A task sits in the column of its current stage position (positions
-// start at 1; a task with no stage sits in the first). Cancelled tasks get a last column only when there are some.
+// start at 1; a task with no stage sits in the first). When no open task has a stage (ad hoc tasks), the one column is called Open. Cancelled tasks get a last column only when there are some.
 export function groupTasksForBoard(rows: readonly TaskRowView[]): BoardColumn[] {
   const open = rows.filter((row) => row.status !== "COMPLETED" && row.status !== "CANCELLED");
   const furthest = Math.max(1, ...open.map((row) => row.stagePosition ?? 1));
@@ -20,7 +20,8 @@ export function groupTasksForBoard(rows: readonly TaskRowView[]): BoardColumn[] 
     else if (row.status === "CANCELLED") cancelled.push(row);
     else buckets[Math.min(Math.max((row.stagePosition ?? 1) - 1, 0), count - 1)]?.push(row);
   }
-  const columns: BoardColumn[] = buckets.map((tasks, index) => ({ label: boardColumnLabel(index, tasks), tasks }));
+  const noStages = open.every((row) => row.stagePosition === null);
+  const columns: BoardColumn[] = buckets.map((tasks, index) => ({ label: noStages ? "Open" : boardColumnLabel(index, tasks), tasks }));
   columns.push({ label: "Completed", tasks: completed });
   if (cancelled.length > 0) columns.push({ label: "Cancelled", tasks: cancelled });
   return columns;

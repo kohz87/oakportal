@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DataTable, describeEmpty, EmptyClear, Pill, type DataColumn, ColumnsChooser, TableToolbar } from "@/components/ui";
+import { DataTable, describeEmpty, EmptyClear, Pill, type DataColumn, type DataTableSort, ColumnsChooser, TableToolbar } from "@/components/ui";
 import { resolveVisibleColumns, type ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { taskDrawerHref } from "../_lib/task-drawer-href";
 import type { TaskRowView } from "../_lib/to-task-view";
@@ -33,7 +33,7 @@ const ALL_COLUMNS: DataColumn<TaskRowView>[] = [
   },
   { key: "ownerName", label: "Owner" },
   { key: "dueLabel", label: "Due", width: "nowrap" },
-  { key: "latest", label: "Latest" },
+  { key: "latest", label: "Latest", sortable: false },
 ];
 
 // Relative column widths: they keep their place when a filter leaves no rows.
@@ -51,10 +51,12 @@ export interface TaskTableProps {
   searchText: string;
   filterLabels: string[];
   clearHref: string;
+  /** The order of the list (the page sorts it on the server, before cutting the page) and the link its headers sort from. */
+  sort?: DataTableSort;
 }
 
 // Task list card: search on the left, filters and the column chooser on the right. A row opens the drawer.
-export function TaskTable({ rows, hrefBase, search, filters, searchText, filterLabels, clearHref }: TaskTableProps) {
+export function TaskTable({ rows, hrefBase, search, filters, searchText, filterLabels, clearHref, sort }: TaskTableProps) {
   const [chosen, setChosen] = useState<string[]>(OPTIONS.filter((option) => !option.defaultHidden).map((option) => option.key));
   const shown = resolveVisibleColumns(OPTIONS, chosen);
   const columns = ALL_COLUMNS.filter((column) => shown.includes(column.key));
@@ -71,6 +73,7 @@ export function TaskTable({ rows, hrefBase, search, filters, searchText, filterL
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
         rows={rows}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => taskDrawerHref(hrefBase, row.id)}
         emptyText={empty.title}

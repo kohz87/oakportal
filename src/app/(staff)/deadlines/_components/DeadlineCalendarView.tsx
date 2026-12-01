@@ -20,7 +20,7 @@ export interface DeadlineCalendarViewProps {
 }
 
 // One month card per month. A day shows up to two filing chips and "+N more"; a day with one deadline opens its drawer,
-// a day with more opens the table for that day. Holidays are shaded and named.
+// a day with more opens the table for that day. Holidays are shaded and named (the name wraps, and is also the day's hover text); today is outlined.
 export function DeadlineCalendarView({ data, months, search, holidays, todayKey }: DeadlineCalendarViewProps) {
   const byDay = new Map(data.days.map((entry) => [entry.day, entry]));
   return (
@@ -44,7 +44,7 @@ export function DeadlineCalendarView({ data, months, search, holidays, todayKey 
               const body = (
                 <>
                   <span className="cal-n">{Number(cell.day.slice(8, 10))}</span>
-                  {holiday ? <span className="cal-hol" title={holiday}>{holiday}</span> : null}
+                  {holiday ? <span className="cal-hol">{holiday}</span> : null}
                   {entry?.items.slice(0, CHIPS_PER_DAY).map((item) => (
                     <CalendarChip key={item.id} item={item} day={cell.day} todayKey={todayKey} />
                   ))}
@@ -54,11 +54,14 @@ export function DeadlineCalendarView({ data, months, search, holidays, todayKey 
                   ) : null}
                 </>
               );
-              const dayClass = holiday ? "cal-day hol" : "cal-day";
+              const isToday = cell.day === todayKey;
+              const dayClass = "cal-day" + (holiday ? " hol" : "") + (isToday ? " today" : "");
+              const dayTitle = [isToday ? "Today" : "", holiday ?? ""].filter(Boolean).join(": ") || undefined;
+              const current = isToday ? ("date" as const) : undefined;
               return href ? (
-                <Link key={cell.day} href={href} scroll={false} className={dayClass}>{body}</Link>
+                <Link key={cell.day} href={href} scroll={false} className={dayClass} title={dayTitle} aria-current={current}>{body}</Link>
               ) : (
-                <div key={cell.day} className={dayClass}>{body}</div>
+                <div key={cell.day} className={dayClass} title={dayTitle} aria-current={current}>{body}</div>
               );
             })}
           </div>

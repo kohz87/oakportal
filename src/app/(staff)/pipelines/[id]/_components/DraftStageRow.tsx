@@ -5,6 +5,7 @@ import { Button, Pill } from "@/components/ui";
 import type { ActionResult } from "../../../_shared/action-result";
 import { moveStageAction } from "../../actions/move-stage-action";
 import { removeStageAction } from "../../actions/remove-stage-action";
+import { stageDetailParts } from "../../_lib/stage-detail-parts";
 import type { DraftRow } from "../_lib/to-draft-rows";
 import { RemoveStageButton } from "./RemoveStageButton";
 import { StageDialog } from "./StageDialog";
@@ -46,11 +47,7 @@ export function DraftStageRow({ row, versionId, orderedIds, index }: DraftStageR
     start(async () => report(await removeStageAction(null, formData)));
   }
 
-  const parts: string[] = [];
-  if (!row.isRequired) parts.push("Optional");
-  parts.push(row.limitDays ? "Limit " + String(row.limitDays) + " days" : "Set the time limit");
-  if (row.branchText) parts.push(row.branchText);
-  if (row.description) parts.push(row.description);
+  const parts = stageDetailParts(row);
 
   return (
     <>

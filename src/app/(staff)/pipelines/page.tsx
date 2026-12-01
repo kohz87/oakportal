@@ -9,9 +9,8 @@ import { getPipeline } from "@/server/pipelines/get-pipeline";
 import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { ArchivedPipelineList } from "./_components/ArchivedPipelineList";
-import { duplicatePipelineAction } from "./actions/duplicate-pipeline-action";
 import { NewPipelineButton } from "./_components/NewPipelineButton";
-import { PipelineActionButton } from "./_components/PipelineActionButton";
+import { DuplicatePipelineButton } from "./_components/DuplicatePipelineButton";
 import { PipelineBuilder } from "./_components/PipelineBuilder";
 import { PipelineCard } from "./_components/PipelineCard";
 import { PipelineChartCard } from "./_components/PipelineChartCard";
@@ -38,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         actions={
           <>
             {canCreate && selectedId && !archived ? (
-              <PipelineActionButton action={duplicatePipelineAction} pipelineId={selectedId} label="Duplicate" size="md" />
+              <DuplicatePipelineButton pipelineId={selectedId} name={pipelines.find((pipeline) => pipeline.id === selectedId)?.name ?? "this pipeline"} />
             ) : null}
             <NewPipelineButton />
           </>

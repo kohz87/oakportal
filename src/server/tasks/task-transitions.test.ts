@@ -20,6 +20,12 @@ describe("nextTaskStatus", () => {
     expect(() => nextTaskStatus(TaskStatus.FAILED, "resume", DONE)).toThrow(ValidationError);
   });
 
+  it("resumes to the status the task had before when that is known", () => {
+    expect(nextTaskStatus(TaskStatus.PAUSED, "resume", OPEN_REQUIRED, TaskStatus.IN_PROGRESS)).toBe(TaskStatus.IN_PROGRESS);
+    expect(nextTaskStatus(TaskStatus.WAITING_ON_CLIENT, "resume", OPEN_REQUIRED, TaskStatus.NOT_STARTED)).toBe(TaskStatus.NOT_STARTED);
+    expect(nextTaskStatus(TaskStatus.PAUSED, "resume", DONE, TaskStatus.IN_PROGRESS)).toBe(TaskStatus.COMPLETED);
+  });
+
   it("marks an open task waiting on the client, and refuses a finished or paused one", () => {
     expect(nextTaskStatus(TaskStatus.IN_PROGRESS, "waitClient", OPEN_REQUIRED)).toBe(TaskStatus.WAITING_ON_CLIENT);
     expect(() => nextTaskStatus(TaskStatus.PAUSED, "waitClient", OPEN_REQUIRED)).toThrow(ValidationError);

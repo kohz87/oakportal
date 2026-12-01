@@ -21,4 +21,19 @@ describe("DeadlineCalendarView on a phone", () => {
     expect(html).toContain('<span class="cal-count" aria-label="3 deadlines">3</span>');
     expect(html).toContain("Christmas Day");
   });
+
+  it("marks today, and names a holiday in the day's hover text too", () => {
+    const html = renderToStaticMarkup(
+      <DeadlineCalendarView
+        data={{ days: [], truncated: false }}
+        months={["2026-12"]}
+        search={parseDeadlineSearch({})}
+        holidays={new Map([["2026-12-25", "Christmas Day"]])}
+        todayKey="2026-12-01"
+      />,
+    );
+    expect(html).toContain('class="cal-day today" title="Today" aria-current="date"');
+    expect(html).toContain('class="cal-day hol" title="Christmas Day"');
+    expect(html.match(/aria-current="date"/g)).toHaveLength(1);
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, describeEmpty, EditRowLink, EmptyClear, Pill, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, describeEmpty, EditRowLink, EmptyClear, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import type { ColumnOption } from "@/components/ui/resolve-visible-columns";
 import { resolveVisibleColumns } from "@/components/ui/resolve-visible-columns";
 import { serviceStatusView } from "../_lib/service-status";
@@ -40,8 +40,8 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
   { key: "cadence", label: "Cadence" },
   { key: "next", label: "Next deadline", width: "nowrap" },
   { key: "start", label: "Start", width: "nowrap" },
-  { key: "warnings", label: "Warnings", render: (row) => <RosterWarningsCell warnings={row.warnings} /> },
-  { key: "billing", label: "Billing", width: "nowrap", render: (row) => <RosterBillingCell schedule={row.billingSchedule} ended={row.status === "ENDED"} /> },
+  { key: "warnings", label: "Warnings", sortable: false, render: (row) => <RosterWarningsCell warnings={row.warnings} /> },
+  { key: "billing", label: "Billing", width: "nowrap", sortable: false, render: (row) => <RosterBillingCell schedule={row.billingSchedule} ended={row.status === "ENDED"} /> },
 ];
 
 // Relative column widths: they keep their place when a search leaves no rows.
@@ -60,10 +60,12 @@ export interface ServicesTableProps {
   searchText: string;
   filterLabels: string[];
   clearHref: string;
+  /** The order of the table (the page sorts the rows) and the link its headers sort from. */
+  sort?: DataTableSort;
 }
 
 // One row per client service (mockup table("services")): the row opens the client, Edit opens the service drawer.
-export function ServicesTable({ rows, search, showBilling, archived, archivedHref, searchText, filterLabels, clearHref }: ServicesTableProps) {
+export function ServicesTable({ rows, search, showBilling, archived, archivedHref, searchText, filterLabels, clearHref, sort }: ServicesTableProps) {
   const options = showBilling ? OPTIONS : OPTIONS.filter((option) => option.key !== "billing");
   const [chosen, setChosen] = useState<string[]>(DEFAULT_KEYS);
   const shown = resolveVisibleColumns(options, chosen);
@@ -83,7 +85,9 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
       />
       <DataTable
         columns={columns}
-        columnWidths={COLUMN_WIDTHS}        rows={rows}
+        columnWidths={COLUMN_WIDTHS}
+        sort={sort}
+        rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}

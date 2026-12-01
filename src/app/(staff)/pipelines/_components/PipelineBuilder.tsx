@@ -5,6 +5,7 @@ import { openDraftAction } from "../actions/open-draft-action";
 import { PublishVersionButton } from "./PublishVersionButton";
 import { DraftStageList } from "../[id]/_components/DraftStageList";
 import { toDraftRows } from "../[id]/_lib/to-draft-rows";
+import { stageCountText } from "../_lib/stage-count-text";
 import { AddStageChips } from "./AddStageChips";
 
 export interface PipelineBuilderProps {
@@ -20,7 +21,7 @@ export function PipelineBuilder({ pipeline }: PipelineBuilderProps) {
       {draft ? (
         <Card
           title={pipeline.name + " · version " + draft.version + " draft"}
-          subtitle={rows.length + " stages · edit, reorder, then publish"}
+          subtitle={stageCountText(rows.length) + " · edit, reorder, then publish"}
           actions={<PublishVersionButton versionId={draft.id} version={draft.version} stageCount={rows.length} />}
           className="grow"
         >
@@ -35,8 +36,8 @@ export function PipelineBuilder({ pipeline }: PipelineBuilderProps) {
         </Card>
       )}
       <aside className="side-col">
-        <Card title="Add a stage" subtitle="Click to add it to the end">
-          <AddStageChips pipelineId={pipeline.id} />
+        <Card title="Add a stage" subtitle={draft ? "Click to add it to the end" : "Open a draft first, then add stages"}>
+          <AddStageChips pipelineId={pipeline.id} hasDraft={draft !== null} />
           <span className="foot-note">Agent steps start a Score job and wait for its report (after launch).</span>
         </Card>
       </aside>

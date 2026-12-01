@@ -9,18 +9,19 @@ export interface StageRowProps {
   taskStatus: { label: string; tone: PillTone };
 }
 
-// One stage in the stage list (mockup: "n. Stage", then Done, "Current stage · owner Name" or Not started).
+// One stage in the stage list (mockup: "n. Stage", then "Current stage · owner Name" or Not started; a finished stage shows Done in its pill only).
 export function StageRow({ stage, isCurrent, ownerName, taskStatus }: StageRowProps) {
   const done = stage.status === "COMPLETED" || stage.status === "SKIPPED";
   const doneLabel = stage.status === "SKIPPED" ? "Skipped" : "Done";
-  const sub = done ? doneLabel : isCurrent ? "Current stage · owner " + ownerName : "Not started";
+  // A finished stage says Done once, in its pill; the line under the name is only for a stage that is not finished.
+  const sub = done ? null : isCurrent ? "Current stage · owner " + ownerName : "Not started";
   return (
     <div className="li">
       <span className="a">
         <b>
           {stage.position}. {stage.name}
         </b>
-        <span>{sub}</span>
+        {sub ? <span>{sub}</span> : null}
       </span>
       {done ? (
         <Pill tone={stage.status === "SKIPPED" ? "grey" : "green"}>{doneLabel}</Pill>

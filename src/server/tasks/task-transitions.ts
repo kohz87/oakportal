@@ -1,5 +1,6 @@
 import { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { ValidationError } from "@/lib/errors";
+import { resumeTargetStatus } from "./resume-target-status";
 import { deriveTaskStatus } from "./status";
 
 export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete" | "waitClient" | "fail" | "retry" | "reopen";
@@ -10,6 +11,7 @@ export function nextTaskStatus(
   current: TaskStatus,
   action: TaskStatusAction,
   stages: readonly TransitionStage[],
+  previous?: TaskStatus | null,
 ): TaskStatus {
   if (action === "pause") {
     if (current !== TaskStatus.NOT_STARTED && current !== TaskStatus.IN_PROGRESS) {
@@ -37,7 +39,8 @@ export function nextTaskStatus(
     if (current !== TaskStatus.PAUSED && current !== TaskStatus.WAITING_ON_CLIENT) {
       throw new ValidationError("Only paused tasks, or tasks waiting on the client, can be resumed.");
     }
-    return deriveTaskStatus(stages);
+    // Back to where it was before it was paused or marked waiting.
+    return resumeTargetStatus(deriveTaskStatus(stages), previous);
   }
   if (action === "reopen") {
     if (current !== TaskStatus.CANCELLED) throw new ValidationError("Only cancelled tasks can be reopened.");

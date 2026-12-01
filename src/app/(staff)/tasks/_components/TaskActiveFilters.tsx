@@ -3,6 +3,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
 import { optionLabel as labelOf } from "../../_shared/option-label";
 import type { TaskListFilters } from "../_lib/read-task-list-filters";
+import { isQuickChipStatus } from "../_lib/is-quick-chip-status";
 import { buildTaskListHref } from "../_lib/task-filter-href";
 
 export interface TaskActiveFiltersProps {
@@ -18,7 +19,8 @@ export function TaskActiveFilters({ filters, companies, owners }: TaskActiveFilt
   if (filters.quick === "waitingOnClient" || filters.quick === "overdue") {
     items.push({ key: "quick", label: filters.quick === "overdue" ? "Overdue" : "Waiting on client", href: buildTaskListHref({ ...filters, quick: undefined }) });
   }
-  if (filters.status) items.push({ key: "status", label: "Status: " + humanizeEnum(filters.status), href: buildTaskListHref({ ...filters, status: undefined }) });
+  // The "In progress" quick chip already shows as on, so its status gets no second chip.
+  if (filters.status && !isQuickChipStatus(filters)) items.push({ key: "status", label: "Status: " + humanizeEnum(filters.status), href: buildTaskListHref({ ...filters, status: undefined }) });
   if (filters.companyId) items.push({ key: "company", label: labelOf(companies, filters.companyId), href: clearCompanyScopeHref(buildTaskListHref({ ...filters, companyId: undefined })), plain: true });
   if (filters.ownerId) items.push({ key: "owner", label: "Owner: " + labelOf(owners, filters.ownerId), href: buildTaskListHref({ ...filters, ownerId: undefined }) });
   // Clearing keeps the view, the board's pipeline and the search; the company choice goes through the route that also clears the top-bar one.

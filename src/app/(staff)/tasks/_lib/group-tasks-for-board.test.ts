@@ -22,8 +22,14 @@ function row(id: string, status: string, stageName: string | null, stagePosition
 }
 
 describe("groupTasksForBoard", () => {
-  it("has one stage column and Completed when there are no tasks", () => {
-    expect(groupTasksForBoard([]).map((column) => column.label)).toEqual(["Stage 1", "Completed"]);
+  it("has one Open column and Completed when there are no tasks", () => {
+    expect(groupTasksForBoard([]).map((column) => column.label)).toEqual(["Open", "Completed"]);
+  });
+
+  it("calls the one column Open when no open task has a stage (ad hoc tasks)", () => {
+    const columns = groupTasksForBoard([row("a", "NOT_STARTED", null, null), row("b", "IN_PROGRESS", null, null), row("c", "CANCELLED", null, null)]);
+    expect(columns.map((column) => column.label)).toEqual(["Open", "Completed", "Cancelled"]);
+    expect(columns[0]?.tasks.map((task) => task.id)).toEqual(["a", "b"]);
   });
 
   it("makes a column per stage up to the furthest open task and names it after its stage", () => {

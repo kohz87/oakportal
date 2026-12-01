@@ -8,7 +8,7 @@ import { isProposed } from "@/lib/proposals/is-proposed";
 import { mapActionError } from "../../_shared/map-action-error";
 import { revalidateWork } from "../../_shared/revalidate-work";
 
-// Closes an open deadline with a note, an uploaded proof file, or both. The service checks permission and status,
+// Marks an open deadline as filed with a note, an uploaded proof file, or both. The service checks permission and status,
 // then stores the file and closes the deadline.
 export async function closeDeadlineAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   try {

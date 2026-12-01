@@ -29,7 +29,18 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
     );
   }
   return (
-    <form ref={formRef} action={formAction} className="stack" data-keep-open="">
+    <form
+      ref={formRef}
+      action={formAction}
+      className="stack"
+      data-keep-open=""
+      onKeyDown={(event) => {
+        // Escape closes just this box; the menu and the drawer around it stay (as TaskMoreMenu does for itself).
+        if (event.key !== "Escape" || pending) return;
+        event.nativeEvent.stopImmediatePropagation();
+        setOpen(false);
+      }}
+    >
       <input type="hidden" name="taskId" value={taskId} />
       <Field label="Why did it fail?">
         <TextArea name="reason" rows={2} maxLength={500} required autoFocus />
@@ -44,7 +55,7 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
           Mark failed
         </Button>
         <Button onClick={() => setOpen(false)} disabled={pending}>
-          Cancel
+          Go back
         </Button>
       </div>
     </form>

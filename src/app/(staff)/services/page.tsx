@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { readPage } from "@/lib/url/read-page";
+import { sortRows } from "@/lib/sort/sort-rows";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
@@ -16,6 +17,7 @@ import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
 import { ServicesFamilyChips } from "./_components/ServicesFamilyChips";
 import { ServicesTable } from "./_components/ServicesTable";
+import { serviceSortValue } from "./_lib/service-sort-value";
 import { serviceFilterLabels } from "./_lib/service-filter-labels";
 import { toServiceTableRow } from "./_lib/to-service-table-row";
 import { ServicesSwitches } from "./_components/ServicesSwitches";
@@ -56,7 +58,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     throw err;
   }
   const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx), loadServiceVariantOptions(ctx)]);
-  const rows = roster.serviceRows.filter((row) => !search.family || row.familyName === search.family).map((row) => toServiceTableRow(row, search));
+  // The rows are in company order; a column sort re-orders the services on this page of companies (equal values keep that order).
+  const rows = sortRows(roster.serviceRows.filter((row) => !search.family || row.familyName === search.family), search.sort, serviceSortValue).map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
@@ -79,6 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           searchText={search.q ?? ""}
           filterLabels={serviceFilterLabels(search)}
           clearHref="/services"
+          sort={{ current: search.sort, baseHref: servicesHref(search, { service: undefined, page: undefined }), presorted: true }}
           archived={search.status === "archived"}
           archivedHref={servicesHref(search, { status: search.status === "archived" ? "active" : "archived", service: undefined })}
           search={
@@ -92,7 +96,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       {search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner ? (
-            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} />
+            <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} ownerUserId={owner.ownerUserId} />
           ) : (
             <EmptyState title="Service not found" description="It may have been removed." />
           )}

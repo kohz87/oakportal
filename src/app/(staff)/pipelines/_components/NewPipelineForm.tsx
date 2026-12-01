@@ -40,7 +40,7 @@ export function NewPipelineForm({ onCancel }: NewPipelineFormProps) {
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={pending}>
-          Create pipeline
+          {pending ? "Creating…" : "Create pipeline"}
         </Button>
       </div>
     </form>

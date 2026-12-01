@@ -42,7 +42,7 @@ export async function applyDeadlineFiled(ctx: Ctx, proposal: ProposalForApply, f
       action: "DEADLINE_CLOSED",
       resource: "deadlines",
       resourceId: row.id,
-      summary: "Closed " + row.milestoneKey + " deadline with proof",
+      summary: "Marked " + row.milestoneKey + " deadline as filed with proof",
       before: { status: row.status },
       after: { status: "COMPLETED", closedProofFileId: null, hasProofNote: true },
     });

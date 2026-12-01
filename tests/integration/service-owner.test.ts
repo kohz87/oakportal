@@ -41,7 +41,7 @@ describe("getServiceOwner", () => {
       companyId: company.id, serviceVariantId: catalog.variant.id, startDate: "2026-01-01", parameterValues: { ya: 2026 },
     })) as { service: { id: string } };
     await pauseClientService(ctx, { clientServiceId: service.id, reason: "Waiting for contract" });
-    expect(await getServiceOwner(ctx, service.id)).toEqual({ companyId: company.id, companyName: "Harbourline Logistics", archived: false });
+    expect(await getServiceOwner(ctx, service.id)).toEqual({ companyId: company.id, companyName: "Harbourline Logistics", archived: false, ownerUserId: null });
     await db.clientService.update({ where: { id: service.id }, data: { deletedAt: new Date() } });
     expect((await getServiceOwner(ctx, service.id))?.archived).toBe(true);
     expect(await getServiceOwner(ctx, "missing")).toBeNull();

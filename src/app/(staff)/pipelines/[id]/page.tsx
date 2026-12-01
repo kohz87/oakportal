@@ -11,6 +11,7 @@ import { PublishVersionButton } from "../_components/PublishVersionButton";
 import { StageDialog } from "./_components/StageDialog";
 import { DraftStageList } from "./_components/DraftStageList";
 import { VersionHistory } from "./_components/VersionHistory";
+import { stageCountText } from "../_lib/stage-count-text";
 import { toDraftRows } from "./_lib/to-draft-rows";
 
 export const metadata: Metadata = { title: "Pipeline · Oakportal" };
@@ -54,7 +55,7 @@ export default async function Page({ params }: PageProps) {
         {draft ? (
           <Card
             title={"Version " + draft.version + " draft"}
-            subtitle={rows.length + " stages · edit, reorder, then publish"}
+            subtitle={stageCountText(rows.length) + " · edit, reorder, then publish"}
             actions={<StageDialog versionId={draft.id} options={[]} label="Add a stage" />}
             className="grow"
           >

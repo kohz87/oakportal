@@ -1,4 +1,5 @@
 import { ConfirmActionButton } from "../../_shared/ConfirmActionButton";
+import { stageCountText } from "../_lib/stage-count-text";
 import { publishPipelineAction } from "../actions/publish-pipeline-action";
 
 export interface PublishVersionButtonProps {
@@ -23,7 +24,7 @@ export function PublishVersionButton({ versionId, version, stageCount }: Publish
         Published versions never change. New tasks start on version {version}; tasks already running keep the version they started on. To
         change it later you open a new draft.
       </p>
-      <p className="foot-note">{stageCount === 1 ? "This version has 1 stage." : "This version has " + stageCount + " stages."}</p>
+      <p className="foot-note">This version has {stageCountText(stageCount)}.</p>
     </ConfirmActionButton>
   );
 }

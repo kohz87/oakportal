@@ -3,6 +3,7 @@ import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
 import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import { deadlineStatusView } from "../_lib/deadline-status-view";
+import { CHECK_DEADLINE_HINT } from "../_lib/check-deadline-hint";
 import { periodLabel } from "../_lib/period-label";
 import { responsibilityLabel } from "../_lib/responsibility-label";
 import { CloseDeadlineForm } from "./CloseDeadlineForm";
@@ -23,7 +24,7 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
   const responsibility = responsibilityLabel(detail.filingResponsibility);
   return (
     <>
-      <div className="stack">
+      <div className="stack drawer-title">
         <span className="crumb">{detail.companyName ?? "Unknown client"}</span>
         <h2>{detail.ruleName ?? detail.milestoneKey}</h2>
         <span>
@@ -41,13 +42,13 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
       />
       {detail.periodProvisional ? (
         <p className="foot-note">
-          <Pill tone="amber">Check this deadline</Pill> Either its financial period is not confirmed yet, or the deadline no longer matches the current year end of the company but was kept because work had started on it. Check the financial periods on the company page (Services tab), then close, waive or keep it.
+          <Pill tone="amber" title={CHECK_DEADLINE_HINT}>Check this deadline</Pill> Either its financial period is not confirmed yet, or the deadline no longer matches the current year end of the company but was kept because work had started on it. Check the financial periods on the company page (Services tab), then mark it as filed, waive it or keep it.
         </p>
       ) : null}
       {isClosed ? <DeadlineProof detail={detail} /> : null}
       {isOpen ? (
-        <Card title="Record filing" subtitle="Closing needs a note, a file, or both">
-          <FoldPanel label="Close with proof">
+        <Card title="Record filing" subtitle="Marking as filed needs a note, a file, or both">
+          <FoldPanel label="Mark as filed">
             <CloseDeadlineForm deadlineId={detail.id} />
           </FoldPanel>
           <FoldPanel label="Waive with reason">
