@@ -64,7 +64,7 @@ describe("field messages from the server", () => {
     expect(await createAccountAction(none, form(fields))).toMatchObject({ ok: true });
     const again = await createAccountAction(none, form(fields));
     expect(again).toMatchObject({ ok: false });
-    expect(again.ok === false && again.fieldErrors.code?.[0]).toMatch(/already exists/);
+    expect(again.ok === false && again.fieldErrors.code?.[0]).toMatch(/already uses this code/);
   });
 
   it("a badly formed account code is reported on the Code field, with the name's own error beside it", async () => {

@@ -36,7 +36,7 @@ const TOASTING_FORMS = [
   "setup/connectors/_components/ConnectorForm.tsx",
   "setup/users/_components/ChangeRoleForm.tsx",
   "documents/forms/[id]/builder/_components/AddFieldForm.tsx",
-  "documents/forms/[id]/builder/_components/FieldGeneralForm.tsx",
+  "documents/forms/[id]/builder/_components/FieldEditDrawer.tsx",
   "tasks/[id]/_components/EditTaskForm.tsx",
   "documents/forms/[id]/_components/FormSettingsForm.tsx",
   "documents/generated/[id]/_components/DocumentEditor.tsx",
