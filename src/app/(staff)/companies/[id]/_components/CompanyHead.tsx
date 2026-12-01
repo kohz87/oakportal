@@ -7,7 +7,7 @@ import { CompanyTabs } from "./CompanyTabs";
 import type { CompanyView } from "./company-view";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { fyeLabel } from "@/lib/labels/fye-label";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { companyVerificationText } from "./company-verification-text";
 import { OwnerChangeButton } from "./OwnerChangeButton";
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
@@ -24,6 +24,7 @@ export interface CompanyHeadProps {
 // check is a deferred feature (DeferredControl); the SharePoint pill shows only when the company has a folder mapped.
 export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadProps) {
   const c = view.company;
+  const verified = companyVerificationText(c.status, view.verification);
   return (
     <section className="card">
       <div className="co-head">
@@ -37,7 +38,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
             <h1>{c.name}</h1>
             <span className="co-meta-line">
               <span>{"UEN " + c.uen}</span>
-              <span>{humanizeEnum(c.status) + " on ACRA"}</span>
+              <span title={verified.tooltip}>{verified.badge}</span>
               <span>{"FYE " + (fyeLabel(c.financialYearEndDay, c.financialYearEndMonth) ?? "Not set")}</span>
               <span>{"Owner " + (c.ownerName ?? "Unassigned")}</span>
             </span>

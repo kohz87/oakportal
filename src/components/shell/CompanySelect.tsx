@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ChangeEvent } from "react";
-import { shortCompanyName } from "@/lib/labels/short-company-name";
-import { ALL_COMPANIES, COMPANY_COOKIE, SEARCH_COMPANIES } from "./shell-keys";
+import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
+import { companyScopeCookie } from "./company-scope-cookie";
+import { ALL_COMPANIES } from "./shell-keys";
 import type { CompanyOption } from "./types";
 
 export interface CompanySelectProps {
@@ -11,30 +11,26 @@ export interface CompanySelectProps {
   value: string;
 }
 
-/** Shows one company's records, or all of them. The choice is kept in a cookie and the Tasks, Deadlines and Billing lists show only that company. The last choice clears the choice and opens the Companies search. */
+/** Shows one company's records, or all of them. Type to search every company; arrow keys move, Enter or a click picks, Escape puts the current choice back. Only a pick changes anything: emptying the box to search does not. The choice is kept in a cookie and the Companies, Tasks, Deadlines and Billing lists show only that company. Names are shown in full, as the search results show them. */
 export function CompanySelect({ companies, value }: CompanySelectProps) {
   const router = useRouter();
 
-  function handleChange(event: ChangeEvent<HTMLSelectElement>) {
-    const next = event.target.value;
-    if (next === SEARCH_COMPANIES) {
-      // Back to all companies first (the clear route drops the cookie), then the Companies search.
-      window.location.assign("/company-scope/clear?next=" + encodeURIComponent("/companies"));
-      return;
-    }
-    document.cookie = COMPANY_COOKIE + "=" + encodeURIComponent(next) + "; path=/; max-age=31536000; samesite=lax";
+  function handleChange(next: string) {
+    document.cookie = companyScopeCookie(next);
     router.refresh();
   }
 
   return (
-    <select className="cosel" aria-label="Show one company" value={value} onChange={handleChange}>
-      <option value={ALL_COMPANIES}>All companies</option>
-      {companies.map((company) => (
-        <option key={company.id} value={company.id} title={company.name}>
-          {shortCompanyName(company.name)}
-        </option>
-      ))}
-      <option value={SEARCH_COMPANIES}>Search all companies...</option>
-    </select>
+    <CompanyPicker
+      name="company"
+      className="cosel-pick"
+      aria-label="Show one company"
+      emptyLabel="All companies"
+      placeholder="Type to search all companies"
+      clearOnEmpty={false}
+      options={companies.map((company) => ({ value: company.id, label: company.name }))}
+      value={value === ALL_COMPANIES ? "" : value}
+      onChange={handleChange}
+    />
   );
 }

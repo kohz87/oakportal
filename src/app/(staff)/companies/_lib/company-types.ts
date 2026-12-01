@@ -32,4 +32,6 @@ export interface CompanyFormDefaults {
   shareCapitalId: string;
   /** The year-end choice echoed back after an error (edit only). */
   fyeChange?: string;
+  /** The reason typed for clearing the year end, echoed back after an error (edit only). */
+  fyeClearReason?: string;
 }

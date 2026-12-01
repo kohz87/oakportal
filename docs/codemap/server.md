@@ -68,6 +68,7 @@ src/server/companies/get-screening-summary.ts — possible-match companies and h
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
+src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; a source the person may not read is marked not checked
 src/server/companies/merge-company-proposal.ts — Merges the agent values over the ACRA prefill and lists which keys came from ACRA
 src/server/companies/pick-fields.ts — Picks named fields from a row for audit snapshots
 src/server/companies/pick-primary-details.test.ts — Tests for pick-primary-details
@@ -81,7 +82,7 @@ src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
 src/server/companies/update-charge.ts — Service: updates a company charge
 src/server/companies/update-company-note.ts — Service: updates a company note
-src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction
+src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction; clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry
 src/server/companies/update-officer.ts — Service: updates an officer
 src/server/companies/update-shareholder.ts — Service: updates a shareholder
 src/server/companies/upsert-share-capital.ts — Service: creates or updates a company's share capital
@@ -706,6 +707,8 @@ src/server/intake/appliers/company-address-applier.ts — Registered address app
 src/server/intake/appliers/company-profile-applier.ts — Company profile applier (updateCompany)
 src/server/intake/appliers/contact-applier.ts — Contact applier (updateContact)
 src/server/intake/appliers/field-keys.ts — Field key prefixes and allow-lists
+src/server/intake/appliers/fye-clear-reason-for-proposal.test.ts — Tests for the proposal year-end clear reason
+src/server/intake/appliers/fye-clear-reason-for-proposal.ts — Reason text recorded when an accepted proposal clears a year end
 src/server/intake/appliers/group-fields-by-applier.test.ts — Tests for grouping and claims
 src/server/intake/appliers/group-fields-by-applier.ts — Groups fields by applier
 src/server/intake/appliers/intake-applier.ts — Applier interface

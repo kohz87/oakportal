@@ -86,7 +86,7 @@ describe("changing the financial year end", () => {
   it("needs no choice when the year end goes from or to Not set", async () => {
     const { ctx, company } = await fixture("fye-notset", "202699210M");
     const opts = { requireFyeChoice: true };
-    await updateCompany(ctx, { companyId: company.id, financialYearEndDay: null, financialYearEndMonth: null }, opts);
+    await updateCompany(ctx, { companyId: company.id, financialYearEndDay: null, financialYearEndMonth: null, fyeClearReason: "Year end not confirmed yet" }, opts);
     let row = await db.company.findUniqueOrThrow({ where: { id: company.id } });
     expect(row.financialYearEndMonth).toBeNull();
     await updateCompany(ctx, { companyId: company.id, financialYearEndDay: 30, financialYearEndMonth: 6 }, opts);

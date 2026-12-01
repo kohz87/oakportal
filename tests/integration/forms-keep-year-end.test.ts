@@ -91,8 +91,16 @@ describe("edit company keeps the financial year end", () => {
     expect(await storedYearEnd()).toEqual([3, 31]);
   });
 
-  it("an explicit Not set still clears it", async () => {
-    await expect(updateCompanyAction(none, form({ fye: "" }))).rejects.toThrow("NEXT_REDIRECT");
+  it("Not set without a reason is refused, the typed values come back and the year end stays", async () => {
+    const state = await updateCompanyAction(none, form({ fye: "", name: "Year End Typed Name Pte. Ltd." }));
+    expect(state.ok).toBe(false);
+    expect(state.fieldErrors?.fyeClearReason).toBeTruthy();
+    expect(state.values).toMatchObject({ fye: "", name: "Year End Typed Name Pte. Ltd." });
+    expect(await storedYearEnd()).toEqual([3, 31]);
+  });
+
+  it("Not set with a reason clears it", async () => {
+    await expect(updateCompanyAction(none, form({ fye: "", fyeClearReason: "Company is changing its accounting period" }))).rejects.toThrow("NEXT_REDIRECT");
     expect(await storedYearEnd()).toEqual([null, null]);
   });
 });

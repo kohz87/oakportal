@@ -15,6 +15,10 @@
 .iconbtn{position:relative;width:38px;height:38px;border-radius:999px;border:0;background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));box-shadow:0 0 0 1px var(--hair);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:0 0 auto}
 .iconbtn:hover{background:var(--card)}
 .cosel{height:38px;border-radius:999px;border:0;box-shadow:0 0 0 1px var(--hair);background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));padding:0 30px 0 14px;font-weight:500;font-size:13.5px;max-width:220px}
+/* Top-bar company picker: a search box in the same pill as the other top-bar selects. */
+.cosel-pick{flex:0 1 220px;min-width:140px}
+.cosel-pick .input{height:38px;border-radius:999px;border:0;box-shadow:0 0 0 1px var(--hair);background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));padding:0 14px;font-weight:500;font-size:13.5px;width:100%}
+.cosel-pick .cpick-list{min-width:260px}
 /* Workspace picker: sizes to the longest workspace name up to a sensible cap, so a name like "Oaktree Solutions" is not cut. */
 .cosel.ws-sel{max-width:260px}
 .search{flex:1 1 220px;max-width:380px;white-space:nowrap;display:flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 14px;border-radius:999px;background:light-dark(rgba(255,255,255,.85),rgba(39,39,44,.85));border:0;box-shadow:0 0 0 1px var(--hair);color:var(--faint);cursor:pointer;text-align:left}
@@ -59,7 +63,7 @@
 @media(max-width:900px){.kbd{display:none}}
 @media(max-width:600px){.cosel{max-width:150px}.cosel.ws-sel{max-width:96px}.brand b{display:none}}
 /* Phones: brand and actions on the first row, the two pickers share the second, search takes the third. */
-@media(max-width:600px){.top{gap:8px}.top>.brand{order:1;flex:1 1 auto}.top .sp{order:2}.top>.cosel{order:3;flex:1 1 calc(50% - 4px);max-width:none;font-size:13px;padding-left:12px}.top>.search{order:4;flex:1 1 100%;max-width:none}}
+@media(max-width:600px){.top{gap:8px}.top>.brand{order:1;flex:1 1 auto}.top .sp{order:2}.top>.cosel,.top>.cosel-pick{order:3;flex:1 1 calc(50% - 4px);max-width:none;font-size:13px}.top>.cosel{padding-left:12px}.top>.cosel-pick .input{padding-left:12px}.top>.search{order:4;flex:1 1 100%;max-width:none}}
 /* On phones the four section tabs share one line. */
 @media(max-width:600px){.sn-tabs{column-gap:16px}.sn{font-size:14px}}
 /* Narrow phones: the six dock labels must fit their pill ("Documents" is the longest). */

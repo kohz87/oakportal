@@ -1,7 +1,7 @@
 // The field keys the company form shows beside their input (the identity, address, compliance and capital fields, and
 // the optional party rows). Any other key in a failure is listed in the form's summary so it is never lost.
 const SHOWN = new Set([
-  "uen", "name", "entityType", "status", "incorporationDate", "financialYearEndDay", "financialYearEndMonth", "ownerUserId",
+  "uen", "name", "entityType", "status", "incorporationDate", "financialYearEndDay", "financialYearEndMonth", "fyeClearReason", "ownerUserId",
   "primarySsicCode", "primarySsicDescription", "paidUpCapital.totalValueCents", "paidUpCapital.numberOfShares",
   "registeredAddress.postalCode", "registeredAddress.streetName",
 ]);
