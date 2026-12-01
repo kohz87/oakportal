@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, EditRowLink, Pill, useColumnVisibility, type DataColumn, type DataTableSort } from "@/components/ui";
 import { CompanyMoreMenu } from "../../companies/_components/CompanyMoreMenu";
 
 export interface ContactListRow {
@@ -17,7 +17,7 @@ export interface ContactListRow {
 }
 
 const columns: DataColumn<ContactListRow>[] = [
-  { key: "fullName", label: "Name", render: (row) => <b>{row.fullName}</b> },
+  { key: "fullName", label: "Name", render: (row) => <b>{row.fullName}</b>, title: (row) => row.fullName },
   {
     key: "contactType",
     label: "Type",
@@ -25,14 +25,16 @@ const columns: DataColumn<ContactListRow>[] = [
       <Pill tone={row.contactType === "CORPORATE" ? "blue" : "grey"}>{row.contactType === "CORPORATE" ? "Corporate" : "Individual"}</Pill>
     ),
   },
-  { key: "idNumber", label: "ID number" },
+  { key: "idNumber", label: "ID number", sortable: false },
   { key: "nationality", label: "Nationality" },
-  { key: "email", label: "Email" },
-  { key: "phone", label: "Phone" },
+  { key: "email", label: "Email", sortable: false },
+  { key: "phone", label: "Phone", sortable: false },
   {
     key: "companies",
     label: "Companies",
+    sortable: false,
     render: (row) => (row.companies.length > 0 ? row.companies.join(", ") : "—"),
+    title: (row) => row.companies.join(", "),
   },
 ];
 
@@ -50,11 +52,13 @@ export interface ContactsTableProps {
   /** The type filter, inside the Views menu. */
   typeFilter: ReactNode;
   typeActive: boolean;
+  /** The order of the list (the page sorts it on the server, before cutting the page) and the link its headers sort from. */
+  sort?: DataTableSort;
 }
 
 // Contacts list (mockup): search left, Columns right (5 of 7; Email and Phone start hidden), the whole row opens the
 // contact and Edit sits at the end. The Individual/Corporate filter is in the Views menu.
-export function ContactsTable({ rows, search, typeFilter, typeActive }: ContactsTableProps) {
+export function ContactsTable({ rows, search, typeFilter, typeActive, sort }: ContactsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   return (
     <>
@@ -71,6 +75,7 @@ export function ContactsTable({ rows, search, typeFilter, typeActive }: Contacts
         columns={columns}
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}
+        sort={sort}
         rows={rows}
         rowKey={(row) => row.id}
         rowHref={(row) => "/contacts/" + row.id}

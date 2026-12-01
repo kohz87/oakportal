@@ -24,7 +24,7 @@ export function InlineSearch({ param = "q", placeholder }: InlineSearchProps) {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    setFilter(param, value);
+    setFilter(param, value, ["page"]);
   };
 
   return (

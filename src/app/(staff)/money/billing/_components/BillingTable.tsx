@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { BILLING_BULK_LIMIT } from "@/server/billing/billing-limits";
@@ -22,11 +22,16 @@ export interface BillingTableProps {
   search: ReactNode;
   /** The "..." filters menu, at the right of the toolbar before Columns. */
   more: ReactNode;
+  /** The order of the list (the page sorts it before cutting the page) and the link the headers sort from. */
+  sort?: DataTableSort;
+  /** The amount totals under the table, by column key. */
+  totals?: Readonly<Record<string, ReactNode>>;
+  totalsLabel?: string;
 }
 
 // The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
 // pill and Waive per row (other actions open from the company name).
-export function BillingTable({ rows, emptyText, emptyHint, search, more }: BillingTableProps) {
+export function BillingTable({ rows, emptyText, emptyHint, search, more, sort, totals, totalsLabel }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
   const { selected, toggle } = useBillingSelection();
@@ -36,6 +41,7 @@ export function BillingTable({ rows, emptyText, emptyHint, search, more }: Billi
       key: "select",
       label: "Select",
       width: "nowrap",
+      sortable: false,
       render: (row) => (
         <input
           type="checkbox"
@@ -47,7 +53,7 @@ export function BillingTable({ rows, emptyText, emptyHint, search, more }: Billi
       ),
     },
     { key: "timingLabel", label: "Timing", width: "nowrap" },
-    { key: "companyName", label: "Company", render: (row) => <BillingRowCell row={row} /> },
+    { key: "companyName", label: "Company", render: (row) => <BillingRowCell row={row} />, title: (row) => row.companyName },
     { key: "familyName", label: "Family" },
     { key: "serviceName", label: "Service" },
     { key: "feeDescription", label: "Fee line", sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
@@ -68,6 +74,9 @@ export function BillingTable({ rows, emptyText, emptyHint, search, more }: Billi
         visibleKeys={["select", ...visible]}
         columnWidths={COLUMN_WIDTHS}
         reservePx={360}
+        sort={sort}
+        totals={totals}
+        totalsLabel={totalsLabel}
         emptyText={emptyText}
         emptyHint={emptyHint}
         rowActions={(row) => <BillingRowActions row={row} />}

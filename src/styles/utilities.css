@@ -24,6 +24,15 @@ form.stack,
   flex-wrap: wrap;
 }
 
+/* One line that ends in an ellipsis instead of widening its box; give the element its full text as a title (ClipText does). */
+.clip {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .overlay-soft {
   background: rgba(10, 20, 15, 0.3);
 }

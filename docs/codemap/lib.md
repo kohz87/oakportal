@@ -1028,3 +1028,14 @@ src/lib/backup/restore/stage-template-files.ts — Puts a backup's template file
 ## template files follow-ups
 src/lib/storage/local-disk-provider-put-new.test.ts — putNew creates once and cleans up a failed write.
 src/lib/backup/restore/older-manifest-template-files.test.ts — A backup without template file lists still reads and restores.
+src/lib/sort/compare-values.test.ts — Tests the sort comparison
+src/lib/sort/compare-values.ts — Compares two values for sorting: numbers and dates by value, text without regard to capitals
+src/lib/sort/paginate-rows.test.ts — Tests cutting a page from a sorted list
+src/lib/sort/paginate-rows.ts — One page of an already sorted array
+src/lib/sort/read-sort.test.ts — Tests reading the sort from the address
+src/lib/sort/read-sort.ts — Reads ?sort= and ?dir= for the allowed columns of a list
+src/lib/sort/sort-rows.test.ts — Tests sorting rows
+src/lib/sort/sort-rows.ts — Sorts rows by a column, case-insensitive, empty values last, stable
+src/lib/sort/sort-types.ts — The sort state type (key and direction)
+src/lib/sort/prune-selection.test.ts — Tests pruning the selection
+src/lib/sort/prune-selection.ts — Keeps only the ticked ids that are still on screen

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, MoreMenu, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, MoreMenu, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
@@ -22,6 +22,8 @@ const COLUMNS: DataColumn<TemplateListRow>[] = [
   { key: "updatedAt", label: "Updated", render: (row) => formatRelativeDate(row.updatedAt) },
 ];
 
+const SORT_KEYS = ["name", "category", "isActive", "version", "documents", "updatedAt"];
+
 const TABLE_ID = "templates";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
@@ -32,6 +34,10 @@ const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [editing, setEditing] = useState(false);
+  // Category and status sort by the words shown, not the stored codes.
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
+    key === "category" ? (TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category) : key === "isActive" ? (row.isActive ? "Active" : "Inactive") : (row as Record<string, unknown>)[key],
+  );
   return (
     <>
       <div className="tools">
@@ -51,7 +57,8 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) =>
           row.wordTemplate && (editing || row.wordFileMissing)

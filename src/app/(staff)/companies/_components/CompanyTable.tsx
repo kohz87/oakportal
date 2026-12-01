@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Button, DataTable, EditRowLink, type DataColumn, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
+import { Button, DataTable, EditRowLink, type DataColumn, type DataTableSort, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
+import { pruneSelection } from "@/lib/sort/prune-selection";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { listCompanies } from "@/server/companies/list-companies";
 import { fyeLabel } from "@/lib/labels/fye-label";
@@ -17,7 +18,7 @@ import { CompanyMoreMenu } from "./CompanyMoreMenu";
 export type CompanyListRow = Awaited<ReturnType<typeof listCompanies>>["rows"][number];
 
 const COLUMNS: DataColumn<CompanyRowView>[] = [
-  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => row.uen },
+  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => row.uen, title: (row) => row.name },
   {
     key: "stage",
     label: "Stage",
@@ -52,7 +53,7 @@ const DEFAULT_KEYS = ["name", "stage", "riskRating", "financialYearEnd", "ownerN
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 // Relative column widths: they keep their place when a search leaves no rows.
 const COLUMN_WIDTHS = { name: 21, stage: "8.5rem", riskRating: "7.5rem", financialYearEnd: "7.5rem", ownerName: 13, status: 12, address: 24, entityType: 12, currency: "6rem", incorporated: "7.5rem", officerCount: "5.5rem", shareholderCount: "7.5rem", paidUpCapital: "9rem", issuedCapital: "9rem" };
-const SELECT_COLUMN: DataColumn<CompanyRowView> = { key: "select", label: "Select", width: "nowrap" };
+const SELECT_COLUMN: DataColumn<CompanyRowView> = { key: "select", label: "Select", width: "nowrap", sortable: false };
 
 export interface CompanyTableProps {
   rows: CompanyListRow[];
@@ -68,26 +69,31 @@ export interface CompanyTableProps {
   viewsActive: number;
   /** The search text, so an empty result says nothing matches it. */
   searchText?: string;
+  /** The order of the list (the page sorts it on the server, before cutting the page) and the link its headers sort from. */
+  sort?: DataTableSort;
 }
 
 // Companies list as in the mockup: company (bold name, UEN under it), stage, risk, FYE and owner by default; the other
 // nine columns come from Columns. The whole row opens the company; Edit opens the edit form. The Views menu holds
-// "My companies", saved views and bulk selection (a tick-box column at the end, then the bulk bar).
-export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, viewsActive, searchText }: CompanyTableProps) {
+// "My companies", saved views and bulk selection (a tick-box column at the start, then the bulk bar over the page).
+export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search, views: viewsMenu, viewsActive, searchText, sort }: CompanyTableProps) {
   const [selecting, setSelecting] = useState(false);
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const views = useMemo(() => rows.map(toCompanyRowView), [rows]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const clearSelection = useCallback(() => setSelected([]), []);
-  const toggle = (id: string) => setSelected((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
+  // Ticks only count for rows on screen: after a page, sort or filter change, ticked companies that are no longer shown drop out of the selection.
+  const [ticked, setTicked] = useState<string[]>([]);
+  const shownIds = useMemo(() => new Set(views.map((row) => row.id)), [views]);
+  const selected = useMemo(() => pruneSelection(ticked, shownIds), [ticked, shownIds]);
+  const clearSelection = useCallback(() => setTicked([]), []);
+  const toggle = (id: string) => setTicked(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]);
   const selectColumn: DataColumn<CompanyRowView> = {
     ...SELECT_COLUMN,
     render: (row) => <input type="checkbox" aria-label={"Select " + row.name} checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />,
   };
-  const allTicked = views.length > 0 && selected.length === views.length;
+  const allTicked = views.length > 0 && views.every((row) => selected.includes(row.id));
   const bulk = canUpdate || canDelete;
   const showSelect = bulk && selecting;
-  const columns = showSelect ? [...COLUMNS, selectColumn] : COLUMNS;
+  const columns = showSelect ? [selectColumn, ...COLUMNS] : COLUMNS;
   return (
     <>
       <TableToolbar
@@ -95,7 +101,7 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         more={
           <>
             {showSelect ? (
-              <Button size="sm" variant="ghost" onClick={() => setSelected(allTicked ? [] : views.map((row) => row.id))} disabled={views.length === 0}>
+              <Button size="sm" variant="ghost" onClick={() => setTicked(allTicked ? [] : views.map((row) => row.id))} disabled={views.length === 0}>
                 {allTicked ? "Clear selection" : "Select all shown"}
               </Button>
             ) : null}
@@ -114,14 +120,12 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         }
         columns={<ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />}
       />
-      {showSelect && selected.length > 0 ? (
-        <CompanyBulkBar ids={selected} ownerOptions={ownerOptions} canUpdate={canUpdate} canDelete={canDelete} onDone={clearSelection} />
-      ) : null}
       <DataTable
         columns={columns}
-        visibleKeys={showSelect ? [...visible, "select"] : visible}
+        visibleKeys={showSelect ? ["select", ...visible] : visible}
         columnWidths={COLUMN_WIDTHS}
         reservePx={360}
+        sort={sort}
         rows={views}
         rowKey={(row) => row.id}
         rowHref={(row) => "/companies/" + row.id}
@@ -129,6 +133,10 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
         emptyText={companyEmptyText(searchText ?? "").text}
         emptyHint={companyEmptyText(searchText ?? "").hint}
       />
+      {/* The bar floats over the page, so it sits after the table: the toolbar must stay the table's next sibling. */}
+      {showSelect && selected.length > 0 ? (
+        <CompanyBulkBar ids={selected} ownerOptions={ownerOptions} canUpdate={canUpdate} canDelete={canDelete} onDone={clearSelection} />
+      ) : null}
     </>
   );
 }

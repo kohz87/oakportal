@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { revealReasonSchema } from "@/lib/validation/reveal-reason-schema";
 import { checkIdNumber } from "./check-id-number";
+import { contactSortSchema } from "./contact-sort-keys";
 
 export const contactTypeSchema = z.enum(["INDIVIDUAL", "CORPORATE"]);
 export const identificationTypeSchema = z.enum(["NRIC", "FIN", "PASSPORT", "UEN", "OTHER"]);
@@ -17,6 +18,7 @@ export const listContactsSchema = z.object({
   contactType: contactTypeSchema.optional(),
   limit: z.number().int().min(1).max(100).optional(),
   page: z.number().int().min(1).max(100000).optional(),
+  sort: contactSortSchema.optional(),
 });
 
 // A contact about to be added, checked against the existing ones.

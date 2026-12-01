@@ -27,7 +27,7 @@ export function FormListCard(props: FormListCardProps) {
         <Pill tone="grey">{(props.completion === null ? "–" : props.completion + "%") + " completion"}</Pill>
         {props.warning ? <Pill tone="amber">Warning</Pill> : null}
       </span>
-      <b className="frm-title">{props.title}</b>
+      <b className="frm-title" title={props.title}>{props.title}</b>
       <span className="frm-meta">
         {"Updated " + formatRelativeDate(props.updatedAt) + (props.tags.length > 0 ? " · tags " + props.tags.join(", ") : "")}
       </span>

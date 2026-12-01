@@ -35,7 +35,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
               >
                 <Icon name={open ? "down" : "chevron"} size={15} />
                 <span className="a">
-                  <b>{root.code} · {root.name}</b>
+                  <b title={root.code + " · " + root.name}>{root.code} · {root.name}</b>
                   <span>{count} accounts</span>
                 </span>
               </button>
@@ -49,7 +49,7 @@ export function AccountTree({ groups, accounts, companies }: AccountTreeProps) {
                   <div key={node.id} className={"li boxed coa-row coa-node coa-depth-" + Math.min(node.depth - 1, 6)}>
                     <AccountRowActions account={node} accounts={accounts} companies={companies}>
                       <span className="a">
-                        <b>{node.code} · {node.name}</b>
+                        <b title={node.code + " · " + node.name}>{node.code} · {node.name}</b>
                         <span>{node.isHeader ? "Heading" : "Posting account"}</span>
                       </span>
                       <span className="pills">

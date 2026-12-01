@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { companySortSchema } from "./company-sort-keys";
 
 export const COMPANY_STAGES = ["PROSPECT", "ONBOARDING", "ACTIVE", "DORMANT", "CEASED"] as const;
 const ENTITY_TYPES = [
@@ -66,6 +67,7 @@ export const listCompaniesSchema = companyFilterSchema.extend({
   stage: z.enum(COMPANY_STAGES).optional(),
   limit: z.number().int().min(1).max(500).optional(),
   page: z.number().int().min(1).max(100000).optional(),
+  sort: companySortSchema.optional(),
 });
 
 export const getCompanySchema = companyIdOnlySchema;

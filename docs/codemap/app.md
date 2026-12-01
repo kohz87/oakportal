@@ -1912,3 +1912,12 @@ src/app/(staff)/contacts/actions/is-confirmed-match.test.ts — Test for Create 
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
 src/app/(staff)/setup/backup/import/_components/RestoreTemplateFilesForm.tsx — Password form to restore missing template files.
+src/app/(staff)/money/billing/_lib/billing-sort-keys.ts — The billing columns that sort the list, and the page size
+src/app/(staff)/money/billing/_lib/billing-sort-value.ts — What a billing row sorts on under a column key (words shown, day keys, cents)
+src/app/(staff)/money/billing/_lib/billing-totals-text.test.ts — Tests the billing amount totals
+src/app/(staff)/money/billing/_lib/billing-totals-text.ts — Total of billing amounts as money text, one figure per currency, leaving out waived and cancelled rows
+src/app/(staff)/money/billing/_lib/billing-totals-label.ts — The label of the billing foot row (Total, on this page, of the first N lines)
+src/app/(staff)/money/billing/_lib/billing-totals-note.test.ts — Tests the billing totals note and foot-row label
+src/app/(staff)/money/billing/_lib/billing-totals-note.ts — The line under a billing table about the total of all lines, saying when the list is capped
+src/app/(staff)/money/billing/_lib/billing-view-key.test.ts — Tests the billing view key
+src/app/(staff)/money/billing/_lib/billing-view-key.ts — Identifies one billing view (filters, sort, page) so the row selection resets with it

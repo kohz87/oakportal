@@ -1,6 +1,8 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { Metadata } from "next";
-import { ButtonLink, PageHead, Pager } from "@/components/ui";
+import { ButtonLink, PageHead, Pager, withSort } from "@/components/ui";
+import { readSort } from "@/lib/sort/read-sort";
+import { CONTACT_SORT_KEYS } from "@/server/contacts/contact-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readPage } from "@/lib/url/read-page";
@@ -22,16 +24,17 @@ export const metadata: Metadata = { title: "Contacts · Oakportal" };
 
 const LIST_LIMIT = 50;
 
-export default async function Page(props: { searchParams: Promise<{ q?: string | string[]; type?: string | string[]; page?: string | string[] }> }) {
+export default async function Page(props: { searchParams: Promise<{ q?: string | string[]; type?: string | string[]; page?: string | string[]; sort?: string | string[]; dir?: string | string[] }> }) {
   const params = await props.searchParams;
   const ctx = await requireCtx();
   const search = (firstParam(params.q) ?? "").trim().slice(0, 100);
   const typeParsed = contactTypeSchema.safeParse(firstParam(params.type));
   const contactType = typeParsed.success ? typeParsed.data : undefined;
   const page = readPage(params.page);
+  const sort = readSort(params, CONTACT_SORT_KEYS);
   const filter = { search: search || undefined, contactType };
   const [found, matching, total, duplicates] = await Promise.all([
-    listContacts(ctx, { ...filter, limit: LIST_LIMIT, page }, { matchIdNumber: true }),
+    listContacts(ctx, { ...filter, limit: LIST_LIMIT, page, sort }, { matchIdNumber: true }),
     countListedContacts(ctx, filter, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
@@ -78,8 +81,9 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           search={<ContactSearch search={search} contactType={contactType} />}
           typeFilter={<ContactTypeChips search={search} contactType={contactType} />}
           typeActive={Boolean(contactType)}
+          sort={{ current: sort, baseHref: contactsHref, presorted: true }}
         />
-        <Pager page={page} pageSize={LIST_LIMIT} total={matching} baseHref={contactsHref} noun={["contact", "contacts"]} />
+        <Pager page={page} pageSize={LIST_LIMIT} total={matching} baseHref={withSort(contactsHref, sort)} noun={["contact", "contacts"]} />
       </section>
     </>
   );

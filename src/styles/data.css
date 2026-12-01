@@ -4,7 +4,7 @@
 .card>p{margin:0}.card>p.auth-sub:last-child{margin-bottom:0}
 /* Tables given columnWidths (DataTable): the browser lays the table out against its card, so it never grows past it.
    Fixed columns (.fx: pills, dates, amounts, select, actions) keep their content's width; text columns (.tx) share the rest by their <col> percentage and clip with an ellipsis. */
-@media(min-width:901px){table.t.cols-fixed:not([class*=cards-]){table-layout:auto}table.t.cols-fixed:not([class*=cards-]) col{width:var(--col-w)}table.t.cols-fixed:not([class*=cards-]) td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed:not([class*=cards-]) td.tx .cell-stack>*,table.t.cols-fixed:not([class*=cards-]) td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed:not([class*=cards-]) th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed:not([class*=cards-]) th.fx,table.t.cols-fixed:not([class*=cards-]) td.fx{white-space:nowrap}table.t.cols-fixed:not([class*=cards-]) td.tx :focus-visible{outline-offset:-2px}}
+@media(min-width:901px){table.t.cols-fixed{table-layout:auto}table.t.cols-fixed col{width:var(--col-w)}table.t.cols-fixed td.tx{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.t.cols-fixed td.tx .cell-stack>*,table.t.cols-fixed td.tx .stack>*{overflow:hidden;text-overflow:ellipsis;min-width:0}table.t.cols-fixed th.tx{overflow:hidden;text-overflow:ellipsis}table.t.cols-fixed th.fx,table.t.cols-fixed td.fx{white-space:nowrap}table.t.cols-fixed td.tx :focus-visible{outline-offset:-2px}}
 .card-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
 .card-h .s{font-size:13.5px;color:var(--muted)}
 .perm{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(4,minmax(44px,1fr));align-items:center;justify-items:center;font-size:13.5px;border-top:1px solid var(--hair)}
@@ -34,13 +34,25 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .t th{text-align:left;font-size:12.5px;font-weight:500;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--hair);white-space:nowrap}
 .t td{padding:13px 12px;border-bottom:1px solid light-dark(#F1F1F3,#222227);vertical-align:middle;overflow-wrap:break-word}
 /* A toolbar straight above a table in a card sits 8px over the header row like the mockup (the card gap is 14px). */
-.card>.tools+table.t{margin-top:-6px}
+.card>.tools+table.t,.card>.tools+.t-scroll{margin-top:-6px}
 .t tr:last-child td{border-bottom:0}
 .t tr.click{cursor:pointer}.t tr.click:hover td{background:light-dark(#FAFAFB,#1D1D22)}
 .t td.w-nowrap{white-space:nowrap}.t td.w-grow,.t th.w-grow{width:100%}
 .t td.num,.t th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .t .strong{font-weight:600}
 .t td.act{width:1%}
+/* A table with more columns than the room: it keeps its columns (never cards on a desktop screen) and scrolls sideways in its own box; --t-need is the width its columns need. */
+@media(min-width:901px){.t-scroll{position:relative;overflow-x:auto;overflow-y:hidden;max-width:100%}.t-scroll>table.t{min-width:var(--t-need)}}
+/* Sortable header: a link in the header's own look, with an arrow for the active column. */
+.t th a.th-sort{color:inherit;font-weight:inherit;display:inline-flex;align-items:center;gap:4px}.t th a.th-sort:hover{color:var(--ink);text-decoration:none}
+.t th a.th-sort::after{content:"\2195";opacity:.35;font-size:11px}.t th a.th-sort[data-dir=asc]::after{content:"\2191";opacity:1}.t th a.th-sort[data-dir=desc]::after{content:"\2193";opacity:1}
+.t th[aria-sort]{color:var(--ink)}
+/* The bulk bar (BulkBar) floats over the bottom of the page, so ticking a row never moves the table. It sits just above the row of the Ask Score button (whatever its width), clear of the dock on the left, and wraps onto more rows when its actions do not fit. */
+.bulk-bar{position:fixed;z-index:46;left:16px;right:16px;width:fit-content;margin:0 auto;bottom:calc(var(--fab-h) + 38px);max-width:calc(100vw - 240px);flex-wrap:wrap;gap:10px;padding:10px 16px;border-radius:20px;background:var(--card);box-shadow:0 12px 40px -8px rgba(0,0,0,.35),0 0 0 1px var(--hair)}
+.bulk-bar>*{min-width:0}.bulk-bar form{flex-wrap:nowrap}.bulk-bar select{width:auto;min-width:9rem}
+@media(max-width:900px){.bulk-bar{bottom:calc(var(--dock-h) + var(--fab-h) + 12px);max-width:calc(100vw - 24px)}}
+/* The foot row of totals. On a phone it stacks like the rows: cells with nothing in them and the column labels are left out. */
+.t tfoot td{border-top:1px solid var(--hair);border-bottom:0;font-weight:600;font-variant-numeric:tabular-nums}
 /* whole-row link: the first cell's link stretches over the row (see UI-PATTERNS) */
 .t tr.click{position:relative}
 .t a.row-link{color:inherit;font-weight:600}.t a.row-link:hover{color:inherit;text-decoration:none}
@@ -60,7 +72,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .li .a{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .li>.pill,.li>.btn,.li>.btn-reason,.li>.acts,.li>.badge,.li>.chip,.li label>.pill{flex:0 0 auto}
-.li .a b{font-size:14.5px;font-weight:600}.li .a span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.li .a b{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.li .a span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .kv{display:grid;grid-template-columns:minmax(110px,45%) minmax(0,1fr);gap:10px 16px;align-items:baseline;margin:0;font-size:14px}
 .side-col .kv{grid-template-columns:minmax(0,1fr);gap:2px}.side-col .kv dd{margin-bottom:10px}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;overflow-wrap:break-word;min-width:0}
@@ -85,20 +97,6 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .mx-cell span{font-weight:500}
 .cmk{width:44px;height:44px;border-radius:13px;color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;flex:0 0 auto}
 .cmk.sm{width:28px;height:28px;border-radius:9px;font-size:11px}
-/* Tables that stack only on a band of widths (cards-N) have their rules in cards.css; cards-all stacks at every width above 900. */
-@media(min-width:901px){
- table.t.cards-all thead{display:none}
- table.t.cards-all tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
- table.t.cards-all td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
- table.t.cards-all td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;text-align:left;flex:0 0 auto}
- table.t.cards-all td.w-grow{width:auto}
- table.t.cards-all td.act{width:auto;justify-content:flex-end}
- table.t.cards-all td.act::before{content:none}
- table.t.cards-all td[colspan]{display:block;text-align:center}
- table.t.cards-all td[colspan]::before{content:none}
- table.t.cards-all tr:has(>td[colspan]){border-bottom:0}
- table.t.cards-all td>.segs{margin:0 0 0 auto}
-}
 @media(max-width:900px){
  table.t thead{display:none}
  table.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:10px 4px;border-bottom:1px solid var(--hair)}
@@ -110,6 +108,8 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
  table.t td.act::before{content:none}
  table.t td[colspan]{display:block;text-align:center}
  table.t td[colspan]::before{content:none}
+ table.t tfoot td:empty,table.t tfoot td.act{display:none}
+ table.t tfoot td::before{content:none}
  table.t tr:has(>td[colspan]){border-bottom:0}
  h1{font-size:25px}
 }
