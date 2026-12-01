@@ -113,7 +113,9 @@ src/components/ui/resolve-visible-columns.ts — Works out which column keys to 
 src/components/ui/statusLabel.ts — Readable label for a status key (Finalized spelling)
 src/components/ui/statusTone.ts — Status word to pill tone
 src/components/ui/use-column-visibility.ts — Hook: visible columns for a table, saved in the browser; columns marked defaultHidden start off
-src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert
+src/components/ui/useFocusTrap.ts — Hook that keeps Tab focus inside a panel and makes the rest of the app inert (through holdInert, so overlapping panels cannot leave it inert)
+src/components/ui/hold-inert.ts — holdInert(): makes elements inert and returns a release function; counted, so overlapping panels closing in any order never leave the menu inert
+src/components/ui/hold-inert.test.ts — Test: nested panels closing in either order leave the elements usable
 src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape, focus trap; focus goes to the first field, with no ring when opened by a click
 src/components/ui/useToast.ts — Hook to show a toast
 
@@ -219,7 +221,7 @@ src/components/shell/ask-score/MarkdownTable.tsx — Draws a GFM table that fits
 src/components/shell/ask-score/MarkdownStackedRows.tsx — Draws a wide table as one small block per row, "Header: value" lines with the header in bold
 src/components/shell/ask-score/AskScoreSuggestions.tsx — Question chips under the Ask Score window; one tap asks
 src/components/shell/ask-score/ask-score-suggestions.ts — Which question chips to offer for the page or client being looked at
-src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action and reports when Score has taken it
+src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action (which saves the question and returns), keeps the text when it is refused and carries the Retry id
 
 ## Preview as client
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page

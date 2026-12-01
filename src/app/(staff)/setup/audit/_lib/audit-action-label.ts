@@ -23,6 +23,7 @@ const LABELS: Record<string, string> = {
   USER_SUSPENDED: "Suspended",
   USER_REACTIVATED: "Reactivated",
   REMINDER_SENT: "Sent",
+  ASK_SCORE_SENT: "Sent",
   SCORE_CONNECTED: "Connected",
   SCORE_DISCONNECTED: "Disconnected",
 };

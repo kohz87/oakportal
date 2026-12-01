@@ -6,6 +6,8 @@ import { decryptText } from "@/lib/crypto/decrypt-text";
 import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import { ScoreCallError } from "@/server/score/score-call-error";
 import { askScore } from "@/server/score/ask-score";
+import { listAskScoreTurns } from "@/server/score/list-ask-score-turns";
+import { prepareAskScore } from "@/server/score/prepare-ask-score";
 import { handToScore } from "@/server/score/hand-to-score";
 import { listScoreJobs } from "@/server/score/list-score-jobs";
 import { listScoreTriggers } from "@/server/score/list-score-triggers";
@@ -179,9 +181,10 @@ describe("Score triggers", () => {
     vi.setSystemTime(new Date("2026-11-30T03:15:10Z"));
     try {
       const input = { question: "Which filings are late for Harbourline Logistics?", pageContext: { path: "/companies", title: "Companies" } };
-      // The first send times out on our side although Score may have taken it, so no row is written.
+      // The first send times out on our side although Score may have taken it: the question is kept, marked as not sent.
       fetchMock.mockRejectedValueOnce(new Error("timeout"));
       await expect(askScore(ctx, input)).rejects.toBeInstanceOf(ScoreCallError);
+      expect((await listAskScoreTurns(ctx)).find((turn) => turn.question === input.question)?.delivery).toBe("failed");
       vi.setSystemTime(new Date("2026-11-30T03:15:40Z"));
       fetchMock.mockResolvedValue(new Response('{"ok":true,"jobId":"job_r"}', { status: 200 }));
       await askScore(ctx, input);
@@ -192,16 +195,60 @@ describe("Score triggers", () => {
       expect(new Set(ids).size).toBe(1);
       const rows = await db.scoreJobLink.findMany({ where: { workspaceId, kind: "ASK_SCORE", question: input.question } });
       expect(rows.map((row) => row.id)).toEqual([ids[0]]);
+      expect((await listAskScoreTurns(ctx)).find((turn) => turn.question === input.question)?.delivery).toBeNull();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("leaves no question row when Score refuses the ask", async () => {
-    const before = await db.scoreJobLink.count({ where: { workspaceId, kind: "ASK_SCORE" } });
+  it("keeps the question, marked as not sent, when Score refuses the ask", async () => {
     fetchMock.mockResolvedValueOnce(new Response('{"error":{"code":"unauthorized","message":"bad"}}', { status: 401 }));
     await expect(askScore(ctx, { question: "Will this fail?", pageContext: { path: "/companies" } })).rejects.toBeInstanceOf(ScoreCallError);
-    expect(await db.scoreJobLink.count({ where: { workspaceId, kind: "ASK_SCORE" } })).toBe(before);
+    const turn = (await listAskScoreTurns(ctx)).find((row) => row.question === "Will this fail?");
+    expect(turn).toMatchObject({ delivery: "failed", answer: null });
+  });
+
+  it("saves the question as sending before it calls Score", async () => {
+    let seen: string | null = null;
+    fetchMock.mockImplementationOnce(async () => {
+      seen = (await listAskScoreTurns(ctx)).find((row) => row.question === "Saved first?")?.delivery ?? null;
+      return new Response('{"ok":true,"jobId":"job_s"}', { status: 200 });
+    });
+    await askScore(ctx, { question: "Saved first?", pageContext: { path: "/companies" } });
+    expect(seen).toBe("sending");
+    const turn = (await listAskScoreTurns(ctx)).find((row) => row.question === "Saved first?");
+    expect(turn).toMatchObject({ delivery: null, status: "SENT" });
+  });
+
+  it("saves the question and returns before Score answers, so a hung call cannot hold up the window", async () => {
+    // Score never answers; prepareAskScore returns at once, with the row already saved.
+    fetchMock.mockImplementation(() => new Promise<Response>(() => undefined));
+    const prepared = await prepareAskScore(ctx, { question: "Never answered?", pageContext: { path: "/companies" } });
+    const turn = (await listAskScoreTurns(ctx)).find((row) => row.id === prepared.questionId);
+    expect(turn).toMatchObject({ delivery: "sending", question: "Never answered?" });
+    fetchMock.mockReset();
+  });
+
+  it("sends a failed question again on Retry using the same row, and the same recordId", async () => {
+    const input = { question: "Retry me please", pageContext: { path: "/companies" } };
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    await expect(askScore(ctx, input)).rejects.toBeInstanceOf(ScoreCallError);
+    const failed = (await listAskScoreTurns(ctx)).find((row) => row.question === input.question)!;
+    expect(failed.delivery).toBe("failed");
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_t"}', { status: 200 }));
+    await askScore(ctx, { ...input, retryId: failed.id });
+    const sent = JSON.parse(String(fetchMock.mock.calls.at(-1)![1]?.body)) as { recordId: string };
+    expect(sent.recordId).toBe(failed.id);
+    const rows = (await listAskScoreTurns(ctx)).filter((row) => row.question === input.question);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: failed.id, delivery: null });
+  });
+
+  it("ignores a retry id that is not the person's own question", async () => {
+    fetchMock.mockResolvedValueOnce(new Response('{"ok":true,"jobId":"job_u"}', { status: 200 }));
+    await askScore(ctx, { question: "Someone else's id", retryId: "ask_doesnotexist", pageContext: { path: "/companies" } });
+    const sent = JSON.parse(String(fetchMock.mock.calls.at(-1)![1]?.body)) as { recordId: string };
+    expect(sent.recordId).not.toBe("ask_doesnotexist");
   });
 
   it("shows a refusal from Score with its message and records it on the trigger", async () => {

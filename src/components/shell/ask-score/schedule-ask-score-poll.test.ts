@@ -3,7 +3,7 @@ import type { AskScoreTurn } from "@/lib/score/ask-score-turn";
 import { scheduleAskScorePoll } from "./schedule-ask-score-poll";
 
 const NOW = new Date("2026-11-30T03:15:00Z");
-const open: AskScoreTurn[] = [{ id: "q", question: "Q", answer: null, answeredAt: null, createdAt: new Date(NOW.getTime() - 1_000), status: "SENT" }];
+const open: AskScoreTurn[] = [{ id: "q", question: "Q", answer: null, answeredAt: null, createdAt: new Date(NOW.getTime() - 1_000), status: "SENT", delivery: null, sendingAt: null, failureReason: null }];
 
 function target() {
   const listeners = new Set<() => void>();

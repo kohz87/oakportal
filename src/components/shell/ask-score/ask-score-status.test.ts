@@ -6,10 +6,26 @@ const NOW = new Date("2026-11-30T03:15:00Z");
 const MIN = 60_000;
 
 function turn(minutesAgo: number, over: Partial<AskScoreTurn> = {}): AskScoreTurn {
-  return { id: "q" + minutesAgo, question: "Q", answer: null, answeredAt: null, createdAt: new Date(NOW.getTime() - minutesAgo * MIN), status: "SENT", ...over };
+  return { id: "q" + minutesAgo, question: "Q", answer: null, answeredAt: null, createdAt: new Date(NOW.getTime() - minutesAgo * MIN), status: "SENT", delivery: null, sendingAt: null, failureReason: null, ...over };
 }
 
 describe("askScoreStatus", () => {
+  it("says Sending while the call to Score is in flight", () => {
+    expect(askScoreStatus([turn(0.2, { delivery: "sending" })], 0, NOW, false)).toEqual({ kind: "sending", text: "Sending", animated: true });
+  });
+
+  it("says the question was not sent, whether it is marked failed or has been sending for over a minute", () => {
+    const failed = askScoreStatus([turn(0.2, { delivery: "failed" })], 0, NOW, false);
+    expect(failed).toEqual({ kind: "failed", text: "Couldn't send this question to Score.", animated: false, reason: null });
+    const why = askScoreStatus([turn(0.2, { delivery: "failed", failureReason: "Score did not answer in time." })], 0, NOW, false);
+    expect(why).toMatchObject({ kind: "failed", reason: "Score did not answer in time." });
+    // Sent again by Retry: a question asked five minutes ago is "sending", not failed, until the new send is a minute old.
+    expect(askScoreStatus([turn(5, { delivery: "sending", sendingAt: new Date(NOW.getTime() - 5_000) })], 0, NOW, false).kind).toBe("sending");
+    expect(askScoreStatus([turn(2, { delivery: "sending" })], 0, NOW, false).kind).toBe("failed");
+    // The window stopping its reloads changes nothing about a question that was never sent.
+    expect(askScoreStatus([turn(0.2, { delivery: "failed" })], 0, NOW, true).kind).toBe("failed");
+  });
+
   it("says Thinking for an open question", () => {
     expect(askScoreStatus([turn(1)], 0, NOW, false)).toEqual({ kind: "thinking", text: "Thinking", animated: true });
   });

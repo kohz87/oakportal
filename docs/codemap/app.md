@@ -26,7 +26,7 @@ src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action
 
 ## src/app/(auth)/login
 src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction, with the "Keep me signed in" choice
-src/app/(auth)/login/page.tsx — Sign-in page; reads ?next
+src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, and shows the signed-out or no-access notice
 
 ## src/app/(auth)/login/actions
 src/app/(auth)/login/actions/sign-in-action.ts — Server action: checks credentials, sets session cookie
@@ -174,7 +174,7 @@ src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score co
 src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three cards (need a fix, for approval, due this week) with the Score strip
 
 ## src/app/(staff)/_score/actions
-src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question.
+src/app/(staff)/_score/actions/ask-score-action.ts — Server action for the Ask Score question: saves it and returns at once; the call to Score runs after the reply
 src/app/(staff)/_score/actions/clear-ask-score-action.ts — Server action for Clear in the Ask Score window (hides the person's own questions from it)
 src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that loads the person's own Ask Score questions and answers for the window
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.

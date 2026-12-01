@@ -8,4 +8,6 @@ export const ASK_SCORE_TIMING = {
   staleMs: 15 * 60_000,
   backoffMs: [4_000, 8_000, 16_000, 30_000],
   maxFailures: 5,
+  // A reload that has not answered after this long counts as failed, so Refresh is never stuck waiting.
+  loadTimeoutMs: 15_000,
 } as const;

@@ -9,7 +9,7 @@ import { consumeRateLimit } from "@/lib/auth/rate-limit/consume-rate-limit";
 import { releaseRateSlot } from "@/lib/auth/rate-limit/release-rate-slot";
 import { takeRateSlot } from "@/lib/auth/rate-limit/take-rate-slot";
 import { db } from "@/lib/db/client";
-import { firstActiveCtx } from "@/lib/workspace/first-active-ctx";
+import { lastUsedCtx } from "@/lib/workspace/last-used-ctx";
 import { getDummyHash } from "./dummy-hash";
 import { normalizeEmail } from "./normalize-email";
 import { recordSignInFailure } from "./record-sign-in-failure";
@@ -18,7 +18,7 @@ import { upgradePasswordHash } from "./upgrade-password-hash";
 
 export const GENERIC_SIGN_IN_ERROR = "Email or password is incorrect.";
 
-export type SignInInput = { email: string; password: string; ip?: string; userAgent?: string };
+export type SignInInput = { email: string; password: string; ip?: string; userAgent?: string; remember?: boolean };
 
 export type SignInResult =
   | { ok: true; token: string; userId: string; workspaceId: string; mustChangePassword: boolean }
@@ -51,7 +51,7 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
   // A user without a password hash cannot sign in with a password; compare against the dummy hash anyway.
   const passwordHash = user?.passwordHash ?? (await getDummyHash());
   const passwordOk = (await verifyPassword(parsed.data.password, passwordHash)) && Boolean(user?.passwordHash);
-  const ctx = user && passwordOk && user.status === "ACTIVE" ? await firstActiveCtx(user.id) : null;
+  const ctx = user && passwordOk && user.status === "ACTIVE" ? await lastUsedCtx(user.id) : null;
   if (!user || !ctx) {
     await recordSignInFailure(email, user?.id ?? null, input.ip);
     return FAILED;
@@ -64,7 +64,7 @@ export async function signIn(input: SignInInput): Promise<SignInResult> {
     await tx.authAttempt.deleteMany({ where: { id: globalSlot } });
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const created = await createSession(
-      { userId: user.id, workspaceId: ctx.workspaceId, ip: input.ip, userAgent: input.userAgent },
+      { userId: user.id, workspaceId: ctx.workspaceId, ip: input.ip, userAgent: input.userAgent, remember: input.remember ?? false },
       tx,
     );
     if (storedHash && upgradedHash) await upgradePasswordHash(tx, { ...ctx, ip: input.ip }, user, storedHash, upgradedHash);

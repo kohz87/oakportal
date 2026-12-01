@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
+import { NO_ACCESS_MESSAGE } from "@/lib/auth/no-access-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
@@ -24,13 +25,15 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
     ctx = await requireCtx();
   } catch (err) {
     if (err instanceof PermissionError) {
-      redirect(err.message === "Password change required" ? "/change-password" : "/login");
+      if (err.message === "Password change required") redirect("/change-password");
+      // Signed in, but the membership or workspace is gone: say that, not that the session ended.
+      redirect(err.message === NO_ACCESS_MESSAGE ? "/login?access=1" : "/login?expired=1");
     }
     throw err;
   }
   const workspaceId = ctx.workspaceId;
   const loaded = await readSession();
-  if (!loaded) redirect("/login");
+  if (!loaded) redirect("/login?expired=1");
   const { user } = loaded;
   const shellCookies = await readShellCookies();
   const [memberships, badges, connectedScore, scoreBaseUrl, shellCompanies, notifications] = await Promise.all([

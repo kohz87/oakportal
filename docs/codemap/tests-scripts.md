@@ -811,6 +811,8 @@ scripts/migration/column-map/slice-from-top-level-update.ts — The text from th
 scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
 scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
 tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.
+tests/integration/sign-in-last-workspace.test.ts — DB-backed tests: sign-in returns to the last used workspace (skips a suspended one) and sessions last 12 hours or 14 days
+tests/integration/ask-score-retry.test.ts — DB-backed tests: Retry of a failed Ask Score question (row, ownership, one winner of two clicks, stale sending), the failure reason, the delivery audit and Not sent in Earlier questions
 prisma/schema/docs-drafts.prisma — GenerationWizardDraft and TemplatePartialDraft models
 prisma/schema/saved-conversations.prisma — SavedConversation model (owner-private, masked messages Json)
 scripts/migration/repair/lib/force-not-imported-allowed.ts — Allows --force-not-imported only with NODE_ENV=test and a _test database

@@ -1,4 +1,5 @@
 import type { Ctx } from "@/lib/ctx/types";
+import { askScoreRowNotSent } from "@/lib/score/ask-score-row-not-sent";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ASK_SCORE_EXPORT_LIMIT, type AskScoreHistoryRow } from "@/lib/score/ask-score-history";
 import { assertScorePerson } from "./assert-score-person";
@@ -12,8 +13,8 @@ export async function exportAskScoreHistory(ctx: Ctx, q: string): Promise<{ rows
     where: buildAskScoreHistoryWhere(userId, q),
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: ASK_SCORE_EXPORT_LIMIT + 1,
-    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true, status: true },
+    select: { id: true, question: true, answer: true, answeredAt: true, createdAt: true, status: true, pageContext: true },
   });
-  const rows = found.slice(0, ASK_SCORE_EXPORT_LIMIT).map((row) => ({ ...row, question: row.question ?? "" }));
+  const rows = found.slice(0, ASK_SCORE_EXPORT_LIMIT).map(({ pageContext, ...row }) => ({ ...row, question: row.question ?? "", notSent: askScoreRowNotSent({ ...row, pageContext }, new Date()) }));
   return { rows, truncated: found.length > ASK_SCORE_EXPORT_LIMIT };
 }

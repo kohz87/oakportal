@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { ScoreTriggerKindName } from "@/lib/score/trigger-kinds";
 import type { ScoreJobView } from "@/lib/score/score-job-view";
+import { askScoreRowNotSent } from "@/lib/score/ask-score-row-not-sent";
 import { assertScorePerson } from "./assert-score-person";
 import { readableJobResources } from "./readable-job-resources";
 import { listScoreJobsSchema } from "./schemas";
@@ -24,13 +25,22 @@ export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<Scor
     take: data.resource ? 10 : 50,
     select: {
       id: true, kind: true, resource: true, resourceId: true, status: true, jobId: true, queueId: true,
-      question: true, createdAt: true,
+      question: true, createdAt: true, pageContext: true,
     },
   });
   const readable = data.resource ? null : await readableJobResources(ctx, rows.map((row) => row.resource));
-  const visible = (readable ? rows.filter((row) => readable.has(row.resource)) : rows).slice(0, 10);
+  // A question that never reached Score is not something Score is working on.
+  const now = new Date();
+  const sent = rows.filter((row) => !(row.kind === "ASK_SCORE" && askScoreRowNotSent({ answer: null, pageContext: row.pageContext, createdAt: row.createdAt }, now)));
+  const visible = (readable ? sent.filter((row) => readable.has(row.resource)) : sent).slice(0, 10);
   return visible.map((row) => ({
-    ...row,
+    id: row.id,
+    resource: row.resource,
+    resourceId: row.resourceId,
+    jobId: row.jobId,
+    queueId: row.queueId,
+    question: row.question,
+    createdAt: row.createdAt,
     kind: row.kind as ScoreTriggerKindName,
     status: row.status === "QUEUED" ? "QUEUED" : "SENT",
   }));

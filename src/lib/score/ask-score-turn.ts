@@ -6,6 +6,12 @@ export interface AskScoreTurn {
   answeredAt: Date | null;
   /** How Score took the question: started right away (SENT) or queued behind an open job (QUEUED). */
   status: "SENT" | "QUEUED";
+  /** "sending" while the call to Score is in flight, "failed" when Score did not take it; null once it did. */
+  delivery: "sending" | "failed" | null;
+  /** When the latest send started (a Retry starts it again); the window counts a stuck send from here. */
+  sendingAt: Date | null;
+  /** Why the send failed, in plain words, when it did. */
+  failureReason: string | null;
   createdAt: Date;
 }
 

@@ -6,6 +6,8 @@ export interface AskScoreHistoryRow {
   answeredAt: Date | null;
   /** How Score took the question: started right away (SENT) or queued behind an open job (QUEUED). */
   status: "SENT" | "QUEUED";
+  /** True when the question never reached Score (the send failed). */
+  notSent: boolean;
   createdAt: Date;
 }
 
