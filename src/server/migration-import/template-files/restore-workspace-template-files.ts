@@ -1,21 +1,29 @@
 import { db } from "@/lib/db/client";
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import type { SourceFilesPort } from "../../../../scripts/migration/migrate/source/source-port";
+import { collectGeneratedAssets } from "./collect-generated-assets";
 import { copyTemplateAssets } from "./copy-template-assets";
-import type { TemplateFileCounts } from "./template-file-types";
+import type { WordFileCounts } from "./template-file-types";
 
-// Puts back the missing template files of one workspace that is already in Oakportal. The templates and partials in the database say
-// which files are needed; the backup only supplies bytes. No database row is written.
-export async function restoreWorkspaceTemplateFiles(workspaceId: string, files: SourceFilesPort): Promise<TemplateFileCounts> {
-  const [templates, partials] = await Promise.all([
+// Puts back the missing Word files of one workspace that is already in Oakportal: the files of its templates and partials, and the files
+// of its generated documents. The records in the database say which files are needed; the backup only supplies bytes. No database row
+// is written, an existing file is never replaced, and a generated document's file can only go into that document's own folder.
+export async function restoreWorkspaceTemplateFiles(workspaceId: string, files: SourceFilesPort): Promise<WordFileCounts> {
+  const [templates, partials, documents] = await Promise.all([
     db.documentTemplate.findMany({ where: { workspaceId }, select: { contentJson: true } }),
     db.templatePartial.findMany({ where: { workspaceId }, select: { contentJson: true } }),
+    db.generatedDocument.findMany({ where: { workspaceId, metadata: { path: ["documentEngine"], equals: "OAKDOC" } }, select: { id: true, metadata: true } }),
   ]);
-  return copyTemplateAssets({
-    contentJsons: [...templates, ...partials].map((row) => row.contentJson),
-    workspaceId,
-    files,
-    provider: getStorageProvider(),
-    dryRun: false,
-  });
+  const provider = getStorageProvider();
+  return {
+    templates: await copyTemplateAssets({ contentJsons: [...templates, ...partials].map((row) => row.contentJson), workspaceId, files, provider, dryRun: false }),
+    generated: await copyTemplateAssets({
+      contentJsons: [],
+      extraAssets: documents.flatMap((row) => collectGeneratedAssets(row.id, row.metadata)),
+      workspaceId,
+      files,
+      provider,
+      dryRun: false,
+    }),
+  };
 }

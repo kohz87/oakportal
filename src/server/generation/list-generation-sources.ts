@@ -33,10 +33,14 @@ export async function listGenerationSources(ctx: Ctx) {
       id: template.id,
       name: template.name,
       category: template.category,
-      placeholderKeys: [...new Set([...readPlaceholderKeys(template.placeholders), ...(word.get(template.id)?.customTags ?? [])])],
+      // A Word template's per-person questions ("item.<key>") are asked person by person, not as shared values.
+      placeholderKeys: [...new Set([...readPlaceholderKeys(template.placeholders), ...(word.get(template.id)?.customTags ?? [])])].filter(
+        (key) => !(word.has(template.id) && key.startsWith("item.")),
+      ),
       wordTemplate: word.has(template.id),
       wordFileMissing: word.has(template.id) && word.get(template.id)?.fileReady === false,
-      wordNeeds: word.get(template.id)?.needs ?? [],
+      // An engagement letter is made for an agreement (Money > Agreements), not in this wizard.
+      wordNeeds: [...(word.get(template.id)?.needs ?? []), ...(word.get(template.id)?.needsAgreement ? ["an agreement (use New agreement)"] : [])],
     })),
     presets: presets.map((preset) => ({
       id: preset.id,

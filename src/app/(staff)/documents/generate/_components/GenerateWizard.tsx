@@ -6,7 +6,10 @@ import { Card, PageHead, Stepper, UnsavedChangesGuard, type StepperStep } from "
 import { masterFieldKeys } from "../_lib/master-field-keys";
 import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
+import { personAnswerProblems } from "../_lib/person-answer-problems";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
+import { setPersonAnswer } from "../_lib/set-person-answer";
+import { usePersonQuestions } from "../_lib/use-person-questions";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
 import { toggleId } from "../_lib/toggle-id";
 import {
@@ -22,6 +25,7 @@ import { WizardCompanyStep } from "./WizardCompanyStep";
 import { WizardDraftsCard, type DraftListItem } from "./WizardDraftsCard";
 import { WizardMasterStep } from "./WizardMasterStep";
 import { WizardNav } from "./WizardNav";
+import { WizardPersonAnswers } from "./WizardPersonAnswers";
 import { WizardReviewStep } from "./WizardReviewStep";
 import { WizardTemplateStep } from "./WizardTemplateStep";
 
@@ -59,6 +63,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const chosenTemplates = state.templateIds.flatMap((id) => templates.filter((template) => template.id === id));
   const chosenCompanies = state.companyIds.flatMap((id) => companies.filter((company) => company.id === id));
   const keys = masterFieldKeys(chosenTemplates);
+  const people = usePersonQuestions(state.templateIds, state.companyIds);
+  const personProblems = personAnswerProblems(people.sections, state.personAnswers, state.masterValues);
   const missing = missingMasterValues(keys, state.masterValues);
   const drafts = rows ?? reviewRows(chosenTemplates, chosenCompanies);
   const steps: StepperStep[] = [
@@ -76,6 +82,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         templateIds: state.templateIds,
         companyIds: state.companyIds,
         masterValues: Object.fromEntries(keys.map((key) => [key, state.masterValues[key] ?? ""])),
+        personAnswers: state.personAnswers,
         draftId: draftId ?? undefined,
       },
       setRows,
@@ -133,12 +140,20 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
     if (state.step === 3) {
       return {
         main: (
-          <WizardMasterStep
-            keys={keys}
-            values={state.masterValues}
-            missing={missing}
-            onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
-          />
+          <>
+            <WizardMasterStep
+              keys={keys}
+              values={state.masterValues}
+              missing={missingMasterValues(keys, state.masterValues)}
+              onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
+            />
+            <WizardPersonAnswers
+              sections={people.sections}
+              answers={state.personAnswers}
+              problems={personProblems.map((problem) => problem.message)}
+              onChange={(at, value) => update({ personAnswers: setPersonAnswer(state.personAnswers, at, value) })}
+            />
+          </>
         ),
         nav: <WizardNav onBack={() => update({ step: 2 })} onNext={() => update({ step: 4 })} nextLabel="Next: review" />,
       };
@@ -148,6 +163,8 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
         <WizardReviewStep
           rows={drafts}
           missingCount={missing.length}
+          personProblems={[...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
+          checkingPeople={people.loading}
           running={running}
           finished={finished}
           batchId={batchId}

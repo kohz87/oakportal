@@ -84,7 +84,7 @@ describe("generated document text", () => {
     const docs = await db.generatedDocument.count({ where: { workspaceId: ws.id } });
     const attempt = startGenerationBatch(ctx, { templateIds: [word.id], companyIds: [company.id], masterValues: {} });
     await expect(attempt).rejects.toBeInstanceOf(ValidationError);
-    await expect(attempt).rejects.toThrow("The Word file for this template hasn't been imported yet. An administrator can restore template files in Setup › Backup.");
+    await expect(attempt).rejects.toThrow("The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.");
     expect(await db.documentGenerationBatch.count({ where: { workspaceId: ws.id } })).toBe(batches);
     expect(await db.generatedDocument.count({ where: { workspaceId: ws.id } })).toBe(docs);
     expect(await db.storedFile.count({ where: { workspaceId: ws.id } })).toBe(0);

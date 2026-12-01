@@ -41,6 +41,8 @@ export async function listTemplates(ctx: Ctx, input: unknown = {}) {
       wordFileMissing: state !== undefined && !state.fileReady,
       wordFileState: state?.fileState ?? null,
       wordNeeds: state?.needs ?? [],
+      // An engagement letter can only be made for an agreement.
+      wordNeedsAgreement: state?.needsAgreement ?? false,
     };
   });
 }

@@ -14,6 +14,7 @@ export function buildOakDocItems(company: CompanySnapshot): Record<string, OakDo
     .map((officer): OakDocItem => {
       const row = officerRow(officer);
       return {
+        person: row.name ?? "",
         values: {
           "director.name": row.name ?? "",
           "director.role": row.role ?? "",
@@ -29,6 +30,7 @@ export function buildOakDocItems(company: CompanySnapshot): Record<string, OakDo
   const shareholders = company.shareholders.map((holder): OakDocItem => {
     const row = shareholderRow(holder);
     return {
+      person: row.name ?? "",
       values: {
         "shareholder.name": row.name ?? "",
         "shareholder.shareClass": row.shareClass ?? "",

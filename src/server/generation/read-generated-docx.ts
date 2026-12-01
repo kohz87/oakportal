@@ -9,6 +9,10 @@ import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { storeFile } from "@/lib/storage/store-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadLiveDocument } from "./load-live-document";
+import { isImportedWordDocument } from "./is-imported-word-document";
+import { readImportedWordFile } from "./read-imported-word-file";
+
+const IMPORTED_WORD_MISSING = "The Word file for this document is missing. An administrator can restore Word files in Setup › Backup.";
 import { renderDocumentDocx } from "./render-document-docx";
 import { documentRefSchema } from "./schemas";
 
@@ -21,8 +25,16 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
   const { documentId } = parseOrThrow(documentRefSchema, input);
   await requirePermission(ctx, "generation", "read");
   const doc = await loadLiveDocument(ctx, documentId);
+  // An imported Oakcloud document's Word file is the document: served when it is the recorded file, ahead of anything saved since, and
+  // never rebuilt from text. Missing or not the recorded file is a refusal that points to the restore.
+  let imported = false;
   let stored: { name: string; bytes: Uint8Array } | null = null;
-  if (doc.docxFileId) {
+  if (isImportedWordDocument(doc)) {
+    const importedBytes = await readImportedWordFile(doc);
+    if (!importedBytes) throw new NotFoundError(IMPORTED_WORD_MISSING);
+    stored = { name: sanitizeFileName(doc.title) + ".docx", bytes: importedBytes };
+    imported = true;
+  } else if (doc.docxFileId) {
     stored = await readStoredFile(ctx, doc.docxFileId).then(
       ({ file, bytes }) => ({ name: file.name, bytes }),
       () => null,
@@ -55,7 +67,7 @@ export async function readGeneratedDocx(ctx: Ctx, input: unknown): Promise<{ nam
       resource: "generation",
       resourceId: documentId,
       summary: "Downloaded the Word file of " + doc.title,
-      after: { fileId, created },
+      after: { fileId, created, ...(imported ? { source: "imported" } : {}) },
     });
   });
   return result;

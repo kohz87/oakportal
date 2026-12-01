@@ -22,6 +22,7 @@ export function personItem(namespace: string, person: OakDocPerson): OakDocItem 
   };
   const iso = singaporeIsoDate(person.appointmentDate);
   return {
+    person: person.name,
     values: Object.fromEntries(Object.entries(values).map(([key, value]) => [namespace + "." + key, value])),
     dates: iso ? { [namespace + ".appointmentDate"]: iso } : {},
   };

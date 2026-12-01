@@ -9,6 +9,9 @@ import { readStoredFile } from "@/lib/storage/read-file";
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
 import { listAgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
+import { listGenerationSources } from "@/server/generation/list-generation-sources";
+import { renderBatchItem } from "@/server/generation/render-batch-item";
+import { startGenerationBatch } from "@/server/generation/start-generation-batch";
 import { createCompany } from "@/server/companies/create-company";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { runMcpTool } from "@/server/mcp/run-mcp-tool";
@@ -35,7 +38,12 @@ const GRANTS: [string, PermissionAction][] = [
 const MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"';
 
+const SLOTS = ["agreement.serviceSections", "agreement.feeTable", "agreement.entityAppendix"];
+
 function control(tag: string): string {
+  if (SLOTS.includes(tag)) {
+    return '<w:sdt><w:sdtPr><w:tag w:val="' + tag + '"/><w:id w:val="5"/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>Slot ' + tag + "</w:t></w:r></w:p></w:sdtContent></w:sdt>";
+  }
   if (tag.startsWith("repeat.")) {
     const name = tag === "repeat.signers" ? "signer.name" : "authorisedRepresentative.name";
     return '<w:sdt><w:sdtPr><w:tag w:val="' + tag + '"/><w:id w:val="2"/><w15:repeatingSection/></w:sdtPr><w:sdtContent><w:sdt><w:sdtPr><w:id w:val="3"/><w15:repeatingSectionItem/></w:sdtPr><w:sdtContent><w:p><w:sdt><w:sdtPr><w:tag w:val="' + name + '"/><w:id w:val="4"/></w:sdtPr><w:sdtContent><w:r><w:t>{{' + name + '}}</w:t></w:r></w:sdtContent></w:sdt></w:p></w:sdtContent></w:sdt></w:sdtContent></w:sdt>';
@@ -103,6 +111,60 @@ describe("a Word template in agreements, MCP and agent generation", () => {
     expect(xml).not.toContain("{{agreement");
     expect(xml).not.toContain("{{signer.name}}");
     expect(xml.match(/Mei Ling Tan/g)?.length).toBe(2);
+  });
+
+  it("fills an engagement letter's services, fees and companies from the agreement", async () => {
+    const t = await setup("wa-slots", ["company.name", "agreement.serviceSections", "agreement.feeTable", "agreement.entityAppendix"]);
+    const options = await listAgreementFormOptions(t.ctx, t.primary.id);
+    expect(options.templates.find((item) => item.id === t.template.id)).toMatchObject({ wordTemplate: true, wordFileMissing: false, wordNeeds: [] });
+    const draft = await createAgreementDraft(t.ctx, {
+      primaryCompanyId: t.primary.id,
+      relatedCompanyIds: [],
+      templateId: t.template.id,
+      agreementDate: "2026-11-25",
+      effectiveDate: null,
+      termMonths: 12,
+      representativeOfficerIds: [t.officer.id],
+      signerOfficerIds: [t.officer.id],
+      items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+    });
+    const result = await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
+    expect(result.status).toBe("GENERATED");
+    const doc = await db.generatedDocument.findFirstOrThrow({ where: { id: draft.generatedDocumentId } });
+    const xml = await (await JSZip.loadAsync((await readStoredFile(t.ctx, doc.docxFileId!)).bytes)).file("word/document.xml")!.async("string");
+    const text = xml.replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+    expect(text).toContain("Annual compliance.");
+    expect(text).toContain("Annual secretarial fee|S$2,200.00 per year");
+    expect(text).toContain("1. Kopi Lane Holdings Pte Ltd (UEN:");
+    expect(xml).not.toContain("Slot agreement");
+  });
+
+  it("refuses a service whose scope of work is a Word partial, rather than print its placeholder", async () => {
+    const t = await setup("wa-wordsow", ["company.name", "agreement.serviceSections"]);
+    const variant = await db.serviceVariant.findUniqueOrThrow({ where: { id: t.catalog.variant.id } });
+    await db.templatePartial.update({ where: { id: variant.sowPartialId! }, data: { contentJson: { oakDoc: { storageKey: "x", sha256: "a".repeat(64) } } } });
+    const draft = await createAgreementDraft(t.ctx, {
+      primaryCompanyId: t.primary.id,
+      relatedCompanyIds: [],
+      templateId: t.template.id,
+      agreementDate: "2026-11-25",
+      effectiveDate: null,
+      termMonths: 12,
+      representativeOfficerIds: [t.officer.id],
+      signerOfficerIds: [t.officer.id],
+      items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+    });
+    await expect(generateEngagementLetter(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow("is a Word partial, which Oakportal can't fill in yet.");
+  });
+
+  it("will not make such a letter without an agreement (the generation wizard sends people to New agreement)", async () => {
+    const t = await setup("wa-noagr", ["company.name", "agreement.feeTable"]);
+    const sources = (await listGenerationSources(t.ctx)).templates.find((item) => item.id === t.template.id);
+    expect(sources?.wordNeeds).toEqual(["an agreement (use New agreement)"]);
+    const started = await startGenerationBatch(t.ctx, { templateIds: [t.template.id], companyIds: [t.primary.id], masterValues: {} });
+    const result = await renderBatchItem(t.ctx, { batchId: started.batchId, itemId: started.items[0]!.itemId });
+    expect(result.status).toBe("FAILED");
+    expect(result.message).toContain("can only be made for an agreement");
   });
 
   it("will not finalise a Word-only document, and says why", async () => {

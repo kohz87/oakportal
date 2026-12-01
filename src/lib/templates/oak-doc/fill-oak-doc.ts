@@ -1,6 +1,7 @@
 import { ValidationError } from "@/lib/errors";
 import { cleanWordTables } from "./clean-word-tables";
 import { composeResolutions } from "./compose-resolutions";
+import { fillAgreementSlots } from "./fill-agreement-slots";
 import { isItemFieldTag } from "./is-item-field-tag";
 import { moveEdgeText } from "./move-edge-text";
 import { openDocxZip } from "./open-docx-zip";
@@ -15,7 +16,8 @@ import { resolveRepeaters } from "./resolve-repeaters";
 import { resolveScalarFields } from "./resolve-scalar-fields";
 import { serialiseWordXml } from "./serialise-word-xml";
 
-// Fills an Oakcloud Word template the way Oakcloud does, in the same order: deleted fields cleared and edge text moved out, numbered
+// Fills an Oakcloud Word template the way Oakcloud does, in the same order: an engagement letter's services, fees and companies slots
+// filled from its agreement, deleted fields cleared and edge text moved out, numbered
 // resolutions composed, conditions on company fields, repeating sections (with the conditions on each item's own fields), leftover item
 // conditions, then the plain fields. Conditions, sections and fields work in the document, headers and footers alike. A last pass keeps
 // the tables valid for Word. Returns the filled file, the field tags that had no value (their controls keep their placeholder text), and
@@ -28,6 +30,7 @@ export async function fillOakDoc(bytes: Uint8Array, fill: OakDocFill): Promise<O
   const blanked = new Set<string>();
   for (const name of readDocxParts(zip)) {
     const part = parseWordXml((await readZipPart(zip, name)) ?? "");
+    fillAgreementSlots(part.doc, fill.agreement);
     pruneDeletedFields(part.doc);
     moveEdgeText(part.doc);
     if (name === "word/document.xml") composeResolutions(part.doc, fill.values["resolution.items"] ?? "");

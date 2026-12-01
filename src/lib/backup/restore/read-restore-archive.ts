@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { backupModelNames } from "../backup-models";
 import { MANIFEST_ENTRY } from "../backup-format";
 import { dataEntryName } from "../data-entry-name";
-import { isTemplateAssetKey } from "@/server/migration-import/template-files/is-template-asset-key";
+import { isRestorableWordFileKey } from "./is-restorable-word-file-key";
 import { fileEntryName } from "../file-entry-name";
 import { templateFileEntryName } from "../template-file-entry-name";
 import { manifestSchema } from "../manifest-schema";
@@ -54,7 +54,7 @@ export function readRestoreArchive(gzipped: Uint8Array, workspaceId: string, max
   const templateFiles = new Map<string, Uint8Array>();
   for (const file of manifest.templateFiles) {
     const bytes = byName.get(file.entry);
-    if (!bytes || file.entry !== templateFileEntryName(file.key) || !isTemplateAssetKey(workspaceId, file.key)) throw new Error(DAMAGED);
+    if (!bytes || file.entry !== templateFileEntryName(file.key) || !isRestorableWordFileKey(workspaceId, file.key, rows.GeneratedDocument ?? [])) throw new Error(DAMAGED);
     if (bytes.byteLength !== file.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== file.sha256) {
       throw new Error("A template file in this backup does not match its checksum, so it is not restored.");
     }

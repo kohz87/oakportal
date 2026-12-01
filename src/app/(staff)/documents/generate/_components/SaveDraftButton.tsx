@@ -21,8 +21,8 @@ export function SaveDraftButton({ state, draftId, disabled, onSaved }: SaveDraft
   async function save() {
     setSaving(true);
     const sent = state;
-    const { step, templateIds, companyIds, category, query, masterValues } = sent;
-    const result = await saveWizardDraftAction({ id: draftId ?? undefined, state: { step, templateIds, companyIds, category, query, masterValues } });
+    const { step, templateIds, companyIds, category, query, masterValues, personAnswers } = sent;
+    const result = await saveWizardDraftAction({ id: draftId ?? undefined, state: { step, templateIds, companyIds, category, query, masterValues, personAnswers } });
     setSaving(false);
     if (result.ok) {
       onSaved(result.id, sent);

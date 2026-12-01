@@ -64,12 +64,12 @@ describe("saving what a Word template needs", () => {
   });
 
   it("does not scan a file it could not read again for a while", async () => {
-    const { staff, template } = await oneTemplate("bf-fail", new TextEncoder().encode("this is not a zip"), ["company.name", "item.fee"]);
+    const { staff, template } = await oneTemplate("bf-fail", new TextEncoder().encode("this is not a zip"), ["company.name", "oakdoc.partial:x"]);
     const row = await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } });
     const first = scans.count;
-    expect(await ensureUnsupportedTags(staff.ctx, { id: template.id, contentJson: row.contentJson })).toEqual(["item.fee"]);
+    expect(await ensureUnsupportedTags(staff.ctx, { id: template.id, contentJson: row.contentJson })).toEqual(["oakdoc.partial:x"]);
     expect(scans.count).toBe(first + 1);
-    expect(await ensureUnsupportedTags(staff.ctx, { id: template.id, contentJson: row.contentJson })).toEqual(["item.fee"]);
+    expect(await ensureUnsupportedTags(staff.ctx, { id: template.id, contentJson: row.contentJson })).toEqual(["oakdoc.partial:x"]);
     expect(scans.count).toBe(first + 1);
   });
 });

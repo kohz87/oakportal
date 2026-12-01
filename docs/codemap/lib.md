@@ -1064,3 +1064,52 @@ src/lib/sort/sort-rows.ts — Sorts rows by a column, case-insensitive, empty va
 src/lib/sort/sort-types.ts — The sort state type (key and direction)
 src/lib/sort/prune-selection.test.ts — Tests pruning the selection
 src/lib/sort/prune-selection.ts — Keeps only the ticked ids that are still on screen
+
+## word template extras (per-person answers, agreement slots)
+src/lib/templates/oak-doc/agreement-prototype-tags.ts — The tags of the layout pieces a Word letter's fee and company slots may hold. The renderer copies them for each company, service and charge and fills them; they never survive in the finished document.
+src/lib/templates/oak-doc/agreement-slots.test.ts — Tests for an engagement letter's services, fees and companies.
+src/lib/templates/oak-doc/apply-person-answers.ts — Adds each person's answers to their item as the "item.<key>" values the section prints. Every question the section asks is set, blank when it has no answer, so a condition on it is false rather than unknown.
+src/lib/templates/oak-doc/build-default-fee-table.ts — The standard fee table, for a letter whose fee slot holds no layout of its own: a Description and Fee header, then each company's name (underlined) with its fees under it, a blank row between companies.
+src/lib/templates/oak-doc/fill-agreement-slots.ts — Fills the three slots of an engagement letter in one part: the services (each scope of work in the slot's formatting), the fee table (the template's own layout, or the standard table) and the list of companies.
+src/lib/templates/oak-doc/fill-person-answers.ts — The sections' items with each person's answers to the template's per-person questions added, and what is wrong with the answers. People are matched by the key their name gives them in the section's list.
+src/lib/templates/oak-doc/fill-prototype-field.ts — Writes a value into every field control of a copied layout block that has this tag, and unwraps the control so only the text stays.
+src/lib/templates/oak-doc/fill-sow-row.ts — Fills one service's row of a fee layout.
+src/lib/templates/oak-doc/find-controls-tagged.ts — The content controls below the root whose tag is one of the given tags, in document order.
+src/lib/templates/oak-doc/find-person-field-slots.ts — Every per-person field ("item.<key>") control below the root, with the repeating section it sits in. A control outside any section has no people to answer for and is left out.
+src/lib/templates/oak-doc/format-person-answer.ts — What an answer prints: a number grouped ("12,500"), an amount as money ("S$1,234.00"), a date as "1 Dec 2026" (with the calendar date behind it, for the field's own date pattern).
+src/lib/templates/oak-doc/html-align.ts — The alignment an element's style asks for ("text-align: justify" is Word's "both"), or undefined.
+src/lib/templates/oak-doc/html-block-nodes.ts — The Word paragraphs and tables of agreement wording (the HTML a scope of work is written in): paragraphs, headings (bold, kept with the next paragraph), bullet and numbered lists (a marker and a hanging indent, nested lists indent
+src/lib/templates/oak-doc/html-inline-runs.ts — The runs of one line of agreement wording: text (spaces collapsed as a browser would), line breaks, and the bold, italic, underline and strike-through the markup asks for.
+src/lib/templates/oak-doc/html-line-runs.ts — The runs of a line, with the spaces a browser would not show at its start and end dropped. Empty for a line of nothing but spaces.
+src/lib/templates/oak-doc/html-paragraph.ts — One paragraph of agreement wording in the slot's paragraph formatting (its font, spacing and alignment), with the indent, alignment and page break the wording asks for.
+src/lib/templates/oak-doc/html-run.ts — One run of agreement wording: some text (or a line break) in the slot's run formatting, with the marks the wording asks for.
+src/lib/templates/oak-doc/html-table-node.ts — An HTML table in agreement wording as a Word table: single borders, columns of equal width, each cell holding its own paragraphs.
+src/lib/templates/oak-doc/html-table-rows.ts — The rows of an HTML table, whether they sit directly in it or in its head, body or foot.
+src/lib/templates/oak-doc/html-to-word-blocks.ts — The wording of a scope of work (HTML) as Word paragraphs and tables, set in the formatting of the slot it goes into.
+src/lib/templates/oak-doc/insert-before-node.ts — Puts a node in the same parent, just before another node.
+src/lib/templates/oak-doc/is-agreement-tag.ts — True for a control that belongs to an engagement letter: the services, fees and companies slots (and the pieces of the layouts inside them), the per-service controls, and the repeating list of the agreement's companies with its fi
+src/lib/templates/oak-doc/is-html-block-tag.ts — True for an element that is a block of its own, not part of a line of text.
+src/lib/templates/oak-doc/normalise-label.ts — A label compared as people read it: same letters whatever the spacing, width forms or case.
+src/lib/templates/oak-doc/oak-doc-agreement-types.ts — A company the agreement covers.
+src/lib/templates/oak-doc/paragraph-holding.ts — The paragraph a field control sits in (the first control with this tag below the root), if any.
+src/lib/templates/oak-doc/paragraph-id-source.ts — Fresh ids for copied content: control ids above any in the part, and Word paragraph ids not yet used in it.
+src/lib/templates/oak-doc/paragraph-property-order.ts — The order Word expects the properties of a paragraph in (a property out of this order can make Word refuse the file).
+src/lib/templates/oak-doc/parse-person-amount.ts — A typed amount ("0.05", "S$1,000.50", "1 000") as a number; null when it is not one.
+src/lib/templates/oak-doc/person-answers.test.ts — Tests for the questions a template asks about each person.
+src/lib/templates/oak-doc/person-field-label.ts — "certificate_no" to "Certificate no": a question's label when the template does not name it.
+src/lib/templates/oak-doc/person-field-types.ts — A per-person question a Word template asks (an "item.<key>" field inside a repeating section of people): the shares each person transfers, a certificate number.
+src/lib/templates/oak-doc/person-fields-by-section.ts — The questions of each section of people: the controls found in the file, named and typed by the template's own definitions where it has them (otherwise a plain text answer labelled from the key). In the order the file uses them.
+src/lib/templates/oak-doc/person-keys.ts — A stable key for each person in a list: their name in lower case, with "#2", "#3" for a repeated name. The questions and the document build the list the same way, so the key finds the same person.
+src/lib/templates/oak-doc/person-section-label.ts — A section of people in plain words: "repeat.directors" is "Directors", "repeat.contacts.corporate-secretary-to-be-appointed" is "Corporate secretary to be appointed", "repeat.officers.secretary" is "Secretary".
+src/lib/templates/oak-doc/read-person-field-definitions.ts — The per-person questions a template's stored field list defines (Oakcloud's "personField" entries): label, kind of answer, whether it is required and what it must add up to. Keyed "<section tag>|<key>". A damaged entry is ignored.
+src/lib/templates/oak-doc/render-entity-appendix.ts — The companies list of an engagement letter. A slot that holds a line with the name and UEN fields is repeated for each company, keeping its own numbering and formatting; an empty slot gets "1. Name (UEN: x)" lines.
+src/lib/templates/oak-doc/render-fee-prototype.ts — A fee layout the template owns: the fee slot holds one company group with one service row inside (and optionally a charge row inside that).
+src/lib/templates/oak-doc/render-service-sections.ts — The services of an engagement letter as Word paragraphs, set in the slot's own formatting (the slot's first paragraph and run are the model).
+src/lib/templates/oak-doc/replace-slot-control.ts — Replaces a block control (an agreement slot) by the given nodes.
+src/lib/templates/oak-doc/resolve-person-answers.ts — The answers to the per-person questions as they will print, and what is wrong with them: a required (or totalled) answer missing, a number that is not one, or numbers that do not add up to the shared value they must total.
+src/lib/templates/oak-doc/set-paragraph-property.ts — Sets one property of a paragraph's properties (w:pPr) in the place Word expects it, replacing the same property if it is there.
+src/lib/templates/oak-doc/word-table-cell.ts — One table cell of the standard fee table: some text (bold or underlined if asked) in a cell of the given width, spanning columns if asked.
+src/lib/templates/oak-doc/word-table-row.ts — A table row that does not split across pages (and repeats at the top of each page when it is the header).
+src/lib/templates/oak-doc/person-include-key.ts — The reserved answer that ticks a person into their section's list. A section with no one ticked lists everyone; with some ticked, only them.
+src/lib/templates/oak-doc/included-people.ts — The people who stay in a section's list: the ones ticked, or everyone when no one is ticked.
+src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.

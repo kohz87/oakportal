@@ -1,9 +1,5 @@
-// What a control tag needs that Oakportal cannot fill yet, in plain words, or null when it can be filled.
+// What a control tag needs that Oakportal cannot fill yet, in plain words, or null when it can be filled. (An engagement letter's slots
+// are filled from its agreement, and per-person fields from the answers given when generating, so neither is listed here.)
 export function unsupportedLabel(tag: string): string | null {
-  if (tag.startsWith("oakdoc.partial:")) return "reusable partials";
-  if (/^@?agreement\.(serviceSections|feeTable|entityAppendix|service\.item:)/.test(tag) || tag === "repeat.agreementEntities" || tag.startsWith("agreementEntity.")) {
-    return "agreement services and fees";
-  }
-  if (tag.startsWith("item.")) return "per-person answers";
-  return null;
+  return tag.startsWith("oakdoc.partial:") ? "reusable partials" : null;
 }

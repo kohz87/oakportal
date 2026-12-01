@@ -898,3 +898,9 @@ scripts/deadlines/lib/write-regenerate-audit.ts — Writes the per-workspace aud
 tests/integration/deadline-regeneration.test.ts — Service copied in without rule rows gets rules and deadlines, linking, displays and the regeneration script
 tests/scripts/regenerate-args.test.ts — Reads the regeneration script arguments
 tests/integration/list-sorting.test.ts — Integration test: company and contact lists sort without regard to capitals and by column, across pages
+
+## word template extras tests
+tests/integration/generated-document-imported-word.test.ts — Tests for the Word file an Oakcloud generated document was imported with.
+tests/integration/word-template-person-answers.test.ts — Tests for per-person answers for a Word template.
+tests/migration/template-files/generated-files.test.ts — Tests for collectGeneratedAssets.
+scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The Word file each generated document of the source workspace points at.

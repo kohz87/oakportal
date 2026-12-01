@@ -36,6 +36,8 @@ export type AgreementRowItem = {
   startDate: Date;
   endDate: Date | null;
   fieldValues: unknown;
+  sowPartialId: string;
+  partialContentSnapshot: string;
   partialPlaceholdersSnapshot: unknown;
   entityLinks: { agreementEntity: { companyId: string } }[];
   feeLines: {

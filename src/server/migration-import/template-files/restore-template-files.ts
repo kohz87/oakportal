@@ -3,9 +3,10 @@ import { openOakcloudBackup } from "../oakcloud-backup/open-oakcloud-backup";
 import { restoreWorkspaceTemplateFiles } from "./restore-workspace-template-files";
 import type { TemplateFilesRestoreResult } from "./template-files-restore-result";
 
-const NONE = { found: 0, copied: 0, present: 0, differs: 0, missing: 0, tooLarge: 0, mismatch: 0, refused: 0 };
+const ZERO = { found: 0, copied: 0, present: 0, differs: 0, missing: 0, tooLarge: 0, mismatch: 0, refused: 0 };
+const NONE = { templates: ZERO, generated: ZERO };
 
-// Opens the backup (a wrong password or damaged file throws) and copies the template files that are missing from storage for the
+// Opens the backup (a wrong password or damaged file throws) and copies the Word files (templates, partials, generated documents) missing from storage for the
 // one workspace the person is acting in, if the backup holds it. Other workspaces in the backup are only counted. Existing files are
 // never replaced and no database row changes.
 export async function restoreTemplateFiles(input: { backupPath: string; password: string; stagingRoot: string; workspaceId: string }): Promise<TemplateFilesRestoreResult> {

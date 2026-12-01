@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { findTemplatesAskingPeople } from "@/server/generation/person-answers/find-templates-asking-people";
 import { listTemplates } from "@/server/templates/list-templates";
 import { TEMPLATE_CATEGORIES } from "@/server/templates/schemas";
 import { toAgentTemplate } from "../output/to-agent-template";
@@ -13,6 +14,7 @@ export const listTemplatesTool = defineMcpTool({
   },
   run: async (ctx, args) => {
     const rows = await listTemplates(ctx, args);
-    return rows.filter((row) => row.isActive && !row.wordFileMissing && row.wordNeeds.length === 0).map(toAgentTemplate);
+    const asking = await findTemplatesAskingPeople(ctx, rows.filter((row) => row.wordTemplate).map((row) => row.id));
+    return rows.filter((row) => row.isActive && !row.wordFileMissing && row.wordNeeds.length === 0 && !row.wordNeedsAgreement && !asking.has(row.id)).map(toAgentTemplate);
   },
 });
