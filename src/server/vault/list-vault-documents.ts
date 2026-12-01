@@ -30,6 +30,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
       const select = {
         id: true,
         fileName: true,
+        originalFileName: true,
         documentType: true,
         category: true,
         subCategory: true,
@@ -58,6 +59,7 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
     return {
       id: row.id,
       fileName: maskIdText(row.fileName),
+      originalFileName: maskIdText(row.originalFileName),
       documentType: row.documentType,
       category: row.category,
       subCategory: row.subCategory,

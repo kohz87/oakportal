@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EmptyState, Icon, Pill } from "@/components/ui";
 import { REVEAL_ROW_EVENT } from "@/components/ui/reveal-new-row";
 import { accountTypeLabel } from "@/server/coa/account-type-label";
@@ -21,11 +21,13 @@ export interface AccountTreeProps {
   /** The words for an empty tree: a search that matched nothing, or a chart with no accounts yet. */
   emptyTitle?: string;
   emptyHint?: string;
+  /** A button under the empty text, such as Clear search. */
+  emptyAction?: ReactNode;
 }
 
 // The chart as the mockup's accordion: one row per heading account (type and System pills, "N accounts"), one open at a
 // time (the first by default), with its accounts indented under it. A heading has its own edit pen, so renaming it needs no menu. A child row opens its edit dialog on click.
-export function AccountTree({ groups, accounts, companies, openAll = false, totalCounts, emptyTitle = "No accounts yet", emptyHint = "Use Add account to start your chart of accounts." }: AccountTreeProps) {
+export function AccountTree({ groups, accounts, companies, openAll = false, totalCounts, emptyTitle = "No accounts yet", emptyHint = "Use Add account to start your chart of accounts.", emptyAction }: AccountTreeProps) {
   const [openId, setOpenId] = useState<string | null>(groups[0]?.root.id ?? null);
   // A new account is searched for by id (see revealNewRow); when it lands in a group that is closed, that group opens.
   useEffect(() => {
@@ -39,7 +41,7 @@ export function AccountTree({ groups, accounts, companies, openAll = false, tota
     document.addEventListener(REVEAL_ROW_EVENT, openHome);
     return () => document.removeEventListener(REVEAL_ROW_EVENT, openHome);
   }, [groups]);
-  if (groups.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} />;
+  if (groups.length === 0) return <EmptyState title={emptyTitle} description={emptyHint} action={emptyAction} />;
   return (
     <div className="list">
       {groups.map(({ root, count, children }) => {

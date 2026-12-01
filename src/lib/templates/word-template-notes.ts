@@ -1,5 +1,7 @@
 // What staff are told about a template that came from Oakcloud as a Word file.
 export const WORD_TEMPLATE_LABEL = "Word template (from Oakcloud)";
+// The short form used inside a pick list, where the full label would nest brackets.
+export const WORD_TEMPLATE_SHORT_LABEL = "Word · from Oakcloud";
 export const WORD_TEMPLATE_HINT = "Its Word file hasn't been imported yet.";
 export const WORD_TEMPLATE_MISMATCH_HINT = "Its Word file doesn't match its record.";
 export const WORD_TEMPLATE_PREVIEW_REFUSAL = "Word templates can't be previewed as a PDF here. Generate a document from the template to see the result.";

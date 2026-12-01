@@ -234,6 +234,52 @@ describe("auth hardening", () => {
     expect(fresh.passwordHash).toBe(before.passwordHash);
   }, TIMEOUT);
 
+  it("records a failed sign-in in every workspace the person belongs to, so each Failed logins card counts it", async () => {
+    const { ws, role, user } = await setupMember();
+    const other = await makeWorkspace("auth-second");
+    const otherRole = await makeRole(other.id, [["companies", "READ"]]);
+    await makeMembership(user.id, other.id, otherRole.id);
+    await signIn({ email: user.email, password: "Wrong-Secret-Value-2" });
+    expect(role.id).not.toBe(otherRole.id);
+    for (const id of [ws.id, other.id])
+      expect(await db.auditLog.count({ where: { workspaceId: id, action: "SIGN_IN_FAILED" } })).toBe(1);
+  }, TIMEOUT);
+
+  it("writes no failed-sign-in row for a suspended membership or a suspended workspace", async () => {
+    const { ws, user } = await setupMember();
+    const held = await makeWorkspace("auth-suspended-member");
+    const heldRole = await makeRole(held.id, [["companies", "READ"]]);
+    await db.membership.create({ data: { userId: user.id, workspaceId: held.id, roleId: heldRole.id, status: "SUSPENDED" } });
+    const off = await makeWorkspace("auth-suspended-ws");
+    await db.workspace.update({ where: { id: off.id }, data: { status: "SUSPENDED" } });
+    const offRole = await makeRole(off.id, [["companies", "READ"]]);
+    await makeMembership(user.id, off.id, offRole.id);
+    await signIn({ email: user.email, password: "Wrong-Secret-Value-3" });
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "SIGN_IN_FAILED" } })).toBe(1);
+    for (const id of [held.id, off.id]) expect(await db.auditLog.count({ where: { workspaceId: id, action: "SIGN_IN_FAILED" } })).toBe(0);
+  }, TIMEOUT);
+
+  it("keeps the email out of every failed-sign-in row and names the actor Failed sign-in in each workspace", async () => {
+    const { ws, user } = await setupMember();
+    const other = await makeWorkspace("auth-second-row");
+    const otherRole = await makeRole(other.id, [["companies", "READ"]]);
+    await makeMembership(user.id, other.id, otherRole.id);
+    await signIn({ email: user.email, password: "Wrong-Secret-Value-4", ip: "203.0.113.9" });
+    for (const id of [ws.id, other.id]) {
+      const row = await db.auditLog.findFirstOrThrow({ where: { workspaceId: id, action: "SIGN_IN_FAILED" } });
+      expect(row.actorName).toBe("Failed sign-in");
+      expect(row.actorId).toBeNull();
+      expect(row.resourceId).toBe(user.id);
+      expect(JSON.stringify(row)).not.toContain(user.email);
+    }
+  }, TIMEOUT);
+
+  it("writes no audit row at all for an unknown email", async () => {
+    const before = await db.auditLog.count({ where: { action: "SIGN_IN_FAILED" } });
+    await signIn({ email: "nobody." + uniqueSuffix() + "@kopi.example", password: "Wrong-Secret-Value-5" });
+    expect(await db.auditLog.count({ where: { action: "SIGN_IN_FAILED" } })).toBe(before);
+  }, TIMEOUT);
+
   it("audits a failed sign-in, a reset request and a sign-out without the password", async () => {
     const { ws, user } = await setupMember();
     await signIn({ email: user.email, password: "Wrong-Secret-Value-1", ip: "203.0.113.7" });

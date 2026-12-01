@@ -33,6 +33,18 @@ export function WizardReviewStep({ rows, missing, personProblems, checkingPeople
       subtitle={rows.length + (rows.length === 1 ? " draft" : " drafts")}
       actions={missing.length > 0 ? <Pill tone="amber">{missing.length} missing</Pill> : undefined}
     >
+      {/* The button comes first so it stays put when the warnings below it appear or go away. */}
+      <div className="acts">
+        {finished ? (
+          <ButtonLink href={batchId ? generatedBatchHref(batchId) : "/documents/generated"} variant="primary">
+            Open generated documents
+          </ButtonLink>
+        ) : (
+          <Button variant="primary" onClick={onGenerate} disabled={running || rows.length === 0 || personProblems.length > 0 || checkingPeople}>
+            {running ? "Generating…" : "Generate " + rows.length + (rows.length === 1 ? " draft" : " drafts")}
+          </Button>
+        )}
+      </div>
       {missing.length > 0 ? (
         <p className="mut">
           Still empty: {missing.map(fieldLabel).join(", ")}. The drafts show highlighted placeholders until these are filled in. Go back to Configure to add them.
@@ -56,17 +68,6 @@ export function WizardReviewStep({ rows, missing, personProblems, checkingPeople
           {error}
         </p>
       ) : null}
-      <div className="acts">
-        {finished ? (
-          <ButtonLink href={batchId ? generatedBatchHref(batchId) : "/documents/generated"} variant="primary">
-            Open generated documents
-          </ButtonLink>
-        ) : (
-          <Button variant="primary" onClick={onGenerate} disabled={running || rows.length === 0 || personProblems.length > 0 || checkingPeople}>
-            {running ? "Generating…" : "Generate " + rows.length + (rows.length === 1 ? " draft" : " drafts")}
-          </Button>
-        )}
-      </div>
     </Card>
   );
 }

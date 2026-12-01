@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui";
+import { Card, Pill } from "@/components/ui";
 import type { BackupLockStatus } from "@/server/backups/lock/get-backup-lock-status";
 import { formatLockDate } from "../../_lib/format-lock-date";
 import { BackupLockDialog } from "./BackupLockDialog";
@@ -10,7 +10,7 @@ export function BackupLockCard({ status }: { status: BackupLockStatus }) {
     ? `Changed ${formatLockDate(status.changedAt)}; every new backup is locked with it`
     : "Not set. Backups are not locked.";
   return (
-    <Card title="Backup password" subtitle={subtitle}>
+    <Card title="Backup password" subtitle={subtitle} actions={status.locked ? undefined : <Pill tone="amber">No password</Pill>}>
       <BackupLockDialog locked={status.locked} />
     </Card>
   );

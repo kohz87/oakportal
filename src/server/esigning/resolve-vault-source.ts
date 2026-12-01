@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { readStoredFile } from "@/lib/storage/read-file";
@@ -14,11 +15,11 @@ export async function resolveVaultSource(ctx: Ctx, vaultDocumentId: string): Pro
   await requirePermission(ctx, "vault", "read");
   const document = await getScopedDb(ctx).document.findFirst({
     where: { id: vaultDocumentId, deletedAt: null },
-    select: { id: true, fileName: true, fileId: true, category: true, companyId: true, createdAt: true },
+    select: { id: true, fileName: true, originalFileName: true, fileId: true, category: true, companyId: true, createdAt: true },
   });
   if (!document) throw new NotFoundError("Vault document not found.");
   const { bytes } = await readStoredFile(ctx, document.fileId);
   const companyName = document.companyId ? ((await loadCompanyNames(ctx, [document.companyId])).get(document.companyId) ?? null) : null;
-  const readable = readableFileName({ fileName: document.fileName, category: document.category, companyName, createdAt: document.createdAt });
-  return { fileName: readable === document.fileName ? document.fileName : readable + ".pdf", bytes, vaultDocumentId: document.id, generatedDocumentId: null };
+  const readable = readableFileName({ fileName: document.fileName, originalFileName: maskIdText(document.originalFileName), category: document.category, companyName, createdAt: document.createdAt });
+  return { fileName: readable === document.fileName || readable === maskIdText(document.originalFileName) ? readable : readable + ".pdf", bytes, vaultDocumentId: document.id, generatedDocumentId: null };
 }

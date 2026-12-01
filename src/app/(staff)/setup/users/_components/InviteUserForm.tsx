@@ -22,6 +22,8 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
   useEffect(() => {
     if (state?.ok && state.emailSent) onDone();
   }, [state, onDone]);
+  // No role is pre-selected: the person sending the invite has to pick one on purpose.
+  const roleChoices: SelectOption[] = [{ value: "", label: "Choose a role", disabled: true }, ...roles];
   const errors = state && !state.ok ? state.fieldErrors : {};
   const notSent = state?.ok === true && !state.emailSent;
   return (
@@ -35,7 +37,7 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
       </Field>
       <FieldMessages messages={errors.email} />
       <Field label="Role">
-        <SelectInput name="roleId" options={roles} />
+        <SelectInput name="roleId" options={roleChoices} defaultValue="" required />
       </Field>
       <FieldMessages messages={errors.roleId} />
       {notSent ? (

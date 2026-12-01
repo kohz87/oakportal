@@ -350,7 +350,7 @@ src/app/(staff)/setup/calendar/actions/remove-holiday-action.ts — Removes a ho
 src/app/(staff)/setup/calendar/actions/update-weekend-days-action.ts — Saves the weekend days of a calendar
 
 ## src/app/(staff)/setup/catalog
-src/app/(staff)/setup/catalog/page.tsx — Service catalog: families with their variants, scope of work and default fees
+src/app/(staff)/setup/catalog/page.tsx — Service catalog: families with their variants, scope of work and default fees, with a search over families and variants
 
 ## src/app/(staff)/setup/catalog/_components
 src/app/(staff)/setup/catalog/_components/ArchiveButton.tsx — Button that archives a family or variant, after a confirmation dialog
@@ -370,6 +370,8 @@ src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog list
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
 src/app/(staff)/setup/catalog/_lib/cadence-label.ts — Cadence as the catalog shows it
+src/app/(staff)/setup/catalog/_lib/filter-families-by-search.ts — the service families matching a search on family or variant name, code or description
+src/app/(staff)/setup/catalog/_lib/filter-families-by-search.test.ts — Test: the catalog search
 src/app/(staff)/setup/catalog/_lib/default-fee-text.test.ts — test
 src/app/(staff)/setup/catalog/_lib/default-fee-text.ts — default fee text for a variant
 src/app/(staff)/setup/catalog/_lib/describe-rule-defaults.test.ts — Tests for describeRuleDefaults

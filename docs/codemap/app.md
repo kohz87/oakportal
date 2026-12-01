@@ -1288,7 +1288,7 @@ src/app/(staff)/money/billing/_components/BillingRowActions.tsx — Waive button
 src/app/(staff)/money/billing/_components/BillingRowCell.tsx — company cell whose click opens a details dialog (fee line, period, amount, status, invoice reference) with Defer, Enter quantity and Reopen
 src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search box plus a "…" menu holding the company, family and date filters.
 src/app/(staff)/money/billing/_components/BillingSelectionProvider.tsx — holds ticked rows for head button and table (toggle, set all, clear)
-src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts
+src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts, in two groups: outcomes (Open, Billed, Waived, Cancelled, All) and open timings (Upcoming, Due, Overdue)
 src/app/(staff)/money/billing/_components/BillingTable.tsx — every row gets a checkbox (disabled unless open), "Select" label, company cell uses `BillingRowCell`.
 src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog naming the fee line, period and amount, with its form
 src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
@@ -1307,6 +1307,8 @@ src/app/(staff)/money/billing/_components/OccurrenceSummary.tsx — Company, ser
 src/app/(staff)/money/billing/_components/billing-pieces.test.tsx — Test: select-all counts open lines only; the line summary shows fee line, period and amount
 
 ## src/app/(staff)/money/billing/_lib
+src/app/(staff)/money/billing/_lib/billing-tab-groups.ts — the billing status tabs in two groups: outcomes, and the open timings
+src/app/(staff)/money/billing/_lib/billing-tab-groups.test.ts — Test: the two tab groups cover every status once
 src/app/(staff)/money/billing/_lib/billing-clear-href.ts — The billing view for this tab with no search and no filters
 src/app/(staff)/money/billing/_lib/billing-columns.ts — column options and defaults
 src/app/(staff)/money/billing/_lib/billing-filter-items.test.ts — Tests for billingFilterItems and billingClearHref
@@ -1383,6 +1385,7 @@ src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form: cu
 src/app/(staff)/money/fx/_components/RateFilters.tsx — labelled Filters popover (currency, source, date range)
 src/app/(staff)/money/fx/_components/RateRowActions.tsx — currency cell that opens the manual-rate edit dialog.
 src/app/(staff)/money/fx/_components/SyncButtons.tsx — The two MAS sync buttons, shown unavailable until the MAS import is switched on
+src/app/(staff)/money/fx/_components/SyncButtons.test.tsx — Test: both sync buttons are off and say why
 src/app/(staff)/money/fx/_components/RateFreshnessBanner.tsx — Warning when the MAS rates are out of date, with the last import time
 src/app/(staff)/money/fx/_components/RateViewSwitch.tsx — Switch between all rates and the latest rate per currency
 
@@ -1774,6 +1777,7 @@ src/app/(staff)/setup/users/_components/ChangeRoleForm.tsx — role select form
 src/app/(staff)/setup/users/_components/EditMemberDialog.tsx — Edit user dialog (role, suspend, remove)
 src/app/(staff)/setup/users/_components/InviteUserDialog.tsx — opens the invite form
 src/app/(staff)/setup/users/_components/InviteUserForm.tsx — name, email and role form
+src/app/(staff)/setup/users/_components/InviteUserForm.test.tsx — Test: the role starts on a disabled "Choose a role" and is required
 src/app/(staff)/setup/users/_components/MemberIdentity.tsx — avatar, name and email cell
 src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
 src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal

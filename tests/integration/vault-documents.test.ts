@@ -78,6 +78,17 @@ describe("listVaultDocuments", () => {
     expect(byName.rows.map((row) => row.fileName)).toEqual(["Receipt.png"]);
   });
 
+  it("masks an ID number in the original file name and finds a document by that name", async () => {
+    const { user, receipt } = await seed();
+    await db.document.update({ where: { id: receipt }, data: { originalFileName: "Passport scan S1234567A.png" } });
+    const list = await listVaultDocuments(user.ctx, { withCounts: true, q: "passport scan" });
+    expect(list.rows.map((row) => row.id)).toEqual([receipt]);
+    expect(list.rows[0]!.originalFileName).toBe("Passport scan S••••567A.png");
+    expect(JSON.stringify(list.rows)).not.toContain("1234567");
+    const byNumber = await listVaultDocuments(user.ctx, { withCounts: true, q: "S1234567A" });
+    expect(byNumber.rows).toEqual([]);
+  });
+
   it("filters by company and category and counts the queue tiles over the whole vault", async () => {
     const { user, agreement, receipt, invoice } = await seed();
     const byCompany = await listVaultDocuments(user.ctx, { withCounts: true, companyId: (await getVaultDocument(user.ctx, agreement)).document.companyId });

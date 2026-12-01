@@ -4,6 +4,7 @@ import { toQueueRow, type VaultListRow } from "./to-queue-row";
 const base: VaultListRow = {
   id: "d1",
   fileName: "Tenancy agreement 2024.pdf",
+  originalFileName: "Tenancy agreement 2024.pdf",
   documentType: "PDF",
   category: "CONTRACTS",
   subCategory: null,
@@ -37,8 +38,10 @@ describe("toQueueRow", () => {
 
   it("shows a readable name for a file that is only a code, and keeps a normal name", () => {
     expect(toQueueRow(base).displayName).toBe("Tenancy agreement 2024.pdf");
-    const coded = toQueueRow({ ...base, fileName: "39fa0ed3-5b1c-4e0a-9d7e-0c2b1a3f4e5d.pdf" });
+    const coded = toQueueRow({ ...base, fileName: "39fa0ed3-5b1c-4e0a-9d7e-0c2b1a3f4e5d.pdf", originalFileName: "39fa0ed3-5b1c-4e0a-9d7e-0c2b1a3f4e5d.pdf" });
     expect(coded.displayName).toBe("Contracts · Kopi Lane Holdings · 25 Nov 2026");
+    const renamed = toQueueRow({ ...base, fileName: "39fa0ed3-5b1c-4e0a-9d7e-0c2b1a3f4e5d.pdf", originalFileName: "Signed lease.pdf" });
+    expect(renamed.displayName).toBe("Signed lease.pdf");
     expect(coded.fileName).toBe("39fa0ed3-5b1c-4e0a-9d7e-0c2b1a3f4e5d.pdf");
   });
 
