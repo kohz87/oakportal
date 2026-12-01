@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { formatDateTime } from "@/lib/time/format";
 import { htmlToPdf } from "@/lib/pdf/html-to-pdf";
+import { attachmentNames } from "./attachment-names";
 import { buildResponsePdfHtml } from "./build-response-pdf-html";
 import { getSubmission } from "./get-submission";
 import { responseAnswerText } from "./response-answer-text";
@@ -20,7 +21,7 @@ export async function renderResponsePdf(ctx: Ctx, input: { formId: string; submi
     submittedAt: formatDateTime(submission.submittedAt),
     companyName,
     answers: rows,
-    attachments: files.map((file) => file.fileName),
+    attachments: [...attachmentNames(files, (key) => fields.find((field) => field.key === key)?.label ?? null).values()],
   });
   const bytes = await htmlToPdf({ html, pageSize: "A4", margins: { top: 18, right: 16, bottom: 18, left: 16 } });
   const safe = (submission.respondentName ?? "response").replace(/[^A-Za-z0-9 _-]/g, "").trim() || "response";

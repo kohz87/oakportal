@@ -1,7 +1,7 @@
 import type { FormField } from "@/generated/prisma/client";
 import { readFieldOptions } from "@/server/forms/field-options";
 import { parseFieldCondition } from "@/server/forms/parse-field-condition";
-import type { EditableField } from "../_components/FieldGeneralForm";
+import type { EditableField } from "./editable-field";
 
 // The builder's view of one question: its options and condition read out of their Json columns.
 export function toEditableField(field: FormField): EditableField {

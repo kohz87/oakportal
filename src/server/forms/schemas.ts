@@ -25,6 +25,8 @@ export const updateFormSettingsSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(40)).max(10),
 });
 
+export const setFormSaveLaterSchema = z.object({ formId: idField, saveAndContinue: z.boolean() });
+
 export const addFormFieldSchema = z.object({
   formId: idField,
   type: z.enum(FIELD_TYPES),
@@ -47,6 +49,18 @@ export const updateFormFieldSchema = z.object({
   layoutWidth: z.union([z.literal(50), z.literal(100)]).optional(),
   choices: choiceList.optional(),
   condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+});
+
+// Everything the question panel saves at once. mapTo and presetId are left out when unchanged; null clears them.
+export const saveFormFieldSchema = z.object({
+  formId: idField,
+  fieldId: idField,
+  label: z.string().trim().min(1, "Give the question a label.").max(200),
+  isRequired: z.boolean(),
+  choices: choiceList.optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  mapTo: z.enum(MAPPING_KEYS).nullable().optional(),
+  presetId: idField.nullable().optional(),
 });
 
 export const removeFormFieldSchema = z.object({ formId: idField, fieldId: idField });
@@ -108,6 +122,8 @@ export const saveFormDraftSchema = z.object({
   answers: z.record(z.string(), z.unknown()),
   // ID-number questions whose saved value must be dropped rather than carried over (a wrong one was just typed).
   clearStoredKeys: z.array(z.string().max(200)).max(500).optional(),
+  // Set only by the server when a failed submit keeps what was typed: allowed even when the form does not offer saving.
+  recovery: z.boolean().optional(),
 });
 
 export const createContactFormLinkSchema = z.object({ formId: idField, contactId: idField });

@@ -15,11 +15,24 @@ describe("answerDisplay", () => {
     expect(answerDisplay("my_login_name", { type: "SHORT_TEXT" })).toBe("my_login_name");
     expect(answerDisplay("my_login_name")).toBe("my_login_name");
   });
-  it("leaves ordinary text, masks and files as they were", () => {
+  it("leaves ordinary text and masks as they were", () => {
     expect(answerDisplay("Mei Ling Tan")).toBe("Mei Ling Tan");
     expect(answerDisplay("not_a-real day")).toBe("not_a-real day");
     expect(answerDisplay({ masked: "S****567A" })).toBe("S****567A");
-    expect(answerDisplay([{}, {}])).toBe("2 files");
     expect(answerDisplay(null)).toBe("");
+  });
+  it("counts uploaded files only for a file question", () => {
+    expect(answerDisplay(["f1", "f2"], { type: "FILE_UPLOAD" })).toBe("2 files");
+  });
+  it("shows each entry of a repeating group, not a file count", () => {
+    const rows = [
+      { fullName: "Mei Ling Tan", role: "Director", shareholdingPercent: 60, dateOfBirth: "1980-03-04" },
+      { fullName: "Arjun Nair", role: "Shareholder", idNumber: { masked: "S••••421D" } },
+    ];
+    expect(answerDisplay(rows)).toBe(
+      "1. Full name: Mei Ling Tan, Role: Director, Shareholding percent: 60, Date of birth: 4 Mar 1980; 2. Full name: Arjun Nair, Role: Shareholder, ID number: S••••421D",
+    );
+    expect(answerDisplay([rows[0]])).toBe("Full name: Mei Ling Tan, Role: Director, Shareholding percent: 60, Date of birth: 4 Mar 1980");
+    expect(answerDisplay([{}, {}])).toBe("");
   });
 });

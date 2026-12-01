@@ -35,6 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
       templates={sources.templates}
       presets={sources.presets}
       companies={sources.companies}
+      sessionScope={ctx.userId + ":" + ctx.workspaceId}
       initialTemplateId={typeof preselected === "string" ? preselected : undefined}
       savedDrafts={drafts.map((draft) => ({ ...draft, updatedAt: draft.updatedAt.toISOString() }))}
       resume={resume}

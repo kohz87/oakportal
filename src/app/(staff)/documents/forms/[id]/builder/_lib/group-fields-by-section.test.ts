@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EditableField } from "../_components/FieldGeneralForm";
+import type { EditableField } from "./editable-field";
 import { groupFieldsBySection } from "./group-fields-by-section";
 
 const field = (id: string, type: EditableField["type"], label: string): EditableField => ({

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
+import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { Drawer } from "@/components/ui";
 import { Tabs } from "@/components/ui/Tabs";
+import { saveFormFieldAction } from "../actions/save-form-field-action";
+import type { FormActionState } from "../../../_lib/form-action-state";
 import { CHOICE_TYPES } from "../../../_lib/field-type-label";
-import { FieldGeneralForm, type EditableField } from "./FieldGeneralForm";
-import { FieldMappingForm } from "./FieldMappingForm";
-import { FieldPresetForm } from "./FieldPresetForm";
+import type { EditableField } from "../_lib/editable-field";
+import { FieldEditForm, type FieldEditTab } from "./FieldEditForm";
 import { FieldRowActions } from "./FieldRowActions";
 import type { FormPresetOption } from "./preset-option";
 
@@ -21,30 +23,28 @@ export interface FieldEditDrawerProps {
   isLast: boolean;
 }
 
-type DrawerTab = "general" | "mapping" | "options";
-
-// The drawer that edits one question, in tabs: wording and rules (with move and remove), the record mapping, and the
-// option list for choice questions.
+// The drawer that edits one question, in tabs: wording and rules, the record mapping, and the option list for choice
+// questions. All tabs belong to one form with one Save; move and remove sit under it.
 export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, presets, isFirst, isLast }: FieldEditDrawerProps) {
-  const [tab, setTab] = useState<DrawerTab>("general");
+  const [tab, setTab] = useState<FieldEditTab>("general");
+  // Held here, not in the form: the form starts again (new key) once the saved question changes, which would swallow the saved message.
+  const [state, formAction, pending] = useActionState<FormActionState, FormData>(saveFormFieldAction, null);
+  useSavedToast(state, "Question saved");
   if (!field) return null;
-  const tabs: { value: DrawerTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
-  if (CHOICE_TYPES.includes(field.type)) tabs.push({ value: "options", label: "Options" });
+  const hasOptions = CHOICE_TYPES.includes(field.type);
+  const tabs: { value: FieldEditTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
+  if (hasOptions) tabs.push({ value: "options", label: "Options" });
+  // A new key once the saved question changes, so the form starts again from what was saved.
+  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.condition]);
   return (
     <Drawer open={open} onClose={onClose} hideClose label={"Edit " + (field.label ?? "question")}>
       <div className="card-h">
         <h2>{field.label ?? "Question"}</h2>
         <button type="button" className="btn sm" onClick={onClose}>Close</button>
       </div>
-      <Tabs items={tabs} value={tab} onChange={(value) => setTab(value as DrawerTab)} label="Question settings" />
-      {tab === "general" ? (
-        <>
-          <FieldGeneralForm formId={formId} field={field} earlierFields={earlierFields} />
-          <FieldRowActions formId={formId} fieldId={field.id} isFirst={isFirst} isLast={isLast} />
-        </>
-      ) : null}
-      {tab === "mapping" ? <FieldMappingForm formId={formId} field={field} /> : null}
-      {tab === "options" ? <FieldPresetForm formId={formId} field={field} presets={presets} /> : null}
+      <Tabs items={tabs} value={tab} onChange={(value) => setTab(value as FieldEditTab)} label="Question settings" />
+      <FieldEditForm key={formKey} formId={formId} field={field} earlierFields={earlierFields} presets={presets} tab={tab} onTab={setTab} hasOptions={hasOptions} formAction={formAction} state={state} pending={pending} />
+      <FieldRowActions formId={formId} fieldId={field.id} isFirst={isFirst} isLast={isLast} />
     </Drawer>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHead } from "@/components/ui";
+import { Suspense } from "react";
+import { describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listFormCompletion } from "@/server/forms/list-form-completion";
@@ -11,6 +12,7 @@ import { FormStatusTabs } from "./_components/FormStatusTabs";
 import { FormsSideColumn } from "./_components/FormsSideColumn";
 import { NewFormButton } from "./_components/NewFormButton";
 import { PresetListsButton } from "./_components/PresetListsButton";
+import { matchFormSearch } from "./_lib/match-form-search";
 import { readTab } from "./_lib/read-tab";
 
 export const metadata: Metadata = { title: "Forms · Oakportal" };
@@ -22,13 +24,15 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const params = await props.searchParams;
   const ctx = await requireCtx();
   const active = readTab(params.status, TABS);
-  const [canCreate, forms, completion, recent, presets] = await Promise.all([
+  const search = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
+  const [canCreate, allForms, completion, recent, presets] = await Promise.all([
     hasPermission(ctx, "forms", "create"),
     listForms(ctx, { status: "all" }),
     listFormCompletion(ctx),
     listRecentSubmissions(ctx),
     listOptionPresets(ctx),
   ]);
+  const forms = allForms.filter((form) => matchFormSearch(form, search));
   const counts = {
     all: forms.length,
     draft: forms.filter((form) => form.status === "DRAFT").length,
@@ -37,12 +41,20 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   };
   const wanted = active === "all" ? null : active === "draft" ? "DRAFT" : active === "published" ? "PUBLISHED" : "ARCHIVED";
   const rows = wanted ? forms.filter((form) => form.status === wanted) : forms;
-  const isWarning = (form: (typeof forms)[number]) => form.status === "PUBLISHED" && form.fieldCount === 0;
+  const empty = describeEmpty({
+    noun: "forms",
+    search,
+    firstRun: {
+      title: active === "all" ? "No forms yet" : "No forms with this status",
+      hint: active === "all" ? "Use New form to build one, then publish it to get a public link." : "Try another tab.",
+    },
+  });
+  const isWarning = (form: (typeof allForms)[number]) => form.status === "PUBLISHED" && form.fieldCount === 0;
   return (
     <>
       <PageHead
         title="Forms"
-        subtitle="Multi-step forms with public links, drafts, uploads and AI review"
+        subtitle="Multi-step forms with public links, saved drafts and file uploads"
         actions={
           <>
             <PresetListsButton presets={presets.map((p) => ({ id: p.id, name: p.name, optionCount: p.optionCount }))} />
@@ -50,14 +62,18 @@ export default async function Page(props: { searchParams: Promise<Record<string,
           </>
         }
       />
-      <FormStatusTabs active={active} counts={counts} />
+      <div className="tools">
+        <Suspense fallback={null}>
+          <InlineSearch maxLength={200} placeholder="Search forms by name or tag" />
+        </Suspense>
+      </div>
+      <Suspense fallback={null}>
+        <FormStatusTabs active={active} counts={counts} />
+      </Suspense>
       <div className="row">
         <section className="grow frm-col">
           {rows.length === 0 ? (
-            <EmptyState
-              title={active === "all" ? "No forms yet" : "No forms with this status"}
-              description={active === "all" ? "Use New form to build one, then publish it to get a public link." : "Try another tab."}
-            />
+            <EmptyState title={empty.title} description={empty.hint} action={<EmptyClear empty={empty} href="/documents/forms" />} />
           ) : null}
           {rows.map((form) => (
             <FormListCard
@@ -75,7 +91,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
           ))}
         </section>
         <FormsSideColumn
-          warnings={forms.filter(isWarning).map((form) => ({ id: form.id, title: form.title }))}
+          warnings={allForms.filter(isWarning).map((form) => ({ id: form.id, title: form.title }))}
           recent={recent}
         />
       </div>

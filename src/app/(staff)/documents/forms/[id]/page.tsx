@@ -8,6 +8,8 @@ import { getForm } from "@/server/forms/get-form";
 import { listDrafts } from "@/server/forms/list-drafts";
 import { listSubmissions } from "@/server/forms/list-submissions";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
+import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
+import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { CopyLinkButton } from "../_components/CopyLinkButton";
 import { completionPercent } from "@/server/forms/completion-percent";
 import { FormOverviewStats } from "./_components/FormOverviewStats";
@@ -21,6 +23,7 @@ import { FormTabNav } from "../_components/FormTabNav";
 import { FORM_STATUS_LABEL } from "../_lib/form-status-tone";
 import { readTab } from "../_lib/read-tab";
 import { formatUpdatedAgo } from "../_lib/format-updated-ago";
+import { fieldCountText } from "../_lib/field-count-text";
 
 export const metadata: Metadata = { title: "Form · Oakportal" };
 
@@ -46,6 +49,9 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
   const responses = withSubmissionTimes(submissions);
   const drafts = withDraftTimes(draftRows);
   const url = buildFormPublicUrl(form.publicId);
+  const published = form.status === "PUBLISHED";
+  const settings = parseFormSettings(form.settings);
+  const hasAiConnector = (await loadDefaultConnector(ctx, "AI")) !== null;
   const tabs = TABS.map((value) => ({
     value,
     label: value === "overview" ? "Overview" : value === "responses" ? "Responses " + form.submissionsCount : value === "drafts" ? "Saved drafts " + drafts.length : "Settings",
@@ -60,10 +66,10 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           </>
         }
         title={form.title}
-        subtitle={form.fields.length + " fields · updated " + formatUpdatedAgo(form.updatedAt) + " · " + FORM_STATUS_LABEL[form.status]}
+        subtitle={fieldCountText(form.fields.length) + " · updated " + formatUpdatedAgo(form.updatedAt) + " · " + FORM_STATUS_LABEL[form.status]}
         actions={
           <>
-            <CopyLinkButton url={url} />
+            {published ? <CopyLinkButton url={url} /> : null}
             <ButtonLink href={"/documents/forms/" + id + "/builder"} icon="pen" variant="primary">Edit form</ButtonLink>
           </>
         }
@@ -71,17 +77,17 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
       <FormTabNav items={tabs} active={tab} />
       {tab === "overview" ? (
         <>
-          <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length)} drafts={drafts.length} views={form.viewsCount} formId={id} />
+          <FormOverviewStats responses={form.submissionsCount} completion={completionPercent(form.submissionsCount, drafts.length, form.viewsCount)} drafts={drafts.length} views={form.viewsCount} formId={id} />
           <div className="row">
             <Card title="Latest responses" actions={<Link href={"/documents/forms/" + id + "?tab=responses"}>All responses</Link>} className="grow">
               <FormResponsesTable formId={id} rows={responses.slice(0, 8)} />
             </Card>
             <div className="side-col">
-              <FormPublicLinkCard formId={id} url={url} />
+              <FormPublicLinkCard formId={id} url={url} published={published} />
               <Card title="Where answers go">
                 <div className="list">
                   <ListRow title="Intake inbox" subtitle="Each response is checked there before it changes a record" href="/documents/intake" right={<Pill tone="violet">On</Pill>} />
-                  <ListRow title="AI review" subtitle="Flags expiring IDs and mismatches with BizFile" right={<Pill tone="green">On</Pill>} />
+                  <ListRow title="AI check of answers" subtitle={hasAiConnector ? "Not available for forms yet" : "Needs an AI connector in Setup"} right={<Pill tone="grey">Off</Pill>} />
                 </div>
               </Card>
             </div>
@@ -108,6 +114,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
           tags={form.tags}
           status={form.status}
           link={url.replace(/^https?:\/\//, "")}
+          saveAndContinue={settings.saveAndContinue}
         />
       ) : null}
     </>

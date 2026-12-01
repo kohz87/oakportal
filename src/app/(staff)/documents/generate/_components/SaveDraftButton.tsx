@@ -10,8 +10,7 @@ export interface SaveDraftButtonProps {
   state: WizardState;
   draftId: string | null;
   disabled?: boolean;
-  /** Called with the draft's id and the choices that were actually sent, so "saved" means what was saved, not what is on screen now. */
-  onSaved: (id: string, sent: WizardState) => void;
+  onSaved: (id: string) => void;
 }
 
 // Saves the wizard's template, company, values and step as a draft the person can resume from the drafts list.
@@ -20,19 +19,18 @@ export function SaveDraftButton({ state, draftId, disabled, onSaved }: SaveDraft
   const [saving, setSaving] = useState(false);
   async function save() {
     setSaving(true);
-    const sent = state;
-    const { step, templateIds, companyIds, category, query, masterValues } = sent;
+    const { step, templateIds, companyIds, category, query, masterValues } = state;
     const result = await saveWizardDraftAction({ id: draftId ?? undefined, state: { step, templateIds, companyIds, category, query, masterValues } });
     setSaving(false);
     if (result.ok) {
-      onSaved(result.id, sent);
+      onSaved(result.id);
       toast("Draft saved");
     } else {
       toast(actionFailureText(result) ?? result.error);
     }
   }
   return (
-    <Button onClick={save} disabled={disabled || saving}>
+    <Button onClick={save} disabled={disabled || saving || state.templateIds.length === 0} title={state.templateIds.length === 0 ? "Add a template first, then save the draft." : undefined}>
       {saving ? "Saving..." : "Save draft"}
     </Button>
   );

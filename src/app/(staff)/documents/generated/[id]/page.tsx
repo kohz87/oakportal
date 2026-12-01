@@ -94,7 +94,7 @@ export default async function Page(props: {
           <section className="card gen-stage">
             <div className="tools">
               <span className="gen-caption">{doc.hasPdf ? (doc.signedPdf ? "Signed PDF" : doc.printedOnDemand ? "Preview printed just now from the text" : isFinal ? "Final PDF, locked" : "Draft PDF") : "No PDF yet"}</span>
-              <ButtonLink href={showComments ? "/documents/generated/" + doc.id : "/documents/generated/" + doc.id + "?comments=1"} size="sm">
+              <ButtonLink href={showComments ? "/documents/generated/" + doc.id : "/documents/generated/" + doc.id + "?comments=1#comments"} size="sm">
                 Comments{commentCount > 0 ? " (" + commentCount + ")" : ""}
               </ButtonLink>
             </div>

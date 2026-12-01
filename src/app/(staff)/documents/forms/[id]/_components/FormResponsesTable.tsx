@@ -1,7 +1,7 @@
 "use client";
 
-import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { responseCompanyLabel } from "../../_lib/response-company-label";
 import { responseStatusTone } from "../../_lib/response-status-tone";
 import type { SubmissionTableRow } from "../_lib/with-submission-times";
 
@@ -12,7 +12,7 @@ const COLUMNS: DataColumn<SubmissionTableRow>[] = [
     render: (row) => <b>{row.respondentName ?? "Unnamed respondent"}</b>,
     sub: (row) => row.respondentEmail,
   },
-  { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : "New company") },
+  { key: "companyName", label: "Company", render: (row) => responseCompanyLabel(row.companyName, row.givenCompanyName) },
   { key: "submittedText", label: "Submitted", width: "nowrap", render: (row) => row.submittedText },
   { key: "status", label: "Status", render: (row) => <Pill tone={responseStatusTone(row.status)}>{row.status}</Pill> },
   {

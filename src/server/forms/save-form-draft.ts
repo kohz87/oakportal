@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { encryptText } from "@/lib/crypto/encrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { newId } from "@/lib/ids/new-id";
+import { ConflictError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { asJsonRecord } from "./as-json-record";
 import { assertCanSubmitForm } from "./assert-can-submit-form";
@@ -15,6 +16,7 @@ import { generateFormToken } from "./generate-form-token";
 import { hashFormToken } from "./hash-form-token";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
+import { parseFormSettings } from "./public/form-settings";
 import { saveFormDraftSchema } from "./schemas";
 import { toAnswerFields } from "./to-answer-fields";
 import { toInputJson } from "./to-input-json";
@@ -27,6 +29,8 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(saveFormDraftSchema, input);
   await assertCanSubmitForm(ctx, data.formId);
   const form = await loadPublishedForm(ctx, data.formId);
+  // A form that does not let people save and come back refuses a deliberate save. A failed submit still keeps what was typed (recovery), so nothing is lost.
+  if (!data.recovery && !parseFormSettings(form.settings).saveAndContinue) throw new ConflictError("This form does not allow saving to finish later.");
   const fields = toAnswerFields(form.fields);
   const values = validateDraftAnswers(fields, data.answers);
   const now = new Date();

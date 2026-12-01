@@ -86,6 +86,7 @@ tests/setup.ts — Sets TZ to Asia/Singapore
 
 ## tests/integration
 tests/integration/forms-field-errors.test.ts — Server messages that land beside their own field (account code, rate, service)
+tests/integration/forms-names-settings-responses.test.ts — integration test: unique form names, the save-and-come-back switch, completion against link views, typed company on responses
 tests/integration/forms-keep-year-end.test.ts — Edit company keeps the financial year end through a failed save
 tests/integration/company-clear-year-end.test.ts — Clearing a year end needs a reason; company verification; company list limited to one company
 tests/integration/calendar.test.ts — Tests for business calendars

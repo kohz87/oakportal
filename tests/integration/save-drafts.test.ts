@@ -61,7 +61,7 @@ describe("generate wizard drafts (integration)", () => {
     const colleague = await makeUser({ name: "Arjun Nair" });
     await makeMembership(colleague.id, owner.workspaceId, role.id);
     const other = personCtx(colleague.id, owner.workspaceId, role.id);
-    const state = { step: 3, templateIds: [], companyIds: [], category: "All", query: "", masterValues: { "signer.idNumber": "S1234567D", note: "Harbourline Logistics" } };
+    const state = { step: 3, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: { "signer.idNumber": "S1234567D", note: "Harbourline Logistics" } };
     const saved = await saveWizardDraft(owner.ctx, { state });
     const listed = await listWizardDrafts(owner.ctx);
     expect(listed).toHaveLength(1);
@@ -79,10 +79,13 @@ describe("generate wizard drafts (integration)", () => {
 
   it("needs the generation permission and valid input, and removes a draft once generated", async () => {
     const user = await makeVaultUser("wizard-draft-perm", [["generation", "READ"]]);
-    const state = { step: 1, templateIds: [], companyIds: [], category: "All", query: "", masterValues: {} };
+    const state = { step: 1, templateIds: ["tpl-kept"], companyIds: [], category: "All", query: "", masterValues: {} };
     await expect(saveWizardDraft(user.ctx, { state })).rejects.toBeInstanceOf(PermissionError);
     const full = await makeVaultUser("wizard-draft-full", GRANTS);
     await expect(saveWizardDraft(full.ctx, { state: { ...state, step: 9 } })).rejects.toBeInstanceOf(ValidationError);
+    // A batch with no document in it is not worth saving, so no empty draft is made.
+    await expect(saveWizardDraft(full.ctx, { state: { ...state, templateIds: [] } })).rejects.toThrow(/Add at least one template/);
+    expect(await listWizardDrafts(full.ctx)).toEqual([]);
     const saved = await saveWizardDraft(full.ctx, { state });
     await deleteWizardDraft(full.ctx, saved.id, "generated");
     expect(await auditActions(full.workspaceId, "generation")).toContain("WIZARD_DRAFT_COMPLETED");

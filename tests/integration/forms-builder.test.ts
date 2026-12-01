@@ -49,7 +49,8 @@ afterAll(async () => {
 describe("form builder services", () => {
   it("creates an unpublished form with a public id and a unique slug", async () => {
     const first = await createForm(ctx, { title: "Client onboarding" });
-    const second = await createForm(ctx, { title: "Client onboarding" });
+    // A different name that makes the same slug.
+    const second = await createForm(ctx, { title: "Client onboarding!" });
     expect(first.status).toBe("DRAFT");
     expect(first.publicId.length).toBeGreaterThanOrEqual(12);
     expect(second.slug).toBe("client-onboarding-2");

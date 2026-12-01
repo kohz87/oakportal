@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, ButtonLink, Card, ListRow, useToast } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import { actionFailureText } from "../../../_shared/action-failure-text";
+import { fieldLabel } from "../_lib/field-label";
 import { deleteWizardDraftAction } from "../actions/delete-wizard-draft-action";
 
 export interface DraftListItem {
@@ -52,7 +53,7 @@ export function WizardDraftsCard({ drafts, activeId }: WizardDraftsCardProps) {
             subtitle={
               "Step " + draft.step + " of 4 · " + draft.templateCount + (draft.templateCount === 1 ? " template" : " templates") +
               " · " + draft.companyCount + (draft.companyCount === 1 ? " company" : " companies") +
-              (draft.values.length ? " · " + draft.values.map((item) => item.key + ": " + item.value).join(", ") : "") +
+              (draft.values.length ? " · " + draft.values.map((item) => fieldLabel(item.key) + ": " + item.value).join(", ") : "") +
               " · saved " + formatDateTime(new Date(draft.updatedAt))
             }
             right={
