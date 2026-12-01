@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personAnswersSchema } from "./person-answers/person-answers-schema";
 
 const id = z.string().trim().min(1).max(64);
 const statusFilter = z.enum(["all", "DRAFT", "FINALIZED", "ARCHIVED"]);
@@ -14,6 +15,8 @@ export const startGenerationBatchSchema = z.object({
       message: "Values are at most 500 characters.",
     })
     .default({}),
+  // Answers to the Word templates' per-person questions, by company.
+  personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
 });
 
 export const batchItemRefSchema = z.object({ batchId: id, itemId: id });

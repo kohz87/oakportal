@@ -78,7 +78,11 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown) {
           templateVersion: planned.template.version,
           displayOrder: planned.displayOrder,
           status: "NOT_STARTED",
-          configuration: { companyName: planned.company.name, templateName: planned.template.name },
+          configuration: {
+            companyName: planned.company.name,
+            templateName: planned.template.name,
+            ...(args.personAnswers[planned.company.id] ? { personAnswers: args.personAnswers[planned.company.id] } : {}),
+          },
         },
       });
       items.push({

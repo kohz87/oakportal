@@ -22,7 +22,7 @@ const RUNNING_MESSAGE = "An import or preview is running.";
 // import or restore runs at a time. The import row is read again once the lock is held, because stale runs are cleared then.
 export async function startTemplateFilesRestore(ctx: Ctx, input: unknown): Promise<RunStart> {
   await assertOakcloudImportAccess(ctx);
-  if (!(await isActiveAdminOf(ctx.userId, ctx.workspaceId))) throw new PermissionError("Only an Admin can restore template files.");
+  if (!(await isActiveAdminOf(ctx.userId, ctx.workspaceId))) throw new PermissionError("Only an Admin can restore Word files.");
   const parsed = parseRunInput(input);
   const first = await findImportRecord(parsed.importId);
   if (!first) throw new NotFoundError("That import does not exist.");

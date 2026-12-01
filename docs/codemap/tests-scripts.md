@@ -911,3 +911,9 @@ scripts/contacts/lib/parse-nationality-args.ts — reads the nationality cleanup
 
 ## scripts/contacts
 scripts/contacts/map-nationalities.ts — dry-run only: reads contact nationalities and writes the proposed country mapping to a report file
+
+## word template extras tests
+tests/integration/generated-document-imported-word.test.ts — Tests for the Word file an Oakcloud generated document was imported with.
+tests/integration/word-template-person-answers.test.ts — Tests for per-person answers for a Word template.
+tests/migration/template-files/generated-files.test.ts — Tests for collectGeneratedAssets.
+scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The Word file each generated document of the source workspace points at.

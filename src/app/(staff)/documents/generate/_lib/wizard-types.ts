@@ -1,3 +1,5 @@
+import type { OakDocPersonAnswers } from "@/lib/templates/oak-doc/person-field-types";
+
 export interface WizardTemplate {
   id: string;
   name: string;
@@ -32,6 +34,8 @@ export interface WizardState {
   query: string;
   companyQuery: string;
   masterValues: Record<string, string>;
+  /** Answers to the Word templates' per-person questions, by company. */
+  personAnswers: Record<string, OakDocPersonAnswers>;
 }
 
 export const INITIAL_WIZARD_STATE: WizardState = {
@@ -42,6 +46,7 @@ export const INITIAL_WIZARD_STATE: WizardState = {
   query: "",
   companyQuery: "",
   masterValues: {},
+  personAnswers: {},
 };
 
 export type RunStatus = "NOT_STARTED" | "GENERATING" | "GENERATED" | "FAILED";

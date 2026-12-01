@@ -80,4 +80,27 @@ describe("workspace backup and restore carry Word template files", () => {
     expect(Buffer.from(await provider.get(keptKey)).toString()).toBe("edited since");
     expect(await provider.exists(noFileKey)).toBe(false);
   }, 120_000);
+
+  it("also carries the Word files of generated documents, each only to its own document's folder", async () => {
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    const role = await makeRole(workspaceId, FULL as unknown as [string, "READ"][]);
+    await makeMembership(user.id, workspaceId, role.id);
+    const ctx = personCtx(user.id, workspaceId, role.id);
+    const provider = getStorageProvider();
+    const keyFor = (id: string, name: string) => workspaceId + "/generated-documents/" + id + "/oakdoc/" + name + ".docx";
+    const record = (key: string, text: string) => ({ documentEngine: "OAKDOC", oakDocGenerated: { storageKey: key, sha256: sha(text), fileSize: text.length, fileName: "A.docx" } });
+    const make = (id: string, key: string, text: string) =>
+      db.generatedDocument.create({ data: { id, workspaceId, title: id, content: "", createdById: user.id, metadata: record(key, text) } });
+    await make("bgd-ok", keyFor("bgd-ok", "a"), "generated one");
+    await make("bgd-crossed", keyFor("bgd-ok", "x"), "someone else's");
+    await provider.put(keyFor("bgd-ok", "a"), bytesOf("generated one"));
+    await provider.put(keyFor("bgd-ok", "x"), bytesOf("someone else's"));
+    const backup = await createWorkspaceBackup(ctx, { name: "With generated files", backupType: "MANUAL" });
+    expect(backup.status).toBe("COMPLETED");
+    await provider.remove(keyFor("bgd-ok", "a"));
+    await provider.remove(keyFor("bgd-ok", "x"));
+    await restoreWorkspaceBackup(ctx, { backupId: backup.id, confirm: "RESTORE" });
+    expect(Buffer.from(await provider.get(keyFor("bgd-ok", "a"))).toString()).toBe("generated one");
+    expect(await provider.exists(keyFor("bgd-ok", "x"))).toBe(false);
+  }, 120_000);
 });

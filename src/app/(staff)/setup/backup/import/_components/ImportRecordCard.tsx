@@ -30,7 +30,7 @@ export function ImportRecordCard({ view, switchTo = [] }: { view: OakcloudImport
       <div className="stack form-gap">
         <RefreshWhileRunning active={running} />
         {importRunning ? <ImportProgressPanel progress={view.progress} /> : null}
-        {view.restoring ? <p role="status" className="s">Restoring template files from the backup…</p> : null}
+        {view.restoring ? <p role="status" className="s">Restoring Word files from the backup…</p> : null}
         {errorText ? <p role="alert" className="notice">{errorText}</p> : null}
         {view.notes.map((note) => <p key={note} className="s">{switchTo.length > 0 && note === NO_DATA_NOTE ? noWorkspaceDataNote(switchTo) : note}</p>)}
         {!view.hasFile ? <EmptyState title="The file has been removed" description="The report is kept. Upload or pick the backup again to run it." /> : null}

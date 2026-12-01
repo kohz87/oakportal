@@ -151,7 +151,7 @@ describe("generating from an Oakcloud Word template", () => {
     await getStorageProvider().remove(ws.id + "/templates/oakdoc/wg-missing.docx");
     const result = await renderBatchItem(ctx, { batchId, itemId });
     expect(result.status).toBe("FAILED");
-    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can restore template files in Setup › Backup.");
+    expect(result.message).toBe("The Word file for this template hasn't been imported yet. An administrator can restore Word files in Setup › Backup.");
     const gone = await wordTemplate(ws.id, user.id, "Never imported", null, ["company.name"], ws.id + "/templates/oakdoc/nothing.docx");
     const company = await db.company.findFirstOrThrow({ where: { workspaceId: ws.id } });
     await expect(startGenerationBatch(ctx, { templateIds: [gone.id], companyIds: [company.id], masterValues: {} })).rejects.toBeInstanceOf(ValidationError);
@@ -200,19 +200,23 @@ describe("what a Word template needs, kept with its file", () => {
     const bytes = await wordFile(["company.name", "oakdoc.partial:abc", "item.fee"]);
     const template = await wordTemplate(ws.id, user.id, "Old import", bytes, ["company.name", "item.fee"], ws.id + "/templates/oakdoc/old-import.docx");
     const row = (await listTemplates(ctx, {})).find((item) => item.id === template.id);
-    expect(row?.wordNeeds).toEqual(["per-person answers", "reusable partials"]);
+    expect(row?.wordNeeds).toEqual(["reusable partials"]);
     const saved = (await db.documentTemplate.findUniqueOrThrow({ where: { id: template.id } })).contentJson as { oakDoc: { unsupportedTags: string[] } };
-    expect(saved.oakDoc.unsupportedTags).toEqual(["item.fee", "oakdoc.partial:abc"]);
+    expect(saved.oakDoc.unsupportedTags).toEqual(["oakdoc.partial:abc"]);
   });
 
   it("uses the kept tags for the lists, the wizard and the start of a batch, and never says Ready wrongly", async () => {
     const { ctx, ws, user, company } = await workspace("wn-lists");
     const template = await wordTemplate(ws.id, user.id, "Kept needs", await wordFile(["company.name"]), ["company.name"], ws.id + "/templates/oakdoc/kept.docx");
     const json = template.contentJson as { oakDoc: object };
+    await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: { ...json, oakDoc: { ...json.oakDoc, unsupportedTags: ["oakdoc.partial:abc"] } } } });
+    expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual(["reusable partials"]);
+    expect((await listGenerationSources(ctx)).templates.find((item) => item.id === template.id)?.wordNeeds).toEqual(["reusable partials"]);
+    await expect(startGenerationBatch(ctx, { templateIds: [template.id], companyIds: [company.id], masterValues: {} })).rejects.toThrow("Needs: reusable partials");
+    // An engagement letter's agreement slots are not "needs": agreements can use it, and the wizard sends people to New agreement.
     await db.documentTemplate.update({ where: { id: template.id }, data: { contentJson: { ...json, oakDoc: { ...json.oakDoc, unsupportedTags: ["agreement.feeTable"] } } } });
-    expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual(["agreement services and fees"]);
-    expect((await listGenerationSources(ctx)).templates.find((item) => item.id === template.id)?.wordNeeds).toEqual(["agreement services and fees"]);
-    await expect(startGenerationBatch(ctx, { templateIds: [template.id], companyIds: [company.id], masterValues: {} })).rejects.toThrow("Needs: agreement services and fees");
+    expect((await listTemplates(ctx, {})).find((item) => item.id === template.id)?.wordNeeds).toEqual([]);
+    expect((await listGenerationSources(ctx)).templates.find((item) => item.id === template.id)?.wordNeeds).toEqual(["an agreement (use New agreement)"]);
   });
 });
 

@@ -12,7 +12,7 @@ export function toAgentTemplate(row: {
   placeholders: unknown;
 }) {
   const fields = readPlaceholderKeys(row.placeholders)
-    .filter((key) => !isCompanyDerivedKey(key))
+    .filter((key) => !isCompanyDerivedKey(key) && !key.startsWith("item."))
     .map((key) => ({ key, personOnly: isPersonOnlyAnswerKey(key) }));
   return { id: row.id, name: row.name, category: row.category, description: row.description, fields };
 }

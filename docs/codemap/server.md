@@ -1937,3 +1937,22 @@ src/server/forms/set-form-save-later.ts — Turns clients saving and coming back
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
 src/server/contacts/save-contact-form.ts — saves the contact edit form (fields, main email and phone) in one transaction
 src/server/contacts/update-contact-in-tx.ts — the contact update, inside a transaction the caller holds
+## word template extras (per-person answers, agreement slots, restore Word files)
+src/server/generation/agreement/agreement-entity-items.ts — The companies of an agreement as the items of a "repeat.agreementEntities" section: name and UEN from the agreement, and the company's type and registered address from its record (blank when it has none).
+src/server/generation/agreement/agreement-fee-text.ts — What a fee line prints in an engagement letter: "S$1,500.00 per month", "Included" for a fee included at no charge, or the quantity tiers for a postpaid fee priced by quantity.
+src/server/generation/agreement/agreement-service-html.ts — The scope-of-work wording of one service with its own values filled in ({{service.variantName}}, {{service.startDate}}, {{service.fields.<name>}} and so on), as safe HTML. A value that is missing stays visible as its {{name}}.
+src/server/generation/agreement/load-oak-doc-agreement.ts — The agreement an engagement letter (a generated document) was drafted for: the companies it covers, and each service with its scope-of-work wording and fees, in the order drafted. A company is known by its company id.
+src/server/generation/person-answers/load-company-person-items.ts — The people each of the given sections lists for one company, built the way the document builds them, so what is asked is what prints.
+src/server/generation/person-answers/load-person-questions.ts — What the Generate wizard asks about each person: for every section of people in the chosen Word templates that has per-person questions, the questions and each chosen company's people in it.
+src/server/generation/person-answers/load-template-person-fields.ts — The per-person questions of each Word template (by section of people), read from its file and named by its stored field list. A template that is not a Word template, or whose file cannot be read, asks none.
+src/server/generation/person-answers/person-answers-schema.ts — What was typed for each person's questions: section tag, person key, field key, then the text.
+src/server/generation/person-answers/person-question-types.ts — One company's people in a section the template asks per-person questions about. A section of people (directors, a named contacts list) with the questions asked of each person in it, for every chosen company.
+src/server/generation/person-answers/read-item-person-answers.ts — The answers to the per-person questions kept with one batch item when the batch was started. None when there are none (or they are damaged).
+src/server/generation/read-imported-word-file.ts — The Word file an Oakcloud generated document was imported with (metadata.oakDocGenerated), read from the document's own folder in storage and used only when it matches the recorded checksum and size.
+src/server/migration-import/template-files/collect-generated-assets.ts — The Word file a generated document's record points at (metadata.oakDocGenerated, as Oakcloud wrote it), tied to the document so the file can only be restored into that document's own folder.
+src/server/migration-import/template-files/is-generated-asset-key.ts — A generated document's Word file may only live in that document's own folder in its own workspace ("<workspace>/generated-documents/<document id>/oakdoc/<name>.docx"), so a crafted record cannot write anywhere else.
+src/server/migration-import/template-files/is-plain-asset-key.ts — True when a storage key is a plain relative path: no absolute path, "..", backslash, NUL, percent-encoded character, empty or "." part.
+src/server/generation/agreement/word-partial-scope-error.ts — The one refusal for a service whose scope of work is a Word partial.
+src/server/generation/is-imported-word-document.ts — True for a document imported from Oakcloud as a Word file that has not been edited since.
+src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
+src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.

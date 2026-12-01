@@ -23,11 +23,13 @@ export async function runTemplateFilesRestore(input: { record: OakcloudImportRow
   try {
     await mkdir(stagingRoot, { recursive: true, mode: 0o700 });
     const result = await restoreTemplateFiles({ backupPath: resolveImportFile(record.storedPath ?? ""), password: input.password, stagingRoot, workspaceId: ctx.workspaceId });
-    let summary = result.inBackup ? describeTemplateFileCounts(result.counts, "restored") : "Template files: this backup has no data for this workspace.";
+    let summary = result.inBackup ? describeTemplateFileCounts(result.counts.templates, "restored") : "Template files: this backup has no data for this workspace.";
+    // Generated documents' Word files are mentioned only when there are any, so a workspace without them reads as before.
+    if (result.inBackup && result.counts.generated.found > 0) summary += " " + describeTemplateFileCounts(result.counts.generated, "restored", "Generated documents' Word files", "the document's own folder");
     if (result.inBackup && result.otherWorkspaces > 0) summary += " Skipped (other workspace): " + result.otherWorkspaces + ".";
     // Without data for this workspace, the backup's workspace ids are kept too; names are shown only to a viewer who can switch to them.
     await recordTemplateFilesNote(record.id, summary, ...(result.inBackup || result.otherWorkspaceIds.length === 0 ? [] : [backupWorkspacesNote(result.otherWorkspaceIds)]));
-    await writeImportAudit(ctx, { action: IMPORT_AUDIT.templateFilesFinished, resourceId: record.id, summary, after: { ...result.counts, otherWorkspacesSkipped: result.otherWorkspaces } });
+    await writeImportAudit(ctx, { action: IMPORT_AUDIT.templateFilesFinished, resourceId: record.id, summary, after: { ...result.counts.templates, generatedDocuments: result.counts.generated, otherWorkspacesSkipped: result.otherWorkspaces } });
   } catch (err) {
     const code = importFailureCode(err);
     const reference = code === "backup_refused" ? null : logUnexpectedError("Template file restore failed", err);

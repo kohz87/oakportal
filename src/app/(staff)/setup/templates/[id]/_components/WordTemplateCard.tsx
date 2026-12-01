@@ -29,7 +29,7 @@ export function WordTemplateCard({ templateId, fileName, sizeText, fileState, ca
       <span className="a">
         <b>{fileName}</b>
         <span>
-          {fileReady ? sizeText + ". Edit it in Word, then replace the file here." : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore template files in Setup › Backup."}
+          {fileReady ? sizeText + ". Edit it in Word, then replace the file here." : fileState === "mismatch" ? "This Word file doesn't match its record. Upload the right file here." : "The Word file hasn't been imported yet. Upload it here, or an administrator can restore Word files in Setup › Backup."}
         </span>
         {fileReady ? <span>{wordTemplateNeedsText(needs)}</span> : null}
         {state?.ok ? (

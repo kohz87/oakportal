@@ -8,7 +8,7 @@ import type { BackupActionState } from "../../_lib/backup-action-state";
 import { formText } from "../../../_lib/form-text";
 import { BUSY_MESSAGE } from "../_lib/busy-message";
 
-// Starts putting back the missing Word template files from the backup, after the server has checked the person is an Admin.
+// Starts putting back the missing Word files (templates and generated documents) from the backup, after the server has checked the person is an Admin.
 export async function restoreTemplateFilesAction(_previous: BackupActionState, formData: FormData): Promise<BackupActionState> {
   try {
     const ctx = await requireCtx();

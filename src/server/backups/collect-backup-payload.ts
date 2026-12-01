@@ -6,6 +6,7 @@ import { encodeNdjson } from "@/lib/backup/encode-ndjson";
 import { fileEntryName } from "@/lib/backup/file-entry-name";
 import { logger } from "@/lib/log/logger";
 import { readStoredFile } from "@/lib/storage/read-file";
+import { collectGeneratedAssets } from "@/server/migration-import/template-files/collect-generated-assets";
 import { collectTemplateFiles } from "./collect-template-files";
 import type { LeftOutTemplateFile, PackedTemplateFile } from "./packed-template-file";
 import { readModelRows } from "./read-model-rows";
@@ -28,7 +29,7 @@ export interface BackupPayload {
   models: Record<string, number>;
   dataEntries: { name: string; bytes: Uint8Array }[];
   files: PackedFile[];
-  // Word template files, which have no stored-file row (see collectTemplateFiles).
+  // Word template files and generated documents' Word files, which have no stored-file row (see collectTemplateFiles).
   templateFiles: PackedTemplateFile[];
   missingTemplateFiles: LeftOutTemplateFile[];
   // Stored files whose bytes are not on disk: their rows are in the backup, their files are not.
@@ -43,7 +44,7 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
   const dataEntries: BackupPayload["dataEntries"] = [];
   // One read-only repeatable-read transaction: every model and the stored-file list come from the same snapshot, so a
   // document row never points at a stored-file row the backup missed. Only the database reads are inside it; file bytes are read after.
-  const { storedFiles, templateJson } = await scoped.$transaction(
+  const { storedFiles, templateJson, generatedAssets } = await scoped.$transaction(
     async (tx) => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`;
       for (const model of backupModelNames()) {
@@ -53,7 +54,9 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
       }
       const templates = await tx.documentTemplate.findMany({ select: { contentJson: true } });
       const partials = await tx.templatePartial.findMany({ select: { contentJson: true } });
+      const generated = await tx.generatedDocument.findMany({ select: { id: true, metadata: true } });
       return {
+        generatedAssets: generated.flatMap((row) => collectGeneratedAssets(row.id, row.metadata)),
         storedFiles: await tx.storedFile.findMany({ where: { workspaceBackups: { none: {} } } }),
         templateJson: [...templates, ...partials].map((row) => row.contentJson),
       };
@@ -83,6 +86,6 @@ export async function collectBackupPayload(ctx: Ctx): Promise<BackupPayload> {
       bytes,
     });
   }
-  const template = await collectTemplateFiles(ctx.workspaceId, templateJson);
+  const template = await collectTemplateFiles(ctx.workspaceId, templateJson, generatedAssets);
   return { models, dataEntries, files, templateFiles: template.packed, missingTemplateFiles: template.leftOut, missingFiles };
 }

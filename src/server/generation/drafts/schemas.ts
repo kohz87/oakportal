@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personAnswersSchema } from "../person-answers/person-answers-schema";
 
 // What the Generate wizard keeps: the chosen templates and companies, the shared values and where the person was.
 export const wizardStateSchema = z.object({
@@ -8,6 +9,8 @@ export const wizardStateSchema = z.object({
   category: z.string().max(100),
   query: z.string().max(200),
   masterValues: z.record(z.string().max(200), z.string().max(5000)),
+  // Answers to the Word templates' per-person questions, by company.
+  personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),
 });
 
 export const saveWizardDraftSchema = z.object({

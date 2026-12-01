@@ -3,6 +3,8 @@ import { ValidationError } from "@/lib/errors";
 import { convertDocxToPdf } from "@/lib/pdf/convert-docx-to-pdf";
 import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { storeFile } from "@/lib/storage/store-file";
+import { personFieldsBySection } from "@/lib/templates/oak-doc/person-fields-by-section";
+import { readPersonFieldDefinitions } from "@/lib/templates/oak-doc/read-person-field-definitions";
 import { describeUnsupportedOakDocTags } from "@/lib/templates/oak-doc/describe-unsupported-oak-doc-tags";
 import { fillOakDoc } from "@/lib/templates/oak-doc/fill-oak-doc";
 import { readOakDocAskedTags } from "@/lib/templates/oak-doc/read-oak-doc-asked-tags";
@@ -11,6 +13,7 @@ import { WORD_TEMPLATE_MISMATCH, WORD_TEMPLATE_REFUSAL } from "@/lib/templates/w
 import { readWordTemplateFileState } from "@/server/templates/read-word-template-file-state";
 import { discardReplacedDocx } from "./discard-replaced-docx";
 import { loadOakDocFill } from "./load-oak-doc-fill";
+import { readItemPersonAnswers } from "./person-answers/read-item-person-answers";
 import { DOCX_MIME_TYPE } from "./read-generated-docx";
 import { writeRenderedWordItem } from "./write-rendered-word-item";
 
@@ -24,7 +27,7 @@ export async function renderWordBatchItem(
     batchId: string;
     itemId: string;
     batch: { masterFieldValues: unknown };
-    template: { contentJson: unknown; category: string };
+    template: { contentJson: unknown; category: string; placeholders: unknown };
     document: { id: string; title: string; companyId: string };
   },
 ): Promise<string[]> {
@@ -42,6 +45,8 @@ export async function renderWordBatchItem(
     master: input.batch.masterFieldValues,
     askedTags: readOakDocAskedTags(input.template.contentJson, input.template.category),
     tags: scan.controlTags,
+    personFields: personFieldsBySection(scan.personFields, readPersonFieldDefinitions(input.template.placeholders)),
+    personAnswers: scan.personFields.length > 0 ? await readItemPersonAnswers(ctx, input.itemId) : undefined,
   });
   const filled = await fillOakDoc(file.bytes, fill);
   const pdf = await convertDocxToPdf(filled.bytes);

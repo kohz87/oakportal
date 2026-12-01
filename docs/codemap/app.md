@@ -2045,3 +2045,12 @@ src/app/(staff)/money/billing/_lib/billing-bulk-rows.test.ts — Test: Mark as b
 src/app/(staff)/money/billing/_lib/billing-bulk-rows.ts — The ticked rows that are on the page and still open
 src/app/(staff)/money/billing/_lib/can-reopen.test.ts — Test: only billed and waived lines can be reopened
 src/app/(staff)/money/billing/_lib/can-reopen.ts — Whether a billing line of this status can be reopened
+
+## generate wizard: answers about each person
+src/app/(staff)/documents/generate/_components/WizardPersonAnswers.tsx — Step 3, below the shared values: the questions a Word template asks about each person (the shares each person transfers, a certificate number), one set of boxes per person, for each company in the batch.
+src/app/(staff)/documents/generate/_lib/person-answer-problems.ts — What is wrong with the answers about people so far (an answer that is required, a number that is not one, numbers that do not add up), by company, in plain words.
+src/app/(staff)/documents/generate/_lib/set-person-answer.ts — The answers with one person's answer to one question set (a blank answer removes it), leaving the rest as they were.
+src/app/(staff)/documents/generate/_lib/use-person-questions.ts — The per-person questions the chosen Word templates ask, loaded again whenever the chosen templates or companies change. Empty while loading, and when no template asks any.
+src/app/(staff)/documents/generate/actions/load-person-questions-action.ts — The per-person questions the chosen Word templates ask, with the people in each chosen company.
+src/app/(staff)/documents/generate/_components/WizardPersonAnswers.test.tsx — Tests for the answers-about-each-person card in the Generate wizard.
+src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.

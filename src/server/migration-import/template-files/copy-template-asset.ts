@@ -2,10 +2,11 @@ import { MAX_STORED_FILE_BYTES } from "@/lib/storage/store-file-schema";
 import type { StorageProvider } from "@/lib/storage/types";
 import type { SourceFilesPort } from "../../../../scripts/migration/migrate/source/source-port";
 import { sha256Hex } from "../oakcloud-backup/sha256-hex";
+import { isGeneratedAssetKey } from "./is-generated-asset-key";
 import { isTemplateAssetKey } from "./is-template-asset-key";
 import type { TemplateAssetOutcome, TemplateAssetRef } from "./template-file-types";
 
-// Puts one template file in storage at exactly the key its record names. A file already there is never replaced: it is hashed and
+// Puts one template file (or a generated document's Word file) in storage at exactly the key its record names. A file already there is never replaced: it is hashed and
 // reported as the same (present) or different (differs). The bytes to copy must match the recorded SHA-256 (and size, when the record
 // has one) or nothing is written. The write is an exclusive create, so a file that appears meanwhile is not overwritten.
 // A source that can list a file's size and hash up front (a backup) is checked before the bytes are read, and its own check on read
@@ -18,7 +19,8 @@ export async function copyTemplateAsset(input: {
   dryRun: boolean;
 }): Promise<TemplateAssetOutcome> {
   const { asset, provider, files } = input;
-  if (!isTemplateAssetKey(input.workspaceId, asset.storageKey)) return "refused";
+  const allowed = asset.documentId === undefined ? isTemplateAssetKey(input.workspaceId, asset.storageKey) : isGeneratedAssetKey(input.workspaceId, asset.documentId, asset.storageKey);
+  if (!allowed) return "refused";
   if (await provider.exists(asset.storageKey)) {
     const stored = await provider.get(asset.storageKey).catch(() => null);
     const same = stored !== null && sha256Hex(stored) === asset.sha256 && (asset.size === null || stored.byteLength === asset.size);
