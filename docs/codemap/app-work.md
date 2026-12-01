@@ -82,10 +82,13 @@ src/app/(staff)/_shared/title-metadata.ts — titleMetadata(): the generateMetad
 src/app/(staff)/_shared/FixedCompanyField.test.tsx — Test: the fixed company line shows the name read only and sends the id
 src/app/(staff)/_shared/FormSummary.test.tsx — Checks the form summary is one red boxed banner and shows nothing when all is well
 src/app/(staff)/_shared/adjust-cleared-state.test.ts — Checks the "N fields need attention" count follows the fields the person has corrected
-src/app/(staff)/_shared/adjust-cleared-state.ts — What a failed form result says once some fields were corrected: drops exactly the cleared keys, so the count follows, or none when all are fixed
+src/app/(staff)/_shared/adjust-cleared-state.ts — What a failed form result says once some fields were corrected: drops exactly the cleared keys, so the count follows, or "All fixed. Save again to continue." when all are fixed (the summary stays, so the form does not move)
+src/app/(staff)/_shared/all-fixed-message.ts — The summary line shown once every wrong field has been corrected, until the next save
+src/app/(staff)/_shared/pin-field-height.test.ts — Checks a field keeps its height while its message goes, and lets it go on the next result
+src/app/(staff)/_shared/pin-field-height.ts — Keeps a field as tall as it is when its message is hidden, so nothing below it moves while errors are fixed
 src/app/(staff)/_shared/hide-field-errors.test.ts — Checks a field's messages hide when typed in and show again on the next result
 src/app/(staff)/_shared/hide-field-errors.ts — Hides the server messages (marked with their key) of the field the person is typing in, and says which keys went
-src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages hidden while typing, when a new form result arrives
+src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages hidden while typing, and lets go of the kept field heights, when a new form result arrives
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.

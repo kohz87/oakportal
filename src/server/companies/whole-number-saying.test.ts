@@ -32,4 +32,8 @@ describe("UEN message", () => {
   it("accepts a 10-character UEN in lower case", () => {
     expect(createCompanySchema.safeParse({ ...input, uen: "202512345a" }).success).toBe(true);
   });
+  it("says what an amount looks like when the paid-up capital is not a number", () => {
+    const result = paidUpCapitalSchema.safeParse({ ...base, totalValueCents: "abc" });
+    expect(result.success ? [] : result.error.issues.map((issue) => issue.message)).toEqual(["Enter an amount in dollars, like 100000.00 (two decimals at most)."]);
+  });
 });

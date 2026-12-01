@@ -373,7 +373,9 @@ src/app/(staff)/companies/_components/CompanyBulkBar.tsx — bar shown when comp
 src/app/(staff)/companies/_components/CompanyBulkOwnerForm.tsx — bulk owner picker and apply button
 src/app/(staff)/companies/_components/CompanyBulkStageForm.tsx — bulk stage picker and apply button
 src/app/(staff)/companies/_components/CompanyForm.tsx — Company form; officers, shareholders, charges and issued shares open from a More menu on the add page.
-src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address
+src/app/(staff)/companies/_components/address-started.test.ts — Checks the address stars switch on and off with the boxes
+src/app/(staff)/companies/_components/address-started.ts — Whether any address box has text, so postal code and street name are needed
+src/app/(staff)/companies/_components/CompanyFormAddressCard.tsx — Form card for the registered address; its postal code and street name get a star once any address box has text
 src/app/(staff)/companies/_components/CompanyFormCapitalFields.tsx — Paid-up capital and issued shares fields; shares can travel as a hidden field.
 src/app/(staff)/companies/_components/CompanyFormComplianceCard.tsx — Compliance and capital card; always holds Cancel/Create; passes showShares.
 src/app/(staff)/companies/_components/CompanyFormIdentityCard.tsx — Form card for identity fields (UEN fixed after creation)
@@ -1973,7 +1975,7 @@ src/app/(staff)/_shared/form-summary-text.ts — Form-level error line: "N field
 src/app/(staff)/_shared/FormError.test.tsx — FormError tests
 src/app/(staff)/_shared/failed-field-keys.ts — Every field key of a failed result
 src/app/(staff)/_shared/form-state-like.ts — Loose form-result type for the summary helpers
-src/app/(staff)/_shared/form-summary-lines.ts — Summary plus unshown field messages, each once
+src/app/(staff)/_shared/form-summary-lines.ts — Summary plus unshown field messages, each once; never the "All fixed" line
 src/app/(staff)/_shared/form-summary-text.test.ts — Tests for the summary lines, text and failed keys
 src/app/(staff)/companies/_lib/company-form-shown-keys.ts — Field keys the company form shows inline
 src/app/(staff)/companies/_lib/all-field-errors.ts — Joins all distinct messages for the given fields
@@ -2003,7 +2005,7 @@ src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
 src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
 src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement
 src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message, each message goes (and the count follows) as the field is corrected
-src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save
+src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save; shows "All fixed" in green once every wrong field is corrected
 src/app/(staff)/_shared/form-summary-top.ts — The lines for the top summary, including "1 field needs attention" for a single wrong field
 src/app/(staff)/_shared/form-summary-top.test.ts — Tests for the top summary lines
 src/app/(staff)/_shared/focus-first-invalid.ts — Moves focus to the first control with an error message

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { ALL_FIXED_MESSAGE } from "./all-fixed-message";
 import { adjustClearedState } from "./adjust-cleared-state";
 import { hideFieldErrors } from "./hide-field-errors";
 import { showHiddenFieldErrors } from "./show-hidden-field-errors";
@@ -18,6 +19,9 @@ class Node {
     child.parent = this;
     this.children.push(child);
     return child;
+  }
+  getBoundingClientRect() {
+    return { height: 20 };
   }
   getAttribute(name: string) {
     return this.attrs.get(name) ?? null;
@@ -134,7 +138,7 @@ describe("correcting fields one by one", () => {
     expect(two.error).toBe("1 field needs attention");
     expect(Object.keys(two.fieldErrors)).toEqual(["dueDate"]);
     cleared.push(...hideFieldErrors(p.due as unknown as EventTarget));
-    expect(adjustClearedState(p.state, cleared)).toEqual({ ok: false, error: "", fieldErrors: {} });
+    expect(adjustClearedState(p.state, cleared)).toEqual({ ok: false, error: ALL_FIXED_MESSAGE, fieldErrors: {} });
   });
   it("does not count a field whose message did not go (the date box's own note, a message with no key)", () => {
     const p = page();

@@ -27,6 +27,10 @@ export function ContactContactFields({ errors, initialEmail = "", initialPhone =
   const [phone, setPhone] = useState(initialPhone);
   const hintId = useId();
   const noDetail = email.trim() === "" && phone.trim() === "";
+  // The note takes its place in the page from the first time it shows, so the button below never moves when it comes or goes. A
+  // contact that has an email or phone on load has no note (and no gap) until one of them is cleared.
+  const [noteSeen, setNoteSeen] = useState(noDetail);
+  if (noDetail && !noteSeen) setNoteSeen(true);
   return (
     <>
       {editing ? (
@@ -56,8 +60,8 @@ export function ContactContactFields({ errors, initialEmail = "", initialPhone =
           </label>
         ))}
       </div>
-      {noDetail ? (
-        <p id={hintId} className="foot-note">
+      {noteSeen ? (
+        <p id={noDetail ? hintId : undefined} className={noDetail ? "foot-note" : "foot-note keep-space"} aria-hidden={noDetail ? undefined : true}>
           Add an email or phone first: these boxes say what the main email and phone are used for.
         </p>
       ) : null}

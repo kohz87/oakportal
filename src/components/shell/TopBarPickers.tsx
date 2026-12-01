@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui";
 import { useDismiss } from "./useDismiss";
 
@@ -19,8 +19,17 @@ export function TopBarPickers({ summary, filtered, hasWorkspaces, children }: To
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
   useDismiss(ref, open, () => setOpen(false));
+  // A pick by keyboard (Enter) changes the shown company without a click on a row: the row closes whenever the choice changes.
+  useEffect(() => setOpen(false), [summary]);
   return (
-    <span className="top-pick" ref={ref}>
+    <span
+      className="top-pick"
+      ref={ref}
+      onBlur={(event) => {
+        // Focus moving to something outside the row closes it (a click on nothing is the outside-click rule in useDismiss).
+        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         type="button"
         className="iconbtn top-pick-btn"
@@ -37,7 +46,14 @@ export function TopBarPickers({ summary, filtered, hasWorkspaces, children }: To
         className="top-pickers"
         id="top-pickers"
         data-open={open ? "" : undefined}
-        onChange={() => setOpen(false)}
+        // Escape closes the whole row in one press, even when the company list inside it handles the key first.
+        onKeyDownCapture={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+        onChange={(event) => {
+          // Typing in the company search fires this too: the row must stay open while the person types (a pick closes it, below).
+          if (!(event.target as HTMLElement).closest(".cpick")) setOpen(false);
+        }}
         onClick={(event) => {
           if ((event.target as HTMLElement).closest(".cpick-opt")) setOpen(false);
         }}
