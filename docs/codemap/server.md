@@ -105,6 +105,7 @@ src/server/contacts/create-contact.ts — Service: creates a contact with an enc
 src/server/contacts/decided-candidate-ids.ts — Finds duplicate candidates already ruled out as NOT_DUPLICATE while both records are unchanged
 src/server/contacts/duplicate-pair-key.ts — Stable key for a pair of contact ids
 src/server/contacts/find-duplicate-contacts.ts — Service: finds contacts that may be the same person or company, minus ruled-out pairs
+src/server/contacts/get-contact-merge-summaries.ts — Service: the records of a possible merge side by side (name, masked ID, emails, phones, companies, created date)
 src/server/contacts/get-contact.ts — Service: one contact with its details and linked companies (company names need companies:read)
 src/server/contacts/group-contacts-by.ts — Groups contacts by a key
 src/server/contacts/hide-decided-candidates.test.ts — Tests for hideDecidedCandidates
@@ -1190,6 +1191,7 @@ src/server/generation/list-document-envelopes.ts — envelope rows now include `
 src/server/generation/status-before-archive.test.ts — Tests for statusBeforeArchive
 src/server/generation/status-before-archive.ts — The status an archived document had
 tests/integration/clients-mockup-services.test.ts — integration tests for the new services and officer search
+tests/integration/contact-merge-summaries.test.ts — integration tests for the merge comparison records
 tests/integration/generated-documents-manage.test.ts — tests for rename, archive, unarchive and the document's envelope list
 tests/integration/mcp-read-tools.test.ts — Tests for MCP read tools for e-signing, forms, billing and deadlines
 tests/integration/password-history.test.ts — Integration tests for password reuse refusal and history trimming

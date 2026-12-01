@@ -27,6 +27,8 @@ src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it
 
 ## src/app/(staff)/_shared
 src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
+src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason) and then runs a server action
+src/app/(staff)/_shared/ConfirmMenu.tsx — A More menu whose Remove and Unlink items confirm outside the menu
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
@@ -41,6 +43,7 @@ src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's r
 src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
 src/app/(staff)/_shared/map-action-error.test.ts — Tests for mapActionError
 src/app/(staff)/_shared/map-action-error.ts — Maps any thrown value to a form result
+src/app/(staff)/_shared/menu-confirm-context.ts — Context and request type for confirming from a menu item
 src/app/(staff)/_shared/option-label.ts — label for a picked value in a select option list
 src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
 src/app/(staff)/_shared/read-form-text.test.ts — Tests for readFormText
@@ -49,6 +52,7 @@ src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalTex
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
 src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
+src/app/(staff)/_shared/use-menu-confirm.ts — Hook for menu items: ask() closes the menu and opens the confirmation
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
 src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices
 src/app/(staff)/_shared/CompanyPicker.tsx — Shared type-ahead company picker for staff forms and filters (chosen company always shown)
@@ -494,8 +498,11 @@ src/app/(staff)/tasks/page.tsx — Tasks page; board toolbar has only chips, the
 src/app/(staff)/tasks/[id]/page.tsx — Task detail page: stages, checklist, status and editing
 
 ## src/app/(staff)/tasks/[id]/_components
+src/app/(staff)/tasks/[id]/_components/CancelTaskButton.tsx — Cancel task: asks for a reason in a confirmation first
 src/app/(staff)/tasks/[id]/_components/ChecklistTick.tsx — One checklist item with a box
 src/app/(staff)/tasks/[id]/_components/CompleteStageForm.tsx — Form that completes a task stage with its outcome
+src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.test.tsx — Tests for the complete-stage confirmation text
+src/app/(staff)/tasks/[id]/_components/CompleteStageNotes.tsx — Confirmation text before completing a stage: unticked items and last-stage warning
 src/app/(staff)/tasks/[id]/_components/CurrentStageCard.tsx — The stage the task is on now: its checklist and the form that completes it
 src/app/(staff)/tasks/[id]/_components/EditTaskForm.tsx — Form to edit task title, owner, due date and priority
 src/app/(staff)/tasks/[id]/_components/MarkFailedForm.tsx — Mark failed button and small form that asks for the reason
@@ -515,6 +522,8 @@ src/app/(staff)/tasks/[id]/_lib/outcome-kind.ts — The record a stage outcome l
 src/app/(staff)/tasks/[id]/_lib/outcome-label.ts — The name of the outcome shown in the complete-stage form
 src/app/(staff)/tasks/[id]/_lib/record-label.ts — The label of the field that takes the linked record
 src/app/(staff)/tasks/[id]/_lib/task-detail-types.ts — Types for the task detail and its stages
+src/app/(staff)/tasks/[id]/_lib/unticked-labels.test.ts — Tests for untickedLabels
+src/app/(staff)/tasks/[id]/_lib/unticked-labels.ts — The labels of the checklist items that are not ticked
 src/app/(staff)/tasks/[id]/_lib/with-current-option.test.ts — Tests for withCurrentOption
 src/app/(staff)/tasks/[id]/_lib/with-current-option.ts — Adds the current value to a select when the list does not include it, for example a capped list or an inactive member
 
@@ -557,6 +566,7 @@ src/app/(staff)/tasks/_lib/weekday-due-label.test.ts — Tests for weekday-due-l
 src/app/(staff)/tasks/_lib/weekday-due-label.ts — Due date with its weekday, such as Thu 26 Nov (the year only when not this year)
 
 ## src/app/(staff)/tasks/actions
+src/app/(staff)/tasks/actions/cancel-task-action.ts — Cancels a task with the typed reason
 src/app/(staff)/tasks/actions/complete-task-stage-action.ts — Completes one stage with its outcome (when the stage type has one) and any notes
 src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the New task dialog
 src/app/(staff)/tasks/actions/is-status-change.ts — Type guard for a valid task status change name
@@ -571,6 +581,8 @@ src/app/(staff)/preview/page.tsx — "Client link on a phone" page
 src/app/(staff)/pipelines/_components/AddStageChips.tsx — The "Add a stage" chips on the pipelines list page
 src/app/(staff)/pipelines/_components/PipelineBuilder.tsx — Builder card plus stage chips on the pipelines list page
 src/app/(staff)/pipelines/_components/PipelineCardMenu.tsx — Per-card "…" menu: Open, Duplicate, Archive
+src/app/(staff)/pipelines/_components/PublishVersionButton.test.tsx — Tests for the Publish version button
+src/app/(staff)/pipelines/_components/PublishVersionButton.tsx — Publish on a draft: confirms first, and is off with no stages
 src/app/(staff)/pipelines/_lib/parse-limit-days.ts — Reads and validates a stage's time limit in days
 src/app/(staff)/pipelines/_lib/parse-limit-days.test.ts — Tests for the stage time limit parser
 src/app/(staff)/pipelines/_lib/stage-chart-line.ts — Chart line text: average days and the stage limit

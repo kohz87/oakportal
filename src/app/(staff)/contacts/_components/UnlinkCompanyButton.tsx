@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useToast } from "@/components/ui";
+import { useMenuConfirm } from "../../_shared/use-menu-confirm";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
 
 export interface UnlinkCompanyButtonProps {
@@ -13,29 +12,27 @@ export interface UnlinkCompanyButtonProps {
 }
 
 // Ends one role only (an item in the companies card's More menu); other roles the contact holds at the company are kept.
+// The menu closes and a confirmation asks first.
 export function UnlinkCompanyButton({ contactId, companyId, relationship, name }: UnlinkCompanyButtonProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const { toast } = useToast();
-
-  function unlink() {
-    setError(null);
-    startTransition(async () => {
-      const result = await unlinkContactAction({ contactId, companyId, relationship });
-      if (result.ok) toast("Link ended");
-      else {
-        setError(result.error);
-        toast(result.error); // the menu may have closed by now, so the inline message alone could be lost
-      }
-    });
-  }
-
+  const { ask } = useMenuConfirm();
+  const text = name + (relationship ? " (" + relationship + ")" : "");
   return (
-    <>
-      <button type="button" onClick={unlink} disabled={pending}>
-        {"Unlink " + name + (relationship ? " (" + relationship + ")" : "")}
-      </button>
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
-    </>
+    <button
+      type="button"
+      onClick={() =>
+        ask({
+          title: "Unlink this company?",
+          body: <p>{"This contact is no longer linked to " + text + ". Any other roles they hold at the company stay. The change is kept in the audit history."}</p>,
+          confirmLabel: "Unlink",
+          successToast: "Link ended",
+          run: async () => {
+            const result = await unlinkContactAction({ contactId, companyId, relationship });
+            return result.ok ? null : result.error;
+          },
+        })
+      }
+    >
+      {"Unlink " + text}
+    </button>
   );
 }

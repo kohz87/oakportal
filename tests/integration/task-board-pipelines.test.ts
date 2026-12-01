@@ -41,7 +41,7 @@ describe("task board pipelines", () => {
     const onboarding = await publishedPipeline(ctx, "Client Onboarding");
     for (let i = 1; i <= 3; i += 1) await createTask(ctx, { title: "Harbourline Logistics AR " + i, pipelineVersionId: annual });
     const cancelled = (await createTask(ctx, { title: "Kopi Lane Holdings AR", pipelineVersionId: annual })) as { id: string };
-    await cancelTask(ctx, { taskId: cancelled.id });
+    await cancelTask(ctx, { taskId: cancelled.id, reason: "Client moved to another firm" });
     await createTask(ctx, { title: "Kopi Lane Holdings onboarding", pipelineVersionId: onboarding });
 
     const counts = await countTasksByPipeline(ctx, {});

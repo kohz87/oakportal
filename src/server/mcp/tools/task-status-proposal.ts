@@ -6,13 +6,14 @@ import { buildTaskStatusProposal } from "@/server/tasks/build-task-status-propos
 import { createAgentProposal } from "../propose";
 import { defineMcpTool } from "../define-mcp-tool";
 
-// Proposes pausing, resuming, cancelling, completing, marking waiting on the client, marking failed (with a reason) or retrying a task. The approver sees the status the task would move to (and the failure reason as its own change); the
+// Proposes pausing, resuming, cancelling, completing, marking waiting on the client, marking failed (with a reason) or retrying a task. Cancelling and failing both need a reason. The approver sees the status the task would move to (and the failure or cancellation reason as its own change); the
 // proposal keeps the status the agent saw, and the applier refuses if the task has moved on.
 export const taskStatusProposalTool = defineMcpTool({
   name: "task_status_proposal",
   inputShape: {
     taskId: z.string().trim().min(1).max(64),
     action: z.enum(["pause", "resume", "cancel", "complete", "waitClient", "fail", "retry"]),
+    // Required for "fail" and "cancel".
     reason: z.string().trim().min(1).max(500).optional(),
   },
   run: async (ctx, args) => {

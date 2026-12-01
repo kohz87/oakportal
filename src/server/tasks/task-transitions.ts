@@ -2,7 +2,7 @@ import { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { ValidationError } from "@/lib/errors";
 import { deriveTaskStatus } from "./status";
 
-export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete" | "waitClient" | "fail" | "retry";
+export type TaskStatusAction = "pause" | "resume" | "cancel" | "complete" | "waitClient" | "fail" | "retry" | "reopen";
 export type TransitionStage = { status: TaskStageStatus; isRequired: boolean; actionType?: string; decision?: string | null };
 
 // Returns the status a task moves to, or throws ValidationError when the move is not allowed.
@@ -38,6 +38,12 @@ export function nextTaskStatus(
       throw new ValidationError("Only paused tasks, or tasks waiting on the client, can be resumed.");
     }
     return deriveTaskStatus(stages);
+  }
+  if (action === "reopen") {
+    if (current !== TaskStatus.CANCELLED) throw new ValidationError("Only cancelled tasks can be reopened.");
+    // Never straight to Completed: a person finishes it again on purpose, so it comes back In progress.
+    const derived = deriveTaskStatus(stages);
+    return derived === TaskStatus.COMPLETED ? TaskStatus.IN_PROGRESS : derived;
   }
   if (action === "cancel") {
     if (current === TaskStatus.COMPLETED || current === TaskStatus.CANCELLED) {

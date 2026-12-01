@@ -21,6 +21,9 @@ export const listContactsSchema = z.object({
 
 export const getContactSchema = z.object({ contactId: id });
 
+// The records shown side by side before a merge: the two contacts, or a few more when several are merged at once.
+export const contactMergeSummariesSchema = z.object({ contactIds: z.array(id).min(2).max(20) });
+
 const contactFieldsSchema = z.object({
   contactType: contactTypeSchema.optional(),
   firstName: z.string().trim().max(100).optional(),

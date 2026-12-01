@@ -199,6 +199,7 @@ src/server/tasks/pick-current-stage.test.ts — Tests for pickCurrentStage
 src/server/tasks/pick-current-stage.ts — The first stage still open, in position order
 src/server/tasks/propose-task-change.ts — Agent writes never change tasks directly: they create a PENDING Proposal for a person to approve
 src/server/tasks/read-task-branches.ts — Reads the branches copied into a task stage
+src/server/tasks/reopen-task.ts — Service: reopens a cancelled task
 src/server/tasks/require-task-row.ts — Loads a live task row inside a transaction
 src/server/tasks/resolve-branch-plan.test.ts — Tests for resolveBranchPlan
 src/server/tasks/resolve-branch-plan.ts — Decides what follows a completed stage

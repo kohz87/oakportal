@@ -23,7 +23,7 @@ export type AgreementRow = {
   generatedDocument: { id: string; title: string; status: string; pdfFileId: string | null };
   entities: { id: string; companyId: string; nameSnapshot: string; uenSnapshot: string; displayOrder: number }[];
   items: AgreementRowItem[];
-  clientServices: { id: string; status: string }[];
+  clientServices: { id: string; status: string; serviceName: string }[];
 };
 
 export type AgreementRowItem = {
@@ -76,7 +76,8 @@ export async function loadAgreementRow(ctx: Ctx, agreementId: string): Promise<A
     }),
     scoped.clientService.findMany({
       where: { agreementId, deletedAt: null },
-      select: { id: true, status: true },
+      select: { id: true, status: true, serviceName: true },
+      orderBy: { serviceName: "asc" },
     }),
   ]);
   if (!primaryCompany || !generatedDocument) return null;

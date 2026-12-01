@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { Button, Dialog, useToast } from "@/components/ui";
-import { mergeContactsAction } from "../actions/merge-contacts-action";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button, useToast } from "@/components/ui";
+import { MergeCompareDialog } from "./MergeCompareDialog";
 
 export interface MergeDuplicateButtonProps {
   masterContactId: string;
@@ -12,58 +13,29 @@ export interface MergeDuplicateButtonProps {
   matchingReasons: readonly string[];
 }
 
-// Merge asks for confirmation first. The idempotency key is made when the dialog opens, so a double submit
-// merges once.
-export function MergeDuplicateButton({ masterContactId, masterName, sourceContactId, sourceName, matchingReasons }: MergeDuplicateButtonProps) {
+// Merge on a contact's page: opens the side-by-side comparison, where the person chooses which record to keep.
+// When the other record is kept, this page's contact is archived, so the person is taken to the kept record.
+export function MergeDuplicateButton({ masterContactId, sourceContactId, matchingReasons }: MergeDuplicateButtonProps) {
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const keyRef = useRef<string>("");
   const { toast } = useToast();
-
-  function openDialog() {
-    keyRef.current = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
-    setError(null);
-    setOpen(true);
-  }
-
-  function confirmMerge() {
-    startTransition(async () => {
-      const result = await mergeContactsAction({
-        masterContactId,
-        sourceContactIds: [sourceContactId],
-        idempotencyKey: keyRef.current,
-        matchingReasons: [...matchingReasons],
-      });
-      if (result.ok) {
-        setOpen(false);
-        toast("Merged. The audit log records both records");
-      } else {
-        setError(result.error);
-      }
-    });
-  }
-
+  const router = useRouter();
   return (
     <>
-      <Button size="sm" variant="primary" onClick={openDialog}>
+      <Button size="sm" variant="primary" onClick={() => setOpen(true)}>
         Merge
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} label="Merge contacts">
-        <h2>Merge {sourceName} into {masterName}?</h2>
-        <p className="foot-note">
-          Company links and contact details move to {masterName}. {sourceName} is archived. The audit log keeps both records.
-        </p>
-        {error ? <p className="form-error" role="alert">{error}</p> : null}
-        <div className="acts end">
-          <Button onClick={() => setOpen(false)} disabled={pending}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={confirmMerge} disabled={pending}>
-            Merge contacts
-          </Button>
-        </div>
-      </Dialog>
+      {open ? (
+        <MergeCompareDialog
+          contactIds={[masterContactId, sourceContactId]}
+          matchingReasons={matchingReasons}
+          onCancel={() => setOpen(false)}
+          onMerged={(keptContactId) => {
+            setOpen(false);
+            toast("Merged. The audit log records both records");
+            if (keptContactId !== masterContactId) router.push("/contacts/" + keptContactId);
+          }}
+        />
+      ) : null}
     </>
   );
 }

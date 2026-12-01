@@ -8,48 +8,71 @@ import type { AccountDto } from "@/server/coa/to-account-dto";
 import { archiveAccountAction } from "../actions/archive-account-action";
 import { updateAccountAction } from "../actions/update-account-action";
 import { AccountForm } from "./AccountForm";
+import { AccountReadOnlyView } from "./AccountReadOnlyView";
 
 export interface AccountRowActionsProps {
   account: AccountDto;
   accounts: readonly AccountDto[];
   companies: readonly CompanyOption[];
-  /** When given, the row's own content is the button that opens the edit dialog (a row click); otherwise an Edit pen shows. */
+  /** When given, the row's own content is the button that opens the account's read-only view (a row click); otherwise an Edit pen shows. */
   children?: ReactNode;
-  /** Controlled mode: the parent opens and closes the dialog, and no trigger shows. */
+  /** Controlled mode: the parent opens and closes the dialog (straight on the edit form), and no trigger shows. */
   controlled?: { open: boolean; onClose: () => void };
 }
 
-// The edit dialog of one account, opened by a click on its row (or an Edit pen when there is no row content); Delete sits inside the edit dialog, and only for accounts that are not system accounts.
+// A click on an account row opens a read-only view; Edit is an explicit button there (the pen opens the form directly).
+// Delete sits inside the edit form, and only for accounts that are not system accounts.
 export function AccountRowActions({ account, accounts, companies, children, controlled }: AccountRowActionsProps) {
-  const [editingOwn, setEditingOwn] = useState(false);
-  const editing = controlled ? controlled.open : editingOwn;
-  const setEditing = (value: boolean) => (controlled && !value ? controlled.onClose() : setEditingOwn(value));
+  const [openOwn, setOpenOwn] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const open = controlled ? controlled.open : openOwn;
+  const editing = controlled ? true : editMode;
+  const close = () => {
+    setEditMode(false);
+    if (controlled) controlled.onClose();
+    else setOpenOwn(false);
+  };
   const [archiveState, archiveAction, archiving] = useActionState(archiveAccountAction, null);
   return (
     <>
       {children ? (
-        <button type="button" className="coa-head" aria-haspopup="dialog" title={"Edit " + account.code} onClick={() => setEditing(true)}>
+        <button type="button" className="coa-head" aria-haspopup="dialog" title={"View " + account.code} onClick={() => setOpenOwn(true)}>
           {children}
         </button>
       ) : controlled ? null : (
-        <Button size="sm" icon="pen" aria-label={"Edit " + account.code} title={"Edit " + account.code} onClick={() => setEditing(true)} />
-      )}
-      <Dialog open={editing} onClose={() => setEditing(false)} label="Edit account">
-        <h2>Edit {account.code}</h2>
-        <AccountForm
-          action={updateAccountAction}
-          account={account}
-          accounts={accounts}
-          companies={companies}
-          onDone={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
+        <Button
+          size="sm"
+          icon="pen"
+          aria-label={"Edit " + account.code}
+          title={"Edit " + account.code}
+          onClick={() => {
+            setEditMode(true);
+            setOpenOwn(true);
+          }}
         />
-        {account.isSystem ? null : (
-          <form action={archiveAction} className="acts">
-            <input type="hidden" name="accountId" value={account.id} />
-            <Button size="sm" type="submit" variant="danger" disabled={archiving}>Delete this account</Button>
-            <FormError state={archiveState} />
-          </form>
+      )}
+      <Dialog open={open} onClose={close} label={editing ? "Edit account" : "Account"}>
+        <h2>{editing ? "Edit " + account.code : account.code + " · " + account.name}</h2>
+        {editing ? (
+          <>
+            <AccountForm
+              action={updateAccountAction}
+              account={account}
+              accounts={accounts}
+              companies={companies}
+              onDone={close}
+              onCancel={close}
+            />
+            {account.isSystem ? null : (
+              <form action={archiveAction} className="acts">
+                <input type="hidden" name="accountId" value={account.id} />
+                <Button size="sm" type="submit" variant="danger" disabled={archiving}>Delete this account</Button>
+                <FormError state={archiveState} />
+              </form>
+            )}
+          </>
+        ) : (
+          <AccountReadOnlyView account={account} accounts={accounts} onEdit={() => setEditMode(true)} onClose={close} />
         )}
       </Dialog>
     </>

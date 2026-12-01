@@ -9,7 +9,7 @@ import { buildTaskStatusProposal } from "./build-task-status-proposal";
 import { taskStatusData } from "./task-status-data";
 import { nextTaskStatus, type TaskStatusAction } from "./task-transitions";
 
-// Shared by pause, resume, cancel, complete, mark waiting on client, mark failed and retry. The rules are in nextTaskStatus.
+// Shared by pause, resume, cancel (with a reason), reopen, complete, mark waiting on client, mark failed and retry. The rules are in nextTaskStatus.
 export async function changeTaskStatus(ctx: Ctx, taskId: string, action: TaskStatusAction, reason: string | null = null) {
   await requirePermission(ctx, "tasks", "update");
   if (ctx.actor === "agent") {
@@ -30,9 +30,16 @@ export async function changeTaskStatus(ctx: Ctx, taskId: string, action: TaskSta
       action: "TASK_STATUS_CHANGED",
       resource: "tasks",
       resourceId: taskId,
-      summary: "Changed task " + task.title + " to " + status,
+      summary:
+        action === "reopen"
+          ? "Reopened task " + task.title + " (now " + status + ")"
+          : "Changed task " + task.title + " to " + status + (action === "cancel" && reason ? ". Reason: " + reason : ""),
       before: { status: task.status },
-      after: { status, ...(status === "FAILED" ? { failureReason: reason } : {}) },
+      after: {
+        status,
+        ...(status === "FAILED" ? { failureReason: reason } : {}),
+        ...(action === "cancel" && reason ? { cancellationReason: reason } : {}),
+      },
     });
     return { id: taskId, status };
   });

@@ -10,7 +10,7 @@ const HELD_STATUSES: readonly TaskStatus[] = [
 export type TaskStatusStage = { status: TaskStageStatus };
 
 // A task is COMPLETED when every stage is done or skipped, NOT_STARTED when none has moved, otherwise IN_PROGRESS.
-// PAUSED, WAITING_ON_CLIENT, FAILED and CANCELLED are kept when they are the current status: only Resume or Retry leaves them.
+// PAUSED, WAITING_ON_CLIENT, FAILED and CANCELLED are kept when they are the current status: only Resume, Retry or Reopen leaves them.
 export function deriveTaskStatus(
   stages: readonly TaskStatusStage[],
   currentStatus?: TaskStatus,

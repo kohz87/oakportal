@@ -32,6 +32,7 @@ tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
 tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
+tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
@@ -42,6 +43,7 @@ tests/integration/mcp-generate-document.test.ts — integration: generate_docume
 tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope builds a draft with server-resolved signers and never sends
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
 tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
+tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
 tests/integration/workspace-members.test.ts — Integration tests for listWorkspaceMembers (workspace scope, inactive users)
 tests/integration/batch-a-fixes.test.ts — integration tests for the Batch A fixes
 tests/integration/esigning-core.test.ts — covers the email-fix rotation and the refused link copy for read-only and agent callers.

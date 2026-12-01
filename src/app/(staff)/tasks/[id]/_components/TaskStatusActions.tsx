@@ -3,6 +3,7 @@ import { setTaskStatusAction } from "../../actions/set-task-status-action";
 import { allowedTaskActions, type TaskAction } from "../_lib/allowed-task-actions";
 import { canMarkFailed } from "../_lib/can-mark-failed";
 import { TASK_ACTION_LABEL } from "../_lib/task-action-label";
+import { CancelTaskButton } from "./CancelTaskButton";
 import { MarkFailedForm } from "./MarkFailedForm";
 
 const VARIANT: Record<TaskAction, "default" | "primary" | "danger"> = {
@@ -12,6 +13,7 @@ const VARIANT: Record<TaskAction, "default" | "primary" | "danger"> = {
   complete: "primary",
   waitClient: "default",
   retry: "primary",
+  reopen: "primary",
 };
 
 export interface TaskStatusActionsProps {
@@ -23,15 +25,19 @@ export interface TaskStatusActionsProps {
 export function TaskStatusActions({ taskId, status }: TaskStatusActionsProps) {
   return (
     <>
-      {allowedTaskActions(status).map((action) => (
-        <FormActionButton
-          key={action}
-          label={TASK_ACTION_LABEL[action]}
-          action={setTaskStatusAction}
-          fields={{ taskId, action }}
-          variant={VARIANT[action]}
-        />
-      ))}
+      {allowedTaskActions(status).map((action) =>
+        action === "cancel" ? (
+          <CancelTaskButton key={action} taskId={taskId} />
+        ) : (
+          <FormActionButton
+            key={action}
+            label={TASK_ACTION_LABEL[action]}
+            action={setTaskStatusAction}
+            fields={{ taskId, action }}
+            variant={VARIANT[action]}
+          />
+        ),
+      )}
       {canMarkFailed(status) ? <MarkFailedForm taskId={taskId} /> : null}
     </>
   );

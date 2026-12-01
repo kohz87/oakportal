@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ToastContext, type ToastApi } from "./ToastContext";
+import { ToastContext, type ToastAction, type ToastApi, type ToastOptions } from "./ToastContext";
 
 const TOAST_MS = 3200;
+// A toast with a button (Undo) stays longer.
+const TOAST_ACTION_MS = 9000;
 
 interface ToastItem {
   id: number;
   message: string;
+  action?: ToastAction;
+  key?: string;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -15,16 +19,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(0);
   const timers = useRef(new Map<number, number>());
 
-  const toast = useCallback((message: string) => {
-    nextId.current += 1;
-    const id = nextId.current;
-    setItems((prev) => [...prev, { id, message }]);
-    const timer = window.setTimeout(() => {
-      timers.current.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-    }, TOAST_MS);
-    timers.current.set(id, timer);
+  const dismiss = useCallback((id: number) => {
+    const timer = timers.current.get(id);
+    if (timer !== undefined) window.clearTimeout(timer);
+    timers.current.delete(id);
+    setItems((prev) => prev.filter((item) => item.id !== id));
   }, []);
+
+  const toast = useCallback(
+    (message: string, options?: ToastOptions) => {
+      nextId.current += 1;
+      const id = nextId.current;
+      setItems((prev) => {
+        const replaced = options?.key ? prev.filter((item) => item.key === options.key) : [];
+        for (const item of replaced) {
+          const timer = timers.current.get(item.id);
+          if (timer !== undefined) window.clearTimeout(timer);
+          timers.current.delete(item.id);
+        }
+        return [...prev.filter((item) => !replaced.includes(item)), { id, message, action: options?.action, key: options?.key }];
+      });
+      timers.current.set(id, window.setTimeout(() => dismiss(id), options?.action ? TOAST_ACTION_MS : TOAST_MS));
+    },
+    [dismiss],
+  );
 
   useEffect(() => {
     const pending = timers.current;
@@ -43,6 +61,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div key={item.id} className="toast" role="status">
             {item.message}
+            {item.action ? (
+              <button
+                type="button"
+                className="toast-act"
+                onClick={() => {
+                  dismiss(item.id);
+                  item.action?.onClick();
+                }}
+              >
+                {item.action.label}
+              </button>
+            ) : null}
           </div>
         ))}
       </div>

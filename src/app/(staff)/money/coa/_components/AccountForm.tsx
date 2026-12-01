@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import type { ActionResult, ActionState } from "@/app/(staff)/_shared/action-result";
-import { Button, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
+import { Button, ConfirmDialog, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { AccountType } from "@/generated/prisma/client";
 import { accountTypeLabel } from "@/server/coa/account-type-label";
 import { ACCOUNT_TYPE_ORDER } from "@/server/coa/account-type-order";
@@ -33,6 +33,7 @@ const STATUS_OPTIONS: SelectOption[] = [
 ];
 
 // Add or edit one account. The parent list follows the chosen type, since a sub-account must share its parent's type.
+// Saving a system account asks first, because the rest of the system relies on it.
 export function AccountForm({ action, account, accounts, companies, onDone, onCancel }: AccountFormProps) {
   const [state, formAction, pending] = useActionState(action, null);
   const [type, setType] = useState<AccountType>(account?.accountType ?? "ASSET");
@@ -40,6 +41,10 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
     if (state?.ok) onDone();
   }, [state, onDone]);
   const locked = account?.isSystem ?? false;
+  const formRef = useRef<HTMLFormElement>(null);
+  const [asking, setAsking] = useState(false);
+  // Set when the person confirmed in the dialog, so the submit that follows goes through.
+  const confirmedRef = useRef(false);
   const bad = (key: string) => (state && !state.ok && state.fieldErrors[key] ? true : undefined);
   const parentOptions: SelectOption[] = useMemo(
     () => [
@@ -52,7 +57,21 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
   );
   const companyOptions: SelectOption[] = companies.map((company) => ({ value: company.id, label: company.name }));
   return (
-    <form action={formAction} className="stack">
+    <>
+    <form
+      ref={formRef}
+      action={formAction}
+      className="stack"
+      onSubmit={(event) => {
+        // Enter in a field submits the form too, so a system account is confirmed here, not only on the button.
+        if (locked && !confirmedRef.current) {
+          event.preventDefault();
+          setAsking(true);
+          return;
+        }
+        confirmedRef.current = false;
+      }}
+    >
       {account ? <input type="hidden" name="accountId" value={account.id} /> : null}
       <Field label="Code">
         <TextInput name="code" defaultValue={account?.code ?? ""} maxLength={20} required disabled={locked} aria-invalid={bad("code")} />
@@ -103,5 +122,20 @@ export function AccountForm({ action, account, accounts, companies, onDone, onCa
         </Button>
       </div>
     </form>
+    <ConfirmDialog
+      open={asking}
+      title="Save changes to a system account?"
+      confirmLabel="Save changes"
+      danger
+      onConfirm={() => {
+        setAsking(false);
+        confirmedRef.current = true;
+        formRef.current?.requestSubmit();
+      }}
+      onCancel={() => setAsking(false)}
+    >
+      <p>{(account?.code ?? "") + " is a system account. The rest of the system relies on it, so a new name or status shows everywhere it is used."}</p>
+    </ConfirmDialog>
+    </>
   );
 }

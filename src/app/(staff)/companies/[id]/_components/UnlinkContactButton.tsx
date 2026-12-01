@@ -1,12 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import type { ActionState } from "../../../_shared/action-result";
 import { actionFailureText } from "../../../_shared/action-failure-text";
-import { useToastedAction } from "../../../_shared/use-toasted-action";
+import { useMenuConfirm } from "../../../_shared/use-menu-confirm";
 import { unlinkContactAction } from "../actions/unlink-contact-action";
-import { formErrorText } from "./form-error-text";
-import { FormMessage } from "./FormMessage";
 
 export interface UnlinkContactButtonProps {
   companyId: string;
@@ -16,18 +12,32 @@ export interface UnlinkContactButtonProps {
   name: string;
 }
 
-// Ends one role of a contact at this company (an item in the contacts card's More menu). The link row stays in the database.
+// Ends one role of a contact at this company (an item in the contacts card's More menu). The menu closes and a confirmation
+// asks first. The link row stays in the database.
 export function UnlinkContactButton({ companyId, contactId, relationship, name }: UnlinkContactButtonProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(useToastedAction(unlinkContactAction, actionFailureText), null);
+  const { ask } = useMenuConfirm();
+  const text = name + (relationship ? " (" + relationship + ")" : "");
   return (
-    <form action={formAction}>
-      <input type="hidden" name="companyId" value={companyId} />
-      <input type="hidden" name="contactId" value={contactId} />
-      <input type="hidden" name="relationship" value={relationship} />
-      <button type="submit" disabled={pending}>
-        {"Unlink " + name + (relationship ? " (" + relationship + ")" : "")}
-      </button>
-      <FormMessage message={formErrorText(state, [])} />
-    </form>
+    <button
+      type="button"
+      onClick={() =>
+        ask({
+          title: "Unlink this contact?",
+          body: <p>{text + " is no longer linked to this company. Any other roles they hold here stay. The change is kept in the audit history."}</p>,
+          confirmLabel: "Unlink",
+          successToast: "Link ended",
+          run: async () => {
+            const formData = new FormData();
+            formData.set("companyId", companyId);
+            formData.set("contactId", contactId);
+            formData.set("relationship", relationship);
+            const result = await unlinkContactAction(null, formData);
+            return result.ok ? null : (actionFailureText(result) ?? "Couldn't unlink. Try again.");
+          },
+        })
+      }
+    >
+      {"Unlink " + text}
+    </button>
   );
 }

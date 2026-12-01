@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { Button, Dialog, MoreMenu } from "@/components/ui";
+import { Button, Dialog } from "@/components/ui";
+import { ConfirmMenu } from "../../_shared/ConfirmMenu";
 import { LinkCompanyForm } from "./LinkCompanyForm";
 
 export interface LinkCompanyButtonProps {
@@ -19,14 +20,14 @@ export function LinkCompanyButton({ contactId, companies, children }: LinkCompan
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <MoreMenu label="More actions for companies">
-        {(closeMenu) => (
-          <>
-            {companies ? <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link company</button> : null}
-            {children}
-          </>
-        )}
-      </MoreMenu>
+      <ConfirmMenu
+        label="More actions for companies"
+        lead={(closeMenu) =>
+          companies ? <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Link company</button> : null
+        }
+      >
+        {children}
+      </ConfirmMenu>
       <Dialog open={open} onClose={close} label="Link company">
         <h2>Link company</h2>
         {companies === null || companies.length === 0 ? (

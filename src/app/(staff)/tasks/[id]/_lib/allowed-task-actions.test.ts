@@ -16,9 +16,12 @@ describe("allowedTaskActions", () => {
     expect(allowedTaskActions("FAILED")).toEqual(["retry", "cancel"]);
   });
 
-  it("offers nothing for a finished task", () => {
+  it("offers nothing for a completed task", () => {
     expect(allowedTaskActions("COMPLETED")).toEqual([]);
-    expect(allowedTaskActions("CANCELLED")).toEqual([]);
+  });
+
+  it("lets a cancelled task be reopened, and nothing else", () => {
+    expect(allowedTaskActions("CANCELLED")).toEqual(["reopen"]);
   });
 });
 
