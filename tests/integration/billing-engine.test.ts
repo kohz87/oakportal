@@ -196,7 +196,7 @@ describe("default fee lines and generation", () => {
     expect(searched.items).toHaveLength(2);
 
     const csv = await exportBillingCsv(ctx, { companyId: company.id, tab: "all" });
-    expect(csv.body.split("\r\n")[0]).toBe("Company,Service,Fee line,Period,Expected date,Amount,Currency,Status,Billed date,Invoice reference");
+    expect(csv.body.split("\r\n")[0]).toBe("Company,Service,Fee line,Period,Expected date,Amount,Currency,Status,Status code,Billed date,Invoice reference");
     expect(csv.rowCount).toBe(2);
   });
 

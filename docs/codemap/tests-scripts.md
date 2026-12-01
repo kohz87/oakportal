@@ -577,6 +577,13 @@ scripts/migration/column-map/render-known-migrations.ts — renders known-oakclo
 scripts/dev/mcp-live-check.ts — One-off check of the running app's /mcp endpoint over real HTTP
 scripts/dev/mcp-live-post.ts — One JSON-RPC POST to the MCP endpoint in JSON mode
 scripts/dev/clean-test-workspaces.ts — Deletes leftover test workspaces (slug "test-...") from the test database, all created before now; prints counts only
+scripts/billing/resolve-duplicate-occurrences.ts — Cancels the extra rows of repeated billing charges (dry run by default, --apply to change, --out required for the ids-only report)
+scripts/billing/lib/parse-repair-args.ts — Reads the repair script arguments (--out, --dry-run, --apply, --workspace)
+scripts/billing/lib/as-scoped-tx.ts — Views the raw client as the scoped client type the shared billing functions take
+scripts/billing/lib/repair-duplicate-occurrences.ts — Finds repeated billing charges and, when applying, cancels the clean extras per workspace inside a guarded transaction
+scripts/billing/lib/repair-report-types.ts — Shape of the repair report (ids and reason codes only)
+scripts/billing/lib/write-repair-audit.ts — Writes the repair audit row for one workspace in the repair transaction (kept and cancelled ids per group)
+tests/scripts/parse-repair-args.test.ts — Tests for the repair script arguments
 
 ## scripts/backup
 scripts/backup/decrypt-backup.ts — offline tool to open a locked backup with its password

@@ -27,7 +27,7 @@ describe("cancelUnmatchedOccurrences", () => {
     const { tx, updateMany } = fakeTx([row("a", "2999-01"), row("b", "2999-Q1")], [line()]);
     expect(await cancelUnmatchedOccurrences(tx, [planned("2999-Q1")], WINDOW)).toBe(1);
     expect(updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["a"] }, status: "OPEN" },
+      where: { id: { in: ["a"] }, status: "OPEN", dateOverridden: false, valueOverridden: false },
       data: expect.objectContaining({ status: "CANCELLED", cancellationReason: "Schedule replaced" }),
     });
   });

@@ -1481,6 +1481,7 @@ tests/integration/archive-company-stops-work.test.ts — Archive cancels request
 tests/integration/backup-download-route.test.ts — GET /setup/backup/[id]/download route permission, workspace, locked and happy-path tests
 tests/integration/backup-snapshot.test.ts — A row committed mid-backup does not appear in a later model read
 tests/integration/billing-regenerate.test.ts — Tests for H3, M15, M16 and H4 billing
+tests/integration/billing-legacy-duplicates.test.ts — Earlier-run rows adopted not repeated, banner count, and the duplicate repair
 tests/integration/cancel-request.test.ts — CancelRequest service and cancelDocumentRequestAction tests
 tests/integration/contact-id-check-schema.test.ts — Tests for the contact schema ID check
 tests/integration/contact-merge-links.test.ts — Merge keeps the primary and point-of-contact flags and re-points the other references

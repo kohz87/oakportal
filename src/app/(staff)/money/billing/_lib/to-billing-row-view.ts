@@ -1,6 +1,7 @@
 import type { PillTone } from "@/components/ui";
 import { formatMoneyCents } from "@/lib/time/format-money-cents";
-import { OCCURRENCE_STATUS_LABELS, TIMING_LABELS } from "@/server/billing/billing-constants";
+import { TIMING_LABELS } from "@/server/billing/billing-constants";
+import { occurrenceStatusLabel } from "@/server/billing/timing/occurrence-status-label";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { formatDayKey } from "@/lib/time/format-day-key";
 
@@ -24,22 +25,23 @@ const STATUS_TONE: Record<OccurrenceDto["status"], PillTone> = {
 };
 
 // For an open row the status pill carries the timing (the mockup's one pill per row): Upcoming blue, Due amber, Overdue red.
-const STATE: Record<NonNullable<OccurrenceDto["timingState"]>, { label: string; tone: PillTone }> = {
-  UPCOMING: { label: "Upcoming", tone: "blue" },
-  DUE: { label: "Due", tone: "amber" },
-  OVERDUE: { label: "Overdue", tone: "red" },
+// The wording comes from occurrenceStatusLabel, shared with the CSV.
+const STATE_TONE: Record<NonNullable<OccurrenceDto["timingState"]>, PillTone> = {
+  UPCOMING: "blue",
+  DUE: "amber",
+  OVERDUE: "red",
 };
 
 // One billing row as the table shows it: formatted money and dates, and one status pill.
 export function toBillingRowView(row: OccurrenceDto): BillingRowView {
-  const state = row.status === "OPEN" && row.timingState ? STATE[row.timingState] : null;
+  const tone = row.status === "OPEN" && row.timingState ? STATE_TONE[row.timingState] : null;
   return {
     ...row,
     select: "",
     expectedLabel: formatDayKey(row.expectedDate),
     amountLabel: formatMoneyCents(row.amountCents, row.currency),
-    statusLabel: state?.label ?? OCCURRENCE_STATUS_LABELS[row.status],
-    statusTone: state?.tone ?? STATUS_TONE[row.status],
+    statusLabel: occurrenceStatusLabel(row),
+    statusTone: tone ?? STATUS_TONE[row.status],
     timingLabel: TIMING_LABELS[row.timing],
     billedLabel: formatDayKey(row.billedDate),
     periodLabel: row.billingPeriodKey,

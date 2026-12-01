@@ -1196,6 +1196,7 @@ src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection co
 src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
 src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
 src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
+src/app/(staff)/money/billing/_lib/to-billing-row-view.test.ts — Tests that the screen row and the CSV show the same status
 src/app/(staff)/money/billing/_lib/use-billing-selection.ts — selection hook
 
 ## src/app/(staff)/money/billing/actions

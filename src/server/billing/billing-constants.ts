@@ -61,6 +61,13 @@ export const TIMING_LABELS: Record<BillingTiming, string> = {
   POSTPAID: "On completion",
 };
 
+// The label of an open row, by its date slice. Only open rows have one.
+export const TIMING_STATE_LABELS = {
+  UPCOMING: "Upcoming",
+  DUE: "Due",
+  OVERDUE: "Overdue",
+} as const;
+
 export const OCCURRENCE_STATUS_LABELS: Record<BillingOccurrenceStatus, string> = {
   OPEN: "Open",
   BILLED: "Billed",
