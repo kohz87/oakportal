@@ -8,17 +8,17 @@ import { taskCountsSchema } from "./schemas";
 const QUICK: QuickFilter[] = ["mine", "dueThisWeek", "waitingOnClient", "overdue"];
 const OPEN = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"] as const;
 
-// Counts of open tasks for the dock badge. Each count is the open tasks that match one quick filter.
+// Counts of open tasks for the dock badge (or one company's, with companyId). Each count is the open tasks that match one quick filter.
 export async function getTaskCounts(ctx: Ctx, input?: unknown) {
-  parseOrThrow(taskCountsSchema, input ?? {});
+  const { companyId } = parseOrThrow(taskCountsSchema, input ?? {});
   await requirePermission(ctx, "tasks", "read");
   const now = new Date();
   const scoped = getScopedDb(ctx);
   const openOnly = { status: { in: [...OPEN] } };
   const [open, ...quick] = await Promise.all([
-    scoped.task.count({ where: { AND: [buildTaskWhere({}, now, ctx.userId), openOnly] } }),
+    scoped.task.count({ where: { AND: [buildTaskWhere({ companyId }, now, ctx.userId), openOnly] } }),
     ...QUICK.map((quickFilter) => scoped.task.count({
-      where: { AND: [buildTaskWhere({ quick: quickFilter }, now, ctx.userId), openOnly] },
+      where: { AND: [buildTaskWhere({ quick: quickFilter, companyId }, now, ctx.userId), openOnly] },
     })),
   ]);
   return {

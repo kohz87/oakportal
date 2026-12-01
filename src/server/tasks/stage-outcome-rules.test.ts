@@ -15,6 +15,16 @@ describe("normalizeStageOutcome", () => {
 
   it("needs the record the outcome links to", () => {
     expect(() => normalizeStageOutcome("COMPANY_PROFILE", { type: "COMPANY" })).toThrow(ValidationError);
+    // The message is bound to the record field, so a form shows it under that field.
+    let caught: unknown;
+    try {
+      normalizeStageOutcome("DOCUMENT_GENERATION", { type: "GENERATED_DOCUMENT" });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(ValidationError);
+    expect((caught as ValidationError).fieldErrors).toHaveProperty("recordId");
+    expect(() => normalizeStageOutcome("DOCUMENT_GENERATION", { type: "GENERATED_DOCUMENT" })).toThrow(ValidationError);
     expect(normalizeStageOutcome("COMPANY_PROFILE", { type: "COMPANY", companyId: "c1" })).toEqual({
       type: "COMPANY",
       companyId: "c1",

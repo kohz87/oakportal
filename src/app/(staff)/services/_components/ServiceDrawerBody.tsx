@@ -6,6 +6,7 @@ import type { RuleParameterDetail } from "@/server/catalog/rule-parameter-detail
 import { listClientServices } from "@/server/client-services/list-client-services";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
+import { listCompanyLevelDeadlines } from "@/server/client-services/list-company-level-deadlines";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { groupServiceCycles } from "../_lib/group-service-cycles";
 import { serviceOwnerOptions } from "../_lib/service-owner-options";
@@ -52,7 +53,9 @@ export async function ServiceDrawerBody({ serviceId, companyId, companyName, arc
     // Setting up deadlines and changing the owner both write: only offered to someone who may (the owner is the client's, so it needs companies:update too).
     const [canUpdate, canCreateDeadlines, canUpdateClient] = archived ? [false, false, false] : await Promise.all([hasPermission(ctx, "services", "update"), hasPermission(ctx, "deadlines", "create"), hasPermission(ctx, "companies", "update")]);
     const ownerOptions = canUpdate && canUpdateClient ? serviceOwnerOptions(await listWorkspaceMembers(ctx), ctx.userId) : undefined;
-    const nextDeadlines = deadlines.rows.filter((row) => row.status === "OPEN").slice(0, 5);
+    const own = deadlines.rows.filter((row) => row.status === "OPEN").slice(0, 5);
+    // Nothing linked to this service yet: show the client's own unlinked deadlines for the rules it runs (the same match as the table), marked as not linked.
+    const nextDeadlines = own.length > 0 || archived ? own : await listCompanyLevelDeadlines(ctx, { serviceId, limit: 5 });
     return (
       <ServiceDetail
         service={service}

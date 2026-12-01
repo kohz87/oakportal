@@ -17,8 +17,8 @@ export function StageList({ stages, currentId, ownerName, taskStatus }: StageLis
   }
   return (
     <div className="list">
-      {stages.map((stage) => (
-        <StageRow key={stage.id} stage={stage} isCurrent={stage.id === currentId} ownerName={ownerName} taskStatus={taskStatus} />
+      {stages.map((stage, index) => (
+        <StageRow key={stage.id} stage={stage} index={index} isCurrent={stage.id === currentId} ownerName={ownerName} taskStatus={taskStatus} />
       ))}
     </div>
   );

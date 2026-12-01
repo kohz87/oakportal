@@ -37,6 +37,6 @@ export function normalizeStageOutcome(actionType: StageActionType, outcome: Stag
     : expected === "GENERATED_DOCUMENT"
       ? normalized.generatedDocumentId
       : normalized.esigningEnvelopeId;
-  if (!linked) throw new ValidationError("Choose the record this outcome links to.");
+  if (!linked) throw new ValidationError("Choose the record this outcome links to.", { recordId: ["Choose the record this outcome links to."] });
   return normalized;
 }

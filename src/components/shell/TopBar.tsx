@@ -49,7 +49,7 @@ export function TopBar({
       <span className="sp">
         <NewMenu />
         <ThemeToggle />
-        <Notifications items={notifications} scope={notificationScope} />
+        <Notifications items={notifications} scope={notificationScope} workspaceName={workspaces.find((w) => w.id === currentWorkspaceId)?.name} />
         <ProfileMenu user={user} signOut={signOut} />
       </span>
     </header>

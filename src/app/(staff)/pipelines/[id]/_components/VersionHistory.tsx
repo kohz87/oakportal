@@ -25,11 +25,11 @@ export function VersionHistory({ versions }: VersionHistoryProps) {
             Version {version.version}
             {version.publishedAt ? " · published " + formatDate(version.publishedAt) : ""}
           </summary>
-          {version.stages.map((stage) => (
+          {version.stages.map((stage, at) => (
             <div key={stage.id} className="li">
               <span className="a">
                 <b>
-                  {stage.position}. {stage.name}
+                  {at + 1}. {stage.name}
                 </b>
                 <span>{stageTypeLabel(stage.actionType)}</span>
               </span>

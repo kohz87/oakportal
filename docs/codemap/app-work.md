@@ -89,6 +89,7 @@ src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overvie
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
 src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
 src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing.
+src/app/(staff)/companies/[id]/_components/SummaryTasksCard.tsx — Overview Tasks card: the company's open tasks, each opening its task page
 src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the overview data; now includes fee lines for the cadence.
 
 ## src/app/(staff)/companies/[id]/_components/fee-lines
@@ -272,6 +273,7 @@ src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add servic
 src/app/(staff)/services/_components/AssignServiceForm.tsx — Picks a client (or shows the fixed one) and a service variant, then starts the service
 src/app/(staff)/services/_components/EndServiceForm.tsx — Form that ends a client service
 src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell as plain ink text
+src/app/(staff)/services/_components/RosterWarningsCell.test.tsx — Tests for the Assign owner link beside No owner
 src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
 src/app/(staff)/services/_components/ServiceCycles.tsx — One line per cycle period: how many deadlines it holds and how many are still open
 src/app/(staff)/services/_components/ServiceDetail.tsx — Detail of one client service: parameters, cycles and rules
@@ -527,6 +529,7 @@ src/app/(staff)/tasks/[id]/_components/MarkFailedForm.tsx — Mark failed button
 src/app/(staff)/tasks/[id]/_components/StageList.tsx — Every stage of the task in order
 src/app/(staff)/tasks/[id]/_components/StageRow.tsx — One stage in the stage list: its place, type, checklist progress and status
 src/app/(staff)/tasks/[id]/_components/TaskFailureNote.tsx — Failure reason on a failed task, with Retry
+src/app/(staff)/tasks/[id]/_components/TaskStatusActions.test.tsx — Tests that Cancel task and Mark failed sit under More
 src/app/(staff)/tasks/[id]/_components/TaskStatusActions.tsx — Buttons to pause, resume, cancel or reopen a task
 
 ## src/app/(staff)/tasks/[id]/_lib
@@ -565,6 +568,7 @@ src/app/(staff)/tasks/_components/TaskDrawerActions.test.tsx — Test: Open task
 src/app/(staff)/tasks/_lib/build-stage-outcome.test.ts — Tests for buildStageOutcome
 src/app/(staff)/tasks/_lib/build-stage-outcome.ts — Turns the outcome type and the linked record id from the form into the outcome the service takes
 src/app/(staff)/tasks/_lib/clean-id.ts — A trimmed id from the URL, or undefined when it is blank
+src/app/(staff)/tasks/_lib/board-column-index.ts — The board column an open task sits in: by its stage name, then by position
 src/app/(staff)/tasks/_lib/group-tasks-for-board.test.ts — Tests for groupTasksForBoard
 src/app/(staff)/tasks/_lib/group-tasks-for-board.ts — Open tasks sit in columns named after their current stage, in pipeline order
 src/app/(staff)/tasks/_lib/latest-note.test.ts — Tests for latest-note

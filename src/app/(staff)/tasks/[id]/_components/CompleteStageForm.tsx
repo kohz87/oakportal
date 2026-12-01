@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, ConfirmDialog, Field, SelectInput, TextArea, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
+import { FieldMessages } from "../../../_shared/FieldMessages";
 import { FormSummary } from "../../../_shared/FormSummary";
 import { useKeptForm } from "../../../_shared/use-kept-form";
 import { completeTaskStageAction } from "../../actions/complete-task-stage-action";
@@ -16,6 +18,10 @@ export interface CompleteStageFormProps {
   stageId: string;
   outcome: OutcomeKind | null;
   companies: SelectOption[] | null;
+  /** The task company's generated documents, for the Generate Document stage; null when they cannot be listed (then the ID is typed). */
+  documents?: SelectOption[] | null;
+  /** Link to generate a document for this company, shown while its picker is empty. */
+  generateHref?: string;
   /** Checklist items still not ticked: the person is warned before the stage is completed with these open. */
   unticked?: readonly string[];
   /** Completing this stage completes the task: the person confirms that first. */
@@ -24,12 +30,13 @@ export interface CompleteStageFormProps {
 
 // Completes the current stage. Stages with an outcome need the record it produced. With unticked checklist items, or when this
 // is the last stage, the button asks first.
-export function CompleteStageForm({ stageId, outcome, companies, unticked = [], isLast = false }: CompleteStageFormProps) {
+export function CompleteStageForm({ stageId, outcome, companies, documents = null, generateHref, unticked = [], isLast = false }: CompleteStageFormProps) {
   const [asking, setAsking] = useState(false);
   // Set when the person confirmed in the dialog, so the submit that follows goes through.
   const confirmedRef = useRef(false);
   const needsConfirm = unticked.length > 0 || isLast;
   const { state, blocked, formProps } = useKeptForm<ActionState>(completeTaskStageAction, null);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   return (
     <>
     <form
@@ -46,7 +53,7 @@ export function CompleteStageForm({ stageId, outcome, companies, unticked = [], 
         formProps.onSubmit(event);
       }}
     >
-      <FormSummary state={state} />
+      <FormSummary state={state} shownKeys={["recordId"]} />
       <input type="hidden" name="stageId" value={stageId} />
       {outcome ? (
         <>
@@ -56,9 +63,17 @@ export function CompleteStageForm({ stageId, outcome, companies, unticked = [], 
           <Field label={recordLabel(outcome)}>
             {outcome === "COMPANY" && companies ? (
               <CompanyPicker name="recordId" options={companies} emptyLabel="Choose a company" />
+            ) : outcome === "GENERATED_DOCUMENT" && documents ? (
+              <SelectInput name="recordId" options={[{ value: "", label: documents.length === 0 ? "No generated documents for this company yet" : "Choose a document" }, ...documents]} style={{ maxWidth: "100%" }} />
             ) : (
               <TextInput name="recordId" autoComplete="off" />
             )}
+            {outcome === "GENERATED_DOCUMENT" && documents && documents.length === 0 && generateHref ? (
+              <p className="foot-note">
+                <Link href={generateHref}>Generate a document for this company</Link>, then come back to link it.
+              </p>
+            ) : null}
+            <FieldMessages messages={errors.recordId} />
           </Field>
         </>
       ) : null}

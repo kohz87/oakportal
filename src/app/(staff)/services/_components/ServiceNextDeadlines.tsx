@@ -3,12 +3,13 @@ import { Card, EmptyState, Pill } from "@/components/ui";
 import { formatDate } from "@/lib/time/format";
 import { deadlineStatusView } from "@/app/(staff)/deadlines/_lib/deadline-status-view";
 
-export type NextDeadline = { id: string; milestoneKey: string; dueDay: string; status: string; timing: string | null };
+export type NextDeadline = { id: string; milestoneKey: string; dueDay: string; status: string; timing: string | null; /** A client deadline that is not linked to this service yet. */ unlinked?: boolean };
 
 // The next open deadlines of the service. Each opens its drawer on the deadlines screen.
 export function ServiceNextDeadlines({ deadlines }: { deadlines: NextDeadline[] }) {
   return (
     <Card title="Next deadlines" subtitle="Open deadlines, earliest first">
+      {deadlines.some((deadline) => deadline.unlinked) ? <p className="foot-note">These are the client&apos;s own deadlines for this service&apos;s rules. They are not linked to the service yet.</p> : null}
       {deadlines.length === 0 ? (
         <EmptyState title="No open deadlines for this service" />
       ) : (

@@ -24,6 +24,8 @@ export type RosterServiceRow = {
   nextDeadlineDay: string | null;
   nextDeadlineRuleCode: string | null;
   nextDeadlineRuleName: string | null;
+  /** False when the deadline is the company's own and not linked to this service yet. */
+  nextDeadlineLinked?: boolean;
   warnings: string[];
   billing: NextBilling | null;
   billingSchedule: BillingSchedule;
@@ -40,11 +42,18 @@ export type ServiceTableRow = {
   status: string;
   cadence: string;
   next: string;
+  /** Why the Next deadline is the company's and not the service's, when it is; otherwise null. */
+  nextHint: string | null;
   start: string;
   warnings: string[];
   billing: NextBilling | null;
   billingSchedule: BillingSchedule;
+  /** Set by the table for a person who may assign owners: where "No owner" leads. */
+  ownerHref?: string;
 };
+
+// Shown beside a Next deadline that comes from the client and is not linked to the service.
+export const UNLINKED_HINT = "Client deadline, not linked to this service yet";
 
 export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch, todayKey: string = storedDayKey(sgToday())): ServiceTableRow {
   return {
@@ -57,6 +66,7 @@ export function toServiceTableRow(row: RosterServiceRow, search: ServicesSearch,
     status: row.status,
     cadence: cadenceLabel(row.cadence, row.customCadenceLabel),
     next: nextDeadlineLabel(row, todayKey),
+    nextHint: row.nextDeadlineDay && row.nextDeadlineLinked === false ? UNLINKED_HINT : null,
     start: formatDate(dayDate(row.startDay)),
     warnings: row.warnings,
     billing: row.billing,

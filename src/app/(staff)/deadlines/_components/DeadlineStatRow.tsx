@@ -20,7 +20,7 @@ export function DeadlineStatRow({ stats, search }: { stats: DeadlineStats; searc
   return (
     <StatRow min={160}>
       <Stat label="Overdue" value={stats.overdue} sub="Needs filing now" tone="red" on={overdueOn} href={hrefFor(overdueOn, "overdue", { status: "OPEN", overdue: true })} />
-      <Stat label="Pending filing" value={stats.pending} sub="Due within the cycle" hero on={pendingOn} href={hrefFor(pendingOn, "pending", { pending: true })} />
+      <Stat label="Pending filing" value={stats.pending} sub="Due within the cycle" on={pendingOn} href={hrefFor(pendingOn, "pending", { pending: true })} />
       <Stat label="To be confirmed" value={stats.unconfirmed} sub="Dates from year end" tone="blue" on={tbcOn} href={hrefFor(tbcOn, "unconfirmed", { unconfirmed: true })} />
       <Stat label="Filed" value={stats.completed} sub="Each with proof attached" on={filedOn} href={hrefFor(filedOn, "filed", { status: "COMPLETED" })} />
     </StatRow>

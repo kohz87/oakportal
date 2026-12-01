@@ -38,9 +38,9 @@ const COLUMNS: DataColumn<ServiceTableRow>[] = [
     },
   },
   { key: "cadence", label: "Cadence" },
-  { key: "next", label: "Next deadline", width: "nowrap" },
+  { key: "next", label: "Next deadline", width: "nowrap", render: (row) => (row.nextHint ? <span title={row.nextHint}>{row.next} <span className="mut">(client)</span></span> : row.next) },
   { key: "start", label: "Start", width: "nowrap" },
-  { key: "warnings", label: "Warnings", sortable: false, render: (row) => <RosterWarningsCell warnings={row.warnings} /> },
+  { key: "warnings", label: "Warnings", sortable: false, render: (row) => <RosterWarningsCell warnings={row.warnings} ownerHref={row.ownerHref} /> },
   { key: "billing", label: "Billing", width: "nowrap", sortable: false, render: (row) => <RosterBillingCell schedule={row.billingSchedule} ended={row.status === "ENDED"} /> },
 ];
 
@@ -60,12 +60,14 @@ export interface ServicesTableProps {
   searchText: string;
   filterLabels: string[];
   clearHref: string;
+  /** The person may set the client's owner: a "No owner" warning then links to where that is done. */
+  canAssignOwner?: boolean;
   /** The order of the table (the page sorts the rows) and the link its headers sort from. */
   sort?: DataTableSort;
 }
 
 // One row per client service (mockup table("services")): the row opens the client, Edit opens the service drawer.
-export function ServicesTable({ rows, search, showBilling, archived, archivedHref, searchText, filterLabels, clearHref, sort }: ServicesTableProps) {
+export function ServicesTable({ rows, search, showBilling, archived, archivedHref, searchText, filterLabels, clearHref, sort, canAssignOwner = false }: ServicesTableProps) {
   const options = showBilling ? OPTIONS : OPTIONS.filter((option) => option.key !== "billing");
   const [chosen, setChosen] = useState<string[]>(DEFAULT_KEYS);
   const shown = resolveVisibleColumns(options, chosen);
@@ -87,7 +89,7 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
         sort={sort}
-        rows={rows}
+        rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.editHref })) : rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}

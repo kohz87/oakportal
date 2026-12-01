@@ -7,6 +7,9 @@ import { getIntakeItem } from "@/server/intake/get-intake-item";
 import { listLinkOptions } from "@/server/intake/list-link-options";
 import { listIntakeItems } from "@/server/intake/list-intake-items";
 import { parseIntakeKindParam } from "@/server/intake/parse-intake-kind-param";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadVaultStatusCounts } from "@/server/vault/load-vault-status-counts";
+import { VaultReviewLink } from "./_components/VaultReviewLink";
 import { IntakeDetail } from "./_components/IntakeDetail";
 import { IntakeList } from "./_components/IntakeList";
 import { IntakeSourceChips } from "./_components/IntakeSourceChips";
@@ -29,6 +32,8 @@ export default async function Page({ searchParams }: IntakePageProps) {
   const linkOptions = needsLink ? await listLinkOptions(ctx, {}) : undefined;
   // The data request button needs the company picker list; a role that may not read companies simply does not see it.
   const companies = await loadCompanyChoices(ctx);
+  // Vault files pending review live in the vault; a person who may not read it sees no link.
+  const vaultReview = (await hasPermission(ctx, "vault", "read")) ? (await loadVaultStatusCounts(ctx).catch(() => null))?.review ?? 0 : 0;
   return (
     <>
       <PageHead
@@ -40,6 +45,7 @@ export default async function Page({ searchParams }: IntakePageProps) {
           ) : null
         }
       />
+      <VaultReviewLink count={vaultReview} />
       {list.counts.ALL === 0 ? (
         <section className="card">
           <EmptyState

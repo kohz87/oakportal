@@ -4,6 +4,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
 import { greetingForHour } from "@/server/home/greeting-for-hour";
 import { homeSubtitle } from "@/server/home/home-subtitle";
+import { needFixCategories } from "@/server/home/need-fix-categories";
 import { loadFirstSteps } from "@/server/home/load-first-steps";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { loadHomeData } from "@/server/home/load-home-data";
@@ -37,6 +38,7 @@ export default async function StaffHomePage() {
           startHere: home.startHere !== null,
           weekCount: home.dueThisWeek.count,
           firstSteps: firstSteps !== null,
+          categories: needFixCategories([...(home.startHere ? [home.startHere.source] : []), ...home.needAFix.items.map((item) => item.source)]),
         })}
       />
       {firstSteps ? <FirstStepsCard steps={firstSteps} /> : <StartHereCard item={home.startHere} score={home.startHereScore} connected={connected} />}

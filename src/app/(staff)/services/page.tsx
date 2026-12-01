@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { AppError, PermissionError } from "@/lib/errors";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { loadServiceVariantOptions } from "../_shared/load-service-variant-options";
@@ -65,6 +66,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const ordered = sortedPage ? sortedPage.ids.flatMap((id) => byId.get(id) ?? []) : roster.serviceRows.filter((row) => !search.family || row.familyName === search.family);
   const rows = ordered.map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
+  const canAssignOwner = (await hasPermission(ctx, "services", "update")) && (await hasPermission(ctx, "companies", "update"));
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
   return (
     <>
@@ -86,6 +88,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           searchText={search.q ?? ""}
           filterLabels={serviceFilterLabels(search)}
           clearHref="/services"
+          canAssignOwner={canAssignOwner}
           sort={{ current: search.sort, baseHref: servicesHref(search, { service: undefined, page: undefined }), presorted: true }}
           archived={search.status === "archived"}
           archivedHref={servicesHref(search, { status: search.status === "archived" ? "active" : "archived", service: undefined })}

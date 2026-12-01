@@ -62,12 +62,14 @@ export const listTasksSchema = z.object({
   dueTo: dateOnlySchema.optional(),
   // Leaves cancelled tasks out unless a status is asked for (the "All" view of the tasks table). Off by default so other callers see every task.
   hideCancelled: z.boolean().optional(),
+  // Only tasks still to do (not completed or cancelled), unless a status is asked for.
+  open: z.boolean().optional(),
   sort: taskSortSchema.optional(),
   page: z.number().int().min(1).default(1),
   limit: z.number().int().min(1).max(200).default(50),
 }).strict();
 
-export const taskCountsSchema = z.object({}).strict();
+export const taskCountsSchema = z.object({ companyId: idSchema.optional() }).strict();
 
 export const outcomeSchema = z.object({
   type: z.enum(OUTCOMES),

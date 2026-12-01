@@ -18,7 +18,7 @@ const DASH = "—";
 export function OverviewStats({ companyId, data }: OverviewStatsProps) {
   const base = "/companies/" + companyId + "?tab=";
   const next = data.deadlines?.[0];
-  const openTasks = data.tasks ? data.tasks.rows.filter((t) => t.status !== "COMPLETED" && t.status !== "CANCELLED").length : null;
+  const openTasks = data.tasks ? data.tasks.open : null;
   const envelopes = data.envelopes;
   const completed = envelopes ? envelopes.rows.filter((e) => e.status === "COMPLETED").length : 0;
   const open = data.billing ? data.billing.filter((b) => b.status === "OPEN") : null;

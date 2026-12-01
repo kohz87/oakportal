@@ -1,5 +1,6 @@
 import { StatRow } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import type { CompanyView } from "./company-view";
 import { loadOverviewData } from "./load-overview-data";
 import { OverviewStats } from "./OverviewStats";
@@ -9,6 +10,7 @@ import { SummaryDocumentsCard } from "./SummaryDocumentsCard";
 import { SummaryPeopleCard } from "./SummaryPeopleCard";
 import { SummaryProfileCard } from "./SummaryProfileCard";
 import { SummaryServicesCard } from "./SummaryServicesCard";
+import { SummaryTasksCard } from "./SummaryTasksCard";
 
 export interface OverviewTabProps {
   companyId: string;
@@ -16,7 +18,7 @@ export interface OverviewTabProps {
   ctx: Ctx;
 }
 
-// The overview as in the mockup: four figures, then six cards three across.
+// The overview as in the mockup: four figures, then seven cards.
 export async function OverviewTab({ companyId, view, ctx }: OverviewTabProps) {
   const data = await loadOverviewData(ctx, companyId);
   return (
@@ -27,6 +29,7 @@ export async function OverviewTab({ companyId, view, ctx }: OverviewTabProps) {
         <SummaryPeopleCard companyId={companyId} view={view} />
         <SummaryComplianceCard view={view} data={data} />
         <SummaryServicesCard data={data} />
+        <SummaryTasksCard companyId={companyId} data={data} canCreate={await hasPermission(ctx, "tasks", "create")} />
         <SummaryDocumentsCard data={data} />
         <SummaryActivityCard data={data} />
       </StatRow>
