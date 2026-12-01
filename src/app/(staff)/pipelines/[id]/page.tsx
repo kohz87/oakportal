@@ -7,7 +7,7 @@ import { NotFoundError } from "@/lib/errors";
 import { getPipeline } from "@/server/pipelines/get-pipeline";
 import { FormActionButton } from "../../_shared/FormActionButton";
 import { openDraftAction } from "../actions/open-draft-action";
-import { publishPipelineAction } from "../actions/publish-pipeline-action";
+import { PublishVersionButton } from "../_components/PublishVersionButton";
 import { StageDialog } from "./_components/StageDialog";
 import { DraftStageList } from "./_components/DraftStageList";
 import { VersionHistory } from "./_components/VersionHistory";
@@ -44,12 +44,7 @@ export default async function Page({ params }: PageProps) {
         subtitle={subtitle}
         actions={
           draft ? (
-            <FormActionButton
-              label={"Publish version " + draft.version}
-              action={publishPipelineAction}
-              fields={{ versionId: draft.id }}
-              variant="primary"
-            />
+            <PublishVersionButton versionId={draft.id} version={draft.version} stageCount={rows.length} />
           ) : (
             <FormActionButton label="Open a new draft" action={openDraftAction} fields={{ pipelineId: pipeline.id }} icon="plus" />
           )

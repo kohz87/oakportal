@@ -12,7 +12,7 @@ export async function setCompanyStageAction(_previous: unknown, formData: FormDa
   const companyId = formText(formData, "companyId") ?? "";
   try {
     const ctx = await requireCtx();
-    await setCompanyStage(ctx, { companyId, stage: formText(formData, "stage") });
+    await setCompanyStage(ctx, { companyId, stage: formText(formData, "stage"), expectedStage: formText(formData, "expectedStage") });
   } catch (err) {
     return mapActionError(err);
   }

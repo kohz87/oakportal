@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { Dialog, MoreMenu } from "@/components/ui";
+import { Dialog } from "@/components/ui";
+import { ConfirmMenu } from "../../_shared/ConfirmMenu";
 import { AddContactDetailForm } from "./AddContactDetailForm";
 
 export interface AddContactDetailButtonProps {
@@ -16,14 +17,14 @@ export function AddContactDetailButton({ contactId, children }: AddContactDetail
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <MoreMenu label="More actions for details">
-        {(closeMenu) => (
-          <>
-            <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Add detail</button>
-            {children}
-          </>
+      <ConfirmMenu
+        label="More actions for details"
+        lead={(closeMenu) => (
+          <button type="button" onClick={() => { closeMenu(); setOpen(true); }}>Add detail</button>
         )}
-      </MoreMenu>
+      >
+        {children}
+      </ConfirmMenu>
       <Dialog open={open} onClose={close} label="Add detail">
         <h2>Add detail</h2>
         <AddContactDetailForm contactId={contactId} onDone={close} />

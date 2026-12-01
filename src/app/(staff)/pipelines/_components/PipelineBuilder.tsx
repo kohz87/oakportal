@@ -2,7 +2,7 @@ import { Card, EmptyState } from "@/components/ui";
 import type { getPipeline } from "@/server/pipelines/get-pipeline";
 import { FormActionButton } from "../../_shared/FormActionButton";
 import { openDraftAction } from "../actions/open-draft-action";
-import { publishPipelineAction } from "../actions/publish-pipeline-action";
+import { PublishVersionButton } from "./PublishVersionButton";
 import { DraftStageList } from "../[id]/_components/DraftStageList";
 import { toDraftRows } from "../[id]/_lib/to-draft-rows";
 import { AddStageChips } from "./AddStageChips";
@@ -21,7 +21,7 @@ export function PipelineBuilder({ pipeline }: PipelineBuilderProps) {
         <Card
           title={pipeline.name + " · version " + draft.version + " draft"}
           subtitle={rows.length + " stages · edit, reorder, then publish"}
-          actions={<FormActionButton label={"Publish version " + draft.version} action={publishPipelineAction} fields={{ versionId: draft.id }} variant="primary" />}
+          actions={<PublishVersionButton versionId={draft.id} version={draft.version} stageCount={rows.length} />}
           className="grow"
         >
           <DraftStageList versionId={draft.id} rows={rows} />

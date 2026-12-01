@@ -20,6 +20,8 @@ export async function mergeContactsAction(input: MergeContactsInput): Promise<Ac
     const result = await mergeContacts(ctx, input);
     revalidatePath("/contacts");
     revalidatePath("/contacts/" + input.masterContactId);
+    // The merged-away records are archived, so their own pages must not show the old data.
+    for (const sourceId of input.sourceContactIds) revalidatePath("/contacts/" + sourceId);
     return { ok: true, masterContactId: result.masterContactId };
   } catch (err) {
     return mapActionError(err);

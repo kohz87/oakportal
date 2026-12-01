@@ -146,7 +146,7 @@ describe("tasks", () => {
       .rejects.toBeInstanceOf(ValidationError);
     expect((await resumeTask(ctx, { taskId: task.id })).status).toBe("NOT_STARTED");
     await expect(completeTask(ctx, { taskId: task.id })).rejects.toBeInstanceOf(ValidationError);
-    expect((await cancelTask(ctx, { taskId: task.id })).status).toBe("CANCELLED");
+    expect((await cancelTask(ctx, { taskId: task.id, reason: "Client no longer needs it" })).status).toBe("CANCELLED");
   });
 
   it("ticks a checklist item and records when it was ticked", async () => {

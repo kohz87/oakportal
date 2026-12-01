@@ -266,7 +266,8 @@ src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form 
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
 src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; New envelope is in the card More menu.
-src/app/(staff)/companies/[id]/_components/StageChips.tsx — Chips to move the company between lifecycle stages
+src/app/(staff)/companies/[id]/_components/StageChips.test.tsx — Tests for the stage chips
+src/app/(staff)/companies/[id]/_components/StageChips.tsx — Stage chips; each move is confirmed, shows the current stage, and offers Undo in a toast
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
 src/app/(staff)/companies/[id]/_components/TabBody.tsx — Picks the tab body; passes showMore and the company name.
 src/app/(staff)/companies/[id]/_components/UnlinkContactButton.tsx — "Unlink <name> (<role>)" item of the contacts More menu.
@@ -283,6 +284,7 @@ src/app/(staff)/companies/[id]/_components/load-company.ts — Loads context and
 src/app/(staff)/companies/[id]/_components/option-lists.ts — Option lists for the client page forms
 src/app/(staff)/companies/[id]/_components/pick-registered-address.ts — Picks the current registered address
 src/app/(staff)/companies/[id]/_components/shares-text.ts — Share count as text
+src/app/(staff)/companies/[id]/_components/stage-change-notes.ts — What each stage means, for the stage change confirmation
 src/app/(staff)/companies/[id]/_components/stage-steps.ts — Lifecycle stages in order
 src/app/(staff)/companies/[id]/_components/to-audit-row-view.test.ts — Tests for to-audit-row-view
 src/app/(staff)/companies/[id]/_components/to-audit-row-view.ts — Audit row view; optional absolute time and kind.
@@ -482,7 +484,8 @@ src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possibl
 src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
 src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card More menu: Link company dialog plus Unlink items.
 src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
-src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that merges a duplicate into this contact
+src/app/(staff)/contacts/_components/MergeCompareDialog.tsx — Merge dialog: the two records side by side and a choice of which to keep
+src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that opens the side-by-side merge comparison for a duplicate
 src/app/(staff)/contacts/_components/RemoveDetailButton.tsx — "Remove <detail>" item of the details More menu.
 src/app/(staff)/contacts/_components/RevealIdNumberButton.tsx — Reveal button: asks for a reason, shows the full ID number, hides it after 30 seconds
 src/app/(staff)/contacts/_components/UnlinkCompanyButton.tsx — "Unlink <company> (<role>)" item of the companies More menu.
@@ -505,6 +508,7 @@ src/app/(staff)/contacts/_data/load-contact-or-not-found.ts — Loads one contac
 src/app/(staff)/contacts/actions/add-contact-detail-action.ts — Server action: add a contact detail
 src/app/(staff)/contacts/actions/create-contact-action.ts — Server action: create a contact with its email and phone in one transaction
 src/app/(staff)/contacts/actions/link-contact-action.ts — Server action: link a contact to a company
+src/app/(staff)/contacts/actions/load-merge-comparison-action.ts — Server action: loads the records of a possible merge for the comparison
 src/app/(staff)/contacts/actions/merge-contacts-action.ts — Server action: merge duplicate contacts
 src/app/(staff)/contacts/actions/read-contact-form.test.ts — Tests for readContactForm
 src/app/(staff)/contacts/actions/read-contact-form.ts — Reads the shared contact form fields
@@ -525,7 +529,7 @@ src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page
 
 ## src/app/(staff)/contacts/duplicates/_components
 src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not the same and Merge
-src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button and confirm dialog naming the record that stays
+src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button on the duplicates list; opens the side-by-side comparison
 src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not the same person
 
 ## src/app/(staff)/contacts/duplicates/_lib
@@ -1143,7 +1147,7 @@ src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — C
 src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
 src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Form to terminate an agreement; the reason is kept in the audit log
+src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Terminate dialog: says which services end and that billing stops; the reason is kept in the audit log
 
 ## src/app/(staff)/money/agreements/[id]/_lib
 src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
@@ -1213,7 +1217,8 @@ src/app/(staff)/money/coa/page.tsx — mappings card shown only with `?mappings=
 
 ## src/app/(staff)/money/coa/_components
 src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/AccountRowActions.tsx — edit dialog opened by a row click, or controlled by its parent (the head "…" heading rename); a pen only when neither
+src/app/(staff)/money/coa/_components/AccountReadOnlyView.tsx — Read-only view of one account, with an explicit Edit button
+src/app/(staff)/money/coa/_components/AccountRowActions.tsx — read-only view opened by a row click (Edit is an explicit button), or controlled by its parent (the head "…" heading rename); a pen only when neither
 src/app/(staff)/money/coa/_components/MappingsMenu.tsx — head "…" menu: the mappings card link and a Rename heading item per heading account (opens its edit dialog)
 src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; no pen on system headings.
 src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
@@ -1224,6 +1229,8 @@ src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings panel compo
 
 ## src/app/(staff)/money/coa/_lib
 src/app/(staff)/money/coa/_lib/account-type-tone.ts — Account type tone helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/account-view-pairs.test.ts — Tests for accountViewPairs
+src/app/(staff)/money/coa/_lib/account-view-pairs.ts — The read-only facts of one account as label and value pairs
 src/app/(staff)/money/coa/_lib/flatten-account-tree.ts — Flatten account tree helper for the chart of accounts screen.
 src/app/(staff)/money/coa/_lib/group-accounts.test.ts — Tests for group accounts (chart of accounts).
 src/app/(staff)/money/coa/_lib/group-accounts.ts — Group accounts helper for the chart of accounts screen.

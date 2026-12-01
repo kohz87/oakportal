@@ -133,7 +133,8 @@ export const financialPeriodSchema = z.object({
 export const removeFinancialPeriodSchema = z.object({ companyId: idSchema, periodId: idSchema });
 export const listFinancialPeriodsSchema = z.object({ companyId: idSchema });
 
-export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.enum(COMPANY_STAGES) });
+// expectedStage: the stage the person saw. When the company is no longer in it, the change is refused instead of overwriting a newer one.
+export const setCompanyStageSchema = z.object({ companyId: idSchema, stage: z.enum(COMPANY_STAGES), expectedStage: z.enum(COMPANY_STAGES).optional() });
 
 export const assignCompanyOwnerSchema = z.object({ companyId: idSchema, ownerUserId: idSchema.nullable() });
 

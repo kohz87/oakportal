@@ -8,4 +8,5 @@ export const TASK_ACTION_LABEL: Record<TaskAction, string> = {
   complete: "Complete task",
   waitClient: "Mark waiting on client",
   retry: "Retry",
+  reopen: "Reopen task",
 };

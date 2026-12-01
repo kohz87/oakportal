@@ -18,7 +18,7 @@ export function AgreementActivationCard({ view }: { view: AgreementView }) {
     return (
       <Card title="Activation" subtitle={view.liveServiceCount + " live services"}>
         <p>Effective since {view.activatedAt ? dateText(view.activatedAt) : "signing"}.</p>
-        <TerminateAgreementForm agreementId={view.id} />
+        <TerminateAgreementForm agreementId={view.id} effective liveServiceNames={view.liveServiceNames} />
       </Card>
     );
   }
@@ -32,7 +32,7 @@ export function AgreementActivationCard({ view }: { view: AgreementView }) {
       <div className="money-row money-row-gap">
         <ActivateAgreementButton agreementId={view.id} />
       </div>
-      <TerminateAgreementForm agreementId={view.id} />
+      <TerminateAgreementForm agreementId={view.id} effective={false} liveServiceNames={[]} />
     </Card>
   );
 }

@@ -57,6 +57,8 @@ export type AgreementView = {
   entities: { companyId: string; name: string; uen: string }[];
   items: AgreementItemView[];
   liveServiceCount: number;
+  /** The names of the services that are not ended; terminating the agreement ends these. */
+  liveServiceNames: string[];
 };
 
 // Maps the loaded row to the plain view the screens use: dates as day keys, money as cents, no Date objects.
@@ -111,5 +113,6 @@ export function toAgreementView(row: AgreementRow): AgreementView {
       })),
     })),
     liveServiceCount: row.clientServices.filter((service) => service.status !== "ENDED").length,
+    liveServiceNames: row.clientServices.filter((service) => service.status !== "ENDED").map((service) => service.serviceName),
   };
 }

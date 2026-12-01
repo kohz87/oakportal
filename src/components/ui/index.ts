@@ -29,6 +29,7 @@ export { KeyValue, type KeyValueProps, type KeyValuePair } from "./KeyValue";
 export { Stepper, type StepperProps, type StepperStep } from "./Stepper";
 export { Drawer, type DrawerProps } from "./Drawer";
 export { Dialog, type DialogProps } from "./Dialog";
+export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
 export { ToastProvider } from "./Toast";
 export { useToast } from "./useToast";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";

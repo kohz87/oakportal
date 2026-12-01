@@ -21,6 +21,7 @@ import { StageList } from "./_components/StageList";
 import { TaskFailureNote } from "./_components/TaskFailureNote";
 import { TaskStatusActions } from "./_components/TaskStatusActions";
 import { findCurrentStage } from "./_lib/find-current-stage";
+import { isLastRequiredStage } from "./_lib/is-last-required-stage";
 import { companyOptionsForTask } from "./_lib/archived-company-option";
 import { withCurrentOption } from "./_lib/with-current-option";
 import type { TaskDetail } from "./_lib/task-detail-types";
@@ -76,7 +77,7 @@ export default async function Page({ params }: PageProps) {
         </Card>
         <aside className="side-col">
           {current && OPEN_STATUSES.includes(task.status) ? (
-            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} />
+            <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} />
           ) : null}
           <Card title="Task details">
             <KeyValue

@@ -53,6 +53,8 @@ src/components/shell/useDismiss.ts — Hook: close popover on outside click, Esc
 src/components/ui/Avatar.tsx — Initials circle
 src/components/ui/Badge.tsx — Small count badge
 src/components/ui/Button.tsx — Button with variants and sizes
+src/components/ui/ConfirmDialog.test.tsx — Tests for ConfirmDialog
+src/components/ui/ConfirmDialog.tsx — The one confirmation dialog: title, what happens, Cancel and the confirm button
 src/components/ui/DeferredControl.tsx — Disabled control for a feature decided for later; the note ("Comes after launch" or "Needs the X connector") is a tooltip and the accessible description, never a visible line
 src/components/ui/ButtonLink.tsx — Link styled as a button
 src/components/ui/Card.tsx — Card with title, subtitle, actions and an optional id
@@ -86,8 +88,8 @@ src/components/ui/Stepper.tsx — Step indicator
 src/components/ui/Tabs.tsx — Tab bar
 src/components/ui/TextArea.tsx — Styled textarea; takes every textarea prop, including ref
 src/components/ui/TextInput.tsx — Styled text input
-src/components/ui/Toast.tsx — ToastProvider and toast display
-src/components/ui/ToastContext.ts — Toast context and ToastApi type
+src/components/ui/Toast.tsx — ToastProvider and toast display; a toast with an action stays longer
+src/components/ui/ToastContext.ts — Toast context, ToastApi type and the optional action (Undo)
 src/components/ui/buttonClasses.ts — Button variant/size to class names
 src/components/ui/cell-content.ts — Renders a table cell value, with a dash for empty
 src/components/ui/column-storage-key.ts — localStorage key for a table's saved columns

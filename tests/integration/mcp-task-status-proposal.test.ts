@@ -13,6 +13,9 @@ import { makeWorkspace } from "./helpers/make-workspace";
 import { personCtx } from "./helpers/person-ctx";
 import { uniqueSuffix } from "./helpers/unique-suffix";
 import { createTask } from "@/server/tasks/create-task";
+import { ValidationError } from "@/lib/errors";
+import { TASK_CANCEL_REASON_KEY } from "@/server/intake/appliers/agent-write-field-keys";
+import { NO_CANCEL_REASON } from "@/server/intake/appliers/apply-task-status";
 import { taskStatusProposalTool } from "@/server/mcp/tools/task-status-proposal";
 
 // One role with the given grants; a creator (whose role the agent acts with) and a separate approver.
@@ -63,7 +66,7 @@ describe("task status proposal", () => {
 
   it("changes nothing when the proposal is rejected", async () => {
     const taskId = await newTask("Renew the director consent " + uniqueSuffix());
-    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "cancel" })) as { proposalId: string };
+    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "cancel", reason: "Client moved to another firm" })) as { proposalId: string };
     await db.proposalField.updateMany({ where: { proposalId }, data: { decision: "REJECTED" } });
     const result = await applyProposal(s.approver, { proposalId });
     expect(result.outcome).toBe("REJECTED");
@@ -79,5 +82,40 @@ describe("task status proposal", () => {
     await expect(applyProposal(s.approver, { proposalId })).rejects.toThrow();
     expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("IN_PROGRESS");
     expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("PENDING");
+  });
+
+  it("shows the cancel reason as its own field and writes the accepted reason to the audit history", async () => {
+    const taskId = await newTask("Collect the board minutes " + uniqueSuffix());
+    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "cancel", reason: "Client moved to another firm" })) as { proposalId: string };
+    const field = await db.proposalField.findFirstOrThrow({ where: { proposalId, fieldKey: TASK_CANCEL_REASON_KEY } });
+    expect(field.incomingValue).toBe("Client moved to another firm");
+    await acceptAllFields(s.approver, { proposalId });
+    await applyProposal(s.approver, { proposalId });
+    expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("CANCELLED");
+    const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: s.workspaceId, action: "TASK_STATUS_CHANGED", resourceId: taskId } });
+    expect(audit.after).toMatchObject({ status: "CANCELLED", cancellationReason: "Client moved to another firm" });
+    expect(audit.summary).toContain("Client moved to another firm");
+  });
+
+  it("refuses an agent proposal to cancel without a reason", async () => {
+    const taskId = await newTask("Send the engagement letter " + uniqueSuffix());
+    await expect(taskStatusProposalTool.run(s.agent, { taskId, action: "cancel" })).rejects.toBeInstanceOf(ValidationError);
+    expect(await db.proposal.count({ where: { workspaceId: s.workspaceId, changes: { path: ["taskId"], equals: taskId } } })).toBe(0);
+  });
+
+  it("approves a cancel proposal made before reasons were required, with a plain note instead of a reason", async () => {
+    const taskId = await newTask("File the old return " + uniqueSuffix());
+    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "cancel", reason: "Temporary" })) as { proposalId: string };
+    // Make it look like an older proposal: no reason field, no reason in the changes.
+    await db.proposalField.deleteMany({ where: { proposalId, fieldKey: TASK_CANCEL_REASON_KEY } });
+    const proposal = await db.proposal.findUniqueOrThrow({ where: { id: proposalId } });
+    const oldChanges = { ...(proposal.changes as Record<string, unknown>) };
+    delete oldChanges.reason;
+    await db.proposal.update({ where: { id: proposalId }, data: { changes: oldChanges as object } });
+    await acceptAllFields(s.approver, { proposalId });
+    await applyProposal(s.approver, { proposalId });
+    expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("CANCELLED");
+    const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: s.workspaceId, action: "TASK_STATUS_CHANGED", resourceId: taskId } });
+    expect(audit.after).toMatchObject({ cancellationReason: NO_CANCEL_REASON });
   });
 });

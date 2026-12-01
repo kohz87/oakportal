@@ -36,6 +36,15 @@ describe("nextTaskStatus", () => {
     expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "retry", OPEN_REQUIRED)).toThrow(ValidationError);
   });
 
+  it("reopens only a cancelled task, to the status its stages give", () => {
+    expect(nextTaskStatus(TaskStatus.CANCELLED, "reopen", OPEN_REQUIRED)).toBe(TaskStatus.NOT_STARTED);
+    expect(nextTaskStatus(TaskStatus.CANCELLED, "reopen", [{ status: TaskStageStatus.IN_PROGRESS, isRequired: true }])).toBe(TaskStatus.IN_PROGRESS);
+    // All stages done: it still comes back In progress, never straight to Completed.
+    expect(nextTaskStatus(TaskStatus.CANCELLED, "reopen", DONE)).toBe(TaskStatus.IN_PROGRESS);
+    expect(() => nextTaskStatus(TaskStatus.IN_PROGRESS, "reopen", OPEN_REQUIRED)).toThrow(ValidationError);
+    expect(() => nextTaskStatus(TaskStatus.COMPLETED, "reopen", DONE)).toThrow(ValidationError);
+  });
+
   it("cancels anything not already finished", () => {
     expect(nextTaskStatus(TaskStatus.PAUSED, "cancel", OPEN_REQUIRED)).toBe(TaskStatus.CANCELLED);
     expect(() => nextTaskStatus(TaskStatus.COMPLETED, "cancel", DONE)).toThrow(ValidationError);

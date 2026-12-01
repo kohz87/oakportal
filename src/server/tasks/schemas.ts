@@ -12,6 +12,11 @@ const descriptionSchema = z.string().trim().max(5000);
 
 export const taskIdSchema = z.object({ taskId: idSchema }).strict();
 
+// Cancelling needs a reason: it is kept in the audit history, so the next person can see why the work stopped.
+export const cancelTaskSchema = z
+  .object({ taskId: idSchema, reason: z.string().trim().min(1, "Say why you are cancelling this task.").max(500) })
+  .strict();
+
 export const failTaskSchema = z
   .object({ taskId: idSchema, reason: z.string().trim().min(1, "Say why it failed.").max(500) })
   .strict();

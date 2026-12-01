@@ -8,7 +8,7 @@ import { mapActionError } from "../../_shared/map-action-error";
 import { isStatusChange } from "./is-status-change";
 import { STATUS_CHANGES } from "./task-status-changes";
 
-// Pauses, resumes, cancels, completes, marks waiting on the client, or retries a task. The service checks whether the move is allowed.
+// Pauses, resumes, completes, marks waiting on the client, retries or reopens a task. Cancel needs a reason, so it has its own action. The service checks whether the move is allowed.
 export async function setTaskStatusAction(_previous: ActionState, formData: FormData): Promise<ActionResult> {
   const taskId = formText(formData, "taskId") ?? "";
   const change = formText(formData, "action") ?? "";
