@@ -43,7 +43,8 @@ export function FamilySection({ family, rules }: FamilySectionProps) {
             name="familyId"
             value={family.id}
             label="Archive"
-            confirmText={"Archive " + family.name + "? Its variants must be archived first."}
+            itemName={family.name}
+            confirmText="Its variants must be archived first."
           />
         </span>
       }

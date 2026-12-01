@@ -64,7 +64,8 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
                 name="variantId"
                 value={variant.id}
                 label="Archive"
-                confirmText={"Archive " + variant.name + "? Client services that use it keep their link."}
+                itemName={variant.name}
+                confirmText="Client services that use it keep their link."
               />
             </>
           }

@@ -35,7 +35,7 @@ export function toTaskView(row: TaskListRow): TaskRowView {
   return {
     id: row.id,
     title: row.title,
-    companyName: row.company?.name ? shortCompanyName(row.company.name) : "No company",
+    companyName: row.company?.name ? shortCompanyName(row.company.name) : "Internal",
     pipelineName: row.pipeline?.name ?? "—",
     status: row.status,
     statusLabel: status.label,

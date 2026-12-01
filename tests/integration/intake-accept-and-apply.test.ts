@@ -118,7 +118,7 @@ describe("accept and apply in one step", () => {
   });
 
   it("shows the failure reason as its own change and applies the accepted one", async () => {
-    await createTask(approver, { title: "Lodge the charge", companyId: undefined });
+    await createTask(approver, { title: "Lodge the charge", internal: true });
     const task = await db.task.findFirstOrThrow({ where: { workspaceId, title: "Lodge the charge" } });
     // An agent through changeTaskStatus gets the same proposal the MCP tool builds, which the applier can approve.
     const { proposalId } = (await changeTaskStatus(agent, task.id, "fail", "Portal was down")) as { proposalId: string };
@@ -136,7 +136,7 @@ describe("accept and apply in one step", () => {
   });
 
   it("applies a failed status with the reason the person accepted", async () => {
-    await createTask(approver, { title: "File the annual return", companyId: undefined });
+    await createTask(approver, { title: "File the annual return", internal: true });
     const task = await db.task.findFirstOrThrow({ where: { workspaceId, title: "File the annual return" } });
     const { proposalId } = (await changeTaskStatus(agent, task.id, "fail", "ACRA rejected the filing")) as { proposalId: string };
     const ids = (await fieldsOf(proposalId)).map((field) => field.id);

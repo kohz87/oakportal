@@ -29,6 +29,6 @@ export function communicationColumns({ canLinkCompanies, log = false, showCompan
     },
     ...(showCompany ? [company] : []),
     log ? { key: "loggedBy", label: "Logged by" } : { key: "from", label: "From" },
-    { key: "when", label: log ? "When" : "Received", width: "nowrap" },
+    { key: "when", label: log ? "When" : "Received", width: "nowrap", sortValue: (row) => row.whenMs },
   ];
 }

@@ -17,6 +17,16 @@ export const rosterSchema = z.object({
   q: z.string().trim().max(100).optional(),
   // One service family: only the tab counts follow it (the page keeps that family's rows).
   family: z.string().trim().max(200).optional(),
+  // Only these services (and their companies): the page of a column-sorted list, found with listServiceSortKeys.
+  serviceIds: z.array(idInput).max(500).optional(),
+});
+
+// The services a column sort orders: all that the status, search and family match.
+export const sortKeysSchema = z.object({
+  status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
+  q: z.string().trim().max(100).optional(),
+  family: z.string().trim().max(200).optional(),
+  withNext: z.boolean().optional(),
 });
 
 export const assignServiceSchema = z.object({

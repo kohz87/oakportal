@@ -11,7 +11,7 @@ export async function f05DocumentRequest(page) {
   check(state.companyId, "company from step 1");
   await addLinkedContact(page);
   await go(page, "/companies/" + state.companyId + "?tab=documents");
-  await openDialog(page, page.getByRole("button", { name: "Request from client" }));
+  await openDialog(page, page.getByRole("button", { name: "Request documents" }));
   await dialog(page).locator('input[name="contactId"]').check();
   await dialog(page).locator('input[name="item"]').first().check();
   await dialog(page).locator('[data-date-field="dueDate"]').fill("2026-12-31");

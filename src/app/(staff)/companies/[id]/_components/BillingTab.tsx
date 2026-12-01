@@ -1,4 +1,5 @@
 import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import type { SortState } from "@/lib/sort/sort-types";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listCompanyFeeLines } from "@/server/billing/fee-lines/list-company-fee-lines";
@@ -15,19 +16,21 @@ export interface BillingTabProps {
   companyId: string;
   /** Show the fee lines and the service agreements under the Billing card. */
   showMore?: boolean;
+  /** The column the occurrences are ordered by (?sort= on the company page). */
+  sort?: SortState;
 }
 
 const COLUMNS: DataColumn<BillingRowView>[] = [
-  { key: "feeDescription", label: "Fee line", render: (row) => <b>{row.serviceName}</b>, sub: (row) => row.feeDescription },
-  { key: "periodLabel", label: "Period" },
+  { key: "feeDescription", label: "Fee line", render: (row) => <b>{row.serviceName}</b>, sub: (row) => row.feeDescription, sortValue: (row) => row.serviceName + " " + row.feeDescription },
+  { key: "periodLabel", label: "Period", sortValue: (row) => row.billingPeriodKey },
   { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
-  { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },
+  { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap", sortValue: (row) => row.amountCents },
 ];
 
 // The company's Billing tab (mockup): the Billing card with fee line, period, status and amount. The card's More
 // menu shows one card with the fee lines of every service (add, change, remove), then the service agreements. Tiered rows still open
 // keep their quantity entry.
-export async function BillingTab({ companyId, showMore = false }: BillingTabProps) {
+export async function BillingTab({ companyId, showMore = false, sort }: BillingTabProps) {
   const ctx = await requireCtx();
   const [{ items, counts }, services] = await Promise.all([listCompanyBilling(ctx, companyId), listCompanyFeeLines(ctx, companyId)]);
   const canUpdate = await hasPermission(ctx, "billing", "update");
@@ -49,6 +52,7 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
           <DataTable
             columns={COLUMNS}
             rows={rows}
+            sort={{ current: sort, baseHref: "/companies/" + companyId + "?tab=billing" + (showMore ? "&more=1" : "") }}
             rowKey={(row) => row.id}
             totals={{ amountLabel: billingTotalsText(items) }}
             totalsLabel={billingTotalsLabel(items.length, items.length, counts.all)}

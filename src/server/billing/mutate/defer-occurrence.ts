@@ -3,7 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonCtx } from "../assert-person-ctx";
@@ -18,6 +18,12 @@ export async function deferOccurrence(ctx: Ctx, input: unknown): Promise<void> {
   await getScopedDb(ctx).$transaction(async (tx) => {
     const before = await loadOccurrence(tx, data.id);
     if (before.status !== "OPEN") throw new ConflictError("Only an open occurrence can be deferred.");
+    // A defer moves the date later: the same day or an earlier one is not a defer.
+    const current = storedDayKey(before.operativeExpectedDate);
+    if (data.date <= current) {
+      const message = "Choose a date after the current expected date.";
+      throw new ValidationError(message, { date: [message] });
+    }
     await tx.billingOccurrence.update({
       where: { id: data.id },
       data: {

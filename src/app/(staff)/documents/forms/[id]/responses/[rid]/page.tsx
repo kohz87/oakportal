@@ -11,6 +11,7 @@ import { readIntakeFlags } from "@/server/intake/read-intake-flags";
 import { getSubmission } from "@/server/forms/get-submission";
 import { givenCompanyName } from "@/server/forms/given-company-name";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
 import { responseCompanyLabel } from "../../../_lib/response-company-label";
 import { responseStatusTone } from "../../../_lib/response-status-tone";
 import { MarkReviewedButton } from "./_components/MarkReviewedButton";
@@ -65,7 +66,7 @@ export default async function Page(props: { params: Promise<{ id: string; rid: s
           <ResponseAnswersCard fields={fields} answers={answers} />
         </div>
         <div className="side-col">
-          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} />
+          <ResponseAiCard flags={readIntakeFlags(proposal?.changes)} hasAiConnector={(await loadDefaultConnector(ctx, "AI")) !== null} canSetUpConnector={await hasPermission(ctx, "connectors", "read")} />
           <ResponseAttachmentsCard
             formId={id}
             submissionId={rid}

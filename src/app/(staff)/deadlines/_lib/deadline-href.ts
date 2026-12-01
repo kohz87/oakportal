@@ -1,3 +1,4 @@
+import { FILING_CHIPS } from "./filing-chips";
 import type { DeadlineSearch } from "./parse-deadline-search";
 
 export type DeadlineHrefChanges = Partial<DeadlineSearch>;
@@ -16,7 +17,7 @@ export function deadlineHref(current: DeadlineSearch, changes: DeadlineHrefChang
     ["unconfirmed", next.unconfirmed ? "1" : undefined],
     ["pending", next.pending ? "1" : undefined],
     ["check", next.check ? "1" : undefined],
-    ["rules", next.rules && next.rules.length > 0 ? next.rules.join(",") : undefined],
+    ["rules", next.rules && next.rules.length > 0 ? next.rules.map((code) => FILING_CHIPS.find((chip) => chip.code === code)?.slug ?? code).join(",") : undefined],
     ["month", next.month],
     ["sort", next.sort?.key],
     ["dir", next.sort?.dir === "desc" ? "desc" : undefined],

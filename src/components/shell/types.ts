@@ -1,6 +1,8 @@
 export interface ShellUser {
   name: string;
   role: string;
+  /** False when the person has no saved conversations: the profile menu then leaves that page out. Missing counts as true. */
+  hasSavedConversations?: boolean;
 }
 
 export interface WorkspaceOption {

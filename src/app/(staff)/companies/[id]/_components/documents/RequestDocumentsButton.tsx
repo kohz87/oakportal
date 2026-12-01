@@ -13,7 +13,7 @@ export interface RequestDocumentsButtonProps {
 }
 
 // Opens the request form in a drawer, as the mockup does.
-export function RequestDocumentsButton({ companyId, contacts, label = "Request from client", icon = "link" }: RequestDocumentsButtonProps) {
+export function RequestDocumentsButton({ companyId, contacts, label = "Request documents", icon = "link" }: RequestDocumentsButtonProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (

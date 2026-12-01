@@ -7,6 +7,8 @@ export interface VaultRow {
   source: string;
   category: string;
   date: string;
+  /** The date as a number, so the Date column sorts by day and not by the words shown. */
+  dateMs: number;
   status: string;
   href: string;
 }
@@ -29,6 +31,7 @@ export function toVaultRows(documents: readonly VaultDocumentInput[]): VaultRow[
     source: doc.uploadedByName ? "Uploaded by " + doc.uploadedByName : "Sent by the client",
     category: doc.category ? categoryLabel(doc.category) : "Not sorted",
     date: formatDate(doc.createdAt),
+    dateMs: doc.createdAt.getTime(),
     status: doc.pipelineStatus,
     href: "/documents/vault/" + doc.id,
   }));

@@ -131,7 +131,7 @@ describe("Oakportal MCP server", () => {
   it("turns an agent task write into a PENDING proposal, not a task", async () => {
     const t = await tenant("mcp-write");
     const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["create_task_proposal"], expiresInDays: 30 });
-    const out = await callTool(made.token, "create_task_proposal", { title: "File the annual return for Kopi Lane" });
+    const out = await callTool(made.token, "create_task_proposal", { title: "File the annual return for Kopi Lane", internal: true });
     const payload = JSON.parse(out.body.result?.content[0]?.text ?? "{}") as { proposed: boolean; proposalId: string };
     expect(payload.proposed).toBe(true);
     const proposal = await db.proposal.findUnique({ where: { id: payload.proposalId } });
@@ -144,7 +144,7 @@ describe("Oakportal MCP server", () => {
   it("writes a Via Score note to an intake item and audits it on the MCP channel", async () => {
     const t = await tenant("mcp-note");
     const made = await createAgentToken(t.ctx, { name: "Score", scopes: ["create_task_proposal", "add_intake_note"], expiresInDays: 30 });
-    const proposed = await callTool(made.token, "create_task_proposal", { title: "Confirm the registered address" });
+    const proposed = await callTool(made.token, "create_task_proposal", { title: "Confirm the registered address", internal: true });
     const { proposalId } = JSON.parse(proposed.body.result?.content[0]?.text ?? "{}") as { proposalId: string };
     const out = await callTool(made.token, "add_intake_note", { proposalId, note: "Client confirmed by phone" });
     expect(out.body.result?.isError).toBeFalsy();

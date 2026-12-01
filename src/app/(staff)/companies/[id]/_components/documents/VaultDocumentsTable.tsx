@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChipGroup, DataTable, StatusPill, type ChipOption, type DataColumn } from "@/components/ui";
+import { ChipGroup, DataTable, StatusPill, useTableSort, type ChipOption, type DataColumn } from "@/components/ui";
 import type { VaultRow } from "./to-vault-rows";
 
 const COLUMNS: DataColumn<VaultRow>[] = [
@@ -13,9 +13,11 @@ const COLUMNS: DataColumn<VaultRow>[] = [
     sub: (row) => row.source,
   },
   { key: "category", label: "Category", width: "nowrap" },
-  { key: "date", label: "Date", width: "nowrap" },
+  { key: "date", label: "Date", width: "nowrap", sortValue: (row) => row.dateMs },
   { key: "status", label: "Status", width: "nowrap", render: (row) => <StatusPill status={row.status} /> },
 ];
+
+const SORT_KEYS = ["name", "category", "date", "status"];
 
 export interface VaultDocumentsTableProps {
   rows: readonly VaultRow[];
@@ -28,13 +30,15 @@ export function VaultDocumentsTable({ rows }: VaultDocumentsTableProps) {
     const categories = Array.from(new Set(rows.map((row) => row.category)));
     return [{ value: "all", label: "All" }, ...categories.map((value) => ({ value, label: value }))];
   }, [rows]);
-  const shown = category === "all" ? rows : rows.filter((row) => row.category === category);
+  const inCategory = category === "all" ? rows : rows.filter((row) => row.category === category);
+  const { rows: shown, sort } = useTableSort(inCategory, SORT_KEYS, (row, key) => (key === "date" ? row.dateMs : (row as unknown as Record<string, unknown>)[key]));
   return (
     <>
       <ChipGroup options={options} value={category} onChange={setCategory} label="Filter by category" />
       <DataTable
         columns={COLUMNS}
         rows={shown}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => row.href}
         emptyText="No documents yet"

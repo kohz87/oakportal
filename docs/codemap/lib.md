@@ -174,6 +174,8 @@ src/lib/http/client-ip.ts — client address from the socket header, or the righ
 src/lib/http/read-capped-form.ts — capped multipart reader
 
 ## src/lib/ids
+src/lib/ids/chunk-ids.test.ts — Tests for chunkIds
+src/lib/ids/chunk-ids.ts — Cuts a list of ids into groups of at most 10,000 for database "in" lists
 src/lib/ids/new-id.ts — cuid-style id generator
 
 ## src/lib/jobs

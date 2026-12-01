@@ -13,7 +13,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
-        breadcrumb="Clients"
+        breadcrumb="Contacts"
         title="Review duplicates"
         subtitle={subtitle}
         actions={<ButtonLink href="/contacts">Back to contacts</ButtonLink>}

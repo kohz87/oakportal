@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { readSort } from "@/lib/sort/read-sort";
 import { ActiveFilterChips, ButtonLink, Card, DataTable, DeferredControl, describeEmpty, EmptyClear, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -27,6 +28,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const rawParams = await searchParams;
   const filters = parseCommunicationFilters(rawParams);
+  // One column order for both tables (the keys they share: subject, company, who, when).
+  const sort = { current: readSort(rawParams, ["subject", "companyName", "from", "loggedBy", "when"]), baseHref: communicationHref(filters) };
   const ctx = await requireCtx();
   // Without companies:read the company list is not loaded, so the company filter, the company select and the links are left out.
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
@@ -69,6 +72,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <DataTable
             columns={communicationColumns({ canLinkCompanies: canReadCompanies })}
             rows={emails}
+            sort={sort}
             rowKey={(row) => row.id}
             emptyText="No matched emails yet"
             emptyHint={
@@ -92,6 +96,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <ActiveFilterChips items={filterItems} clearHref={communicationHref({})} />
           <LoggedCommunicationTable
             rows={logged}
+            sort={sort}
             canLinkCompanies={canReadCompanies}
             canEdit={log?.canEdit ?? false}
             canRemove={log?.canRemove ?? false}

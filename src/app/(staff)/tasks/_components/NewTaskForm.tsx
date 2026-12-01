@@ -62,7 +62,7 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
           </Field>
           <label className="tgl">
             <input type="checkbox" name="noCompany" checked={noCompany} onChange={(event) => setNoCompany(event.target.checked)} />
-            This task isn&apos;t for a company
+            Internal task (no company)
           </label>
         </>
       ) : defaultCompanyId ? (

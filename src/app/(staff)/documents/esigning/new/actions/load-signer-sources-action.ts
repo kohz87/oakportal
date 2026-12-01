@@ -11,7 +11,7 @@ import { mapActionError } from "../../../../_shared/map-action-error";
 import { contactSignerSource } from "./contact-signer-source";
 import { officerSignerSource } from "./officer-signer-source";
 
-// The people the signer picker offers: current officers of the company, and contacts matching the search text.
+// The people the signer picker offers: current officers of the company, and contacts matching the search text (or the first few, alphabetically, when asked to browse).
 export async function loadSignerSourcesAction(input: unknown): Promise<ActionResult<SignerSources>> {
   try {
     const ctx = await requireCtx();
@@ -23,8 +23,9 @@ export async function loadSignerSourcesAction(input: unknown): Promise<ActionRes
       officers = await Promise.all(current.map((officer) => officerSignerSource(ctx, officer)));
     }
     let contacts: SignerSources["contacts"] = [];
-    if (parsed.query.length >= 2) {
-      const found = await listContacts(ctx, { search: parsed.query, limit: 8 });
+    const searching = parsed.query.length >= 2;
+    if (searching || parsed.browse) {
+      const found = await listContacts(ctx, { search: searching ? parsed.query : undefined, limit: 8 });
       contacts = await Promise.all(found.map((row) => contactSignerSource(ctx, row.id)));
     }
     return { ok: true, officers, contacts };

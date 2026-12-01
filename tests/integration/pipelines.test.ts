@@ -124,7 +124,7 @@ describe("pipelines", () => {
     const { ctx } = await tenant("pipe-health");
     const draft = await draftOnboarding(ctx);
     await publishVersion(ctx, { versionId: draft.versionId });
-    await createTask(ctx, { title: "Kopi Lane Holdings onboarding", pipelineVersionId: draft.versionId });
+    await createTask(ctx, { title: "Kopi Lane Holdings onboarding", internal: true, pipelineVersionId: draft.versionId });
     const health = await getPipelineHealth(ctx, { pipelineId: draft.pipelineId });
     expect(health.openTasks).toBe(1);
     expect(health.overdueTasks).toBe(0);

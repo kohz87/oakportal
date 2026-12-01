@@ -76,7 +76,7 @@ type TaskRef = { id: string; title: string; stageCount: number };
 const newPipeline = (ctx: Ctx, input: unknown) => createPipeline(ctx, input) as Promise<{ draftVersionId: string }>;
 const publishVersion = (ctx: Ctx, input: unknown) => publishPipelineVersion(ctx, input) as Promise<{ id: string }>;
 const newStage = (ctx: Ctx, input: unknown) => addPipelineStage(ctx, input) as Promise<StageRef>;
-const newTask = (ctx: Ctx, input: unknown) => createTask(ctx, input) as Promise<TaskRef>;
+const newTask = (ctx: Ctx, input: unknown) => createTask(ctx, { internal: true, ...(input as object) }) as Promise<TaskRef>;
 const finishStage = (ctx: Ctx, input: unknown) => completeTaskStage(ctx, input) as Promise<{ skippedStageIds: string[]; taskStatus: string }>;
 const tick = (ctx: Ctx, input: unknown) => tickChecklistItem(ctx, input) as Promise<{ isCompleted: boolean; completedAt: Date | null }>;
 
@@ -97,7 +97,7 @@ describe("tasks", () => {
   it("starts a task from a published version with its stages and checklist, and refuses a draft", async () => {
     const { ctx } = await tenant("task-start");
     const created = await newPipeline(ctx, { name: "AGM and AR" });
-    await expect(createTask(ctx, { title: "Too early", pipelineVersionId: created.draftVersionId }))
+    await expect(createTask(ctx, { title: "Too early", internal: true, pipelineVersionId: created.draftVersionId }))
       .rejects.toBeInstanceOf(ValidationError);
     const profile = await newStage(ctx, {
       versionId: created.draftVersionId,
@@ -187,7 +187,7 @@ describe("tasks", () => {
   it("turns an agent task into a proposal", async () => {
     const { ws, ctx } = await tenant("task-agent");
     const agent = { ...ctx, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
-    const result = await createTask(agent, { title: "From Score" });
+    const result = await createTask(agent, { title: "From Score", internal: true });
     expect(isProposed(result)).toBe(true);
     const row = await db.proposal.findUniqueOrThrow({ where: { id: (result as ProposedResult).proposalId } });
     expect(row.status).toBe("PENDING");
@@ -213,7 +213,7 @@ describe("tasks", () => {
   it("refuses a task owner from another workspace", async () => {
     const { ctx } = await tenant("task-owner");
     const outsider = await makeUser({ name: "Daniel Koh" });
-    await expect(createTask(ctx, { title: "Owned elsewhere", ownerId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
+    await expect(createTask(ctx, { title: "Owned elsewhere", internal: true, ownerId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
     const task = await newTask(ctx, { title: "Plain" });
     await expect(updateTask(ctx, { taskId: task.id, ownerId: outsider.id })).rejects.toBeInstanceOf(ValidationError);
   });
@@ -222,7 +222,7 @@ describe("tasks", () => {
     const { ws, ctx } = await tenant("task-perm");
     const bare = await makeRole(ws.id, []);
     const agent = { ...ctx, roleId: bare.id, actor: "agent" as const, channel: "mcp" as const, actorName: "Score" };
-    await expect(createTask(agent, { title: "No access" })).rejects.toThrow();
+    await expect(createTask(agent, { title: "No access", internal: true })).rejects.toThrow();
     expect(await db.proposal.count({ where: { workspaceId: ws.id } })).toBe(0);
     const company = await createCompany(ctx, { uen: "202699102L", name: "Meranti Bio Labs" });
     await newTask(ctx, { title: "Meranti task", companyId: company.id });

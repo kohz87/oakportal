@@ -1,21 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
-import { Button } from "@/components/ui";
+import { ConfirmActionButton } from "@/app/(staff)/_shared/ConfirmActionButton";
+import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { deleteFormDraftAction } from "../actions/delete-form-draft-action";
-import type { FormActionState } from "../../../../_lib/form-action-state";
 
-// Deletes the draft and its resume link after a confirmation. The action redirects back to the drafts tab.
+// Deletes the draft and its resume link, after a confirmation dialog. The action redirects back to the drafts tab.
 export function DeleteDraftButton({ formId, draftId }: { formId: string; draftId: string }) {
-  const [state, formAction, pending] = useActionState<FormActionState, FormData>(deleteFormDraftAction, null);
   return (
-    <form action={formAction} className="acts" onSubmit={(event) => {
-      if (!window.confirm("Delete this draft? The resume link stops working.")) event.preventDefault();
-    }}>
-      <input type="hidden" name="formId" value={formId} />
-      <input type="hidden" name="draftId" value={draftId} />
-      <Button type="submit" variant="danger" disabled={pending}>Delete draft</Button>
-      {state && !state.ok ? <p role="alert" className="notice">{state.error}</p> : null}
-    </form>
+    <ConfirmActionButton
+      label="Delete draft"
+      variant="danger"
+      danger
+      action={async (_state: ActionState, formData: FormData) => {
+        const result = await deleteFormDraftAction(null, formData);
+        // A success redirects, so only a failure comes back here.
+        return result && !result.ok ? result : { ok: true };
+      }}
+      fields={{ formId, draftId }}
+      title="Delete this draft?"
+      confirmLabel="Delete draft"
+    >
+      <p>The resume link stops working and what the person has filled in so far is removed.</p>
+    </ConfirmActionButton>
   );
 }

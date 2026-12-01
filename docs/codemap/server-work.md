@@ -53,6 +53,7 @@ src/server/client-services/generate-service-cycles.ts — Service: generates the
 src/server/client-services/get-services-roster.ts — Services page: one row per live company, one column per active service family, each cell the company's service in that family
 src/server/client-services/hash-json.ts — SHA-256 of a JSON value, for evaluation and configuration hashes
 src/server/client-services/is-blank.ts — True for undefined, null and blank strings: a parameter with no usable value
+src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search and family match, for a column sort across pages
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
 src/server/client-services/load-business-holidays.ts — The active business calendar and its holidays, as Singapore midnights for the date engine
 src/server/client-services/load-next-deadline-days.ts — earliest open deadline per service
@@ -177,6 +178,7 @@ src/server/rules/write-version-children.ts — Replaces the parameters and miles
 
 ## src/server/tasks
 src/server/tasks/assemble-task-rows.ts — Joins task, company, owner and stage data into list rows
+src/server/tasks/assert-task-accepts-stage-change.test.ts — Tests for the plain-words stage-change refusal
 src/server/tasks/assert-task-accepts-stage-change.ts — Stages can only move while the task is open (not paused, cancelled or completed)
 src/server/tasks/audit-snapshot.ts — Plain values for audit before/after: dates become ISO strings, undefined keys are dropped
 src/server/tasks/build-task-stage-seeds.test.ts — Tests for buildTaskStageSeeds

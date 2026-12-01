@@ -19,6 +19,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const shown = history.map((row) => ({
     id: row.id,
     when: formatAuditWhen(row.at),
+    atMs: row.at.getTime(),
     action: row.action,
     summary: plainAuditSummary(row.summary),
     actor: row.actorName || "System",
@@ -29,7 +30,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
   const hasCreated = (await getScopedDb(ctx).auditLog.count({ where: { resource: "contacts", resourceId: id, action: "CONTACT_CREATED" } })) > 0;
   const rows = hasCreated
     ? shown
-    : [...shown, { id: "added-" + id, when: formatAuditWhen(contact.createdAt), action: "CONTACT_CREATED", summary: "Contact record added to Oakportal, by import or before this history was kept", actor: "System", channel: "SYSTEM" }];
+    : [...shown, { id: "added-" + id, when: formatAuditWhen(contact.createdAt), atMs: contact.createdAt.getTime(), action: "CONTACT_CREATED", summary: "Contact record added to Oakportal, by import or before this history was kept", actor: "System", channel: "SYSTEM" }];
   return (
     <>
       <PageHead

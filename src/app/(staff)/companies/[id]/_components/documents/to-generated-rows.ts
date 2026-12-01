@@ -10,6 +10,7 @@ export function toGeneratedRows(rows: readonly CompanyGeneratedRow[]): VaultRow[
     source: row.templateName ? "Generated from " + row.templateName : "Generated in Oakportal",
     category: "Generated",
     date: formatDate(row.updatedAt),
+    dateMs: row.updatedAt.getTime(),
     status: row.status,
     href: "/documents/generated/" + row.id,
   }));

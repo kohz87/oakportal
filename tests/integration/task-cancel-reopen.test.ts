@@ -48,7 +48,7 @@ afterAll(async () => {
 });
 
 async function newTask(title: string): Promise<string> {
-  return ((await createTask(ctx, { title })) as { id: string }).id;
+  return ((await createTask(ctx, { title, internal: true })) as { id: string }).id;
 }
 
 async function statusOf(taskId: string): Promise<string> {

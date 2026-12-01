@@ -42,7 +42,7 @@ export function EditTaskForm(props: EditTaskFormProps) {
       </Field>
       {props.companies ? (
         <Field label="Company">
-          <CompanyPicker name="companyId" options={props.companies} defaultValue={props.companyId} emptyLabel="No company" />
+          <CompanyPicker name="companyId" options={props.companies} defaultValue={props.companyId} emptyLabel="Internal task (no company)" />
         </Field>
       ) : null}
       <Field label="Owner">

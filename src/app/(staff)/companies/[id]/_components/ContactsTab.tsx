@@ -56,7 +56,7 @@ export function ContactsTab({ companyId, view }: ContactsTabProps) {
   }
   const rows = groupContactLinks(view.contacts);
   return (
-    <Card title="Contact details" subtitle="People linked to this company" actions={<LinkContactButton companyId={companyId} />}>
+    <Card title="Contact details" subtitle="People linked to this company" actions={<LinkContactButton companyId={companyId} canReadContacts />}>
       <DataTable
         columns={columns}
         rows={rows}

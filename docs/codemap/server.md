@@ -554,6 +554,8 @@ src/server/requests/resend-failed-recipients.ts — "send again" only to recipie
 
 ## Forms and intake (added with the forms and intake build)
 src/server/forms/add-form-field.ts — Adds a question at the end of the form
+src/server/forms/answer-choices-for.ts — The choices a response is read against, taken from the form's questions (own and by key)
+src/server/forms/answer-choices.ts — Type for the choices a response is read against
 src/server/forms/answer-length-limit.ts — Most characters a typed answer to this question may have
 src/server/forms/answer-required-message.ts — The line shown when a required question has no answer
 src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it
@@ -854,6 +856,9 @@ src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 day
 src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
 src/server/admin-identity/revoke-member-agent-tokens.ts — revokes a member agent tokens and disconnects Score if its token is among them
 src/server/admin-identity/assert-signed-in-person.ts — Renamed from assert-person.ts (assertSignedInPerson)
+src/server/audit-log/audit-order-by.test.ts — Tests for auditOrderBy
+src/server/audit-log/audit-order-by.ts — The order of an audit list: the chosen column, newest first for ties
+src/server/audit-log/audit-sort-keys.ts — The audit tables' sortable column keys and the sort shape
 src/server/audit-log/audit-select.ts — audit columns for list and export
 src/server/audit-log/build-audit-csv.test.ts — CSV tests
 src/server/audit-log/build-audit-csv.ts — audit rows to CSV, no before or after values
@@ -1218,6 +1223,8 @@ src/server/forms/compute-dropoff.ts — Per question: how many people reached it
 src/server/forms/compute-dropoff.test.ts — tests for compute dropoff
 src/server/forms/is-answered.ts — True when a stored draft answer holds something (an ID number object counts)
 src/server/forms/get-form-dropoff.ts — Where people stop: per-question drop-off from the drafts still kept, plus submitted count
+src/server/forms/match-choice.test.ts — Tests for matchChoice and for reading answers against the form's choices
+src/server/forms/match-choice.ts — Finds the form's own choice wording for a stored answer or code
 src/server/forms/response-answer-text.test.ts — Tests for responseAnswerText
 src/server/generation/rename-generated-document.ts — Renames a generated document (generation update, audited)
 src/server/generation/archive-generated-document.ts — Archives a draft or finalised document and remembers its earlier status in metadata
@@ -1240,6 +1247,7 @@ tests/integration/vault-financial-extract.test.ts — Tests for financial extrac
 tests/integration/vault-financial-review.test.ts — Tests for financial review
 tests/integration/vault-financial-upload.test.ts — Tests for financial upload options
 tests/integration/companies-bulk.test.ts — integration test for the bulk owner, stage and archive services
+tests/integration/services-sorted-pages.test.ts — Integration: a Services column sort holds across pages (page 2 continues page 1)
 tests/integration/services-roster.test.ts — Integration: the Services roster loads (regression for the signals crash)
 
 ## src/server/profile
@@ -1665,6 +1673,7 @@ src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers 
 src/server/assistant/delete-conversation.ts — Deletes one own conversation and audits it
 src/server/assistant/find-own-conversation.ts — Loads own conversation; others read as not found
 src/server/assistant/get-conversation.ts — Opens one own conversation with its messages
+src/server/assistant/has-saved-conversations.ts — True when the person has any saved conversation (the profile menu shows the page only then)
 src/server/assistant/list-conversations.ts — Lists own conversations, newest first
 src/server/assistant/own-person.ts — Owner-only guard (person actor with a user id)
 src/server/assistant/rename-conversation.ts — Renames one own conversation and audits it

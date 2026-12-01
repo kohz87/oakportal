@@ -5,7 +5,7 @@ describe("newTaskErrors", () => {
   it("needs a title and a company", () => {
     expect(newTaskErrors({ title: "", companyId: "", noCompany: false })).toEqual({
       title: ["Enter a title for the task."],
-      companyId: ["Choose a company, or tick that this task isn't for a company."],
+      companyId: ["Choose a company, or tick Internal task (no company)."],
     });
   });
   it("treats a title of spaces as missing", () => {

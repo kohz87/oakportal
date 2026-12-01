@@ -46,6 +46,7 @@ tests/integration/mcp-generate-document.test.ts — integration: generate_docume
 tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope builds a draft with server-resolved signers and never sends
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
 tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
+tests/integration/task-company-required.test.ts — a task needs a company or an explicit internal choice (schema, service, agent tool, form action)
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
 tests/integration/word-template-agreement.test.ts — Tests for a Word template in agreements, MCP and agent generation
 tests/integration/word-template-generation.test.ts — Tests for generating from an Oakcloud Word template, replacing and downloading a template's Word file

@@ -65,7 +65,7 @@ describe("stage time limits", () => {
     const created = (await createPipeline(ctx, { name: "Client Onboarding" })) as { id: string; draftVersionId: string };
     await addPipelineStage(ctx, { versionId: created.draftVersionId, stage: { name: "Company profile", actionType: "MANUAL", limitDays: 2 } });
     await publishPipelineVersion(ctx, { versionId: created.draftVersionId });
-    await createTask(ctx, { title: "Onboard Kopi Lane Holdings", pipelineVersionId: created.draftVersionId });
+    await createTask(ctx, { title: "Onboard Kopi Lane Holdings", internal: true, pipelineVersionId: created.draftVersionId });
     const task = await db.task.findFirstOrThrow({ where: { workspaceId: ws.id } });
     const stage = await db.taskStage.findFirstOrThrow({ where: { taskId: task.id } });
     const started = new Date(Date.now() - 5 * 86_400_000);

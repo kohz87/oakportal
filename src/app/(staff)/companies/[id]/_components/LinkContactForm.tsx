@@ -1,7 +1,7 @@
 "use client";
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { Button, Field, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import type { LinkContactResult } from "../actions/link-contact-action";
@@ -15,17 +15,28 @@ import { RoleSelectField } from "../../../_shared/RoleSelectField";
 
 export interface LinkContactFormProps {
   companyId: string;
+  /** The person may read contacts: the first ones are listed as soon as the dialog opens. Without it nothing is asked of the server until they search. */
+  canReadContacts?: boolean;
   onDone: () => void;
 }
 
 // Search and link share one form. The Search button skips validation, so the other fields can stay empty.
-export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
+export function LinkContactForm({ companyId, canReadContacts = false, onDone }: LinkContactFormProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(linkContactAction, null);
   const result = state as LinkContactResult | null;
   useSavedToast(result?.ok && result.linked ? result : null, "Contact linked");
   useEffect(() => {
     if (result?.ok && result.linked) onDone();
   }, [result, onDone]);
+  // The first contacts are listed as soon as the dialog opens, so there is something to pick before anything is typed.
+  useEffect(() => {
+    if (!canReadContacts) return;
+    const first = new FormData();
+    first.set("companyId", companyId);
+    first.set("intent", "search");
+    first.set("search", "");
+    startTransition(() => formAction(first));
+  }, [companyId, canReadContacts, formAction]);
   const errors = formErrors(state);
   const hits = result && result.ok ? result.hits : [];
   return (
@@ -39,8 +50,9 @@ export function LinkContactForm({ companyId, onDone }: LinkContactFormProps) {
           Search
         </Button>
       </div>
-      {result && result.ok && result.searchTerm !== "" && hits.length === 0 ? (
-        <p className="foot-note">No contacts match that search.</p>
+      {pending && !result ? <p className="foot-note" role="status">Loading contacts…</p> : null}
+      {result && result.ok && !result.linked && hits.length === 0 ? (
+        <p className="foot-note">{result.searchTerm !== "" ? "No contacts match that search." : "No contacts yet."}</p>
       ) : null}
       {hits.length > 0 ? (
         <div className="list" role="radiogroup" aria-label="Matching contacts">

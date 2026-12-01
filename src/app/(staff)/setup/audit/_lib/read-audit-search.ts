@@ -1,3 +1,5 @@
+import { readSort } from "@/lib/sort/read-sort";
+import { AUDIT_SORT_KEYS } from "@/server/audit-log/audit-sort-keys";
 import { auditFilterSchema, type AuditPageFilter } from "@/server/audit-log/schemas";
 
 // The audit filters from the URL. A repeated key takes its first value; a value that does not parse falls back to
@@ -8,6 +10,7 @@ export function readAuditSearch(params: Record<string, string | string[] | undef
     const first = Array.isArray(value) ? value[0] : value;
     if (typeof first === "string") plain[key] = first;
   }
-  const parsed = auditFilterSchema.safeParse(plain);
+  const sort = readSort(params, AUDIT_SORT_KEYS.slice(0, 5));
+  const parsed = auditFilterSchema.safeParse({ ...plain, sort });
   return parsed.success ? parsed.data : auditFilterSchema.parse({});
 }

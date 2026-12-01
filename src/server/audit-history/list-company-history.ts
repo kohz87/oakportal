@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import type { Prisma } from "@/generated/prisma/client";
+import { auditOrderBy } from "../audit-log/audit-order-by";
 import { maskAuditRow } from "../audit-log/mask-audit-row";
 import { classifyAuditKind } from "./classify-audit-kind";
 import { auditKindWhere } from "./audit-kind-where";
@@ -26,7 +27,7 @@ export async function listCompanyHistory(ctx: Ctx, input: ListCompanyHistoryInpu
   if (envelopeIds.length > 0) sources.push({ resource: "esigning", resourceId: { in: envelopeIds } });
   const rows = await getScopedDb(ctx).auditLog.findMany({
     where: { AND: [{ OR: sources }, ...(data.kind ? [auditKindWhere(data.kind)] : [])] },
-    orderBy: [{ at: "desc" }, { id: "desc" }],
+    orderBy: auditOrderBy(data.sort),
     skip: (data.page - 1) * data.limit,
     take: data.limit + 1,
     select: { id: true, at: true, actorType: true, actorName: true, channel: true, action: true, summary: true },

@@ -12,7 +12,10 @@ src/app/page-titles.test.ts — Test: every page sets a browser-tab title ending
 src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
 
 ## src/app/(auth)/change-password
-src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change
+src/app/(auth)/change-password/ChangePasswordForm.test.tsx — Tests for the change-password form: messages under their own boxes, cleared when edited
+src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change; each error shows under its own box and clears when the box is edited
+src/app/(auth)/change-password/visible-password-errors.test.ts — Tests for visiblePasswordErrors
+src/app/(auth)/change-password/visible-password-errors.ts — The message to show under each password box, minus boxes edited since the answer
 src/app/(auth)/change-password/page.tsx — Change-password page (signed in)
 
 ## src/app/(auth)/change-password/actions
@@ -803,7 +806,7 @@ src/app/(staff)/documents/esigning/new/actions/contact-signer-source.ts — a co
 src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.ts — Takes back a draft created by a refused first document
 src/app/(staff)/documents/esigning/new/actions/discard-fresh-draft.test.ts — Tests for discard fresh draft
 src/app/(staff)/documents/esigning/new/actions/ensure-draft.ts — creates the draft with default delivery
-src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company, and contacts matching the search text
+src/app/(staff)/documents/esigning/new/actions/load-signer-sources-action.ts — The people the signer picker offers: current officers of the company, and contacts matching the search text (or the first few alphabetically when asked to browse)
 src/app/(staff)/documents/esigning/new/actions/officer-signer-source.ts — an officer as a signer, email from contact
 src/app/(staff)/documents/esigning/new/actions/primary-email.ts — primary email of a contact
 src/app/(staff)/documents/esigning/new/actions/read-upload-file.ts — reads and checks an uploaded PDF
@@ -895,7 +898,8 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — relative submi
 
 ## src/app/(staff)/documents/forms/[id]/responses/[rid]/_components
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/MarkReviewedButton.tsx — Mark-reviewed button
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — no intake status line
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.test.tsx — Tests for ResponseAiCard
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — no intake status line; says AI review is off when no AI connector is set up
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAttachmentsCard.tsx — Files card
 

@@ -33,7 +33,7 @@ export interface ServiceDetailProps {
   canSetUpDeadlines?: boolean;
 }
 
-// The service drawer body: facts, rules, parameters, cycles, the next deadlines, and ending the service.
+// The service drawer body: facts, rules, parameters, cycles, the next deadlines, and ending the service (the End service card sits right under Edit service).
 export function ServiceDetail({ service, companyName, cycles, nextDeadlines, parameterSets, readOnly = false, ownerUserId = null, ownerOptions, canSetUpDeadlines = false }: ServiceDetailProps) {
   const status = serviceStatusView(service.status);
   const withFields = readOnly ? [] : parameterSets.filter((set) => set.definitions.length > 0);
@@ -60,6 +60,13 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
           />
           {canSetUpDeadlines && service.status === "ACTIVE" ? <SetupDeadlinesButton serviceId={service.id} /> : null}
         </div>
+      ) : null}
+      {!readOnly && service.status !== "ENDED" ? (
+        <Card title="End this service" subtitle="Open deadlines after the end date are cancelled. The history is kept.">
+          <FoldPanel label="End service">
+            <EndServiceForm clientServiceId={service.id} />
+          </FoldPanel>
+        </Card>
       ) : null}
       <KeyValue
         pairs={[
@@ -100,13 +107,6 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
       ) : null}
       <ServiceCycles cycles={cycles} />
       <ServiceNextDeadlines deadlines={nextDeadlines} />
-      {!readOnly && service.status !== "ENDED" ? (
-        <Card title="End this service" subtitle="Open deadlines after the end date are cancelled. The history is kept.">
-          <FoldPanel label="End service">
-            <EndServiceForm clientServiceId={service.id} />
-          </FoldPanel>
-        </Card>
-      ) : null}
     </>
   );
 }

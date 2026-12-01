@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, StatusPill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, StatusPill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { formatAcraDate } from "../_lib/format-acra-date";
 
 export interface AcraRow {
@@ -25,6 +25,7 @@ const COLUMNS: readonly DataColumn<AcraRow>[] = [
 ];
 
 const TABLE_ID = "acra-v1";
+const SORT_KEYS = ["uen", "entityName", "entityType", "entityStatus", "registrationIncorporateDate", "primarySsic"];
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "entityName" }));
 const DEFAULT_KEYS = ["uen", "entityName", "entityType", "entityStatus", "registrationIncorporateDate"];
 
@@ -40,6 +41,7 @@ export interface AcraTableProps {
 // action: the client for an entity that is one, otherwise the Add as prospect dialog.
 export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "entityStatus" ? (/^live/i.test(row.entityStatus) ? "Live" : "Archived") : (row as unknown as Record<string, unknown>)[key]));
   return (
     <>
       <div className="tools">
@@ -51,7 +53,8 @@ export function AcraTable({ rows, search, emptyText, emptyHint }: AcraTableProps
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.uen}
         rowHref={(row) => row.href}
         scroll={false}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, Pill, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
 import { auditActionTone } from "@/lib/labels/audit-action-tone";
 import { auditActionWord } from "@/lib/labels/audit-action-word";
@@ -9,6 +9,8 @@ import { AuditThrough } from "../../companies/[id]/_components/AuditThrough";
 export interface AuditRowView {
   id: string;
   when: string;
+  /** The time as a number, so When sorts by time and not by the words shown. */
+  atMs: number;
   action: string;
   summary: string;
   actor: string;
@@ -24,11 +26,13 @@ const columns: DataColumn<AuditRowView>[] = [
 ];
 
 const TABLE_ID = "contact-audit";
+const SORT_KEYS = ["when", "action", "summary", "actor", "channel"];
 const OPTIONS = columns.map((column) => ({ key: column.key, label: column.label, required: column.key === "summary" }));
 
 // The contact's audit history (mockup): when, the action word, what happened, who and how, with the Columns chooser.
 export function ContactAuditTable({ rows }: { rows: readonly AuditRowView[] }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "when" ? row.atMs : key === "action" ? auditActionWord(row.action) : (row as unknown as Record<string, unknown>)[key]));
   return (
     <>
       <div className="tools">
@@ -40,7 +44,8 @@ export function ContactAuditTable({ rows }: { rows: readonly AuditRowView[] }) {
       <DataTable
         columns={columns}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         emptyText="No history recorded"
         emptyHint={NO_HISTORY_TEXT}

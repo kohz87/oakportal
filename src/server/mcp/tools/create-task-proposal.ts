@@ -10,6 +10,8 @@ export const createTaskProposalTool = defineMcpTool({
     title: z.string().trim().min(1).max(300),
     description: z.string().trim().max(5000).optional(),
     companyId: z.string().trim().min(1).max(64).optional(),
+    // Set to true for a task that belongs to no company. Without a companyId, a task must be marked internal.
+    internal: z.boolean().optional(),
     dueDate: z.iso.date().optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
   },

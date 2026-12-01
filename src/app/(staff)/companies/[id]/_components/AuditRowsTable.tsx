@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, Pill, useColumnVisibility, type DataColumn, type DataTableSort } from "@/components/ui";
 import type { AuditRowInput } from "./audit-row-input";
 import { AuditThrough } from "./AuditThrough";
 import { toAuditRowView, type AuditRowView } from "./to-audit-row-view";
@@ -11,6 +11,8 @@ export interface AuditRowsTableProps {
   emptyHint?: string;
   /** Chips or other filters, on their own row above the Columns chooser. */
   filters?: React.ReactNode;
+  /** The column order, sorted by the server across all pages. */
+  sort?: DataTableSort;
 }
 
 const COLUMNS: DataColumn<AuditRowView>[] = [
@@ -25,7 +27,7 @@ const TABLE_ID = "company-audit";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "what" }));
 
 // Audit entries as a table (mockup): when, the action word, what happened, who and how, with the Columns chooser on a row of its own under the chips.
-export function AuditRowsTable({ rows, emptyText, emptyHint, filters }: AuditRowsTableProps) {
+export function AuditRowsTable({ rows, emptyText, emptyHint, filters, sort }: AuditRowsTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS);
   const views = rows.map((row) => toAuditRowView(row, true));
   return (
@@ -36,7 +38,7 @@ export function AuditRowsTable({ rows, emptyText, emptyHint, filters }: AuditRow
           <ColumnsChooser tableId={TABLE_ID} columns={OPTIONS} value={visible} onChange={setVisible} />
         </div>
       </div>
-      <DataTable columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} emptyHint={emptyHint} />
+      <DataTable sort={sort} columns={COLUMNS} visibleKeys={visible} rows={views} rowKey={(row) => row.id} emptyText={emptyText ?? "Nothing here"} emptyHint={emptyHint} />
     </>
   );
 }

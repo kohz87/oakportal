@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { auditSortSchema } from "./audit-sort-keys";
 
 export const AUDIT_CHANNEL_VALUES = ["PORTAL", "CLIENT_LINK", "MCP", "SCORE", "SYSTEM"] as const;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -16,6 +17,7 @@ export const auditFilterSchema = z.object({
   ...filterFields,
   page: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(200).default(50),
+  sort: auditSortSchema.optional(),
 });
 
 export const auditExportSchema = z.object(filterFields);

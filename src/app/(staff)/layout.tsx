@@ -7,6 +7,7 @@ import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspacesForUser } from "@/lib/workspace/list-workspaces-for-user";
+import { hasSavedConversations } from "@/server/assistant/has-saved-conversations";
 import { isScoreConnected } from "@/server/home/is-score-connected";
 import { listNotifications } from "@/server/shell/list-notifications";
 import { loadScoreBaseUrl } from "@/server/score/load-score-base-url";
@@ -37,7 +38,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
   if (!loaded) redirect("/login?expired=1");
   const { user } = loaded;
   const shellCookies = await readShellCookies();
-  const [memberships, badges, connectedScore, canSetUpScore, canConnectScore, scoreBaseUrl, shellCompanies, notifications] = await Promise.all([
+  const [memberships, badges, connectedScore, canSetUpScore, canConnectScore, scoreBaseUrl, shellCompanies, notifications, savedConversations] = await Promise.all([
     listWorkspacesForUser(user.id),
     loadDockBadges(ctx),
     isScoreConnected(ctx),
@@ -46,11 +47,12 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
     loadScoreBaseUrl(ctx),
     loadShellCompanies(ctx, shellCookies.companyId),
     listNotifications(ctx),
+    hasSavedConversations(ctx),
   ]);
   const current = memberships.find((m) => m.workspaceId === workspaceId);
   return (
     <AppShell
-      user={{ name: user.name, role: current?.roleName ?? "" }}
+      user={{ name: user.name, role: current?.roleName ?? "", hasSavedConversations: savedConversations }}
       workspaces={memberships.map((m) => ({ id: m.workspaceId, name: m.name }))}
       currentWorkspaceId={workspaceId}
       onSwitchWorkspace={switchWorkspaceAction}

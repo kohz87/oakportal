@@ -25,6 +25,9 @@ export interface BackupDisplayRow {
   records: number;
   files: number;
   created: string;
+  /** Size in bytes and creation time as numbers, so Size and Created sort by value and not by the words shown. */
+  sizeBytes: number;
+  createdAtMs: number;
   errorMessage: string | null;
   completed: boolean;
   locked: boolean;
@@ -53,6 +56,8 @@ export function backupRows(rows: readonly BackupSourceRow[]): BackupDisplayRow[]
       records: recordCount(row.manifestJson),
       files: row.filesCount,
       created: formatDateTime(row.createdAt),
+      sizeBytes: Number(row.totalSizeBytes),
+      createdAtMs: row.createdAt.getTime(),
       errorMessage: row.errorMessage,
       completed: row.status === "COMPLETED",
       locked: isLockedMimeType(row.storedFile?.mimeType ?? null),

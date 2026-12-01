@@ -33,7 +33,7 @@ describe("proposal result shape", () => {
     const company = await db.company.create({ data: { workspaceId: ws.id, uen: "201812345K", name: "Kopi Lane Holdings Pte. Ltd." } });
 
     const results = [
-      await createTask(agent, { title: "From Score" }),
+      await createTask(agent, { title: "From Score", internal: true }),
       await createCalendar(agent, { name: "Agent Calendar" }),
       await createServiceFamily(agent, { code: "ai", name: "Agent family" }),
       await logCommunication(agent, { companyId: company.id, channel: "EMAIL_CHANNEL", direction: "INBOUND", body: "Attached." }),
