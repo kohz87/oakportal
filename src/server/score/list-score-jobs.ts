@@ -10,7 +10,7 @@ import { readableJobResources } from "./readable-job-resources";
 import { listScoreJobsSchema } from "./schemas";
 
 // The latest Score jobs for a record (the "Score is working on" strip), newest first. Questions asked from Ask Score
-// are shown only to the person who asked them. With no resource given, only jobs on records the person may read are returned.
+// are shown only to the person who asked them (with openOnly, only those still unanswered and not cleared). With no resource given, only jobs on records the person may read are returned.
 export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<ScoreJobView[]> {
   const data = parseOrThrow(listScoreJobsSchema, input);
   const userId = assertScorePerson(ctx);
@@ -19,7 +19,7 @@ export async function listScoreJobs(ctx: Ctx, input: unknown = {}): Promise<Scor
     where: {
       ...(data.resource ? { resource: data.resource } : {}),
       ...(data.resourceId ? { resourceId: data.resourceId } : {}),
-      OR: [{ kind: { not: "ASK_SCORE" } }, { createdById: userId }],
+      OR: [{ kind: { not: "ASK_SCORE" } }, { createdById: userId, ...(data.openOnly ? { answer: null, hiddenAt: null } : {}) }],
     },
     orderBy: { createdAt: "desc" },
     take: data.resource ? 10 : 50,

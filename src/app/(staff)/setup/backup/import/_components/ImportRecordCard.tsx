@@ -1,6 +1,7 @@
 import { Card, EmptyState } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import type { OakcloudImportView } from "@/server/migration-import/record/to-import-view";
+import { noWorkspaceDataNote } from "@/server/migration-import/template-files/no-workspace-data-note";
 import { importErrorText } from "../_lib/error-text";
 import { existingWorkspaceNames } from "../_lib/existing-workspace-names";
 import { overwriteNotice } from "../_lib/overwrite-notice";
@@ -13,8 +14,10 @@ import { RefreshWhileRunning } from "./RefreshWhileRunning";
 import { RemoveFileButton } from "./RemoveFileButton";
 import { DeleteEntryButton } from "./DeleteEntryButton";
 
+const NO_DATA_NOTE = noWorkspaceDataNote([]);
+
 // The latest import: its file, what is running, the forms that move it on, and the notice for a failure.
-export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
+export function ImportRecordCard({ view, switchTo = [] }: { view: OakcloudImportView; switchTo?: string[] }) {
   const importRunning = view.status === "PREVIEWING" || view.status === "IMPORTING";
   const running = importRunning || view.restoring;
   const errorText = importErrorText(view.errorCode);
@@ -29,7 +32,7 @@ export function ImportRecordCard({ view }: { view: OakcloudImportView }) {
         {importRunning ? <ImportProgressPanel progress={view.progress} /> : null}
         {view.restoring ? <p role="status" className="s">Restoring template files from the backup…</p> : null}
         {errorText ? <p role="alert" className="notice">{errorText}</p> : null}
-        {view.notes.map((note) => <p key={note} className="s">{note}</p>)}
+        {view.notes.map((note) => <p key={note} className="s">{switchTo.length > 0 && note === NO_DATA_NOTE ? noWorkspaceDataNote(switchTo) : note}</p>)}
         {!view.hasFile ? <EmptyState title="The file has been removed" description="The report is kept. Upload or pick the backup again to run it." /> : null}
         {view.hasFile && !running && view.previewBlockedReason === null ? <PreviewForm importId={view.id} /> : null}
         {view.hasFile && !running && view.previewBlockedReason !== null ? <p className="s">{view.previewBlockedReason}</p> : null}

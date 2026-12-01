@@ -53,6 +53,7 @@
 .pal-item.on,.pal-item:hover{background:var(--soft);text-decoration:none}
 .pal-item>span:last-child{color:var(--muted);font-size:12.5px}
 .pal-item>span:first-child{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pal-item>span:last-child{flex:0 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.pal-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}.pal-text>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pal-text>.pal-detail{color:var(--muted);font-size:12.5px;font-weight:400}
 /* Phone dock and the Ask Score button above it: the content padding, the button and the toast offset all derive from these. */
 :root{--dock-h:84px;--fab-h:48px}
 @media(max-width:900px){

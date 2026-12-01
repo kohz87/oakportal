@@ -5,9 +5,9 @@ import { useActionState, useState } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { PasswordRules } from "@/components/auth/PasswordRules";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { TextInput } from "@/components/ui/TextInput";
 import { changePasswordAction, type ChangePasswordState } from "./actions/change-password-action";
 
 const INITIAL: ChangePasswordState = {};
@@ -29,21 +29,19 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
     >
       <form action={formAction} className="auth-f">
         <Field label="Current password">
-          <TextInput
+          <PasswordInput
             id="currentPassword"
             name="currentPassword"
-            type="password"
             placeholder="Current password"
             autoComplete="current-password"
             required
           />
         </Field>
         <Field label="New password">
-          <TextInput
+          <PasswordInput
             id="newPassword"
             placeholder="New password"
             name="newPassword"
-            type="password"
             autoComplete="new-password"
             required
             value={password}
@@ -51,11 +49,10 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
           />
         </Field>
         <Field label="Type it again">
-          <TextInput
+          <PasswordInput
             id="confirm"
             placeholder="Same password again"
             name="confirm"
-            type="password"
             autoComplete="new-password"
             required
             value={confirm}

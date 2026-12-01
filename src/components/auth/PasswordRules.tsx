@@ -8,10 +8,10 @@ const LABELS: { label: string; ids: PasswordRuleId[]; onlyWhenFailing?: boolean 
   { label: "At most 72 bytes", ids: ["max"], onlyWhenFailing: true },
 ];
 
-// Checked by the server when the form is sent: it cannot be shown as met while typing.
-const HISTORY_RULE = "Not one of your last 5 passwords";
+// Checked by the server when the form is sent: it cannot be shown as met while typing, so it says when it is checked.
+const HISTORY_RULE = "Not one of your last 5 passwords (checked when you save)";
 
-// Live checklist: a rule turns green once the typed password passes it.
+// Live checklist: a rule turns green once the typed password passes it, and red while the typed password breaks it.
 export function PasswordRules({ password }: { password: string }) {
   const failing = new Set(failedPasswordRules(password).map((rule) => rule.id));
   return (
@@ -20,13 +20,14 @@ export function PasswordRules({ password }: { password: string }) {
         const broken = ids.some((id) => failing.has(id));
         if (onlyWhenFailing && !broken) return null;
         const met = password.length > 0 && !broken;
+        const state = met ? "ok" : password.length > 0 && broken ? "bad" : undefined;
         return (
-          <li key={label} className={met ? "ok" : undefined}>
+          <li key={label} className={state}>
             {label}
           </li>
         );
       })}
-      <li>{HISTORY_RULE}</li>
+      <li className="later">{HISTORY_RULE}</li>
     </ul>
   );
 }

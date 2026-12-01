@@ -33,42 +33,44 @@ describe("vault status counts", () => {
         data: { workspaceId: b.workspaceId, fileId: fileB.id, documentType: "Other", originalFileName: "x.pdf", fileName: "lantern-elsewhere.pdf", category: "ACCOUNTS_PAYABLE" },
       });
 
-      const everything = await listVaultDocuments(a.ctx, {});
+      const everything = await listVaultDocuments(a.ctx, { withCounts: true });
       expect(everything.counts.all).toBe(3);
       expect(everything.counts.queued).toBe(2);
       expect(everything.counts.review).toBe(1);
       expect(everything.counts.approved).toBe(1);
       expect(bare.id).toBeTruthy();
 
-      const searched = await listVaultDocuments(a.ctx, { q: "lantern" });
+      const searched = await listVaultDocuments(a.ctx, { withCounts: true, q: "lantern" });
       expect(searched.total).toBe(2);
       expect(searched.counts.all).toBe(2);
       expect(searched.counts.queued).toBe(1);
       expect(searched.counts.review).toBe(1);
       expect(searched.counts.approved).toBe(1);
 
-      const none = await listVaultDocuments(a.ctx, { q: "zzqqxx" });
+      const none = await listVaultDocuments(a.ctx, { withCounts: true, q: "zzqqxx" });
       expect(none.counts.all).toBe(0);
       expect(none.counts.approved).toBe(0);
 
-      const category = await listVaultDocuments(a.ctx, { category: "CORPORATE_SECRETARIAL" });
+      const category = await listVaultDocuments(a.ctx, { withCounts: true, category: "CORPORATE_SECRETARIAL" });
       expect(category.counts.all).toBe(1);
 
-      const company = await listVaultDocuments(a.ctx, { companyId: orchidCompany.id });
+      const company = await listVaultDocuments(a.ctx, { withCounts: true, companyId: orchidCompany.id });
       expect(company.counts.all).toBe(1);
       expect(company.counts.queued).toBe(1);
       expect(company.counts.approved).toBe(0);
 
       // Choosing a status tile does not change the counts on the tiles.
-      const failedOnly = await listVaultDocuments(a.ctx, { q: "lantern", status: "failed" });
+      const failedOnly = await listVaultDocuments(a.ctx, { withCounts: true, q: "lantern", status: "failed" });
       expect(failedOnly.total).toBe(0);
       expect(failedOnly.counts.queued).toBe(1);
 
       // A caller that does not show the tiles can skip them.
       expect((await listVaultDocuments(a.ctx, { withCounts: false })).counts.all).toBe(0);
+      // Counts are opt-in: a caller that does not ask for them gets zeros.
+      expect((await listVaultDocuments(a.ctx, {})).counts.all).toBe(0);
 
       // The other workspace sees only its own document.
-      const other = await listVaultDocuments(b.ctx, { q: "lantern" });
+      const other = await listVaultDocuments(b.ctx, { withCounts: true, q: "lantern" });
       expect(other.counts.all).toBe(1);
       expect(other.rows.map((row) => row.fileName)).toEqual(["lantern-elsewhere.pdf"]);
     } finally {
@@ -84,9 +86,9 @@ describe("vault status counts", () => {
       const doc = await db.document.create({ data: { workspaceId: a.workspaceId, fileId: file.id, documentType: "Other", originalFileName: "x.pdf", fileName: "ledger.pdf" } });
       const processing = await db.processingDocument.create({ data: { workspaceId: a.workspaceId, documentId: doc.id, pipelineStatus: "QUEUED" } });
       await db.documentPage.create({ data: { workspaceId: a.workspaceId, processingDocumentId: processing.id, pageNumber: 1, widthPx: 100, heightPx: 100, text: "zebra stripes" } });
-      expect((await listVaultDocuments(a.ctx, { q: "zebra" })).total).toBe(1);
-      expect((await listVaultDocuments(a.ctx, { q: "z" })).total).toBe(0);
-      expect((await listVaultDocuments(a.ctx, { q: "ze" })).total).toBe(1);
+      expect((await listVaultDocuments(a.ctx, { withCounts: true, q: "zebra" })).total).toBe(1);
+      expect((await listVaultDocuments(a.ctx, { withCounts: true, q: "z" })).total).toBe(0);
+      expect((await listVaultDocuments(a.ctx, { withCounts: true, q: "ze" })).total).toBe(1);
     } finally {
       await deleteTestWorkspace(db, a.workspaceId);
     }

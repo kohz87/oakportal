@@ -75,6 +75,8 @@ describe("document templates (integration)", () => {
     expect(after.contentJson).toEqual(oakDoc);
     expect(after.content).toBe(notice);
     expect(after.version).toBe(word.version);
+    // The PDF preview route renders editor content, so it refuses a Word template too, before it starts a browser.
+    await expect(renderTemplatePdf(user.ctx, word.id)).rejects.toThrow("Word templates can't be previewed as a PDF here.");
   });
 
   it("refuses agents and rejects invalid input", async () => {

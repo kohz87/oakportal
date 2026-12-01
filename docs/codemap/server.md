@@ -1258,6 +1258,7 @@ src/server/shell/list-notifications.ts — the bell's items: intake inbox count,
 src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
 src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line opening the deadlines list filtered to the overdue ones
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
+src/server/shell/join-detail.ts — Joins the parts of a search result second line
 src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
 src/server/shell/search-palette.ts — Clients and people matching the typed text for the search palette, through the list services
 src/server/shell/overdue-deadline-notices.test.ts — Test: the overdue bell line and its link to the overdue filter
@@ -1280,6 +1281,7 @@ src/server/mcp/inspect-mcp-body.ts — Classifies an MCP POST body as batch, too
 src/server/score/readable-job-resources.ts — The Score job resources a person may read
 src/server/score/build-ask-payload.test.ts — Tests for the Ask Score payload's answer-style line
 src/server/score/build-ask-score-csv.test.ts — Tests for the Ask Score CSV: plain headers, Singapore-time dates, plain-text answers
+src/server/score/build-ask-score-markdown.test.ts — Tests for the Ask Score Markdown export (filtered line)
 
 ## Walkthrough polish: company parties in one transaction
 src/server/companies/write-charge-row.ts — Writes one charge inside the caller's transaction
@@ -1553,6 +1555,7 @@ tests/integration/actions-connectors-save.test.ts — Save connector server acti
 tests/integration/actions-contacts-merge.test.ts — Merge contacts server action
 tests/integration/actions-money-fx.test.ts — Create and delete manual rate server actions
 tests/integration/actions-users.test.ts — Invite user and remove member server actions
+tests/integration/client-link-greeting.test.ts — The client link preview greets the first signer to sign or the first request recipient, never anyone from another workspace
 tests/integration/contact-update-stored-type-check.test.ts — Update-contact check against the stored ID type
 tests/integration/csv-export-routes.test.ts — Five CSV export routes: refusal and attachment checks
 tests/integration/esigning-public-routes.test.ts — Decline, consent and keepalive route tests (refusal and happy path)
@@ -1572,6 +1575,7 @@ tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
+tests/integration/search-palette-documents.test.ts — Palette search finds documents, vault files and forms with a second line, and respects permissions
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
 tests/integration/word-template-backfill.test.ts — Tests for saving what a Word template needs
 tests/integration/word-template-features.test.ts — Tests for Word templates: resolutions, address, contacts and officers
@@ -1630,21 +1634,20 @@ src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the 
 src/server/home/need-a-fix-shared-sources.ts — Start here kinds that Need a fix also covers
 src/server/home/need-fix-total.ts — the Need a fix headline total: the More count plus the Start here item when it is a fix
 src/server/home/need-fix-total.test.ts — unit tests for the Need a fix headline total
+src/server/home/pick-need-a-fix-rows.test.ts — Tests for the Need a fix row picker
+src/server/home/pick-need-a-fix-rows.ts — Need a fix rows: the first few, with the duplicated-charges row always kept
 src/server/migration-import/run/grant-importer-admin.ts — Makes the person who clicked Import now Admin of the workspaces this run created.
 src/server/audit-log/mask-audit-row.ts — The one place an audit row is masked for display: ID numbers in summary, before and after (S••••567A)
 src/server/vault/searchable-term.ts — Search text for page text, or null when it is an ID number (a raw ID number never matches page text)
 src/server/vault/financial/mask-financial-view.ts — Masks ID numbers in the vendor, document number and line descriptions of the reading as shown
 src/server/vault/financial/keep-stored-when-masked.ts — Keeps the stored original when a save posts back the masked display text of a vendor, document number or line description
 src/server/forms/reveal-response-id-numbers.ts — Service: unmasked ID numbers kept in one response (contacts update + forms read, person only), with a VIEW audit entry that holds the required reason
-src/server/assistant/continue-conversation.ts — Appends masked messages and audits it
 src/server/assistant/delete-conversation.ts — Deletes one own conversation and audits it
 src/server/assistant/find-own-conversation.ts — Loads own conversation; others read as not found
 src/server/assistant/get-conversation.ts — Opens one own conversation with its messages
 src/server/assistant/list-conversations.ts — Lists own conversations, newest first
-src/server/assistant/mask-conversation.ts — Masks title and messages with maskIdText / maskIdJson
 src/server/assistant/own-person.ts — Owner-only guard (person actor with a user id)
 src/server/assistant/rename-conversation.ts — Renames one own conversation and audits it
-src/server/assistant/save-conversation.ts — Saves a masked conversation and writes the audit entry
 src/server/assistant/schemas.ts — Zod schemas for messages, title and ids
 src/server/audit-log/mask-audit-row.test.ts — Tests audit row masking of passport values under ID keys
 src/server/csv-export/build-csv.ts — Rows of text to safe CSV (reuses escapeCsvCell, CRLF)
@@ -1707,9 +1710,13 @@ src/server/migration-import/run/created-workspace-entry.ts — Type and parser f
 src/server/migration-import/run/workspace-has-active-admin.ts — True when the workspace has an active member on its system Admin role
 src/server/migration-import/run/is-active-admin-of.ts — True when a person is an active Admin of a workspace
 src/server/shell/palette-companies.ts — Palette companies ranked in SQL, up to 6.
+src/server/shell/palette-contact-emails.ts — The first email of each palette contact, for the second line
 src/server/shell/palette-contacts.ts — Palette contacts ranked in SQL, up to 6, never matching an ID number.
+src/server/shell/palette-forms.ts — Forms whose title matches the typed text, for the search palette
+src/server/shell/palette-generated-documents.ts — Generated documents whose title matches the typed text, for the search palette
 src/server/catalog/list-scope-partials.ts — Live partials plus archived ones still pinned by a variant
 src/server/shell/palette-ranking.test.ts — New tests for `paletteCompanies` and `paletteContacts`: own-name ranking, cap of 6, permission, workspace scope, ID numbers never matched.
+src/server/shell/palette-vault-documents.ts — Vault documents whose file name matches the typed text (masked), for the search palette
 src/server/esigning/discard-envelope-draft.ts — Throws away a never-sent draft (soft delete, audited); a sent envelope is refused
 src/server/esigning/effective-envelope-status.ts — Status staff see: an overdue sent or in-progress envelope reads EXPIRED.
 src/server/esigning/effective-status-where.test.ts — Tests for the status helper and filter.
@@ -1838,6 +1845,7 @@ src/server/migration-import/template-files/is-template-asset-key.ts — True for
 src/server/migration-import/template-files/copy-template-asset.ts — Copies one template file to its recorded key if missing and matching.
 src/server/migration-import/template-files/copy-template-assets.ts — Copies a set of template files once each and counts the outcomes.
 src/server/migration-import/template-files/add-template-file-counts.ts — Adds two sets of template file counts.
+src/server/migration-import/template-files/backup-workspaces-note.ts — The note line that keeps the backup's workspace ids (no names)
 src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
 src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.
 src/server/migration-import/template-files/restore-workspace-template-files.ts — Restores missing template files of one imported workspace.
@@ -1854,6 +1862,10 @@ src/server/backups/packed-template-file.ts — Type of one template file carried
 ## template files follow-ups
 src/server/backups/missing-template-files-warning.ts — Warning when template files were left out of a backup.
 src/server/migration-import/template-files/clear-stale-template-files-notes.ts — Marks a restore left running by a crash as interrupted.
+src/server/migration-import/template-files/no-workspace-data-note.test.ts — Tests for that note
+src/server/migration-import/template-files/no-workspace-data-note.ts — The note when a template-file restore runs in a workspace the backup does not hold
+src/server/migration-import/template-files/read-backup-workspace-ids.ts — Reads those workspace ids back from the run notes
+src/server/migration-import/template-files/switchable-backup-workspaces.ts — Names of the backup workspaces the person can switch to
 src/server/companies/company-list-select.ts — The company fields a list row needs, and their type
 src/server/companies/company-sort-keys.ts — The companies list columns that sort it, and the schema for the sort input
 src/server/companies/company-sort-value.ts — What a company list row sorts on under a column key

@@ -20,24 +20,24 @@ describe("vault status: cards, filter, row and file page agree", () => {
     const queued = await db.document.create({ data: { ...base, fileName: "really-queued.pdf" } });
     await db.processingDocument.create({ data: { workspaceId, documentId: queued.id, pipelineStatus: "QUEUED" } });
 
-    const all = await listVaultDocuments(ctx, {});
+    const all = await listVaultDocuments(ctx, { withCounts: true });
     const labelOf = (id: string) => queueStatusLabel(all.rows.find((r) => r.id === id)!.pipelineStatus as PipelineStatus);
     expect(labelOf(queued.id)).toBe("Queued");
     expect(labelOf(bare.id)).toBe("Pending review");
 
     // Cards equal what the filters list.
     for (const key of ["queued", "review", "processing", "filed", "failed"] as const) {
-      const filtered = await listVaultDocuments(ctx, { status: key });
+      const filtered = await listVaultDocuments(ctx, { withCounts: true, status: key });
       expect(all.counts[key], key).toBe(filtered.total);
     }
     expect(all.counts.queued).toBe(1);
     expect(all.counts.review).toBe(1);
-    expect((await listVaultDocuments(ctx, { status: "review" })).rows.map((r) => r.id)).toEqual([bare.id]);
+    expect((await listVaultDocuments(ctx, { withCounts: true, status: "review" })).rows.map((r) => r.id)).toEqual([bare.id]);
 
     // The file page shows the word the row showed (opening creates the missing record).
     const opened = await getVaultDocument(ctx, bare.id);
     expect(queueStatusLabel(opened.processing.pipelineStatus as PipelineStatus)).toBe("Pending review");
-    const after = await listVaultDocuments(ctx, {});
+    const after = await listVaultDocuments(ctx, { withCounts: true });
     expect(after.counts.review).toBe(1);
   });
 });

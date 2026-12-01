@@ -5,6 +5,9 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 ## src/components/auth
 src/components/auth/AuthCard.tsx — White card used by auth and public pages
 src/components/auth/AuthNotice.tsx — Tone-coloured notice box for auth pages
+src/components/auth/PasswordInput.test.tsx — Tests for the Show / Hide password box
+src/components/auth/PasswordInput.tsx — A password box with a Show / Hide button
+src/components/auth/PasswordRules.test.tsx — Tests for the password rules checklist
 src/components/auth/PasswordRules.tsx — Live password rule checklist
 
 ## src/components/public
@@ -276,6 +279,8 @@ src/components/shell/ask-score/MarkdownStackedRows.tsx — Draws a wide table as
 src/components/shell/ask-score/AskScoreSuggestions.tsx — Question chips under the Ask Score window; one tap asks
 src/components/shell/ask-score/ask-score-suggestions.ts — Which question chips to offer for the page or client being looked at
 src/components/shell/ask-score/AskScoreQuestionForm.tsx — Ask Score question box: placeholder, Enter sends (Shift Enter for a new line), calls the action (which saves the question and returns), keeps the text when it is refused and carries the Retry id
+src/components/shell/ask-score/ask-score-available.test.ts — Tests for when Ask Score and Ctrl J are available
+src/components/shell/ask-score/ask-score-available.ts — Whether the Ask Score button and Ctrl J exist for a person (connected, or able to connect)
 
 ## Preview as client
 src/components/public/PreviewBanner.tsx — Banner and Back button on a staff preview of a client page
@@ -291,9 +296,14 @@ src/components/ui/visible-focusables.ts — Focusable elements in a root, skippi
 src/components/shell/FlashToast.tsx — Shows (once) the message a save left in the flash cookie before sending the person to another page
 src/components/shell/PriorityMore.tsx — The trailing More menu (`.pop`, keyboard accessible, closes on outside click or route change).
 src/components/shell/PriorityNav.tsx — Priority+ tab strip: items that fit stay in line, the rest go to a More menu, the active one is always visible; at 600px and below the strip scrolls sideways instead.
+src/components/shell/ScoreFab.test.tsx — Tests for the Ask Score button (connected and not connected)
+src/components/shell/ScorePanel.test.tsx — Tests for the Ask Score window (Settings and Connect only for people who can set Score up)
+src/components/shell/balance-found-items.test.ts — Tests for sharing the palette room between kinds
+src/components/shell/balance-found-items.ts — Shares the palette room between the kinds of result so documents and forms still show
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
 src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
+src/components/shell/palette-items.test.ts — Tests for the palette result list (every kind shows, second line kept)
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit

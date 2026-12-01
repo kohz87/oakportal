@@ -63,6 +63,7 @@ const schema = z.object({
       error: "SCORE_TRIGGER_ORIGINS must be exact https origins such as https://10.1.1.199:8741, separated by commas (no path)",
     })
     .optional(),
+  SCORE_PUBLIC_URL: z.url({ protocol: /^https?$/, error: "SCORE_PUBLIC_URL must be an http or https address such as https://10.1.1.199:8741" }).optional(),
   SCORE_CA_FILE: z.string().optional(),
   COOKIE_SECURE: z.enum(["true", "false"], { error: "COOKIE_SECURE must be true or false" }).optional(),
   SCHEDULER_ENABLED: z.enum(["true", "false"], { error: "SCHEDULER_ENABLED must be true or false" }).optional(),

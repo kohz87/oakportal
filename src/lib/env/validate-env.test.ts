@@ -34,6 +34,13 @@ describe("validateEnv", () => {
     }
   });
 
+  it("checks SCORE_PUBLIC_URL is an http or https address", () => {
+    for (const good of ["https://10.1.1.199:8741", "http://score.example.test"]) expect(validateEnv({ ...GOOD_ENV, SCORE_PUBLIC_URL: good })).toEqual({ ok: true });
+    for (const bad of ["javascript:alert(1)", "ftp://10.1.1.199", "10.1.1.199:8741", "not a url"]) {
+      expect(() => validateEnv({ ...GOOD_ENV, SCORE_PUBLIC_URL: bad })).toThrow(/SCORE_PUBLIC_URL/);
+    }
+  });
+
   it("checks the Oakcloud import settings", () => {
     expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_ENABLED: "false", OAKCLOUD_IMPORT_MAX_BYTES: "1048576" })).toEqual({ ok: true });
     expect(validateEnv({ ...GOOD_ENV, OAKCLOUD_IMPORT_MAX_BYTES: "" })).toEqual({ ok: true });

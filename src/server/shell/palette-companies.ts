@@ -10,7 +10,7 @@ import { escapeLike } from "@/lib/db/escape-like";
 export async function paletteCompanies(ctx: Ctx, search: string, limit: number) {
   await requirePermission(ctx, "companies", "read");
   const scoped = getScopedDb(ctx);
-  const select = { id: true, name: true } as const;
+  const select = { id: true, name: true, uen: true } as const;
   const orderBy = [{ name: "asc" }, { id: "asc" }] as const;
   const own = await scoped.company.findMany({
     where: { deletedAt: null, OR: [{ name: { contains: escapeLike(search), mode: "insensitive" } }, { uen: { contains: escapeLike(search), mode: "insensitive" } }] },

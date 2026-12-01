@@ -42,6 +42,7 @@ export default async function Page({ searchParams }: PageProps) {
           q: params.q || undefined,
           limit: VAULT_PAGE_SIZE,
           page,
+          withCounts: true,
         })
       : Promise.resolve(null),
     loadCompanyChoices(ctx, [params.companyId]),

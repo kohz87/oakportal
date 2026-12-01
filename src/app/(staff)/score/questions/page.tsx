@@ -7,6 +7,12 @@ import { listAskScoreHistory } from "@/server/score/list-ask-score-history";
 import { QuestionHistoryItem } from "./_components/QuestionHistoryItem";
 import { readQuestionSearch } from "./_lib/read-question-search";
 
+// The two downloads. A search narrows them, and the label says so.
+const EXPORTS = [
+  { kind: "markdown", label: (filtered: boolean) => (filtered ? "Download filtered Markdown" : "Download Markdown") },
+  { kind: "csv", label: (filtered: boolean) => (filtered ? "Download filtered CSV" : "Download CSV") },
+] as const;
+
 export const metadata: Metadata = { title: "Earlier questions · Oakportal" };
 
 // Every question the signed-in person asked Score, newest first, including those cleared from the window. Only their own.
@@ -23,12 +29,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         subtitle="Everything you asked Score, newest first. Only you can see these"
         actions={
           <>
-            <ButtonLink href={"/score/questions/export/markdown" + query} icon="upload" size="sm" prefetch={false}>
-              Download Markdown
-            </ButtonLink>
-            <ButtonLink href={"/score/questions/export/csv" + query} icon="upload" size="sm" prefetch={false}>
-              Download CSV
-            </ButtonLink>
+            {EXPORTS.map(({ kind, label }) =>
+              result.total === 0 ? (
+                <Button key={kind} icon="download" size="sm" reason="There are no questions to download.">
+                  {label(q !== "")}
+                </Button>
+              ) : (
+                <ButtonLink key={kind} href={"/score/questions/export/" + kind + query} icon="download" size="sm" prefetch={false}>
+                  {label(q !== "")}
+                </ButtonLink>
+              ),
+            )}
           </>
         }
       />

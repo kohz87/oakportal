@@ -16,6 +16,10 @@ export interface ScorePanelProps {
   hidden?: boolean;
   label: string;
   connected: boolean;
+  /** The person may open Setup, MCP and agents. Without it the Settings and Connect links are left out. */
+  canSetUp?: boolean;
+  /** The person may connect Score (mcp update). Without it the Connect Score button is left out. */
+  canConnect?: boolean;
   path: string;
   companyId?: string;
   /** ScoreConnection.baseUrl, when Score is connected. */
@@ -25,7 +29,7 @@ export interface ScorePanelProps {
 }
 
 /** The floating Ask Score window. A question goes to Score through the ASK_SCORE trigger; the answer shows in the window. Not connected, the window is one block with a Connect Score button. */
-export function ScorePanel({ hidden = false, label, connected, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
+export function ScorePanel({ hidden = false, label, connected, canSetUp = false, canConnect = false, path, companyId, scoreBaseUrl, onMinimise, onClose }: ScorePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [maximised, toggleMaximised] = useAskScoreMaximised();
   const tableBudget = useAskScoreTableBudget(panelRef, maximised);
@@ -81,9 +85,11 @@ export function ScorePanel({ hidden = false, label, connected, path, companyId, 
             Clear
           </Button>
         ) : null}
-        <ButtonLink href="/setup/mcp" variant="ghost" size="sm">
-          Settings
-        </ButtonLink>
+        {canSetUp ? (
+          <ButtonLink href="/setup/mcp" variant="ghost" size="sm">
+            Settings
+          </ButtonLink>
+        ) : null}
         <button
           type="button"
           className="iconbtn sp-maxbtn"
@@ -125,9 +131,11 @@ export function ScorePanel({ hidden = false, label, connected, path, companyId, 
             <span className="smk off lg">S</span>
             <b>Score is not connected</b>
             <span>Oakportal works on its own. Connect Score to ask questions and have drafts prepared.</span>
-            <ButtonLink href="/setup/mcp" variant="primary" size="sm">
-              Connect Score
-            </ButtonLink>
+            {canConnect ? (
+              <ButtonLink href="/setup/mcp" variant="primary" size="sm">
+                Connect Score
+              </ButtonLink>
+            ) : null}
           </div>
         </div>
       )}

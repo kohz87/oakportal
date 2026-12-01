@@ -11,7 +11,7 @@ import { loadVaultStatusCounts } from "./load-vault-status-counts";
 import { buildVaultWhere } from "./vault-list-where";
 import { NO_RECORD_PIPELINE_STATUS, STATUS_FILTER_KEYS, type StatusFilterKey } from "./vault-status-groups";
 
-// The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text.
+// The vault queue: documents of the active workspace, filtered by queue status, category, company, tag and text. The status counts are read only when withCounts is true (they cost extra queries); without it they are all zero.
 export async function listVaultDocuments(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(listVaultSchema, input);
   await requirePermission(ctx, "vault", "read");
@@ -42,9 +42,9 @@ export async function listVaultDocuments(ctx: Ctx, input: unknown) {
       },
     }),
     scoped.document.count({ where }),
-    args.withCounts === false
-      ? Promise.resolve(Object.fromEntries(STATUS_FILTER_KEYS.map((key) => [key, 0])) as Record<StatusFilterKey, number>)
-      : loadVaultStatusCounts(ctx, { category: args.category ?? null, companyId: args.companyId ?? null, q: args.q }),
+    args.withCounts
+      ? loadVaultStatusCounts(ctx, { category: args.category ?? null, companyId: args.companyId ?? null, q: args.q })
+      : Promise.resolve(Object.fromEntries(STATUS_FILTER_KEYS.map((key) => [key, 0])) as Record<StatusFilterKey, number>),
   ]);
   const processing = await loadProcessingRows(ctx, found.map((row) => row.id));
   const companies = await loadCompanyNames(ctx, found.flatMap((row) => (row.companyId ? [row.companyId] : [])));

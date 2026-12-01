@@ -29,8 +29,8 @@ export const listVaultSchema = z.object({
   q: z.string().trim().max(200).optional(),
   limit: z.number().int().min(1).max(500).optional(),
   page: z.number().int().min(1).max(100000).optional(),
-  // False when the caller does not show the status counts: they are not read, and the counts come back as zeros.
-  withCounts: z.boolean().optional(),
+  // True only for a caller that shows the status counts; otherwise they are not read and come back as zeros.
+  withCounts: z.boolean().default(false),
   // The documents of one client folder: the (category, document type) pairs that file into it.
   folderMatch: z.array(z.object({ category: z.enum(DocumentCategory).nullable(), documentType: z.string().max(200) })).max(300).optional(),
 });

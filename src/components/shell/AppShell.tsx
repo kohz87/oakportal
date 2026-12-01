@@ -29,6 +29,10 @@ export interface AppShellProps {
   notificationScope: string;
   signOut: () => Promise<void>;
   connectedScore?: boolean;
+  /** The person may open Setup, MCP and agents (to connect Score or change its settings). */
+  canSetUpScore?: boolean;
+  /** The person may connect Score (mcp update). */
+  canConnectScore?: boolean;
   scoreBaseUrl?: string | null;
   /** Server action that finds clients and people for the search palette. */
   searchAction?: (query: string) => Promise<SearchExtraItem[]>;
@@ -48,6 +52,8 @@ export function AppShell({
   notificationScope,
   signOut,
   connectedScore = false,
+  canSetUpScore = false,
+  canConnectScore = false,
   scoreBaseUrl = null,
   searchAction,
   children,
@@ -74,7 +80,7 @@ export function AppShell({
           <SectionTabs badges={badges} />
           {children}
         </main>
-        <AskScore connected={connectedScore} scoreBaseUrl={scoreBaseUrl} />
+        <AskScore connected={connectedScore} canSetUp={canSetUpScore} canConnect={canConnectScore} scoreBaseUrl={scoreBaseUrl} />
         <SearchPalette search={searchAction} />
         <PopClamp />
         <FlashToast />

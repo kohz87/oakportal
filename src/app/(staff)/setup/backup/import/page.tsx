@@ -5,6 +5,7 @@ import { PermissionError } from "@/lib/errors";
 import { assertOakcloudImportAccess } from "@/server/migration-import/access/assert-oakcloud-import-access";
 import { oakcloudImportEnabled } from "@/server/migration-import/access/oakcloud-import-enabled";
 import { latestImportRecord } from "@/server/migration-import/record/latest-import-record";
+import { switchableBackupWorkspaces } from "@/server/migration-import/template-files/switchable-backup-workspaces";
 import { toImportView } from "@/server/migration-import/record/to-import-view";
 import { listStagedOakbackups } from "@/server/migration-import/staged/list-staged-oakbackups";
 import { ImportRecordCard } from "./_components/ImportRecordCard";
@@ -40,6 +41,8 @@ export default async function Page() {
   }
   const [latest, staged] = await Promise.all([latestImportRecord(), listStagedOakbackups(ctx)]);
   const view = latest ? toImportView(latest) : null;
+  // Names only for backup workspaces the viewer can switch to.
+  const switchTo = view ? await switchableBackupWorkspaces(ctx.userId, view.backupWorkspaceIds) : [];
   return (
     <>
       {heading}
@@ -51,7 +54,7 @@ export default async function Page() {
           <StagedFilesList files={staged} />
         </Card>
       </div>
-      {view ? <ImportRecordCard view={view} /> : <EmptyState title="No backup uploaded yet" />}
+      {view ? <ImportRecordCard view={view} switchTo={switchTo} /> : <EmptyState title="No backup uploaded yet" />}
       {view ? <ImportReportSection view={view} /> : null}
     </>
   );

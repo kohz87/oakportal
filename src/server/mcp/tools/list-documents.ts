@@ -10,5 +10,5 @@ export const listDocumentsTool = defineMcpTool({
     q: z.string().trim().max(200).optional(),
     limit: z.number().int().min(1).max(200).optional(),
   },
-  run: (ctx, args) => listVaultDocuments(ctx, args),
+  run: (ctx, args) => listVaultDocuments(ctx, { ...args, withCounts: true }),
 });

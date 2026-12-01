@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
+import { readMailStatus } from "@/lib/mail/mail-status";
 import { safeNextPath } from "@/lib/surface/path-rules";
 import { LoginForm } from "./LoginForm";
 
@@ -14,7 +15,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <AuthCard
       title="Sign in"
       subtitle="Use your work email"
-      foot="Trouble signing in? Ask an admin to reset your password."
+      foot={
+        readMailStatus() === "smtp"
+          ? "Forgot your password? Use the link above. If that does not work, ask an admin to reset it."
+          : "Forgot your password? Email is not switched on here, so ask an admin to reset it."
+      }
     >
       {params.reset === "done" ? (
         <AuthNotice tone="ok" title="Password updated" text="Sign in with your new password." />

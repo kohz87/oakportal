@@ -72,20 +72,20 @@ async function seed() {
 describe("listVaultDocuments", () => {
   it("finds documents by text inside their pages and by file name", async () => {
     const { user, agreement } = await seed();
-    const byText = await listVaultDocuments(user.ctx, { q: "two years" });
+    const byText = await listVaultDocuments(user.ctx, { withCounts: true, q: "two years" });
     expect(byText.rows.map((row) => row.id)).toEqual([agreement]);
-    const byName = await listVaultDocuments(user.ctx, { q: "receipt" });
+    const byName = await listVaultDocuments(user.ctx, { withCounts: true, q: "receipt" });
     expect(byName.rows.map((row) => row.fileName)).toEqual(["Receipt.png"]);
   });
 
   it("filters by company and category and counts the queue tiles over the whole vault", async () => {
     const { user, agreement, receipt, invoice } = await seed();
-    const byCompany = await listVaultDocuments(user.ctx, { companyId: (await getVaultDocument(user.ctx, agreement)).document.companyId });
+    const byCompany = await listVaultDocuments(user.ctx, { withCounts: true, companyId: (await getVaultDocument(user.ctx, agreement)).document.companyId });
     expect(byCompany.rows.map((row) => row.id)).toEqual([agreement]);
     expect(byCompany.rows[0].companyName).toBe("Kopi Lane Holdings Pte. Ltd.");
-    const byCategory = await listVaultDocuments(user.ctx, { category: "CONTRACTS" });
+    const byCategory = await listVaultDocuments(user.ctx, { withCounts: true, category: "CONTRACTS" });
     expect(byCategory.rows.map((row) => row.id)).toEqual([agreement]);
-    const all = await listVaultDocuments(user.ctx, {});
+    const all = await listVaultDocuments(user.ctx, { withCounts: true });
     expect(all.total).toBe(3);
     expect(all.counts.all).toBe(3);
     expect(all.counts.review).toBe(3);
@@ -95,10 +95,10 @@ describe("listVaultDocuments", () => {
   it("lists duplicates and failed files through the status filter", async () => {
     const { user, receipt } = await seed();
     await upload(user.ctx, "Receipt again.png", makePngBytes(300, 200));
-    const dups = await listVaultDocuments(user.ctx, { status: "duplicates" });
+    const dups = await listVaultDocuments(user.ctx, { withCounts: true, status: "duplicates" });
     expect(dups.rows).toHaveLength(1);
     expect(dups.rows[0].duplicateStatus).toBe("SUSPECTED");
-    const failed = await listVaultDocuments(user.ctx, { status: "failed" });
+    const failed = await listVaultDocuments(user.ctx, { withCounts: true, status: "failed" });
     expect(failed.rows).toHaveLength(0);
     expect(receipt).toBeTruthy();
   });
@@ -106,7 +106,7 @@ describe("listVaultDocuments", () => {
   it("does not show another workspace's documents", async () => {
     const { agreement } = await seed();
     const other = await makeVaultUser("vault-ops-other", GRANTS);
-    const list = await listVaultDocuments(other.ctx, {});
+    const list = await listVaultDocuments(other.ctx, { withCounts: true });
     expect(list.rows.map((row) => row.id)).not.toContain(agreement);
     await expect(getVaultDocument(other.ctx, agreement)).rejects.toBeInstanceOf(NotFoundError);
   });
@@ -167,7 +167,7 @@ describe("tags", () => {
     expect((await getVaultDocument(user.ctx, receipt)).tags.map((t) => t.name)).toEqual(["FY2026"]);
     await removeVaultTag(user.ctx, { documentId: receipt, tagId: first.tagId });
     expect((await getVaultDocument(user.ctx, receipt)).tags).toHaveLength(0);
-    const filtered = await listVaultDocuments(user.ctx, { tagId: first.tagId });
+    const filtered = await listVaultDocuments(user.ctx, { withCounts: true, tagId: first.tagId });
     expect(filtered.rows.map((row) => row.id)).toEqual([invoice]);
   });
 });
@@ -226,12 +226,12 @@ describe("delete, restore and the file", () => {
   it("moves a document to the bin, hides its file, and brings it back on restore", async () => {
     const { user, receipt } = await seed();
     await deleteVaultDocument(user.ctx, { documentId: receipt, reason: "Wrong upload" });
-    expect((await listVaultDocuments(user.ctx, {})).rows.map((row) => row.id)).not.toContain(receipt);
+    expect((await listVaultDocuments(user.ctx, { withCounts: true })).rows.map((row) => row.id)).not.toContain(receipt);
     await expect(getVaultDocumentFile(user.ctx, receipt)).rejects.toBeInstanceOf(NotFoundError);
     const deleted = await getVaultDocument(user.ctx, receipt);
     expect(deleted.document.deletedReason).toBe("Wrong upload");
     await restoreVaultDocument(user.ctx, { documentId: receipt });
-    expect((await listVaultDocuments(user.ctx, {})).rows.map((row) => row.id)).toContain(receipt);
+    expect((await listVaultDocuments(user.ctx, { withCounts: true })).rows.map((row) => row.id)).toContain(receipt);
   });
 
   it("refuses to delete without vault delete", async () => {

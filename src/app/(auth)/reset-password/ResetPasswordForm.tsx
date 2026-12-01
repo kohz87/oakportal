@@ -4,9 +4,9 @@ import { useActionState, useState } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { PasswordRules } from "@/components/auth/PasswordRules";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
-import { TextInput } from "@/components/ui/TextInput";
 import { resetPasswordAction, type ResetPasswordState } from "./actions/reset-password-action";
 
 const INITIAL: ResetPasswordState = {};
@@ -22,11 +22,10 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
       <form action={formAction} className="auth-f">
         <input type="hidden" name="token" value={token} />
         <Field label="New password">
-          <TextInput
+          <PasswordInput
             id="password"
             placeholder="New password"
             name="password"
-            type="password"
             autoComplete="new-password"
             required
             value={password}
@@ -34,11 +33,10 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
           />
         </Field>
         <Field label="Type it again">
-          <TextInput
+          <PasswordInput
             id="confirm"
             placeholder="Same password again"
             name="confirm"
-            type="password"
             autoComplete="new-password"
             required
             value={confirm}

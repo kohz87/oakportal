@@ -14,7 +14,8 @@ export async function restoreTemplateFiles(input: { backupPath: string; password
     const listed = handle.manifest.workspaces;
     const inBackup = listed.some((workspace) => workspace.id === input.workspaceId);
     const counts = inBackup ? await restoreWorkspaceTemplateFiles(input.workspaceId, createBackupFilesPort(handle)) : NONE;
-    return { counts, inBackup, otherWorkspaces: listed.filter((workspace) => workspace.id !== input.workspaceId).length };
+    const others = listed.filter((workspace) => workspace.id !== input.workspaceId);
+    return { counts, inBackup, otherWorkspaces: others.length, otherWorkspaceIds: others.map((workspace) => workspace.id) };
   } finally {
     await handle.dispose();
   }

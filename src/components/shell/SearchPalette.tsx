@@ -11,11 +11,11 @@ import type { SearchExtraItem } from "./types";
 import { usePaletteSearch } from "./use-palette-search";
 
 export interface SearchPaletteProps {
-  /** Finds clients and people for the typed text (a server action that checks permissions). */
+  /** Finds clients, people, documents and forms for the typed text (a server action that checks permissions). */
   search?: (query: string) => Promise<SearchExtraItem[]>;
 }
 
-/** Ctrl K / Cmd K jump palette over the nav pages, clients and people. */
+/** Ctrl K / Cmd K jump palette over the nav pages, clients, people, documents and forms. */
 export function SearchPalette({ search }: SearchPaletteProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -68,7 +68,7 @@ export function SearchPalette({ search }: SearchPaletteProps) {
   return (
     <Dialog open={open} onClose={() => setOpen(false)} label="Search" hideClose keepWhenTyped>
       <SearchBox
-        placeholder="Jump to a page, client or person"
+        placeholder="Jump to a page, client, person, document or form"
         aria-label="Search"
         autoComplete="off"
         value={query}
@@ -88,7 +88,10 @@ export function SearchPalette({ search }: SearchPaletteProps) {
             aria-current={i === activeIndex ? "true" : undefined}
             onClick={() => setOpen(false)}
           >
-            <span title={item.label}>{item.label}</span>
+            <span className="pal-text">
+              <span title={item.label}>{item.label}</span>
+              {item.detail ? <span className="pal-detail" title={item.detail}>{item.detail}</span> : null}
+            </span>
             <span title={item.hint}>{item.hint}</span>
           </Link>
         ))}

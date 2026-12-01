@@ -286,6 +286,24 @@ describe("Score triggers", () => {
     expect(jobs.map((job) => job.jobId)).toContain("job_d");
   });
 
+  it("leaves your answered and cleared questions out of the Home strip (openOnly) but keeps open ones and work", async () => {
+    const mine = (question: string, extra: object) =>
+      db.scoreJobLink.create({
+        data: { workspaceId, kind: "ASK_SCORE", resource: "ask", status: "SENT", question, createdById: ctx.userId!, ...extra },
+      });
+    await mine("Home strip open question", {});
+    await mine("Home strip answered question", { answer: "Done.", answeredAt: new Date() });
+    await mine("Home strip cleared question", { hiddenAt: new Date() });
+    const all = (await listScoreJobs(ctx)).map((job) => job.question);
+    expect(all).toEqual(expect.arrayContaining(["Home strip open question", "Home strip answered question"]));
+    const open = await listScoreJobs(ctx, { openOnly: true });
+    const questions = open.map((job) => job.question);
+    expect(questions).toContain("Home strip open question");
+    expect(questions).not.toContain("Home strip answered question");
+    expect(questions).not.toContain("Home strip cleared question");
+    expect(open.map((job) => job.jobId)).toContain("job_d");
+  });
+
   it("refuses agents and a trigger that is switched off, without calling Score", async () => {
     await expect(
       handToScore({ ...ctx, actor: "agent" }, { kind: "OVERDUE_DEADLINES", resource: "deadlines", resourceId: null }),

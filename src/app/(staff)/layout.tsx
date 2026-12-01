@@ -5,6 +5,7 @@ import { NO_ACCESS_MESSAGE } from "@/lib/auth/no-access-message";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspacesForUser } from "@/lib/workspace/list-workspaces-for-user";
 import { isScoreConnected } from "@/server/home/is-score-connected";
 import { listNotifications } from "@/server/shell/list-notifications";
@@ -36,10 +37,12 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
   if (!loaded) redirect("/login?expired=1");
   const { user } = loaded;
   const shellCookies = await readShellCookies();
-  const [memberships, badges, connectedScore, scoreBaseUrl, shellCompanies, notifications] = await Promise.all([
+  const [memberships, badges, connectedScore, canSetUpScore, canConnectScore, scoreBaseUrl, shellCompanies, notifications] = await Promise.all([
     listWorkspacesForUser(user.id),
     loadDockBadges(ctx),
     isScoreConnected(ctx),
+    hasPermission(ctx, "mcp", "read"),
+    hasPermission(ctx, "mcp", "update"),
     loadScoreBaseUrl(ctx),
     loadShellCompanies(ctx, shellCookies.companyId),
     listNotifications(ctx),
@@ -59,6 +62,8 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
       signOut={signOutAction}
       searchAction={searchPaletteAction}
       connectedScore={connectedScore}
+      canSetUpScore={canSetUpScore}
+      canConnectScore={canConnectScore}
       scoreBaseUrl={scoreBaseUrl}
     >
       {children}

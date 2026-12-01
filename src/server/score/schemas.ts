@@ -36,6 +36,8 @@ export const askScoreSchema = z.object({
 export const listScoreJobsSchema = z.object({
   resource: z.enum(SCORE_RESOURCES).optional(),
   resourceId: idText.optional(),
+  // Home's strip: leave out your own questions that already have an answer or that you cleared (nothing is being worked on).
+  openOnly: z.boolean().optional(),
 });
 
 // Ask Score is not a work kind, so it cannot be the source or the target of a copy.

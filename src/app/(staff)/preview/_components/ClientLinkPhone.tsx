@@ -5,22 +5,29 @@ import { ClientLinkCard } from "./ClientLinkCard";
 export interface ClientLinkPhoneProps {
   firmName: string;
   companyName: string;
+  /** The first name the client is greeted by; empty greets with just "Hello". */
+  greetingName: string;
   items: ClientLinkItem[];
 }
 
-// The client's secure-link page inside a phone frame (mockup P.clientlink).
-export function ClientLinkPhone({ firmName, companyName, items }: ClientLinkPhoneProps) {
+// The client's secure-link page inside a phone frame (mockup P.clientlink): the firm's mark and name on top, a greeting by name.
+export function ClientLinkPhone({ firmName, companyName, greetingName, items }: ClientLinkPhoneProps) {
   return (
     <div className="phone">
       <div className="cl-top">
-        <b>{firmName}</b>
+        <span className="cl-brand">
+          <span className="mk" aria-hidden="true">
+            {(firmName.trim()[0] ?? "O").toUpperCase()}
+          </span>
+          <b>{firmName}</b>
+        </span>
         <span className="cl-secure">
           <Icon name="lock" size={13} />
           Secure link
         </span>
       </div>
       <div className="cl-body">
-        <h2>Hello</h2>
+        <h2>{greetingName ? "Hello " + greetingName : "Hello"}</h2>
         <span className="cl-sub">
           {companyName} · {items.length} {items.length === 1 ? "thing" : "things"} left
         </span>

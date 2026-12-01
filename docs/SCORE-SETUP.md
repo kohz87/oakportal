@@ -133,6 +133,8 @@ When Score answers only at an https address on the local network (for example ht
 
 What this changes: only a call to a listed origin may reach a private address (10.x, 172.16-31.x, 192.168.x, fc00::/7) and trusts Score's CA in addition to the server's default trust store (including NODE_EXTRA_CA_CERTS). A listed name trusts whatever private address LAN DNS gives it, so an IP origin is safer. The CA file is read once, so restart after replacing it. Loopback, link-local (including IPv4 metadata 169.254.169.254), the cloud IPv6 metadata address fd00:ec2::254 and other addresses stay refused (the metadata list is not complete for every cloud), and the certificate and its address are still checked (the certificate must list the IP or name). If the CA file cannot be read, the call is refused with a message naming the file; if Score's certificate is not trusted, the message says to check SCORE_CA_FILE. An address typed as an IP is checked when it is saved, so a LAN address that is not listed is refused in Setup (switching a stored trigger off, or saving it unchanged, is always allowed).
 
+The "Open Score" link in Ask Score uses the connection's address. When that is the server's own address (127.0.0.1 or localhost), the link would open nowhere on a staff computer, so it is left out; set `SCORE_PUBLIC_URL` (for example `https://<lan-ip>:8741`) to the address staff can reach, and the link points there.
+
 ## 3. Limits to know
 
 - Score: 60 calls a minute per trigger, 10 open jobs and 100 started a day per trigger; a busy team queues the call (202). Oakportal's webhook-id is derived from kind, record, person and the minute, so a double click is one call.

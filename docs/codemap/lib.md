@@ -35,6 +35,8 @@ src/lib/auth/ctx-for-membership.ts — Builds Ctx for a user in an ACTIVE worksp
 src/lib/auth/hash-password.ts — bcrypt hash
 src/lib/auth/hash-reset-token.ts — SHA-256 of reset token
 src/lib/auth/is-cookie-secure.ts — Whether the session cookie should use the Secure flag
+src/lib/auth/is-plausible-email.test.ts — Tests for the email spelling check
+src/lib/auth/is-plausible-email.ts — Spelling check for an email address (name@firm.com), used by Forgot password
 src/lib/auth/load-session-by-token.ts — Validates token, row, expiry, active user
 
 ## src/lib/auth/rate-limit
@@ -852,6 +854,9 @@ src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
 src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/score/ask-score-status-labels.ts — The words for an Ask Score question's state, shared by the page and the downloads
+src/lib/score/http-address.ts — The address in a text when it is a readable http or https address
+src/lib/score/score-link-url.test.ts — Tests for the Open Score link address
+src/lib/score/score-link-url.ts — Where the Open Score link goes (SCORE_PUBLIC_URL, else the connection address unless it is loopback)
 src/lib/jobs/jobs/task-stages-advance.ts — hourly job: completes due Wait until a date stages and answered form and document request stages
 src/lib/workspace/is-workspace-role.ts — whether a role id belongs to the caller's workspace
 src/lib/workspace/list-all-workspace-ids.ts — Ids of every workspace, suspended included, for jobs
