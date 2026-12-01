@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import { clampPage } from "../_lib/clamp-page";
 import { usePdfDocument } from "../_lib/use-pdf-document";
+import { viewerPages } from "../_lib/viewer-pages";
 import { PageImage } from "./PageImage";
 import { VaultPageText } from "./VaultPageText";
 import { VaultPdfPage } from "./VaultPdfPage";
@@ -29,17 +30,19 @@ export interface VaultViewerProps {
 
 // The document viewer: one page at a time with thumbnails, or all pages in a column. PDFs are drawn in the browser;
 // images show as they are; Word and Excel files have no pages here and are offered as downloads.
-export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, showText, aiTerms }: VaultViewerProps) {
+export function VaultViewer({ kind, fileName, fileUrl, pages: readPages, highlight, showText, aiTerms }: VaultViewerProps) {
   const [page, setPage] = useState(1);
   const [allPages, setAllPages] = useState(false);
   const [showMarks, setShowMarks] = useState(true);
   const isPdf = kind === "PDF";
   const pdf = usePdfDocument(isPdf ? fileUrl : null);
+  // A file that was never read still shows: the PDF's own pages come from the browser, so the original is always there to check.
+  const pages = viewerPages(readPages, kind, pdf.doc?.numPages ?? 0);
   const count = pages.length;
   if (count === 0) {
     return (
       <p className="vpage-empty">
-        This file has no pages to show here. <a href={fileUrl}>Download the file</a>.
+        {pdf.error ?? (isPdf ? "Opening the file..." : "This kind of file cannot be shown here.")} <a href={fileUrl}>Download the file</a>.
       </p>
     );
   }
@@ -49,12 +52,15 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, showTex
   const canMark = terms.length > 0;
   return (
     <div className="stack vault-viewer">
+      {pdf.error ? <p role="alert" className="mut">{pdf.error}</p> : null}
       <div className="tools">
-        <span className="mut">{hasTerm ? "Highlights show your search" : "Highlights show what the AI read"}</span>
+        <span className="mut">{hasTerm ? "Highlights show your search" : canMark ? "Highlights show what was read from the document" : readPages.length === 0 ? "Nothing has been read from this file, so you are seeing the original" : ""}</span>
         <span className="acts">
-          <Button size="sm" onClick={() => setShowMarks(!showMarks)} aria-pressed={showMarks}>
-            {showMarks ? "Hide highlights" : "Show highlights"}
-          </Button>
+          {canMark ? (
+            <Button size="sm" onClick={() => setShowMarks(!showMarks)} aria-pressed={showMarks}>
+              {showMarks ? "Hide highlights" : "Show highlights"}
+            </Button>
+          ) : null}
           <Button size="sm" onClick={() => setAllPages(!allPages)} aria-pressed={allPages}>
             {allPages ? "One page" : "All pages"}
           </Button>
@@ -72,7 +78,6 @@ export function VaultViewer({ kind, fileName, fileUrl, pages, highlight, showTex
           <VaultThumbs count={count} current={current} onPick={setPage} />
           <div className="vpage">
             {isPdf ? <VaultPdfPage doc={pdf.doc} pageNumber={current} /> : <PageImage src={fileUrl} alt={fileName} />}
-            {pdf.error ? <p className="mut">{pdf.error}</p> : null}
             <VaultViewerNav page={current} count={count} onChange={setPage} />
             {showText ? <VaultPageText text={pages[current - 1]?.text ?? null} terms={terms} marks={showMarks && canMark} pageNumber={current} /> : null}
           </div>

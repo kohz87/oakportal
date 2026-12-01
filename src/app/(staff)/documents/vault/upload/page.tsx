@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
 import { loadCompanyChoices } from "../../../_shared/load-company-choices";
+import { VaultNoAiNotice } from "../_components/VaultNoAiNotice";
 import { VaultUploadPanel } from "./_components/VaultUploadPanel";
 
 export const metadata: Metadata = { title: "Upload to the vault · Oakportal" };
@@ -18,9 +19,10 @@ export default async function Page() {
     <>
       <PageHead
         breadcrumb={<Link href="/documents/vault">Document vault</Link>}
-        title="Upload for processing"
+        title="Upload to the vault"
         subtitle="Invoices, receipts, bank statements, BizFiles and contracts"
       />
+      {models.models.length === 0 ? <VaultNoAiNotice place="upload" /> : null}
       <VaultUploadPanel
         companies={(companies ?? []).map((company) => ({ id: company.value, name: company.label }))}
         categories={Object.values(DocumentCategory).map((value) => ({ value, label: humanizeEnum(value) }))}

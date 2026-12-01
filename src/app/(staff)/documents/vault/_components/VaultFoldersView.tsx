@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Icon, Pill } from "@/components/ui";
+import { EmptyState, Icon, Pill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { loadCompanyNames } from "../../../_shared/load-company-names";
 import { readCompanyScope } from "../../../_shared/read-company-scope";
 import { formatDate } from "@/lib/time/format";
+import { readableFileName } from "@/lib/labels/readable-file-name";
 import type { DocumentCategory } from "@/generated/prisma/enums";
 import { countVaultFolders } from "@/server/vault/count-vault-folders";
 import { folderMatchOf } from "@/server/vault/folder-match-of";
@@ -14,6 +15,7 @@ import type { VaultFolderKey } from "@/server/vault/vault-folder-map";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { buildVaultHref } from "../_lib/vault-href";
+import { VaultFolderClientPicker } from "./VaultFolderClientPicker";
 import { queueStatusTone } from "../_lib/queue-status-tone";
 import type { VaultListParams } from "../_lib/read-vault-list-params";
 
@@ -25,10 +27,19 @@ export interface VaultFoldersViewProps {
 
 // Client folders: one client's documents, grouped into the mockup's seven folders (the eleven categories are mapped onto them).
 export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersViewProps) {
-  // The client comes from the company picked in the top bar (or ?companyId=); with none picked, the first client.
-  const companyId = params.companyId || (await readCompanyScope(ctx)) || companies[0]?.value || "";
+  // The client comes from the company picked in the top bar (or ?companyId=). With none picked the view asks for one,
+  // instead of quietly showing whichever client comes first.
+  const companyId = params.companyId || (await readCompanyScope(ctx)) || "";
+  if (!companyId) {
+    return (
+      <section className="card vault-pick-client">
+        <EmptyState title="Pick a client to see their folders" description="Each client has their own folders. Choose one below, or pick a company in the top bar." />
+        <VaultFolderClientPicker companies={companies} />
+      </section>
+    );
+  }
   // The folder counts come from one grouped count over every document of the client; only the open folder's documents are listed.
-  const groups = companyId ? await loadVaultFolderGroups(ctx, companyId) : [];
+  const groups = await loadVaultFolderGroups(ctx, companyId);
   const folders = countVaultFolders(groups);
   const open = params.folder || folders.find((entry) => entry.count > 0)?.folder || folders[0].folder;
   const match = folderMatchOf(groups, open as VaultFolderKey).map((entry) => ({ category: entry.category as DocumentCategory | null, documentType: entry.documentType }));
@@ -57,7 +68,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
             <span className="mut">{count || ""}</span>
           </Link>
         ))}
-        <span className="vault-folders-note">Pick another client with the company selector.</span>
+        <span className="vault-folders-note">Pick another client with the company selector in the top bar.</span>
       </nav>
       <section className="card grow">
         <h2>{open}</h2>
@@ -70,7 +81,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
                   <Pill tone="red">{(doc.fileName.split(".").pop() ?? "").toUpperCase().slice(0, 4)}</Pill>
                   <Pill tone={queueStatusTone(label)}>{label}</Pill>
                 </span>
-                <b title={doc.fileName}>{doc.fileName}</b>
+                <b title={doc.fileName}>{readableFileName({ fileName: doc.fileName, category: doc.category, companyName: doc.companyName, createdAt: doc.createdAt })}</b>
                 <span className="mut">{formatDate(doc.createdAt)}</span>
               </Link>
             );

@@ -1,6 +1,7 @@
 import { DocumentCategory, DocumentLinkType, DocumentSubCategory, DuplicateAction } from "@/generated/prisma/client";
 import { z } from "zod";
 import { MAX_VAULT_FILE_BYTES, VAULT_UPLOAD_SOURCES } from "./vault-constants";
+import { VAULT_SORT_KEYS } from "./vault-sort-keys";
 
 const id = z.string().trim().min(1).max(64);
 const optionalId = id.nullable().optional();
@@ -33,6 +34,8 @@ export const listVaultSchema = z.object({
   withCounts: z.boolean().optional(),
   // The documents of one client folder: the (category, document type) pairs that file into it.
   folderMatch: z.array(z.object({ category: z.enum(DocumentCategory).nullable(), documentType: z.string().max(200) })).max(300).optional(),
+  // A column sort of the queue (see VAULT_SORT_KEYS); without it the newest come first.
+  sort: z.object({ key: z.enum(VAULT_SORT_KEYS), dir: z.enum(["asc", "desc"]) }).optional(),
 });
 
 export const documentIdSchema = z.object({ documentId: id });

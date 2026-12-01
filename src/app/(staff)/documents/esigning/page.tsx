@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, describeEmpty, EmptyClear, InlineSearch, PageHead } from "@/components/ui";
+import { ButtonLink, describeEmpty, EmptyClear, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { EsigningCards } from "./_components/EsigningCards";
-import { EsigningPager } from "./_components/EsigningPager";
 import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import { EsigningTabs } from "./_components/EsigningTabs";
 import { EsigningMoreMenu } from "./_components/EsigningMoreMenu";
@@ -26,7 +25,7 @@ type PageProps = {
 export default async function Page({ searchParams }: PageProps) {
   const params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
-  const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page });
+  const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page, sort: params.sort });
   // Relative dates are written here on the server; the table is a client component and must not compute "today" itself.
   const rows = withRelativeDates(list.rows);
   const empty = describeEmpty({
@@ -64,6 +63,7 @@ export default async function Page({ searchParams }: PageProps) {
             search={search}
             empty={empty}
             emptyAction={clear}
+            sort={{ current: params.sort, baseHref: buildEnvelopeListHref({ ...params, sort: undefined, page: 1 }), presorted: true }}
             views={<EsigningMoreMenu params={params} storageKey={savedViewsKey(ctx.workspaceId, ctx.userId ?? "")} />}
           />
         </section>
@@ -73,7 +73,7 @@ export default async function Page({ searchParams }: PageProps) {
           <EsigningCards rows={rows} empty={empty} emptyAction={clear} />
         </>
       )}
-      <EsigningPager params={params} total={list.total} pageSize={list.pageSize} shown={list.rows.length} />
+      <Pager page={params.page} pageSize={list.pageSize} total={list.total} baseHref={buildEnvelopeListHref(params, { page: 1 })} noun={["envelope", "envelopes"]} />
     </>
   );
 }

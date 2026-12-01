@@ -610,7 +610,6 @@ src/app/(staff)/documents/esigning/[id]/documents/[docId]/file/route.ts — Rout
 ## src/app/(staff)/documents/esigning/_components
 src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes with a progress bar (width set through --w)
 src/app/(staff)/documents/esigning/_components/EsigningDropStrip.tsx — drop strip above the tabs; a dropped or chosen PDF opens New envelope with that file added
-src/app/(staff)/documents/esigning/_components/EsigningPager.tsx — Component: esigning pager
 src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — Component: esigning queue table
 src/app/(staff)/documents/esigning/_components/EsigningMoreMenu.tsx — the list toolbar's "…": the saved views
 src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
@@ -689,6 +688,8 @@ src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — l
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed
 src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany and setVisibility
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch with SharePoint disabled inside it
+src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quiet Saving or Draft saved line in the new envelope wizard
+src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — tests for DraftSavedNote
 
 ## src/app/(staff)/documents/esigning/new/_data
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
@@ -782,6 +783,11 @@ src/app/(staff)/documents/esigning/new/_lib/zoom-reducer.test.ts — Tests for z
 src/app/(staff)/documents/esigning/new/_lib/zoom-reducer.ts — zoom in, out or back to Fit
 src/app/(staff)/documents/esigning/new/_lib/wizard-schemas.ts — zod schemas for action inputs
 src/app/(staff)/documents/esigning/new/_lib/wizard-types.ts — wizard state shapes
+src/app/(staff)/documents/esigning/new/_lib/cc-email-problem.ts — what is wrong with an address typed into the CC box, or null
+src/app/(staff)/documents/esigning/new/_lib/cc-email-problem.test.ts — tests for ccEmailProblem
+src/app/(staff)/documents/esigning/new/_lib/draft-save-status.ts — where the new envelope draft stands: none, saving, saved or changed since the last save
+src/app/(staff)/documents/esigning/new/_lib/next-draft-save-memory.ts — what to remember about saves after each look at the new envelope wizard
+src/app/(staff)/documents/esigning/new/_lib/draft-save-status.test.ts — tests for the draft save status and memory
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
@@ -1105,6 +1111,9 @@ src/app/(staff)/documents/vault/_components/VaultSearchView.tsx — Search insid
 src/app/(staff)/documents/vault/_components/VaultStatusTiles.tsx — Status tiles. Each one is a link that sets the status filter and keeps the other filters
 src/app/(staff)/documents/vault/_components/VaultViewTabs.tsx — The two views of the vault: the processing queue, and search inside documents
 src/app/(staff)/documents/vault/_components/VaultMoreFilters.tsx — "…" menu after Columns with the category and company filters
+src/app/(staff)/documents/vault/_components/VaultNoAiNotice.tsx — a plain notice that no AI connector is set up, so the vault reads nothing
+src/app/(staff)/documents/vault/_components/VaultFolderClientPicker.tsx — the client picker that Client folders show before a client is chosen
+src/app/(staff)/documents/vault/_components/VaultNoAiNotice.test.tsx — tests for VaultNoAiNotice
 
 ## src/app/(staff)/documents/vault/_components/financial
 src/app/(staff)/documents/vault/_components/financial/FinancialHeaderFields.tsx — The header of a reading: who, which number, the dates, the currency and the three totals
@@ -1818,6 +1827,10 @@ src/app/(staff)/documents/vault/[id]/_components/VaultMoveBackToReviewButton.tsx
 src/app/(staff)/documents/vault/[id]/_lib/split-blocked-reason.ts — Why a document cannot be split
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.test.ts — Tests for it
 src/app/(staff)/documents/vault/[id]/_lib/pending-head-action.ts — Head action for a document pending review
+src/app/(staff)/documents/vault/[id]/_lib/viewer-pages.ts — the pages the vault viewer lists, falling back to the pages found in the PDF itself
+src/app/(staff)/documents/vault/[id]/_lib/viewer-pages.test.ts — tests for viewerPages
+src/app/(staff)/documents/vault/[id]/_lib/with-upload-event.ts — the vault history list with the upload line added when the history has none
+src/app/(staff)/documents/vault/[id]/_lib/with-upload-event.test.ts — tests for withUploadEvent
 src/app/(staff)/documents/vault/actions/split-vault-document-action.ts — Server action for the Split dialog
 src/app/(staff)/documents/vault/actions/search-vault-contacts-action.ts — Server action for the contact name search
 src/app/(staff)/documents/vault/actions/file-without-reading-action.ts — Server action for the new service
@@ -1860,6 +1873,7 @@ src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.test.ts — Tes
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-idle-state.ts — IDLE_ESIGNING_STATE in its own file
 src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.ts — title and description of the Signing links card when there is no link to copy
 src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.test.ts — unit tests for the Signing links empty text
+src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.test.ts — tests for issuedMenuItems
 src/app/(staff)/_shared/DrawerClose.tsx — Close button pinned top-right in drawers with no header row of their own.
 src/app/(staff)/documents/forms/_components/NewFormForm.tsx — The name form inside the dialog; calls `createFormAction`, then opens the builder.
 src/app/(staff)/documents/forms/actions/create-form-action.test.ts — Tests for trimmed-name success and blank-name rejection.

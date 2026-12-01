@@ -1,6 +1,7 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate, formatMoneyCents } from "@/lib/time/format";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { readableFileName } from "@/lib/labels/readable-file-name";
 import type { PillTone } from "@/components/ui";
 import { queueStatusTone } from "./queue-status-tone";
 import type { listVaultDocuments } from "@/server/vault/list-vault-documents";
@@ -13,6 +14,8 @@ export type VaultListRow = Awaited<ReturnType<typeof listVaultDocuments>>["rows"
 export interface VaultQueueRowView {
   id: string;
   fileName: string;
+  /** What the list shows: the file name, or category, company and date when the name is only a code. */
+  displayName: string;
   companyName: string;
   /** The full company name, for the tooltip where the short name is cut. */
   companyFullName: string;
@@ -38,6 +41,7 @@ export function toQueueRow(row: VaultListRow): VaultQueueRowView {
   return {
     id: row.id,
     fileName: row.fileName,
+    displayName: readableFileName({ fileName: row.fileName, category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
     companyName: row.companyName ? shortCompanyName(row.companyName) : "No company",
     companyFullName: row.companyName ?? "",
     statusLabel,

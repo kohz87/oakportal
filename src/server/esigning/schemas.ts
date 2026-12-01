@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { optionalText } from "./optional-text";
 import { keptText } from "./kept-text";
+import { ENVELOPE_SORT_KEYS } from "./envelope-sort-keys";
 
 const id = z.string().trim().min(1).max(64);
 const optionalId = id.nullish().transform((value) => value ?? null);
@@ -141,4 +142,6 @@ export const listEnvelopesSchema = z.object({
   companyId: optionalId,
   q: optionalText(200),
   page: z.number().int().min(1).nullish().transform((value) => value ?? 1),
+  // A column sort of the list (see ENVELOPE_SORT_KEYS); without it the newest come first.
+  sort: z.object({ key: z.enum(ENVELOPE_SORT_KEYS), dir: z.enum(["asc", "desc"]) }).optional(),
 });

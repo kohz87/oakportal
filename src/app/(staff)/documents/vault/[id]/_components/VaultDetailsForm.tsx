@@ -4,6 +4,7 @@ import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { useActionState, useState, useTransition } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { DocumentSubCategory } from "@/generated/prisma/enums";
+import { isCodeFileName } from "@/lib/labels/is-code-file-name";
 import { searchVaultContactsAction } from "../../actions/search-vault-contacts-action";
 import { updateVaultDocumentAction } from "../../actions/update-vault-document-action";
 import { enumOptions } from "../../_lib/enum-options";
@@ -18,6 +19,8 @@ export interface VaultDetailsFormProps {
   contactIds: string[];
   /** True when the list is cut at its cap, so a search is the way to the rest. */
   contactsCapped?: boolean;
+  /** The document's company: the contacts offered and found by a search are that company's. Null lists everyone. */
+  companyId?: string | null;
 }
 
 // The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. It sends only
@@ -31,7 +34,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
   const [searching, startSearch] = useTransition();
   const runSearch = () => {
     startSearch(async () => {
-      const found = await searchVaultContactsAction(term);
+      const found = await searchVaultContactsAction(term, props.companyId ?? null);
       // Keep the ticked contacts in the list so a search never drops a link.
       const kept = props.contacts.filter((c) => selected.has(c.id) && !found.some((f) => f.id === c.id));
       setOptions([...found, ...kept]);
@@ -45,6 +48,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
       <Field label="File name">
         <TextInput name="name" defaultValue={props.fileName} required maxLength={255} />
       </Field>
+      {isCodeFileName(props.fileName) ? <p className="foot-note">Lists show this file by its category, company and date, because its own name is only a code.</p> : null}
       <Field label="Sub-category">
         <SelectInput name="subCategory" defaultValue={props.subCategory ?? ""} options={enumOptions(Object.values(DocumentSubCategory))} />
       </Field>
@@ -66,6 +70,7 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
         />
         {props.contactsCapped ? <p className="foot-note">Showing the first {options.length} contacts. Type a name and press Enter to find others.</p> : null}
         {searching ? <p className="foot-note">Searching...</p> : null}
+        {props.companyId ? <p className="foot-note">Only the people linked to this company are listed.</p> : null}
         {options.length === 0 && !searching ? <p className="foot-note">No contacts found.</p> : null}
         {options.map((contact) => (
           <label key={contact.id} className="vault-contact-option">

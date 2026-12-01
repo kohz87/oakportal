@@ -9,6 +9,7 @@ import {
   EmptyClear,
   Pill,
   type DataColumn,
+  type DataTableSort,
   useColumnVisibility,
 } from "@/components/ui";
 import type { VaultQueueRowView } from "../_lib/to-queue-row";
@@ -20,27 +21,28 @@ const COLUMNS: DataColumn<VaultQueueRowView>[] = [
     label: "Document",
     render: (row) => (
       <span className="stack">
-        <b title={row.fileName}>{row.fileName}</b>
+        <b title={row.fileName}>{row.displayName}</b>
         {row.duplicate ? <span className="vault-dup">Possible duplicate</span> : null}
       </span>
     ),
   },
   { key: "companyName", label: "Company", render: (row) => <span title={row.companyFullName || undefined}>{row.companyName}</span> },
-  { key: "statusLabel", label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
+  { key: "statusLabel", sortable: false, label: "Status", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   { key: "category", label: "Category" },
-  { key: "vendor", label: "Vendor", render: (row) => <span title={row.vendor}>{row.vendor}</span> },
-  { key: "amount", label: "Amount", numeric: true, width: "nowrap" },
+  { key: "vendor", sortable: false, label: "Vendor", render: (row) => <span title={row.vendor}>{row.vendor}</span> },
+  { key: "amount", sortable: false, label: "Amount", numeric: true, width: "nowrap" },
   { key: "subCategory", label: "Sub-category" },
-  { key: "documentNumber", label: "Doc #" },
-  { key: "documentDate", label: "Doc date", width: "nowrap" },
+  { key: "documentNumber", sortable: false, label: "Doc #" },
+  { key: "documentDate", sortable: false, label: "Doc date", width: "nowrap" },
   {
     key: "financialStatus",
+    sortable: false,
     label: "Financial",
     width: "nowrap",
     render: (row) => (row.financialStatus ? <FinancialStatusPill status={row.financialStatus} /> : <span className="mut">—</span>),
   },
   { key: "documentType", label: "Type" },
-  { key: "pages", label: "Pages", numeric: true },
+  { key: "pages", sortable: false, label: "Pages", numeric: true },
   { key: "uploaded", label: "Uploaded", width: "nowrap" },
 ];
 
@@ -63,10 +65,12 @@ export interface VaultQueueTableProps {
   /** The filters that are on, so an empty result names them, with the link that clears the search and the filters. */
   filterLabels: string[];
   clearHref: string;
+  /** The order now and the list's own link, so a header can sort it (see VAULT_SORT_KEYS for the columns that do). */
+  sort: DataTableSort;
 }
 
 // The queue table. The document name opens the document; the Columns button chooses which columns show.
-export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHref }: VaultQueueTableProps) {
+export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHref, sort }: VaultQueueTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const empty = describeEmpty({
     noun: "documents",
@@ -82,6 +86,7 @@ export function VaultQueueTable({ rows, q, toolbar, more, filterLabels, clearHre
         visibleKeys={visible}
         columnWidths={COLUMN_WIDTHS}
         rows={rows}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => `/documents/vault/${row.id}${q ? "?q=" + encodeURIComponent(q) : ""}`}
         emptyText={empty.title}

@@ -8,6 +8,7 @@ import { canOpenStep } from "../_lib/can-open-step";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { CancelWizardButton } from "./CancelWizardButton";
+import { DraftSavedNote } from "./DraftSavedNote";
 import { StepDelivery } from "./StepDelivery";
 import { StepDocuments } from "./StepDocuments";
 import { StepFields } from "./StepFields";
@@ -68,7 +69,17 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null }: 
         }
         title="New envelope"
         subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
-        actions={<CancelWizardButton envelopeId={state.envelopeId} />}
+        actions={
+          <>
+            <DraftSavedNote
+              envelopeId={state.envelopeId}
+              busy={ctl.busy}
+              error={ctl.error}
+              snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
+            />
+            <CancelWizardButton envelopeId={state.envelopeId} />
+          </>
+        }
       />
       {ctl.error ? (
         <p role="alert" className="form-error full">

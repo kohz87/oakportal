@@ -14,9 +14,10 @@ export async function loadDockBadges(ctx: Ctx): Promise<BadgeMap> {
   ]);
   const badges: BadgeMap = {};
   if (counts.overdue > 0) badges.overdue = { count: counts.overdue, tone: "red" };
-  if (counts.envelopes > 0) badges.envelopes = { count: counts.envelopes };
-  if (counts.forms > 0) badges.forms = { count: counts.forms };
-  if (counts.intake > 0) badges.intake = { count: counts.intake };
+  // The E-signing count is the envelopes waiting for a signer: the same number as the Waiting tab on that page.
+  if (counts.envelopes > 0) badges.envelopes = { count: counts.envelopes, label: counts.envelopes === 1 ? "envelope waiting for a signer" : "envelopes waiting for a signer" };
+  if (counts.forms > 0) badges.forms = { count: counts.forms, label: counts.forms === 1 ? "draft form" : "draft forms" };
+  if (counts.intake > 0) badges.intake = { count: counts.intake, label: counts.intake === 1 ? "item waiting in the inbox" : "items waiting in the inbox" };
   if (counts.mcp > 0) badges.mcp = { count: counts.mcp };
   const work = counts.overdue + tasks;
   if (work > 0) badges.work = { count: work, tone: "red" };

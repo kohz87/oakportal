@@ -4,10 +4,12 @@ import { DocumentCategory } from "@/generated/prisma/enums";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { hasVaultAi } from "@/server/vault/has-vault-ai";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { VaultFilterForm } from "./_components/VaultFilterForm";
 import { VaultFoldersView } from "./_components/VaultFoldersView";
 import { VaultMoreFilters } from "./_components/VaultMoreFilters";
+import { VaultNoAiNotice } from "./_components/VaultNoAiNotice";
 import { VaultQueueTable } from "./_components/VaultQueueTable";
 import { VaultRequestButton } from "./_components/VaultRequestButton";
 import { VaultSearchView } from "./_components/VaultSearchView";
@@ -33,7 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
   const params = readVaultListParams(rawParams);
   const page = readPage(rawParams.page);
   const ctx = await requireCtx();
-  const [list, companyRows] = await Promise.all([
+  const [list, companyRows, aiAvailable] = await Promise.all([
     params.view === "queue"
       ? listVaultDocuments(ctx, {
           status: params.status,
@@ -42,9 +44,11 @@ export default async function Page({ searchParams }: PageProps) {
           q: params.q || undefined,
           limit: VAULT_PAGE_SIZE,
           page,
+          sort: params.sort,
         })
       : Promise.resolve(null),
     loadCompanyChoices(ctx, [params.companyId]),
+    hasVaultAi(ctx),
   ]);
   // The first few companies plus the one filtered on; the pickers find any other company by typing.
   const companies = companyRows ?? [];
@@ -53,7 +57,7 @@ export default async function Page({ searchParams }: PageProps) {
     <>
       <PageHead
         title="Document vault"
-        subtitle="AI reads, classifies and extracts every document; you approve what it found"
+        subtitle={aiAvailable ? "AI reads, classifies and extracts every document; you approve what it found" : "Upload, file and find your documents"}
         actions={
           <>
             <VaultRequestButton companies={companies} />
@@ -63,12 +67,13 @@ export default async function Page({ searchParams }: PageProps) {
           </>
         }
       />
+      {aiAvailable ? null : <VaultNoAiNotice place="list" />}
       <div className="tools">
         <VaultViewTabs params={params} />
       </div>
       {list ? (
         <>
-          <VaultStatusTiles counts={list.counts} params={params} />
+          <VaultStatusTiles counts={list.counts} params={params} aiAvailable={aiAvailable} />
           <section className="card">
             <VaultQueueTable
               rows={list.rows.map(toQueueRow)}
@@ -77,6 +82,7 @@ export default async function Page({ searchParams }: PageProps) {
               more={<VaultMoreFilters params={params} companies={companies} categories={categories} />}
               filterLabels={vaultFilterLabels(params, companies, categories)}
               clearHref={buildVaultHref(params, { q: "", status: "all", category: "", companyId: "" })}
+              sort={{ current: params.sort, baseHref: buildVaultHref(params, { sort: undefined }), presorted: true }}
             />
             <Pager page={page} pageSize={VAULT_PAGE_SIZE} total={list.total} baseHref={buildVaultHref(params, {})} noun={["document", "documents"]} />
           </section>

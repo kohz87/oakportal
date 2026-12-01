@@ -11,3 +11,11 @@ export const VAULT_TILES: { key: StatusFilterKey; label: string; sub: string; to
   { key: "failed", label: "Failed", sub: "Could not read", tone: "red" },
   { key: "duplicates", label: "Duplicates", sub: "Possible copies", tone: "violet" },
 ];
+
+// With no AI connector nothing is read, so the notes that talk about extraction say what the person does instead.
+export const VAULT_TILE_SUBS_NO_AI: Partial<Record<StatusFilterKey, string>> = {
+  queued: "Waiting for a check",
+  processing: "In progress",
+  review: "Check the file",
+  approved: "Checked and approved",
+};

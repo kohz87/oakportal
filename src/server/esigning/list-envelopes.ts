@@ -10,8 +10,7 @@ import { escapeLike } from "@/lib/db/escape-like";
 import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 import { effectiveStatusWhere } from "./effective-status-where";
 import { lapsedWhere } from "./lapsed-where";
-
-export const ENVELOPE_PAGE_SIZE = 50;
+import { ENVELOPE_PAGE_SIZE, loadEnvelopePage } from "./load-envelope-page";
 
 // The envelope list: rows for one page, the total that matches, and the tab counts (which follow the search, but not the tab).
 // Relations are read in separate scoped queries: the scoped client does not allow nested selects.
@@ -43,13 +42,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown) {
     scoped.esigningEnvelope.count({ where }),
     scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...counted }, _count: { _all: true } }),
     scoped.esigningEnvelope.groupBy({ by: ["status"], where: { ...scope, ...counted, ...lapsedWhere(now) } as never, _count: { _all: true } }),
-    scoped.esigningEnvelope.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (data.page - 1) * ENVELOPE_PAGE_SIZE,
-      take: ENVELOPE_PAGE_SIZE,
-      select: { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true },
-    }),
+    loadEnvelopePage(scoped, where, data.page, data.sort, now),
   ]);
   const ids = rows.map((row) => row.id);
   const companyIds = [...new Set(rows.map((row) => row.companyId).filter((id): id is string => id !== null))];

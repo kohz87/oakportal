@@ -28,6 +28,7 @@ export function Stepper({ steps, current, onStep }: StepperProps) {
             className={cx("step", state)}
             aria-current={step.n === current ? "step" : undefined}
             disabled={step.disabled}
+            title={step.disabled ? "Finish the earlier steps first" : undefined}
             onClick={onStep ? () => onStep(step.n) : undefined}
           >
             <span className="n">{step.n < current ? DONE_MARK : step.n}</span>

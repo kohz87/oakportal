@@ -2,7 +2,7 @@
 
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import type { ReactNode } from "react";
-import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, StatusPill, useColumnVisibility } from "@/components/ui";
+import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, type DataColumn, StatusPill, useColumnVisibility, useTableSort } from "@/components/ui";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatRelativeDate } from "@/lib/time/format";
 
@@ -27,6 +27,9 @@ const COLUMNS: DataColumn<GeneratedRow>[] = [
   { key: "finalizedAt", label: "Signed on", width: "nowrap", render: (row) => (row.finalizedAt ? formatRelativeDate(row.finalizedAt) : "—") },
 ];
 
+// Every column sorts. The list is loaded whole (the newest 200), so the table sorts it here; status sorts by the word shown.
+const SORT_KEYS = ["title", "companyName", "status", "createdByName", "updatedAt", "templateName", "finalizedAt"];
+
 const TABLE_ID = "generated";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "title" }));
 const DEFAULT_KEYS = ["title", "companyName", "status", "createdByName", "updatedAt"];
@@ -43,6 +46,7 @@ export interface GeneratedTableProps {
 // The generated documents table. Each row opens the document; the Columns button chooses which columns show.
 export function GeneratedTable({ rows, toolbar, statusFilter, searchText }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
+  const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "status" ? humanizeEnum(row.status) : (row as unknown as Record<string, unknown>)[key]));
   const empty = describeEmpty({
     noun: "documents",
     search: searchText,
@@ -58,7 +62,8 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText }: Gene
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
-        rows={rows}
+        rows={sorted}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => "/documents/generated/" + row.id}
         emptyText={empty.title}

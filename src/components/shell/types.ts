@@ -16,6 +16,8 @@ export interface CompanyOption {
 export interface BadgeInfo {
   count: number;
   tone?: "red" | "ink";
+  /** What the count stands for, after the number ("envelopes waiting for a signer"); shown as the badge's tooltip. */
+  label?: string;
 }
 
 /** Live counts. The dock is keyed by section id (e.g. "work"); page tabs by a page's badgeKey (e.g. "overdue"). */

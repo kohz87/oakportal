@@ -295,6 +295,8 @@ src/components/shell/use-priority-fit.ts — Hook that measures the strip and re
 src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view
+src/components/shell/badge-text.ts — the words a tab count stands for, used as the badge tooltip
+src/components/shell/badge-text.test.ts — tests for badgeText
 src/components/ui/ColumnWidths.tsx — Colgroup for fixed-layout tables; spreads relative column weights over the table and keeps 8% for the actions column.
 src/components/ui/CountedTextInput.tsx — Text box with a live character counter next to its limit
 src/components/ui/DateRangeFields.tsx — From and To date boxes with visible labels, that hold back the form when To is before From

@@ -91,7 +91,7 @@ a.li:hover{text-decoration:none;background:light-dark(#FAFAFB,#1D1D22)}
 .step.done{color:var(--ink)}.step.done .n{background:var(--ink);color:var(--onOak)}
 /* Tablets: five steps still fit across; tighter padding gives the label the room. */
 @media(max-width:1000px){.stepper{gap:8px}.step{padding:10px;gap:8px}.step .n{width:24px;height:24px;flex:0 0 auto}}
-.step.on{background:var(--ink);color:var(--onOak)}.step.on .n{background:var(--onOak);color:var(--ink)}
+.step:disabled{opacity:.55;cursor:not-allowed}.step.on{background:var(--ink);color:var(--onOak)}.step.on .n{background:var(--onOak);color:var(--ink)}
 .matrix{display:grid;gap:4px}
 .mx-cell{padding:7px 9px;border-radius:12px;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;gap:1px;cursor:pointer;border:0;text-align:left}
 .mx-cell span{font-weight:500}

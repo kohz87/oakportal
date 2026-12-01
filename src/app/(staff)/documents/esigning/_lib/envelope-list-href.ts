@@ -8,6 +8,10 @@ export function buildEnvelopeListHref(params: EnvelopeListParams, changes: Parti
   if (next.tab !== "all") query.set("tab", next.tab);
   if (next.q) query.set("q", next.q);
   if (next.view !== "table") query.set("view", next.view);
+  if (next.sort) {
+    query.set("sort", next.sort.key);
+    if (next.sort.dir === "desc") query.set("dir", "desc");
+  }
   if (next.page > 1) query.set("page", String(next.page));
   const text = query.toString();
   return text ? "/documents/esigning?" + text : "/documents/esigning";

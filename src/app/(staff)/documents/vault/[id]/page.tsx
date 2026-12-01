@@ -7,16 +7,19 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { NotFoundError } from "@/lib/errors";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
+import { readableFileName } from "@/lib/labels/readable-file-name";
 import { firstParam } from "@/lib/url/first-param";
 import { getFinancialExtraction } from "@/server/vault/financial/get-financial-extraction";
-import { listFinancialModelOptions } from "@/server/vault/financial/list-financial-model-options";
 import { getVaultDocument } from "@/server/vault/get-vault-document";
+import { hasVaultAi } from "@/server/vault/has-vault-ai";
+import { vaultFileKind } from "@/server/vault/vault-file-kind";
 import { VAULT_CONTACT_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { VaultBinButton } from "./_components/VaultBinButton";
+import { VaultNoAiNotice } from "../_components/VaultNoAiNotice";
 import { VaultMoreMenu } from "./_components/VaultMoreMenu";
 import { VaultDetailTabs } from "./_components/VaultDetailTabs";
 import { VaultDuplicateCard } from "./_components/VaultDuplicateCard";
@@ -30,6 +33,7 @@ import { VaultTagsPanel } from "./_components/VaultTagsPanel";
 import { VaultViewer } from "./_components/VaultViewer";
 import { pendingHeadAction } from "./_lib/pending-head-action";
 import { splitBlockedReason } from "./_lib/split-blocked-reason";
+import { withUploadEvent } from "./_lib/with-upload-event";
 import { mergeOptionList } from "./_lib/merge-option-list";
 import { queueStatusTone } from "../_lib/queue-status-tone";
 import { loadCompanyChoices } from "../../../_shared/load-company-choices";
@@ -58,11 +62,13 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const [canApprove, companies, contacts, others] = await Promise.all([
+  const [canApprove, companies, contacts, others, aiAvailable] = await Promise.all([
     hasPermission(ctx, "vault", "approve"),
     loadCompanyChoices(ctx, [detail.document.companyId]),
-    listVaultContactOptions(ctx),
+    // A document with a company is linked to that company's contacts; without one, to anyone.
+    listVaultContactOptions(ctx, { companyId: detail.document.companyId }),
     listVaultDocuments(ctx, { limit: 200, withCounts: false }),
+    hasVaultAi(ctx),
   ]);
   const { document: doc, processing } = detail;
   const view = doc.deletedAt ? null : await getFinancialExtraction(ctx, { documentId: doc.id });
@@ -73,7 +79,6 @@ export default async function Page({ params, searchParams }: PageProps) {
     deleted: Boolean(doc.deletedAt),
     byHand: firstParam(query.financial) === "1",
   });
-  const models = financialMode === "none" ? null : await listFinancialModelOptions(ctx);
   const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
   const headAction = pendingHeadAction({
     documentId: doc.id,
@@ -84,25 +89,29 @@ export default async function Page({ params, searchParams }: PageProps) {
     approved: view?.reviewStatus === "APPROVED",
   });
   const linkCandidates = others.rows.filter((row) => row.id !== doc.id).map((row) => ({ id: row.id, fileName: row.fileName }));
+  const kind = vaultFileKind(doc.documentType, detail.file?.mimeType);
   const splitCount = detail.links.filter((link) => link.direction === "to" && (link.notes ?? "").startsWith("Split from")).length;
   const contactIds = detail.contacts.map((contact) => contact.contactId);
   return (
     <>
       <PageHead
         breadcrumb={<Link href="/documents/vault">Document vault</Link>}
-        title={doc.fileName}
+        title={readableFileName({ fileName: doc.fileName, category: doc.category, companyName: detail.companyName, createdAt: doc.createdAt })}
         subtitle={(detail.companyName ?? "No company") + " · " + (doc.category ? humanizeEnum(doc.category) : "No category")}
         actions={
           <>
             <Pill tone={queueStatusTone(statusLabel)}>{statusLabel}</Pill>
             {doc.deletedAt ? null : (
               <>
-                <VaultSplitButton
-                  documentId={doc.id}
-                  fileName={doc.fileName}
-                  pageCount={processing.pageCount ?? 0}
-                  blockedReason={splitBlockedReason(doc.documentType, processing.pageCount, processing.pipelineStatus, splitCount)}
-                />
+                {/* Split needs pages to cut between: a file with fewer than two pages, or one that is not a PDF, has no Split button. */}
+                {kind === "PDF" && (processing.pageCount ?? 0) >= 2 ? (
+                  <VaultSplitButton
+                    documentId={doc.id}
+                    fileName={doc.fileName}
+                    pageCount={processing.pageCount ?? 0}
+                    blockedReason={splitBlockedReason(kind, processing.pageCount, processing.pipelineStatus, splitCount)}
+                  />
+                ) : null}
                 <ButtonLink href={"/documents/esigning/new?doc=" + doc.id} icon="pen">
                   Send for signing
                 </ButtonLink>
@@ -129,6 +138,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                   contacts: mergeOptionList(contacts, detail.contacts.map((c) => ({ id: c.contactId, fullName: c.fullName }))),
                   contactIds,
                   contactsCapped: contacts.length >= VAULT_CONTACT_OPTION_CAP,
+                  companyId: doc.companyId,
                 }}
                 facts={{
                   documentType: doc.documentType,
@@ -147,6 +157,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           <p className="mut">This document is hidden from the vault. Its file and history are kept.</p>
         </Card>
       ) : null}
+      {!aiAvailable && !doc.deletedAt && view === null ? <VaultNoAiNotice place="document" /> : null}
       {detail.duplicates.status === "SUSPECTED" ? (
         <VaultDuplicateCard
           documentId={doc.id}
@@ -158,7 +169,7 @@ export default async function Page({ params, searchParams }: PageProps) {
       <div className="row">
         <section className="card grow vault-stage">
           <VaultViewer
-            kind={doc.documentType}
+            kind={kind}
             fileName={doc.fileName}
             fileUrl={"/documents/vault/" + doc.id + "/file"}
             pages={detail.pages.map((page) => ({ pageNumber: page.pageNumber, text: page.text }))}
@@ -201,7 +212,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 ),
                 history: (
                   <div className="stack vault-panel">
-                    <VaultHistoryList history={detail.history} />
+                    <VaultHistoryList history={withUploadEvent(detail.history, doc)} />
                   </div>
                 ),
               }}
@@ -215,7 +226,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           documentId={doc.id}
           mode={financialMode}
           view={view}
-          aiAvailable={(models?.models.length ?? 0) > 0}
+          aiAvailable={aiAvailable}
           byHandHref={"/documents/vault/" + doc.id + "?financial=1"}
         />
         </div>
