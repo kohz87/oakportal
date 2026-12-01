@@ -45,6 +45,7 @@ export function FieldBox({ field, colour, label, selected, readOnly, onSelect, o
     <div
       className={"fld" + (selected ? " sel" : "")}
       style={style}
+      onContextMenu={(event) => event.preventDefault()}
       onPointerDown={(event) => {
         if (readOnly) return;
         event.stopPropagation();

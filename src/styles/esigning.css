@@ -40,7 +40,80 @@
 .esg-fingerprint { font-size: 12.5px; display: block; }
 .esg-hash { overflow-wrap: break-word; }
 .pdf.fpage { padding: 0; min-height: 0; cursor: default; touch-action: pan-y; }
-.pdf.fpage .fld { touch-action: none; }
+.pdf.fpage .fld { overflow: visible; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+/* Sizes of the toolbar and the phone bar, read by the code that places them. */
+:root { --fld-bar-w: 220px; --fld-bar-h: 40px; --fld-bar-gap: 6px; --fld-actbar-h: 112px; }
+.fld-bar { font-family: Geist, system-ui, sans-serif; line-height: 1.2; position: absolute; z-index: 3; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: var(--fld-bar-w); max-width: 100%; height: var(--fld-bar-h); padding: 0 3px 0 10px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--line, rgba(0,0,0,.12)), 0 6px 16px -6px rgba(0,0,0,.35); font-size: 12.5px; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; left: var(--bar-left, 0px); }
+.fld-bar.above { top: calc(var(--y) - var(--fld-bar-h) - var(--fld-bar-gap)); }
+.fld-bar.below { top: calc(var(--y) + var(--h) + var(--fld-bar-gap)); }
+.fld-bar.inside { top: calc(var(--y) + 4px); }
+.pdf.fpage .fld .fl { min-width: 0; }
+/* Where the bottom bar shows (phones, and the full screen page) it carries Delete, so the on-field toolbar steps aside. */
+@media (max-width: 900px) { .fld-bar { display: none; } }
+.fs-wrap .fld-bar { display: none; }
+.fld-bar-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fld-bar .btn { min-height: 36px; min-width: 44px; font-family: inherit; }
+.fld-actbar, .fld-actbar-pad { display: none; }
+@media (max-width: 900px) {
+  .fld-actbar-pad { display: block; flex: 0 0 100%; height: calc(var(--fld-actbar-h) - 40px); }
+  /* The Undo toast moves up above the bar while it shows. */
+  body:has(.fld-actbar:not(.inline)) .toast-wrap { bottom: calc(var(--dock-h) + var(--fab-h) + var(--fld-actbar-h) + 20px + env(safe-area-inset-bottom, 0px)); }
+  .fld-actbar { position: fixed; z-index: 46; display: flex; flex-direction: column; gap: 8px; left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(var(--dock-h) + var(--fab-h) + 12px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line, rgba(0,0,0,.12)), 0 12px 30px -10px rgba(0,0,0,.4); }
+  .fld-actbar-text { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fld-actbar-acts { display: flex; gap: 8px; align-items: center; }
+  .fld-actbar-acts select { flex: 1; min-width: 0; min-height: 44px; }
+  .fld-actbar-acts .btn { min-height: 44px; }
+}
+.fld-actbar.inline { position: static; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--line, rgba(0,0,0,.12)); }
+.fld-actbar.inline .fld-actbar-text { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fld-actbar.inline .fld-actbar-acts { display: flex; gap: 8px; align-items: center; }
+.fld-actbar.inline .fld-actbar-acts select { flex: 1; min-width: 0; min-height: 44px; }
+.fld-actbar.inline .btn { min-height: 44px; }
+/* Fields step: nothing is wider than its card, down to 360px. */
+.esg-fields-card, .vview { min-width: 0; max-width: 100%; }
+.vthumbs { min-width: 0; max-width: 100%; }
+.esg-fields-step .tools, .esg-fields-step .tools .acts { min-width: 0; flex-wrap: wrap; }
+.esg-fields-step .esg-doc-name { overflow-wrap: anywhere; min-width: 0; }
+.esg-fields-step .tools .btn { max-width: 100%; height: auto; min-height: 34px; white-space: normal; text-align: left; }
+.esg-fields-step .vnav { flex-wrap: wrap; gap: 8px 14px; }
+.esg-fields-step .ftools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.esg-fields-step .ftool { min-width: 0; }
+.esg-fields-step .foot-note, .esg-fields-step .chip { overflow-wrap: anywhere; }
+.esg-fields-step .chips .chip { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) {
+  .vview { flex-direction: column; align-items: stretch; }
+  .vthumbs { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .vthumb { flex: 0 0 auto; scroll-snap-align: start; }
+}
+@media (max-width: 900px) {
+  /* Room under the last card so the Ask Score button never sits on Back or Next. */
+  .esg-fields-step { padding-bottom: calc(var(--fab-h) + 24px); }
+  .esg-fields-step .wiz-side { position: static; }
+}
+/* Full screen field placement. It sits above Ask Score (hidden by the esg-fs class on the body) and below toasts. */
+.fs-wrap { position: fixed; inset: 0; z-index: 58; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; background: var(--bg); padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); outline: 0; }
+.fs-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-pg { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.fs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fs-zoom { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.fs-top .btn, .fs-nav .btn { min-height: 40px; min-width: 40px; }
+.fs-body { flex: 1; min-height: 0; display: flex; align-items: flex-start; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; border-radius: 12px; background: var(--soft); padding: 8px; }
+.fs-page { flex: none; margin: 0 auto; width: calc(min(100%, 900px) * var(--zoom, 1)); }
+/* One finger drags a field; two fingers still pinch. */
+.fs-body .pdf.fpage { touch-action: pan-x pan-y pinch-zoom; }
+.fs-body .pdf.fpage .fld { touch-action: pinch-zoom; }
+.fs-bottom { display: flex; flex-direction: column; gap: 8px; }
+.fs-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fs-tools select { min-height: 44px; min-width: 0; }
+.esg-fs .sfab, .esg-fs .spanel { display: none; }
+.esg-fs .toast-wrap { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+@media (pointer: coarse) {
+  /* The handle shows at most 40% of the box, so a small field (a tick box) can still be dragged; its touch area reaches 16px outside the box, right and below only. */
+  .pdf.fpage .fld .rz { width: min(20px, 40%); height: min(20px, 40%); border-radius: 4px 0 8px 0; }
+  .pdf.fpage .fld.sel .rz { width: min(30px, 40%); height: min(30px, 40%); border-radius: 6px 0 8px 0; }
+  .pdf.fpage .fld .rz::after { content: ""; position: absolute; top: 0; left: 0; right: -16px; bottom: -16px; }
+}
 .pdf.fpage.esg-cross { cursor: crosshair; }
 .sgn i, .sgn-n { background: var(--c); }
 .chip.on.esg-signer-on { box-shadow: inset 0 0 0 2px var(--c); }

@@ -2,8 +2,10 @@
 
 import { useRef } from "react";
 import { FieldBox } from "./FieldBox";
+import { FieldToolbar } from "./FieldToolbar";
 import { PdfPageCanvas } from "./PdfPageCanvas";
 import { fieldPresetFor } from "../_lib/field-preset-for";
+import { fieldSummary } from "../_lib/field-summary";
 import { signerColour } from "../_lib/signer-colour";
 import { toFraction } from "../_lib/to-fraction";
 import type { FieldPreset } from "../_lib/field-presets";
@@ -26,6 +28,8 @@ export interface FieldCanvasProps {
   onSelect: (key: string | null) => void;
   onRect: (key: string, rect: FieldRect) => void;
   onCommit: () => void;
+  // Given, the selected field shows a small toolbar with a Delete button.
+  onDelete?: () => void;
 }
 
 // One page with its field boxes. A tap (no more than 6 px of movement) places the chosen field, so a swipe scrolls the
@@ -34,6 +38,7 @@ export function FieldCanvas(props: FieldCanvasProps) {
   const { src, pageNumber, fields, signers, selectedKey, tool, readOnly = false } = props;
   const signerIndex = (id: string) => Math.max(0, signers.findIndex((signer) => signer.id === id));
   const press = useRef<{ id: number; x: number; y: number } | null>(null);
+  const selectedField = fields.find((field) => field.key === selectedKey) ?? null;
   const nameOf = (id: string) => signers.find((signer) => signer.id === id)?.name ?? "Signer";
   return (
     <div
@@ -41,7 +46,7 @@ export function FieldCanvas(props: FieldCanvasProps) {
       onPointerDown={(event) => {
         press.current = null;
         if (readOnly || !tool) return;
-        if ((event.target as HTMLElement).closest(".fld")) return;
+        if ((event.target as HTMLElement).closest(".fld, .fld-bar")) return;
         press.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
       }}
       onPointerCancel={() => {
@@ -72,6 +77,9 @@ export function FieldCanvas(props: FieldCanvasProps) {
           onCommit={props.onCommit}
         />
       ))}
+      {selectedField && props.onDelete && !readOnly ? (
+        <FieldToolbar field={selectedField} summary={fieldSummary(selectedField.kind, signers, selectedField.signerId)} onDelete={props.onDelete} />
+      ) : null}
     </div>
   );
 }
