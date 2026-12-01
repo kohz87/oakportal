@@ -38,7 +38,7 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
         title="Billing"
         subtitle="Occurrences for this company"
         actions={
-          <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1#fee-lines")} size="sm">
+          <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1#billing-fees")} size="sm">
             {showMore ? "Hide fee lines and agreements" : "Show fee lines and agreements"}
           </ButtonLink>
         }
@@ -61,7 +61,7 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
           />
         )}
       </Card>
-      {showMore ? <span id="fee-lines" className="registers-anchor" /> : null}
+      {showMore ? <span id="billing-fees" className="registers-anchor" /> : null}
       {showMore && services.length > 0 ? (
         <Card title="Fee lines" subtitle="What each service bills">
           {services.map((service) => (

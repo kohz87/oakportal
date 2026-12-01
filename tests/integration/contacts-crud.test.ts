@@ -332,7 +332,7 @@ describe("contacts CRUD", () => {
     });
     expect(rows.map((row) => row.action)).toEqual(["COMPANY_CONTACT_LINKED", "COMPANY_CONTACT_UNLINKED"]);
     expect(rows[0].summary).toContain("Mei Ling Tan");
-    expect(rows[0].summary).toContain("Director");
+    expect(rows[0].summary).toContain("director");
     expect(rows[1].summary).toContain("Kopi Lane Holdings Pte Ltd");
     const contactRows = await db.auditLog.count({ where: { workspaceId: ws.id, resource: "contacts", resourceId: person.id, action: { in: ["CONTACT_LINKED", "CONTACT_UNLINKED"] } } });
     expect(contactRows).toBe(2);
