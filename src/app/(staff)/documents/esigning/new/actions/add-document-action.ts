@@ -7,6 +7,7 @@ import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { defaultEnvelopeTitle } from "../_lib/default-title";
 import { addDocumentSchema } from "../_lib/wizard-schemas";
 import { mapActionError } from "../../../../_shared/map-action-error";
+import { discardFreshDraft } from "./discard-fresh-draft";
 import { ensureDraft } from "./ensure-draft";
 
 export interface AddedDocument {
@@ -15,7 +16,7 @@ export interface AddedDocument {
   pageCount: number;
 }
 
-// A failure keeps the draft id when the draft was created, so a retry adds to the same envelope.
+// A refused first document takes its brand-new draft back, so nothing is left behind; a failure on an existing draft keeps its id.
 export type AddDocumentOutcome =
   | ({ ok: true } & AddedDocument)
   | { ok: false; error: string; fieldErrors: Record<string, string[]>; envelopeId: string | null };
@@ -23,9 +24,12 @@ export type AddDocumentOutcome =
 // Adds a vault or generated document. The first document also starts the draft, titled from the document.
 export async function addDocumentAction(input: unknown): Promise<AddDocumentOutcome> {
   let envelopeId: string | null = null;
+  let created = false;
+  let ctx: Awaited<ReturnType<typeof requireCtx>> | null = null;
   try {
-    const ctx = await requireCtx();
+    ctx = await requireCtx();
     const parsed = parseOrThrow(addDocumentSchema, input);
+    created = !parsed.envelopeId;
     envelopeId = await ensureDraft(ctx, {
       envelopeId: parsed.envelopeId,
       companyId: parsed.companyId,
@@ -39,6 +43,7 @@ export async function addDocumentAction(input: unknown): Promise<AddDocumentOutc
     revalidatePath("/documents/esigning");
     return { ok: true, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount };
   } catch (err) {
+    if (ctx && envelopeId) envelopeId = await discardFreshDraft(ctx, envelopeId, created);
     return { ...mapActionError(err), envelopeId };
   }
 }

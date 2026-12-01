@@ -50,7 +50,7 @@ export async function sendEnvelope(
 
   const activated: Activated[] = await scoped.$transaction(async (tx) => {
     const claimed = await tx.esigningEnvelope.updateMany({
-      where: { id: envelope.id, status: "DRAFT" },
+      where: { id: envelope.id, status: "DRAFT", deletedAt: null },
       data: { status: "SENT" },
     });
     if (claimed.count !== 1) throw new ConflictError("This envelope was already sent.");

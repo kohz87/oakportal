@@ -12,7 +12,8 @@ export function findPrefill(
   }
   if (generatedId) {
     const row = pickers.generated.find((document) => document.id === generatedId);
-    return row ? { source: "GENERATED", documentId: row.id, name: row.name, companyId: row.companyId, companyName: row.companyName } : null;
+    // A document that is not finalised cannot start an envelope; the picker shows it greyed with the reason.
+    return row && !row.blockedReason ? { source: "GENERATED", documentId: row.id, name: row.name, companyId: row.companyId, companyName: row.companyName } : null;
   }
   return null;
 }

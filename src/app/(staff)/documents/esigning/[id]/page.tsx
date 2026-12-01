@@ -17,11 +17,13 @@ import { EmailFailedNotice } from "./_components/EmailFailedNotice";
 import { EnvelopeMoreMenu } from "./_components/EnvelopeMoreMenu";
 import { CopyLinkButton } from "./_components/CopyLinkButton";
 import { SendReminderButton } from "./_components/SendReminderButton";
+import { DiscardDraftForm } from "./_components/DiscardDraftForm";
 import { SendEnvelopeButton } from "./_components/SendEnvelopeButton";
 import { SignerPreviewCard } from "./_components/SignerPreviewCard";
 import { SignersCard } from "./_components/SignersCard";
 import { SigningLinksCard } from "./_components/SigningLinksCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
+import { draftSendBlock } from "./_lib/draft-send-block";
 import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
@@ -68,7 +70,15 @@ export default async function Page({ params, searchParams }: PageProps) {
         actions={
           <>
             <StatusPill status={envelope.status} />
-            {envelope.status === "DRAFT" ? <SendEnvelopeButton envelopeId={envelope.id} /> : null}
+            {envelope.status === "DRAFT" ? (
+              <>
+                <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id} icon="pen">
+                  Continue editing
+                </ButtonLink>
+                <SendEnvelopeButton envelopeId={envelope.id} blockedReason={draftSendBlock(envelope)} />
+                <DiscardDraftForm envelopeId={envelope.id} />
+              </>
+            ) : null}
             {live ? <SendReminderButton envelopeId={envelope.id} /> : null}
             {live && firstWaiting ? (
               <CopyLinkButton envelopeId={envelope.id} recipientId={firstWaiting.id} label="Copy signer link" size="md" />

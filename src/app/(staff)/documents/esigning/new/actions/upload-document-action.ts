@@ -6,6 +6,7 @@ import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { defaultEnvelopeTitle } from "../_lib/default-title";
 import { mapActionError } from "../../../../_shared/map-action-error";
 import type { AddedDocument } from "./add-document-action";
+import { discardFreshDraft } from "./discard-fresh-draft";
 import { ensureDraft } from "./ensure-draft";
 import { readUploadFile } from "./read-upload-file";
 
@@ -16,11 +17,14 @@ export type UploadOutcome =
 // Adds an uploaded PDF to the envelope from a form post (the file input in step 1).
 export async function uploadDocumentAction(formData: FormData): Promise<UploadOutcome> {
   let envelopeId: string | null = null;
+  let created = false;
+  let ctx: Awaited<ReturnType<typeof requireCtx>> | null = null;
   try {
-    const ctx = await requireCtx();
+    ctx = await requireCtx();
     const file = await readUploadFile(formData.get("file"));
     const envelopeIdValue = String(formData.get("envelopeId") ?? "");
     const companyIdValue = String(formData.get("companyId") ?? "");
+    created = !envelopeIdValue;
     envelopeId = await ensureDraft(ctx, {
       envelopeId: envelopeIdValue || null,
       companyId: companyIdValue || null,
@@ -30,6 +34,7 @@ export async function uploadDocumentAction(formData: FormData): Promise<UploadOu
     revalidatePath("/documents/esigning");
     return { ok: true, name: file.name, envelopeId, envelopeDocumentId: added.envelopeDocumentId, pageCount: added.pageCount };
   } catch (err) {
+    if (ctx && envelopeId) envelopeId = await discardFreshDraft(ctx, envelopeId, created);
     return { ...mapActionError(err), envelopeId };
   }
 }

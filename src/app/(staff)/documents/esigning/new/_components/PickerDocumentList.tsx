@@ -22,12 +22,17 @@ export function PickerDocumentList({ rows, addedSourceIds, busy, all, emptyText,
   return (
     <div className="list">
       {(all ? rows : rows.slice(0, PAGE)).map((row) => (
-        <div key={row.id} className="li">
+        <div key={row.id} className={row.blockedReason ? "li esg-blocked" : "li"}>
           <span className="a">
             <b>{row.name}</b>
             <span>{(row.companyName ? shortCompanyName(row.companyName) + " · " : "") + row.detail}</span>
+            {row.blockedReason ? <span>{row.blockedReason}</span> : null}
           </span>
-          {addedSourceIds.has(row.id) ? (
+          {row.blockedReason ? (
+            <Button size="sm" icon="plus" disabled>
+              Add
+            </Button>
+          ) : addedSourceIds.has(row.id) ? (
             <Button size="sm" icon="check" disabled>
               Added
             </Button>

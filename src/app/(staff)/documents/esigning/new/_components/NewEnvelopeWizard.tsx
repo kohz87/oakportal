@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ButtonLink, PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { PageHead, Stepper, type StepperStep } from "@/components/ui";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
+import { CancelWizardButton } from "./CancelWizardButton";
 import { StepDelivery } from "./StepDelivery";
 import { StepDocuments } from "./StepDocuments";
 import { StepFields } from "./StepFields";
@@ -20,11 +21,13 @@ export interface NewEnvelopeWizardProps {
   initial: WizardState;
   pickers: DocumentPickers;
   prefill: PrefillSource | null;
+  /** A message to show on opening, for example why the document named in the link could not be added. */
+  notice?: string | null;
 }
 
 // The five-step New envelope wizard. Each step saves as it goes, so a refresh resumes through ?envelope=.
-export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWizardProps) {
-  const ctl = useWizardControls({ initial, pickers, prefill });
+export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null }: NewEnvelopeWizardProps) {
+  const ctl = useWizardControls({ initial, pickers, prefill, notice });
   const started = useRef(false);
   useEffect(() => {
     // Always take (and so clear) a held drop on mount, even when it will not be used: a file must never wait for a later wizard.
@@ -65,7 +68,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill }: NewEnvelopeWiza
         }
         title="New envelope"
         subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
-        actions={<ButtonLink href="/documents/esigning">Cancel</ButtonLink>}
+        actions={<CancelWizardButton envelopeId={state.envelopeId} />}
       />
       {ctl.error ? (
         <p role="alert" className="form-error full">

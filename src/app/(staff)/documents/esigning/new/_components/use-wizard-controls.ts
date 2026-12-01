@@ -31,14 +31,15 @@ export interface WizardControlsInput {
   initial: WizardState;
   pickers: DocumentPickers;
   prefill: PrefillSource | null;
+  notice?: string | null;
 }
 
 // Holds the wizard state and runs each step's saves. Every forward step saves through a server action first.
-export function useWizardControls({ initial, pickers, prefill }: WizardControlsInput): WizardControls {
+export function useWizardControls({ initial, pickers, prefill, notice = null }: WizardControlsInput): WizardControls {
   const router = useRouter();
   const [state, setState] = useState<WizardState>(initial);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(notice);
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [checked, setChecked] = useState(false);
 
