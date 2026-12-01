@@ -1,3 +1,4 @@
+import { ALL_FIXED_MESSAGE } from "./all-fixed-message";
 import type { FormStateLike } from "./form-state-like";
 import { formSummaryLines } from "./form-summary-lines";
 
@@ -6,6 +7,7 @@ import { formSummaryLines } from "./form-summary-lines";
 // renders its field messages itself passes their keys as shownKeys so none is said twice.
 export function formSummaryTop(state: FormStateLike, shownKeys: readonly string[]): string[] {
   if (!state || state.ok) return [];
+  if (state.error === ALL_FIXED_MESSAGE) return [ALL_FIXED_MESSAGE];
   const lines = formSummaryLines(state, shownKeys);
   if (lines.length > 0) return lines;
   const wrong = Object.values(state.fieldErrors ?? {}).filter((messages) => messages.length > 0).length;

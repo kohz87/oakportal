@@ -1836,6 +1836,8 @@ src/server/billing/date-rules.test.ts — Test for the billing defer date and re
 src/server/billing/describe-occurrence-for-agent.ts — reads a billing occurrence for an agent proposal: status, expected day and label
 src/server/communication/resolve-client-email-recipients.ts — resolves contact ids to live email addresses on the server, all or nothing
 src/server/communication/send-client-email.ts — emails chosen contacts of one live company and logs the communication
+src/server/communication/sent-at-date.ts — The moment a sent-at text names (Singapore time when it has no offset), and the pattern a moment must match
+src/server/communication/sent-at-message.ts — What to say about a bad sent-at: "Enter a time like 14:30." when the date is real, else a date-and-time hint
 src/server/communication/sent-at-schema.ts — Zod schema for when a communication happened: local moment as Singapore time, or a full date-time, never free text
 src/server/communication/sent-at-schema.test.ts — Tests for sentAtSchema
 src/server/communication/remove-communication.ts — removes a communication logged by hand, with an audit entry
@@ -1947,8 +1949,8 @@ src/server/companies/to-company-list-row.ts — One company list row from the st
 src/server/contacts/contact-sort-keys.ts — The contacts list columns that sort it, and the schema for the sort input
 src/server/contacts/contact-sort-value.ts — What a contact sorts on under a column key
 src/server/companies/load-company-list-lookups.ts — Owner names and registered-office addresses for some companies of a list
-src/server/companies/whole-number-saying.test.ts — Checks paid-up capital and issued shares ask for each other by name, and the UEN message describes the format
-src/server/companies/whole-number-saying.ts — A whole number (cents, a share count) read as a BigInt, with its own message when left blank
+src/server/companies/whole-number-saying.test.ts — Checks paid-up capital and issued shares ask for each other by name, , the UEN message describes the format, and the paid-up amount says what an amount looks like
+src/server/companies/whole-number-saying.ts — A whole number (cents, a share count) read as a BigInt, with its own messages when left blank or not a number
 src/server/contacts/contact-list-select.ts — The contact fields a list row needs (never the encrypted ID number)
 
 ## src/server/forms

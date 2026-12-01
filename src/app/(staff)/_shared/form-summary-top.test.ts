@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { formSummaryLines } from "./form-summary-lines";
+import { formSummaryText } from "./form-summary-text";
 import { formSummaryTop } from "./form-summary-top";
+
+describe("formSummaryTop and formSummaryLines with the all-fixed state", () => {
+  const fixed = { ok: false as const, error: "All fixed. Save again to continue.", fieldErrors: {} };
+  it("lets the summary show it", () => {
+    expect(formSummaryTop(fixed, [])).toEqual(["All fixed. Save again to continue."]);
+  });
+  it("never lets a plain error message or text line carry it", () => {
+    expect(formSummaryLines(fixed, [])).toEqual([]);
+    expect(formSummaryText(fixed, [])).toBe("");
+  });
+});
 
 describe("formSummaryTop", () => {
   it("says nothing before a save or after a good one", () => {

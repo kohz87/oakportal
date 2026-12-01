@@ -3,6 +3,17 @@ import { adjustClearedState } from "./adjust-cleared-state";
 
 const six = { ok: false as const, error: "6 fields need attention", fieldErrors: { a: ["x"], b: ["x"], c: ["x"], d: ["x"], e: ["x"], f: ["x"] } };
 
+describe("adjustClearedState and a refusal that is not about fields", () => {
+  it("keeps the refusal's own message when the last wrong field is fixed", () => {
+    const state = { ok: false as const, error: "This company is archived.", fieldErrors: { a: ["Enter a."] } };
+    expect(adjustClearedState(state, ["a"])).toEqual({ ok: false, error: "This company is archived.", fieldErrors: {} });
+  });
+  it("says all fixed when the message was only the field's own", () => {
+    const state = { ok: false as const, error: "Enter a.", fieldErrors: { a: ["Enter a."] } };
+    expect(adjustClearedState(state, ["a"]).error).toBe("All fixed. Save again to continue.");
+  });
+});
+
 describe("adjustClearedState", () => {
   it("leaves a result alone when nothing was cleared, or the keys cleared are not in it", () => {
     expect(adjustClearedState(six, [])).toBe(six);
@@ -18,7 +29,7 @@ describe("adjustClearedState", () => {
     expect(adjustClearedState(six, ["a", "a", "a"]).error).toBe("5 fields need attention");
   });
   it("drops the whole failure once every field is cleared", () => {
-    expect(adjustClearedState(six, ["a", "b", "c", "d", "e", "f"])).toEqual({ ok: false, error: "", fieldErrors: {} });
+    expect(adjustClearedState(six, ["a", "b", "c", "d", "e", "f"])).toEqual({ ok: false, error: "All fixed. Save again to continue.", fieldErrors: {} });
   });
   it("keeps a failure that is not about fields", () => {
     const refused = { ok: false as const, error: "This was changed by someone else.", fieldErrors: {} };

@@ -40,8 +40,8 @@
 .chip.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 /* A field that must be filled in carries a red star after its label (the browser's "required" attribute is the source, so no label needs editing). The label wrapper turns into a block so the star sits on the same line. */
-.field:has(:is(input,select,textarea)[required])>span[id]{display:block!important}
-.field:has(:is(input,select,textarea)[required])>span[id]::after{content:" *";color:var(--red);font-weight:700}
+.field:has(:is(input,select,textarea)[required])>span[id]:first-child{display:block!important}
+.field:has(:is(input,select,textarea)[required])>span[id]:first-child::after{content:" *";color:var(--red);font-weight:700}
 /* A field that holds a checkbox is a row: box then label text. */
 .field.row-center{flex-direction:row;align-items:center;font-weight:500;color:var(--ink);font-size:14px}
 .field:has(>input[type=checkbox]){flex-direction:row;align-items:center;font-weight:500;color:var(--ink);font-size:14px}
@@ -82,7 +82,7 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 .form-warn a{color:inherit;text-decoration:underline}
 .char-count{font-size:12px;color:var(--muted);text-align:right}.char-count.at-limit{color:var(--red)}
 .form-summary{flex-basis:100%;grid-column:1/-1;margin:0 0 4px}.form-summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:16px}
-.form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}.form-error.full{flex-basis:100%}
+.form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}.keep-space{visibility:hidden}.form-error.full{flex-basis:100%}
 /* An alert written with a quieter class (notice, foot-note, vault-bin) still reads as an error: red, 13px, wrapping. */
 .notice[role=alert],.foot-note[role=alert],.vault-bin[role=alert]{font-size:13px;color:var(--red);overflow-wrap:anywhere}
 /* A message the person has just corrected (see hideFieldErrors in the shared form hook) stays out of sight until the next result. */

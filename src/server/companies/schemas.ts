@@ -107,7 +107,10 @@ export const registeredAddressSchema = z.object({
 export const paidUpCapitalSchema = z.object({
   shareCapitalId: idSchema.nullable().optional(),
   numberOfShares: wholeNumberSaying("Enter the issued shares. They go together with the paid-up capital."),
-  totalValueCents: wholeNumberSaying("Enter the paid-up capital. It goes together with the issued shares."),
+  totalValueCents: wholeNumberSaying(
+    "Enter the paid-up capital. It goes together with the issued shares.",
+    "Enter an amount in dollars, like 100000.00 (two decimals at most).",
+  ),
   currency: currencyCode.default("SGD"),
 });
 

@@ -1,3 +1,4 @@
+import { ALL_FIXED_MESSAGE } from "./all-fixed-message";
 import { Icon } from "@/components/ui/Icon";
 import type { FormStateLike } from "./form-state-like";
 import { formSummaryTop } from "./form-summary-top";
@@ -18,8 +19,8 @@ export function FormSummary({ state, shownKeys = [], className = "" }: FormSumma
   if (title === undefined) return null;
   return (
     <div className={("form-summary " + className).trim()} role="status" tabIndex={-1} data-form-summary="">
-      <div className="auth-ok bad">
-        <Icon name="alert" size={22} />
+      <div className={title === ALL_FIXED_MESSAGE ? "auth-ok" : "auth-ok bad"}>
+        <Icon name={title === ALL_FIXED_MESSAGE ? "check" : "alert"} size={22} />
         <div>
           <b>{title}</b>
           {rest.length > 0 ? <span>{rest.join(" ")}</span> : null}

@@ -9,6 +9,9 @@ describe("the Finance and HR boxes", () => {
     const html = render({});
     expect(html.match(/type="checkbox"[^>]*disabled/g)).toHaveLength(2);
     expect(html).toContain("Add an email or phone first");
+    const note = html.match(/<p[^>]*>(?=Add an email or phone first)/)?.[0] ?? "";
+    expect(note).not.toContain("keep-space");
+    expect(note).not.toContain("aria-hidden");
   });
   it("are on once there is an email or a phone", () => {
     for (const props of [{ initialEmail: "a@example.com" }, { initialPhone: "91234567" }]) {

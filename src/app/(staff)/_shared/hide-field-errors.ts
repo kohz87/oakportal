@@ -1,3 +1,5 @@
+import { pinFieldHeight } from "./pin-field-height";
+
 // The person has typed in a control: the server's messages for it are hidden at once, without waiting for the next submit. A server
 // message is marked data-field-error="<key>" (the key of fieldErrors it came from; several keys are separated by spaces). The ones
 // hidden are those inside the control's own .field or fieldset (a group of ticks), and those anywhere in the form whose key is the
@@ -17,6 +19,9 @@ export function hideFieldErrors(target: EventTarget | null): string[] {
     if (keysOf(message).some((key) => names.includes(key))) found.add(message);
   });
   const keys = new Set<string>();
+  found.forEach((message) => {
+    if (!message.hidden) pinFieldHeight(message);
+  });
   found.forEach((message) => {
     if (message.hidden) return;
     message.hidden = true;

@@ -1009,7 +1009,8 @@ src/lib/validation/format-issue-message.ts — Message for a format issue (email
 src/lib/validation/install-zod-messages.ts — Registers the global zod `customError`; imported for its side effect.
 src/lib/validation/is-date-key.ts — True when the key names a date.
 src/lib/validation/is-picked-key.ts — True when the key ends in Id or Ids.
-src/lib/validation/issue-subject.ts — Plain-words field name from the issue path.
+src/lib/validation/issue-subject.test.ts — Checks field keys read as plain words ("sentAt" is "time", "expiresAt" is "expiry time")
+src/lib/validation/issue-subject.ts — Plain-words field name from the issue path, with natural wording for sent, expires and closes keys.
 src/lib/validation/last-path-name.ts — Last named step of an issue path.
 src/lib/validation/plain-issue-message.test.ts — Tests the plain zod messages.
 src/lib/validation/plain-issue-message.ts — Turns one zod issue into a plain sentence.
