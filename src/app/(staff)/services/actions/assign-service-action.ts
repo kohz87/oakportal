@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { assignServiceVariant } from "@/server/client-services/assign-service-variant";
 import { generateServiceCycles } from "@/server/client-services/generate-service-cycles";
@@ -36,5 +37,7 @@ export async function assignServiceAction(_previous: ActionState, formData: Form
     return mapActionError(err);
   }
   revalidateWork();
+  // The company page lists the company's services too, so it must show the new one when the dialog was opened there.
+  revalidatePath("/companies", "layout");
   return { ok: true };
 }

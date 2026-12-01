@@ -2,6 +2,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { assembleDeadlineRows } from "@/server/deadlines/assemble-deadline-rows";
+import { openDeadlineHref } from "@/lib/links/open-deadline-href";
 import { emptySection } from "./empty-section";
 import type { HomeClock } from "./home-clock";
 import { WEEK_ROW_LIMIT } from "./home-limits";
@@ -37,7 +38,7 @@ export async function loadWeekDeadlineItems(
       source: "week-deadline" as const,
       title: (row.companyName ?? "Client") + " · " + (row.ruleName ?? "Deadline"),
       context: row.serviceName ?? "Filing",
-      href: "/deadlines",
+      href: openDeadlineHref(row.id),
       tone: "blue" as const,
       companyId: row.companyId,
       companyName: row.companyName,

@@ -1,4 +1,3 @@
-import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import { ButtonLink, Card, EmptyState, ListRow, StatusPill } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
@@ -7,7 +6,7 @@ import { listEnvelopes } from "@/server/esigning/list-envelopes";
 import { signedText } from "../../../documents/esigning/_components/envelope-list-row";
 
 // The Signing tab (mockup): a list of this company's envelopes, each row opening the envelope, with "k of n signed ·
-// sent" under the name and the status on the right. New envelope (in the card's More menu) opens the wizard with this company filled in.
+// sent" under the name and the status on the right. New envelope (the card's button) opens the wizard with this company filled in.
 export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: Ctx }) {
   let result: Awaited<ReturnType<typeof listEnvelopes>>;
   try {
@@ -25,11 +24,9 @@ export async function SigningTab({ companyId, ctx }: { companyId: string; ctx: C
       title="Signing"
       subtitle="Envelopes for this company"
       actions={
-        <TaskMoreMenu>
-          <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} icon="plus">
-            New envelope
-          </ButtonLink>
-        </TaskMoreMenu>
+        <ButtonLink href={"/documents/esigning/new?company=" + encodeURIComponent(companyId)} icon="plus" size="sm">
+          New envelope
+        </ButtonLink>
       }
     >
       <div className="list">

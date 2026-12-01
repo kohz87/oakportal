@@ -1,6 +1,7 @@
 /* Oakportal base: reset, typography, ground, focus, reduced motion */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{scrollbar-gutter:stable}
 body{margin:0;background:var(--bg) var(--ground) no-repeat;background-attachment:fixed;color:var(--ink);font:14px/1.5 var(--font-geist),Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;overflow-wrap:break-word}
 a{color:light-dark(#4338CA,#A5B4FC);text-decoration:none;font-weight:500}a:hover{color:light-dark(#3730A3,#C7D2FE);text-decoration:underline;text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:inherit}

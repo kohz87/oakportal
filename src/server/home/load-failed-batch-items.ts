@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadCompanyNames } from "@/server/intake/company-names";
+import { generatedBatchHref } from "@/lib/links/generated-batch-href";
 import { emptySection } from "./empty-section";
 import { HOME_ROW_LIMIT } from "./home-limits";
 import type { SectionResult } from "./home-item";
@@ -32,7 +33,7 @@ export async function loadFailedBatchItems(ctx: Ctx, companyId?: string): Promis
         source: "failed-batch" as const,
         title: companyName ? companyName + " · document batch" : "Document batch",
         context: "Generation did not finish. Open Generated documents to see what needs another try.",
-        href: "/documents/generated",
+        href: generatedBatchHref(row.id),
         tone: "red" as const,
         companyId: row.primaryCompanyId,
         companyName,

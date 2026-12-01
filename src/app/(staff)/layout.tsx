@@ -55,6 +55,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
       currentCompanyId={shellCompanies.currentId ?? "all"}
       badges={badges}
       notifications={notifications}
+      notificationScope={user.id + ":" + workspaceId}
       signOut={signOutAction}
       searchAction={searchPaletteAction}
       connectedScore={connectedScore}

@@ -15,13 +15,13 @@ import { ShareholdersCard } from "./ShareholdersCard";
 export interface ProfileTabProps {
   companyId: string;
   view: CompanyView;
-  /** Show the registers the mockup leaves out (revealed from the Compliance and capital card's More menu). */
+  /** Show the registers the mockup leaves out (revealed by the Compliance and capital card's button). */
   showMore?: boolean;
 }
 
 // The profile as in the mockup: three cards (identity, addresses and activity, compliance and capital), then officers
 // and shareholders side by side. The registers the mockup leaves out (share capital classes, former names, charges,
-// auditor, registrations) follow underneath once the Compliance and capital card's More menu shows them.
+// auditor, registrations) follow underneath once the Compliance and capital card's button shows them.
 export function ProfileTab({ companyId, view, showMore = false }: ProfileTabProps) {
   const contactOptions: SelectOption[] = view.contacts.flatMap((link) =>
     link.contact ? [{ value: link.contact.id, label: link.contact.fullName }] : [],
@@ -31,13 +31,14 @@ export function ProfileTab({ companyId, view, showMore = false }: ProfileTabProp
       <StatRow min={340}>
         <IdentityCard view={view} />
         <AddressesCard view={view} />
-        <CapitalSummaryCard view={view} moreHref={"/companies/" + companyId + "?tab=profile" + (showMore ? "" : "&more=1")} showMore={showMore} />
+        <CapitalSummaryCard view={view} moreHref={"/companies/" + companyId + "?tab=profile" + (showMore ? "" : "&more=1#registers")} showMore={showMore} />
       </StatRow>
       <StatRow min={420}>
         <OfficersCard companyId={companyId} view={view} contactOptions={contactOptions} />
         <ShareholdersCard companyId={companyId} view={view} contactOptions={contactOptions} />
       </StatRow>
       {showMore ? (
+        <div id="registers" className="registers-anchor">
         <StatRow min={340}>
           <ComplianceCard view={view} />
           <FormerNamesCard view={view} />
@@ -45,6 +46,7 @@ export function ProfileTab({ companyId, view, showMore = false }: ProfileTabProp
           <AuditorCard view={view} />
           <ShareCapitalCard view={view} />
         </StatRow>
+        </div>
       ) : null}
     </>
   );

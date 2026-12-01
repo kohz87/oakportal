@@ -1,4 +1,3 @@
-import { TaskMoreMenu } from "../../../tasks/_components/TaskMoreMenu";
 import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
@@ -39,11 +38,9 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
         title="Billing"
         subtitle="Occurrences for this company"
         actions={
-          <TaskMoreMenu>
-            <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1")}>
-              {showMore ? "Hide fee lines and agreements" : "Show fee lines and agreements"}
-            </ButtonLink>
-          </TaskMoreMenu>
+          <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1#fee-lines")} size="sm">
+            {showMore ? "Hide fee lines and agreements" : "Show fee lines and agreements"}
+          </ButtonLink>
         }
       >
         {rows.length === 0 ? (
@@ -64,6 +61,7 @@ export async function BillingTab({ companyId, showMore = false }: BillingTabProp
           />
         )}
       </Card>
+      {showMore ? <span id="fee-lines" className="registers-anchor" /> : null}
       {showMore && services.length > 0 ? (
         <Card title="Fee lines" subtitle="What each service bills">
           {services.map((service) => (

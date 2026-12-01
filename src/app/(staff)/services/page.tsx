@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { EmptyState, InlineSearch, PageHead, Pager, type SelectOption } from "@/components/ui";
+import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError, PermissionError } from "@/lib/errors";
-import { listCatalog } from "@/server/catalog/list-catalog";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
+import { loadServiceVariantOptions } from "../_shared/load-service-variant-options";
 import { getServiceOwner } from "@/server/client-services/get-service-owner";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
 import { servicesHref } from "./_lib/services-href";
@@ -55,14 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     }
     throw err;
   }
-  const [companyOptions, catalog] = await Promise.all([loadCompanyChoices(ctx), listCatalog(ctx)]);
-  const variantOptions: SelectOption[] = catalog.families
-    .filter((family) => family.isActive && !family.archivedAt)
-    .flatMap((family) =>
-      family.variants
-        .filter((variant) => variant.isActive && !variant.archivedAt)
-        .map((variant) => ({ value: variant.id, label: family.name + " · " + variant.name })),
-    );
+  const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx), loadServiceVariantOptions(ctx)]);
   const rows = roster.serviceRows.filter((row) => !search.family || row.familyName === search.family).map((row) => toServiceTableRow(row, search));
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;

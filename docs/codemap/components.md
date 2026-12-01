@@ -14,9 +14,9 @@ src/components/public/NotActiveCard.tsx — Plain card shown on a signing link t
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
 src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open event, ignored while a dialog is open); state in askScoreWindowReducer; knows the open company from the path
 src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines and Billing lists; type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
-src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar
+src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light Home)
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
-src/components/shell/Notifications.tsx — bell and notifications popover, no count badge
+src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Round "Ask Score" button shown while the window is hidden (words on hover or focus)
 src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, Maximise/Restore, minimise (keeps the typed question) and Close (discards it); modal (focus trap, rest of the page inert, Escape minimises) when it covers the page; hides itself when minimised; one not-connected block with Connect Score, or the connected body (AskScoreConnected)
@@ -53,6 +53,19 @@ src/components/shell/use-theme.ts — Hook: the current theme and a toggle, shar
 src/components/shell/toIconName.ts — Narrows nav icon name to a known IconName
 src/components/shell/types.ts — Shell types: ShellUser, WorkspaceOption, CompanyOption, BadgeInfo, NotificationItem, SearchExtraItem
 src/components/shell/useDismiss.ts — Hook: close popover on outside click, Escape, route change
+src/components/shell/count-unread-notifications.ts — countUnreadNotifications(): how many bell items are not marked read
+src/components/shell/dock-section.ts — dockSection(): the dock item lit for a path (profile pages light Home)
+src/components/shell/dock-section.test.ts — Test: dock highlight for profile, preview, edit and unknown pages
+src/components/shell/mark-notifications-read.ts — markNotificationsRead(): remembers notification keys as read in this browser and tells every bell
+src/components/shell/notification-key.ts — notificationKey(): what read is remembered by (item id and a short hash of its wording, never the wording)
+src/components/shell/notification-read-keys.ts — Storage key prefix (one key per person and workspace), change event name and size limit for the bell's read marks
+src/components/shell/notification-read.test.ts — Test: read marks (key, unread count, parse, save, limit, storage failure)
+src/components/shell/parse-notification-marks.ts — parseNotificationMarks(): stored read marks (one per line) as a set
+src/components/shell/read-notification-marks.ts — readNotificationMarks(): the stored read marks as text (empty when storage fails)
+src/components/shell/subscribe-notification-marks.ts — subscribeNotificationMarks(): listens for read-mark changes in this and other tabs
+src/components/shell/clear-notification-marks.ts — clearNotificationMarks(): forgets every bell read mark in this browser (sign-out)
+src/components/shell/notification-storage-key.ts — notificationStorageKey(): the storage key for one person and workspace's read marks
+src/components/shell/short-hash.ts — shortHash(): short non-secret fingerprint of a text
 
 ## src/components/ui
 src/components/ui/Avatar.tsx — Initials circle
@@ -79,7 +92,7 @@ src/components/ui/Field.tsx — Labelled form field wrapper
 src/components/ui/Icon.tsx — Renders an icon by name
 src/components/ui/KeyValue.tsx — Label/value pair list
 src/components/ui/ListRow.tsx — List row with title, subtitle, right slot, optional link and a boxed variant
-src/components/ui/MoreMenu.tsx — shared three-dots button that opens a small .pop menu
+src/components/ui/MoreMenu.tsx — shared button (three dots, or words via `text`) that opens a small .pop menu
 src/components/ui/PageHead.tsx — Page header: title, subtitle, actions; the breadcrumb shows only when it holds a link
 src/components/ui/Pill.tsx — Tone-coloured pill
 src/components/ui/ProgressBar.tsx — Percent bar
@@ -121,6 +134,8 @@ src/components/ui/hold-inert.ts — holdInert(): makes elements inert and return
 src/components/ui/hold-inert.test.ts — Test: nested panels closing in either order leave the elements usable
 src/components/ui/useOverlay.ts — Hook shared by Drawer/Dialog: Escape, focus trap; focus goes to the first field, with no ring when opened by a click
 src/components/ui/useToast.ts — Hook to show a toast
+src/components/ui/PopDivider.tsx — PopDivider: thin line inside a menu that sets destructive items apart
+src/components/ui/PopDivider.test.tsx — Test: the menu divider is a separator; MoreMenu shows dots or words on its button
 
 ## src/components/ui (filters and URL state)
 src/components/ui/write-stored-columns.ts — Saves column keys for a table
@@ -143,6 +158,7 @@ src/styles/forms.css — forms screens styles (list cards, builder, drop-off, pr
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications
+src/styles/nav.css — 900px top-bar rule as in the mockup; bell badge, notification read/unread look, menu divider (.pop-sep)
 src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)

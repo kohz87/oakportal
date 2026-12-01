@@ -32,6 +32,8 @@ export const listGeneratedDocumentsSchema = z.object({
   status: statusFilter.default("all"),
   q: z.string().trim().max(120).default(""),
   companyId: id.optional(),
+  /** Only the documents made by this generation batch. */
+  batchId: id.optional(),
 });
 
 export const renameDocumentSchema = z.object({

@@ -8,6 +8,7 @@ import type { CompanyView } from "./company-view";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { fyeLabel } from "@/lib/labels/fye-label";
 import { companyVerificationText } from "./company-verification-text";
+import { CompanyNewTask } from "./CompanyNewTask";
 import { OwnerChangeButton } from "./OwnerChangeButton";
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
@@ -51,9 +52,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
           <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
             Edit
           </ButtonLink>
-          <ButtonLink href={"/tasks?company=" + companyId} variant="primary" icon="plus">
-            New task
-          </ButtonLink>
+          <CompanyNewTask companyId={companyId} companyName={c.name} />
         </div>
       </div>
       <div className="co-bar">

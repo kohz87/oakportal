@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { envelopeHref } from "@/lib/links/envelope-href";
 import { Card, EmptyState, Pill } from "@/components/ui";
 import type { AgreementView } from "@/server/agreements/to-agreement-view";
 import type { AgreementEnvelopeView } from "@/server/agreements/load-agreement-envelope";
@@ -21,7 +22,7 @@ export function AgreementSigningCard({ view, envelope }: { view: AgreementView; 
     <Card title="Signing" subtitle={envelope.title}>
       <div className="money-row money-row-spaced">
         <Pill tone={envelope.status === "COMPLETED" ? "green" : envelope.status === "DRAFT" || envelope.status === "EXPIRED" ? "grey" : "blue"}>{envelope.status.toLowerCase().replace("_", " ")}</Pill>
-        <Link href={"/documents/esigning?envelope=" + envelope.id}>Open the envelope</Link>
+        <Link href={envelopeHref(envelope.id)}>Open the envelope</Link>
       </div>
       <ul className="list">
         {envelope.signers.map((signer) => (

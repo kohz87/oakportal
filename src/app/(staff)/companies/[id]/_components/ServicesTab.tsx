@@ -1,4 +1,4 @@
-import { ButtonLink, Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
+import { Card, DataTable, EmptyState, Pill, type DataColumn } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { dateText } from "@/lib/labels/date-text";
@@ -10,9 +10,12 @@ import { cadenceLabel } from "./cadence-label";
 import { FinancialPeriodsCard } from "./FinancialPeriodsCard";
 import { loadIfPermitted } from "../../_lib/load-if-permitted";
 import { serviceStatusView } from "../../../services/_lib/service-status";
+import { AssignServiceDialog } from "../../../services/_components/AssignServiceDialog";
+import { loadServiceVariantOptions } from "../../../_shared/load-service-variant-options";
 
 export interface ServicesTabProps {
   companyId: string;
+  companyName: string;
   ctx: Ctx;
 }
 
@@ -36,7 +39,7 @@ const COLUMNS: DataColumn<ServiceRow>[] = [
 // The Services tab (mockup): service, status, cadence, next deadline and billing, with the whole row opening the
 // service. Cadence and billing come from the service's fee lines, the next deadline from its earliest open deadline;
 // a column the person has no permission for shows a dash. Billing reads Scheduled when the service has a fee line.
-export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
+export async function ServicesTab({ companyId, companyName, ctx }: ServicesTabProps) {
   let services: Awaited<ReturnType<typeof listClientServices>>;
   try {
     services = await listClientServices(ctx, { companyId });
@@ -50,7 +53,8 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     }
     throw err;
   }
-  const [deadlines, fees] = await Promise.all([
+  const [variants, deadlines, fees] = await Promise.all([
+    loadServiceVariantOptions(ctx),
     loadIfPermitted(() => listDeadlines(ctx, { companyId, status: ["OPEN"], limit: 100 })),
     loadIfPermitted(() => listCompanyFeeLines(ctx, companyId)),
   ]);
@@ -72,11 +76,7 @@ export async function ServicesTab({ companyId, ctx }: ServicesTabProps) {
     <Card
       title="Services"
       subtitle="Active services create deadlines and billing"
-      actions={
-        <ButtonLink href="/services" size="sm" icon="plus">
-          Add service
-        </ButtonLink>
-      }
+      actions={<AssignServiceDialog companies={null} variants={variants} fixedCompany={{ id: companyId, name: companyName }} size="sm" />}
     >
       <DataTable
         columns={COLUMNS}

@@ -29,7 +29,7 @@ src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it
 src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
 src/app/(staff)/_shared/ConfirmActionButton.test.tsx — Checks the button shows no dialog until used and no longer keeps the More menu open
 src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason) and then runs a server action
-src/app/(staff)/_shared/ConfirmMenu.tsx — A More menu whose Remove and Unlink items confirm outside the menu
+src/app/(staff)/_shared/ConfirmMenu.tsx — A menu (dots or words) whose Remove and Unlink items confirm outside the menu
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
 src/app/(staff)/_shared/FormActionButton.tsx — Button that runs a server action with fixed hidden fields and shows its error
@@ -66,17 +66,24 @@ src/app/(staff)/_shared/search-company-options-action.test.ts — Tests for it
 src/app/(staff)/_shared/load-company-names.test.ts — Tests for chunked company-name loading
 src/app/(staff)/_shared/reveal-scroll-top.test.ts — Tests for revealScrollTop
 src/app/(staff)/_shared/reveal-scroll-top.ts — ScrollTop that brings a row into a scrolling list
+src/app/(staff)/_shared/FixedCompanyField.tsx — Company line of a dialog opened from a company page: the name (read only) and the hidden companyId
+src/app/(staff)/_shared/fixed-company.ts — FixedCompany type: the company a dialog is opened for from its own page
+src/app/(staff)/_shared/load-service-variant-options.ts — The active services a client can be given as "Family · Variant" choices (empty without catalogue access)
+src/app/(staff)/_shared/page-title.ts — pageTitle(): the browser-tab title of a company, contact or task page ("<name> · Oakportal"), falling back to the plain page name
+src/app/(staff)/_shared/page-title.test.ts — Test: record names in tab titles, cutting long names, fallbacks
+src/app/(staff)/_shared/title-metadata.ts — titleMetadata(): the generateMetadata of a /…/[id] page, giving the tab the record's name
+src/app/(staff)/_shared/FixedCompanyField.test.tsx — Test: the fixed company line shows the name read only and sends the id
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: via MCP pill, E-signing, Documents or Manual.
-src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`.
-src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a More menu that toggles the registers.
+src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them.
+src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers.
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
-src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue.
+src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue; Add service opens in place with this company filled in.
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
@@ -256,8 +263,8 @@ src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action
 src/app/(staff)/services/page.tsx — Services page; passes the archived toggle to the table
 
 ## src/app/(staff)/services/_components
-src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add service" button and its dialog
-src/app/(staff)/services/_components/AssignServiceForm.tsx — Picks a client and a service variant, then starts the service
+src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add service" button and its dialog; with fixedCompany the company is filled in
+src/app/(staff)/services/_components/AssignServiceForm.tsx — Picks a client (or shows the fixed one) and a service variant, then starts the service
 src/app/(staff)/services/_components/EndServiceForm.tsx — Form that ends a client service
 src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell as plain ink text
 src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
@@ -530,8 +537,8 @@ src/app/(staff)/tasks/[id]/_lib/with-current-option.test.ts — Tests for withCu
 src/app/(staff)/tasks/[id]/_lib/with-current-option.ts — Adds the current value to a select when the list does not include it, for example a capped list or an inactive member
 
 ## src/app/(staff)/tasks/_components
-src/app/(staff)/tasks/_components/NewTaskButton.tsx — Create task button and dialog; passes the top-bar company as default
-src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Company, Pipeline, Owner, Due; title and priority are defaulted
+src/app/(staff)/tasks/_components/NewTaskButton.tsx — Create task button and dialog; passes the top-bar company as default, or a fixed company when opened from a company page
+src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Company (or the fixed one), Pipeline, Owner, Due; title and priority are defaulted
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for active filters, now including Overdue and Waiting on client
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
@@ -543,6 +550,7 @@ src/app/(staff)/tasks/_components/TaskQuickChips.tsx — The four mockup quick c
 src/app/(staff)/tasks/_components/TaskStageSegs.tsx — four-segment stage progress bar
 src/app/(staff)/tasks/_components/TaskTable.tsx — Task list card (search left, "…" filters and Columns right); key warning fixed
 src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the table and the board, keeping every other filter in the URL
+src/app/(staff)/tasks/_components/TaskDrawerActions.test.tsx — Test: Open task page is a labelled button; Cancel and Mark failed sit below a divider; no empty More menu
 
 ## src/app/(staff)/tasks/_lib
 src/app/(staff)/tasks/_lib/build-stage-outcome.test.ts — Tests for buildStageOutcome
@@ -615,9 +623,9 @@ src/app/(staff)/setup/rules/_lib/derive-rule-code.ts — Rule code made from the
 src/app/(staff)/setup/rules/_lib/choose-rule-code.test.ts — Tests the rule code choice
 src/app/(staff)/setup/rules/_lib/choose-rule-code.ts — Picks a unique rule code and reports typed-code conflicts
 src/app/(staff)/tasks/[id]/_lib/task-action-label.ts — Button wording of each task status change
-src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: one primary, Mark waiting, Hand to Score, More
+src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: one primary, Mark waiting, Hand to Score, Open task page, and More (Pause; Cancel and Mark failed below a divider)
 src/app/(staff)/tasks/_components/TaskDrawerClose.tsx — Close button in the drawer header
-src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer
+src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer (only rendered when it holds something)
 src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
 src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table
 src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps

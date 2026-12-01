@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { safeNextPath } from "@/lib/surface/path-rules";
 import { LoginForm } from "./LoginForm";
 
 type LoginSearch = { next?: string; reset?: string; expired?: string; access?: string };
+
+export const metadata: Metadata = { title: "Sign in · Oakportal" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<LoginSearch> }) {
   const params = await searchParams;

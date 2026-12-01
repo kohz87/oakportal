@@ -245,6 +245,14 @@ src/lib/mail/smtp-config-schema.ts — Zod schema for SMTP connector config
 src/lib/mail/types.ts — MailMessage type
 src/lib/mail/write-outbox.ts — Outbox path: row plus storage/outbox file
 
+## src/lib/links
+src/lib/links/deep-links.test.ts — Test: the exact-item links (deadline, overdue filter, batch, letter, envelope)
+src/lib/links/envelope-href.ts — envelopeHref(): the page of one e-signing envelope
+src/lib/links/generated-batch-href.ts — generatedBatchHref(): the generated list showing one batch only
+src/lib/links/generated-document-href.ts — generatedDocumentHref(): the page of one generated document
+src/lib/links/open-deadline-href.ts — openDeadlineHref(): the Deadlines page with one deadline's panel open
+src/lib/links/overdue-deadlines-href.ts — overdueDeadlinesHref(): the Deadlines page filtered to overdue
+
 ## src/lib/nav
 src/lib/nav/match-score.ts — Scores how well a route pattern matches a path
 src/lib/nav/normalize-path.ts — Strips query, hash, trailing slash

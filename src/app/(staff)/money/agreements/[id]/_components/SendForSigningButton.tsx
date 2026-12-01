@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui";
+import { envelopeHref } from "@/lib/links/envelope-href";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { sendForSigningAction } from "../actions/send-for-signing-action";
@@ -18,7 +19,7 @@ export function SendForSigningButton({ agreementId }: { agreementId: string }) {
       </Button>
       {state?.ok ? (
         <p className="foot-note">
-          Envelope ready. <Link href={"/documents/esigning?envelope=" + state.envelopeId}>Open it to send</Link>.
+          Envelope ready. <Link href={envelopeHref(state.envelopeId)}>Open it to send</Link>.
         </p>
       ) : null}
       <FormError state={state} />

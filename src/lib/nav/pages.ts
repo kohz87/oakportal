@@ -35,6 +35,7 @@ export const PAGES: readonly NavPage[] = [
   { id: "generated", label: "Document generation", section: "docs", path: "/documents/generated" },
   { id: "generate", label: "Generate documents", section: "docs", path: "/documents/generate", hidden: true, parent: "generated" },
   { id: "gendoc", label: "Generated document", section: "docs", path: "/documents/generated/[id]", hidden: true, parent: "generated" },
+  { id: "genedit", label: "Edit document", section: "docs", path: "/documents/generated/[id]/edit", hidden: true, parent: "gendoc" },
   { id: "esigning", label: "E-signing", section: "docs", path: "/documents/esigning", badgeKey: "envelopes" },
   { id: "envnew", label: "New envelope", section: "docs", path: "/documents/esigning/new", hidden: true, parent: "esigning" },
   { id: "envelope", label: "Envelope", section: "docs", path: "/documents/esigning/[id]", hidden: true, parent: "esigning" },
@@ -44,6 +45,9 @@ export const PAGES: readonly NavPage[] = [
   { id: "response", label: "Form response", section: "docs", path: "/documents/forms/[id]/responses/[rid]", hidden: true, parent: "formdetail" },
   { id: "draftresp", label: "Saved draft", section: "docs", path: "/documents/forms/[id]/drafts/[did]", hidden: true, parent: "formdetail" },
   { id: "intake", label: "Intake inbox", section: "docs", path: "/documents/intake", badgeKey: "intake" },
+  { id: "previewenv", label: "Preview as client", section: "docs", path: "/preview/envelope/[id]", hidden: true, parent: "esigning" },
+  { id: "previewform", label: "Preview as client", section: "docs", path: "/preview/form/[id]", hidden: true, parent: "forms" },
+  { id: "previewreq", label: "Preview as client", section: "docs", path: "/preview/request/[id]", hidden: true, parent: "intake" },
 
   { id: "billing", label: "Billing", section: "money", path: "/money/billing" },
   { id: "agreement", label: "Service agreement", section: "money", path: "/money/agreements/[id]", hidden: true, parent: "billing" },

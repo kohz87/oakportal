@@ -159,6 +159,7 @@ src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Ko
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
 src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
 src/server/generation/count-generated-documents.ts — counts of generated documents per status for the status control
+src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one batch when given)
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
 src/server/generation/finalise-generated-document.ts — Locks the document and files a copy of its PDF in the company's vault (source GENERATED)
@@ -169,7 +170,7 @@ src/server/generation/find-signed-at.ts — When a document was signed, as the p
 src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
-src/server/generation/list-generated-documents.ts — Generated documents, newest first. Search matches the title, the company name or the template name
+src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
 src/server/generation/load-batch-item-context.ts — One batch item with its batch, template and generated document. The document must have a company
@@ -1257,10 +1258,11 @@ src/server/profile/discard-specimen-file.ts — deletes a replaced or removed sp
 src/server/shell/notification-cap.ts — caps for the bell: ten in all, five per source
 src/server/shell/list-notifications.ts — the bell's items: intake inbox count, filings overdue, declined envelopes, at most ten
 src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
-src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line opening the deadlines matrix
+src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line opening the deadlines list filtered to the overdue ones
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
 src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
 src/server/shell/search-palette.ts — Clients and people matching the typed text for the search palette, through the list services
+src/server/shell/overdue-deadline-notices.test.ts — Test: the overdue bell line and its link to the overdue filter
 
 ## src/server/companies
 src/server/companies/list-recent-companies.ts — the sidebar picker's eight most recently updated companies plus the picked one

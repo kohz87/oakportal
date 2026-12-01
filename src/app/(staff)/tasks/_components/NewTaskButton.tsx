@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Dialog, type SelectOption } from "@/components/ui";
+import type { FixedCompany } from "../../_shared/fixed-company";
 import { NewTaskForm } from "./NewTaskForm";
 
 export interface NewTaskButtonProps {
@@ -11,15 +12,19 @@ export interface NewTaskButtonProps {
   defaultCompanyId?: string;
   /** The signed-in person, when they can own tasks. */
   defaultOwnerId?: string;
+  /** Opened from one company's page: that company is filled in and cannot be changed. */
+  fixedCompany?: FixedCompany;
+  /** The button's words; "Create task" by default. */
+  label?: string;
 }
 
 // The New task button and its dialog.
-export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId }: NewTaskButtonProps) {
+export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, fixedCompany, label = "Create task" }: NewTaskButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
-        Create task
+        {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Create task">
         <h2>Create task</h2>
@@ -29,6 +34,7 @@ export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId, 
           pipelines={pipelines}
           defaultCompanyId={defaultCompanyId}
           defaultOwnerId={defaultOwnerId}
+          fixedCompany={fixedCompany}
           onDone={() => setOpen(false)}
           onCancel={() => setOpen(false)}
         />

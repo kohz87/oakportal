@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { readCompanyScope } from "./_shared/read-company-scope";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { singaporeParts } from "@/lib/time/singapore-parts";
@@ -16,6 +17,8 @@ import { HomeScoreOffStrip } from "./_home/HomeScoreOffStrip";
 import { HomeScoreStrip } from "./_home/HomeScoreStrip";
 import { NeedAFixCard } from "./_home/NeedAFixCard";
 import { StartHereCard } from "./_home/StartHereCard";
+
+export const metadata: Metadata = { title: "Home · Oakportal" };
 
 export default async function StaffHomePage() {
   const ctx = await requireCtx();

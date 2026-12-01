@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
@@ -12,10 +11,11 @@ import { ContactKycCard } from "../_components/ContactKycCard";
 import { CompanyLinksCard } from "../_components/CompanyLinksCard";
 import { ContactDetailsCard } from "../_components/ContactDetailsCard";
 import { DuplicatesCard } from "../_components/DuplicatesCard";
+import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompanyOptions } from "../_data/load-company-options";
 import { loadContactOrNotFound } from "../_data/load-contact-or-not-found";
 
-export const metadata: Metadata = { title: "Contact · Oakportal" };
+export const generateMetadata = titleMetadata("contact");
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;

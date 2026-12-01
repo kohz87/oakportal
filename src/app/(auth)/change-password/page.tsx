@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { readSession } from "@/lib/auth/read-session";
 import { ChangePasswordForm } from "./ChangePasswordForm";
+
+export const metadata: Metadata = { title: "Change password · Oakportal" };
 
 export default async function ChangePasswordPage() {
   const loaded = await readSession();

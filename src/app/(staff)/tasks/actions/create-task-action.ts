@@ -28,6 +28,8 @@ export async function createTaskAction(_previous: ActionState, formData: FormDat
     });
     if (!("id" in result)) return { ok: false, error: "This task needs approval before it starts.", fieldErrors: {} };
     revalidatePath("/tasks", "layout");
+    // Created from a company page, which lists its tasks too.
+    if (companyId) revalidatePath("/companies/" + companyId);
     return { ok: true, taskId: result.id };
   } catch (err) {
     return mapActionError(err);

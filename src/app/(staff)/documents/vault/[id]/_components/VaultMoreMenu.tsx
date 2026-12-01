@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { Dialog, MoreMenu, SearchBox } from "@/components/ui";
+import { Dialog, MoreMenu, PopDivider, SearchBox } from "@/components/ui";
 import { VaultBinButton } from "./VaultBinButton";
 import { VaultDetailsForm, type VaultDetailsFormProps } from "./VaultDetailsForm";
 import { VaultFacts, type VaultFactsProps } from "./VaultFacts";
@@ -39,6 +39,7 @@ export function VaultMoreMenu({ documentId, term, showText, others, details, fac
             </Link>
             <button type="button" onClick={() => { closeMenu(); setOpen("link"); }}>Link document</button>
             <button type="button" onClick={() => { closeMenu(); setOpen("details"); }}>File details</button>
+            <PopDivider />
             <VaultBinButton documentId={documentId} deleted={false} inMenu onDone={closeMenu} />
           </>
         )}

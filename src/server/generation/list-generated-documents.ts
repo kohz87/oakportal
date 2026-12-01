@@ -9,13 +9,14 @@ import { listGeneratedDocumentsSchema } from "./schemas";
 
 const LIST_LIMIT = 200;
 
-// Generated documents, newest first (archived ones only when asked for). Search matches the title, the company name or the template name.
+// Generated documents, newest first (archived ones only when asked for; one batch's documents when a batch is given). Search matches the title, the company name or the template name.
 export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
-  const { status, q, companyId } = parseOrThrow(listGeneratedDocumentsSchema, input);
+  const { status, q, companyId, batchId } = parseOrThrow(listGeneratedDocumentsSchema, input);
   await requirePermission(ctx, "generation", "read");
   const db = getScopedDb(ctx);
   const where: Prisma.GeneratedDocumentWhereInput = { deletedAt: null };
   if (companyId) where.companyId = companyId;
+  if (batchId) where.batchItem = { batchId };
   // Archived documents stay out of "all"; they show only under the Archived filter.
   where.status = status === "all" ? { not: "ARCHIVED" } : status;
   const term = q.trim();

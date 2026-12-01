@@ -7,6 +7,8 @@ import type { ActionState } from "../../_shared/action-result";
 import { FieldMessages } from "../../_shared/FieldMessages";
 import { FormSummary } from "../../_shared/FormSummary";
 import { useKeptForm } from "../../_shared/use-kept-form";
+import type { FixedCompany } from "../../_shared/fixed-company";
+import { FixedCompanyField } from "../../_shared/FixedCompanyField";
 import { createTaskAction } from "../actions/create-task-action";
 
 export interface NewTaskFormProps {
@@ -17,6 +19,8 @@ export interface NewTaskFormProps {
   defaultCompanyId?: string;
   /** The signed-in person: the Owner starts as them. */
   defaultOwnerId?: string;
+  /** The company the dialog was opened for (from its page): shown by name, not picked. */
+  fixedCompany?: FixedCompany;
   onDone: () => void;
   onCancel: () => void;
 }
@@ -26,7 +30,7 @@ const SHOWN_KEYS = ["title", "companyId"];
 // Create task form: a title, a company (or the explicit choice of none), the pipeline, owner and due date. The priority
 // starts at Medium and can be edited on the task's page. Without a pipeline the task is an ad hoc task. A failed save
 // keeps everything typed and shows each message under its field; a saved task shows a "Task created" toast.
-export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, onDone, onCancel }: NewTaskFormProps) {
+export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, fixedCompany, onDone, onCancel }: NewTaskFormProps) {
   const { state, blocked, formProps } = useKeptForm<ActionState>(createTaskAction, null);
   const { toast } = useToast();
   const [companyId, setCompanyId] = useState(defaultCompanyId ?? "");
@@ -43,12 +47,14 @@ export function NewTaskForm({ companies, owners, pipelines, defaultCompanyId, de
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
     <form {...formProps} className="svc-form">
-      <FormSummary state={state} shownKeys={SHOWN_KEYS} />
+      <FormSummary state={state} shownKeys={fixedCompany ? SHOWN_KEYS.filter((key) => key !== "companyId") : SHOWN_KEYS} />
       <Field label="Title">
         <CountedTextInput name="title" limit={300} required autoComplete="off" />
         <FieldMessages messages={errors.title} />
       </Field>
-      {companies ? (
+      {fixedCompany ? (
+        <FixedCompanyField company={fixedCompany} />
+      ) : companies ? (
         <>
           <Field label="Company">
             <CompanyPicker name="companyId" options={companies} value={noCompany ? "" : companyId} onChange={setCompanyId} disabled={noCompany} />

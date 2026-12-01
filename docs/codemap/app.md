@@ -6,6 +6,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 src/app/favicon.ico — Site icon
 src/app/fonts.ts — Google fonts (Geist, Geist Mono, signature script) and their CSS variables
 src/app/layout.tsx — Root layout: html/body, title, globals.css
+src/app/page-titles.test.ts — Test: every page sets a browser-tab title ending in "· Oakportal"
 
 ## src/app/(auth)
 src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
@@ -251,7 +252,7 @@ src/app/(staff)/companies/[id]/_components/FormMessage.tsx — Success or error 
 src/app/(staff)/companies/[id]/_components/FormerNamesCard.tsx — Card listing former company names
 src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, entity type and status
 src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
-src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card More menu: Link contact dialog plus Unlink items.
+src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: a Link contact button (dialog) plus an Unlink… menu.
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
 src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; Next filing sub uses the short filing label and period.
@@ -265,7 +266,7 @@ src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab; t
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
-src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; New envelope is in the card More menu.
+src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; New envelope is a button on the card.
 src/app/(staff)/companies/[id]/_components/StageChips.test.tsx — Tests for the stage chips
 src/app/(staff)/companies/[id]/_components/StageChips.tsx — Stage chips; each move is confirmed, shows the current stage, and offers Undo in a toast
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
@@ -292,6 +293,7 @@ src/app/(staff)/companies/[id]/_components/to-audit-row-view.test.ts — Tests f
 src/app/(staff)/companies/[id]/_components/to-audit-row-view.ts — Audit row view; optional absolute time and kind.
 src/app/(staff)/companies/[id]/_components/to-options.ts — Turns enum values into select options
 src/app/(staff)/companies/[id]/_components/with-blank-option.ts — Adds a blank option to a select list
+src/app/(staff)/companies/[id]/_components/CompanyNewTask.tsx — Company header "New task": opens the Create task dialog in place with this company filled in
 
 ## src/app/(staff)/companies/[id]/_components/documents
 src/app/(staff)/companies/[id]/_components/documents/CopyLinkButton.tsx — copies a request link
@@ -471,7 +473,7 @@ src/app/(staff)/contacts/[id]/audit/page.tsx — Contact audit page; absolute Wh
 src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
 
 ## src/app/(staff)/contacts/_components
-src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — Details card More menu: Add detail dialog plus Remove items.
+src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — Details card: an Add detail button (dialog) plus a Remove… menu.
 src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
 src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Contact Companies card; Primary and Point of contact in the subtitle.
 src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
@@ -486,7 +488,7 @@ src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table w
 src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
 src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
 src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
-src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card More menu: Link company dialog plus Unlink items.
+src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card: a Link company button (dialog) plus an Unlink… menu.
 src/app/(staff)/contacts/_components/LinkCompanyForm.tsx — Form (inside a dialog) to link a contact to a company
 src/app/(staff)/contacts/_components/MergeCompareDialog.tsx — Merge dialog: the two records side by side and a choice of which to keep
 src/app/(staff)/contacts/_components/MergeDuplicateButton.tsx — Button that opens the side-by-side merge comparison for a duplicate
@@ -927,7 +929,7 @@ src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-d
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
-src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate
+src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate; Open generated documents shows only this batch
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
@@ -1003,9 +1005,9 @@ src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The gener
 
 ## src/app/(staff)/documents/generated/_lib
 src/app/(staff)/documents/generated/_lib/generated-list-href.test.ts — tests for it
-src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters
+src/app/(staff)/documents/generated/_lib/generated-list-href.ts — list URL for the filters (status, search, batch)
 src/app/(staff)/documents/generated/_lib/read-generated-filters.test.ts — tests for read generated filters
-src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status= and ?q= from the URL. Unknown values fall back to showing everything
+src/app/(staff)/documents/generated/_lib/read-generated-filters.ts — Reads ?status=, ?q= and ?batch= from the URL. Unknown values fall back to showing everything
 
 ## src/app/(staff)/documents/intake
 src/app/(staff)/documents/intake/page.tsx — Intake inbox: pending items from forms, BizFile, documents, email and agents; open one to accept or reject each change
@@ -1060,7 +1062,7 @@ src/app/(staff)/documents/vault/[id]/_components/VaultThumbs.tsx — Page thumbn
 src/app/(staff)/documents/vault/[id]/_components/VaultUnlinkButton.tsx — removes one link
 src/app/(staff)/documents/vault/[id]/_components/VaultViewer.tsx — the viewer: Hide highlights and All pages; the page text card follows the showText prop
 src/app/(staff)/documents/vault/[id]/_components/VaultViewerNav.tsx — Previous and Next, with the page position in between
-src/app/(staff)/documents/vault/[id]/_components/VaultMoreMenu.tsx — header "…": Find in this document, Page text, Link document, File details, Move to bin
+src/app/(staff)/documents/vault/[id]/_components/VaultMoreMenu.tsx — header "…": Find in this document, Page text, Link document, File details, then a divider and Move to bin
 
 ## src/app/(staff)/documents/vault/[id]/_lib
 src/app/(staff)/documents/vault/[id]/_lib/clamp-page.ts — keeps a page number in range
@@ -1265,9 +1267,8 @@ src/app/(staff)/money/coa/page.tsx — mappings card shown only with `?mappings=
 ## src/app/(staff)/money/coa/_components
 src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/AccountReadOnlyView.tsx — Read-only view of one account, with an explicit Edit button
-src/app/(staff)/money/coa/_components/AccountRowActions.tsx — read-only view opened by a row click (Edit is an explicit button), or controlled by its parent (the head "…" heading rename); a pen only when neither
-src/app/(staff)/money/coa/_components/MappingsMenu.tsx — head "…" menu: the mappings card link and a Rename heading item per heading account (opens its edit dialog)
-src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; no pen on system headings.
+src/app/(staff)/money/coa/_components/AccountRowActions.tsx — read-only view opened by a row click (Edit is an explicit button), or a plain edit pen on a heading row
+src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; each heading row has its own edit pen (rename without a menu)
 src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form component of the chart of accounts screen.
