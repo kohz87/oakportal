@@ -24,7 +24,7 @@ export async function f04TaskPipeline(page) {
   await page.locator('main a[href*="task=c"]').first().click();
   await page.waitForURL(/[?&]task=c[a-z0-9]+/);
   const drawer = page.getByRole("dialog", { name: "Task" });
-  await drawer.getByText(state.companyName).waitFor();
+  await drawer.getByText(state.companyName).first().waitFor();
   check((await drawer.innerText()).includes("1. Company Profile"), "the pipeline stages are listed");
   // Stage 1 produces a company record, so the drawer's button opens the full page, which asks for it.
   await drawer.getByRole("link", { name: "Complete this stage" }).click();
