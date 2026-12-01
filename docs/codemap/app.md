@@ -1219,6 +1219,15 @@ src/app/(staff)/documents/vault/upload/_lib/upload-progress.ts — progress widt
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.test.ts — Tests for the waiting-files size
 src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of the files waiting to upload (for the 28 MB merge check)
 
+## src/app/(staff)/money/agreements/_components
+src/app/(staff)/money/agreements/_components/AgreementCompanyPicker.tsx — Step one of a new agreement: pick the client (a GET form that puts the company in the address)
+
+## src/app/(staff)/money/agreements/new
+src/app/(staff)/money/agreements/new/page.tsx — New agreement page: choose the client, then the agreement form
+
+## src/app/(staff)/money/agreements
+src/app/(staff)/money/agreements/page.tsx — Money > Agreements: every service agreement, with search, sortable columns and New agreement
+
 ## src/app/(staff)/money/agreements/[id]
 src/app/(staff)/money/agreements/[id]/page.tsx — grids use classes.
 
@@ -1262,24 +1271,29 @@ src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs
 
 ## src/app/(staff)/money/billing/_components
 src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
-src/app/(staff)/money/billing/_components/BillingBulkBar.tsx — billed date, reference and submit for selected rows
+src/app/(staff)/money/billing/_components/BillingBulkBar.tsx — billed date and invoice reference for the lines it lists and totals; posts exactly those lines
 src/app/(staff)/money/billing/_components/BillingCoverageBanner.tsx — banner shows short company names.
 src/app/(staff)/money/billing/_components/BillingRowActions.tsx — Waive button on open rows only, empty on billed and waived rows.
-src/app/(staff)/money/billing/_components/BillingRowCell.tsx — company cell whose click opens a dialog with Defer, Enter quantity and Reopen.
+src/app/(staff)/money/billing/_components/BillingRowCell.tsx — company cell whose click opens a details dialog (fee line, period, amount, status, invoice reference) with Defer, Enter quantity and Reopen
 src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search box plus a "…" menu holding the company, family and date filters.
-src/app/(staff)/money/billing/_components/BillingSelectionProvider.tsx — holds ticked rows for head button and table
+src/app/(staff)/money/billing/_components/BillingSelectionProvider.tsx — holds ticked rows for head button and table (toggle, set all, clear)
 src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts
 src/app/(staff)/money/billing/_components/BillingTable.tsx — every row gets a checkbox (disabled unless open), "Select" label, company cell uses `BillingRowCell`.
-src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog and form
+src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog naming the fee line, period and amount, with its form
 src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
-src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head "Mark N as billed" button with confirm dialog
-src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card
+src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head "Mark N as billed" button; marks only ticked rows that are on the page and open, and drops other ticks
+src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card with an Add fee or Review button per company
 src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
 src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
-src/app/(staff)/money/billing/_components/QuantityModal.tsx — controlled quantity dialog (QuantityDialog wraps it)
+src/app/(staff)/money/billing/_components/QuantityModal.tsx — controlled quantity dialog (QuantityDialog wraps it), optionally showing the line it is for
 src/app/(staff)/money/billing/_components/ReopenButton.tsx — reopen button
-src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog and form
+src/app/(staff)/money/billing/_components/WaiveDialog.tsx — waive dialog naming the fee line, period and amount, with its form
 src/app/(staff)/money/billing/_components/WaiveForm.tsx — Waive form component of the billing screen.
+src/app/(staff)/money/billing/_components/BillingBulkBar.test.tsx — Test: Mark as billed posts exactly the lines it lists
+src/app/(staff)/money/billing/_components/BillingBulkList.tsx — The lines about to be marked as billed, with their total
+src/app/(staff)/money/billing/_components/BillingSelectAll.tsx — The box that ticks every open billing line on the page
+src/app/(staff)/money/billing/_components/OccurrenceSummary.tsx — Company, service, fee line, period, date and amount of one billing line, shown in its dialogs
+src/app/(staff)/money/billing/_components/billing-pieces.test.tsx — Test: select-all counts open lines only; the line summary shows fee line, period and amount
 
 ## src/app/(staff)/money/billing/_lib
 src/app/(staff)/money/billing/_lib/billing-clear-href.ts — The billing view for this tab with no search and no filters
@@ -1290,10 +1304,10 @@ src/app/(staff)/money/billing/_lib/billing-href.test.ts — Tests the billing fi
 src/app/(staff)/money/billing/_lib/billing-href.ts — Builds the billing query string (tab, q, company, family, date range) for tabs, form and CSV export
 src/app/(staff)/money/billing/_lib/billing-view-href.ts — The billing page address for these filters
 src/app/(staff)/money/billing/_lib/billing-range-message.ts — The message for a billing From/To range in the address that has To before From
-src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection context
+src/app/(staff)/money/billing/_lib/billing-selection-context.ts — selection context (ticked ids, toggle, set all, clear)
 src/app/(staff)/money/billing/_lib/read-billing-filter.test.ts — Tests for readBillingFilter dates
 src/app/(staff)/money/billing/_lib/read-billing-filter.ts — filters from the URL
-src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels and tones
+src/app/(staff)/money/billing/_lib/to-billing-row-view.ts — row view with formatted labels (period in words) and tones
 src/app/(staff)/money/billing/_lib/to-billing-row-view.test.ts — Tests that the screen row and the CSV show the same status
 src/app/(staff)/money/billing/_lib/use-billing-selection.ts — selection hook
 
@@ -1308,18 +1322,20 @@ src/app/(staff)/money/billing/actions/waive-occurrence-action.ts — waive actio
 src/app/(staff)/money/billing/export/route.ts — CSV download of the current view
 
 ## src/app/(staff)/money/coa
-src/app/(staff)/money/coa/page.tsx — mappings card shown only with `?mappings=1`, reached from the head menu.
+src/app/(staff)/money/coa/page.tsx — chart of accounts with search; the head button swaps the chart for the accounting-system mappings
 
 ## src/app/(staff)/money/coa/_components
 src/app/(staff)/money/coa/_components/AccountForm.tsx — Account form component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/AccountReadOnlyView.tsx — Read-only view of one account, with an explicit Edit button
 src/app/(staff)/money/coa/_components/AccountRowActions.tsx — read-only view opened by a row click (Edit is an explicit button), or a plain edit pen on a heading row
-src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; each heading row has its own edit pen (rename without a menu)
+src/app/(staff)/money/coa/_components/AccountTree.tsx — child rows are clickable; headings have a rename pen; a lone posting account is a plain row; counts are the real number under a heading
 src/app/(staff)/money/coa/_components/AddAccountButton.tsx — Add account button component of the chart of accounts screen.
 src/app/(staff)/money/coa/_components/AddMappingButton.tsx — Add mapping button component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingForm.tsx — Mapping form: searchable account picker, company, system and a required accounting-system code, with errors beside the fields
 src/app/(staff)/money/coa/_components/MappingRowActions.tsx — Mapping row actions component of the chart of accounts screen.
-src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings panel component of the chart of accounts screen.
+src/app/(staff)/money/coa/_components/MappingsPanel.tsx — Mappings table (sortable) with Add mapping
+src/app/(staff)/money/coa/_components/AccountPicker.test.tsx — Test: the account picker is a combobox posting the chosen id
+src/app/(staff)/money/coa/_components/AccountPicker.tsx — Type-ahead account picker for the mapping form
 
 ## src/app/(staff)/money/coa/_lib
 src/app/(staff)/money/coa/_lib/account-type-tone.ts — Account type tone helper for the chart of accounts screen.
@@ -1330,6 +1346,13 @@ src/app/(staff)/money/coa/_lib/group-accounts.test.ts — Tests for group accoun
 src/app/(staff)/money/coa/_lib/group-accounts.ts — Group accounts helper for the chart of accounts screen.
 src/app/(staff)/money/coa/_lib/read-account-form.ts — Read account form helper for the chart of accounts screen.
 src/app/(staff)/money/coa/_lib/read-mapping-form.ts — Read mapping form helper for the chart of accounts screen.
+src/app/(staff)/money/coa/_lib/account-picker-label.test.ts — Test: the account picker label tells same-code accounts apart
+src/app/(staff)/money/coa/_lib/account-picker-label.ts — An account as the mapping picker lists it (code, name, scope)
+src/app/(staff)/money/coa/_lib/filter-accounts-by-search.test.ts — Test: the chart search keeps parents above and accounts under a match
+src/app/(staff)/money/coa/_lib/filter-accounts-by-search.ts — The accounts matching a search on code or name, with the parents above and the accounts under them
+src/app/(staff)/money/coa/_lib/mapping-sort-keys.ts — The mappings table columns that sort it
+src/app/(staff)/money/coa/_lib/match-account-options.test.ts — Test: the account picker narrows as you type
+src/app/(staff)/money/coa/_lib/match-account-options.ts — The account choices whose label holds every typed word
 
 ## src/app/(staff)/money/coa/actions
 src/app/(staff)/money/coa/actions/archive-account-action.ts — Archive account server action for the chart of accounts screen.
@@ -1340,26 +1363,31 @@ src/app/(staff)/money/coa/actions/update-account-action.ts — Update account se
 src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
 
 ## src/app/(staff)/money/fx
-src/app/(staff)/money/fx/page.tsx — no Edit column and no filter toolbar; the currency cell carries the edit action.
+src/app/(staff)/money/fx/page.tsx — Exchange rates: freshness banner, source card, search, all/latest view, sortable table, filters
 
 ## src/app/(staff)/money/fx/_components
 src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — Card showing the default exchange-rate source, one boxed row per source; display only
-src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form component of the exchange rates screen.
-src/app/(staff)/money/fx/_components/RateFilters.tsx — filters behind a "…" menu.
+src/app/(staff)/money/fx/_components/DefaultSourceCard.tsx — Card showing the default exchange-rate source; fixed, says so, display only
+src/app/(staff)/money/fx/_components/ManualRateForm.tsx — Manual rate form: currency list (or Other with a typed code), rate and date, errors beside the fields
+src/app/(staff)/money/fx/_components/RateFilters.tsx — labelled Filters popover (currency, source, date range)
 src/app/(staff)/money/fx/_components/RateRowActions.tsx — currency cell that opens the manual-rate edit dialog.
-src/app/(staff)/money/fx/_components/SyncButtons.tsx — Quiet note that the MAS rate sync needs the connector (no buttons).
+src/app/(staff)/money/fx/_components/SyncButtons.tsx — The two MAS sync buttons, shown unavailable until the MAS import is switched on
+src/app/(staff)/money/fx/_components/RateFreshnessBanner.tsx — Warning when the MAS rates are out of date, with the last import time
+src/app/(staff)/money/fx/_components/RateViewSwitch.tsx — Switch between all rates and the latest rate per currency
 
 ## src/app/(staff)/money/fx/_lib
 src/app/(staff)/money/fx/_lib/format-rate.test.ts — Tests for format-rate
-src/app/(staff)/money/fx/_lib/format-rate.ts — Formats an exchange rate with four decimals, a few more for small rates
+src/app/(staff)/money/fx/_lib/format-rate.ts — Formats an exchange rate with six decimals (more for very small rates, at least four significant figures); the inverse with four
 src/app/(staff)/money/fx/_lib/parse-rate-filters.test.ts — Tests for parse rate filters (exchange rates).
 src/app/(staff)/money/fx/_lib/parse-rate-filters.ts — Parse rate filters helper for the exchange rates screen.
 src/app/(staff)/money/fx/_lib/rate-filter-items.test.ts — Tests for rateFilterItems
 src/app/(staff)/money/fx/_lib/rate-filter-items.ts — One chip per exchange rate filter that is on
-src/app/(staff)/money/fx/_lib/rate-filters-href.ts — The exchange rates address for these filters
+src/app/(staff)/money/fx/_lib/rate-filters-href.ts — The exchange rates address for these filters, search and view
 src/app/(staff)/money/fx/_lib/rate-source-options.ts — The source choices of the exchange rates filter
 src/app/(staff)/money/fx/_lib/read-manual-rate-form.ts — Read manual rate form helper for the exchange rates screen.
+src/app/(staff)/money/fx/_lib/currency-options.ts — The currencies the manual rate form offers, and the Other choice
+src/app/(staff)/money/fx/_lib/rate-sort-value.test.ts — Test: rates sort on numbers as numbers
+src/app/(staff)/money/fx/_lib/rate-sort-value.ts — What a rate sorts on under a column key (numbers as numbers)
 
 ## src/app/(staff)/money/fx/actions
 src/app/(staff)/money/fx/actions/create-manual-rate-action.ts — Create manual rate server action for the exchange rates screen.
@@ -1992,3 +2020,7 @@ src/app/(staff)/money/billing/_lib/billing-totals-note.test.ts — Tests the bil
 src/app/(staff)/money/billing/_lib/billing-totals-note.ts — The line under a billing table about the total of all lines, saying when the list is capped
 src/app/(staff)/money/billing/_lib/billing-view-key.test.ts — Tests the billing view key
 src/app/(staff)/money/billing/_lib/billing-view-key.ts — Identifies one billing view (filters, sort, page) so the row selection resets with it
+src/app/(staff)/money/billing/_lib/billing-bulk-rows.test.ts — Test: Mark as billed keeps ticked rows that are on the page and open
+src/app/(staff)/money/billing/_lib/billing-bulk-rows.ts — The ticked rows that are on the page and still open
+src/app/(staff)/money/billing/_lib/can-reopen.test.ts — Test: only billed and waived lines can be reopened
+src/app/(staff)/money/billing/_lib/can-reopen.ts — Whether a billing line of this status can be reopened

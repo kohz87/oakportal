@@ -23,6 +23,7 @@ const STATUS_BY_TAB = {
   overdue: "OPEN",
   billed: "BILLED",
   waived: "WAIVED",
+  cancelled: "CANCELLED",
 } as const;
 
 // The where clause for the billing list. A search matches the occurrence's company, service or fee line by id. The

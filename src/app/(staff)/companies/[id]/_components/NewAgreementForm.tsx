@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
@@ -33,13 +34,19 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
     disabled: t.wordFileMissing || (t.wordNeeds?.length ?? 0) > 0,
   }));
   const usable = options.templates.filter((t) => !t.wordFileMissing && !t.wordNeeds?.length).length;
+  // Without an officer there is nobody to sign, so the dead end becomes a way to add one.
+  const NO_OFFICERS = (
+    <>
+      This company has no current officers. <Link href={"/companies/" + companyId + "?tab=profile"}>Add an officer on the company profile</Link>, then start the agreement again.
+    </>
+  );
   const allWord = options.templates.length > 0 && usable === 0;
   return (
     <form {...formProps} className="co-form">
       <FormSummary state={state} shownKeys={SHOWN_KEYS} />
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Engagement letter template">
-        <SelectInput name="templateId" options={templates.length ? templates : [{ value: "", label: "No templates yet. Add one in Setup, Templates." }]} aria-invalid={bad("templateId")} />
+        <SelectInput name="templateId" defaultValue={options.defaultTemplateId ?? undefined} options={templates.length ? templates : [{ value: "", label: "No engagement-letter templates yet. Mark one in Setup › Templates." }]} aria-invalid={bad("templateId")} />
         <FieldMessages messages={errors.templateId} />
         {allWord ? <span className="foot-note">{ALL_WORD_TEMPLATES}</span> : null}
       </Field>
@@ -74,14 +81,14 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         name="representativeOfficerIds"
         legend="Authorised representatives"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText="This company has no current officers."
+        emptyText={NO_OFFICERS}
         errors={errors.representativeOfficerIds}
       />
       <CheckGroup
         name="signerOfficerIds"
         legend="Signers"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText="This company has no current officers."
+        emptyText={NO_OFFICERS}
         errors={errors.signerOfficerIds}
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>

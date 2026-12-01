@@ -17,6 +17,10 @@ describe("buildOccurrenceWhere", () => {
     expect(upcoming[0]).toEqual({ operativeExpectedDate: { gt: new Date("2026-12-11T00:00:00Z") } });
   });
 
+  it("gives Cancelled its own tab, so the All count is the sum of the others", () => {
+    expect(buildOccurrenceWhere({ tab: "cancelled", todayDayKey }).status).toBe("CANCELLED");
+  });
+
   it("adds the date range and family on top of the tab, and none for All", () => {
     const where = buildOccurrenceWhere({ tab: "all", todayDayKey, from: "2026-01-01", to: "2026-02-01", familyServiceIds: ["s1"] });
     expect(where.status).toBeUndefined();

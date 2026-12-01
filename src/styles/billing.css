@@ -1,6 +1,4 @@
-/* Billing screens: the coverage banner's tints (the box comes from .li.boxed) and the row actions. */
-.billing-banner { background: var(--amberBg); }
-.billing-banner-ok { background: var(--oakSoft); }
+/* Billing screens: the row actions (the banner tints are shared, in money.css). */
 .row-acts { flex-wrap: nowrap; justify-content: flex-end; }
 .row-acts form { display: contents; }
 .row-acts { gap: 6px; }
@@ -10,5 +8,13 @@
 /* The company name in a billing row opens the row's actions; it looks like the plain bold name. */
 .cell-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .cell-link:hover b { text-decoration: underline; }
+/* The select-all box above the table. */
+.select-all { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2, inherit); }
+/* The lines in the Mark as billed dialog: a short list that scrolls when many are ticked, with the total under it. */
+.bulk-list { max-height: 220px; overflow: auto; margin: 0 0 8px; padding: 0; list-style: none; border: 1px solid var(--line, #ddd); border-radius: 8px; }
+.bulk-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-bottom: 1px solid var(--line, #eee); font-size: 13px; }
+.bulk-list li:last-child { border-bottom: 0; }
+.bulk-list .a { min-width: 0; overflow-wrap: anywhere; }
+.bulk-total { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; margin-bottom: 8px; }
 /* The Select column's header stays visually empty, as in the mockup (its label is for the phone card). */
 .billing-table table.t th:first-child { font-size: 0; }

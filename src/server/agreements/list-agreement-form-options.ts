@@ -2,16 +2,20 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { listTemplates } from "@/server/templates/list-templates";
+import { defaultEngagementTemplateId } from "./default-engagement-template-id";
+import { isEngagementLetterTemplate } from "./is-engagement-letter-template";
 import { loadVariantChoices } from "./load-variant-choices";
 
 export type AgreementFormOptions = {
   templates: { id: string; name: string; wordTemplate: boolean; wordFileMissing: boolean; wordNeeds?: string[] }[];
+  /** The template the form starts on (the master services agreement when there is one), or null when none can be used yet. */
+  defaultTemplateId: string | null;
   variants: { id: string; label: string }[];
   relatedCompanies: { id: string; name: string }[];
   officers: { id: string; name: string; role: string }[];
 };
 
-// The choices for the new-agreement dialog: letter templates, services with a scope of work, the other companies that
+// The choices for the new-agreement dialog: engagement-letter templates only (with the master services agreement chosen first), services with a scope of work, the other companies that
 // can be covered, and the current officers of the primary company who can represent it or sign.
 export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: string): Promise<AgreementFormOptions> {
   await requirePermission(ctx, "billing", "read");
@@ -31,8 +35,10 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
       orderBy: [{ name: "asc" }, { id: "asc" }],
     }),
   ]);
+  const letters = templates.filter(isEngagementLetterTemplate);
   return {
-    templates: templates.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordNeeds: template.wordNeeds })),
+    defaultTemplateId: defaultEngagementTemplateId(letters.map((template) => ({ id: template.id, name: template.name, usable: !template.wordFileMissing && !template.wordNeeds?.length }))),
+    templates: letters.map((template) => ({ id: template.id, name: template.name, wordTemplate: template.wordTemplate, wordFileMissing: template.wordFileMissing, wordNeeds: template.wordNeeds })),
     variants,
     relatedCompanies: companies,
     officers,

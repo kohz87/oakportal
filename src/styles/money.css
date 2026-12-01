@@ -12,6 +12,7 @@
 .money-after { margin-top: 12px; }
 .money-line { display: block; }
 .li.money-source { border: 1.5px solid var(--hair); background: var(--card); }
+.li.money-source-off { opacity: 0.7; cursor: default; }
 .li.money-source-on { border-color: var(--oak); }
 .coa-group { display: flex; flex-direction: column; gap: 4px; }
 .coa-row { flex-wrap: nowrap; }
@@ -32,3 +33,6 @@
 .coa-depth-4 { margin-left: 130px; }
 .coa-depth-5 { margin-left: 154px; }
 .coa-depth-6 { margin-left: 178px; }
+/* The tinted banners above Billing and Exchange rates (the box comes from .li.boxed): amber for something to fix, green when all is well. */
+.billing-banner { background: var(--amberBg); }
+.billing-banner-ok { background: var(--oakSoft); }

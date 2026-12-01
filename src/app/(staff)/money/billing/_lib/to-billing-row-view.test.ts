@@ -10,6 +10,13 @@ const base: OccurrenceDto = {
   billedDate: null, externalReference: null, waiverReason: null, updatedAt: "2026-12-01T00:00:00.000Z",
 };
 
+describe("period wording", () => {
+  it("shows the period in words, not as a stored key", () => {
+    expect(toBillingRowView(base).periodLabel).toBe("Oct 2026");
+    expect(toBillingRowView({ ...base, billingPeriodKey: "YA2026" }).periodLabel).toBe("Year of assessment 2026");
+  });
+});
+
 describe("status wording across screens and the CSV", () => {
   it("gives the screen row and the CSV the same status for every kind of row", () => {
     const rows: OccurrenceDto[] = [

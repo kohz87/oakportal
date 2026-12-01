@@ -392,6 +392,8 @@ src/lib/labels/is-code-file-name.ts — true for a file name that is only a mach
 src/lib/labels/is-code-file-name.test.ts — tests for isCodeFileName
 src/lib/labels/readable-file-name.ts — the name a list shows for a file: code-like names read as category, company and date
 src/lib/labels/readable-file-name.test.ts — tests for readableFileName
+src/lib/labels/billing-period-label.test.ts — Test: billing period keys read as words
+src/lib/labels/billing-period-label.ts — A billing period key as words ("2026-03" is "Mar 2026")
 
 ## src/lib/url
 src/lib/url/first-param.test.ts — Tests for first-param

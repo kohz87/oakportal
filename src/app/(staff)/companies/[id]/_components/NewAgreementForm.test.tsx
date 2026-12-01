@@ -6,7 +6,7 @@ vi.mock("../actions/create-agreement-action", () => ({ createAgreementAction: as
 
 const { NewAgreementForm } = await import("./NewAgreementForm");
 
-const BASE: AgreementFormOptions = { templates: [], variants: [], relatedCompanies: [], officers: [] } as unknown as AgreementFormOptions;
+const BASE: AgreementFormOptions = { defaultTemplateId: null, templates: [], variants: [], relatedCompanies: [], officers: [] } as unknown as AgreementFormOptions;
 const missing = { id: "w1", name: "Engagement letter", wordTemplate: true, wordFileMissing: true };
 const ready = { id: "w2", name: "Consent letter", wordTemplate: true, wordFileMissing: false };
 const plain = { id: "p1", name: "Plain letter", wordTemplate: false, wordFileMissing: false };
@@ -31,9 +31,15 @@ describe("NewAgreementForm templates", () => {
     expect(/<option[^>]*disabled[^>]*>Consent letter/.test(html)).toBe(false);
   });
 
+  it("turns the missing-officers dead end into a link to add one", () => {
+    const html = render([plain]);
+    expect(html).toContain("This company has no current officers.");
+    expect(html).toContain('href="/companies/c1?tab=profile"');
+  });
+
   it("keeps the older wording when there are no templates at all", () => {
     const html = render([]);
-    expect(html).toContain("No templates yet.");
+    expect(html).toContain("No engagement-letter templates yet. Mark one in Setup › Templates.");
     expect(html).not.toContain("Word files for all templates");
   });
 });

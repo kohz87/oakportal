@@ -18,7 +18,7 @@ export function BillingRowActions({ row }: BillingRowActionsProps) {
   return (
     <span className="acts row-acts">
       <Button size="sm" onClick={() => setOpen(true)}>Waive</Button>
-      <WaiveDialog open={open} onClose={close} occurrenceId={row.id} summary={row.companyName} />
+      <WaiveDialog open={open} onClose={close} occurrenceId={row.id} row={row} />
     </span>
   );
 }

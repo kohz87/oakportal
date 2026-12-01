@@ -9,7 +9,8 @@ export function BillingSelectionProvider({ children }: { children: ReactNode }) 
   const toggle = useCallback((id: string) => {
     setSelected((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   }, []);
+  const setAll = useCallback((ids: string[]) => setSelected(ids), []);
   const clear = useCallback(() => setSelected([]), []);
-  const value = useMemo(() => ({ selected, toggle, clear }), [selected, toggle, clear]);
+  const value = useMemo(() => ({ selected, toggle, setAll, clear }), [selected, toggle, setAll, clear]);
   return <BillingSelectionContext.Provider value={value}>{children}</BillingSelectionContext.Provider>;
 }

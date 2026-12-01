@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { TextInput } from "@/components/ui";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 
@@ -8,7 +8,7 @@ export interface CheckGroupProps {
   name: string;
   legend: string;
   options: readonly { value: string; label: string }[];
-  emptyText: string;
+  emptyText: ReactNode;
   /** Shown under a search that matches nothing, for example "No company matches." */
   noMatchText?: string;
   /** For a long list: a search box above it, the ticked rows first, and only a few of the others until the person types. */
