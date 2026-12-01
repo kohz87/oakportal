@@ -17,8 +17,8 @@ export const markDeadlineFiledProposalTool = defineMcpTool({
   run: async (ctx, args) => {
     await requirePermission(ctx, "deadlines", "update");
     const row = await findDeadlineOrThrow(getScopedDb(ctx), args.deadlineId);
-    if (row.status !== "OPEN") throw new ConflictError("Only an open deadline can be closed.");
-    // The due day and period are in the title and the field label, so the approver sees which occurrence will be closed.
+    if (row.status !== "OPEN") throw new ConflictError("Only an open deadline can be marked as filed.");
+    // The due day and period are in the title and the field label, so the approver sees which occurrence will be marked as filed.
     const dueDay = row.operativeDueDate.toISOString().slice(0, 10);
     const period = row.obligationPeriodKey ?? (row.financialPeriodEnd ? "period ending " + row.financialPeriodEnd.toISOString().slice(0, 10) : null);
     const which = row.milestoneKey + " due " + dueDay + (period ? ", " + period : "");

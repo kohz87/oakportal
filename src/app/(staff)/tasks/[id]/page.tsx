@@ -5,7 +5,6 @@ import { HandToScoreSlot } from "@/components/score/HandToScoreSlot";
 import { ScoreWorkingSlot } from "@/components/score/ScoreWorkingSlot";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
-import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { formatDate } from "@/lib/time/format";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { loadCompanyChoices } from "../../_shared/load-company-choices";
@@ -79,13 +78,11 @@ export default async function Page({ params }: PageProps) {
           {current && OPEN_STATUSES.includes(task.status) ? (
             <CurrentStageCard stage={current} companies={companyOptions} scoreOn={scoreOn} approvalMode={approvalMode} taskHasDueDate={task.dueDate !== null || task.deadlineOccurrenceId !== null} isLast={isLastRequiredStage(stages, current)} />
           ) : null}
+          {/* Owner, due date and priority are in the form below, so they show once; only what the form cannot change is listed here. */}
           <Card title="Task details">
             <KeyValue
               pairs={[
                 ["Status", <Pill key="status" tone={status.tone}>{status.label}</Pill>],
-                ["Owner", task.owner?.name ?? "Unassigned"],
-                ["Due", task.dueDate ? formatDate(task.dueDate) : "No date"],
-                ["Priority", humanizeEnum(task.priority)],
                 ["Created", formatDate(task.createdAt)],
               ]}
             />

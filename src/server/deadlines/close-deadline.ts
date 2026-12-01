@@ -16,7 +16,7 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "deadlines", "update");
   const scoped = getScopedDb(ctx);
   const before = await findDeadlineOrThrow(scoped, data.deadlineId);
-  if (before.status !== "OPEN") throw new ConflictError("Only an open deadline can be closed.");
+  if (before.status !== "OPEN") throw new ConflictError("Only an open deadline can be marked as filed.");
   if (data.proofFileId) await assertProofFileRecordAllowed(ctx, scoped, before.id, data.proofFileId);
   if (ctx.actor === "agent") {
     return proposeServiceChange(
@@ -28,7 +28,7 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
         proofNote: data.proofNote ?? null,
         proofFileId: data.proofFileId ?? null,
       },
-      "Drafted by " + (ctx.actorName ?? "agent") + ": close " + before.milestoneKey + " deadline",
+      "Drafted by " + (ctx.actorName ?? "agent") + ": mark " + before.milestoneKey + " deadline as filed",
     );
   }
   return scoped.$transaction(async (tx) => {
@@ -43,13 +43,13 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
         closedProofFileId: data.proofFileId ?? null,
       },
     });
-    if (claimed.count === 0) throw new ConflictError("Only an open deadline can be closed.");
+    if (claimed.count === 0) throw new ConflictError("Only an open deadline can be marked as filed.");
     const row = await tx.deadlineOccurrence.findFirstOrThrow({ where: { id: before.id } });
     await writeAudit(tx, ctx, {
       action: "DEADLINE_CLOSED",
       resource: "deadlines",
       resourceId: row.id,
-      summary: "Closed " + row.milestoneKey + " deadline with proof",
+      summary: "Marked " + row.milestoneKey + " deadline as filed with proof",
       before: { status: before.status },
       after: { status: row.status, closedProofFileId: row.closedProofFileId, hasProofNote: Boolean(row.closedProofNote) },
     });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deadlineSortSchema } from "./deadline-sort-keys";
 
 export const DEADLINE_STATUSES = ["OPEN", "COMPLETED", "WAIVED", "CANCELLED"] as const;
 export const FILING_RESPONSIBILITIES = ["OAKCLOUD", "CLIENT", "EXTERNAL_PROVIDER", "UNCONFIRMED"] as const;
@@ -31,6 +32,8 @@ export const listDeadlinesSchema = z
     ...filterFields,
     page: z.number().int().min(1).default(1),
     limit: z.number().int().min(1).max(200).default(50),
+    // A column order for the table. Without it the list is earliest due first.
+    sort: deadlineSortSchema.optional(),
   })
   .refine((v) => !v.from || !v.to || v.from <= v.to, { message: "From must be on or before to", path: ["to"] });
 
@@ -93,7 +96,7 @@ export const closeDeadlineWithProofSchema = z
     proofFile: proofFileInputSchema.optional(),
   })
   .refine((v) => Boolean(v.proofNote) || Boolean(v.proofFile), {
-    message: "Closing needs proof: a note or a file.",
+    message: "Marking as filed needs proof: a note or a file.",
     path: ["proofNote"],
   });
 
@@ -104,7 +107,7 @@ export const closeDeadlineSchema = z
     proofFileId: idInput.optional(),
   })
   .refine((v) => Boolean(v.proofNote) || Boolean(v.proofFileId), {
-    message: "Closing needs proof: a note or a file.",
+    message: "Marking as filed needs proof: a note or a file.",
     path: ["proofNote"],
   });
 

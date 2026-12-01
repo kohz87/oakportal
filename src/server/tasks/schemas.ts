@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
+import { taskSortSchema } from "./task-sort-keys";
 
 const TASK_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED", "COMPLETED", "CANCELLED"] as const;
 const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
@@ -54,6 +55,9 @@ export const listTasksSchema = z.object({
   search: z.string().trim().max(200).optional(),
   dueFrom: dateOnlySchema.optional(),
   dueTo: dateOnlySchema.optional(),
+  // Leaves cancelled tasks out unless a status is asked for (the "All" view of the tasks table). Off by default so other callers see every task.
+  hideCancelled: z.boolean().optional(),
+  sort: taskSortSchema.optional(),
   page: z.number().int().min(1).default(1),
   limit: z.number().int().min(1).max(200).default(50),
 }).strict();

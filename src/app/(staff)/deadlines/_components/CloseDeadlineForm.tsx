@@ -19,7 +19,7 @@ export function CloseDeadlineForm({ deadlineId }: { deadlineId: string }) {
       </Field>
       <FormError state={state} />
       <div className="acts">
-        <Button type="submit" variant="primary" disabled={pending}>Close with proof</Button>
+        <Button type="submit" variant="primary" disabled={pending}>Save as filed</Button>
       </div>
     </form>
   );

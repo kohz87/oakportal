@@ -17,7 +17,7 @@ export async function closeDeadlineWithProof(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(closeDeadlineWithProofSchema, input);
   await requirePermission(ctx, "deadlines", "update");
   const before = await findDeadlineOrThrow(getScopedDb(ctx), data.deadlineId);
-  if (before.status !== "OPEN") throw new ConflictError("Only an open deadline can be closed.");
+  if (before.status !== "OPEN") throw new ConflictError("Only an open deadline can be marked as filed.");
   if (!data.proofFile) return closeDeadline(ctx, { deadlineId: data.deadlineId, proofNote: data.proofNote });
   if (ctx.actor === "agent") {
     throw new ValidationError("Agents cannot upload proof files.", { proofFile: ["Add a proof note instead."] });

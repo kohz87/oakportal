@@ -151,6 +151,9 @@ src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reope
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.test.tsx — Test for the count
+src/app/(staff)/deadlines/_components/DeadlineCalendarNav.tsx — Previous month, the month on show, next month, and a way back to this month
+src/app/(staff)/deadlines/_components/DeadlineCalendarSection.tsx — The calendar view: one month at a time (the month in the address, the current month by default), with month links and an
+src/app/(staff)/deadlines/_components/DeadlineOverdueStrip.tsx — Late filings are due on days before today, so they may sit outside the month on show
 
 ## src/app/(staff)/deadlines/_lib
 src/app/(staff)/deadlines/_lib/calendar-chip-tone.test.ts — test
@@ -594,6 +597,8 @@ src/app/(staff)/pipelines/_components/PipelineBuilder.tsx — Builder card plus 
 src/app/(staff)/pipelines/_components/PipelineCardMenu.tsx — Per-card "…" menu: Open, Duplicate, Archive
 src/app/(staff)/pipelines/_components/PublishVersionButton.test.tsx — Tests for the Publish version button
 src/app/(staff)/pipelines/_components/PublishVersionButton.tsx — Publish on a draft: confirms first, and is off with no stages
+src/app/(staff)/pipelines/_components/DuplicatePipelineButton.test.tsx — Tests for DuplicatePipelineButton
+src/app/(staff)/pipelines/_components/DuplicatePipelineButton.tsx — Duplicate for one named pipeline: asks first, then a "Copy created" toast
 src/app/(staff)/pipelines/_lib/parse-limit-days.ts — Reads and validates a stage's time limit in days
 src/app/(staff)/pipelines/_lib/parse-limit-days.test.ts — Tests for the stage time limit parser
 src/app/(staff)/pipelines/_lib/stage-chart-line.ts — Chart line text: average days and the stage limit
@@ -610,11 +615,28 @@ src/app/(staff)/tasks/_lib/pick-board-pipeline.ts — Picks the pipeline the boa
 src/app/(staff)/tasks/_lib/task-board-pipeline-href.test.ts — Link and filter tests
 src/app/(staff)/tasks/_lib/drawer-note.test.ts — Tests for it
 src/app/(staff)/tasks/_lib/drawer-note.ts — Drawer line that gives the reason, not the status again
+src/app/(staff)/tasks/_lib/is-quick-chip-status.test.ts — Tests for is-quick-chip-status
+src/app/(staff)/tasks/_lib/is-quick-chip-status.ts — True when the status filter is just what a quick chip shows as on (the "In progress" chip), so it needs no second removable chip
+src/app/(staff)/tasks/_lib/task-quick-chips.ts — The quick filter chips above the list (the other two quick filters live in the "..." filters menu)
 src/app/(staff)/services/_components/EditServiceDialog.tsx — Edit service button and its dialog
 src/app/(staff)/services/_components/EditServiceForm.tsx — Edit service form: status change and the hint
 src/app/(staff)/services/_components/ServicesArchivedMenu.tsx — "…" menu in the services card toolbar holding the Archived view link
+src/app/(staff)/services/_components/SetupDeadlinesButton.tsx — "Set up deadlines for this service": opens a dialog that first shows what would be added and linked (a dry run, nothing is saved)
 src/app/(staff)/services/actions/change-service-status-action.ts — saves the Edit service dialog: resume, pause or end a service
+src/app/(staff)/services/actions/preview-service-deadlines-action.ts — What setting up a service's deadlines would do, for the confirm dialog
+src/app/(staff)/services/actions/setup-service-deadlines-action.ts — The panel's "Set up deadlines for this service" after the person confirmed: adds the service's deadlines and links the client's
+src/app/(staff)/services/actions/owner-changed.test.ts — Tests for owner-changed
+src/app/(staff)/services/actions/owner-changed.ts — True when the Edit service form carried an Owner field and it now differs from the owner the form opened with
 src/app/(staff)/services/_lib/next-deadline-label.ts — Next deadline cell text: "AGM, 31 Dec 2026", "AR overdue" or "None"
+src/app/(staff)/services/_lib/count-phrase.ts — "1 deadline" or "3 deadlines"
+src/app/(staff)/services/_lib/service-owner-options.test.ts — Tests for service-owner-options
+src/app/(staff)/services/_lib/service-owner-options.ts — The Owner choices on Edit service: "No owner" (the word the warning uses) then every workspace member
+src/app/(staff)/services/_lib/service-sort-value.test.ts — Tests for service-sort-value
+src/app/(staff)/services/_lib/service-sort-value.ts — What a service row sorts on under a column key: the words the table shows (status, cadence), days for the two date columns, and
+src/app/(staff)/services/_lib/setup-outcome-text.test.ts — Tests for setup-outcome-text
+src/app/(staff)/services/_lib/setup-outcome-text.ts — The toast after setting up a service's deadlines: what was done, or that nothing needed doing
+src/app/(staff)/services/_lib/setup-preview-lines.test.ts — Tests for setup-preview-lines
+src/app/(staff)/services/_lib/setup-preview-lines.ts — What setting up a service's deadlines will do, one plain line each (only what is not zero)
 src/app/(staff)/setup/rules/_lib/describe-business-day.test.ts — Tests for describeBusinessDay
 src/app/(staff)/setup/rules/_lib/describe-business-day.ts — The Business-day adjustment line of a rule
 src/app/(staff)/setup/rules/_lib/derive-milestone-key.test.ts — Test for it
@@ -628,8 +650,13 @@ src/app/(staff)/tasks/_components/TaskDrawerActions.tsx — Drawer action row: o
 src/app/(staff)/tasks/_components/TaskDrawerClose.tsx — Close button in the drawer header
 src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task drawer (only rendered when it holds something)
 src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
+src/app/(staff)/tasks/_components/TaskCapNote.test.tsx — Tests for TaskCapNote
+src/app/(staff)/tasks/_components/TaskCapNote.tsx — Shown when sorting by a column the database cannot order cut the list at the cap
 src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table
 src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps
+src/app/(staff)/deadlines/_lib/check-deadline-hint.ts — What the "Check this deadline" badge means, shown as its hover text
+src/app/(staff)/deadlines/_lib/shift-month.test.ts — Tests for shift-month
+src/app/(staff)/deadlines/_lib/shift-month.ts — The "YYYY-MM" month this many months after (or, when negative, before) the given one
 src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.ts — true when finishing the current stage finishes the task (optional and skipped stages ignored)
 src/app/(staff)/tasks/[id]/_lib/is-last-required-stage.test.ts — tests isLastRequiredStage
 src/app/(staff)/pipelines/[id]/_components/StageSettingsFields.tsx — the builder's settings fields for the new stage types (form, documents, approver, service, date, instruction)

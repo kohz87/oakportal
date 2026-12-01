@@ -1,4 +1,7 @@
+import { readSort } from "@/lib/sort/read-sort";
+import type { SortState } from "@/lib/sort/sort-types";
 import { dateRangeMessage } from "@/lib/validation/date-range-message";
+import { DEADLINE_SORT_KEYS } from "@/server/deadlines/deadline-sort-keys";
 import { DEADLINE_STATUSES } from "@/server/deadlines/schemas";
 import { first } from "./first-search-value";
 import { readRules } from "./read-rules";
@@ -27,6 +30,10 @@ export type DeadlineSearch = {
   check?: boolean;
   // Filing types picked with the chips, by rule code.
   rules?: string[];
+  // The calendar's month ("YYYY-MM"); the current month when left out.
+  month?: string;
+  // The table's column order, from ?sort= and ?dir=.
+  sort?: SortState;
   page: number;
   deadline?: string;
 };
@@ -59,6 +66,8 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     pending: first(raw.pending) === "1" ? true : undefined,
     check: first(raw.check) === "1" ? true : undefined,
     rules: readRules(first(raw.rules)),
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(first(raw.month) ?? "") ? first(raw.month) : undefined,
+    sort: readSort(raw, DEADLINE_SORT_KEYS),
     page: Number.isFinite(page) && page >= 1 ? Math.min(page, 10000) : 1,
     deadline: first(raw.deadline),
   };

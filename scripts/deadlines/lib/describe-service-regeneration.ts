@@ -1,11 +1,11 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { countServicePlanEffect } from "../../../src/server/client-services/count-service-plan-effect";
 import { draftVariantRuleRows } from "../../../src/server/client-services/draft-variant-rule-rows";
 import { excludeMatchedFromPlan } from "../../../src/server/client-services/exclude-matched-from-plan";
 import { findCompanyDeadlineMatches } from "../../../src/server/client-services/find-company-deadline-matches";
 import { planServiceDeadlines } from "../../../src/server/client-services/plan-service-deadlines";
 import { CALCULATION_FAILED_PREFIX } from "../../../src/server/client-services/sync-rule-calculation-state";
-import { countPlanEffect } from "./count-plan-effect";
 import type { ServiceRegenerationEntry } from "./regenerate-report-types";
 
 // The dry run for one service: the same plan the reconcile builds (with the variant's rule rows standing in when the service
@@ -36,7 +36,7 @@ export async function describeServiceRegeneration(ctx: Ctx, clientServiceId: str
   if (plan.rules.length === 0) entry.reasons.push("NO_PLANNABLE_RULES");
   const matches = await findCompanyDeadlineMatches(scoped, plan.service.companyId, clientServiceId, plan.planned, claimedIds);
   const held = new Set([...matches.matchedKeys, ...matches.nearMisses.map((n) => n.key)]);
-  const effect = await countPlanEffect(ctx, clientServiceId, excludeMatchedFromPlan(plan.planned, held));
+  const effect = await countServicePlanEffect(ctx, clientServiceId, excludeMatchedFromPlan(plan.planned, held));
   Object.assign(entry, effect, { linked: matches.openIds.length, linkedIds: matches.openIds, nearMissIds: matches.nearMisses.map((n) => n.deadlineId) });
   if (matches.nearMisses.length > 0) entry.reasons.push("CLOSE_MATCHES_HELD_BACK");
   if (entry.reasons.length === 0 && effect.created === 0 && entry.linked === 0 && entry.rulesAttached === 0) entry.reasons.push("NOTHING_TO_ADD");

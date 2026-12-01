@@ -22,6 +22,16 @@ describe("services search", () => {
     expect(servicesHref({ status: "ended" }, { status: "active" })).toBe("/services");
   });
 
+  it("reads the column sort, ignores unknown columns, and keeps it in every address", () => {
+    expect(parseServicesSearch({ sort: "family", dir: "desc" }).sort).toEqual({ key: "family", dir: "desc" });
+    expect(parseServicesSearch({ sort: "family" }).sort).toEqual({ key: "family", dir: "asc" });
+    expect(parseServicesSearch({ sort: "billing" }).sort).toBeUndefined();
+    expect(parseServicesSearch({}).sort).toBeUndefined();
+    expect(servicesHref({ sort: { key: "next", dir: "asc" } }, { service: "s1" })).toBe("/services?sort=next&service=s1");
+    expect(servicesHref({ q: "Kopi", sort: { key: "start", dir: "desc" }, page: 2 }, { service: undefined })).toBe("/services?q=Kopi&sort=start&dir=desc&page=2");
+    expect(servicesHref({ sort: { key: "status", dir: "asc" }, page: 3 }, { family: "Payroll" })).toBe("/services?family=Payroll&sort=status");
+  });
+
   it("keeps the page when a service opens or closes, and starts at page 1 when the search, status or family changes", () => {
     expect(parseServicesSearch({ page: "3" }).page).toBe(3);
     expect(parseServicesSearch({ page: "x" }).page).toBeUndefined();

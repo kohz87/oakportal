@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink, InlineSearch, PageHead, Pager, type SelectOption } from "@/components/ui";
+import { ButtonLink, InlineSearch, PageHead, Pager, withSort, type SelectOption } from "@/components/ui";
+import { readSort } from "@/lib/sort/read-sort";
+import { TASK_SORT_KEYS } from "@/server/tasks/task-sort-keys";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
@@ -15,6 +17,7 @@ import { firstParam } from "@/lib/url/first-param";
 import { NewTaskButton } from "./_components/NewTaskButton";
 import { TaskDrawerBody } from "./_components/TaskDrawerBody";
 import { TaskDrawerFrame } from "./_components/TaskDrawerFrame";
+import { TaskCapNote } from "./_components/TaskCapNote";
 import { TaskBoard } from "./_components/TaskBoard";
 import { TaskActiveFilters } from "./_components/TaskActiveFilters";
 import { TaskFilterBar } from "./_components/TaskFilterBar";
@@ -46,6 +49,8 @@ export default async function Page({ searchParams }: PageProps) {
   const taskId = firstParam(rawSearch.task)?.trim() || undefined;
   const ctx = await requireCtx();
   const filters = { ...parsed, companyId: parsed.companyId ? await liveCompanyId(ctx, parsed.companyId) : await readCompanyScope(ctx) };
+  // Only the table sorts; the board keeps its own columns and order.
+  const sort = filters.view === "board" ? undefined : readSort(rawSearch, TASK_SORT_KEYS);
   const canPipelines = await hasPermission(ctx, "pipelines", "read");
   const pageSize = filters.view === "board" ? BOARD_PAGE_SIZE : TABLE_PAGE_SIZE;
   // The board shows one pipeline: its chips count every matching task, and only that pipeline's tasks are paged.
@@ -61,6 +66,9 @@ export default async function Page({ searchParams }: PageProps) {
       companyId: filters.companyId,
       ownerId: filters.ownerId,
       search: filters.q || undefined,
+      // The table leaves cancelled tasks out of its list unless Status says Cancelled; the board has a Cancelled column of its own.
+      hideCancelled: filters.view !== "board",
+      sort,
       limit: pageSize,
       page,
     }),
@@ -78,7 +86,9 @@ export default async function Page({ searchParams }: PageProps) {
   const defaultCompanyId = companyOptions?.some((option) => typeof option !== "string" && option.value === filters.companyId) ? filters.companyId : undefined;
   // The signed-in person owns a new task unless someone else is picked (mockup: Owner defaults to the signed-in user).
   const defaultOwnerId = ownerOptions.some((option) => typeof option !== "string" && option.value === ctx.userId) ? (ctx.userId ?? undefined) : undefined;
-  const hrefBase = buildTaskListHref(filters.view === "board" ? { ...filters, pipeline: boardPick.selected ?? undefined } : filters);
+  const listHref = buildTaskListHref(filters.view === "board" ? { ...filters, pipeline: boardPick.selected ?? undefined } : filters);
+  // Rows, the drawer and the pager keep the table's order; the header links sort from the plain list link.
+  const hrefBase = withSort(listHref, sort);
   const search = (
     <Suspense fallback={null}>
       <InlineSearch maxLength={200} placeholder="Search tasks" />
@@ -128,6 +138,7 @@ export default async function Page({ searchParams }: PageProps) {
             searchText={filters.q}
             filterLabels={taskFilterLabels(filters, companyOptions, ownerOptions)}
             clearHref={clearCompanyScopeHref(buildTaskListHref({ view: filters.view }))}
+            sort={{ current: sort, baseHref: listHref, presorted: true }}
           />
         </section>
       )}
@@ -136,6 +147,7 @@ export default async function Page({ searchParams }: PageProps) {
           <TaskDrawerBody taskId={taskId} closeHref={hrefBase} />
         </TaskDrawerFrame>
       ) : null}
+      {list.capped ? <TaskCapNote /> : null}
       <Pager page={page} pageSize={pageSize} total={list.total} baseHref={hrefBase} noun={["task", "tasks"]} />
     </>
   );

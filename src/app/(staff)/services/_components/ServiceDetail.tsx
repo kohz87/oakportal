@@ -5,7 +5,9 @@ import { applicabilityView } from "../_lib/applicability-view";
 import { cadenceLabel } from "../../setup/catalog/_lib/cadence-label";
 import { serviceStatusView } from "../_lib/service-status";
 import type { ServiceCycleGroup } from "../_lib/group-service-cycles";
+import type { SelectOption } from "@/components/ui";
 import { EndServiceForm } from "./EndServiceForm";
+import { SetupDeadlinesButton } from "./SetupDeadlinesButton";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 import { EditServiceDialog } from "./EditServiceDialog";
 import { FoldPanel } from "../../_shared/FoldPanel";
@@ -24,10 +26,15 @@ export interface ServiceDetailProps {
   parameterSets: ParameterSet[];
   /** An archived service: facts, rules and deadlines only, no editing or ending. */
   readOnly?: boolean;
+  /** The client's owner and the choices for it; without choices Edit service has no Owner field. */
+  ownerUserId?: string | null;
+  ownerOptions?: readonly SelectOption[];
+  /** Shows "Set up deadlines for this service" (the person may update services and create deadlines). */
+  canSetUpDeadlines?: boolean;
 }
 
 // The service drawer body: facts, rules, parameters, cycles, the next deadlines, and ending the service.
-export function ServiceDetail({ service, companyName, cycles, nextDeadlines, parameterSets, readOnly = false }: ServiceDetailProps) {
+export function ServiceDetail({ service, companyName, cycles, nextDeadlines, parameterSets, readOnly = false, ownerUserId = null, ownerOptions, canSetUpDeadlines = false }: ServiceDetailProps) {
   const status = serviceStatusView(service.status);
   const withFields = readOnly ? [] : parameterSets.filter((set) => set.definitions.length > 0);
   return (
@@ -48,7 +55,10 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
             serviceName={service.serviceName}
             status={service.status}
             startDay={storedDayKey(service.startDate)}
+            ownerUserId={ownerUserId}
+            ownerOptions={ownerOptions}
           />
+          {canSetUpDeadlines && service.status === "ACTIVE" ? <SetupDeadlinesButton serviceId={service.id} /> : null}
         </div>
       ) : null}
       <KeyValue
@@ -91,7 +101,7 @@ export function ServiceDetail({ service, companyName, cycles, nextDeadlines, par
       <ServiceCycles cycles={cycles} />
       <ServiceNextDeadlines deadlines={nextDeadlines} />
       {!readOnly && service.status !== "ENDED" ? (
-        <Card title="End service" subtitle="Open deadlines after the end date are cancelled">
+        <Card title="End this service" subtitle="Open deadlines after the end date are cancelled. The history is kept.">
           <FoldPanel label="End service">
             <EndServiceForm clientServiceId={service.id} />
           </FoldPanel>

@@ -20,6 +20,12 @@ describe("deadlineHref", () => {
     expect(deadlineHref(current)).toBe("/deadlines?view=table&deadline=d1");
   });
 
+  it("keeps the table sort and the calendar month, and leaves out an ascending direction", () => {
+    expect(deadlineHref(base, { sort: { key: "due", dir: "asc" } })).toBe("/deadlines?view=table&sort=due");
+    expect(deadlineHref(base, { sort: { key: "company", dir: "desc" }, month: "2027-01", page: 2 })).toBe("/deadlines?view=table&month=2027-01&sort=company&dir=desc&page=2");
+    expect(deadlineHref({ ...base, sort: { key: "due", dir: "asc" } }, { sort: undefined })).toBe("/deadlines?view=table");
+  });
+
   it("writes the overdue filter as overdue=1", () => {
     expect(deadlineHref(base, { overdue: true, status: "OPEN" })).toBe("/deadlines?view=table&status=OPEN&overdue=1");
   });

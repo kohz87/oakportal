@@ -1,26 +1,20 @@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
-import { defaultWindow } from "../_lib/default-window";
-import { loadHolidayNames } from "../_lib/load-holiday-names";
-import { monthKeysIn } from "../_lib/month-keys-in";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
-import { getDeadlineCalendar } from "@/server/deadlines/get-deadline-calendar";
 import { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
 import { getDeadlineWorkload } from "@/server/deadlines/get-deadline-workload";
 import { listDeadlines } from "@/server/deadlines/list-deadlines";
 import { sgToday } from "@/lib/deadlines/sg-today";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
-import { DeadlineCalendarView } from "./DeadlineCalendarView";
+import { DeadlineCalendarSection } from "./DeadlineCalendarSection";
 import { DeadlineMatrixView } from "./DeadlineMatrixView";
 import { DeadlineTableView } from "./DeadlineTableView";
 import { DeadlineWorkloadView } from "./DeadlineWorkloadView";
 import { ViewError } from "./ViewError";
 
-// Loads the data for the chosen view and renders it. Matrix, calendar and workload need a date range; the table does not.
+// Loads the data for the chosen view and renders it. The calendar shows one month (or the From and To range); the other views take no range.
 export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
   const ctx = await requireCtx();
-  const defaults = defaultWindow(storedDayKey(sgToday()));
-  const range = { from: search.from ?? defaults.from, to: search.to ?? defaults.to };
   const filters = {
     status: search.status ? [search.status] : undefined,
     companyId: search.companyId,
@@ -35,13 +29,11 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
   };
   try {
     if (search.view === "table") {
-      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50 });
+      const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50, sort: search.sort });
       return <DeadlineTableView data={data} search={search} />;
     }
     if (search.view === "calendar") {
-      const data = await getDeadlineCalendar(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, ...range });
-      const holidays = await loadHolidayNames(ctx);
-      return <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} holidays={holidays} todayKey={storedDayKey(sgToday())} />;
+      return <DeadlineCalendarSection ctx={ctx} search={search} query={{ ...filters, ...overdueOnly, ...unconfirmedOnly }} todayKey={storedDayKey(sgToday())} />;
     }
     if (search.view === "workload") {
       // Workload counts every open deadline by owner; it takes no date range.

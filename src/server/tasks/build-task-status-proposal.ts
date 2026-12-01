@@ -12,10 +12,11 @@ export function buildTaskStatusProposal(
   stages: readonly TransitionStage[],
   action: TaskStatusAction,
   reason: string | null,
+  previous: TaskStatus | null = null,
 ): AgentProposalInput {
   if (action === "fail" && !reason) throw new ValidationError("Give the reason the task failed.");
   if (action === "cancel" && !reason) throw new ValidationError("Give the reason for cancelling the task.");
-  const next = nextTaskStatus(task.status, action, stages);
+  const next = nextTaskStatus(task.status, action, stages, previous);
   return {
     resource: "tasks",
     title: "Task status: " + task.title.slice(0, 200),

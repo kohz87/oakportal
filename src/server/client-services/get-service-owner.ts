@@ -7,6 +7,8 @@ export interface ServiceOwner {
   companyName: string;
   /** True when the service was removed (soft-deleted); it is then shown read-only. */
   archived: boolean;
+  /** The client's owner (a user id), or null when it has none. */
+  ownerUserId: string | null;
 }
 
 // Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed. The drawer
@@ -19,7 +21,7 @@ export async function getServiceOwner(ctx: Ctx, serviceId: string): Promise<Serv
     select: { companyId: true, deletedAt: true },
   });
   if (!service) return null;
-  const company = await scoped.company.findFirst({ where: { id: service.companyId }, select: { name: true } });
+  const company = await scoped.company.findFirst({ where: { id: service.companyId }, select: { name: true, ownerUserId: true } });
   if (!company) return null;
-  return { companyId: service.companyId, companyName: company.name, archived: service.deletedAt !== null };
+  return { companyId: service.companyId, companyName: company.name, archived: service.deletedAt !== null, ownerUserId: company.ownerUserId };
 }

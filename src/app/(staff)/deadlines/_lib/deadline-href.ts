@@ -17,6 +17,9 @@ export function deadlineHref(current: DeadlineSearch, changes: DeadlineHrefChang
     ["pending", next.pending ? "1" : undefined],
     ["check", next.check ? "1" : undefined],
     ["rules", next.rules && next.rules.length > 0 ? next.rules.join(",") : undefined],
+    ["month", next.month],
+    ["sort", next.sort?.key],
+    ["dir", next.sort?.dir === "desc" ? "desc" : undefined],
     ["page", next.page > 1 ? String(next.page) : undefined],
     ["deadline", next.deadline],
   ];

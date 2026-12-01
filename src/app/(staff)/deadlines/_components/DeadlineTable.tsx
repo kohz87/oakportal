@@ -1,5 +1,6 @@
-import { ButtonLink, DataTable, Pill, type DataColumn } from "@/components/ui";
+import { ButtonLink, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import type { DeadlineTableRow } from "../_lib/to-table-row";
+import { CHECK_DEADLINE_HINT } from "../_lib/check-deadline-hint";
 
 const COLUMNS: DataColumn<DeadlineTableRow>[] = [
   { key: "company", label: "Company", render: (row) => <b>{row.company}</b> },
@@ -9,15 +10,16 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
     label: "Period",
     render: (row) => (
       <>
-        {row.period} {row.provisional ? <Pill tone="amber">Check this deadline</Pill> : null}
+        {row.period} {row.provisional ? <Pill tone="amber" title={CHECK_DEADLINE_HINT}>Check this deadline</Pill> : null}
       </>
     ),
   },
   { key: "due", label: "Due", width: "nowrap" },
-  { key: "statusLabel", label: "Status", width: "nowrap", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
+  { key: "status", label: "Status", width: "nowrap", render: (row) => <Pill tone={row.statusTone}>{row.statusLabel}</Pill> },
   {
     key: "action",
     label: "Action",
+    sortable: false,
     render: (row) =>
       row.status === "COMPLETED" ? (
         <span className="mut">Proof attached</span>
@@ -32,12 +34,13 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
 ];
 
 // The deadline table (mockup tools:false: no tools row, no column chooser).
-export function DeadlineTable({ rows }: { rows: DeadlineTableRow[] }) {
+export function DeadlineTable({ rows, sort }: { rows: DeadlineTableRow[]; sort: DataTableSort }) {
   return (
     <section className="card">
       <DataTable
         columns={COLUMNS}
         rows={rows}
+        sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => row.href}
         emptyText="No deadlines match these filters"

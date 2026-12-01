@@ -1935,6 +1935,10 @@ src/app/(staff)/_shared/use-kept-form.test.tsx — Checks a form posts, skips br
 src/app/(staff)/_shared/use-reveal-new-row.ts — After a save that added a row, scrolls the new row (found by the id the action returns) into view
 src/app/(staff)/_shared/use-saved-toast.ts — The one "it worked" toast for a form result (useKeptForm takes the same text as its third argument)
 src/app/(staff)/pipelines/_lib/read-stage-form.test.ts — Tests for reading and checking the stage form
+src/app/(staff)/pipelines/_lib/stage-count-text.test.ts — Tests for stage-count-text
+src/app/(staff)/pipelines/_lib/stage-count-text.ts — "1 stage" or "3 stages"
+src/app/(staff)/pipelines/_lib/stage-detail-parts.test.ts — Tests for stage-detail-parts
+src/app/(staff)/pipelines/_lib/stage-detail-parts.ts — The small print under a stage name in the draft: required or not, time limit, branch, description and checklist
 src/app/(staff)/contacts/actions/base-contact-errors.test.ts — Tests for the contact's own field messages
 src/app/(staff)/contacts/actions/possible-match-failure.ts — The form result that says an existing contact looks like the one being added
 src/app/(staff)/contacts/actions/read-possible-matches.ts — Reads the possible matches out of a form result, if it has any

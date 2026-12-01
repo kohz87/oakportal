@@ -1,14 +1,15 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { isWorkedOnDeadline } from "@/lib/deadlines/is-worked-on-deadline";
-import { RECONCILE_CANCEL_REASON } from "../../../src/server/client-services/apply-cycle-plan-diff";
-import type { CyclePlan } from "../../../src/server/client-services/build-cycle-plan";
+import { RECONCILE_CANCEL_REASON } from "./apply-cycle-plan-diff";
+import type { CyclePlan } from "./build-cycle-plan";
 
+// The one plan-effect count: the service panel's setup preview and the regeneration script (scripts/deadlines/lib) both use it.
 // What applying this plan to the service would change, from what the service holds now, counted the way the diff counts.
 // created: planned deadlines with no row yet, and rows an earlier run cancelled that are planned again. redated: open rows whose
 // calculated date moves or whose operative date follows. cancelled: open rows (of rules that calculated) no longer planned.
 // kept: those among them staff worked on, which stay open. Reads only.
-export async function countPlanEffect(ctx: Ctx, clientServiceId: string, planned: CyclePlan): Promise<{ created: number; redated: number; cancelled: number; kept: number }> {
+export async function countServicePlanEffect(ctx: Ctx, clientServiceId: string, planned: CyclePlan): Promise<{ created: number; redated: number; cancelled: number; kept: number }> {
   const scoped = getScopedDb(ctx);
   const cycles = await scoped.serviceCycle.findMany({
     where: { clientServiceId, origin: "RULE", generationKey: "BASE" },

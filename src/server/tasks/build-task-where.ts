@@ -14,6 +14,8 @@ export type TaskListFilters = {
   search?: string;
   dueFrom?: Date;
   dueTo?: Date;
+  /** Leaves cancelled tasks out unless a status is asked for. */
+  hideCancelled?: boolean;
 };
 
 const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"];
@@ -23,6 +25,7 @@ export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: stri
   // Tasks of a soft-deleted company are hidden; tasks with no company stay.
   const and: Prisma.TaskWhereInput[] = [{ OR: [{ companyId: null }, { company: { deletedAt: null } }] }];
   if (filters.status) and.push({ status: filters.status });
+  else if (filters.hideCancelled) and.push({ status: { not: "CANCELLED" } });
   if (filters.companyId) and.push({ companyId: filters.companyId });
   if (filters.ownerId) and.push({ ownerId: filters.ownerId });
   if (filters.pipelineId) and.push({ pipelineVersion: { pipelineId: filters.pipelineId } });
@@ -47,7 +50,8 @@ export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: stri
   if (filters.quick === "mine") {
     and.push(userId ? { ownerId: userId } : { id: { in: [] } });
   } else if (filters.quick === "dueThisWeek") {
-    and.push({ dueDate: dueThisWeekRange(now) });
+    // Only work still to do: a completed or cancelled task is not due any more.
+    and.push({ dueDate: dueThisWeekRange(now), status: { in: OPEN_TASK_STATUSES } });
   } else if (filters.quick === "waitingOnClient") {
     and.push({ OR: [{ status: "WAITING_ON_CLIENT" }, { stages: { some: { status: "WAITING" } } }] });
   } else if (filters.quick === "overdue") {

@@ -4,6 +4,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { taskStatusData } from "@/server/tasks/task-status-data";
+import { previousTaskStatus } from "@/server/tasks/previous-task-status";
 import { nextTaskStatus } from "@/server/tasks/task-transitions";
 import type { FieldForApply, ProposalForApply } from "./intake-applier";
 import { TASK_CANCEL_REASON_KEY, TASK_FAILURE_REASON_KEY, TASK_STATUS_KEY } from "./agent-write-field-keys";
@@ -48,7 +49,8 @@ export async function applyTaskStatus(ctx: Ctx, proposal: ProposalForApply, fiel
     if (!task) throw new NotFoundError("This task was not found.");
     if (task.status !== change.fromStatus) throw new ConflictError(STALE);
     const stages = await tx.taskStage.findMany({ where: { taskId: change.taskId }, select: { status: true, isRequired: true, actionType: true, decision: true } });
-    const status = nextTaskStatus(task.status, change.action, stages);
+    const previous = change.action === "resume" ? await previousTaskStatus(tx, change.taskId, task.status) : null;
+    const status = nextTaskStatus(task.status, change.action, stages, previous);
     if (status !== target) {
       throw new ConflictError("The stages of this task changed after the proposal was made. Propose the change again.");
     }

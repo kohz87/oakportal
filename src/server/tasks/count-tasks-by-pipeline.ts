@@ -5,7 +5,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { buildTaskWhere } from "./build-task-where";
 import { listTasksSchema } from "./schemas";
 
-const countByPipelineSchema = listTasksSchema.omit({ pipelineId: true, page: true, limit: true });
+const countByPipelineSchema = listTasksSchema.omit({ pipelineId: true, page: true, limit: true, sort: true });
 
 export type PipelineTaskCount = { pipelineId: string; name: string; open: number; total: number };
 

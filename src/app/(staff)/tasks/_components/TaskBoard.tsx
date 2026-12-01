@@ -24,6 +24,7 @@ export function TaskBoard({ columns, hrefBase }: TaskBoardProps) {
             <h2>{column.label}</h2>
             <Pill tone="grey">{column.tasks.length}</Pill>
           </div>
+          {column.tasks.length === 0 ? <p className="mut">No tasks here</p> : null}
           {column.tasks.slice(0, COLUMN_CAP).map((task) => (
             <TaskBoardCard key={task.id} task={task} href={taskDrawerHref(hrefBase, task.id)} />
           ))}

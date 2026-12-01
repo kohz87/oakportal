@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { addStageChipAction } from "../actions/add-stage-chip-action";
 import { STAGE_TYPE_OPTIONS } from "../_lib/stage-type-labels";
 
-// The "Add a stage" chips (mockup): one click adds a stage of that type to the end of the draft.
-export function AddStageChips({ pipelineId }: { pipelineId: string }) {
+// The "Add a stage" chips (mockup): one click adds a stage of that type to the end of the draft. They are off while no draft is open.
+export function AddStageChips({ pipelineId, hasDraft }: { pipelineId: string; hasDraft: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +23,7 @@ export function AddStageChips({ pipelineId }: { pipelineId: string }) {
     <>
       <div className="chips">
         {STAGE_TYPE_OPTIONS.map((option) => (
-          <button key={option.value} type="button" className="chip chip-tone" data-tone={option.tone} disabled={pending} onClick={() => add(option.value)}>
+          <button key={option.value} type="button" className="chip chip-tone" data-tone={option.tone} disabled={pending || !hasDraft} title={hasDraft ? undefined : "Open a draft first"} onClick={() => add(option.value)}>
             {option.label}
           </button>
         ))}

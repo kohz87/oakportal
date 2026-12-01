@@ -14,7 +14,8 @@ import { personCtx } from "./helpers/person-ctx";
 import { uniqueSuffix } from "./helpers/unique-suffix";
 import { createTask } from "@/server/tasks/create-task";
 import { ValidationError } from "@/lib/errors";
-import { TASK_CANCEL_REASON_KEY } from "@/server/intake/appliers/agent-write-field-keys";
+import { changeTaskStatus } from "@/server/tasks/change-task-status";
+import { TASK_CANCEL_REASON_KEY, TASK_STATUS_KEY } from "@/server/intake/appliers/agent-write-field-keys";
 import { CANCEL_REASON_NOT_ACCEPTED, NO_CANCEL_REASON } from "@/server/intake/appliers/apply-task-status";
 import { taskStatusProposalTool } from "@/server/mcp/tools/task-status-proposal";
 
@@ -62,6 +63,28 @@ describe("task status proposal", () => {
     const audit = await db.auditLog.findFirst({ where: { workspaceId: s.workspaceId, action: "TASK_STATUS_CHANGED", resourceId: taskId } });
     expect(audit?.actorId).toBe(s.approverId);
     expect((await db.proposal.findUniqueOrThrow({ where: { id: proposalId } })).status).toBe("APPLIED");
+  });
+
+  it("proposes and applies a resume to the status the task had before it was paused", async () => {
+    const taskId = await newTask("Review the share register " + uniqueSuffix());
+    await db.task.update({ where: { id: taskId }, data: { status: "IN_PROGRESS" } });
+    await changeTaskStatus(s.approver, taskId, "pause");
+    const { proposalId } = (await taskStatusProposalTool.run(s.agent, { taskId, action: "resume" })) as { proposalId: string };
+    const field = await db.proposalField.findFirstOrThrow({ where: { proposalId, fieldKey: TASK_STATUS_KEY } });
+    expect(field.incomingValue).toBe("IN_PROGRESS");
+    await acceptAllFields(s.approver, { proposalId });
+    await applyProposal(s.approver, { proposalId });
+    expect((await db.task.findUniqueOrThrow({ where: { id: taskId } })).status).toBe("IN_PROGRESS");
+  });
+
+  it("builds the same resume proposal when the agent uses the shared status change", async () => {
+    const taskId = await newTask("Check the register of charges " + uniqueSuffix());
+    await db.task.update({ where: { id: taskId }, data: { status: "IN_PROGRESS" } });
+    await changeTaskStatus(s.approver, taskId, "waitClient");
+    const result = await changeTaskStatus(s.agent, taskId, "resume");
+    if (!("kind" in result)) throw new Error("expected a proposal");
+    const field = await db.proposalField.findFirstOrThrow({ where: { proposalId: result.proposalId, fieldKey: TASK_STATUS_KEY } });
+    expect(field.incomingValue).toBe("IN_PROGRESS");
   });
 
   it("changes nothing when the proposal is rejected", async () => {
