@@ -14,7 +14,8 @@ describe("SyncButtons", () => {
     }
     expect(html).toContain("Sync MAS daily");
     expect(html).toContain("Sync MAS monthly");
-    expect(SYNC_UNAVAILABLE_REASON).toBe("Automatic MAS rate sync isn't set up yet. Use Add manual rate to enter rates by hand.");
+    expect(SYNC_UNAVAILABLE_REASON).toBe("MAS rates can't be fetched automatically yet. Use Add manual rate to enter rates by hand.");
     expect(html).toContain(SYNC_UNAVAILABLE_REASON.replace("'", "&#x27;"));
   });
+
 });

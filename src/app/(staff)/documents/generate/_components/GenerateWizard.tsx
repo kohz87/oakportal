@@ -11,6 +11,7 @@ import { missingMasterValues } from "../_lib/missing-master-values";
 import { reviewRows } from "../_lib/review-rows";
 import { personAnswerProblems } from "../_lib/person-answer-problems";
 import { runGenerationBatch } from "../_lib/run-generation-batch";
+import { useSlowRun } from "../_lib/use-slow-run";
 import { setPersonAnswer } from "../_lib/set-person-answer";
 import { usePersonQuestions } from "../_lib/use-person-questions";
 import { wizardStateFromDraft } from "../_lib/wizard-draft-state";
@@ -66,6 +67,7 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
   const [finished, setFinished] = useState(false);
   const [batchId, setBatchId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const slow = useSlowRun(running, (rows ?? []).map((row) => row.status).join(","));
 
   // The batch is kept in this tab, so a refresh brings it back (unless the page was opened with a template, a company or a saved draft).
   useWizardSession({
@@ -170,7 +172,6 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
             <WizardMasterStep
               keys={keys}
               values={state.masterValues}
-              missing={missingMasterValues(keys, state.masterValues)}
               problems={valueProblems}
               onChange={(key, value) => update({ masterValues: { ...state.masterValues, [key]: value } })}
             />
@@ -201,20 +202,21 @@ export function GenerateWizard({ templates, presets, companies, initialTemplateI
           personProblems={[...valueProblemLines, ...personProblems.map((problem) => problem.message), ...(people.error ? [people.error] : [])]}
           checkingPeople={people.loading}
           running={running}
+          slow={slow}
           finished={finished}
           batchId={batchId}
           error={error}
           onGenerate={generate}
         />
       ),
-      nav: <WizardNav onBack={running ? undefined : () => update({ step: 3 })} />,
+      nav: <WizardNav onBack={running && !slow ? undefined : () => update({ step: 3 })} />,
     };
   })();
 
   return (
     <>
       {/* While drafts are being made, leaving or reloading would cut the batch short. */}
-      <UnsavedChangesGuard dirty={running} />
+      <UnsavedChangesGuard dirty={running} dialog={!slow} />
       <PageHead
         breadcrumb={<Link href="/documents/generated">Document generation</Link>}
         title="Generate documents"

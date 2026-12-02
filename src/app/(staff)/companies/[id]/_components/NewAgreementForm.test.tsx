@@ -6,7 +6,7 @@ vi.mock("../actions/create-agreement-action", () => ({ createAgreementAction: as
 
 const { NewAgreementForm } = await import("./NewAgreementForm");
 
-const BASE: AgreementFormOptions = { defaultTemplateId: null, templates: [], variants: [], relatedCompanies: [], officers: [] } as unknown as AgreementFormOptions;
+const BASE: AgreementFormOptions = { defaultTemplateId: null, templates: [], variants: [], relatedCompanies: [], officers: [{ id: "o1", name: "Mei Ling Tan", role: "DIRECTOR" }] } as unknown as AgreementFormOptions;
 const missing = { id: "w1", name: "Engagement letter", wordTemplate: true, wordFileMissing: true };
 const ready = { id: "w2", name: "Consent letter", wordTemplate: true, wordFileMissing: false };
 const plain = { id: "p1", name: "Plain letter", wordTemplate: false, wordFileMissing: false };
@@ -31,10 +31,26 @@ describe("NewAgreementForm templates", () => {
     expect(/<option[^>]*disabled[^>]*>Consent letter/.test(html)).toBe(false);
   });
 
-  it("turns the missing-officers dead end into a link to add one", () => {
-    const html = render([plain]);
+  it("says up front that there are no officers, with a link to add one, instead of showing the form", () => {
+    const html = renderToStaticMarkup(<NewAgreementForm companyId="c1" options={{ ...BASE, templates: [plain], officers: [] } as AgreementFormOptions} />);
     expect(html).toContain("This company has no current officers.");
     expect(html).toContain('href="/companies/c1?tab=profile"');
+    expect(html).not.toContain("Agreement date");
+    expect(html).not.toContain("Create draft");
+  });
+
+  it("leaves out the add-officer link for someone who cannot add officers", () => {
+    const html = renderToStaticMarkup(<NewAgreementForm companyId="c1" options={{ ...BASE, templates: [plain], officers: [], canAddOfficer: false } as AgreementFormOptions} />);
+    expect(html).toContain("This company has no current officers.");
+    expect(html).not.toContain("/companies/c1?tab=profile");
+    expect(html).toContain("Ask someone who can edit this company");
+  });
+
+  it("shows the whole form when the company has an officer", () => {
+    const html = render([plain]);
+    expect(html).toContain("Agreement date");
+    expect(html).toContain("Mei Ling Tan");
+    expect(html).not.toContain("no current officers");
   });
 
   it("keeps the older wording when there are no templates at all", () => {

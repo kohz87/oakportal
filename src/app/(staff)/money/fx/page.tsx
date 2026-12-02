@@ -16,7 +16,7 @@ import { RateFilters } from "./_components/RateFilters";
 import { RateFreshnessBanner } from "./_components/RateFreshnessBanner";
 import { RateViewSwitch } from "./_components/RateViewSwitch";
 import { RateRowActions } from "./_components/RateRowActions";
-import { SyncButtons } from "./_components/SyncButtons";
+import { SYNC_UNAVAILABLE_REASON, SyncButtons } from "./_components/SyncButtons";
 import { formatRate } from "./_lib/format-rate";
 import { parseRateFilters } from "./_lib/parse-rate-filters";
 import { rateFilterItems } from "./_lib/rate-filter-items";
@@ -79,7 +79,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     noun: "rates",
     search: filters.q,
     filters: filterItems.map((item) => item.label),
-    firstRun: { title: "No rates yet", hint: "Sync the MAS rates or add a manual rate." },
+    firstRun: { title: "No rates yet", hint: "Add a manual rate." },
   });
   return (
     <>
@@ -94,6 +94,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           </>
         }
       />
+      <p className="foot-note">{SYNC_UNAVAILABLE_REASON}</p>
       <RateFreshnessBanner freshness={freshness} todayDayKey={singaporeDayKey(new Date())} />
       <DefaultSourceCard />
       {filters.rangeMessage ? <p className="form-error" role="alert">{filters.rangeMessage} The dates were not applied.</p> : null}

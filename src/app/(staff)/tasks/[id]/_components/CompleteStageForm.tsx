@@ -72,7 +72,7 @@ export function CompleteStageForm({ stageId, outcome, companies, documents = nul
             {outcome === "COMPANY" && companies ? (
               <CompanyPicker name="recordId" options={companies} emptyLabel="Choose a company" />
             ) : outcome === "GENERATED_DOCUMENT" && documents ? (
-              <SelectInput name="recordId" options={[{ value: "", label: documents.length === 0 ? "No generated documents for this company yet" : "Choose a document" }, ...documents]} style={{ maxWidth: "100%" }} />
+              <SelectInput name="recordId" options={[{ value: "", label: documents.length === 0 ? "None yet" : "Choose a document" }, ...documents]} style={{ maxWidth: "100%" }} />
             ) : outcome === "ESIGNING_ENVELOPE" && envelopes ? (
               <SelectInput name="recordId" options={[{ value: "", label: envelopes.length === 0 ? "No envelopes for this company yet" : "Choose an envelope" }, ...envelopes]} style={{ maxWidth: "100%" }} />
             ) : (
@@ -86,9 +86,9 @@ export function CompleteStageForm({ stageId, outcome, companies, documents = nul
                 {envelopeStartHref ? <><Link href={envelopeStartHref}>Start an envelope</Link>, then come back to link it.</> : "This company has no envelopes yet."}
               </p>
             ) : null}
-            {outcome === "GENERATED_DOCUMENT" && documents && documents.length === 0 && generateHref ? (
+            {outcome === "GENERATED_DOCUMENT" && documents && documents.length === 0 ? (
               <p className="foot-note">
-                <Link href={generateHref}>Generate a document for this company</Link>, then come back to link it.
+                {generateHref ? <><Link href={generateHref}>Generate a document for this company</Link>, then come back to link it.</> : "No generated documents for this company yet."}
               </p>
             ) : null}
             <FieldMessages messages={errors.recordId} />

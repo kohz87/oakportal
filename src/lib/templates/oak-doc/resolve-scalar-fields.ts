@@ -1,6 +1,8 @@
 import type { ParentNode } from "domhandler";
+import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
 import { CONDITION_TAG_PREFIX } from "./condition-tag";
 import { findDescendants } from "./find-descendants";
+import { followingText } from "./following-text";
 import { sdtPropertyVal } from "./sdt-property-val";
 import { writeControlValue } from "./write-control-value";
 
@@ -26,7 +28,8 @@ export function resolveScalarFields(
       unresolved.add(tag);
       continue;
     }
-    writeControlValue(sdt, value, dates[tag]);
+    // A value ending in "." right before the sentence's own full stop would print "..": the sentence keeps one.
+    writeControlValue(sdt, dates[tag] ? value : dropDoubledStop(value, followingText(sdt)), dates[tag]);
   }
   return [...unresolved].sort();
 }

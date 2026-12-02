@@ -1,0 +1,38 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const start = vi.fn();
+const item = vi.fn();
+vi.mock("../actions/start-generation-batch-action", () => ({ startGenerationBatchAction: (...args: unknown[]) => start(...args) }));
+vi.mock("../actions/generate-batch-item-action", () => ({ generateBatchItemAction: (...args: unknown[]) => item(...args) }));
+
+const { runGenerationBatch } = await import("./run-generation-batch");
+
+const input = { templateIds: ["t"], companyIds: ["c"], masterValues: {} };
+const started = { ok: true, batchId: "b1", items: [{ itemId: "i1", documentId: "d1", title: "T", companyId: "c", companyName: "Co", templateName: "Tpl" }] };
+
+beforeEach(() => {
+  start.mockReset();
+  item.mockReset();
+});
+
+describe("runGenerationBatch when the server cannot be reached", () => {
+  it("returns a message when starting the batch throws, instead of never finishing", async () => {
+    start.mockRejectedValue(new Error("fetch failed"));
+    const outcome = await runGenerationBatch(input, () => undefined);
+    expect(outcome.ok).toBe(false);
+    expect(!outcome.ok && outcome.error).toContain("could not be reached");
+  });
+  it("marks a draft failed when its render request throws, and still finishes", async () => {
+    start.mockResolvedValue(started);
+    item.mockRejectedValue(new Error("fetch failed"));
+    let last: { status: string; message: string }[] = [];
+    const outcome = await runGenerationBatch(input, (rows) => (last = rows));
+    expect(outcome).toEqual({ ok: true, batchId: "b1" });
+    expect(last[0]?.status).toBe("FAILED");
+    expect(last[0]?.message).toContain("could not be reached");
+  });
+  it("shows a server error message as it is", async () => {
+    start.mockResolvedValue({ ok: false, error: "Choose at least one template." });
+    expect(await runGenerationBatch(input, () => undefined)).toEqual({ ok: false, error: "Choose at least one template." });
+  });
+});

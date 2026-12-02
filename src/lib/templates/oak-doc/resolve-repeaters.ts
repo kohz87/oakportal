@@ -1,8 +1,10 @@
+import { dropDoubledStop } from "@/lib/templates/drop-doubled-stop";
 import { Element, cloneNode, isTag, type ParentNode } from "domhandler";
 import { ValidationError } from "@/lib/errors";
 import { childNamed } from "./child-named";
 import { detachNode } from "./detach-node";
 import { findDescendants } from "./find-descendants";
+import { followingText } from "./following-text";
 import { isItemFieldTag } from "./is-item-field-tag";
 import { nextControlId } from "./next-control-id";
 import type { OakDocCondition, OakDocItem } from "./oak-doc-types";
@@ -60,7 +62,8 @@ export function resolveRepeaters(
         // A field Oakportal holds no record of (a shareholder's address, say) prints blank and is reported as left blank.
         if (!known && !isItemFieldTag(tag)) continue;
         if (!known) blanked.add(tag);
-        if (writeControlValue(sdt, known ? (person.values[tag] ?? "") : "", person.dates[tag])) unwrapSdt(sdt);
+        const value = known ? (person.values[tag] ?? "") : "";
+        if (writeControlValue(sdt, person.dates[tag] ? value : dropDoubledStop(value, followingText(sdt)), person.dates[tag])) unwrapSdt(sdt);
       }
       const moved = [...copy.children];
       for (const node of moved) node.parent = parent;

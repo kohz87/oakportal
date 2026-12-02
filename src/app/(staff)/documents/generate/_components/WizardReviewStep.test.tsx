@@ -1,0 +1,31 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/db/client", () => ({ db: {} }));
+vi.mock("../actions/request-missing-action", () => ({ requestMissingAction: vi.fn() }));
+
+const { WizardReviewStep } = await import("./WizardReviewStep");
+
+const rows = [{ title: "T", companyId: "c", companyName: "Co", templateName: "Tpl", status: "GENERATING" as const, message: "", missing: [] }];
+const base = { rows, missing: [], personProblems: [], checkingPeople: false, finished: false, batchId: null, error: null, onGenerate: () => undefined };
+
+describe("WizardReviewStep while generating", () => {
+  it("says nothing extra before the time limit", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} running slow={false} />);
+    expect(html).toContain("Generating…");
+    expect(html).not.toContain("taking longer than usual");
+  });
+  it("past the time limit, says so and links to Generated documents", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} running slow />);
+    expect(html).toContain("This is taking longer than usual");
+    expect(html).toContain("It may still finish");
+    expect(html).toContain('href="/documents/generated"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain("Keep this tab open until it finishes.");
+  });
+  it("shows a server error as a message", () => {
+    const html = renderToStaticMarkup(<WizardReviewStep {...base} running={false} slow={false} error="Oakportal could not be reached." />);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Oakportal could not be reached.");
+  });
+});

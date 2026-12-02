@@ -924,6 +924,7 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF o
 ## src/app/(staff)/documents/forms/_components
 src/app/(staff)/documents/forms/_components/CopyLinkButton.tsx — Copies a link to the clipboard and says so on the button for a moment
 src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts and when it last changed
+src/app/(staff)/documents/forms/_components/FormListCard.test.tsx — Test: the "N new" pill says what it counts
 src/app/(staff)/documents/forms/_components/FormStatusTabs.tsx — The All / Draft / Published / Archived switch above the forms list
 src/app/(staff)/documents/forms/_components/FormTabNav.tsx — The tab row on a form page
 src/app/(staff)/documents/forms/_components/FormsSideColumn.tsx — warnings and recently completed cards
@@ -977,8 +978,10 @@ src/app/(staff)/documents/generate/_components/RequestMissingPanel.tsx — Reque
 src/app/(staff)/documents/generate/_components/WizardBatchProgress.tsx — per-draft status list
 src/app/(staff)/documents/generate/_components/WizardCompanyStep.tsx — step 2: pick companies
 src/app/(staff)/documents/generate/_components/WizardMasterStep.tsx — step 3: shared values
+src/app/(staff)/documents/generate/_components/WizardMasterStep.test.tsx — Test: the badge says Fix 1 field for a wrong time and Ready for a blank optional value
 src/app/(staff)/documents/generate/_components/WizardNav.tsx — Back and Next buttons
 src/app/(staff)/documents/generate/_components/WizardReviewStep.tsx — step 4: review and generate; Open generated documents shows only this batch
+src/app/(staff)/documents/generate/_components/WizardReviewStep.test.tsx — Test: the slow-run message, its link to Generated documents, and a server error shown as a message
 src/app/(staff)/documents/generate/_components/WizardTemplateStep.tsx — step 1: pick templates and presets
 
 ## src/app/(staff)/documents/generate/_lib
@@ -994,6 +997,10 @@ src/app/(staff)/documents/generate/_lib/master-field-keys.ts — keys the batch 
 src/app/(staff)/documents/generate/_lib/missing-master-values.ts — keys with no value
 src/app/(staff)/documents/generate/_lib/review-rows.ts — planned drafts before generation
 src/app/(staff)/documents/generate/_lib/run-generation-batch.ts — starts the batch and renders items in order
+src/app/(staff)/documents/generate/_lib/run-generation-batch.test.ts — Test: a failed request shows a message and a draft marked failed, never an endless "Generating…"
+src/app/(staff)/documents/generate/_lib/use-slow-run.ts — True once Generate has run past the time limit (60 s), so the page can say it is taking longer than usual
+src/app/(staff)/documents/generate/_lib/is-slow-run.ts — Whether a run has had no progress for the time limit
+src/app/(staff)/documents/generate/_lib/is-slow-run.test.ts — Tests for isSlowRun
 src/app/(staff)/documents/generate/_lib/summarise-rows.ts — batch summary line
 src/app/(staff)/documents/generate/_lib/toggle-id.ts — adds or removes an id
 src/app/(staff)/documents/generate/_lib/use-wizard-session.ts — Keeps the generate batch in the browser tab so a refresh brings it back

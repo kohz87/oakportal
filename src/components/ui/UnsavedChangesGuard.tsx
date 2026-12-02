@@ -9,7 +9,8 @@ import { leavingHref } from "./leaving-href";
 //  - closing or refreshing the tab asks the browser's own question;
 //  - a click on any link that leaves the page (Cancel, the menus, tabs, breadcrumbs) asks "Leave without saving?" first.
 // The browser's Back button and the top-bar pickers (not links) are not caught. Put it next to the form it watches.
-export function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
+// With dialog={false} only the browser's own question stays (for a page that must not be closed but has nothing to "save").
+export function UnsavedChangesGuard({ dirty, dialog = true }: { dirty: boolean; dialog?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [target, setTarget] = useState<string | null>(null);
@@ -38,12 +39,12 @@ export function UnsavedChangesGuard({ dirty }: { dirty: boolean }) {
       setTarget(href);
     };
     window.addEventListener("beforeunload", beforeUnload);
-    document.addEventListener("click", onClick, true);
+    if (dialog) document.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", onClick, true);
     };
-  }, [dirty, left]);
+  }, [dirty, left, dialog]);
 
   return (
     <ConfirmDialog
