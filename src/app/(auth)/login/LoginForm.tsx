@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +17,12 @@ export function LoginForm({ next, mailOn = true }: { next: string; mailOn?: bool
   const [state, formAction, pending] = useActionState(signInAction, INITIAL);
   // Kept in state: the form is reset after each try, and a wrong password must not make the person type the email again.
   const [email, setEmail] = useState("");
+  // An email typed or autofilled before the page finished loading is in the box but not in state yet: keep it, or the first
+  // render after loading would empty the box and sign-in would say "Enter your email address.".
+  useEffect(() => {
+    const typed = (document.getElementById("email") as HTMLInputElement | null)?.value;
+    if (typed) setEmail((current) => current || typed);
+  }, []);
   // What the form says now: blanks found before sending, and whether the person has edited a field since the last answer
   // (the server's "incorrect" message is then out of date and goes away).
   const [problems, setProblems] = useState<SignInProblems>({});
