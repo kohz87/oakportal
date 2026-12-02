@@ -31,7 +31,7 @@ export function TabBody({ tab, companyId, view, ctx, showMore = false, sort }: T
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} ctx={ctx} />;
   if (tab === "services") return <ServicesTab companyId={companyId} companyName={view.company.name} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
-  if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} folderName={view.sharePointFolder?.folderName ?? null} companyName={view.company.name} />;
+  if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} folderName={view.sharePointFolder?.folderName ?? null} />;
   if (tab === "billing") return <BillingTab companyId={companyId} showMore={showMore} sort={sort} />;
   return <SigningTab companyId={companyId} ctx={ctx} />;
 }

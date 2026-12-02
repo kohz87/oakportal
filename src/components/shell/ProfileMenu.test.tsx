@@ -19,9 +19,9 @@ describe("ProfileMenu", () => {
     expect(renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin", hasSavedConversations: true }} signOut={signOut} />)).toContain("Saved conversations");
   });
 
-  it("leaves Saved conversations out when the person has none", () => {
+  it("lists Saved conversations even when the person has none yet, so the page can always be found", () => {
     const html = renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin", hasSavedConversations: false }} signOut={signOut} />);
-    expect(html).not.toContain("Saved conversations");
+    expect(html).toContain('href="/profile/assistant"');
     expect(html).toContain("Signature specimen");
   });
 });

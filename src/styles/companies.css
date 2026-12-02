@@ -42,6 +42,8 @@
 .co-views .chips { flex-wrap: wrap; }
 /* Documents tab: the inline drop strip and the request form's tight grid. */
 .co-drop-inline{flex-direction:row;justify-content:center;padding:16px;gap:10px}
+/* The upload icon keeps its size however long the name beside it is. */
+.co-drop-inline>svg{flex:none}
 .co-drop-input{position:absolute;width:1px;height:1px;opacity:0}
 .co-gap12{gap:12px}
 .co-path{font-size:12.5px;overflow-wrap:anywhere}

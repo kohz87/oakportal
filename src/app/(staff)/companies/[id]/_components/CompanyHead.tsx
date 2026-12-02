@@ -9,6 +9,7 @@ import { fyeLabel } from "@/lib/labels/fye-label";
 import { companyVerificationText } from "./company-verification-text";
 import { CompanyNewTask } from "./CompanyNewTask";
 import { OwnerChangeButton } from "./OwnerChangeButton";
+import { isNotYetIncorporated, NOT_YET_INCORPORATED_TEXT } from "@/lib/labels/is-not-yet-incorporated";
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
 import { StageChips } from "./StageChips";
@@ -60,6 +61,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <StageChips companyId={companyId} stage={c.stage} />
         <span className="co-pills">
           <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
+          {isNotYetIncorporated(c.incorporationDate) ? <Pill tone="amber">{NOT_YET_INCORPORATED_TEXT}</Pill> : null}
           {view.sharePointFolder ? <Pill tone="blue">SharePoint folder linked</Pill> : null}
         </span>
       </div>

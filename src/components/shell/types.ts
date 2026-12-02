@@ -1,7 +1,7 @@
 export interface ShellUser {
   name: string;
   role: string;
-  /** False when the person has no saved conversations: the profile menu then leaves that page out. Missing counts as true. */
+  /** False when the person has no saved conversations. The profile menu lists the page either way; only the Ask Score "Earlier questions" button follows this. Missing counts as true. */
   hasSavedConversations?: boolean;
 }
 

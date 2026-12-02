@@ -1,6 +1,7 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { type DataColumn } from "@/components/ui";
+import { CommunicationSubLine } from "../_components/CommunicationSubLine";
 import type { CommunicationRow } from "./to-communication-rows";
 
 export interface CommunicationColumnOptions {
@@ -25,7 +26,7 @@ export function communicationColumns({ canLinkCompanies, log = false, showCompan
       key: "subject",
       label: "Subject",
       render: (row) => <b>{row.subject || row.summary}</b>,
-      sub: log ? (row) => row.channel + " · " + row.direction + (row.subject ? " · " + row.summary : "") + (row.editedBy ? " · " + row.editedBy : "") : undefined,
+      sub: log ? (row) => <CommunicationSubLine row={row} /> : undefined,
     },
     ...(showCompany ? [company] : []),
     log ? { key: "loggedBy", label: "Logged by" } : { key: "from", label: "From" },

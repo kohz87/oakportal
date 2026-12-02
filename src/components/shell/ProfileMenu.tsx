@@ -44,11 +44,9 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
           <Link href={SIGNATURE_HREF} onClick={close}>
             Signature specimen
           </Link>
-          {user.hasSavedConversations === false ? null : (
-            <Link href={ASSISTANT_HREF} onClick={close}>
-              Saved conversations
-            </Link>
-          )}
+          <Link href={ASSISTANT_HREF} onClick={close}>
+            Saved conversations
+          </Link>
           <Link href={CLIENT_LINK_PREVIEW_HREF} onClick={close}>
             Preview a client link
           </Link>

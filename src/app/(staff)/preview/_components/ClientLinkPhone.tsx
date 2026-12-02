@@ -1,4 +1,4 @@
-import { Icon } from "@/components/ui";
+import { ClipName, Icon } from "@/components/ui";
 import type { ClientLinkItem } from "../_lib/load-client-link-items";
 import { ClientLinkCard } from "./ClientLinkCard";
 
@@ -27,9 +27,9 @@ export function ClientLinkPhone({ firmName, companyName, greetingName, items }: 
         </span>
       </div>
       <div className="cl-body">
-        <h2>{greetingName ? "Hello " + greetingName : "Hello"}</h2>
+        <h2>{greetingName ? <>Hello <ClipName name={greetingName} /></> : "Hello"}</h2>
         <span className="cl-sub">
-          {companyName} · {items.length} {items.length === 1 ? "thing" : "things"} left
+          <ClipName name={companyName} /> · {items.length} {items.length === 1 ? "thing" : "things"} left
         </span>
         <div className="bar">
           <span style={{ width: "0%" }} />

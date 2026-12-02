@@ -7,7 +7,7 @@ export const FLASH_SECONDS = 60;
 export const FLASH_TEXT = {
   "company-created": "Company created",
   "company-saved": "Company saved",
-  "contact-created": "Contact created",
+  "contact-created": "Contact added",
   "contact-saved": "Contact saved",
   "agreement-created": "Agreement created",
   "prospect-added": "Added as a prospect",

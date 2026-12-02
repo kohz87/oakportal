@@ -1,4 +1,4 @@
-import { EmptyState, Pill } from "@/components/ui";
+import { ClipName, EmptyState, Pill } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
 import { getTask } from "@/server/tasks/get-task";
@@ -38,7 +38,10 @@ export async function TaskDrawerBody({ taskId, closeHref }: { taskId: string; cl
     <>
       <div className="card-h drawer-head">
         <div className="stack">
-          <span className="mut">{(task.pipeline?.name ?? "Ad hoc task") + " · " + (task.company?.name ?? "Internal")}</span>
+          <span className="mut">
+            {(task.pipeline?.name ?? "Ad hoc task") + " · "}
+            {task.company ? <ClipName name={task.company.name} /> : "Internal"}
+          </span>
           <h2>{task.title}</h2>
           <span>
             <Pill tone={status.tone}>{status.label}</Pill>

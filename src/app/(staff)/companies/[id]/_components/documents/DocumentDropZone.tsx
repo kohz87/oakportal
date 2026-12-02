@@ -1,17 +1,15 @@
 "use client";
 
-import { useState, useTransition, type ChangeEvent, type DragEvent, type ReactNode } from "react";
+import { useState, useTransition, type ChangeEvent, type DragEvent } from "react";
 import { Icon } from "@/components/ui";
 import { uploadVaultFileAction } from "../../actions/upload-vault-file-action";
 
 export interface DocumentDropZoneProps {
   companyId: string;
-  /** "Kopi Lane's vault": the vault the files go to, in the hint. */
-  vaultName: ReactNode;
 }
 
 // Drop files here, or click to pick them. Each file goes to the company vault as its own upload.
-export function DocumentDropZone({ companyId, vaultName }: DocumentDropZoneProps) {
+export function DocumentDropZone({ companyId }: DocumentDropZoneProps) {
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -53,7 +51,7 @@ export function DocumentDropZone({ companyId, vaultName }: DocumentDropZoneProps
       >
         <Icon name="upload" size={20} />
         <span>
-          <b>Drop files here to add them to {vaultName}</b>
+          <b>Drop files here to add them to this company’s vault</b>
           <br />
           <span className="foot-note">They are linked to this company and read by AI automatically</span>
         </span>
