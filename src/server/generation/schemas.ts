@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isTimeKey } from "@/lib/time/is-time-key";
+import { formatTimeText } from "@/lib/time/format-time-text";
 import { timeKeyProblem } from "@/lib/time/time-key-problem";
 import { personAnswersSchema } from "./person-answers/person-answers-schema";
 
@@ -23,6 +25,8 @@ export const startGenerationBatchSchema = z.object({
         if (problem) ctx.addIssue({ code: "custom", path: [key], message: problem });
       }
     })
+    // A time that passed the check is stored in one format ("2:30 pm"), whichever way it was typed ("2.30 p.m.", "14:30").
+    .transform((values) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, isTimeKey(key) && value ? formatTimeText(value) : value])))
     .default({}),
   // Answers to the Word templates' per-person questions, by company.
   personAnswers: z.record(z.string().max(64), personAnswersSchema).default({}),

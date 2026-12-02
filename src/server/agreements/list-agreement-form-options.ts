@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { listTemplates } from "@/server/templates/list-templates";
 import { defaultEngagementTemplateId } from "./default-engagement-template-id";
@@ -13,6 +14,8 @@ export type AgreementFormOptions = {
   variants: { id: string; label: string }[];
   relatedCompanies: { id: string; name: string }[];
   officers: { id: string; name: string; role: string }[];
+  /** Whether this person may add an officer to the company (the link shown when there are none). */
+  canAddOfficer: boolean;
 };
 
 // The choices for the new-agreement dialog: engagement-letter templates only (with the master services agreement chosen first), services with a scope of work, the other companies that
@@ -42,5 +45,6 @@ export async function listAgreementFormOptions(ctx: Ctx, primaryCompanyId: strin
     variants,
     relatedCompanies: companies,
     officers,
+    canAddOfficer: await hasPermission(ctx, "companies", "create"),
   };
 }

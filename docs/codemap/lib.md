@@ -336,6 +336,8 @@ src/lib/time/is-real-day-key.test.ts — Tests for isRealDayKey
 src/lib/time/is-real-day-key.ts — True for a calendar day written YYYY-MM-DD that exists (2026-02-30 and 2026-13-01 do not)
 src/lib/time/format-day-key.test.ts — Tests for the shared formatDayKey
 src/lib/time/format-day-key.ts — Shared formatDayKey (day key to "25 Nov 2026", empty for null)
+src/lib/time/format-time-text.test.ts — Tests for formatTimeText
+src/lib/time/format-time-text.ts — A time of day as it reads in a sentence ("2:30 pm"), whichever way it was typed
 src/lib/time/ms-constants.ts — Shared MINUTE_MS, HOUR_MS, DAY_MS constants
 src/lib/time/format-money-decimal.test.ts — Tests for formatMoneyDecimal
 src/lib/time/format-money-decimal.ts — A decimal amount kept as text as money: S$1.00, S$0.0125
@@ -417,6 +419,8 @@ src/lib/labels/is-stand-in-envelope-title.ts — true for an envelope title that
 src/lib/labels/is-stand-in-envelope-title.test.ts — tests for isStandInEnvelopeTitle
 src/lib/labels/count-noun.ts — "1 document" / "2 documents": a count with its noun in the right form
 src/lib/labels/count-noun.test.ts — tests for countNoun
+src/lib/labels/new-form-responses-label.ts — What the unreviewed form-response count stands for, for the Forms badge and pill
+src/lib/labels/new-form-responses-label.test.ts — Tests for newFormResponsesLabel
 src/lib/labels/billing-period-label.test.ts — Test: billing period keys read as words
 src/lib/labels/billing-period-label.ts — A billing period key as words ("2026-03" is "Mar 2026")
 src/lib/labels/no-history-text.test.ts — Tests for no-history-text
@@ -563,6 +567,9 @@ src/lib/templates/collect-text-blocks.ts — The text of every block that holds 
 src/lib/templates/date-text.ts — "25 Nov 2026" in Singapore time, or null when there is no date
 src/lib/templates/empty-template-doc.ts — The document a new template starts with: one empty paragraph
 src/lib/templates/escape-html.ts — Escapes text for HTML content and attribute values
+src/lib/templates/drop-doubled-stop.test.ts — Tests for dropDoubledStop
+src/lib/templates/drop-doubled-stop.ts — Drops a value's closing full stop when the sentence's own full stop follows, so no ".." prints
+src/lib/templates/fill-tokens-doubled-stop.test.ts — Tests: HTML fill prints one full stop
 src/lib/templates/expand-blocks.ts — Expands partial references and repeat blocks into the blocks that will be rendered
 src/lib/templates/expand-partial.ts — The blocks of a partial, expanded in the current scope. A missing or self-referencing partial becomes a notice
 src/lib/templates/expand-repeat.test.ts — tests for expand repeat
@@ -611,6 +618,10 @@ src/lib/templates/oak-doc/element-text.ts — The text of a content control or r
 src/lib/templates/oak-doc/escape-xml-text.ts — Text made safe to place inside an XML element: &, < and > escaped, and characters XML forbids dropped.
 src/lib/templates/oak-doc/evaluate-condition.ts — Whether a condition holds for the values. "Has a value" is false for blank, "No", "0" and an amount of nothing such as "S$0.00".
 src/lib/templates/oak-doc/fill-oak-doc.test.ts — Tests for fillOakDoc fields, fillOakDoc conditions, fillOakDoc repeating sections, scanOakDocTags
+src/lib/templates/oak-doc/build-test-docx.ts — Builds a small Word file for tests
+src/lib/templates/oak-doc/read-test-docx-part.ts — Reads one part of a test Word file as text
+src/lib/templates/oak-doc/fill-oak-doc-doubled-stop.test.ts — Tests: a Word field value ending in "." before the sentence stop prints one stop
+src/lib/templates/oak-doc/following-text.ts — The text after a field control in its paragraph
 src/lib/templates/oak-doc/fill-oak-doc.ts — Fills an Oakcloud Word template the way Oakcloud does, in the same order: conditions on company fields, repeating sections (with the conditions on each item's own fields), leftover item conditions, then the plain fields, in the document, headers and footers.
 src/lib/templates/oak-doc/find-descendants.ts — Every element named `name` (such as "w:sdt") below the root, in document order.
 src/lib/templates/oak-doc/first-financial-year-end.ts — The first financial year end as "2026-12-31": the first year-end day on or after incorporation (a 29th to 31st in a shorter month falls on that month's last day). Null without an incorporation date or a valid year end.

@@ -1,5 +1,6 @@
 import type { BadgeMap } from "@/components/shell/types";
 import type { Ctx } from "@/lib/ctx/types";
+import { newFormResponsesLabel } from "@/lib/labels/new-form-responses-label";
 import { getTaskCounts } from "@/server/tasks/get-task-counts";
 import { loadTabCounts } from "./load-tab-counts";
 import { zeroOnError } from "./zero-on-error";
@@ -17,7 +18,7 @@ export async function loadDockBadges(ctx: Ctx): Promise<BadgeMap> {
   if (counts.overdue > 0) badges.overdue = { count: counts.overdue, tone: "red", label: counts.overdue === 1 ? "overdue deadline" : "overdue deadlines" };
   // The E-signing count is the envelopes waiting for a signer: the same number as the Waiting tab on that page.
   if (counts.envelopes > 0) badges.envelopes = { count: counts.envelopes, label: counts.envelopes === 1 ? "envelope waiting for a signer" : "envelopes waiting for a signer" };
-  if (counts.forms > 0) badges.forms = { count: counts.forms, label: counts.forms === 1 ? "new form response waiting for review" : "new form responses waiting for review" };
+  if (counts.forms > 0) badges.forms = { count: counts.forms, label: newFormResponsesLabel(counts.forms) };
   if (counts.intake > 0) badges.intake = { count: counts.intake, label: counts.intake === 1 ? "item waiting in the inbox" : "items waiting in the inbox" };
   if (counts.mcp > 0) badges.mcp = { count: counts.mcp, label: counts.mcp === 1 ? "item from an agent waiting for a decision" : "items from agents waiting for a decision" };
   const work = counts.overdue + tasks;

@@ -33,6 +33,6 @@ describe("a time box holds a time of day", () => {
   });
   it("covers the agent's answers too (they are parsed with the same masterValues schema)", () => {
     expect(() => parseOrThrow(startGenerationBatchSchema.shape.masterValues, { "custom.agm_time": "abc" })).toThrow(ValidationError);
-    expect(parseOrThrow(startGenerationBatchSchema.shape.masterValues, { "custom.agm_time": "2.30 p.m." })).toEqual({ "custom.agm_time": "2.30 p.m." });
+    expect(parseOrThrow(startGenerationBatchSchema.shape.masterValues, { "custom.agm_time": "2.30 p.m." })).toEqual({ "custom.agm_time": "2:30 pm" });
   });
 });

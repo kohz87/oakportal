@@ -31,7 +31,7 @@ export function RateFreshnessBanner({ freshness, todayDayKey }: RateFreshnessBan
         <b>{stale ? "The MAS rates are out of date" : "The MAS rates are up to date"}</b>
         <span>
           The newest MAS rate is dated {newest} ({age}). {imported}
-          {stale ? " MAS rates are not fetched automatically yet, so add a manual rate for any date you need." : ""}
+          {stale ? " Add a manual rate for any date you need." : ""}
         </span>
       </span>
     </div>

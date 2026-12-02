@@ -39,6 +39,8 @@ src/components/shell/profile-menu-links.ts — Paths the profile menu and the se
 src/components/shell/SectionTabs.tsx — Underline tabs for the current section (none on Home and profile pages)
 src/components/shell/SetupTabs.tsx — Setup group tabs plus sub-page pills
 src/components/shell/SubPagePills.tsx — Pill switcher for pages in a Setup group
+src/components/shell/TabBadge.tsx — the count on a tab or pill, with a tooltip and accessible name saying what it counts
+src/components/shell/TabBadge.test.tsx — tests for TabBadge
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar (hidden on phones, where the profile menu toggle is used), in step with the profile menu toggle
 

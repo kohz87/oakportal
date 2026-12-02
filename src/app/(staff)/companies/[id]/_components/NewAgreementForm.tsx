@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ActionState } from "@/app/(staff)/_shared/action-result";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
@@ -12,6 +11,7 @@ import { wordTemplateOptionLabel } from "@/lib/templates/word-template-option-la
 import type { AgreementFormOptions } from "@/server/agreements/list-agreement-form-options";
 import { createAgreementAction } from "../actions/create-agreement-action";
 import { CheckGroup } from "./CheckGroup";
+import { NoOfficersNotice } from "./NoOfficersNotice";
 
 const SHOWN_KEYS = ["templateId", "agreementDate", "effectiveDate", "termMonths", "items", "representativeOfficerIds", "signerOfficerIds"];
 
@@ -35,12 +35,8 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
     disabled: t.wordFileMissing || (t.wordNeeds?.length ?? 0) > 0,
   }));
   const usable = options.templates.filter((t) => !t.wordFileMissing && !t.wordNeeds?.length).length;
-  // Without an officer there is nobody to sign, so the dead end becomes a way to add one.
-  const NO_OFFICERS = (
-    <>
-      This company has no current officers. <Link href={"/companies/" + companyId + "?tab=profile"}>Add an officer on the company profile</Link>, then start the agreement again.
-    </>
-  );
+  // Without an officer there is nobody to sign: say so up front, with a way to add one, rather than after the form is filled in.
+  if (options.officers.length === 0) return <NoOfficersNotice companyId={companyId} canAddOfficer={options.canAddOfficer !== false} onCancel={onCancel} />;
   const allWord = options.templates.length > 0 && usable === 0;
   return (
     <form {...formProps} className="co-form">
@@ -83,14 +79,14 @@ export function NewAgreementForm({ companyId, options, onCancel }: NewAgreementF
         name="representativeOfficerIds"
         legend="Authorised representatives"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText={NO_OFFICERS}
+        emptyText="No current officers."
         errors={errors.representativeOfficerIds}
       />
       <CheckGroup
         name="signerOfficerIds"
         legend="Signers"
         options={options.officers.map((o) => ({ value: o.id, label: o.name + " · " + o.role.toLowerCase() }))}
-        emptyText={NO_OFFICERS}
+        emptyText="No current officers."
         errors={errors.signerOfficerIds}
       />
       <p className="foot-note">Fees and field values are completed on the agreement page before it is sent.</p>
