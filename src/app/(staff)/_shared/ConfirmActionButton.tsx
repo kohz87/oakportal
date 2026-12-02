@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useContext, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button, ConfirmDialog, Field, TextArea, type ButtonProps, type IconName } from "@/components/ui";
+import { ToastContext } from "@/components/ui/ToastContext";
 import type { ActionResult, ActionState } from "./action-result";
+import { runConfirmedAction } from "./run-confirmed-action";
 
 export interface ConfirmActionButtonProps {
   label: string;
@@ -26,6 +28,8 @@ export interface ConfirmActionButtonProps {
   reasonLabel?: string;
   /** Why the button cannot be used right now; it then does nothing and shows this under it. */
   blockedReason?: string;
+  /** A toast shown once the action has worked ("Entry removed"). */
+  doneMessage?: string;
   /** Set inside the task More menu: the menu closes when the button is used, and the dialog is shown outside the menu so it (and Escape) work on their own. */
   inMoreMenu?: boolean;
 }
@@ -45,6 +49,7 @@ export function ConfirmActionButton({
   children,
   reasonLabel,
   blockedReason,
+  doneMessage,
   inMoreMenu = false,
 }: ConfirmActionButtonProps) {
   const [open, setOpen] = useState(false);
@@ -54,6 +59,8 @@ export function ConfirmActionButton({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
+  // Optional, so a button drawn outside the toast provider (a test) still works; it just shows no toast.
+  const toast = useContext(ToastContext)?.toast;
 
   function confirm() {
     const formData = new FormData();
@@ -61,9 +68,9 @@ export function ConfirmActionButton({
     if (reasonLabel) formData.set("reason", reason.trim());
     setError(null);
     startTransition(async () => {
-      const result = await action(null, formData);
-      if (!result.ok) {
-        setError(result.error);
+      const failure = await runConfirmedAction(action, formData, doneMessage, toast);
+      if (failure !== null) {
+        setError(failure);
         return;
       }
       setOpen(false);

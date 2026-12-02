@@ -215,7 +215,9 @@ src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form 
 src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog.
 src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
 src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page
-src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note
+src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note; Remove shows an "Entry removed" toast
+src/app/(staff)/communication/_components/CommunicationSubLine.test.tsx — Tests that the edit note sits on its own line under the summary
+src/app/(staff)/communication/_components/CommunicationSubLine.tsx — The lines under a logged entry's subject: channel, direction and summary, then "Edited by …" on its own line
 src/app/(staff)/communication/_components/EditCommunicationForm.tsx — form to change a logged call, meeting or note
 src/app/(staff)/communication/_components/LoggedCommunicationTable.tsx — calls, meetings and notes table with Logged by, When and row actions
 
@@ -254,17 +256,19 @@ src/app/(staff)/companies/[id]/_components/AddressesCard.tsx — Card listing co
 src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit table; absolute When and Through by kind.
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
-src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name.
+src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill in the client head
+src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future.
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person with Role, mailto and tel links, and an Unlink on each row.
-src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle and drop hint use the "<Short>'s vault" wording.
+src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault".
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
 src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
 src/app/(staff)/companies/[id]/_components/FormMessage.tsx — Success or error line under a form
 src/app/(staff)/companies/[id]/_components/FormerNamesCard.tsx — Card listing former company names
-src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, entity type and status
+src/app/(staff)/companies/[id]/_components/IdentityCard.test.tsx — Tests the Not yet incorporated pill beside the status
+src/app/(staff)/companies/[id]/_components/IdentityCard.tsx — Card with UEN, entity type and status (with a "Not yet incorporated" pill for a future incorporation date)
 src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips for the audit history kinds
 src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
@@ -1447,7 +1451,8 @@ src/app/(staff)/preview/request/[id]/page.tsx — Staff preview of the client's 
 
 ## src/app/(staff)/preview/_components
 src/app/(staff)/preview/_components/ClientLinkCard.tsx — One client to-do card with full-width button
-src/app/(staff)/preview/_components/ClientLinkPhone.tsx — Phone frame with header, progress bar and cards
+src/app/(staff)/preview/_components/ClientLinkPhone.test.tsx — Tests that a long greeting name and company name are cut with a hover title
+src/app/(staff)/preview/_components/ClientLinkPhone.tsx — Phone frame with header, progress bar and cards; long names are cut (ClipName)
 src/app/(staff)/preview/_components/PreviewFormPages.tsx — Staff form preview, one page at a time with Previous and Next
 
 ## src/app/(staff)/profile/signature

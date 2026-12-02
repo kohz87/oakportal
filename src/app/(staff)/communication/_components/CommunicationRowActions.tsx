@@ -33,6 +33,7 @@ export function CommunicationRowActions({ row, canEdit, canRemove, showCompany }
           size="sm"
           title="Remove this entry?"
           confirmLabel="Remove"
+          doneMessage="Entry removed"
           danger
         >
           <p>{"The " + row.channel.toLowerCase() + " logged on " + row.when + " is removed from the log. The audit history keeps who logged it, when, the channel and subject, but not the notes."}</p>

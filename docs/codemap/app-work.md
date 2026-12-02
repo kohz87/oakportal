@@ -28,7 +28,7 @@ src/app/(staff)/_home/actions/hand-start-here-action.ts — Let Score prepare it
 ## src/app/(staff)/_shared
 src/app/(staff)/_shared/CompanyScopeChip.tsx — The company the list is limited to, with a cross that clears the top-bar choice and returns to this page
 src/app/(staff)/_shared/ConfirmActionButton.test.tsx — Checks the button shows no dialog until used and no longer keeps the More menu open
-src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason) and then runs a server action
+src/app/(staff)/_shared/ConfirmActionButton.tsx — A button that asks first (optionally for a reason), then runs a server action and can show a done toast
 src/app/(staff)/_shared/ConfirmMenu.tsx — A menu (dots or words) whose Remove and Unlink items confirm outside the menu
 src/app/(staff)/_shared/FieldMessages.tsx — Field-level messages under an input, marked with the key they came from
 src/app/(staff)/_shared/FoldPanel.tsx — A button that shows its form in place
@@ -81,6 +81,10 @@ src/app/(staff)/_shared/page-title.test.ts — Test: record names in tab titles,
 src/app/(staff)/_shared/title-metadata.ts — titleMetadata(): the generateMetadata of a /…/[id] page, giving the tab the record's name
 src/app/(staff)/_shared/FixedCompanyField.test.tsx — Test: the fixed company line shows the name read only and sends the id
 src/app/(staff)/_shared/FormSummary.test.tsx — Checks the form summary is one red boxed banner and shows nothing when all is well
+src/app/(staff)/_shared/announce-pick.test.ts — Tests that picking a company tells the form, except for the empty row
+src/app/(staff)/_shared/announce-pick.ts — Sends the bubbling input event that clears a company field's old error when a company is picked
+src/app/(staff)/_shared/run-confirmed-action.test.ts — Tests the done toast after a confirmed action works
+src/app/(staff)/_shared/run-confirmed-action.ts — Runs a confirmed button's server action and shows its done toast, or returns the error text
 src/app/(staff)/_shared/adjust-cleared-state.test.ts — Checks the "N fields need attention" count follows the fields the person has corrected
 src/app/(staff)/_shared/adjust-cleared-state.ts — What a failed form result says once some fields were corrected: drops exactly the cleared keys, so the count follows, or "All fixed. Save again to continue." when all are fixed (the summary stays, so the form does not move)
 src/app/(staff)/_shared/all-fixed-message.ts — The summary line shown once every wrong field has been corrected, until the next save
@@ -577,6 +581,7 @@ src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Comp
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for active filters, now including Overdue and Waiting on client
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
+src/app/(staff)/tasks/_components/TaskDrawerBody.test.tsx — Tests that a long company name in the drawer header is cut with a hover title
 src/app/(staff)/tasks/_components/TaskDrawerBody.tsx — loads a task into the drawer: header with Close, stage list, one action row, failure note
 src/app/(staff)/tasks/_components/TaskDrawerFrame.tsx — task drawer shell (Escape or the scrim closes it)
 src/app/(staff)/tasks/_components/TaskFilterBar.tsx — "…" filters menu for the task list (Show, Status, Company, Owner; plus search on the board), with a no-JS form

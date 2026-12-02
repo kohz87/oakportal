@@ -91,7 +91,7 @@ export function CompleteStageForm({ stageId, outcome, companies, documents = nul
                 {generateHref ? <><Link href={generateHref}>Generate a document for this company</Link>, then come back to link it.</> : "No generated documents for this company yet."}
               </p>
             ) : null}
-            <FieldMessages messages={errors.recordId} />
+            <FieldMessages name="recordId" messages={errors.recordId} />
           </Field>
         </>
       ) : null}

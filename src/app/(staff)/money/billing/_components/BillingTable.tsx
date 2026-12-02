@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
+import { ClipText, ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { BILLING_BULK_LIMIT } from "@/server/billing/billing-limits";
@@ -61,7 +61,7 @@ export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersL
     { key: "companyName", label: "Company", render: (row) => <BillingRowCell row={row} />, title: (row) => row.companyName },
     { key: "familyName", label: "Family" },
     { key: "serviceName", label: "Service" },
-    { key: "feeDescription", label: "Fee line", sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
+    { key: "feeDescription", label: "Fee line", render: (row) => <ClipText text={row.feeDescription} />, title: (row) => row.feeDescription, sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
     { key: "periodLabel", label: "Period", width: "nowrap" },
     { key: "expectedLabel", label: "Expected", width: "nowrap" },
     { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },

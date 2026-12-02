@@ -22,8 +22,8 @@ src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptio
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing)
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
-src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu lists Saved conversations only when the person has some
-src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Business Assistant, client-link preview, dark-mode toggle, change password and a red Log out
+src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu always lists Saved conversations
+src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Saved conversations, client-link preview, dark-mode toggle, change password and a red Log out
 src/components/shell/ScoreFab.tsx — Round "Ask Score" button shown while the window is hidden (words on hover or focus)
 src/components/shell/ScoreTopButton.tsx — Ask Score button in the top bar for narrow screens, where the round button is not drawn
 src/components/shell/ScoreTopButton.test.tsx — Tests for the top-bar Ask Score button (connected and not connected)
@@ -388,6 +388,7 @@ src/components/ui/BulkBar.tsx — The bar of actions for ticked rows; floats ove
 src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, with the full text as its hover title
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
+src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow

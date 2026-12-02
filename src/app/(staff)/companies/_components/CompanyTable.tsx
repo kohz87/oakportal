@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Button, DataTable, describeEmpty, EditRowLink, EmptyClear, type DataColumn, type DataTableSort, Pill, ColumnsChooser, TableToolbar, useColumnVisibility, type SelectOption } from "@/components/ui";
 import { pruneSelection } from "@/lib/sort/prune-selection";
+import { isNotYetIncorporated, NOT_YET_INCORPORATED_TEXT } from "@/lib/labels/is-not-yet-incorporated";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import type { listCompanies } from "@/server/companies/list-companies";
 import { fyeLabel } from "@/lib/labels/fye-label";
@@ -17,7 +18,7 @@ import { CompanyMoreMenu } from "./CompanyMoreMenu";
 export type CompanyListRow = Awaited<ReturnType<typeof listCompanies>>["rows"][number];
 
 const COLUMNS: DataColumn<CompanyRowView>[] = [
-  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => row.uen, title: (row) => row.name },
+  { key: "name", label: "Company", render: (row) => row.name, sub: (row) => (isNotYetIncorporated(row.incorporationDate) ? row.uen + " · " + NOT_YET_INCORPORATED_TEXT : row.uen), title: (row) => row.name },
   {
     key: "stage",
     label: "Stage",
@@ -35,7 +36,7 @@ const COLUMNS: DataColumn<CompanyRowView>[] = [
     render: (row) => fyeLabel(row.financialYearEnd.day, row.financialYearEnd.month) ?? "—",
   },
   { key: "ownerName", label: "Owner", width: "nowrap", render: (row) => row.ownerName ?? "—" },
-  { key: "status", label: "ACRA status", render: (row) => humanizeEnum(row.status) },
+  { key: "status", label: "ACRA status", render: (row) => (isNotYetIncorporated(row.incorporationDate) ? humanizeEnum(row.status) + " · " + NOT_YET_INCORPORATED_TEXT : humanizeEnum(row.status)) },
   { key: "address", label: "Address", render: (row) => row.address ?? "—" },
   { key: "entityType", label: "Type", render: (row) => humanizeEnum(row.entityType) },
   { key: "currency", label: "Currency", render: (row) => row.currency ?? "—", width: "nowrap" },
@@ -101,7 +102,9 @@ export function CompanyTable({ rows, ownerOptions, canUpdate, canDelete, search,
   const allTicked = views.length > 0 && views.every((row) => selected.includes(row.id));
   const bulk = canUpdate || canDelete;
   const showSelect = bulk && selecting;
-  const columns = showSelect ? [selectColumn, ...COLUMNS] : COLUMNS;
+  // "Not yet incorporated" is said once: under the name, unless the ACRA status column is on and says it there.
+  const base = visible.includes("status") ? COLUMNS.map((column) => (column.key === "name" ? { ...column, sub: (row: CompanyRowView) => row.uen } : column)) : COLUMNS;
+  const columns = showSelect ? [selectColumn, ...base] : base;
   return (
     <>
       <TableToolbar

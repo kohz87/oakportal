@@ -396,6 +396,8 @@ src/lib/labels/risk-text.test.ts — Tests for risk-text
 src/lib/labels/risk-text.ts — Text for the risk pill ("High risk", "Not rated")
 src/lib/labels/risk-tone.test.ts — Tests for risk-tone
 src/lib/labels/risk-tone.ts — Pill colour for a risk rating
+src/lib/labels/is-not-yet-incorporated.test.ts — Tests for isNotYetIncorporated
+src/lib/labels/is-not-yet-incorporated.ts — True when a company's incorporation date is after today in Singapore (a label only; the stored status is not changed)
 src/lib/labels/short-company-name.test.ts — Tests for shortCompanyName
 src/lib/labels/short-company-name.ts — A company name for lists and pickers without the legal suffix (Pte. Ltd., Limited, LLP, Sdn. Bhd.); detail pages keep the full name
 src/lib/labels/stage-label.test.ts — Tests for stage-label
@@ -1077,6 +1079,7 @@ src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
+src/lib/ui/flash-cookie.test.ts — Tests the contact flash wording ("Contact added", "Contact saved")
 src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing
 src/lib/ui/read-flash-text.test.ts — Tests for readFlashText

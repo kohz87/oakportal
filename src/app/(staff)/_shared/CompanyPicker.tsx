@@ -5,6 +5,7 @@ import { searchCompanyOptionsAction } from "./search-company-options-action";
 import { cx } from "@/components/ui/cx";
 import { markDialogDirty } from "@/components/ui/mark-dialog-dirty";
 import { useFieldLabelId } from "@/components/ui/use-field-label-id";
+import { announcePick } from "./announce-pick";
 import { companyPickerKeyAction } from "./company-picker-key-action";
 import { revealScrollTop } from "./reveal-scroll-top";
 import type { SelectOption } from "@/components/ui/SelectInput";
@@ -52,6 +53,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
   const [found, setFound] = useState<readonly CompanyPickerChoice[] | null>(null);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
+  const hidden = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLSpanElement>(null);
 
   // The highlighted row stays in view when the arrow keys move past the edge of the list.
@@ -97,6 +99,8 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
     onChange?.(row.value, row.value ? row.label : undefined);
     // Picking from the list fires no input event, so the dialog or page around it is told by hand that something changed.
     if (input.current) markDialogDirty(input.current);
+    // A pick is an input too: the form around it hides this field's old error at once (see useKeptForm).
+    announcePick(hidden.current, row.value);
   };
   const close = () => {
     setOpen(false);
@@ -130,7 +134,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
 
   return (
     <span className={cx("cpick", className)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}>
-      <input type="hidden" name={name} value={chosen} />
+      <input type="hidden" name={name} value={chosen} ref={hidden} />
       <input
         ref={input}
         className="input"
@@ -169,6 +173,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
               key={row.value || "none"}
               id={id + "-" + index}
               role="option"
+              title={row.label}
               aria-selected={row.value === chosen}
               className={cx("cpick-opt", index === active && "on", row.value === "" && "mut")}
               onMouseDown={(event) => event.preventDefault()}
@@ -178,7 +183,7 @@ export function CompanyPicker({ name, options, value, defaultValue = "", onChang
                 choose(row);
               }}
             >
-              {row.label}
+              <span className="cpick-txt">{row.label}</span>
             </span>
           ))}
           {searching ? <span className="cpick-note">Searching...</span> : null}

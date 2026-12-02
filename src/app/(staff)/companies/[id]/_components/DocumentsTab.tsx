@@ -1,5 +1,4 @@
-import { Card, ClipName, EmptyState } from "@/components/ui";
-import { shortCompanyName } from "@/lib/labels/short-company-name";
+import { Card, EmptyState } from "@/components/ui";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError } from "@/lib/errors";
 import { listRequestContacts } from "@/server/requests/list-request-contacts";
@@ -21,20 +20,10 @@ export interface DocumentsTabProps {
   ctx: Ctx;
   /** The mapped SharePoint folder name, if the company has one. */
   folderName: string | null;
-  /** The company's legal name; the card words use its short name ("Kopi Lane's vault"). */
-  companyName: string;
 }
 
 // The company's Documents tab: the vault with its drop zone and request button, then open requests and the SharePoint folder. Generated documents sit in the same table.
-export async function DocumentsTab({ companyId, ctx, folderName, companyName }: DocumentsTabProps) {
-  const short = shortCompanyName(companyName);
-  // A long name stops at about forty characters (ClipName) so the subtitle and the drop zone stay short.
-  const vaultName = (
-    <>
-      <ClipName name={short} />
-      {short.endsWith("s") ? "’" : "’s"} vault
-    </>
-  );
+export async function DocumentsTab({ companyId, ctx, folderName }: DocumentsTabProps) {
   try {
     const [vault, requests, contacts, generated, envelopes] = await Promise.all([
       listVaultDocuments(ctx, { companyId, withCounts: false }),
@@ -50,10 +39,10 @@ export async function DocumentsTab({ companyId, ctx, folderName, companyName }: 
         <div className="grow">
           <Card
             title="Documents"
-            subtitle={<>{rows.length} in {vaultName} and generated documents</>}
+            subtitle={rows.length + (rows.length === 1 ? " document" : " documents") + " · vault and generated"}
             actions={<RequestDocumentsButton companyId={companyId} contacts={contacts} />}
           >
-            <DocumentDropZone companyId={companyId} vaultName={vaultName} />
+            <DocumentDropZone companyId={companyId} />
             <VaultDocumentsTable rows={rows} />
           </Card>
         </div>
