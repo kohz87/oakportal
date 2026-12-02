@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { createAgentTokenAction } from "../actions/create-agent-token-action";
 import type { McpActionState } from "../_lib/mcp-action-state";
 import { TokenReveal } from "./TokenReveal";
-import { formSummaryText } from "../../../_shared/form-summary-text";
-import { failedFieldKeys } from "../../../_shared/failed-field-keys";
 
 export interface ToolOption {
   name: string;
@@ -23,18 +24,20 @@ const EXPIRY_OPTIONS = [
 
 // Makes an agent token. The token is shown once after it is made; the form is replaced by it until the dialog closes.
 export function NewAgentTokenForm({ tools, onClose }: { tools: readonly ToolOption[]; onClose: () => void }) {
-  const [state, formAction, pending] = useActionState(createAgentTokenAction, INITIAL);
+  const { state, blocked, formProps } = useKeptForm(createAgentTokenAction, INITIAL);
   if (state.revealed) {
     return <TokenReveal token={state.revealed.token} message={"Token made for " + state.revealed.label + "."} onClose={onClose} />;
   }
-  const messages = Object.values(state.fieldErrors ?? {}).flat();
+  const errors = state.fieldErrors ?? {};
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
       <Field label="Agent name">
-        <TextInput name="name" required maxLength={80} placeholder="For example Claude Desktop" />
+        <TextInput name="name" required maxLength={80} placeholder="For example Claude Desktop" aria-invalid={errors.name ? true : undefined} />
+        <FieldMessages name="name" messages={errors.name} />
       </Field>
       <Field label="Token expires">
         <SelectInput name="expiresInDays" defaultValue="90" options={EXPIRY_OPTIONS} />
+        <FieldMessages name="expiresInDays" messages={errors.expiresInDays} />
       </Field>
       <fieldset className="fs fs-checks">
         <legend>Tools this agent may use</legend>
@@ -45,13 +48,10 @@ export function NewAgentTokenForm({ tools, onClose }: { tools: readonly ToolOpti
           </label>
         ))}
       </fieldset>
-      {formSummaryText(state, failedFieldKeys(state)) ? <p role="alert" className="notice">{formSummaryText(state, failedFieldKeys(state))}</p> : null}
-      {messages.map((message, index) => (
-        <p key={index} role="alert" className="notice">{message}</p>
-      ))}
+      <FormError state={state} shownKeys={["name", "expiresInDays"]} />
       <div className="acts dlg-foot">
         <Button onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Make token
         </Button>
       </div>

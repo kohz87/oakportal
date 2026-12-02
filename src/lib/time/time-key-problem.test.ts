@@ -16,7 +16,7 @@ describe("timeKeyProblem", () => {
     for (const value of ["14:00", "10:30am", "10.00 a.m.", "2.30 p.m.", "1400 hrs", "", "  "]) expect(timeKeyProblem("custom.agm_time", value)).toBeNull();
   });
   it("refuses text that is not a time in a time box", () => {
-    expect(timeKeyProblem("custom.agm_time", "abc")).toBe("Enter a time like 14:00 or 2:30pm.");
+    expect(timeKeyProblem("custom.agm_time", "abc")).toBe("Enter a time like 14:30 or 2:30pm.");
     expect(timeKeyProblem("meeting.time", "25:00")).not.toBeNull();
   });
   it("never judges a box that is not a time box", () => {

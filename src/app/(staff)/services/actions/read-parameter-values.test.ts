@@ -31,4 +31,14 @@ describe("readParameterValues", () => {
   it("reports a value that does not fit its type", () => {
     expect(() => readParameterValues(form({ "param:headcount": "12.5" }), definitions)).toThrow(ValidationError);
   });
+
+  it("answers a made-up date with the shared real-date message instead of crashing", () => {
+    try {
+      readParameterValues(form({ "param:dueDate": "2026-13-45" }), definitions);
+      throw new Error("should have refused");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ValidationError);
+      expect((err as ValidationError).fieldErrors.dueDate).toEqual(["Enter a real date, like 15 Mar 2027."]);
+    }
+  });
 });

@@ -6,6 +6,8 @@
 @media(max-width:480px){.auth-card .kv{grid-template-columns:minmax(0,1fr);gap:2px}.auth-card .kv dd{margin-bottom:10px}}
 .auth-sub{margin:0 0 8px;color:var(--muted);font-size:15px}
 .auth-f{display:flex;flex-direction:column;gap:14px}
+/* Room kept for a message under a sign-in field and for the wrong-password notice, so the card never jumps when one shows or goes. */
+.auth-slot{display:block;min-height:21px}.auth-slot-note{min-height:73px}@media(max-width:480px){.auth-slot-note{min-height:96px}}
 .auth-f .btn.p,.auth-card>.btn.p{height:46px;justify-content:center;font-size:15px}
 .auth-card>h1+.auth-ok{margin-top:8px}
 .auth-card .brand{margin-bottom:6px}.auth-card .brand b{display:inline}

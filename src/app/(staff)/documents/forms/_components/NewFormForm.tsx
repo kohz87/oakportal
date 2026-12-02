@@ -28,7 +28,7 @@ export function NewFormForm({ onCancel }: { onCancel: () => void }) {
     });
   };
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={submit} className="stack" noValidate>
       <Field label="Name">
         <TextInput name="title" required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>

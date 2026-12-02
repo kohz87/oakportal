@@ -112,3 +112,12 @@ html{scroll-padding-top:calc(var(--top-h,0px) + 12px)}
 .notif-head .btn{flex:0 0 auto;white-space:nowrap}.notif-head .mut{order:3;flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notif-card .li.unread b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--red)}
 .notif-card .li.read{opacity:.65}
+/* A phone-width strip scrolls sideways: a fade and an arrow button show on the side that still hides tabs (marked by use-priority-scroll-cue). The button scrolls the strip. */
+.pn-cue{display:none}
+@media(max-width:600px){
+.pn[data-more-l]>.pn-cue-l,.pn[data-more-r]>.pn-cue-r{display:flex;position:sticky;z-index:2;flex:0 0 32px;align-self:stretch;align-items:center;padding:0;border:0;color:var(--faint);cursor:pointer}
+.pn[data-more-r]>.pn-cue-r{right:0;justify-content:flex-end;padding-right:4px;margin-left:calc(-32px - var(--pn-gap,0px));background:linear-gradient(to right,transparent,var(--pn-fade,var(--bg)) 70%)}
+.pn[data-more-l]>.pn-cue-l{left:0;justify-content:flex-start;padding-left:4px;margin-right:calc(-32px - var(--pn-gap,0px));background:linear-gradient(to left,transparent,var(--pn-fade,var(--bg)) 70%)}
+.pn-cue:hover,.pn-cue:focus-visible{color:var(--ink)}
+.card .pn{--pn-fade:var(--card)}
+}

@@ -29,7 +29,7 @@ export function BizfileUploadForm({ formRef, hasCompany, waitingFile, onWaiting,
   // The company line is shown above; the form message adds only what that line does not already say.
   const errorText = state.status === "error" ? formSummaryText({ ok: false, error: state.error, fieldErrors }, ["companyId"]) : "";
   return (
-    <form id="bizfile-form" ref={formRef} action={formAction} className="co-form">
+    <form id="bizfile-form" ref={formRef} action={formAction} className="co-form" noValidate>
       <label className="drop">
         <Icon name="upload" size={26} />
         <b>{pending ? "Reading the file" : "Drop a BizFile here, or choose a file"}</b>

@@ -24,7 +24,7 @@ export function NewPartialForm({ onCancel }: { onCancel: () => void }) {
     });
   };
   return (
-    <form onSubmit={submit} className="stack">
+    <form onSubmit={submit} className="stack" noValidate>
       <Field label="Name">
         <TextInput name="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
       </Field>

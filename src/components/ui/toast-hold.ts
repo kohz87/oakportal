@@ -12,6 +12,8 @@ export interface ToastHold {
   holds: number;
   /** When the toast was first held (null while it is not held). */
   heldSince: number | null;
+  /** When the toast was due to go if never touched (set when it is shown). A hold never makes it go sooner than this. */
+  until?: number;
 }
 
 export const NOT_HELD: ToastHold = { holds: 0, heldSince: null };
@@ -22,10 +24,14 @@ export const NOT_HELD: ToastHold = { holds: 0, heldSince: null };
 export function toastHoldStep(state: ToastHold, event: "enter" | "leave", now: number): { state: ToastHold; delay: number | null } {
   if (event === "enter") {
     const heldSince = state.heldSince ?? now;
-    return { state: { holds: state.holds + 1, heldSince }, delay: Math.max(0, heldSince + TOAST_HOLD_CAP_MS - now) };
+    return { state: { ...state, holds: state.holds + 1, heldSince }, delay: Math.max(0, heldSince + TOAST_HOLD_CAP_MS - now) };
   }
   const holds = Math.max(0, state.holds - 1);
-  if (holds > 0) return { state: { holds, heldSince: state.heldSince }, delay: null };
-  const capLeft = state.heldSince === null ? TOAST_RELEASE_MS : Math.max(0, state.heldSince + TOAST_HOLD_CAP_MS - now);
-  return { state: NOT_HELD, delay: Math.min(TOAST_RELEASE_MS, capLeft) };
+  if (holds > 0) return { state: { ...state, holds }, delay: null };
+  const capLeft = state.heldSince === null ? Infinity : Math.max(0, state.heldSince + TOAST_HOLD_CAP_MS - now);
+  // After the last hold the toast stays a little longer, but never goes sooner than it would have if nobody had touched it
+  // (a pointer that brushed over the button at second 2 must not cut an 8 second toast down to 5).
+  const untouched = state.until === undefined ? 0 : Math.max(0, state.until - now);
+  const next = state.until === undefined ? NOT_HELD : { ...NOT_HELD, until: state.until };
+  return { state: next, delay: Math.min(Math.max(TOAST_RELEASE_MS, untouched), capLeft) };
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
+import { useKeptForm } from "../../../_shared/use-kept-form";
 import { Button, Field, SelectInput, TextInput, type SelectOption } from "@/components/ui";
 import type { ActionResult } from "../../../_shared/action-result";
 import { FieldMessages } from "../../../_shared/FieldMessages";
@@ -17,7 +18,7 @@ type InviteState = ActionResult<{ emailSent: boolean }> | null;
 
 // Name, email and role. The invitation mail carries the set-password link; if it could not be sent, the form says so.
 export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
-  const [state, formAction, pending] = useActionState<InviteState, FormData>(inviteUserAction, null);
+  const { state, blocked, formProps } = useKeptForm<InviteState>(inviteUserAction, null);
   useSavedToast(state?.ok && state.emailSent ? state : null, "Invitation sent");
   useEffect(() => {
     if (state?.ok && state.emailSent) onDone();
@@ -27,19 +28,19 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
   const errors = state && !state.ok ? state.fieldErrors : {};
   const notSent = state?.ok === true && !state.emailSent;
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
       <Field label="Name">
-        <TextInput name="name" required maxLength={120} autoComplete="off" />
+        <TextInput name="name" required maxLength={120} autoComplete="off" aria-invalid={errors.name?.length ? true : undefined} />
+        <FieldMessages name="name" messages={errors.name} />
       </Field>
-      <FieldMessages name="name" messages={errors.name} />
       <Field label="Email">
-        <TextInput name="email" type="email" required maxLength={254} autoComplete="off" />
+        <TextInput name="email" type="email" required maxLength={254} autoComplete="off" aria-invalid={errors.email?.length ? true : undefined} />
+        <FieldMessages name="email" messages={errors.email} />
       </Field>
-      <FieldMessages name="email" messages={errors.email} />
       <Field label="Role">
-        <SelectInput name="roleId" options={roleChoices} defaultValue="" required />
+        <SelectInput name="roleId" options={roleChoices} defaultValue="" required aria-invalid={errors.roleId?.length ? true : undefined} />
+        <FieldMessages name="roleId" messages={errors.roleId} />
       </Field>
-      <FieldMessages name="roleId" messages={errors.roleId} />
       {notSent ? (
         <p className="foot-note" role="status">
           The invitation is saved, but the email could not be sent. The person can use Forgot password on the sign-in page to set a password.
@@ -52,7 +53,7 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
         ) : (
           <>
             <Button onClick={onDone}>Cancel</Button>
-            <Button type="submit" variant="primary" disabled={pending}>Send invitation</Button>
+            <Button type="submit" variant="primary" disabled={blocked}>Send invitation</Button>
           </>
         )}
       </div>

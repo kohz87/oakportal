@@ -1,4 +1,5 @@
 import { ValidationError } from "@/lib/errors";
+import { REAL_DATE_MESSAGE } from "@/lib/validation/date-message";
 import { parameterValueMatches } from "@/server/catalog/parameter-value-matches";
 import { convertParameterValue } from "./convert-parameter-value";
 
@@ -14,7 +15,7 @@ export function readParameterValues(formData: FormData, definitions: readonly Pa
     if (typeof raw !== "string" || raw.trim() === "") continue;
     const value = convertParameterValue(definition.type, raw.trim());
     if (value === undefined || !parameterValueMatches(definition, value)) {
-      fieldErrors[definition.key] = ["Enter a valid " + definition.type.toLowerCase() + " value."];
+      fieldErrors[definition.key] = [definition.type === "DATE" ? REAL_DATE_MESSAGE : "Enter a valid " + definition.type.toLowerCase() + " value."];
       continue;
     }
     values[definition.key] = value;

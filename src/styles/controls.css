@@ -83,6 +83,8 @@ textarea.input{height:auto;min-height:90px;padding:11px 14px;resize:vertical;fie
 .char-count{font-size:12px;color:var(--muted);text-align:right}.char-count.at-limit{color:var(--red)}
 .form-summary{flex-basis:100%;grid-column:1/-1;margin:0 0 4px}.form-summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:16px}
 .form-error{font-size:13px;color:var(--red);margin:0;overflow-wrap:anywhere}.form-error:empty{display:none}.keep-space{visibility:hidden}.form-error.full{flex-basis:100%}
+/* A date box shows its own message for the text in it; the server's message under the same field would say the same thing again, so only one shows. */
+.field:has(.date-input .form-error) [data-field-error]{display:none}
 /* An alert written with a quieter class (notice, foot-note, vault-bin) still reads as an error: red, 13px, wrapping. */
 .notice[role=alert],.foot-note[role=alert],.vault-bin[role=alert]{font-size:13px;color:var(--red);overflow-wrap:anywhere}
 /* A message the person has just corrected (see hideFieldErrors in the shared form hook) stays out of sight until the next result. */

@@ -1,7 +1,8 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
@@ -16,7 +17,7 @@ export interface NotSamePersonFormProps {
 // so the pair leaves the page unless one of the records changes later.
 export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormProps) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(recordDuplicateDecisionAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(recordDuplicateDecisionAction, null);
 
   useEffect(() => {
     if (state?.ok) router.refresh();
@@ -24,11 +25,11 @@ export function NotSamePersonForm({ contactId, candidateId }: NotSamePersonFormP
 
   const message = formSummaryText(state, []) || null;
   return (
-    <form action={formAction} className="contact-inline">
+    <form {...formProps} className="contact-inline">
       <input type="hidden" name="contactId" value={contactId} />
       <input type="hidden" name="candidateId" value={candidateId} />
       <TextInput name="reason" aria-label="Reason" placeholder="Why they are different" required maxLength={500} />
-      <button type="submit" className="btn sm g" disabled={pending}>
+      <button type="submit" className="btn sm g" disabled={blocked}>
         Not the same person
       </button>
       {message ? (

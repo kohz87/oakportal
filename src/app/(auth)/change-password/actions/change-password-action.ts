@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { setSessionCookie } from "@/lib/auth/set-session-cookie";
 import type { Ctx } from "@/lib/ctx/types";
 import { PermissionError, ValidationError } from "@/lib/errors";
+import { blankPasswordErrors } from "./blank-password-errors";
 import { changePassword } from "@/server/auth/change-password";
 
 // error is the summary; fieldErrors holds the message for each box that is wrong (currentPassword, newPassword, confirm).
@@ -16,6 +17,9 @@ export async function changePasswordAction(_previous: ChangePasswordState, formD
   const currentPassword = String(formData.get("currentPassword") ?? "");
   const newPassword = String(formData.get("newPassword") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
+  const blanks = blankPasswordErrors({ currentPassword, newPassword, confirm });
+  const firstBlank = blanks.currentPassword ?? blanks.newPassword ?? blanks.confirm;
+  if (firstBlank) return { error: firstBlank, fieldErrors: blanks };
   if (newPassword !== confirm) return { error: "The two passwords do not match.", fieldErrors: { confirm: "The two passwords do not match." } };
 
   let ctx: Ctx | null = null;

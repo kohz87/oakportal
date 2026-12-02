@@ -1,10 +1,8 @@
 import { z } from "zod";
+import { dayKeyOf } from "@/lib/validation/day-key-of";
 
-// A real calendar day as "YYYY-MM-DD". Holidays are stored and entered as Singapore calendar days.
-const dayKey = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date as YYYY-MM-DD")
-  .refine((value) => new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value, "Not a real calendar date");
+// A real calendar day as "YYYY-MM-DD" (blank and impossible days get their own plain message, and never throw). Holidays are stored and entered as Singapore calendar days.
+const dayKey = dayKeyOf("date");
 
 const calendarId = z.string().min(1);
 const calendarName = z.string().trim().min(1).max(100);

@@ -17,7 +17,7 @@ export function DuplicateDecisionForm({ contactId, candidateId }: { contactId: s
 
   const message = formSummaryText(state, []) || null;
   return (
-    <form ref={formRef} action={formAction} className="contact-inline">
+    <form ref={formRef} action={formAction} className="contact-inline" noValidate>
       <input type="hidden" name="contactId" value={contactId} />
       <input type="hidden" name="candidateId" value={candidateId} />
       <TextInput name="reason" aria-label="Reason" placeholder="Why they are different" required maxLength={500} />

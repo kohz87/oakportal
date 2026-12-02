@@ -16,11 +16,11 @@ describe("sentAtSchema", () => {
       expect(sentAtSchema.safeParse(text).success, text).toBe(false);
     }
   });
-  it("says 'Enter a time like 14:30.' for a real date with an unreadable time, and asks for both otherwise", () => {
+  it("says 'Enter a time like 14:30 or 2:30pm.' for a real date with an unreadable time, and asks for both otherwise", () => {
     const message = (text: string) => sentAtSchema.safeParse(text).error?.issues[0]?.message;
-    expect(message("2026-12-01Tabc")).toBe("Enter a time like 14:30.");
-    expect(message("2026-12-01T25:99")).toBe("Enter a time like 14:30.");
-    expect(message("abc")).toBe("Enter a date like 1 Dec 2026 and a time like 14:30.");
-    expect(message("abc abc")).toBe("Enter a date like 1 Dec 2026 and a time like 14:30.");
+    expect(message("2026-12-01Tabc")).toBe("Enter a time like 14:30 or 2:30pm.");
+    expect(message("2026-12-01T25:99")).toBe("Enter a time like 14:30 or 2:30pm.");
+    expect(message("abc")).toBe("Enter a real date, like 15 Mar 2027, and a time like 14:30 or 2:30pm.");
+    expect(message("abc abc")).toBe("Enter a real date, like 15 Mar 2027, and a time like 14:30 or 2:30pm.");
   });
 });

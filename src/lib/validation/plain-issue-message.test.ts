@@ -74,4 +74,15 @@ describe("plain zod messages", () => {
     const errors = messagesOf(z.object({ values: z.record(z.string().max(5), z.string()) }), { values: { "S1234567D-long-key": "x" } });
     expect(Object.values(errors).flat().join(" ")).not.toMatch(/1234567/i);
   });
+  it("names the field for an empty date ('Enter the cessation date.') and shows a real example for one that does not exist", async () => {
+    const { z } = await import("zod");
+    const schema = z.object({ cessationDate: z.iso.date() });
+    expect(messagesOf(schema, { cessationDate: "" }).cessationDate).toEqual(["Enter the cessation date."]);
+    expect(messagesOf(schema, { cessationDate: "2027-02-31" }).cessationDate).toEqual(["Enter a real date, like 15 Mar 2027."]);
+  });
+  it("gives a time its own message and a date-time its own, never the date message", async () => {
+    const { z } = await import("zod");
+    expect(messagesOf(z.object({ startTime: z.iso.time() }), { startTime: "abc" }).startTime).toEqual(["Enter a time like 14:30 or 2:30pm."]);
+    expect(messagesOf(z.object({ sentAt: z.iso.datetime() }), { sentAt: "abc" }).sentAt).toEqual(["Enter a real date and time, like 15 Mar 2027 14:30."]);
+  });
 });

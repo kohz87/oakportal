@@ -1,7 +1,8 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Button, Field, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
@@ -35,46 +36,49 @@ const CADENCE_OPTIONS = SERVICE_CADENCE_VALUES.map((value) => ({ value, label: c
 
 // Create or edit a service variant. Errors stay on the form.
 export function VariantForm({ familyId, variant, scopeOptions, onDone }: VariantFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveVariantAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(saveVariantAction, null);
   useSavedToast(state, "Variant saved");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
       {variant ? <input type="hidden" name="variantId" value={variant.id} /> : <input type="hidden" name="familyId" value={familyId} />}
       <div className="svc-two">
         <Field label="Code">
-          <TextInput name="code" required maxLength={100} autoComplete="off" defaultValue={variant?.code ?? ""} />
+          <TextInput name="code" required maxLength={100} autoComplete="off" defaultValue={variant?.code ?? ""} aria-invalid={errors.code ? true : undefined} />
+          <FieldMessages name="code" messages={errors.code} />
         </Field>
         <Field label="Name">
-          <TextInput name="name" required maxLength={200} defaultValue={variant?.name ?? ""} />
+          <TextInput name="name" required maxLength={200} defaultValue={variant?.name ?? ""} aria-invalid={errors.name ? true : undefined} />
+          <FieldMessages name="name" messages={errors.name} />
         </Field>
       </div>
-      <FieldMessages messages={[...(errors.code ?? []), ...(errors.name ?? [])]} />
       <Field label="Description">
         <TextArea name="description" rows={2} defaultValue={variant?.description ?? ""} />
+        <FieldMessages name="description" messages={errors.description} />
       </Field>
-      <FieldMessages name="description" messages={errors.description} />
       <div className="svc-two">
         <Field label="Cadence">
           <SelectInput name="serviceCadence" options={CADENCE_OPTIONS} defaultValue={variant?.serviceCadence ?? "ANNUALLY"} />
+          <FieldMessages name="serviceCadence" messages={errors.serviceCadence} />
         </Field>
         <Field label="Custom cadence label">
           <TextInput name="customCadenceLabel" maxLength={100} defaultValue={variant?.customCadenceLabel ?? ""} />
+          <FieldMessages name="customCadenceLabel" messages={errors.customCadenceLabel} />
         </Field>
         <Field label="Display order">
           <TextInput type="number" name="displayOrder" min={0} defaultValue={variant?.displayOrder ?? 0} />
+          <FieldMessages name="displayOrder" messages={errors.displayOrder} />
         </Field>
       </div>
-      <FieldMessages messages={[...(errors.serviceCadence ?? []), ...(errors.customCadenceLabel ?? []), ...(errors.displayOrder ?? [])]} />
       {scopeOptions ? (
         <Field label="Scope of work (wording used in agreements)">
           <SelectInput name="sowPartialId" options={[{ value: "", label: "None yet" }, ...scopeOptions]} defaultValue={variant?.sowPartialId ?? ""} />
+          <FieldMessages name="sowPartialId" messages={errors.sowPartialId} />
         </Field>
       ) : null}
-      <FieldMessages name="sowPartialId" messages={errors.sowPartialId} />
       <fieldset className="fs fs-checks">
         <legend>Monitoring</legend>
         {MONITORING_PROFILE_VALUES.map((profile) => (
@@ -88,7 +92,7 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
       <p className="form-error" role="alert">{formSummaryText(state, ["code", "name", "description", "serviceCadence", "customCadenceLabel", "displayOrder", "sowPartialId", "monitoringProfiles"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {variant ? "Save variant" : "Add variant"}
         </Button>
       </div>

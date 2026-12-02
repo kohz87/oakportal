@@ -26,7 +26,7 @@ describe("a time box holds a time of day", () => {
     expect(result.success).toBe(false);
     const issue = !result.success ? result.error.issues[0] : undefined;
     expect(issue?.path).toEqual(["masterValues", "custom.agm_time"]);
-    expect(issue?.message).toBe("Enter a time like 14:00 or 2:30pm.");
+    expect(issue?.message).toBe("Enter a time like 14:30 or 2:30pm.");
   });
   it("does not judge boxes that are not times", () => {
     expect(startGenerationBatchSchema.safeParse({ ...base, masterValues: { "custom.venue": "abc" } }).success).toBe(true);

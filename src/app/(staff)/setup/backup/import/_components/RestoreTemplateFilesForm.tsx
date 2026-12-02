@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+
 import { Button, Field, TextInput } from "@/components/ui";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { restoreTemplateFilesAction } from "../actions/restore-template-files-action";
 import type { BackupActionState } from "../../_lib/backup-action-state";
 
@@ -9,9 +11,9 @@ const INITIAL: BackupActionState = {};
 
 // Puts back Word files (templates, partials and generated documents) that are missing from storage after an import. It never replaces a file that is there and changes no records.
 export function RestoreTemplateFilesForm({ importId }: { importId: string }) {
-  const [state, formAction, pending] = useActionState(restoreTemplateFilesAction, INITIAL);
+  const { state, blocked, formProps } = useKeptForm(restoreTemplateFilesAction, INITIAL);
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
       <h3>Restore Word files</h3>
       <p className="s">
         If Word templates or generated Word documents from an earlier import will not open because their files are missing, this copies the missing files from
@@ -19,13 +21,13 @@ export function RestoreTemplateFilesForm({ importId }: { importId: string }) {
       </p>
       <input type="hidden" name="importId" value={importId} />
       <Field label="Backup password">
-        <TextInput name="password" type="password" autoComplete="off" required />
+        <TextInput name="password" type="password" autoComplete="off" required aria-invalid={state.error ? true : undefined} />
+        <FieldMessages name="password" messages={state.error ? [state.error] : undefined} />
       </Field>
       <div className="acts">
-        <Button type="submit" disabled={pending}>Restore Word files</Button>
+        <Button type="submit" disabled={blocked}>Restore Word files</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}
       </div>
-      {state.error ? <p role="alert" className="notice">{state.error}</p> : null}
     </form>
   );
 }

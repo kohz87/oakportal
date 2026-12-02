@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { ScorePanel } from "./ScorePanel";
@@ -29,5 +31,11 @@ describe("ScorePanel", () => {
   it("hides Settings from staff even where Score is connected", () => {
     expect(render({ connected: true, canSetUp: true })).toContain("Settings");
     expect(render({ connected: true, canSetUp: false })).not.toContain("Settings");
+  });
+  it("lets the title give way (clip with an ellipsis) and never shrinks the header buttons, so nothing overlaps at any width", () => {
+    const css = readFileSync(join(process.cwd(), "src/styles/score.css"), "utf8");
+    expect(css).toMatch(/\.sp-head b\{[^}]*overflow:hidden;text-overflow:ellipsis/);
+    expect(css).toMatch(/\.sp-head \.flex-fill\{min-width:0\}/);
+    expect(css).toMatch(/\.sp-head \.iconbtn,\.sp-head \.smk,\.sp-head>\.btn\{flex:0 0 auto\}/);
   });
 });

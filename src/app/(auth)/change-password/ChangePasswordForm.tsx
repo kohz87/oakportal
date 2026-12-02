@@ -22,6 +22,8 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
   // The boxes edited since the last answer: their old messages are cleared.
   const [editedAt, setEditedAt] = useState<{ state: ChangePasswordState; boxes: PasswordBox[] }>({ state, boxes: [] });
   const edited = editedAt.state === state ? editedAt.boxes : [];
+  // The current password is kept in state: a refused or failed submit resets the form, and the person must not have to type it again.
+  const [current, setCurrent] = useState("");
   const edit = (box: PasswordBox) => setEditedAt({ state, boxes: edited.includes(box) ? edited : [...edited, box] });
   const errors = visiblePasswordErrors(state, edited);
   // The summary line is only for an error that belongs to no box; a box's message going away on edit must not bring it back.
@@ -36,7 +38,7 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
           : "Enter your current password, then choose a new one."
       }
     >
-      <form action={formAction} className="auth-f">
+      <form action={formAction} className="auth-f" noValidate>
         <Field label="Current password">
           <PasswordInput
             id="currentPassword"
@@ -44,8 +46,12 @@ export function ChangePasswordForm({ required }: { required: boolean }) {
             placeholder="Current password"
             autoComplete="current-password"
             required
+            value={current}
             aria-invalid={errors.currentPassword ? true : undefined}
-            onChange={() => edit("currentPassword")}
+            onChange={(event) => {
+              setCurrent(event.target.value);
+              edit("currentPassword");
+            }}
           />
           <FieldMessages messages={errors.currentPassword ? [errors.currentPassword] : undefined} />
         </Field>

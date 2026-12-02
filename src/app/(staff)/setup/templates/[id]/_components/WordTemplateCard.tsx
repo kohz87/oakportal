@@ -46,7 +46,7 @@ export function WordTemplateCard({ templateId, fileName, sizeText, fileState, ca
         </a>
       ) : null}
       {canReplace ? (
-        <form action={action} className="co-form">
+        <form action={action} className="co-form" noValidate>
           <input type="hidden" name="templateId" value={templateId} />
           <input type="file" name="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required disabled={pending} aria-label="Word file (.docx)" />
           <Button type="submit" size="sm" disabled={pending}>
