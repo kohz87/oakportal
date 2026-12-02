@@ -4,6 +4,7 @@ import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 
 import { Button, Field, TextInput } from "@/components/ui";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import { restoreTemplateFilesAction } from "../actions/restore-template-files-action";
 import type { BackupActionState } from "../../_lib/backup-action-state";
 
@@ -21,9 +22,10 @@ export function RestoreTemplateFilesForm({ importId }: { importId: string }) {
       </p>
       <input type="hidden" name="importId" value={importId} />
       <Field label="Backup password">
-        <TextInput name="password" type="password" autoComplete="off" required aria-invalid={state.error ? true : undefined} />
-        <FieldMessages name="password" messages={state.error ? [state.error] : undefined} />
+        <TextInput name="password" type="password" autoComplete="off" required aria-invalid={state.fieldErrors?.password ? true : undefined} />
+        <FieldMessages name="password" messages={state.fieldErrors?.password} />
       </Field>
+      <FormError state={state} shownKeys={["password"]} />
       <div className="acts">
         <Button type="submit" disabled={blocked}>Restore Word files</Button>
         {state.message ? <span className="s" role="status">{state.message}</span> : null}

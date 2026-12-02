@@ -26,6 +26,8 @@ export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, 
       onClose();
     }
   }, [state, onClose, toast]);
+  // Only an error keyed to the email goes under the email box; anything else is the line for the whole form.
+  const emailErrors = state.ok ? undefined : state.fieldErrors.email;
   return (
     <Dialog open={open} onClose={onClose} label="Fix and resend">
       <h2>Fix and resend</h2>
@@ -33,10 +35,10 @@ export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, 
         <input type="hidden" name="envelopeId" value={envelopeId} />
         <input type="hidden" name="recipientId" value={recipientId} />
         <Field label="Email">
-          <TextInput type="email" name="email" required defaultValue={currentEmail ?? ""} maxLength={254} aria-invalid={state.ok ? undefined : true} />
-          <FieldMessages name="email" messages={state.ok ? undefined : [state.error]} />
+          <TextInput type="email" name="email" required defaultValue={currentEmail ?? ""} maxLength={254} aria-invalid={emailErrors ? true : undefined} />
+          <FieldMessages name="email" messages={emailErrors} />
         </Field>
-        {state.ok ? <EsigningMessage state={state} /> : null}
+        {state.ok || !emailErrors ? <EsigningMessage state={state} /> : null}
         <div className="acts">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="primary" icon="send" disabled={blocked}>

@@ -30,6 +30,8 @@
 .spec-remove{margin-top:10px}
 /* Workspace settings form */
 @media(min-width:821px){.ws-form{max-width:720px}}
+/* Save is first in the page (Enter presses it); on screen Remove logo shows before it and the "…" menu last. */
+.ws-acts>.btn.p{order:1}.ws-acts>:last-child{order:2}
 .ws-more[hidden]{display:none}
 .logo-prev{justify-content:center;min-height:90px}
 .logo-prev img{max-height:70px}
