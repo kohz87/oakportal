@@ -175,7 +175,7 @@ describe("generated documents: viewing never writes", () => {
     const neitherView = await getGeneratedDocument(neither, { documentId: doc.id });
     expect(neitherView.document.signedPdf).toBe(false);
     expect(neitherView.document.printedOnDemand).toBe(true);
-  });
+  }, 30000); // makes a PDF with Chrome, which can take several seconds on a busy or shared machine
 
   it("refuses to unlock a document that is out for signing, with a plain message, and changes nothing", async () => {
     const { ctx, doc, envelope } = await signedDocument("gd-out");
