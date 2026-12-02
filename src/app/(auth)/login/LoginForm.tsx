@@ -12,7 +12,7 @@ import { signInProblems, type SignInProblems } from "./sign-in-problems";
 
 const INITIAL: SignInState = {};
 
-// Sign in. With email off the reset link is not emailed, so plain text says to ask an admin (no link) (and the page under the card says the same).
+// Sign in. Each message has a slot of its own that is always there (the notice's holds two lines, three on a phone, the longest message being "Too many attempts. Try again in 15 minutes."), so the card keeps its height when a message appears or clears. With email off the reset link is not emailed, so plain text says to ask an admin (no link) (and the page under the card says the same).
 export function LoginForm({ next, mailOn = true }: { next: string; mailOn?: boolean }) {
   const [state, formAction, pending] = useActionState(signInAction, INITIAL);
   // Kept in state: the form is reset after each try, and a wrong password must not make the person type the email again.
@@ -49,11 +49,11 @@ export function LoginForm({ next, mailOn = true }: { next: string; mailOn?: bool
       <input type="hidden" name="next" value={next} />
       <Field label="Email">
         <TextInput id="email" name="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={problems.email ? true : undefined} aria-describedby={problems.email ? "email-problem" : undefined} />
-        {problems.email ? <span className="form-error" id="email-problem" role="alert">{problems.email}</span> : null}
+        <span className="auth-slot">{problems.email ? <span className="form-error" id="email-problem" role="alert">{problems.email}</span> : null}</span>
       </Field>
       <Field label="Password">
         <PasswordInput id="password" name="password" autoComplete="current-password" required aria-invalid={problems.password ? true : undefined} aria-describedby={problems.password ? "password-problem" : undefined} />
-        {problems.password ? <span className="form-error" id="password-problem" role="alert">{problems.password}</span> : null}
+        <span className="auth-slot">{problems.password ? <span className="form-error" id="password-problem" role="alert">{problems.password}</span> : null}</span>
       </Field>
       <div className="auth-row">
         <label className="auth-keep">
@@ -61,7 +61,7 @@ export function LoginForm({ next, mailOn = true }: { next: string; mailOn?: bool
         </label>
         {mailOn ? <Link href="/forgot-password">Forgot password?</Link> : <span className="auth-ask">Forgot password? Ask an admin</span>}
       </div>
-      {state.error && !staleError ? <AuthNotice tone="bad" title={state.error} /> : null}
+      <div className="auth-slot-note">{state.error && !staleError ? <AuthNotice tone="bad" title={state.error} /> : null}</div>
       <Button type="submit" variant="primary" disabled={pending}>
         Sign in
       </Button>

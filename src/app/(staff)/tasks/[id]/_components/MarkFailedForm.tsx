@@ -33,6 +33,7 @@ export function MarkFailedForm({ taskId }: { taskId: string }) {
       ref={formRef}
       action={formAction}
       className="stack"
+      noValidate
       data-keep-open=""
       onKeyDown={(event) => {
         // Escape closes just this box; the menu and the drawer around it stay (as TaskMoreMenu does for itself).

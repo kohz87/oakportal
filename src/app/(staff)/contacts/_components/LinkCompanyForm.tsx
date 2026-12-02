@@ -1,10 +1,12 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { CompanyPicker } from "@/app/(staff)/_shared/CompanyPicker";
 import { Button, Field } from "@/components/ui";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { RoleSelectField } from "../../_shared/RoleSelectField";
 import type { ActionState } from "../../_shared/action-result";
 import { linkContactAction } from "../actions/link-contact-action";
@@ -16,21 +18,23 @@ export interface LinkCompanyFormProps {
 }
 
 export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(linkContactAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(linkContactAction, null);
   useSavedToast(state, "Company linked");
 
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
 
-  const message = formSummaryText(state, []) || null;
+  const errors = state && !state.ok ? state.fieldErrors : {};
+  const message = formSummaryText(state, ["companyId", "relationship"]) || null;
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
       <input type="hidden" name="contactId" value={contactId} />
       <Field label="Company">
         <CompanyPicker name="companyId" options={companies} required />
+        <FieldMessages name="companyId" messages={errors.companyId} />
       </Field>
-      <RoleSelectField />
+      <RoleSelectField errors={errors.relationship} />
       <label className="tgl">
         <input type="checkbox" name="isPrimary" /> Primary
       </label>
@@ -40,7 +44,7 @@ export function LinkCompanyForm({ contactId, companies, onDone }: LinkCompanyFor
       {message ? <p className="form-error" role="alert">{message}</p> : null}
       <div className="acts end">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Link company
         </Button>
       </div>

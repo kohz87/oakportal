@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+
 import { Button, DateInput, Field, SelectInput, TextInput } from "@/components/ui";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { updateServiceParametersAction } from "../actions/update-service-parameters-action";
 import type { ActionState } from "../../_shared/action-result";
 import type { FieldDefinition } from "../_lib/to-field-definitions";
@@ -18,9 +20,10 @@ export interface ServiceParameterFormProps {
 
 // One form per rule. Each field shows its label and the saved value. Blank fields keep the value already saved, so only what is typed is sent.
 export function ServiceParameterForm({ clientServiceId, ruleId, definitions }: ServiceParameterFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(updateServiceParametersAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(updateServiceParametersAction, null);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="work-form">
+    <form {...formProps} className="work-form">
       <input type="hidden" name="clientServiceId" value={clientServiceId} />
       <input type="hidden" name="ruleId" value={ruleId} />
       {definitions.map((field) => (
@@ -46,11 +49,12 @@ export function ServiceParameterForm({ clientServiceId, ruleId, definitions }: S
               maxLength={200}
             />
           )}
+          <FieldMessages name={"param:" + field.key} messages={errors[field.key]} />
         </Field>
       ))}
-      <FormError state={state} />
+      <FormError state={state} shownKeys={definitions.map((field) => field.key)} />
       <div className="acts">
-        <Button type="submit" disabled={pending}>Save parameters</Button>
+        <Button type="submit" disabled={blocked}>Save parameters</Button>
       </div>
     </form>
   );

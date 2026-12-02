@@ -14,7 +14,7 @@ export function AddCommentForm({ documentId }: { documentId: string }) {
     if (state?.ok) formRef.current?.reset();
   }, [state]);
   return (
-    <form ref={formRef} action={formAction} className="stack">
+    <form ref={formRef} action={formAction} className="stack" noValidate>
       <input type="hidden" name="documentId" value={documentId} />
       <TextArea name="content" rows={2} maxLength={1000} required placeholder="Write a comment for the team" aria-label="Comment" />
       <div className="acts">

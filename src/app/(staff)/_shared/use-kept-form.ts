@@ -8,6 +8,7 @@ import type { FormStateLike } from "./form-state-like";
 import { hideFieldErrors } from "./hide-field-errors";
 import { markBadInput } from "./mark-bad-input";
 import { showHiddenFieldErrors } from "./show-hidden-field-errors";
+import { submitterHasOwnAction } from "./submitter-has-own-action";
 import { useSavedToast } from "./use-saved-toast";
 
 const NO_KEYS: string[] = [];
@@ -19,6 +20,7 @@ const NO_KEYS: string[] = [];
 //  - noValidate turns off the browser's own messages; the server checks every field and the messages show in the page.
 //  - Before the page is ready (hydrated) the submit button is blocked, and the form is a POST, so an early submit can
 //    never put what was typed (an ID number, an address) in the address bar.
+//  - A button with its own formAction is left alone: its action runs, and the form is not sent as well.
 //  - A second submit while one is on its way is ignored.
 //  - A number box holding text is sent as "not a number" (not as blank), so the server can say so beside the field.
 //  - A form that stays open after a save is cleared once the save has worked.
@@ -48,6 +50,8 @@ export function useKeptForm<S extends FormStateLike>(action: (previous: S, formD
     else focusFirstInvalid(ref.current);
   }, [state]);
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    // A button with its own formAction (Remove logo) runs that action; this handler does not send the whole form over it.
+    if (submitterHasOwnAction((event.nativeEvent as SubmitEvent).submitter)) return;
     event.preventDefault();
     if (!claimSubmit(saving)) return;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;

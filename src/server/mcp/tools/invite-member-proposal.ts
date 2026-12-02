@@ -12,7 +12,7 @@ export const inviteMemberProposalTool = defineMcpTool({
   name: "invite_member_proposal",
   inputShape: {
     name: z.string().trim().min(1).max(120),
-    email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address")),
+    email: z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address.")),
     roleId: z.string().trim().min(1).max(64),
   },
   run: async (ctx, args) => {

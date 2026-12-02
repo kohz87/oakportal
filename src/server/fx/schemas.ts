@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dateRangeMessage } from "@/lib/validation/date-range-message";
+import { dayKeyOf } from "@/lib/validation/day-key-of";
 import { rateTextToScaled } from "./rate-text-to-scaled";
 
 const isoCode = z
@@ -8,13 +9,15 @@ const isoCode = z
   .transform((value) => value.toUpperCase())
   .refine((value) => /^[A-Z]{3}$/.test(value), "Use a three-letter currency code such as USD.");
 
-const manualCode = isoCode.refine((value) => value !== "SGD", "SGD is the home currency, so rates are entered against it.");
-
-const dayKey = z
+// A blank choice says "Choose a currency."; text that is not a code (typed beside "Other currency…") keeps the three-letter message.
+const manualCode = z
   .string()
   .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date.")
-  .refine((value) => !Number.isNaN(Date.parse(value + "T00:00:00Z")), "Use a real date.");
+  .refine((value) => value !== "", { error: "Choose a currency.", abort: true })
+  .pipe(isoCode)
+  .refine((value) => value !== "SGD", "SGD is the home currency, so rates are entered against it.");
+
+const dayKey = dayKeyOf("date");
 
 const RATE_PATTERN = /^\d{1,9}(\.\d{1,8})?$/;
 
@@ -42,14 +45,14 @@ export const listRatesSchema = z.object({
 export const createManualRateSchema = z.object({
   sourceCurrency: manualCode,
   rate,
-  rateDate: dayKey,
+  rateDate: dayKeyOf("rate date"),
   reason,
 });
 
 export const updateManualRateSchema = z.object({
   rateId: z.string().min(1),
   rate: rate.optional(),
-  rateDate: dayKey.optional(),
+  rateDate: dayKeyOf("rate date").optional(),
   reason,
 });
 

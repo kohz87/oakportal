@@ -1907,6 +1907,9 @@ src/server/companies/assert-shareholder-total.ts — Refuses a shareholder save 
 src/server/companies/company-fields.test.ts — Test for the SSIC code and company name limits
 src/server/companies/shareholder-percentage.test.ts — Shareholder percentage must be 0 to 100
 src/server/fx/manual-rate-schema.test.ts — Manual rate field messages (currency, rate above zero, letters)
+src/server/agreements/agreement-date-messages.test.ts — Agreement date messages: empty says what is missing, an impossible date shows an example
+src/server/agreements/day-of.ts — A day field for agreements: blank says what is missing, an impossible day gives the shared message
+src/server/calendar/holiday-messages.test.ts — Tests: a blank or made-up holiday date gets one plain message
 src/server/client-services/assign-year.test.ts — First year of assessment must be four digits
 src/server/client-services/roster-search-where.ts — The services a search text matches: service name, company name or UEN
 src/server/client-services/count-service-plan-effect.ts — The same count the regeneration script makes (scripts/deadlines/lib/count-plan-effect.ts), for the service panel

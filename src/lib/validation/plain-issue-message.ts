@@ -1,6 +1,8 @@
+import { REAL_DATE_MESSAGE } from "./date-message";
 import type { z } from "zod";
 import { formatIssueMessage } from "./format-issue-message";
 import { isDateKey } from "./is-date-key";
+import { issueSubject } from "./issue-subject";
 import { requiredMessage } from "./required-message";
 import { validSubjectMessage } from "./valid-subject-message";
 
@@ -17,7 +19,7 @@ export function plainIssueMessage(issue: RawIssue): string {
       if (issue.input === undefined || issue.input === null) return requiredMessage(path);
       if (bag.expected === "number" || bag.expected === "int") return "Enter a number.";
       if (bag.expected === "boolean") return "Choose yes or no.";
-      if (bag.expected === "date" || isDateKey(path)) return "Enter a valid date.";
+      if (bag.expected === "date" || isDateKey(path)) return REAL_DATE_MESSAGE;
       return validSubjectMessage(path);
     }
     case "too_small": {
@@ -34,8 +36,15 @@ export function plainIssueMessage(issue: RawIssue): string {
       if (origin === "date") return "Enter an earlier date.";
       return bag.inclusive === false ? "Enter a number below " + max + "." : "Enter a number of " + max + " or less.";
     }
-    case "invalid_format":
-      return formatIssueMessage(String(bag.format ?? ""), path);
+    case "invalid_format": {
+      const format = String(bag.format ?? "");
+      // A date, time or date-time box left empty says what is missing by the field's own name ("Enter the cessation date."), not that the date is not real.
+      if ((format === "date" || format === "datetime" || format === "time") && typeof issue.input === "string" && issue.input.trim() === "") {
+        const subject = issueSubject(path);
+        return subject ? "Enter the " + subject + "." : requiredMessage(path);
+      }
+      return formatIssueMessage(format, path);
+    }
     case "invalid_value":
       return "Choose an option.";
     // The key of a record is something a person typed; it is never put into a message.

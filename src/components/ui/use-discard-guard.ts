@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { isLeaveLabel } from "./is-leave-label";
+import { shouldAskBeforeClosing } from "./should-ask-before-closing";
 import { watchTyped } from "./watch-typed";
 
 // Shared by Dialog and Drawer: Escape, the X, a click outside and the Cancel or Close button in the button row all ask
@@ -35,7 +36,7 @@ export function useDiscardGuard(panelRef: RefObject<HTMLElement | null>, open: b
   }, [panelRef, open, enabled]);
 
   const requestClose = useCallback(() => {
-    if (enabled && memory.current.typed) setAsking(true);
+    if (shouldAskBeforeClosing(enabled, memory.current.typed)) setAsking(true);
     else onClose();
   }, [enabled, onClose]);
   const keepEditing = useCallback(() => setAsking(false), []);

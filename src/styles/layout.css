@@ -1,6 +1,12 @@
 /* Oakportal layout: app shell, main column, grids, rows, page head */
 .app{display:block;min-height:100%}
 .main{max-width:1720px;margin:0 auto;padding:18px max(20px,env(safe-area-inset-right,0px)) calc(var(--fab-h) + 48px) 130px;display:flex;flex-direction:column;gap:22px}
+/* The round Ask Score button floats over the bottom-right corner: keep a gutter as wide as the button and its margins, so it never sits over a row pencil, Add officer or Filter.
+   It is hidden at 900px and narrower (the top bar has Ask Score there) and in full-screen e-signing. The gutter stays while the Score window is open (the window and the button swap places), so the page never shifts when it opens or closes. The sticky top bar keeps its place at the right edge. */
+@media(min-width:901px){
+body:not(.esg-fs) .app:has(.sfab,.spanel:not([hidden])) .main{padding-right:calc(var(--fab-h) + 36px + env(safe-area-inset-right,0px))}
+body:not(.esg-fs) .app:has(.sfab,.spanel:not([hidden])) .main>.top{margin-right:calc(max(20px,env(safe-area-inset-right,0px)) - var(--fab-h) - 36px - env(safe-area-inset-right,0px))}
+}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-top:4px}
 .head .crumb{font-size:13.5px;color:var(--muted);display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A long name in the page heading stops at two lines (the hover text and the page itself hold the rest) and never widens the page. */

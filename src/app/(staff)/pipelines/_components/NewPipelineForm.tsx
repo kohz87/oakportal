@@ -1,11 +1,13 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, TextArea, TextInput } from "@/components/ui";
 import type { ActionResult } from "../../_shared/action-result";
-import { failureMessages } from "../../_shared/field-error-messages";
+import { FieldMessages } from "../../_shared/FieldMessages";
+import { FormError } from "../../_shared/FormError";
 import { createPipelineAction } from "../actions/create-pipeline-action";
 
 export interface NewPipelineFormProps {
@@ -15,7 +17,7 @@ export interface NewPipelineFormProps {
 // Creates a pipeline, then opens its builder.
 export function NewPipelineForm({ onCancel }: NewPipelineFormProps) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<ActionResult<{ pipelineId: string }> | null, FormData>(
+  const { state, pending, blocked, formProps } = useKeptForm<ActionResult<{ pipelineId: string }> | null>(
     createPipelineAction,
     null,
   );
@@ -23,23 +25,21 @@ export function NewPipelineForm({ onCancel }: NewPipelineFormProps) {
   useEffect(() => {
     if (state && state.ok) router.push("/pipelines/" + state.pipelineId);
   }, [state, router]);
-  const messages = failureMessages(state);
+  const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
       <Field label="Name">
-        <TextInput name="name" required maxLength={200} />
+        <TextInput name="name" required maxLength={200} aria-invalid={errors.name ? true : undefined} />
+        <FieldMessages name="name" messages={errors.name} />
       </Field>
       <Field label="Description (optional)">
         <TextArea name="description" rows={2} maxLength={2000} />
+        <FieldMessages name="description" messages={errors.description} />
       </Field>
-      {messages.map((message, index) => (
-        <p key={index} role="alert" className="form-error full">
-          {message}
-        </p>
-      ))}
+      <FormError state={state} shownKeys={["name", "description"]} />
       <div className="acts">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {pending ? "Creating…" : "Create pipeline"}
         </Button>
       </div>

@@ -351,6 +351,9 @@ src/lib/time/is-time-key.ts — True for a template placeholder key that asks fo
 src/lib/time/parse-time-input.test.ts — Tests reading a typed time of day: 14:00, 10:30am, 10.00 a.m., 1400 hrs and what is refused.
 src/lib/time/time-key-problem.ts — Says in plain words when a value typed in a time box is not a time of day (null when fine or blank).
 src/lib/time/time-key-problem.test.ts — Tests which keys are time boxes and which typed values are refused there.
+src/lib/time/time-message.ts — TIME_MESSAGE: the one "Enter a time like 14:30 or 2:30pm." line for every time box
+src/lib/validation/date-message.ts — REAL_DATE_MESSAGE: the one "Enter a real date, like 15 Mar 2027." line
+src/lib/validation/day-key-of.ts — A day field for rates, billing and the calendar: one message per problem, never throws
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError

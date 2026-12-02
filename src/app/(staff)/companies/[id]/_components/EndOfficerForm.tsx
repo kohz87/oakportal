@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
+import { useEffect } from "react";
 import { Button, DateInput, Field } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { endOfficerAction } from "../actions/end-officer-action";
@@ -17,24 +18,24 @@ export interface EndOfficerFormProps {
 }
 
 export function EndOfficerForm({ companyId, officerId, name, onDone }: EndOfficerFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(endOfficerAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(endOfficerAction, null);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = formErrors(state);
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <input type="hidden" name="officerId" value={officerId} />
       <p className="foot-note">{"Ends the appointment of " + name + ". The row stays in the history."}</p>
       <Field label="Cessation date">
         <DateInput name="cessationDate" required />
+        <FieldErrorText name="cessationDate" errors={errors.cessationDate} />
       </Field>
-      <FieldErrorText name="cessationDate" errors={errors.cessationDate} />
       <FormMessage message={formErrorText(state, ["cessationDate"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           End appointment
         </Button>
       </div>

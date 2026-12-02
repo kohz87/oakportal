@@ -1,9 +1,8 @@
 import { z } from "zod";
+import { dayOf } from "./day-of";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
 
 const id = z.string().trim().min(1).max(64);
-const day = z.iso.date("Enter a valid date.");
-const optionalDay = day.nullish().transform((value) => value ?? null);
 
 export const BILLING_FREQUENCY_VALUES = ["MONTHLY", "QUARTERLY", "SEMI_ANNUALLY", "ANNUALLY", "ONE_TIME", "CUSTOM"] as const;
 
@@ -15,7 +14,7 @@ export const agreementFeeLineSchema = z.object({
   currency: z.string().trim().toUpperCase().length(3).default("SGD"),
   billingFrequency: z.enum(BILLING_FREQUENCY_VALUES),
   customFrequencyLabel: z.string().trim().max(100).nullish().transform((value) => (value ? value : null)),
-  billingStartDate: optionalDay,
+  billingStartDate: dayOf("billing start date").nullish().transform((value) => value ?? null),
   // Prepaid follows the schedule; postpaid bills when its trigger filing is Filed (tiers optional).
   billingTiming: z.enum(["PREPAID", "POSTPAID"]).default("PREPAID"),
   postpaidTrigger: z.string().trim().max(60).nullish().transform((value) => (value ? value : null)),
@@ -37,8 +36,8 @@ export const agreementItemSchema = z.object({
   id: id.optional(),
   serviceVariantId: id,
   entityCompanyIds: z.array(id).min(1, "Choose the companies this service covers.").max(20),
-  startDate: day,
-  endDate: optionalDay,
+  startDate: dayOf("start date"),
+  endDate: dayOf("end date").nullish().transform((value) => value ?? null),
   fieldValues: z.record(z.string().trim().min(1).max(100), z.string().max(2000)).default({}),
   displayOrder: z.number().int().min(0).max(200).default(0),
   // Empty on create: fee lines come from the variant's fee templates. Sent on update.
@@ -48,8 +47,8 @@ export const agreementItemSchema = z.object({
 // The editable part of a draft: everything except the primary company and the template.
 export const agreementDraftBodySchema = z.object({
   relatedCompanyIds: z.array(id).max(20).default([]),
-  agreementDate: day,
-  effectiveDate: optionalDay,
+  agreementDate: dayOf("agreement date"),
+  effectiveDate: dayOf("effective date").nullish().transform((value) => value ?? null),
   termMonths: z.number({ error: "Enter the term as a whole number of months, at least 1." }).int("Enter the term as a whole number of months, at least 1.").min(1, "Enter the term as a whole number of months, at least 1.").max(120, "The term is at most 120 months.").default(12),
   representativeOfficerIds: z.array(id).min(1, "Choose at least one authorised representative.").max(10),
   signerOfficerIds: z.array(id).min(1, "Choose at least one signer.").max(10),

@@ -86,7 +86,9 @@ a.sa-r:hover{background:var(--soft)}
 /* The question box is one line tall and grows as lines are typed (up to a limit), so a single line never shows scroll arrows. */
 .ask-form form textarea{height:auto;field-sizing:content;max-height:8.5em;overflow-y:auto;padding-block:10px;line-height:1.4}
 /* The title never breaks onto two lines; on the narrowest phones the header buttons sit a little closer to leave it room. */
-.sp-head b{white-space:nowrap}
+.sp-head b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The title gives way (min-width 0, clipped with an ellipsis); the buttons never shrink, so nothing overlaps at any width or zoom. */
+.sp-head .flex-fill{min-width:0}.sp-head .iconbtn,.sp-head .smk,.sp-head>.btn{flex:0 0 auto}
 @media(max-width:400px){.sp-head{gap:6px}}
 /* Narrow: title and the three window buttons on the first line, Clear and Settings under them. */
 @media(max-width:480px){.sp-head>.btn{order:9}.sp-head .flex-fill{flex:1 1 130px}}

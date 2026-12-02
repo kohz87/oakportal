@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Field, SelectInput, TextInput } from "@/components/ui";
+import { FieldMessages } from "./FieldMessages";
 import { CONTACT_ROLES, OTHER_ROLE } from "@/lib/contacts/contact-role-options";
 
 const OPTIONS = [{ value: "", label: "Choose a role" }, ...CONTACT_ROLES.map((role) => ({ value: role, label: role })), { value: OTHER_ROLE, label: "Other (type the role)" }];
@@ -25,14 +26,16 @@ export function RoleSelectField({ errors }: RoleSelectFieldProps) {
           required
           onChange={(event) => setChoice(event.target.value)}
           options={OPTIONS}
+          aria-invalid={!other && errors?.length ? true : undefined}
         />
+        {other ? null : <FieldMessages name="relationship" messages={errors} />}
       </Field>
       {other ? (
         <Field label="Other role">
-          <TextInput name="relationship" required maxLength={60} autoComplete="off" placeholder="e.g. Company sponsor" />
+          <TextInput name="relationship" required maxLength={60} autoComplete="off" placeholder="e.g. Company sponsor" aria-invalid={errors?.length ? true : undefined} />
+          <FieldMessages name="relationship" messages={errors} />
         </Field>
       ) : null}
-      {errors && errors.length > 0 ? <p className="form-error full" role="alert">{errors.join(" ")}</p> : null}
     </>
   );
 }

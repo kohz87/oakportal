@@ -59,6 +59,10 @@ src/components/shell/new-menu-items.ts — New-menu entries resolved against nav
 src/components/shell/page-badge.ts — Live badge count for a nav page
 src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip
 src/components/shell/priority-scroll-left.test.ts — Test: sideways tab scrolling moves the least needed
+src/components/shell/priority-scroll-edges.ts — priorityScrollEdges(): which sides of a sideways-scrolling tab strip still hide tabs
+src/components/shell/priority-scroll-edges.test.ts — Test: the left and right scroll cues
+src/components/shell/PriorityCue.tsx — The arrow button at either end of a sideways-scrolling tab strip; it scrolls the strip
+src/components/shell/PriorityCue.test.tsx — Tests: the arrow buttons and where they sit
 src/components/shell/palette-items.ts — palette items: visible pages first ("Dashboard"), then hidden jump pages, then found clients and people
 src/components/shell/resolve-tab-page.ts — Resolves hidden pages to their visible tab ancestor
 src/components/shell/shell-keys.ts — Theme storage key and change event, company cookie names, and the open-search and open-Score events
@@ -136,6 +140,11 @@ src/components/ui/TextInput.tsx — Styled text input
 src/components/ui/Toast.tsx — ToastProvider and toast display; an action toast stays about 8 seconds, is held while its button is hovered or focused, and has a close button
 src/components/ui/toast-hold.ts — Toast timings and the hold step: an action toast is held while its button is hovered or focused, up to 30 seconds
 src/components/ui/toast-hold.test.ts — Tests for toastHoldStep
+src/components/ui/toast-timers.ts — The toast clock: when each toast goes and how a hover holds it (testable with fake timers)
+src/components/ui/toast-timers.test.ts — Tests: an action toast lasts about 8 seconds, with or without a pointer brush
+src/components/ui/should-ask-before-closing.ts — Whether closing a dialog must first ask "Discard what you typed?"
+src/components/ui/escape-asks-when-typed.test.ts — Tests: Escape with typed text asks before closing
+src/components/ui/date-message-once.test.tsx — Tests: one wording for a bad date, and one message when the box and the server both speak
 src/components/ui/ToastContext.ts — Toast context, ToastApi type and the optional action (Undo)
 src/components/ui/buttonClasses.ts — Button variant/size to class names
 src/components/ui/cell-content.ts — Renders a table cell value, with a dash for empty
@@ -326,6 +335,7 @@ src/components/shell/balance-found-items.test.ts — Tests for sharing the palet
 src/components/shell/balance-found-items.ts — Shares the palette room between the kinds of result so documents and forms still show
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
 src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
+src/components/shell/use-priority-scroll-cue.ts — Hook that marks a scrolling tab strip with data-more-l / data-more-r so nav.css draws a fade and arrow
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/palette-items.test.ts — Tests for the palette result list (every kind shows, second line kept)
 src/components/shell/scroll-pop-into-room.ts — Scrolls the page so a popover's last line is in view

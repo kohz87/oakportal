@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dayKeyOf } from "@/lib/validation/day-key-of";
 import { milestoneExpressionSchema } from "@/lib/deadlines/date-expression-schema";
 import { recurrenceSchema } from "@/lib/deadlines/recurrence-schema";
 import { DEADLINE_RULE_PRESET_CODES } from "@/lib/deadlines/presets/deadline-rule-presets";
@@ -83,10 +84,10 @@ export const previewRuleSchema = z.object({
   ruleId: z.string().min(1).max(64),
   versionId: z.string().min(1).max(64).optional(),
   sample: z.object({
-    periodStart: dateOnly,
-    periodEnd: dateOnly,
+    periodStart: dayKeyOf("period start"),
+    periodEnd: dayKeyOf("period end"),
     financialYearEnd: z.object({ day: z.number().int().min(1).max(31), month: z.number().int().min(1).max(12) }).nullable().default(null),
-    incorporationDate: dateOnly.nullable().default(null),
+    incorporationDate: dayKeyOf("incorporation date").nullable().default(null),
     parameterValues: z.record(z.string(), z.unknown()).default({}),
     holidays: z.array(dateOnly).max(400).default([]),
   }),

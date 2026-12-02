@@ -2,9 +2,11 @@
 
 import { createElement, Fragment, useRef, type ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
+import { PriorityCue } from "./PriorityCue";
 import { PriorityMore } from "./PriorityMore";
 import { usePriorityFit } from "./use-priority-fit";
 import { usePriorityScrollActive } from "./use-priority-scroll-active";
+import { usePriorityScrollCue } from "./use-priority-scroll-cue";
 
 export interface PriorityItem {
   key: string;
@@ -26,7 +28,7 @@ export interface PriorityNavProps {
 
 /**
  * A strip of tabs on one line. The tabs that do not fit collapse into a trailing "More" menu and the active tab always
- * stays visible. On a phone or at high zoom (600px and narrower, see nav.css) the strip scrolls sideways instead and More is not shown. Shared by the section tabs, the Setup tabs and pills, and the tab rows of the
+ * stays visible. On a phone or at high zoom (600px and narrower, see nav.css) the strip scrolls sideways instead (with a fade and arrow on the side that still hides tabs) and More is not shown. Shared by the section tabs, the Setup tabs and pills, and the tab rows of the
  * client, form and document pages.
  */
 export function PriorityNav({ as = "div", className, moreClass = "", items, role, "aria-label": label }: PriorityNavProps) {
@@ -34,6 +36,7 @@ export function PriorityNav({ as = "div", className, moreClass = "", items, role
   const active = items.findIndex((item) => item.active);
   const off = usePriorityFit(box, items.length, active);
   usePriorityScrollActive(box, active);
+  usePriorityScrollCue(box);
   const hidden = off.length > 0;
   const entries = items.map((item, index) => (
     <span key={item.key} className="pn-i" data-off={off.includes(index) ? "" : undefined}>
@@ -45,6 +48,7 @@ export function PriorityNav({ as = "div", className, moreClass = "", items, role
   return createElement(
     as,
     { className: cx(className, "pn"), ref: box, role: tabs ? undefined : role, "aria-label": tabs ? undefined : label },
+    <PriorityCue key="cue-l" box={box} side="left" />,
     tabs ? (
       <div className="pn-tl" role="tablist" aria-label={label}>
         {entries}
@@ -55,5 +59,6 @@ export function PriorityNav({ as = "div", className, moreClass = "", items, role
     <PriorityMore key="more" buttonClass={moreClass} needed={hidden}>
       {off.map((index) => <Fragment key={items[index]?.key}>{items[index]?.render(true)}</Fragment>)}
     </PriorityMore>,
+    <PriorityCue key="cue-r" box={box} side="right" />,
   );
 }

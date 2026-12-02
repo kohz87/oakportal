@@ -20,6 +20,8 @@ src/app/(auth)/change-password/page.tsx — Change-password page (signed in)
 
 ## src/app/(auth)/change-password/actions
 src/app/(auth)/change-password/actions/change-password-action.ts — Server action: changes own password
+src/app/(auth)/change-password/actions/blank-password-errors.ts — A message for each empty password box
+src/app/(auth)/change-password/actions/blank-password-errors.test.ts — Tests for blankPasswordErrors
 
 ## src/app/(auth)/forgot-password
 src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; always shows "sent"
@@ -1254,6 +1256,7 @@ src/app/(staff)/documents/vault/upload/_lib/waiting-bytes.ts — Total size of t
 
 ## src/app/(staff)/money/agreements/_components
 src/app/(staff)/money/agreements/_components/AgreementCompanyPicker.tsx — Step one of a new agreement: pick the client (a GET form that puts the company in the address)
+src/app/(staff)/money/agreements/_components/no-client-chosen.ts — The message under the client box when Continue is pressed with no client
 
 ## src/app/(staff)/money/agreements/new
 src/app/(staff)/money/agreements/new/page.tsx — New agreement page: choose the client, then the agreement form
@@ -2024,6 +2027,8 @@ src/app/(staff)/_shared/hides-in-text.test.ts — Tests for hides-in-text
 src/app/(staff)/_shared/reveal-announcement.ts — Screen reader text for ID numbers shown or hidden
 src/app/(staff)/_shared/reveal-announcement.test.ts — Tests for reveal-announcement
 src/app/(staff)/_shared/use-kept-form.ts — The one shared way a staff form submits: keeps everything typed after an error, no browser pop-ups, focus on the first field with a message, each message goes (and the count follows) as the field is corrected
+src/app/(staff)/_shared/submitter-has-own-action.ts — True when the button that sent a form has its own formAction (so the shared form handler leaves it alone)
+src/app/(staff)/_shared/submitter-has-own-action.test.ts — Tests for submitterHasOwnAction
 src/app/(staff)/_shared/FormSummary.tsx — The summary at the top of a form after a failed save; shows "All fixed" in green once every wrong field is corrected
 src/app/(staff)/_shared/form-summary-top.ts — The lines for the top summary, including "1 field needs attention" for a single wrong field
 src/app/(staff)/_shared/form-summary-top.test.ts — Tests for the top summary lines
@@ -2041,6 +2046,7 @@ src/app/(staff)/_shared/strip-error-prefix.test.ts — Tests for stripping the w
 src/app/(staff)/pipelines/_lib/read-stage-form.ts — Reads and checks the stage form step by step, keeping every wrong field
 src/app/(staff)/contacts/actions/base-contact-errors.ts — The contact's own field messages, checked apart from its email and phone
 src/app/(staff)/companies/[id]/actions/agreement-field-errors.ts — Names the new agreement's field messages as the form names its inputs
+src/app/(staff)/companies/[id]/actions/is-row-start.ts — Whether a field-error key is a service row's start date
 src/app/(staff)/companies/[id]/actions/agreement-field-errors.test.ts — Tests for the agreement field messages
 src/app/(staff)/_shared/claim-submit.ts — Lets only one save be on its way at a time
 src/app/(staff)/_shared/claim-submit.test.ts — Tests for the double-submit guard

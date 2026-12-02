@@ -1,16 +1,16 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { FormError } from "@/app/(staff)/_shared/FormError";
 import type { FeeTemplateRow } from "@/server/billing/fee-templates/list-fee-templates";
 import { BILLING_FREQUENCY_LABELS, POSTPAID_TRIGGER_LABELS, POSTPAID_TRIGGERS } from "@/server/billing/billing-constants";
 import { parseTieredPricing } from "@/server/billing/tiered/parse-tiered-pricing";
 import { TIERED_PRICING_MODE_LABELS } from "@/server/billing/tiered/tiered-pricing-types";
 import { FieldMessages } from "../../../_shared/FieldMessages";
 import type { ActionState } from "../../../_shared/action-result";
-import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
-import { failedFieldKeys } from "@/app/(staff)/_shared/failed-field-keys";
 import { saveFeeTemplateAction } from "../actions/save-fee-template-action";
 
 export interface FeeTemplateFormProps {
@@ -33,7 +33,7 @@ const TIER_ROWS = 5;
 
 // Add or change one default fee on a variant. Errors stay on the form. Tiers are optional for postpaid fees.
 export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(saveFeeTemplateAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(saveFeeTemplateAction, null);
   useSavedToast(state, "Default fees saved");
   const tiers = template ? parseTieredPricing(template.tieredPricing) : null;
   const [tiered, setTiered] = useState(Boolean(tiers));
@@ -41,28 +41,32 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = state && !state.ok ? state.fieldErrors : {};
-  const allErrors = Object.values(errors).flat();
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
       {template ? <input type="hidden" name="templateId" value={template.id} /> : null}
       <input type="hidden" name="variantId" value={variantId} />
       <Field label="Description">
-        <TextInput name="description" required maxLength={500} defaultValue={template?.description ?? ""} />
+        <TextInput name="description" required maxLength={500} defaultValue={template?.description ?? ""} aria-invalid={errors.description ? true : undefined} />
+        <FieldMessages name="description" messages={errors.description} />
       </Field>
       <div className="svc-two">
         <Field label="Amount (SGD)">
-          <TextInput name="defaultAmount" inputMode="decimal" placeholder="220.00, or blank if set per engagement" defaultValue={template?.defaultAmount ?? ""} />
+          <TextInput name="defaultAmount" inputMode="decimal" placeholder="220.00, or blank if set per engagement" defaultValue={template?.defaultAmount ?? ""} aria-invalid={errors.defaultAmount ? true : undefined} />
+          <FieldMessages name="defaultAmount" messages={errors.defaultAmount} />
         </Field>
         <Field label="Cadence">
           <SelectInput name="billingFrequency" options={FREQUENCY_OPTIONS} defaultValue={template?.billingFrequency ?? "ANNUALLY"} />
+          <FieldMessages name="billingFrequency" messages={errors.billingFrequency} />
         </Field>
       </div>
       <div className="svc-two">
         <Field label="Timing">
           <SelectInput name="billingTiming" options={TIMING_OPTIONS} defaultValue={template?.billingTiming ?? "PREPAID"} />
+          <FieldMessages name="billingTiming" messages={errors.billingTiming} />
         </Field>
         <Field label="Filing that raises the bill">
           <SelectInput name="postpaidTrigger" options={TRIGGER_OPTIONS} defaultValue={template?.postpaidTrigger ?? ""} />
+          <FieldMessages name="postpaidTrigger" messages={errors.postpaidTrigger} />
         </Field>
       </div>
       <label className="svc-check">
@@ -98,11 +102,10 @@ export function FeeTemplateForm({ variantId, template, onDone }: FeeTemplateForm
           })}
         </fieldset>
       ) : null}
-      <FieldMessages messages={allErrors} />
-      <p className="form-error" role="alert">{formSummaryText(state, failedFieldKeys(state))}</p>
+      <FormError state={state} shownKeys={["description", "defaultAmount", "billingFrequency", "billingTiming", "postpaidTrigger"]} />
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>{template ? "Save default fee" : "Add default fee"}</Button>
+        <Button type="submit" variant="primary" disabled={blocked}>{template ? "Save default fee" : "Add default fee"}</Button>
       </div>
     </form>
   );

@@ -1,7 +1,8 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { Button, DateInput, Field, SelectInput, type SelectOption, TextArea, TextInput } from "@/components/ui";
 import { CountrySelect } from "../../../_shared/CountrySelect";
 import type { ActionState } from "../../../_shared/action-result";
@@ -22,7 +23,7 @@ export interface AddOfficerFormProps {
 }
 
 export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(addOfficerAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(addOfficerAction, null);
   useSavedToast(state, "Officer added");
   useRevealNewRow(state);
   useEffect(() => {
@@ -30,20 +31,20 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
   }, [state, onDone]);
   const errors = formErrors(state);
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
       <input type="hidden" name="companyId" value={companyId} />
       <Field label="Name">
         <TextInput name="name" required autoComplete="off" aria-invalid={errors.name ? true : undefined} />
+        <FieldErrorText name="name" errors={errors.name} />
       </Field>
-      <FieldErrorText name="name" errors={errors.name} />
       <Field label="Role">
         <SelectInput name="role" options={toOptions(OFFICER_ROLE_VALUES)} defaultValue="DIRECTOR" aria-invalid={errors.role ? true : undefined} />
+        <FieldErrorText name="role" errors={errors.role} />
       </Field>
-      <FieldErrorText name="role" errors={errors.role} />
       <Field label="Appointed on">
         <DateInput name="appointmentDate" aria-invalid={errors.appointmentDate ? true : undefined} />
+        <FieldErrorText name="appointmentDate" errors={errors.appointmentDate} />
       </Field>
-      <FieldErrorText name="appointmentDate" errors={errors.appointmentDate} />
       <Field label="Linked contact">
         <SelectInput name="contactId" options={withBlankOption(contacts, "Not linked")} defaultValue="" />
       </Field>
@@ -68,7 +69,7 @@ export function AddOfficerForm({ companyId, contacts, onDone }: AddOfficerFormPr
       <FormMessage message={formErrorText(state, ["name", "role", "appointmentDate", "idNumber"])} />
       <div className="acts end dlg-foot">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Add officer
         </Button>
       </div>

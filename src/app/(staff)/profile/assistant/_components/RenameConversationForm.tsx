@@ -9,7 +9,7 @@ import { renameConversationAction } from "../actions/rename-conversation-action"
 export function RenameConversationForm({ id, title }: { id: string; title: string }) {
   const [state, action, pending] = useActionState(renameConversationAction, null);
   return (
-    <form action={action} className="acts">
+    <form action={action} className="acts" noValidate>
       <input type="hidden" name="id" value={id} />
       <TextInput name="title" defaultValue={title} maxLength={120} required aria-label="Title" />
       <Button type="submit" disabled={pending}>

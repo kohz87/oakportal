@@ -1,3 +1,4 @@
+import { isRealDayKey } from "@/lib/time/is-real-day-key";
 import type { RuleParameter } from "./validate-rule-defaults";
 
 // Whether a default value fits its parameter definition (type, and the options of an ENUM).
@@ -12,7 +13,7 @@ export function parameterValueMatches(parameter: RuleParameter, value: unknown):
     case "BOOLEAN":
       return typeof value === "boolean";
     case "DATE":
-      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
+      return typeof value === "string" && isRealDayKey(value);
     case "ENUM": {
       const options = (parameter.validation as { options?: unknown } | null)?.options;
       return Array.isArray(options) && typeof value === "string" && options.includes(value);

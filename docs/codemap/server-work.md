@@ -27,6 +27,7 @@ src/server/catalog/list-catalog.ts — Families with their variants and live rul
 src/server/catalog/load-rule-links.ts — Live rule links for the given variants, with each rule's code and name
 src/server/catalog/load-rule-parameters.ts — Parameter definitions (with labels and required flags) of a rule's published version, or of its latest draft when nothing is published yet
 src/server/catalog/parameter-value-matches.ts — Whether a default value fits its parameter definition (type, and the options of an ENUM)
+src/server/catalog/parameter-value-matches.test.ts — Tests: a made-up date is refused without throwing
 src/server/catalog/propose-catalog-write.ts — Agent catalog writes never change the catalog: they create a PENDING Proposal for a person with "approve" to apply
 src/server/catalog/rule-parameter-detail.ts — A rule parameter as a form needs it: the label to show, whether a value is required, and the choices of an ENUM
 src/server/catalog/schemas.ts — Zod input schemas for the catalog services
@@ -173,6 +174,7 @@ src/server/rules/preview-rule-dates.ts — Runs the date engine over a sample pe
 src/server/rules/propose-rule-change.ts — Agent writes to rules never change a live rule
 src/server/rules/publish-rule-version.ts — Publishes the open draft: it becomes the next version number and the rule's single current version
 src/server/rules/schemas.ts — Zod input schemas for the rule services
+src/server/rules/preview-sample-messages.test.ts — Tests: Preview dates names a blank date and shows an example for a made-up one
 src/server/rules/sort-keys.ts — Copies a value with object keys sorted at every depth
 src/server/rules/stage-rule-preset.ts — Stages a reviewed preset as a draft of the rule with the same code
 src/server/rules/to-rule-definition-input.ts — A stored preset definition as the rule definition input
@@ -417,6 +419,7 @@ src/server/coa/load-parent-map.ts — Load parent map (chart of accounts).
 src/server/coa/provider-label.ts — Provider label (chart of accounts).
 src/server/coa/resolve-parent.ts — Resolve parent (chart of accounts).
 src/server/coa/schemas.ts — Zod input schemas for chart of accounts.
+src/server/coa/account-messages.test.ts — Chart of accounts messages end with a full stop
 src/server/coa/to-account-dto.ts — To account dto (chart of accounts).
 src/server/coa/to-mapping-dto.ts — To mapping dto (chart of accounts).
 src/server/coa/update-account.ts — Update account (code unique across the whole chart)

@@ -1,7 +1,8 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect } from "react";
+import { useEffect } from "react";
 import { addCalendarDays } from "@/lib/deadlines/add-calendar-days";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { formatDayKey } from "@/lib/time/format-day-key";
@@ -19,14 +20,14 @@ export interface DeferFormProps {
 
 // Moves the expected date of one open occurrence. The calculated date is kept in the record.
 export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(deferOccurrenceAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(deferOccurrenceAction, null);
   useSavedToast(state, "Occurrence deferred");
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
       <input type="hidden" name="id" value={occurrenceId} />
       <Field label="New expected date">
         <DateInput name="date" required min={[addCalendarDays(singaporeDayKey(new Date()), 1), addCalendarDays(currentDate, 1)].sort().at(-1)} />
@@ -35,12 +36,12 @@ export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps)
       <FieldMessages name="date" messages={errors.date} />
       <Field label="Reason">
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />
+        <FieldMessages name="reason" messages={errors.reason} />
       </Field>
-      <FieldMessages name="reason" messages={errors.reason} />
       <p className="form-error" role="alert">{formSummaryText(state, ["date", "reason"])}</p>
       <div className="svc-actions">
         <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>Defer</Button>
+        <Button type="submit" variant="primary" disabled={blocked}>Defer</Button>
       </div>
     </form>
   );

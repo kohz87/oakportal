@@ -1,8 +1,10 @@
 "use client";
 
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
+import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { DocumentSubCategory } from "@/generated/prisma/enums";
 import { isCodeFileName } from "@/lib/labels/is-code-file-name";
 import { searchVaultContactsAction } from "../../actions/search-vault-contacts-action";
@@ -26,7 +28,7 @@ export interface VaultDetailsFormProps {
 // The file details dialog (opened from the header "…"): the name, sub-category and linked contacts. It sends only
 // those, so the category and company (corrected in the Extracted tab) are never touched from here.
 export function VaultDetailsForm(props: VaultDetailsFormProps) {
-  const [state, formAction, pending] = useActionState(updateVaultDocumentAction, IDLE_VAULT_STATE);
+  const { state, blocked, formProps } = useKeptForm(updateVaultDocumentAction, IDLE_VAULT_STATE);
   useSavedToast(state, "File details saved");
   const [options, setOptions] = useState(props.contacts);
   const [selected, setSelected] = useState(() => new Set(props.contactIds));
@@ -40,13 +42,15 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
       setOptions([...found, ...kept]);
     });
   };
+  const nameErrors = state.ok ? undefined : state.fieldErrors.name;
   const hidden = [...selected].filter((id) => !options.some((o) => o.id === id));
   return (
-    <form action={formAction} className="stack vault-form">
+    <form {...formProps} className="stack vault-form">
       <input type="hidden" name="documentId" value={props.documentId} />
       <input type="hidden" name="contactIdsShown" value="1" />
       <Field label="File name">
-        <TextInput name="name" defaultValue={props.fileName} required maxLength={255} />
+        <TextInput name="name" defaultValue={props.fileName} required maxLength={255} aria-invalid={nameErrors ? true : undefined} />
+        <FieldMessages name="name" messages={nameErrors} />
       </Field>
       {isCodeFileName(props.fileName) ? <p className="foot-note">Lists show this file by its category, company and date, because its own name is only a code.</p> : null}
       <Field label="Sub-category">
@@ -95,10 +99,10 @@ export function VaultDetailsForm(props: VaultDetailsFormProps) {
           <input key={id} type="hidden" name="contactIds" value={id} />
         ))}
       </fieldset>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={blocked}>
         Save details
       </Button>
-      <VaultFormMessage state={state} />
+      <VaultFormMessage state={state} shownKeys={["name"]} />
     </form>
   );
 }

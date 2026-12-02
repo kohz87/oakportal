@@ -4,10 +4,10 @@ import { ACCOUNT_TYPE_ORDER } from "./account-type-order";
 const code = z
   .string()
   .trim()
-  .min(1)
-  .max(20)
-  .regex(/^[0-9A-Za-z][0-9A-Za-z.-]*$/, "Use letters, digits, dots or hyphens, starting with a letter or digit");
-const name = z.string().trim().min(1, "Enter a name").max(200);
+  .min(1, { error: "Enter the account code.", abort: true })
+  .max(20, "Keep the code to 20 characters or fewer.")
+  .regex(/^[0-9A-Za-z][0-9A-Za-z.-]*$/, "Use letters, digits, dots or hyphens, starting with a letter or digit.");
+const name = z.string().trim().min(1, "Enter a name.").max(200, "Keep the name to 200 characters or fewer.");
 const description = z.string().trim().max(500).nullable().optional();
 const accountType = z.enum(ACCOUNT_TYPE_ORDER);
 const id = z.string().min(1);

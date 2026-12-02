@@ -42,7 +42,7 @@ describe("dateInputMessage", () => {
   it("says what is wrong, in plain words", () => {
     expect(dateInputMessage("")).toBeNull();
     expect(dateInputMessage("1 Dec 2026")).toBeNull();
-    expect(dateInputMessage("banana")).toBe("Enter a date like 1 Dec 2026.");
+    expect(dateInputMessage("banana")).toBe("Enter a real date, like 15 Mar 2027.");
     expect(dateInputMessage("1 Dec 2026", "2026-12-02")).toBe("Choose 2 Dec 2026 or later.");
     expect(dateInputMessage("5 Dec 2026", undefined, "2026-12-04")).toBe("Choose 4 Dec 2026 or earlier.");
   });

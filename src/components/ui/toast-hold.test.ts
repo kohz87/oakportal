@@ -32,4 +32,17 @@ describe("toastHoldStep", () => {
   it("never goes below zero holds on a stray leave", () => {
     expect(toastHoldStep(NOT_HELD, "leave", 0).state.holds).toBe(0);
   });
+  it("never goes sooner than its own time when a pointer only brushed over the button", () => {
+    const fresh = { ...NOT_HELD, until: 8000 };
+    const over = toastHoldStep(fresh, "enter", 2000);
+    const off = toastHoldStep(over.state, "leave", 2500);
+    expect(off.delay).toBe(5500);
+    expect(off.state).toEqual({ holds: 0, heldSince: null, until: 8000 });
+  });
+  it("still stays a little longer after a late release, and the cap still wins", () => {
+    const late = toastHoldStep(toastHoldStep({ ...NOT_HELD, until: 8000 }, "enter", 7000).state, "leave", 9000);
+    expect(late.delay).toBe(TOAST_RELEASE_MS);
+    const capped = toastHoldStep(toastHoldStep({ ...NOT_HELD, until: 8000 }, "enter", 0).state, "leave", TOAST_HOLD_CAP_MS - 100);
+    expect(capped.delay).toBe(100);
+  });
 });

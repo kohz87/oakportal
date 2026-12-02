@@ -83,7 +83,7 @@ describe("dialogs", () => {
   it("the Link company dialog has real labels, not placeholder-only fields", () => {
     const source = read("contacts/_components/LinkCompanyForm.tsx");
     expect(source).toContain('<Field label="Company">');
-    expect(source).toContain("<RoleSelectField />");
+    expect(source).toContain("<RoleSelectField errors={errors.relationship} />");
     expect(read("_shared/RoleSelectField.tsx")).toContain('<Field label="Role">');
   });
 });
