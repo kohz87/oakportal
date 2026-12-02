@@ -29,6 +29,7 @@ src/app/(auth)/forgot-password/page.tsx — Forgot-password page
 
 ## src/app/(auth)/forgot-password/actions
 src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
+src/app/(auth)/forgot-password/actions/request-reset-action.test.ts — Tests: a bad address is keyed to the email box
 
 ## src/app/(auth)/login
 src/app/(auth)/login/LoginForm.test.tsx — Tests for the sign-in form keeping the email after a wrong password
@@ -46,6 +47,7 @@ src/app/(auth)/reset-password/page.tsx — Reset page; reads ?token
 
 ## src/app/(auth)/reset-password/actions
 src/app/(auth)/reset-password/actions/reset-password-action.ts — Server action: sets password from emailed token
+src/app/(auth)/reset-password/actions/reset-password-action.test.ts — Tests: a mismatch and a rule refusal are keyed to their boxes, an expired link is form-level
 
 ## src/app/(public)
 src/app/(public)/layout.tsx — Public frame for client links and certificate checks
@@ -1578,6 +1580,7 @@ src/app/(staff)/setup/backup/import/page.tsx — Import from Oakcloud page.
 
 ## src/app/(staff)/setup/backup/import/_components
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, IMPORT word and import button.
+src/app/(staff)/setup/backup/import/_components/ImportNowForm.test.tsx — Tests: each import error lands under its own box or on a line of its own
 src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
 src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
 src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill.

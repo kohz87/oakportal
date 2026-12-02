@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
+import { AuthNotice } from "@/components/auth/AuthNotice";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Field } from "@/components/ui/Field";
@@ -46,9 +47,10 @@ export function ForgotPasswordForm({ mailOn }: { mailOn: boolean }) {
           </p>
         )}
         <Field label="Work email">
-          <TextInput id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={state.error ? true : undefined} />
-          <FieldMessages name="email" messages={state.error ? [state.error] : undefined} />
+          <TextInput id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={state.fieldErrors?.email ? true : undefined} />
+          <FieldMessages name="email" messages={state.fieldErrors?.email} />
         </Field>
+        {state.error ? <AuthNotice tone="bad" title={state.error} /> : null}
         <Button type="submit" variant="primary" disabled={blocked}>
           {mailOn ? "Send reset link" : "Request a reset link"}
         </Button>

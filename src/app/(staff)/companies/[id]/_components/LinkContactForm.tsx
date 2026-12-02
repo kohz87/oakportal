@@ -28,7 +28,13 @@ export function LinkContactForm({ companyId, canReadContacts = false, onDone }: 
   const [missing, setMissing] = useState<{ contactId?: string[]; relationship?: string[] }>({});
   const checkBeforeLink = (event: FormEvent<HTMLFormElement>) => {
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    if (submitter?.getAttribute("value") === "search") return;
+    if (submitter?.getAttribute("value") === "search") {
+      // Search is sent without the form submit, so React does not reset the form afterwards (the chosen role and the typed search stay).
+      event.preventDefault();
+      const form = event.currentTarget;
+      startTransition(() => formAction(new FormData(form, submitter)));
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const found: { contactId?: string[]; relationship?: string[] } = {};
     if (!data.get("contactId")) found.contactId = ["Choose a contact."];

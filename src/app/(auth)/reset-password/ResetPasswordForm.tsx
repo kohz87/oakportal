@@ -32,9 +32,9 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={state.error ? true : undefined}
+            aria-invalid={state.fieldErrors?.password ? true : undefined}
           />
-          <FieldMessages name="password" messages={state.error ? [state.error] : undefined} />
+          <FieldMessages name="password" messages={state.fieldErrors?.password} />
         </Field>
         <Field label="Type it again">
           <PasswordInput
@@ -45,10 +45,13 @@ export function ResetPasswordForm({ token, email }: { token: string; email: stri
             required
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
+            aria-invalid={state.fieldErrors?.confirm ? true : undefined}
           />
+          <FieldMessages name="confirm" messages={state.fieldErrors?.confirm} />
         </Field>
         <PasswordRules password={password} />
         {mismatch ? <AuthNotice tone="bad" title="The two passwords do not match." /> : null}
+        {state.error ? <AuthNotice tone="bad" title={state.error} /> : null}
         <Button type="submit" variant="primary" disabled={blocked || mismatch}>
           Set new password
         </Button>

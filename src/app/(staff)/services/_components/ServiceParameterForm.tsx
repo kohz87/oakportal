@@ -49,7 +49,7 @@ export function ServiceParameterForm({ clientServiceId, ruleId, definitions }: S
               maxLength={200}
             />
           )}
-          <FieldMessages name={"param:" + field.key} messages={errors[field.key]} />
+          <FieldMessages name={field.key} messages={errors[field.key]} />
         </Field>
       ))}
       <FormError state={state} shownKeys={definitions.map((field) => field.key)} />

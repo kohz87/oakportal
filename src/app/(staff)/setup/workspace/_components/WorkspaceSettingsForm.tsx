@@ -58,11 +58,12 @@ export function WorkspaceSettingsForm({ name, logoFileId, timezone, firmAddress,
         </div>
       </div>
       <p className="form-error" role="alert">{state && !state.ok && Object.keys(errors).length === 0 ? state.error : ""}</p>
-      <div className="acts">
-        <RemoveLogoButton disabled={!logoFileId} />
+      {/* Save comes first in the page, so Enter in a box presses Save, never Remove logo; CSS shows Remove logo before it. */}
+      <div className="acts ws-acts">
         <Button type="submit" variant="primary" disabled={blocked}>
           Save changes
         </Button>
+        <RemoveLogoButton disabled={!logoFileId} />
         <MoreMenu label="More workspace settings">
           {(close) => (
             <button

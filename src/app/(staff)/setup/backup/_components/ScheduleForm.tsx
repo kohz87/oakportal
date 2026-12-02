@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { FieldMessages } from "@/app/(staff)/_shared/FieldMessages";
 import { Field, SelectInput, TextInput } from "@/components/ui";
 import { saveBackupScheduleAction } from "../actions/save-backup-schedule-action";
@@ -24,7 +24,11 @@ export function ScheduleForm({ initial }: { initial: ScheduleFormValues }) {
   const [frequency, setFrequency] = useState(initial.enabled ? initial.frequency : "OFF");
   const [time, setTime] = useState(initial.time);
   const [keep, setKeep] = useState(String(initial.keep));
-  const save = () => formRef.current?.requestSubmit();
+  // Sent without the form submit, so React does not reset the form after each save (the "How often" list would snap back).
+  const save = () => {
+    const form = formRef.current;
+    if (form) startTransition(() => formAction(new FormData(form)));
+  };
   return (
     <form action={formAction} ref={formRef} className="stack" noValidate>
       <div className="grid min-120 sched-grid">
