@@ -51,6 +51,9 @@ jobs:
           echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
           echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
+      - name: Chrome for PDFs (preinstalled on the runner)
+        run: echo "OAK_CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)" >> "$GITHUB_ENV"
+
       - run: npm ci
       - run: npx prisma generate
       - run: npx prisma migrate deploy
