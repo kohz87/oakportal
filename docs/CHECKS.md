@@ -23,6 +23,21 @@ Fails when a source file in src, prisma, scripts or tests declares more than one
 
 Compares docs/CODEMAP.md and docs/codemap/*.md with the files tracked in git. Fails when a tracked file is not mentioned in a map, or a map names a path that does not exist.
 
+## Lint tests (tests/lint)
+
+Each one runs inside npm run test, takes well under a second, and fails with "path:line rule and how to fix". Each has examples that must fail and pass, and then scans today's code. A deliberate exception goes in the ALLOWED list at the top of the rule, with a one-line reason.
+
+- field-messages-in-field: every FieldMessages in src/app/(staff) is inside a Field (or fieldset) and has a name matching an input there. Fix: move it inside the Field and give it the fieldErrors key.
+- form-no-validate: a form in (staff) or (auth) with a required, email, url, min, max, minLength or pattern input spreads useKeptForm's formProps or sets noValidate. Fix: use useKeptForm, or add noValidate.
+- kept-form-values: a staff form with two or more inputs does not use action={formAction} from useActionState (React clears it after a refused save). Fix: use useKeptForm and spread formProps.
+- field-errors-only: FieldMessages messages never come from state.error or another whole-form error. Fix: feed it fieldErrors; show form-level errors with FormError or FormSummary.
+- no-aria-label-on-plain: no aria-label on a span or div without a role. Fix: add a role, or use sr-only text and aria-hidden on the visible part (as TabBadge does).
+- cookie-secure-from-env: no cookie Secure flag derived from NODE_ENV. Fix: use isCookieSecure() from @/lib/auth.
+- no-test-file-imports: a test file never imports another *.test file (its tests would run twice). Fix: move the shared code into a non-test file.
+- no-machine-paths: no home-directory paths (or file:// ones) in src, tests or scripts. Fix: os.tmpdir(), os.homedir(), or a path from the repo root.
+- directive-first: a "use server" or "use client" directive is the first statement of the file (comments may come above it). Fix: move it above every import.
+- count-noun-helper: no hand-written counted nouns such as `${n} documents` or "of " + n + " items" for a list of common nouns. Fix: countNoun(n, "document") from @/lib/labels/count-noun.
+
 ## npm run check:screens
 
 Visits every path listed in scripts/screen-paths.json at widths 1440, 768 and 390 px, and fails when a screen:

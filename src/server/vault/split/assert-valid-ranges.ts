@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { ValidationError } from "@/lib/errors";
 import type { PageRange } from "./split-types";
 
@@ -9,7 +10,7 @@ export function assertValidRanges(ranges: readonly PageRange[], pageCount: numbe
       throw new ValidationError("A part must end on or after the page it starts on.", { ranges: ["Check the page ranges."] });
     }
     if (range.to > pageCount) {
-      throw new ValidationError("This document has " + pageCount + " pages.", { ranges: ["A part runs past the last page."] });
+      throw new ValidationError("This document has " + countNoun(pageCount, "page") + ".", { ranges: ["A part runs past the last page."] });
     }
     if (range.from <= last) {
       throw new ValidationError("The parts overlap.", { ranges: ["A page can be in only one part."] });

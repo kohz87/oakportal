@@ -38,7 +38,7 @@ export function CompanySavedViews({ filters, storageKey }: CompanySavedViewsProp
   const filtersOf = (v: CompanySavedView): CompanyListFilters => ({ q: v.q, stage: v.stage ?? undefined, mine: v.mine });
   const isCurrent = (v: CompanySavedView) => v.q === filters.q && (v.stage ?? undefined) === filters.stage && v.mine === filters.mine;
   return (
-    <div className="co-views" aria-label="Saved views">
+    <div className="co-views">
       {views.length > 0 ? (
         <div className="chips" role="group" aria-label="Saved views">
           {views.map((v) => (

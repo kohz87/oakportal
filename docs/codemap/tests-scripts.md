@@ -838,6 +838,38 @@ tests/migration/purge-guards.test.ts — Tests the two purge guards
 tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outcomes
 tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
+## tests/lint
+tests/lint/violation.ts — Violation (a line and a message) and LintRule (path and text in, violations out) types
+tests/lint/list-source-files.ts — listSourceFiles(): repo-relative files under a folder that pass a filter, in stable order
+tests/lint/scan-rule.ts — scanRule(): runs one rule over the files and returns "path:line message" texts
+tests/lint/is-app-source.ts — isAppSource(): a .ts or .tsx file that is not a test
+tests/lint/is-app-tsx.ts — isAppTsx(): a .tsx file that is not a test
+tests/lint/parse-tsx.ts — parseTsx(): the TypeScript syntax tree of a source text, with parent links
+tests/lint/walk-nodes.ts — walkNodes(): visits a node and everything below it
+tests/lint/jsx-tag.ts — jsxTag(): the opening tag of a JSX element or self-closing element
+tests/lint/jsx-attribute.ts — jsxAttribute(): one named attribute on a JSX tag
+tests/lint/attribute-text.ts — attributeText(): a JSX attribute's value as text
+tests/lint/field-messages-in-field.ts — Rule 1: every FieldMessages sits inside the Field (or fieldset) of its input and carries a matching name
+tests/lint/field-messages-in-field.test.ts — Tests rule 1 on examples and on every staff form
+tests/lint/form-no-validate.ts — Rule 2: a form with a required input spreads formProps or sets noValidate
+tests/lint/form-no-validate.test.ts — Tests rule 2 on examples and on staff and sign-in forms
+tests/lint/kept-form-values.ts — Rule 3: a staff form with two or more inputs does not hand React its action (use useKeptForm)
+tests/lint/kept-form-values.test.ts — Tests rule 3 on examples and on every staff form
+tests/lint/field-errors-only.ts — Rule 4: FieldMessages messages come from fieldErrors, never the whole-form error
+tests/lint/field-errors-only.test.ts — Tests rule 4 on examples and on every component
+tests/lint/no-aria-label-on-plain.ts — Rule 5: no aria-label on a span or div that has no role
+tests/lint/no-aria-label-on-plain.test.ts — Tests rule 5 on examples and on every component
+tests/lint/cookie-secure-from-env.ts — Rule 6: a cookie's Secure flag is never tied to NODE_ENV (use isCookieSecure)
+tests/lint/cookie-secure-from-env.test.ts — Tests rule 6 on examples and on all source
+tests/lint/no-test-file-imports.ts — Rule 7: a test file never imports another test file
+tests/lint/no-test-file-imports.test.ts — Tests rule 7 on examples and on every test file
+tests/lint/no-machine-paths.ts — Rule 8: no home-directory paths in src or tests
+tests/lint/no-machine-paths.test.ts — Tests rule 8 on examples and on src and tests
+tests/lint/count-noun-helper.ts — Rule 9: counted nouns (3 documents) are built with countNoun
+tests/lint/count-noun-helper.test.ts — Tests rule 9 on examples and on all source
+tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" directive is the first statement of the file
+tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
+
 ## tests/helpers
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests

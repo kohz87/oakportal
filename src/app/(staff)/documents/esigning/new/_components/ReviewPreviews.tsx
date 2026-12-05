@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import { envelopeFileUrl } from "../_lib/envelope-file-url";
 import { signersForDocument } from "../_lib/signers-for-document";
 import { stripExtension } from "../_lib/strip-extension";
@@ -42,8 +43,8 @@ export function ReviewPreviews({ state, onEdit }: ReviewPreviewsProps) {
             <span>
               {signers.map((signer) => signer.name).join(", ") +
                 " sign · " +
-                documentFields.length +
-                " fields · copy to " +
+                countNoun(documentFields.length, "field") +
+                " · copy to " +
                 copies}
             </span>
             <span className="acts">

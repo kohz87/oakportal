@@ -36,7 +36,7 @@ export function EsigningSavedViews({ params, storageKey }: EsigningSavedViewsPro
   }
   const isCurrent = (v: SavedView) => v.tab === params.tab && v.q === params.q && v.view === params.view;
   return (
-    <div className="tools" aria-label="Saved views">
+    <div className="tools">
       {views.length > 0 ? (
         <div className="chips" role="group" aria-label="Saved views">
           {views.map((v) => (

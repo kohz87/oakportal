@@ -36,7 +36,7 @@ export function AgreementCompanyPicker({ options, companyId }: AgreementCompanyP
             if (value) setMissing(false);
           }}
         />
-        {missing ? <FieldMessages messages={[NO_CLIENT_CHOSEN]} /> : null}
+        {missing ? <FieldMessages name="companyId" messages={[NO_CLIENT_CHOSEN]} /> : null}
       </Field>
       <div className="acts">
         <Button type="submit" variant="primary">{companyId ? "Change client" : "Continue"}</Button>

@@ -1,5 +1,6 @@
 "use server";
 
+import { countNoun } from "@/lib/labels/count-noun";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { parsePageRanges } from "@/server/vault/split/parse-page-ranges";
 import { splitVaultDocument } from "@/server/vault/split/split-vault-document";
@@ -19,5 +20,5 @@ export async function splitVaultDocumentAction(_previous: VaultActionState, form
     return toVaultActionState(err);
   }
   revalidateVault(documentId);
-  return { ok: true, message: "Split into " + count + " documents. Open them from the Linked tab." };
+  return { ok: true, message: "Split into " + countNoun(count, "document") + ". Open them from the Linked tab." };
 }

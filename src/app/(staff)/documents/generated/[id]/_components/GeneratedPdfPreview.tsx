@@ -28,7 +28,7 @@ export function GeneratedPdfPreview({ src }: { src: string }) {
   }, [src]);
   return (
     <div className="stack">
-      <div ref={hostRef} className="stack" aria-label="Document pages" />
+      <div ref={hostRef} className="stack" role="group" aria-label="Document pages" />
       {error ? <p role="alert" className="form-error full">{error}</p> : null}
       {pages > 0 ? <p className="mut">{pages === 1 ? "1 page" : pages + " pages"}</p> : null}
     </div>

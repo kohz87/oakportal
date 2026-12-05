@@ -1663,6 +1663,7 @@ src/app/(staff)/setup/connectors/_components/MailboxSettingsCard.tsx — Mailbox
 
 ## src/app/(staff)/setup/connectors/_lib
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
+src/app/(staff)/setup/connectors/_lib/connector-field-keys.ts — the field keys of one connector type that show a message beside them
 src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
 src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
 src/app/(staff)/setup/connectors/_lib/first-param.ts — first value of a repeatable search param

@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { db } from "@/lib/db/client";
 import { purgeRunSteps } from "../../../../scripts/migration/repair/lib/purge-run-steps";
@@ -59,7 +60,7 @@ export async function runRestoreTransaction(ctx: Ctx, run: RestoreRun): Promise<
         const columns = plan.cycleColumns.get(model) ?? [];
         if (columns.length > 0) fixups.push([model, detachCycleColumns(rows, columns)]);
         const restored = await insertModelRows(tx, model, rows, false, columnsFor(model, rows));
-        if (restored !== rows.length) throw new Error("Restored " + restored + " of " + rows.length + " rows of " + model + ".");
+        if (restored !== rows.length) throw new Error("Restored " + restored + " of " + countNoun(rows.length, "row") + " of " + model + ".");
         const removed = removedCounts.deleted.find((entry) => entry.table === model)?.count ?? 0;
         models.push({ model, removed, restored });
       }
