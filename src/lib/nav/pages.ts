@@ -73,4 +73,5 @@ export const PAGES: readonly NavPage[] = [
   { id: "audit", label: "Audit logs", section: "setup", setupGroup: "System", path: "/setup/audit" },
   { id: "bin", label: "Recycle bin", section: "setup", setupGroup: "System", path: "/setup/bin" },
   { id: "workspace", label: "Workspace settings", section: "setup", setupGroup: "System", path: "/setup/workspace" },
+  { id: "about", label: "About", section: "setup", setupGroup: "System", path: "/setup/about" },
 ];

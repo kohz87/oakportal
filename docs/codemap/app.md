@@ -2107,3 +2107,21 @@ src/app/(staff)/documents/generate/_components/WizardPersonAnswers.test.tsx — 
 src/app/(staff)/documents/generate/_lib/person-answers-state.test.ts — Tests for setting, checking and resuming answers about each person in the wizard.
 src/app/(staff)/documents/generate/_lib/master-value-problems.test.ts — Checks time keys are recognised and a typed value that is not a time is flagged
 src/app/(staff)/documents/generate/_lib/master-value-problems.ts — What is wrong with the shared values typed in Configure (a time box holding something that is not a time), by key
+
+## src/app/(staff)/setup/about
+src/app/(staff)/setup/about/page.tsx — Setup › About page: the running version and the update check
+
+## src/app/(staff)/setup/about/_components
+src/app/(staff)/setup/about/_components/AboutPanel.tsx — version, commit, build time, update status, Check now and how to update
+src/app/(staff)/setup/about/_components/AboutPanel.test.tsx — Tests for the About page in each update state
+src/app/(staff)/setup/about/_components/CheckNowButton.tsx — Check now button (client), with a toast
+src/app/(staff)/setup/about/_components/HowToUpdate.tsx — collapsed update commands, as in docs/DEPLOY.md
+src/app/(staff)/setup/about/_components/UpdateStatusLine.tsx — the coloured status line with the What's new link
+
+## src/app/(staff)/setup/about/_lib
+src/app/(staff)/setup/about/_lib/check-toast-text.test.ts — Tests for the Check now toast text
+src/app/(staff)/setup/about/_lib/check-toast-text.ts — what the Check now toast says
+
+## src/app/(staff)/setup/about/actions
+src/app/(staff)/setup/about/actions/check-updates-action.test.ts — Tests: the Check now action refuses without the permission
+src/app/(staff)/setup/about/actions/check-updates-action.ts — Check now server action

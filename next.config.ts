@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { buildSecurityHeaders } from "./src/lib/http/build-security-headers";
 import { checkBuildInputs } from "./src/lib/http/check-build-inputs";
+import { buildEnvForPhase } from "./src/lib/version/build-env-for-phase";
 
 const isPublic = process.env.APP_SURFACE === "public";
 const isDev = process.env.NODE_ENV !== "production";
@@ -19,6 +20,8 @@ export default function config(phase: string): NextConfig {
   }
   return {
     poweredByHeader: false,
+    // What was built: version, commit and time, fixed into the built code (read by src/lib/version/get-build-info.ts).
+    env: buildEnvForPhase(phase, process.cwd()),
     async headers() {
       return [{ source: "/:path*", headers: securityHeaders }];
     },

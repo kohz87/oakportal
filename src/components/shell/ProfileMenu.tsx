@@ -74,6 +74,7 @@ export function ProfileMenu({ user, signOut }: ProfileMenuProps) {
               Log out
             </button>
           </form>
+          {user.appVersion ? <div className="pop-ver">Oakportal {user.appVersion}</div> : null}
         </MenuPop>
       ) : null}
     </span>

@@ -3,6 +3,8 @@ export interface ShellUser {
   role: string;
   /** False when the person has no saved conversations. The profile menu lists the page either way; only the Ask Score "Earlier questions" button follows this. Missing counts as true. */
   hasSavedConversations?: boolean;
+  /** The running Oakportal version, shown small at the foot of the profile menu. Left out when missing. */
+  appVersion?: string;
 }
 
 export interface WorkspaceOption {

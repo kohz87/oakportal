@@ -1,0 +1,10 @@
+/* Setup > About: the running version and the update check */
+.about{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:720px}
+.about-ver{margin:0;font-size:28px;line-height:1.15;font-weight:700}
+.about-build{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:13px}
+.about-build a{font-family:var(--mono,ui-monospace,monospace)}
+.about-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+.about p{margin:0}
+.about-how{width:100%}
+.about-how summary{cursor:pointer;font-weight:600}
+.about-cmds{margin:8px 0 0;padding:10px 12px;border-radius:8px;background:var(--oakSoft);font-size:13px;overflow-x:auto;max-width:100%}
