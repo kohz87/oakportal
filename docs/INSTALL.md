@@ -48,6 +48,8 @@ Set these values in .env. Never commit it.
 | `BIND_HOST` | Address to listen on, default `0.0.0.0`. |
 | `COOKIE_SECURE` | Leave empty (Secure cookies follow `APP_URL`), or set `true` or `false` to force it. |
 | `TZ` | `Asia/Singapore` |
+| `UPDATE_CHECK_REPO` | Optional. The GitHub repository Setup › About checks for newer versions, as `owner/name`. Empty means `kohz87/oakportal`. |
+| `UPDATE_CHECK_ENABLED` | Optional. `false` switches the update check off (no request to GitHub). Any other value or empty leaves it on. |
 | `MAIL_MODE` | `outbox` (default: mail is written to the database and `storage/outbox/`) or `smtp` (set the connector in Setup > Connectors). |
 | `STORAGE_PATH` | Folder for uploads and generated files, default `./storage`. Back it up with the database. |
 | `OAK_CHROME` | Full path to a Chrome or Chromium binary, for example `/usr/bin/chromium`. Needed to make PDFs (documents, engagement letters, form responses). Without it Oakportal tries a developer-machine default that will not exist on your server. A path that does not exist is warned about at start-up. |

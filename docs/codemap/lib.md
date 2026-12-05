@@ -1173,3 +1173,28 @@ src/lib/templates/oak-doc/word-table-row.ts — A table row that does not split 
 src/lib/templates/oak-doc/person-include-key.ts — The reserved answer that ticks a person into their section's list. A section with no one ticked lists everyone; with some ticked, only them.
 src/lib/templates/oak-doc/included-people.ts — The people who stay in a section's list: the ones ticked, or everyone when no one is ticked.
 src/lib/backup/restore/is-restorable-word-file-key.ts — A Word file in a backup may go back only to a template folder, or to a restored generated document's own folder when its record names that key.
+
+## src/lib/version
+src/lib/version/build-env-for-phase.test.ts — Tests: build facts only for a build or dev start, with a safe fallback
+src/lib/version/build-info.ts — Type: the version, commit and build time a build was made from
+src/lib/version/compare-versions.ts — Compares two [major, minor, patch] versions as numbers
+src/lib/version/create-update-checker.ts — The update checker: remembers the last answer, one request at a time, a manual check at most once a minute, background refresh after an hour
+src/lib/version/build-env-for-phase.ts — The build facts for next.config.ts, only for a build or dev start, with an empty fallback if anything fails
+src/lib/version/failure-kind-of.ts — Whether a failed request was a missing repository, GitHub's request limit or something else
+src/lib/version/failure-message.ts — The plain-English line for each kind of failed check
+src/lib/version/failure-reason-of.ts — A short cause for the log (network code, timeout or message), never a response body
+src/lib/version/fetch-release-tags.ts — Reads a GitHub repository's tag names (10 s limit, size cap, no redirects or cookies, zod-checked)
+src/lib/version/get-build-info.ts — The built version, full and short commit and build time, with a fallback when they are missing
+src/lib/version/get-build-info.test.ts — Tests for the build facts: git commit reading, the build env and the fallback
+src/lib/version/get-update-checker.ts — The one update checker of this process
+src/lib/version/make-build-env.ts — The build facts next.config.ts fixes into the built code
+src/lib/version/make-update-check.ts — Turns the GitHub tag list into the status the About page shows
+src/lib/version/parse-release-tag.ts — Reads a vX.Y.Z tag; anything else (pre-releases) is null
+src/lib/version/pick-latest-tag.ts — The highest vX.Y.Z tag in a list
+src/lib/version/read-capped-body.ts — Reads a response body as text, failing when it is larger than a limit
+src/lib/version/read-git-commit.ts — The checkout's current commit via git rev-parse HEAD (argument list, no shell); null without git or .git
+src/lib/version/read-update-settings.ts — UPDATE_CHECK_ENABLED and UPDATE_CHECK_REPO: on with a repository, or off with a reason
+src/lib/version/release-tags.test.ts — Tests for tag parsing, version comparison and picking the latest tag
+src/lib/version/update-check-types.ts — Types for the update check answer and its fetcher, and the "Couldn't reach GitHub" text
+src/lib/version/update-checker.test.ts — Tests for every update status, the cache and one-minute guard, size cap, timeout and failures
+src/lib/version/update-settings.test.ts — Tests for the update check's environment settings

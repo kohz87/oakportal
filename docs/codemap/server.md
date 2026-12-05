@@ -1280,6 +1280,7 @@ src/server/shell/list-notifications.ts — the bell's items: intake inbox count,
 src/server/shell/pending-approval-notices.ts — one line when intake items await approval and the person may approve
 src/server/shell/overdue-deadline-notices.ts — one "N filings overdue" line opening the deadlines list filtered to the overdue ones
 src/server/shell/declined-envelope-notices.ts — envelopes declined in the last 14 days
+src/server/shell/update-notices.ts — Bell source: "Oakportal X is available" for people who may change workspace settings, while the newest known release is newer than this build
 src/server/shell/join-detail.ts — Joins the parts of a search result second line
 src/server/shell/none-without-permission.ts — Runs a list loader and answers an empty list when the person may not read it
 src/server/shell/search-palette.ts — Clients, people, documents, forms and open deadlines matching the typed text for the search palette, through the list services
@@ -2002,3 +2003,8 @@ src/server/generation/agreement/word-partial-scope-error.ts — The one refusal 
 src/server/generation/is-imported-word-document.ts — True for a document imported from Oakcloud as a Word file that has not been edited since.
 src/server/generation/person-answers/find-templates-asking-people.ts — Templates whose Word file asks for answers about each person that only a person can give.
 src/server/migration-import/template-files/entry-key.ts — What makes one restore entry: the file's key and the document it belongs to.
+
+## src/server/updates
+src/server/updates/check-updates-now.ts — Service: runs "Check now" for someone with the Workspace settings permission
+src/server/updates/get-update-status.ts — Service: the saved update answer for the About page, with whether this person may check now
+src/server/updates/update-permissions.test.ts — Tests: Check now needs the permission, the About status and the bell notice

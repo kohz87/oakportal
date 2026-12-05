@@ -240,6 +240,7 @@ src/styles/intake.css — Intake inbox and BizFile upload
 src/styles/billing.css — Billing coverage banner tints and the row actions
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
+src/styles/about.css — Setup › About page and the profile menu's version line
 src/styles/people.css — `.cl-pick>.filter` fix and `.ws-more` fold styles
 src/styles/work-ui.css — Board chips and fold, phone calendar count, rules fold
 src/styles/toolbar.css — Toolbar and company picker styles

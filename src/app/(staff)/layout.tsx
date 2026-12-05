@@ -6,6 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { readSession } from "@/lib/auth/read-session";
 import { PermissionError } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { getBuildInfo } from "@/lib/version/get-build-info";
 import { listWorkspacesForUser } from "@/lib/workspace/list-workspaces-for-user";
 import { hasSavedConversations } from "@/server/assistant/has-saved-conversations";
 import { isScoreConnected } from "@/server/home/is-score-connected";
@@ -49,10 +50,11 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
     listNotifications(ctx),
     hasSavedConversations(ctx),
   ]);
+  const appVersion = getBuildInfo().version;
   const current = memberships.find((m) => m.workspaceId === workspaceId);
   return (
     <AppShell
-      user={{ name: user.name, role: current?.roleName ?? "", hasSavedConversations: savedConversations }}
+      user={{ name: user.name, role: current?.roleName ?? "", hasSavedConversations: savedConversations, appVersion: appVersion === "unknown" ? undefined : appVersion }}
       workspaces={memberships.map((m) => ({ id: m.workspaceId, name: m.name }))}
       currentWorkspaceId={workspaceId}
       onSwitchWorkspace={switchWorkspaceAction}

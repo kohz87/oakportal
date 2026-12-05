@@ -93,6 +93,8 @@ npm run build && APP_SURFACE=public npm run build
 # then restart the staff and public processes
 ```
 
+Setup › About shows the running version and whether a newer release is out. To publish a version, see "Releasing a version" in [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Integrating with Score
 
 Score is a separate agent-team app, built on Hermes, that Oakportal hands work to. The two talk in both directions:

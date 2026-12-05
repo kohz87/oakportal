@@ -64,6 +64,20 @@ Run these from the install's app folder after new commits land:
 5. Build both surfaces: `npm run build` and `APP_SURFACE=public npm run build`
 6. Restart the staff and public servers.
 
+Setup › About shows the version this install was built from and, from GitHub's release tags, whether a newer one is out. It only tells you: it never pulls, builds or restarts anything. `UPDATE_CHECK_ENABLED=false` switches the check off; `UPDATE_CHECK_REPO` points it at another repository (see docs/INSTALL.md).
+
+## Releasing a version
+
+Releases are git tags `vX.Y.Z` on `main` of https://github.com/kohz87/oakportal, each with a GitHub release that has notes. The update check reads these tags (a tag with anything after the three numbers, such as `v1.0.0-rc.1`, is ignored).
+
+1. Bump `version` in package.json (and package-lock.json) to the new number.
+2. Add a `## X.Y.Z` section to CHANGELOG.md in plain English.
+3. Merge to `main`.
+4. Tag the merge commit with an annotated tag and push it: `git tag -a vX.Y.Z -m "Oakportal X.Y.Z" <merge commit>` then `git push origin vX.Y.Z`.
+5. Create the release with the CHANGELOG section as its notes: copy that section to a file and run `gh release create vX.Y.Z --notes-file <that file>`. (`--notes-from-tag` also works because the tag is annotated, but it only publishes the one-line tag message.)
+
+The version shown in Setup › About is fixed when the app is built, so installs show the new number after they update and rebuild.
+
 
 ## Reaching the install from more than one address
 Redirects (after sign-in, for example) keep the address in the browser only when it is a known address of this install: the `APP_URL` host, or the address the server binds to. Any other address is sent to `APP_URL`. This stops a forged Host header from sending people elsewhere.

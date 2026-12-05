@@ -70,6 +70,7 @@
   "/setup/rules/[id]",
   "/contacts/duplicates",
   "/setup/workspace",
+  "/setup/about",
   "/companies/[id]?tab=signing",
   "/money/billing?tab=upcoming",
   "/money/billing?tab=due",

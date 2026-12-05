@@ -19,6 +19,12 @@ describe("ProfileMenu", () => {
     expect(renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin", hasSavedConversations: true }} signOut={signOut} />)).toContain("Saved conversations");
   });
 
+  it("shows the Oakportal version, small, at the foot of the menu", () => {
+    const html = renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin", appVersion: "0.2.0" }} signOut={signOut} />);
+    expect(html).toContain('class="pop-ver">Oakportal 0.2.0<');
+    expect(renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin" }} signOut={signOut} />)).not.toContain("pop-ver");
+  });
+
   it("lists Saved conversations even when the person has none yet, so the page can always be found", () => {
     const html = renderToStaticMarkup(<ProfileMenu user={{ name: "Mei Ling Tan", role: "Admin", hasSavedConversations: false }} signOut={signOut} />);
     expect(html).toContain('href="/profile/assistant"');
