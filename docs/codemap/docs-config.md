@@ -9,6 +9,7 @@ README.md — Project intro, run commands, links
 
 ## docs
 docs/CHECKS.md — What npm run check and check:screens do
+docs/PERFORMANCE.md — Speed workloads, how to measure them, before and after numbers, and what changed
 docs/CODEMAP.md — Index of the code map and the rules for keeping it up to date
 docs/CONTRACTS.md — Fixed rules every module follows
 docs/UI-PATTERNS.md — round-4 rule, MoreMenu, workspace switcher, palette, company-name and nav notes

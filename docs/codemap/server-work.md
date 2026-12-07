@@ -135,7 +135,9 @@ src/server/pipelines/assert-branches-valid.ts — Throws a ValidationError when 
 src/server/pipelines/copy-version-stages.ts — Copies the stages of one version into another
 src/server/pipelines/create-pipeline-draft.ts — Opens a new draft version
 src/server/pipelines/create-pipeline.ts — Creates a pipeline with an empty draft version 1
-src/server/pipelines/get-pipeline-health.ts — Health of a pipeline across all its versions: open tasks, overdue tasks, and per-stage numbers
+src/server/pipelines/get-pipeline-health.ts — Health of one pipeline (asks getPipelinesHealth for it)
+src/server/pipelines/get-pipelines-health.ts — Health of many pipelines in a fixed number of queries: open tasks, overdue tasks, and per-stage numbers of each
+src/server/pipelines/list-live-stages.ts — The stages of several pipeline versions in one query, in order, keyed by version id
 src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest first) and the stages of each version in order
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open

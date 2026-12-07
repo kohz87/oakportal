@@ -2,7 +2,7 @@
 
 ## npm run check
 
-Runs these in order and stops at the first failure:
+Runs these six checks side by side (scripts/check.mjs; each has its own log in tests/output/check/, and the last lines of a failed one are printed). The old one-after-another chain is `npm run check:serial`, which stops at the first failure. See docs/PERFORMANCE.md.
 
 - npm run typecheck: tsc --noEmit with strict TypeScript.
 - npm run lint: ESLint on src.
