@@ -73,4 +73,3 @@ export const terminateAgreementSchema = z.object({
 
 export type AgreementItemInput = z.output<typeof agreementItemSchema>;
 export type AgreementFeeLineInput = z.output<typeof agreementFeeLineSchema>;
-export type AgreementDraftBody = z.output<typeof agreementDraftBodySchema>;

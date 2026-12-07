@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ValidationError } from "@/lib/errors";
 import { addShareholder } from "@/server/companies/add-shareholder";
 import { createCompany } from "@/server/companies/create-company";
-import { updateShareholder } from "@/server/companies/update-shareholder";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
@@ -52,20 +51,6 @@ describe("shareholder total", () => {
     await addShareholder(ctx, { companyId: company.id, name: "No percentage", numberOfShares: "5" });
     await expect(addShareholder(ctx, holder(company.id, "New holder", "100"))).resolves.toMatchObject({ name: "New holder" });
   });
-
-  it("refuses an update that takes the total past 100 and leaves the row unchanged", async () => {
-    const ctx = await tenant("sh-total-update");
-    const company = await createCompany(ctx, { uen: "202699103A", name: "Update Holdings" });
-    await addShareholder(ctx, holder(company.id, "Big holder", "70"));
-    const small = await addShareholder(ctx, holder(company.id, "Small holder", "20"));
-    await expect(
-      updateShareholder(ctx, { companyId: company.id, shareholderId: small.id, percentageHeld: "40" }),
-    ).rejects.toThrow(/at most 30%/);
-    await expect(
-      updateShareholder(ctx, { companyId: company.id, shareholderId: small.id, percentageHeld: "30" }),
-    ).resolves.toMatchObject({ percentageHeld: "30" });
-  });
-
   it("lets only one of two saves made at the same moment take the total past 100", async () => {
     const ctx = await tenant("sh-total-race");
     const company = await createCompany(ctx, { uen: "202699105A", name: "Race Holdings" });

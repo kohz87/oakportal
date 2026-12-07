@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { countNoun } from "@/lib/labels/count-noun";
 import { countSearchResults } from "./count-search-results";
 import { isSearchStale } from "./is-search-stale";
 import { liveSearchHref } from "./live-search-href";
@@ -62,7 +63,7 @@ export function useLiveSearch(param: string) {
     if (stale) setAnnouncement("Searching…");
     else if (wasStale.current) {
       const count = countSearchResults();
-      setAnnouncement(count === 0 ? "No results" : count === 1 ? "1 result" : count + " results");
+      setAnnouncement(count === 0 ? "No results" : countNoun(count, "result"));
     }
     wasStale.current = stale;
     return () => markSearchScope(field, false);

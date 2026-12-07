@@ -48,7 +48,10 @@ export function DeadlineCalendarView({ data, months, search, holidays, todayKey 
                   {entry?.items.slice(0, CHIPS_PER_DAY).map((item) => (
                     <CalendarChip key={item.id} item={item} day={cell.day} todayKey={todayKey} />
                   ))}
-                  {entry ? <span className="cal-count" aria-label={entry.items.length === 1 ? "1 deadline" : String(entry.items.length) + " deadlines"}>{entry.items.length}</span> : null}
+                  {entry ? <span className="cal-count">
+                      <span aria-hidden="true">{entry.items.length}</span>
+                      <span className="sr-only"> {entry.items.length === 1 ? "1 deadline" : String(entry.items.length) + " deadlines"}</span>
+                    </span> : null}
                   {entry && entry.items.length > CHIPS_PER_DAY ? (
                     <span className="cal-more">+{entry.items.length - CHIPS_PER_DAY}<span className="cal-more-w"> more</span></span>
                   ) : null}

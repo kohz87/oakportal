@@ -22,7 +22,7 @@ export function AgreementDraftEditor({ view }: { view: AgreementView }) {
 
   return (
     <Card title="Edit draft" subtitle="Save after each change; the letter and signing use the saved draft">
-      <form action={formAction} className="money-form">
+      <form action={formAction} className="money-form" noValidate>
         <input type="hidden" name="agreementId" value={view.id} />
         <input type="hidden" name="payload" value={"payload" in built ? JSON.stringify(built.payload) : ""} />
         <div className="grid min-200">

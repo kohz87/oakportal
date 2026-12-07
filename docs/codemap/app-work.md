@@ -472,7 +472,6 @@ src/app/(staff)/setup/rules/_lib/errors-under.test.ts — Tests for errorsUnder
 src/app/(staff)/setup/rules/_lib/errors-under.ts — The messages for field keys that start with the prefix
 src/app/(staff)/setup/rules/_lib/format-preview-occurrences.test.ts — Tests for formatPreviewOccurrences
 src/app/(staff)/setup/rules/_lib/format-preview-occurrences.ts — Engine output as plain display text, one entry per cycle
-src/app/(staff)/setup/rules/_lib/is-record.ts — Type guard for plain objects
 src/app/(staff)/setup/rules/_lib/is-whole-in-range.ts — True for a stored whole number within [min, max]
 src/app/(staff)/setup/rules/_lib/milestone-draft-from-stored.test.ts — Tests for milestoneDraftFromStored
 src/app/(staff)/setup/rules/_lib/milestone-draft-from-stored.ts — Turns a stored milestone into an editor draft
@@ -507,7 +506,6 @@ src/app/(staff)/setup/rules/_lib/switch-expression-mode.test.ts — Tests for sw
 src/app/(staff)/setup/rules/_lib/switch-expression-mode.ts — Moves a milestone between the simple fields and the JSON editor, keeping the rule where it can
 src/app/(staff)/setup/rules/_lib/to-date-source.ts — The stored date source for a simple source choice
 src/app/(staff)/setup/rules/_lib/to-preset-summaries.ts — The reviewed presets as the plain fields the pages and forms need
-src/app/(staff)/setup/rules/_lib/unmatched-error-lines.ts — The messages for field keys that no prefix covers, so they can be listed at the top of the form
 src/app/(staff)/setup/rules/_lib/use-milestone-drafts.ts — The milestone rows in the draft editor: add, change and remove, keeping the order
 src/app/(staff)/setup/rules/_lib/use-parameter-drafts.ts — The parameter rows in the draft editor: add, change and remove, keeping the order
 
@@ -731,3 +729,4 @@ src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field
 src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(archived)" mark
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial
+src/app/(staff)/setup/rules/_lib/choose-rule-code.bugs.test.ts — Property tests that a chosen rule code never takes a preset or used code (fixed bug)

@@ -1,4 +1,4 @@
-import { concatBytes } from "./concat-bytes";
+import { concatBytes } from "@/lib/backup/tar/concat-bytes";
 import { encodePngChunk, PNG_SIGNATURE, type PngChunk } from "./png-chunk";
 import { pngRefusal } from "./png-refusal";
 

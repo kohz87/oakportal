@@ -1,5 +1,6 @@
 "use client";
 
+import { countNoun } from "@/lib/labels/count-noun";
 import { Card } from "@/components/ui";
 import { signerColour } from "../_lib/signer-colour";
 import type { WizardState } from "../_lib/wizard-types";
@@ -25,7 +26,7 @@ export function ReviewSignersCard({ state }: { state: WizardState }) {
               <div className="li">
                 <span className="a">
                   <SignerChip name={signer.name} colour={signerColour(index)} />
-                  <span>{signer.role + " · " + (signer.email || "link only") + " · " + fieldCount + " fields"}</span>
+                  <span>{signer.role + " · " + (signer.email || "link only") + " · " + countNoun(fieldCount, "field")}</span>
                 </span>
               </div>
             </div>

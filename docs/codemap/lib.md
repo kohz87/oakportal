@@ -32,6 +32,7 @@ src/lib/auth/cookie-secure.test.ts — Tests for the secure-cookie helpers
 src/lib/auth/cookie-secure.ts — Barrel re-exporting the cookie name and Secure flag helpers
 src/lib/auth/create-session.ts — Inserts Session row, returns signed token
 src/lib/auth/ctx-for-membership.ts — Builds Ctx for a user in an ACTIVE workspace
+src/lib/auth/hash-password.test.ts — Pins the bcrypt cost: 4 under Vitest, 12 without Vitest or with OAKPORTAL_FULL_PASSWORD_COST=1
 src/lib/auth/hash-password.ts — bcrypt hash
 src/lib/auth/hash-reset-token.ts — SHA-256 of reset token
 src/lib/auth/is-cookie-secure.ts — Whether the session cookie should use the Secure flag
@@ -379,8 +380,6 @@ src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
 src/lib/labels/audit-action-word.test.ts — tests for it
 src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
-src/lib/labels/short-filing-name.ts — a filing name without its bracketed detail
-src/lib/labels/short-filing-name.test.ts — tests for shortFilingName
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through
 src/lib/labels/channel-label.test.ts — Tests for channel-label
@@ -699,7 +698,6 @@ src/lib/templates/template-field-refs.test.ts — tests for template field refs
 src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not partials
 src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
 src/lib/templates/template-partial-keys.ts — The partial reference names used in a template document, without repeats
-src/lib/templates/template-placeholders.ts — Every field and partial reference in a template, in first-seen order, without repeats
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
@@ -730,7 +728,6 @@ src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup 
 src/lib/backup/backup-models.ts — Models that a backup leaves out
 src/lib/backup/backup-units.test.ts — Backup units tests
 src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
-src/lib/backup/count-ndjson-rows.ts — The number of non-empty lines in an NDJSON entry
 src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
 src/lib/backup/encode-json-bytes.ts — A value as pretty JSON bytes (UTF-8)
 src/lib/backup/encode-ndjson.ts — One JSON object per line, UTF-8
@@ -770,40 +767,17 @@ src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
 src/lib/mcp/token/token-status.ts — active, expired or revoked status
 src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups (includes the onboarding tools)
 src/lib/mcp/tool-types.ts — tool definition and state types
-src/lib/sharepoint/assert-fragment-size.ts — fragment size rule (320 KiB multiple, under 60 MiB)
-src/lib/sharepoint/build-client-folder-path.ts — Clients/company/subfolders path
 src/lib/sharepoint/cache-key-of.ts — cache key from tenant, client and secret fingerprint
-src/lib/sharepoint/chunk-ranges.ts — splits a file into fragment ranges
 src/lib/sharepoint/clear-token-cache.ts — clears cached tokens
-src/lib/sharepoint/content-range-header.ts — Content-Range value
-src/lib/sharepoint/create-child-folder.ts — creates a folder, or returns the existing one
-src/lib/sharepoint/create-upload-session.ts — opens an upload session
-src/lib/sharepoint/drive-item-path.ts — Graph path of a drive item
-src/lib/sharepoint/drive-item-schema.ts — driveItem zod schema and type
-src/lib/sharepoint/encode-path-segments.ts — encodes and joins path segments
-src/lib/sharepoint/ensure-client-folder-path.ts — ensures Clients/company folder
-src/lib/sharepoint/ensure-folder-path.ts — creates missing folders top down
 src/lib/sharepoint/fetch-graph-token.ts — client-credentials token request
-src/lib/sharepoint/get-drive-item-by-path.ts — item at a path or null
 src/lib/sharepoint/get-graph-token.ts — cached or fresh token
 src/lib/sharepoint/graph-constants.ts — Graph URLs, upload limits, root folder name
 src/lib/sharepoint/graph-error.ts — Graph error with status and fixed message
 src/lib/sharepoint/graph-request.ts — authorised Graph call
-src/lib/sharepoint/join-drive-path.ts — folder path plus sanitised file name
-src/lib/sharepoint/list-drive-children.ts — lists children with paging
-src/lib/sharepoint/parse-drive-item.ts — validates an item response
-src/lib/sharepoint/put-fragment.ts — PUTs one fragment without a bearer token
 src/lib/sharepoint/read-cached-token.ts — cached token or null
-src/lib/sharepoint/resolve-drive-id.ts — configured or site default library
-src/lib/sharepoint/sanitize-and-paths.test.ts — name, path and chunk tests
-src/lib/sharepoint/sanitize-folder-name.ts — makes a name SharePoint-safe
 src/lib/sharepoint/sharepoint-settings.ts — settings type
 src/lib/sharepoint/token-cache.test.ts — cache and token request tests
 src/lib/sharepoint/token-store.ts — in-memory token map
-src/lib/sharepoint/upload-and-folders.test.ts — upload and folder creation tests with mocked fetch
-src/lib/sharepoint/upload-file.ts — chooses small or large upload
-src/lib/sharepoint/upload-large-file.ts — uploads through a session, fragment by fragment
-src/lib/sharepoint/upload-small-file.ts — one simple PUT up to 4 MiB
 src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry margin
 
 ## prisma/schema
@@ -1198,3 +1172,26 @@ src/lib/version/release-tags.test.ts — Tests for tag parsing, version comparis
 src/lib/version/update-check-types.ts — Types for the update check answer and its fetcher, and the "Couldn't reach GitHub" text
 src/lib/version/update-checker.test.ts — Tests for every update status, the cache and one-minute guard, size cap, timeout and failures
 src/lib/version/update-settings.test.ts — Tests for the update check's environment settings
+src/lib/crypto/id-number/id-number.bugs.test.ts — Property tests for ID number masking, short-number storage, ID keys and the check letter (fixed bugs)
+src/lib/http/content-disposition.bugs.test.ts — Property tests that any file name gives a valid download header (fixed bug)
+src/lib/http/redirect-hosts.bugs.test.ts — Property tests for redirect hosts, IPv6 rate-limit buckets and the secure rule (fixed bugs)
+src/lib/db/escape-like.bugs.test.ts — Property test that an escaped search matches only the typed text (fixed bug)
+src/lib/http/client-ip.bugs.test.ts — Property tests that only a signed socket address or a trusted proxy header gives the client IP (fixed bug)
+src/lib/validation/plain-issue-message.bugs.test.ts — Property tests for plain zod messages: bounds and no echoed keys (fixed bugs)
+src/lib/backup/restore/safe-migrations.bugs.test.ts — Tests that the restore safe list names real migrations and finds the first unsafe one (fixed bug)
+src/lib/error-to-form.bugs.test.ts — Property tests that unexpected errors never show their text in a form (fixed bug)
+src/lib/time/time-and-date.regressions.test.ts — Property tests for typed times and dates, the date-and-time box and the past-date warning
+src/lib/templates/templates.regressions.test.ts — Property tests for the doubled full stop and blank template content
+src/lib/markdown/markdown.regressions.test.ts — Property tests for safe links, the exported answer and open code fences
+src/lib/labels/labels.regressions.test.ts — Property tests for plurals and readable file and envelope names
+src/lib/score/score.regressions.test.ts — Property tests for the Ask Score question id and the trigger origins
+src/lib/sort/sort.regressions.test.ts — Property tests for sorting, selection pruning, paging and id chunks
+src/lib/validation/validation.regressions.test.ts — Property tests for shareholding total, SSIC, name match, choices, date range and reveal reason
+src/lib/time/money.invariants.test.ts — Money invariants: cents and amount text, shown money, percentages
+src/lib/time/calendar.invariants.test.ts — Calendar invariants checked for every day 2000 to 2100: date text, Singapore day, months, holidays, business days
+src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
+src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
+src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
+src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
+src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
+src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details

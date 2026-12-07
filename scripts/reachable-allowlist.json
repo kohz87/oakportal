@@ -1,0 +1,30 @@
+[
+  {
+    "path": "src/lib/sharepoint/clear-token-cache.ts",
+    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the SharePoint connector test)."
+  },
+  {
+    "path": "src/server/billing/fee-templates/delete-fee-template.ts",
+    "reason": "Owner decision: delete a default fee; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/forms/get-contact-form-link-url.ts",
+    "reason": "Owner decision: rebuild a contact's form link for a Copy button; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/templates/list-presets.ts",
+    "reason": "Owner decision: list template presets; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/score/ask-score.ts",
+    "reason": "Test entry point: the Ask Score window calls prepareAskScore and deliverAskScore itself; three integration tests call this one-line wrapper."
+  },
+  {
+    "path": "src/lib/templates/oak-doc/build-test-docx.ts",
+    "reason": "Test helper: builds a small Word file for the fill tests."
+  },
+  {
+    "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
+    "reason": "Test helper: reads one part of a test Word file."
+  }
+]

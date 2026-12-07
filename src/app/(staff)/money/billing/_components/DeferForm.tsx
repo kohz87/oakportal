@@ -31,9 +31,9 @@ export function DeferForm({ occurrenceId, currentDate, onDone }: DeferFormProps)
       <input type="hidden" name="id" value={occurrenceId} />
       <Field label="New expected date">
         <DateInput name="date" required min={[addCalendarDays(singaporeDayKey(new Date()), 1), addCalendarDays(currentDate, 1)].sort().at(-1)} />
+        <FieldMessages name="date" messages={errors.date} />
       </Field>
       <p className="foot-note">Now expected {formatDayKey(currentDate)}. Choose a date after today and after that date.</p>
-      <FieldMessages name="date" messages={errors.date} />
       <Field label="Reason">
         <TextArea name="reason" required rows={2} maxLength={1000} placeholder="For example: client asked to wait for the audit" />
         <FieldMessages name="reason" messages={errors.reason} />

@@ -135,7 +135,8 @@ src/server/pipelines/assert-branches-valid.ts — Throws a ValidationError when 
 src/server/pipelines/copy-version-stages.ts — Copies the stages of one version into another
 src/server/pipelines/create-pipeline-draft.ts — Opens a new draft version
 src/server/pipelines/create-pipeline.ts — Creates a pipeline with an empty draft version 1
-src/server/pipelines/get-pipeline-health.ts — Health of a pipeline across all its versions: open tasks, overdue tasks, and per-stage numbers
+src/server/pipelines/get-pipelines-health.ts — Health of many pipelines in a fixed number of queries: open tasks, overdue tasks, and per-stage numbers of each
+src/server/pipelines/list-live-stages.ts — The stages of several pipeline versions in one query, in order, keyed by version id
 src/server/pipelines/get-pipeline.ts — One pipeline with every version (newest first) and the stages of each version in order
 src/server/pipelines/json-object.ts — Json input for a settings object (never null)
 src/server/pipelines/list-pipelines.ts — Lists live pipelines with their live (latest published) version and whether a draft is open
@@ -383,7 +384,6 @@ src/server/billing/schedule/enumerate-prepaid-periods.test.ts — period enumera
 src/server/billing/schedule/enumerate-prepaid-periods.ts — Enumerate prepaid periods (billing).
 src/server/billing/schedule/prepaid-period-key.ts — Prepaid period key (billing).
 src/server/billing/schemas.ts — Zod input schemas for billing.
-src/server/billing/tiered/default-tiered-pricing.ts — Default tiered pricing (tiered pricing).
 src/server/billing/tiered/describe-tiered-pricing.ts — Describe tiered pricing (tiered pricing).
 src/server/billing/tiered/hundredths-to-text.ts — Hundredths to text (tiered pricing).
 src/server/billing/tiered/hundredths.ts — Hundredths (tiered pricing).
@@ -428,11 +428,6 @@ src/server/coa/would-create-cycle.test.ts — Tests for would create cycle (char
 src/server/coa/would-create-cycle.ts — Would create cycle (chart of accounts).
 src/server/coa/assert-unique-account-code.ts — Refuses an account code already used anywhere in the chart
 src/server/fx/assert-person-write.ts — Assert person write (exchange rates).
-src/server/fx/convert-amount.ts — Convert amount (exchange rates).
-src/server/fx/convert-cents-by-inverse.test.ts — Tests for convert cents by inverse (exchange rates).
-src/server/fx/convert-cents-by-inverse.ts — Convert cents by inverse (exchange rates).
-src/server/fx/convert-cents-by-rate.test.ts — Tests for convert cents by rate (exchange rates).
-src/server/fx/convert-cents-by-rate.ts — Convert cents by rate (exchange rates).
 src/server/fx/create-manual-rate.ts — Create manual rate (exchange rates).
 src/server/fx/delete-manual-rate.ts — Delete manual rate (exchange rates).
 src/server/fx/divide-round-half-up.test.ts — Tests for divide round half up (exchange rates).
@@ -440,23 +435,6 @@ src/server/fx/divide-round-half-up.ts — Divide round half up (exchange rates).
 src/server/fx/inverse-rate-scaled.test.ts — Tests for inverse rate scaled (exchange rates).
 src/server/fx/inverse-rate-scaled.ts — Inverse rate scaled (exchange rates).
 src/server/fx/list-rates.ts — List rates to SGD with search, filters and the latest-per-currency view, worked out in the database
-src/server/fx/load-rate-candidates.ts — Load rate candidates (exchange rates).
-src/server/fx/lookup-rate-to-sgd.ts — Lookup rate to sgd (exchange rates).
-src/server/fx/mas/mas-currency-map.ts — Mas currency map (MAS rate feed).
-src/server/fx/mas/mas-envelope-schema.ts — Mas envelope schema (MAS rate feed).
-src/server/fx/mas/mas-period-end.test.ts — Tests for mas period end (MAS rate feed).
-src/server/fx/mas/mas-period-end.ts — Mas period end (MAS rate feed).
-src/server/fx/mas/mas-rate-types.ts — Mas rate types (MAS rate feed).
-src/server/fx/mas/mas-record-rates.ts — Mas record rates (MAS rate feed).
-src/server/fx/mas/parse-mas-daily.test.ts — Tests for parse mas daily (MAS rate feed).
-src/server/fx/mas/parse-mas-daily.ts — Parse mas daily (MAS rate feed).
-src/server/fx/mas/parse-mas-monthly.test.ts — Tests for parse mas monthly (MAS rate feed).
-src/server/fx/mas/parse-mas-monthly.ts — Parse mas monthly (MAS rate feed).
-src/server/fx/pick-rate.test.ts — Tests for pick rate (exchange rates).
-src/server/fx/pick-rate.ts — Pick rate (exchange rates).
-src/server/fx/preferred-rate-type.test.ts — Tests for preferred rate type (exchange rates).
-src/server/fx/preferred-rate-type.ts — Preferred rate type (exchange rates).
-src/server/fx/rate-candidate.ts — Rate candidate (exchange rates).
 src/server/fx/rate-preference.ts — Rate preference (exchange rates).
 src/server/fx/rate-scale.ts — Rate scale (exchange rates).
 src/server/fx/rate-source-label.test.ts — Tests for rate source label (exchange rates).
@@ -466,7 +444,6 @@ src/server/fx/rate-text-to-scaled.ts — Rate text to scaled (exchange rates).
 src/server/fx/scaled-to-rate-text.test.ts — Tests for scaled to rate text (exchange rates).
 src/server/fx/scaled-to-rate-text.ts — Scaled to rate text (exchange rates).
 src/server/fx/schemas.ts — Zod input schemas for exchange rates.
-src/server/fx/sync-mas-rates.ts — Sync mas rates (exchange rates).
 src/server/fx/to-rate-dto.ts — To rate dto (exchange rates).
 src/server/fx/update-manual-rate.ts — Update manual rate (exchange rates).
 src/server/fx/build-rate-where.ts — The where clause for the rates list (filters and search)
@@ -485,8 +462,6 @@ src/server/billing/list/timing-date-filter.ts — Expected-date bounds for the U
 src/server/billing/timing/due-window-end.ts — Last day that still counts as Due (today + 14 days)
 src/server/client-services/group-services-by-family.test.ts — Tests grouping services by family
 src/server/client-services/group-services-by-family.ts — Groups services by family name in name order
-src/server/client-services/matches-service-search.test.ts — Tests the company, UEN and service name search
-src/server/client-services/matches-service-search.ts — True when search text is in the service name, company name or UEN
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
 src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
 src/server/client-services/compute-service-warnings.test.ts — tests for the warning lines
@@ -531,7 +506,6 @@ src/server/migration-import/oakcloud-backup/read-import-limit.ts — reads OAKCL
 src/server/migration-import/oakcloud-backup/read-table-rows.ts — streams one manifest table's rows and checks the row count
 src/server/migration-import/oakcloud-backup/remove-staging-dir.ts — removes a staging folder
 src/server/migration-import/oakcloud-backup/scan-top-level-numbers.ts — exact text of top-level numeric members
-src/server/migration-import/oakcloud-backup/sha256-hex.ts — SHA-256 hex digest
 src/server/migration-import/oakcloud-backup/skip-space.ts — JSON token skippers used by the number scanner
 src/server/migration-import/oakcloud-backup/skip-string.ts — JSON token skippers used by the number scanner
 src/server/migration-import/oakcloud-backup/skip-value.ts — JSON token skippers used by the number scanner
@@ -572,3 +546,5 @@ src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and docu
 src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
 src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited
 src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips
+src/server/fx/fx-rates.invariants.test.ts — Rate arithmetic invariants: rounding, scaled text, inverse rate, manual rate form
+src/server/tasks/state-machines.invariants.test.ts — State machine invariants for tasks and document requests, deadline timing, request expiry and rate age

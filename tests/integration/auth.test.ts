@@ -104,7 +104,13 @@ describe("argon2 accounts", () => {
     expect(oldHash.startsWith("$argon2id$")).toBe(true);
     await db.user.update({ where: { id: user.id }, data: { passwordHash: oldHash } });
     expect((await signIn({ email: user.email, password: "Wrong-Passphrase-1" })).ok).toBe(false);
-    expect((await signIn({ email: user.email, password: OLD_PASSWORD })).ok).toBe(true);
+    // Tests hash cheaply (cost 4); this one checks the real cost the app uses.
+    vi.stubEnv("OAKPORTAL_FULL_PASSWORD_COST", "1");
+    try {
+      expect((await signIn({ email: user.email, password: OLD_PASSWORD })).ok).toBe(true);
+    } finally {
+      vi.unstubAllEnvs();
+    }
     const fresh = await db.user.findUniqueOrThrow({ where: { id: user.id }, omit: { passwordHash: false } });
     expect(fresh.passwordHash).toMatch(/^\$2[aby]\$12\$/);
     const audit = await db.auditLog.findMany({ where: { resourceId: user.id, action: "PASSWORD_HASH_UPGRADED" } });

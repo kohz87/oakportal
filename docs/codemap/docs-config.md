@@ -9,13 +9,14 @@ README.md — Project intro, run commands, links
 
 ## docs
 docs/CHECKS.md — What npm run check and check:screens do
+docs/PERFORMANCE.md — Speed workloads, how to measure them, before and after numbers, and what changed
 docs/CODEMAP.md — Index of the code map and the rules for keeping it up to date
 docs/CONTRACTS.md — Fixed rules every module follows
 docs/UI-PATTERNS.md — round-4 rule, MoreMenu, workspace switcher, palette, company-name and nav notes
 docs/SCORE-SETUP.md — Setup guide for the six Score triggers, the report-back tools and the MCP connection
 
 ## docs/codemap
-docs/codemap/app.md — lines for the two new files and the updated descriptions.
+docs/codemap/app.md — Code map for src/app (routes, layouts, server actions)
 docs/codemap/components.md — Code map for src/components and src/styles
 docs/codemap/database.md — Code map for prisma (schema, seed)
 docs/codemap/docs-config.md — Code map for docs and root config files
@@ -51,3 +52,6 @@ docs/migration/dropped.md — Dropped and gap models and fields
 docs/INSTALL.md — Fresh-install guide from clean checkout to first sign-in and Oakcloud import
 docs/DEPLOY.md — How to build and start the staff and public processes; the security headers are fixed at build time and which env values the build needs
 docs/PROJECT-NOTES.md — In-repo pointer to the plan, decision log and handover, plus the decisions that affect code and the npm audit assessment
+docs/bugs/fixed-bugs-1.md — Every bug fixed in commits 1 to 67, one line each, with the test that pins it or why it cannot be tested
+docs/bugs/fixed-bugs-2.md — Bugs fixed in commits 68 to 123 of main and the test that pins each one
+docs/INVARIANTS.md — Rules the code assumes, how each was checked, and the counterexamples found

@@ -96,7 +96,7 @@ export async function writeSplitRows(
       eventType: "SPLIT",
       fromState: processing.pipelineStatus,
       toState: "SPLIT_DONE",
-      reason: "Split into " + parts.length + " documents",
+      reason: "Split into " + countNoun(parts.length, "document"),
     });
     await writeAudit(tx, ctx, {
       action: "DOCUMENT_SPLIT",

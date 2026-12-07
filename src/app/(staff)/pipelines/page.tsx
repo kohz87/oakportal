@@ -6,7 +6,8 @@ import { hasPermission } from "@/lib/permissions/has-permission";
 import { formatDate } from "@/lib/time/format";
 import { firstParam } from "@/lib/url/first-param";
 import { getPipeline } from "@/server/pipelines/get-pipeline";
-import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
+import { getPipelinesHealth } from "@/server/pipelines/get-pipelines-health";
+import { listLiveStages } from "@/server/pipelines/list-live-stages";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { ArchivedPipelineList } from "./_components/ArchivedPipelineList";
 import { NewPipelineButton } from "./_components/NewPipelineButton";
@@ -61,23 +62,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const canBuild = canUpdate && pipelines.length > 0;
   const builderId = pipelines.find((pipeline) => pipeline.id === picked)?.id ?? pipelines[0]?.id;
   const builder = canBuild && builderId ? await getPipeline(ctx, { pipelineId: builderId }) : null;
-  const details = await Promise.all(
-    pipelines.map(async (pipeline) => {
-      const [detail, health] = await Promise.all([
-        getPipeline(ctx, { pipelineId: pipeline.id }),
-        getPipelineHealth(ctx, { pipelineId: pipeline.id }),
-      ]);
-      const live = detail.versions.find((version) => !version.isDraft);
-      return {
-        id: pipeline.id,
-        name: pipeline.name,
-        createdOn: createdOn(pipeline),
-        liveVersion: live ? live.version : null,
-        liveStages: live ? live.stages.map((stage) => ({ id: stage.id, name: stage.name, actionType: stage.actionType })) : [],
-        health,
-      };
-    }),
-  );
+  // Three batched reads for all the cards, not seven queries per pipeline.
+  const [healthById, stagesByVersion] = await Promise.all([
+    getPipelinesHealth(ctx, pipelines.map((pipeline) => pipeline.id)),
+    listLiveStages(ctx, pipelines.flatMap((pipeline) => (pipeline.liveVersion ? [pipeline.liveVersion.id] : []))),
+  ]);
+  const details = pipelines.map((pipeline) => ({
+    id: pipeline.id,
+    name: pipeline.name,
+    createdOn: createdOn(pipeline),
+    liveVersion: pipeline.liveVersion ? pipeline.liveVersion.version : null,
+    liveStages: pipeline.liveVersion ? (stagesByVersion.get(pipeline.liveVersion.id) ?? []) : [],
+    health: healthById.get(pipeline.id)!,
+  }));
   return (
     <>
       {header}

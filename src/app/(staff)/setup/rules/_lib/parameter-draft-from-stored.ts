@@ -1,4 +1,4 @@
-import { isRecord } from "./is-record";
+import { isRecord } from "@/lib/db/is-record";
 import { pickOption } from "./pick-option";
 import { PARAMETER_TYPE_OPTIONS, type ParameterDraft } from "./parameter-draft";
 

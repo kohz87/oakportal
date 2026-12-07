@@ -87,8 +87,8 @@ export function VariantForm({ familyId, variant, scopeOptions, onDone }: Variant
             {monitoringLabel(profile)}
           </label>
         ))}
+        <FieldMessages name="monitoringProfiles" messages={errors.monitoringProfiles} />
       </fieldset>
-      <FieldMessages name="monitoringProfiles" messages={errors.monitoringProfiles} />
       <p className="form-error" role="alert">{formSummaryText(state, ["code", "name", "description", "serviceCadence", "customCadenceLabel", "displayOrder", "sowPartialId", "monitoringProfiles"])}</p>
       <div className="acts">
         <Button onClick={onDone}>Cancel</Button>

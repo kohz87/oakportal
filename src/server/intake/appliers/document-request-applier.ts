@@ -1,3 +1,4 @@
+import { countNoun } from "@/lib/labels/count-noun";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { getScopedDb } from "@/lib/db/scoped";
 import { createDocumentRequest } from "@/server/requests/create-document-request";
@@ -47,7 +48,7 @@ export const documentRequestApplier: IntakeApplier = {
       // proposal counts as applied and the audit row carries the warning.
       const total = await scoped.documentRequestRecipient.count({ where: { requestId: created.id } });
       sentCount = await scoped.documentRequestRecipient.count({ where: { requestId: created.id, notifiedAt: { not: null } } });
-      warning = " (warning: only " + sentCount + " of " + total + " recipients could be emailed; check the outbox)";
+      warning = " (warning: only " + sentCount + " of " + countNoun(total, "recipient") + " could be emailed; check the outbox)";
     }
     await scoped.$transaction((tx) =>
       writeAudit(tx, ctx, {

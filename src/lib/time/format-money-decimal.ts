@@ -8,5 +8,5 @@ export function formatMoneyDecimal(value: string, currency = "SGD"): string {
   if (!match) return value;
   const decimals = (match[3] ?? "").replace(/0+$/, "").padEnd(2, "0").slice(0, 4);
   const prefix = CURRENCY_PREFIX[currency] ?? currency + " ";
-  return (match[1] ?? "") + prefix + groupThousands(Number(match[2])) + "." + decimals;
+  return (match[1] ?? "") + prefix + groupThousands((match[2] ?? "").replace(/^0+(?=\d)/, "")) + "." + decimals;
 }

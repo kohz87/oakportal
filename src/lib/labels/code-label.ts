@@ -8,7 +8,7 @@ const CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
 // as it is, so this is safe to call on a value that might already be words.
 export function codeLabel(value: string | null | undefined): string {
   if (!value) return "";
-  const mapped = CODE_LABELS[value];
+  const mapped = Object.hasOwn(CODE_LABELS, value) ? CODE_LABELS[value] : undefined;
   if (mapped) return mapped;
   return CODE.test(value) ? humanizeEnum(value) : value;
 }

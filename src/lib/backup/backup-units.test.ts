@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { backupFileName } from "./backup-file-name";
 import { backupModelNames } from "./backup-models";
 import { buildManifest } from "./build-manifest";
-import { countNdjsonRows } from "./count-ndjson-rows";
 import { encodeNdjson } from "./encode-ndjson";
 import { formatBytes } from "./format-bytes";
 import { encodeJsonBytes } from "./encode-json-bytes";
@@ -23,8 +22,6 @@ describe("backup helpers", () => {
     const bytes = encodeNdjson([{ id: "a", sizeBytes: BigInt(12) }, { id: "b", sizeBytes: BigInt(0) }]);
     const text = new TextDecoder().decode(bytes);
     expect(text).toBe('{"id":"a","sizeBytes":"12"}\n{"id":"b","sizeBytes":"0"}\n');
-    expect(countNdjsonRows(bytes)).toBe(2);
-    expect(countNdjsonRows(encodeNdjson([]))).toBe(0);
   });
 
   it("names the download with the UTC time it was taken", () => {

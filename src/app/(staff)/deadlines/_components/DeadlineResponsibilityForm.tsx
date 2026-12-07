@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import { setDeadlineResponsibilityAction } from "../actions/set-deadline-responsibility-action";
 import type { ActionState } from "../../_shared/action-result";
@@ -14,9 +14,9 @@ export interface DeadlineResponsibilityFormProps {
 }
 
 export function DeadlineResponsibilityForm({ deadlineId, filingResponsibility, filingProviderName }: DeadlineResponsibilityFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(setDeadlineResponsibilityAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(setDeadlineResponsibilityAction, null);
   return (
-    <form action={formAction} className="work-form">
+    <form {...formProps} className="work-form">
       <input type="hidden" name="deadlineId" value={deadlineId} />
       <Field label="Filed by">
         <SelectInput
@@ -30,7 +30,7 @@ export function DeadlineResponsibilityForm({ deadlineId, filingResponsibility, f
       </Field>
       <FormError state={state} />
       <div className="acts">
-        <Button type="submit" disabled={pending}>Save responsibility</Button>
+        <Button type="submit" disabled={blocked}>Save responsibility</Button>
       </div>
     </form>
   );

@@ -22,7 +22,7 @@ Product and data
 
 Features deferred by decision (they show as disabled DeferredControl buttons where the mockup places them)
 - ACRA sync, MAS rate sync, mailbox ingestion, SharePoint filing and Sentroweb. Restore over live data, CSV export and DOCX download were deferred first and built on 27 and 28 Nov.
-- The code behind these connectors is kept but not wired to a screen yet: src/lib/sharepoint/*, src/server/fx/mas/* and sync-mas-rates.ts, the fx conversion chain, src/lib/mail/queue-mail.ts and send-queued-mail.ts, src/server/billing/tiered/*, src/server/connectors/load-sharepoint-settings.ts, and the company write services src/server/companies/{add-charge,update-charge,add-company-note,update-company-note,add-former-name,update-shareholder}.ts (the row actions on company pages are a recorded difference from the mockup). Do not delete them as dead code; wire them or remove them by a decision.
+- The code behind these connectors is kept but not wired to a screen yet: src/lib/mail/queue-mail.ts and send-queued-mail.ts and src/server/billing/tiered/* (if still present). On 2026-12-07 the owner decided to remove the unwired SharePoint upload client, the exchange-rate conversion chain and MAS rate sync, and the company write services for charges, notes, former names, officer and shareholder edits and share capital (git history keeps them). The row actions on company pages are a recorded difference from the mockup. npm run check:reachable now fails on code that nothing reaches.
 
 Engineering rules
 - No source file over 450 lines of code; one function or component per file (scripts/check-one-function.mjs; exceptions in scripts/one-function-exceptions.json).

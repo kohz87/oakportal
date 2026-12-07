@@ -18,7 +18,7 @@ describe("DeadlineCalendarView on a phone", () => {
         todayKey="2026-12-01"
       />,
     );
-    expect(html).toContain('<span class="cal-count" aria-label="3 deadlines">3</span>');
+    expect(html).toContain('<span class="cal-count"><span aria-hidden="true">3</span><span class="sr-only"> 3 deadlines</span></span>');
     expect(html).toContain("Christmas Day");
   });
 

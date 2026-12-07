@@ -6,6 +6,8 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 scripts/check-codemap.mjs — Checks that docs/CODEMAP.md and docs/codemap/ list every in-scope file once and no missing file
 scripts/check-lines.mjs — Fails if a file exceeds 450 lines of code
 scripts/check-one-function.mjs — Fails when a source file declares more than one top-level function or component
+scripts/check-reachable.mjs — Fails when a source file in src or scripts is reached from nothing that runs, or only from tests, unless the allowlist names it
+scripts/reachable-allowlist.json — The files and folders the reachability check lets stand, each with the reason
 scripts/check-screens.mjs — Playwright visit of every screen at 1440/768/390
 
 ## scripts/lib
@@ -189,7 +191,6 @@ scripts/migration/fixture/lib/hash-fixture-password.ts — The made-up password 
 scripts/migration/fixture/lib/insert-rows.ts — Inserts rows with one parameterised INSERT
 scripts/migration/fixture/lib/make-sample-pdf.ts — Makes a tiny PDF: one page per entry in pages, each entry a list of text lines
 scripts/migration/fixture/lib/open-client.ts — Opens a pg client
-scripts/migration/fixture/lib/sha256-hex.ts — Lower-case hex sha256 of some bytes
 scripts/migration/fixture/lib/write-fixture-upload.ts — Writes bytes to .tmp/uploads/<storageKey> and returns the sha256 hex digest
 scripts/migration/fixture/lib/write-prisma-diff-inputs.ts — copies the Oakcloud schema so prisma migrate diff can build the fixture DDL
 
@@ -481,7 +482,6 @@ scripts/migration/migrate/source/is-fixture-target.ts — True only for the made
 scripts/migration/migrate/source/same-database.ts — True when two checked connection targets are the same database (loopback names count as one)
 scripts/migration/migrate/source/source-target.ts — Parsed host, port and database name of a source URL, for the guard checks
 scripts/migration/migrate/transform/number-to-plain.ts — Writes a number as plain digits, without exponent notation
-scripts/migration/migrate/transform/sha256-hex.ts — SHA-256 of file bytes, as StoredFile.sha256 stores it
 scripts/migration/migrate/transform/to-day-key.ts — The Singapore calendar day (YYYY-MM-DD) of a stored value
 scripts/migration/verify/expected/resolve-parent-id.ts — Target id of a parent row in the workspace, or null
 scripts/migration/verify/files/required-file-problem.ts — required-file check uses ctx.files
@@ -658,6 +658,12 @@ tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and st
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
 tests/integration/helpers/version-of.ts — Test helper that reads the current version of a financial reading
 tests/integration/helpers/delete-test-workspaces.ts — Deletes many test workspaces and their rows in batches
+scripts/check.mjs — npm run check: runs typecheck, lint, tests and the three file-rule checks side by side, each with its own log in tests/output/check
+scripts/vitest/list-test-files.mjs — Lists every *.test.ts file below a folder
+scripts/vitest/shared-worker-tests.mjs — Picks the unit tests under src that cannot leak state, so Vitest runs them in shared workers (vitest.config.mts)
+tests/integration/pipelines-health-batched.test.ts — Pipeline health for many pipelines matches asking one at a time, refuses foreign ids, and keeps its query count flat
+tests/integration/helpers/count-queries.ts — Counts the statements a function sends to Postgres, for tests that keep a query count from growing with the data
+tests/integration/helpers/purge-old-test-users.ts — Deletes the leftover makeUser users (user-<hex>@example.test) older than a cutoff that belong to no workspace, in batches
 tests/integration/helpers/purge-old-test-workspaces.ts — Finds test workspaces (slug "test-..." and the form tests' random slugs) older than a cutoff and deletes them in batches
 tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word, lock, password and remove tests (engine mocked).
 tests/integration/oakcloud-import-delete.test.ts — deleting an import entry: a crashed (stale) run is deletable, a held lock refuses
@@ -671,7 +677,6 @@ scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards 
 scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for one app view: signed-in state, theme preference and colour scheme
 scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
-scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
 scripts/mockup-compare/lib/resolve-app-url.mjs — also fills `[company]` and `[previewcompany]` in a view route
 scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links and a company with open client-link items
 scripts/mockup-compare/lib/resolve-preview-company.mjs — finds, at run time, a company whose client-link preview has open item cards
@@ -838,6 +843,38 @@ tests/migration/purge-guards.test.ts — Tests the two purge guards
 tests/migration/write-target-row-kept.test.ts — Tests kept versus updated outcomes
 tests/migration/existing-workspace-import-guard.test.ts — Also covers the already-a-member case
 
+## tests/lint
+tests/lint/violation.ts — Violation (a line and a message) and LintRule (path and text in, violations out) types
+tests/lint/list-source-files.ts — listSourceFiles(): repo-relative files under a folder that pass a filter, in stable order
+tests/lint/scan-rule.ts — scanRule(): runs one rule over the files and returns "path:line message" texts
+tests/lint/is-app-source.ts — isAppSource(): a .ts or .tsx file that is not a test
+tests/lint/is-app-tsx.ts — isAppTsx(): a .tsx file that is not a test
+tests/lint/parse-tsx.ts — parseTsx(): the TypeScript syntax tree of a source text, with parent links
+tests/lint/walk-nodes.ts — walkNodes(): visits a node and everything below it
+tests/lint/jsx-tag.ts — jsxTag(): the opening tag of a JSX element or self-closing element
+tests/lint/jsx-attribute.ts — jsxAttribute(): one named attribute on a JSX tag
+tests/lint/attribute-text.ts — attributeText(): a JSX attribute's value as text
+tests/lint/field-messages-in-field.ts — Rule 1: every FieldMessages sits inside the Field (or fieldset) of its input and carries a matching name
+tests/lint/field-messages-in-field.test.ts — Tests rule 1 on examples and on every staff form
+tests/lint/form-no-validate.ts — Rule 2: a form with a required input spreads formProps or sets noValidate
+tests/lint/form-no-validate.test.ts — Tests rule 2 on examples and on staff and sign-in forms
+tests/lint/kept-form-values.ts — Rule 3: a staff form with two or more inputs does not hand React its action (use useKeptForm)
+tests/lint/kept-form-values.test.ts — Tests rule 3 on examples and on every staff form
+tests/lint/field-errors-only.ts — Rule 4: FieldMessages messages come from fieldErrors, never the whole-form error
+tests/lint/field-errors-only.test.ts — Tests rule 4 on examples and on every component
+tests/lint/no-aria-label-on-plain.ts — Rule 5: no aria-label on a span or div that has no role
+tests/lint/no-aria-label-on-plain.test.ts — Tests rule 5 on examples and on every component
+tests/lint/cookie-secure-from-env.ts — Rule 6: a cookie's Secure flag is never tied to NODE_ENV (use isCookieSecure)
+tests/lint/cookie-secure-from-env.test.ts — Tests rule 6 on examples and on all source
+tests/lint/no-test-file-imports.ts — Rule 7: a test file never imports another test file
+tests/lint/no-test-file-imports.test.ts — Tests rule 7 on examples and on every test file
+tests/lint/no-machine-paths.ts — Rule 8: no home-directory paths in src or tests
+tests/lint/no-machine-paths.test.ts — Tests rule 8 on examples and on src and tests
+tests/lint/count-noun-helper.ts — Rule 9: counted nouns (3 documents) are built with countNoun
+tests/lint/count-noun-helper.test.ts — Tests rule 9 on examples and on all source
+tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" directive is the first statement of the file
+tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
+
 ## tests/helpers
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
@@ -921,3 +958,6 @@ tests/integration/generated-document-imported-word.test.ts — Tests for the Wor
 tests/integration/word-template-person-answers.test.ts — Tests for per-person answers for a Word template.
 tests/migration/template-files/generated-files.test.ts — Tests for collectGeneratedAssets.
 scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The Word file each generated document of the source workspace points at.
+tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
+tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
+tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints

@@ -7,7 +7,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { createCompany } from "@/server/companies/create-company";
 import type { CompanyActionState } from "../_lib/company-action-state";
 import { compactPartyValues } from "../_lib/compact-party-values";
-import { echoFormValues } from "../_lib/echo-form-values";
+import { echoFormValues } from "@/app/(staff)/_shared/echo-form-values";
 import { PARTY_KINDS } from "../_lib/party-fields";
 import { readCompanyPartyInput } from "../_lib/read-company-party-input";
 import { readCompanyFormInput } from "../_lib/read-company-form-input";

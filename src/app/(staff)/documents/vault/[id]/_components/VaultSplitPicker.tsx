@@ -19,7 +19,7 @@ export function VaultSplitPicker({ pageCount, cuts, ranges, onToggle }: VaultSpl
       <div className="vsplit-pages">
         {pages.map((n) => (
           <div key={n} className="vsplit-cell">
-            <div className="vthumb vsplit-thumb" aria-label={"Page " + n}>
+            <div className="vthumb vsplit-thumb" role="img" aria-label={"Page " + n}>
               <span className="vt-p" />
               <span className="vt-p s" />
               <span className="vt-p" />

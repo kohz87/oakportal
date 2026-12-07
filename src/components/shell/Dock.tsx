@@ -35,8 +35,9 @@ export function Dock({ badges = {} }: DockProps) {
             <Icon name={toIconName(section.icon)} size={20} />
             <span>{section.label}</span>
             {badge && badge.count > 0 ? (
-              <span className={cx("bd", badge.tone === "ink" && "ink")} aria-label={badgeText(badge) ?? badge.count + " need attention"} title={badgeText(badge)}>
-                {badge.count}
+              <span className={cx("bd", badge.tone === "ink" && "ink")} title={badgeText(badge)}>
+                <span aria-hidden="true">{badge.count}</span>
+                <span className="sr-only"> {badgeText(badge) ?? badge.count + " need attention"}</span>
               </span>
             ) : null}
           </Link>

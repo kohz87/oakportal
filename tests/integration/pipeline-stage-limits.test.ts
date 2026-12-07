@@ -7,7 +7,7 @@ import { addPipelineStage } from "@/server/pipelines/add-pipeline-stage";
 import { createPipeline } from "@/server/pipelines/create-pipeline";
 import { createPipelineDraft } from "@/server/pipelines/create-pipeline-draft";
 import { getPipeline } from "@/server/pipelines/get-pipeline";
-import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
+import { getPipelinesHealth } from "@/server/pipelines/get-pipelines-health";
 import { publishPipelineVersion } from "@/server/pipelines/publish-pipeline-version";
 import { updatePipelineStage } from "@/server/pipelines/update-pipeline-stage";
 import { createTask } from "@/server/tasks/create-task";
@@ -71,7 +71,7 @@ describe("stage time limits", () => {
     const started = new Date(Date.now() - 5 * 86_400_000);
     await db.taskStage.update({ where: { id: stage.id }, data: { status: "IN_PROGRESS", startedAt: started } });
     await completeTaskStage(ctx, { stageId: stage.id });
-    const health = await getPipelineHealth(ctx, { pipelineId: created.id });
+    const health = (await getPipelinesHealth(ctx, [created.id])).get(created.id)!;
     expect(health.stages[0]).toMatchObject({ name: "Company profile", limitDays: 2, overLimit: true });
     expect(health.stages[0]?.averageDays).toBeGreaterThan(4);
   });

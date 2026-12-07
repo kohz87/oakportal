@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { Button, Field, TextArea } from "@/components/ui";
 import type { RequestContact } from "@/server/requests/list-request-contacts";
 import type { ActionState } from "../../../_shared/action-result";
@@ -19,7 +20,7 @@ export interface RequestMissingFormProps {
 
 // The company's document request, prefilled with what the drafts are missing. It is the same request the company page sends.
 export function RequestMissingForm({ companyId, companyName, keys, onSent, onCancel }: RequestMissingFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(createDocumentRequestAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(createDocumentRequestAction, null);
   const [contacts, setContacts] = useState<RequestContact[] | null>(null);
   useEffect(() => {
     void loadRequestContactsAction(companyId).then((result) => setContacts(result.ok ? result.contacts : []));
@@ -30,7 +31,7 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
   const message =
     "Hi, to finish your documents we still need the details below. Please upload them or reply with the information. Thank you!";
   return (
-    <form action={formAction} className="co-form">
+    <form {...formProps} className="co-form">
       <h2>Request missing items from {companyName}</h2>
       <input type="hidden" name="companyId" value={companyId} />
       {/* No automatic client reminders from here: there is no setting for them on this form. */}
@@ -65,7 +66,7 @@ export function RequestMissingForm({ companyId, companyName, keys, onSent, onCan
       </Field>
       <div className="co-actions">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" icon="send" disabled={pending || !contacts || contacts.length === 0}>
+        <Button type="submit" variant="primary" icon="send" disabled={blocked || !contacts || contacts.length === 0}>
           Send request
         </Button>
       </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useSavedToast } from "@/app/(staff)/_shared/use-saved-toast";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { FormError } from "@/app/(staff)/_shared/FormError";
 import { Button, Field, SelectInput, TextInput } from "@/components/ui";
 import type { ConnectorType } from "@/generated/prisma/client";
 import type { ConnectorDto } from "@/server/connectors/connector-dto";
 import { CONNECTOR_TYPE_LABELS } from "@/server/connectors/provider-labels";
+import { connectorFieldKeys } from "../_lib/connector-field-keys";
 import { saveConnectorAction } from "../actions/save-connector-action";
 import { ConnectorDefaultButton } from "./ConnectorDefaultButton";
 import { ConnectorEnabledButton } from "./ConnectorEnabledButton";
@@ -25,14 +26,13 @@ export interface ConnectorFormProps {
 
 // The configure form. Saving keeps the drawer open on error and closes it on success.
 export function ConnectorForm({ connector, initialType, onDone, onCancel }: ConnectorFormProps) {
-  const [state, formAction, pending] = useActionState(saveConnectorAction, null);
-  useSavedToast(state, "Connector saved");
+  const { state, pending, blocked, formProps } = useKeptForm(saveConnectorAction, null, "Connector saved");
   const [type, setType] = useState<ConnectorType>(connector?.type ?? initialType);
   useEffect(() => {
     if (state?.ok) onDone();
   }, [state, onDone]);
   return (
-    <form action={formAction} className="stack">
+    <form {...formProps} className="stack">
       {connector ? (
         <input type="hidden" name="connectorId" value={connector.id} />
       ) : (
@@ -49,11 +49,11 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel }: Conn
       <Field label="Name">
         <TextInput name="name" defaultValue={connector?.name ?? ""} maxLength={80} placeholder="Blank uses the provider's name" />
       </Field>
-      <ConnectorFieldsByType type={type} connector={connector} />
-      <FormError state={state} />
+      <ConnectorFieldsByType type={type} connector={connector} errors={state && !state.ok ? state.fieldErrors : {}} />
+      <FormError state={state} shownKeys={connectorFieldKeys(type)} />
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           {pending ? "Saving" : "Save connector"}
         </Button>
       </div>

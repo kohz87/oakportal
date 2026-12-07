@@ -1,6 +1,6 @@
 {
   "name": "oakportal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "engines": {
     "node": ">=24 <25"
@@ -11,7 +11,7 @@
     "build": "TZ=Asia/Singapore next build",
     "start": "TZ=Asia/Singapore node server.mjs",
     "start:public": "TZ=Asia/Singapore APP_SURFACE=public PORT=${PUBLIC_PORT:-3443} node server.mjs",
-    "lint": "eslint src",
+    "lint": "eslint --cache --cache-strategy content --cache-location tests/output/eslint-cache src",
     "typecheck": "tsc --noEmit",
     "test": "TZ=Asia/Singapore vitest run",
     "test:coverage": "TZ=Asia/Singapore vitest run --coverage",
@@ -19,10 +19,12 @@
     "check:screens": "node scripts/check-screens.mjs",
     "check:one-function": "node scripts/check-one-function.mjs",
     "check:codemap": "node scripts/check-codemap.mjs",
+    "check:reachable": "node scripts/check-reachable.mjs",
     "mockup:compare": "node scripts/mockup-compare/run.mjs",
     "check:build": "npm run build",
     "e2e": "node scripts/e2e/run.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run check:lines && npm run check:one-function && npm run check:codemap",
+    "check": "node scripts/check.mjs",
+    "check:serial": "npm run typecheck && npm run lint && npm run test && npm run check:lines && npm run check:one-function && npm run check:codemap && npm run check:reachable",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -77,6 +79,7 @@
     "axe-core": "4.14.1",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "fast-check": "4.11.0",
     "playwright": "^1.65.1",
     "tsx": "^4.23.15",
     "typescript": "^5",

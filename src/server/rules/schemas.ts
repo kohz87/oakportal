@@ -67,8 +67,6 @@ export const ruleIdSchema = z.object({ ruleId: z.string().min(1).max(64) });
 
 export const listRulesSchema = z.object({ includeArchived: z.boolean().default(false) });
 
-export const createDraftSchema = ruleIdSchema;
-
 export const updateDraftSchema = z.object({
   ruleId: z.string().min(1).max(64),
   expectedDraftRevision: z.number().int().min(1),
