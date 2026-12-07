@@ -2125,3 +2125,4 @@ src/app/(staff)/setup/about/_lib/check-toast-text.ts — what the Check now toas
 ## src/app/(staff)/setup/about/actions
 src/app/(staff)/setup/about/actions/check-updates-action.test.ts — Tests: the Check now action refuses without the permission
 src/app/(staff)/setup/about/actions/check-updates-action.ts — Check now server action
+src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps an email typed before the page finished loading

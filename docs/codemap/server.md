@@ -2008,3 +2008,5 @@ src/server/migration-import/template-files/entry-key.ts — What makes one resto
 src/server/updates/check-updates-now.ts — Service: runs "Check now" for someone with the Workspace settings permission
 src/server/updates/get-update-status.ts — Service: the saved update answer for the About page, with whether this person may check now
 src/server/updates/update-permissions.test.ts — Tests: Check now needs the permission, the About status and the bell notice
+src/server/billing/billing.regressions.test.ts — Property tests for the duplicate-charge repair plan and the Defer date
+src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status, Ask Score polling, session length and stale search

@@ -1198,3 +1198,10 @@ src/lib/version/release-tags.test.ts — Tests for tag parsing, version comparis
 src/lib/version/update-check-types.ts — Types for the update check answer and its fetcher, and the "Couldn't reach GitHub" text
 src/lib/version/update-checker.test.ts — Tests for every update status, the cache and one-minute guard, size cap, timeout and failures
 src/lib/version/update-settings.test.ts — Tests for the update check's environment settings
+src/lib/time/time-and-date.regressions.test.ts — Property tests for typed times and dates, the date-and-time box and the past-date warning
+src/lib/templates/templates.regressions.test.ts — Property tests for the doubled full stop and blank template content
+src/lib/markdown/markdown.regressions.test.ts — Property tests for safe links, the exported answer and open code fences
+src/lib/labels/labels.regressions.test.ts — Property tests for plurals and readable file and envelope names
+src/lib/score/score.regressions.test.ts — Property tests for the Ask Score question id and the trigger origins
+src/lib/sort/sort.regressions.test.ts — Property tests for sorting, selection pruning, paging and id chunks
+src/lib/validation/validation.regressions.test.ts — Property tests for shareholding total, SSIC, name match, choices, date range and reveal reason
