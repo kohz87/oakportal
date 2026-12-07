@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useMemo, useState } from "react";
 import { Button, Dialog } from "@/components/ui";
+import { countNoun } from "@/lib/labels/count-noun";
 import { formatPageRange } from "@/server/vault/split/format-page-range";
 import { rangesFromSplitPoints } from "@/server/vault/split/ranges-from-split-points";
 import { splitVaultDocumentAction } from "../../actions/split-vault-document-action";
@@ -55,7 +56,7 @@ export function VaultSplitButton({ documentId, fileName, pageCount, blockedReaso
             <div className="acts">
               <Button onClick={close}>Cancel</Button>
               <Button type="submit" variant="primary" disabled={pending || cuts.size === 0}>
-                {cuts.size === 0 ? "Split" : "Split into " + ranges.length + " documents"}
+                {cuts.size === 0 ? "Split" : "Split into " + countNoun(ranges.length, "document")}
               </Button>
             </div>
           </form>

@@ -31,7 +31,22 @@ Fails when a file in src or scripts cannot be reached from anything that runs, o
 - the Next.js route, page, layout and other convention files in src/app, middleware, instrumentation, server.mjs, the config files, prisma/ and tests/setup.ts;
 - every script whose path is written down anywhere except the code map: package.json, the CI file, a doc, or the script's own "Usage:" line.
 
-A file that tests import but no running code does (a "test-only" file) fails too: either wire it in, delete it with its test, or add it to scripts/reachable-allowlist.json. Each allowlist line has a "path" (a file, or a folder ending in "/") and a "reason". The check also fails on a line with no reason and on a stale line (the file is gone, or something now uses it), so the list shrinks as work is wired in. Today it holds the unfinished features waiting on an owner decision (SharePoint, exchange rates, some company edits), one test entry point and two test helpers.
+A file that tests import but no running code does (a "test-only" file) fails too: either wire it in, delete it with its test, or add it to scripts/reachable-allowlist.json. Each allowlist line has a "path" (a file, or a folder ending in "/") and a "reason". The check also fails on a line with no reason and on a stale line (the file is gone, or something now uses it), so the list shrinks as work is wired in. Today it holds three operations only integration tests call (waiting on an owner decision), one test entry point and three test helpers.
+
+## Lint tests (tests/lint)
+
+Each one runs inside npm run test, takes well under a second, and fails with "path:line rule and how to fix". Each has examples that must fail and pass, and then scans today's code. A deliberate exception goes in the ALLOWED list at the top of the rule, with a one-line reason.
+
+- field-messages-in-field: every FieldMessages in src/app/(staff) is inside a Field (or fieldset) and has a name matching an input there. Fix: move it inside the Field and give it the fieldErrors key.
+- form-no-validate: a form in (staff) or (auth) with a required, email, url, min, max, minLength or pattern input spreads useKeptForm's formProps or sets noValidate. Fix: use useKeptForm, or add noValidate.
+- kept-form-values: a staff form with two or more inputs does not use action={formAction} from useActionState (React clears it after a refused save). Fix: use useKeptForm and spread formProps.
+- field-errors-only: FieldMessages messages never come from state.error or another whole-form error. Fix: feed it fieldErrors; show form-level errors with FormError or FormSummary.
+- no-aria-label-on-plain: no aria-label on a span or div without a role. Fix: add a role, or use sr-only text and aria-hidden on the visible part (as TabBadge does).
+- cookie-secure-from-env: no cookie Secure flag derived from NODE_ENV. Fix: use isCookieSecure() from @/lib/auth.
+- no-test-file-imports: a test file never imports another *.test file (its tests would run twice). Fix: move the shared code into a non-test file.
+- no-machine-paths: no home-directory paths (or file:// ones) in src, tests or scripts. Fix: os.tmpdir(), os.homedir(), or a path from the repo root.
+- directive-first: a "use server" or "use client" directive is the first statement of the file (comments may come above it). Fix: move it above every import.
+- count-noun-helper: no hand-written counted nouns such as `${n} documents` or "of " + n + " items" for a list of common nouns. Fix: countNoun(n, "document") from @/lib/labels/count-noun.
 
 ## npm run check:screens
 

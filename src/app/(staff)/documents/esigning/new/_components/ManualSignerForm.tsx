@@ -34,15 +34,15 @@ export function ManualSignerForm({ onAdd }: ManualSignerFormProps) {
         }}
       >
         <Field label="Name">
-          <TextInput value={name} onChange={(event) => { setName(event.target.value); setMissing(false); }} required aria-invalid={missing ? true : undefined} />
-          {missing ? <FieldMessages messages={["Enter the signer's name."]} /> : null}
+          <TextInput name="name" value={name} onChange={(event) => { setName(event.target.value); setMissing(false); }} required aria-invalid={missing ? true : undefined} />
+          {missing ? <FieldMessages name="name" messages={["Enter the signer's name."]} /> : null}
         </Field>
         <Field label="Role">
           <TextInput value={role} onChange={(event) => setRole(event.target.value)} />
         </Field>
         <Field label="Email (optional)">
-          <TextInput type="email" placeholder="name@client.example" value={email} onChange={(event) => { setEmail(event.target.value); setEmailBad(false); }} aria-invalid={emailBad ? true : undefined} />
-          {emailBad ? <FieldMessages messages={["Enter an email address like name@example.com."]} /> : null}
+          <TextInput type="email" name="email" placeholder="name@client.example" value={email} onChange={(event) => { setEmail(event.target.value); setEmailBad(false); }} aria-invalid={emailBad ? true : undefined} />
+          {emailBad ? <FieldMessages name="email" messages={["Enter an email address like name@example.com."]} /> : null}
         </Field>
         <Button type="submit" icon="plus">
           Add signer

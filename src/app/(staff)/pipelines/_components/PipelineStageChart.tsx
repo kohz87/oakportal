@@ -14,7 +14,7 @@ export function PipelineStageChart({ stages }: PipelineStageChartProps) {
     return <p className="foot-note">No tasks have reached this pipeline yet.</p>;
   }
   return (
-    <div className="list" aria-label="Average days per stage, last 90 days">
+    <div className="list" role="group" aria-label="Average days per stage, last 90 days">
       {stages.map((stage) => {
         const average = stage.averageDays;
         const over = stage.overLimit ? " over" : "";

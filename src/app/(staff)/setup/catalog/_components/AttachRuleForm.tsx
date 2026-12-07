@@ -1,7 +1,8 @@
 "use client";
 
 import { codeLabel } from "@/lib/labels/code-label";
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { Button, Field, SelectInput } from "@/components/ui";
 import type { ActionState } from "../../../_shared/action-result";
 import { formSummaryText } from "@/app/(staff)/_shared/form-summary-text";
@@ -17,7 +18,7 @@ export interface AttachRuleFormProps {
 
 // Attaches one deadline rule with its parameter defaults. The parameter fields follow the chosen rule.
 export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(attachRuleAction, null);
+  const { state, blocked, formProps } = useKeptForm<ActionState>(attachRuleAction, null);
   const [chosen, setChosen] = useState(rules[0]?.id ?? "");
   if (rules.length === 0) {
     return <p className="foot-note">Every active deadline rule is already attached to this variant.</p>;
@@ -25,7 +26,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
   const current = rules.find((rule) => rule.id === chosen) ?? rules[0];
   const errors = state && !state.ok ? state.fieldErrors : {};
   return (
-    <form action={formAction} className="svc-form">
+    <form {...formProps} className="svc-form">
       <h3>Attach a rule</h3>
       <input type="hidden" name="variantId" value={variantId} />
       <Field label="Deadline rule">
@@ -35,8 +36,8 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
           onChange={(event) => setChosen(event.target.value)}
           options={rules.map((rule) => ({ value: rule.id, label: rules.filter((other) => other.name === rule.name).length > 1 ? rule.name + " · " + codeLabel(rule.code) : rule.name }))}
         />
+        <FieldMessages name="ruleId" messages={errors.ruleId} />
       </Field>
-      <FieldMessages name="ruleId" messages={errors.ruleId} />
       <label className="svc-check">
         <input type="checkbox" name="enabledByDefault" defaultChecked />
         Enabled by default
@@ -53,7 +54,7 @@ export function AttachRuleForm({ variantId, rules }: AttachRuleFormProps) {
       <FieldMessages name="parameterDefaults" messages={errors.parameterDefaults} />
       <p className="form-error" role="alert">{formSummaryText(state, ["ruleId", "parameterDefaults"])}</p>
       <div className="acts">
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={blocked}>
           Attach rule
         </Button>
       </div>

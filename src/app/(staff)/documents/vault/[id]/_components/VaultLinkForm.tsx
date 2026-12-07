@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/app/(staff)/_shared/use-kept-form";
 import { Button, Field, SelectInput } from "@/components/ui";
 import { DocumentLinkType } from "@/generated/prisma/enums";
 import { linkVaultDocumentAction } from "../../actions/link-vault-document-action";
 import { humanizeEnum } from "@/lib/labels/humanize-enum";
-import { IDLE_VAULT_STATE } from "../../_lib/vault-action-state";
+import { IDLE_VAULT_STATE, type VaultActionState } from "../../_lib/vault-action-state";
 import { VaultFormMessage } from "./VaultFormMessage";
 
 export interface VaultLinkFormProps {
@@ -15,9 +15,9 @@ export interface VaultLinkFormProps {
 
 // Links this document to another vault document, with the kind of link. It sits in the dialog opened from the header "…".
 export function VaultLinkForm({ documentId, others }: VaultLinkFormProps) {
-  const [state, formAction, pending] = useActionState(linkVaultDocumentAction, IDLE_VAULT_STATE);
+  const { state, blocked, formProps } = useKeptForm<VaultActionState>(linkVaultDocumentAction, IDLE_VAULT_STATE);
   return (
-    <form action={formAction} className="stack vault-form-tight">
+    <form {...formProps} className="stack vault-form-tight">
       <input type="hidden" name="documentId" value={documentId} />
       <Field label="Document to link">
         <SelectInput
@@ -33,7 +33,7 @@ export function VaultLinkForm({ documentId, others }: VaultLinkFormProps) {
           options={Object.values(DocumentLinkType).map((value) => ({ value, label: humanizeEnum(value) }))}
         />
       </Field>
-      <Button type="submit" icon="link" disabled={pending || others.length === 0}>
+      <Button type="submit" icon="link" disabled={blocked || others.length === 0}>
         Link document
       </Button>
       <VaultFormMessage state={state} />
