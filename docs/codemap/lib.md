@@ -1206,3 +1206,10 @@ src/lib/http/client-ip.bugs.test.ts — Property tests that only a signed socket
 src/lib/validation/plain-issue-message.bugs.test.ts — Property tests for plain zod messages: bounds and no echoed keys (fixed bugs)
 src/lib/backup/restore/safe-migrations.bugs.test.ts — Tests that the restore safe list names real migrations and finds the first unsafe one (fixed bug)
 src/lib/error-to-form.bugs.test.ts — Property tests that unexpected errors never show their text in a form (fixed bug)
+src/lib/time/time-and-date.regressions.test.ts — Property tests for typed times and dates, the date-and-time box and the past-date warning
+src/lib/templates/templates.regressions.test.ts — Property tests for the doubled full stop and blank template content
+src/lib/markdown/markdown.regressions.test.ts — Property tests for safe links, the exported answer and open code fences
+src/lib/labels/labels.regressions.test.ts — Property tests for plurals and readable file and envelope names
+src/lib/score/score.regressions.test.ts — Property tests for the Ask Score question id and the trigger origins
+src/lib/sort/sort.regressions.test.ts — Property tests for sorting, selection pruning, paging and id chunks
+src/lib/validation/validation.regressions.test.ts — Property tests for shareholding total, SSIC, name match, choices, date range and reveal reason

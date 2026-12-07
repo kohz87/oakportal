@@ -2015,3 +2015,5 @@ src/server/esigning/effective-envelope-status.bugs.test.ts — Property test tha
 src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
 src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)
 src/server/esigning/public/signature.bugs.test.ts — Property tests for blank-signature refusal and the signature PNG check (fixed bugs)
+src/server/billing/billing.regressions.test.ts — Property tests for the duplicate-charge repair plan and the Defer date
+src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status, Ask Score polling, session length and stale search
