@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Fixes found by checking the code's hidden rules: very large amounts no longer lose digits when formatted; an ID number containing a bullet character is still masked; a file name with a broken emoji no longer breaks downloads; a list asked for page size 0 or an unreadable page shows rows instead of nothing; internal ids keep their order even when made very fast; a code or currency named "constructor" no longer shows program text.
+- The pipelines page loads with 60 database queries instead of about 200.
+- Forms: messages sit under the field they belong to, refused saves keep what was typed (seven more forms), badges and charts have accessible names, counted words read correctly, and a server-action file that broke on an import order is fixed.
+- Removed code that no screen or job used: the unwired SharePoint upload client, the exchange-rate conversion chain and MAS rate sync, and unused company edit services, plus duplicate helpers. Exchange rates you enter by hand work as before.
+- For developers: about 300 fixed bugs listed with the test that pins each (docs/bugs), 81 written-down invariants with proofs or property tests (docs/INVARIANTS.md), ten lint checks from past review findings, a check that fails on unreachable code, and a faster `npm run check` (about 81 s instead of 149 s; measurements in docs/PERFORMANCE.md).
+
 ## 0.2.0
 
 - Setup › About shows the version Oakportal is running, the commit it was built from and when it was built. The version also appears quietly at the foot of the profile menu.
