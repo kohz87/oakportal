@@ -1198,3 +1198,11 @@ src/lib/version/release-tags.test.ts — Tests for tag parsing, version comparis
 src/lib/version/update-check-types.ts — Types for the update check answer and its fetcher, and the "Couldn't reach GitHub" text
 src/lib/version/update-checker.test.ts — Tests for every update status, the cache and one-minute guard, size cap, timeout and failures
 src/lib/version/update-settings.test.ts — Tests for the update check's environment settings
+src/lib/crypto/id-number/id-number.bugs.test.ts — Property tests for ID number masking, short-number storage, ID keys and the check letter (fixed bugs)
+src/lib/http/content-disposition.bugs.test.ts — Property tests that any file name gives a valid download header (fixed bug)
+src/lib/http/redirect-hosts.bugs.test.ts — Property tests for redirect hosts, IPv6 rate-limit buckets and the secure rule (fixed bugs)
+src/lib/db/escape-like.bugs.test.ts — Property test that an escaped search matches only the typed text (fixed bug)
+src/lib/http/client-ip.bugs.test.ts — Property tests that only a signed socket address or a trusted proxy header gives the client IP (fixed bug)
+src/lib/validation/plain-issue-message.bugs.test.ts — Property tests for plain zod messages: bounds and no echoed keys (fixed bugs)
+src/lib/backup/restore/safe-migrations.bugs.test.ts — Tests that the restore safe list names real migrations and finds the first unsafe one (fixed bug)
+src/lib/error-to-form.bugs.test.ts — Property tests that unexpected errors never show their text in a form (fixed bug)

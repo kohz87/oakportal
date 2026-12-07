@@ -2008,3 +2008,10 @@ src/server/migration-import/template-files/entry-key.ts — What makes one resto
 src/server/updates/check-updates-now.ts — Service: runs "Check now" for someone with the Workspace settings permission
 src/server/updates/get-update-status.ts — Service: the saved update answer for the About page, with whether this person may check now
 src/server/updates/update-permissions.test.ts — Tests: Check now needs the permission, the About status and the bell notice
+src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
+src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
+src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
+src/server/esigning/effective-envelope-status.bugs.test.ts — Property test that only live overdue envelopes read Expired (fixed bugs)
+src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
+src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)
+src/server/esigning/public/signature.bugs.test.ts — Property tests for blank-signature refusal and the signature PNG check (fixed bugs)

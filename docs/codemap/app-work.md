@@ -731,3 +731,4 @@ src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field
 src/app/(staff)/setup/catalog/_lib/scope-label.ts — Partial label with an "(archived)" mark
 src/app/(staff)/setup/catalog/_lib/scope-select-options.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/scope-select-options.ts — Select options that keep the variant's archived partial
+src/app/(staff)/setup/rules/_lib/choose-rule-code.bugs.test.ts — Property tests that a chosen rule code never takes a preset or used code (fixed bug)
