@@ -5,7 +5,6 @@ import { db } from "@/lib/db/client";
 import { NotFoundError } from "@/lib/errors";
 import { addPipelineStage } from "@/server/pipelines/add-pipeline-stage";
 import { createPipeline } from "@/server/pipelines/create-pipeline";
-import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
 import { getPipelinesHealth } from "@/server/pipelines/get-pipelines-health";
 import { listLiveStages } from "@/server/pipelines/list-live-stages";
 import { publishPipelineVersion } from "@/server/pipelines/publish-pipeline-version";
@@ -52,7 +51,7 @@ describe("pipeline health for many pipelines", () => {
     const draftOnly = (await createPipeline(ctx, { name: "Draft only" })) as { id: string };
     const many = await getPipelinesHealth(ctx, [a.id, b.id, c.id, draftOnly.id]);
     for (const pipeline of [a, b, c, draftOnly]) {
-      expect(many.get(pipeline.id)).toEqual(await getPipelineHealth(ctx, { pipelineId: pipeline.id }));
+      expect(many.get(pipeline.id)).toEqual((await getPipelinesHealth(ctx, [pipeline.id])).get(pipeline.id)!);
     }
     expect(many.get(a.id)?.openTasks).toBe(1);
     expect(many.get(a.id)?.stages.map((stage) => stage.name)).toEqual(["Step 1", "Step 2", "Step 3"]);

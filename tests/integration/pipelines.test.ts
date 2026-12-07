@@ -8,7 +8,7 @@ import { ConflictError, PermissionError, ValidationError } from "@/lib/errors";
 import { addPipelineStage } from "@/server/pipelines/add-pipeline-stage";
 import { createPipeline } from "@/server/pipelines/create-pipeline";
 import { createPipelineDraft } from "@/server/pipelines/create-pipeline-draft";
-import { getPipelineHealth } from "@/server/pipelines/get-pipeline-health";
+import { getPipelinesHealth } from "@/server/pipelines/get-pipelines-health";
 import { listPipelines } from "@/server/pipelines/list-pipelines";
 import { publishPipelineVersion } from "@/server/pipelines/publish-pipeline-version";
 import { updatePipelineStage } from "@/server/pipelines/update-pipeline-stage";
@@ -125,7 +125,7 @@ describe("pipelines", () => {
     const draft = await draftOnboarding(ctx);
     await publishVersion(ctx, { versionId: draft.versionId });
     await createTask(ctx, { title: "Kopi Lane Holdings onboarding", internal: true, pipelineVersionId: draft.versionId });
-    const health = await getPipelineHealth(ctx, { pipelineId: draft.pipelineId });
+    const health = (await getPipelinesHealth(ctx, [draft.pipelineId])).get(draft.pipelineId)!;
     expect(health.openTasks).toBe(1);
     expect(health.overdueTasks).toBe(0);
     expect(health.stages.map((stage) => [stage.name, stage.openTasks])).toEqual([
