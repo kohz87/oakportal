@@ -6,12 +6,16 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, createWriteStream } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LOG_DIR = join(ROOT, "tests", "output", "check");
 const STEPS = ["typecheck", "lint", "test", "check:lines", "check:one-function", "check:codemap", "check:reachable"];
 const TAIL_LINES = 60;
+// Side by side only on a machine with room for it. On a small one (a 4-core CI runner) the typecheck and lint fight the
+// tests for the CPU and integration tests time out, so the steps run one after another there (still all of them).
+const PARALLEL = availableParallelism() >= 8 && process.env.CHECK_SERIAL !== "1";
 
 async function main() {
   mkdirSync(LOG_DIR, { recursive: true });
@@ -29,7 +33,9 @@ async function main() {
         done({ name, code: code ?? 1, seconds: (Date.now() - t0) / 1000, logPath });
       });
     });
-  const results = await Promise.all(STEPS.map(runStep));
+  const results = [];
+  if (PARALLEL) results.push(...(await Promise.all(STEPS.map(runStep))));
+  else for (const step of STEPS) results.push(await runStep(step));
   for (const r of results) console.log((r.code === 0 ? "ok     " : "FAILED ") + r.name.padEnd(20) + r.seconds.toFixed(1) + " s");
   for (const r of results.filter((x) => x.code !== 0)) {
     const lines = readFileSync(r.logPath, "utf8").split("\n");
