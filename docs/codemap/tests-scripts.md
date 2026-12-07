@@ -658,6 +658,12 @@ tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and st
 tests/integration/helpers/backup-lock-mutex.ts — cross-file mutex so the install-wide backup password set in one test file never seals another file's backups
 tests/integration/helpers/version-of.ts — Test helper that reads the current version of a financial reading
 tests/integration/helpers/delete-test-workspaces.ts — Deletes many test workspaces and their rows in batches
+scripts/check.mjs — npm run check: runs typecheck, lint, tests and the three file-rule checks side by side, each with its own log in tests/output/check
+scripts/vitest/list-test-files.mjs — Lists every *.test.ts file below a folder
+scripts/vitest/shared-worker-tests.mjs — Picks the unit tests under src that cannot leak state, so Vitest runs them in shared workers (vitest.config.mts)
+tests/integration/pipelines-health-batched.test.ts — Pipeline health for many pipelines matches asking one at a time, refuses foreign ids, and keeps its query count flat
+tests/integration/helpers/count-queries.ts — Counts the statements a function sends to Postgres, for tests that keep a query count from growing with the data
+tests/integration/helpers/purge-old-test-users.ts — Deletes the leftover makeUser users (user-<hex>@example.test) older than a cutoff that belong to no workspace, in batches
 tests/integration/helpers/purge-old-test-workspaces.ts — Finds test workspaces (slug "test-..." and the form tests' random slugs) older than a cutoff and deletes them in batches
 tests/integration/oakcloud-import-run.test.ts — preview, blocker, IMPORT word, lock, password and remove tests (engine mocked).
 tests/integration/oakcloud-import-delete.test.ts — deleting an import entry: a crashed (stale) run is deletable, a held lock refuses

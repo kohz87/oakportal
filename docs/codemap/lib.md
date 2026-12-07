@@ -32,6 +32,7 @@ src/lib/auth/cookie-secure.test.ts — Tests for the secure-cookie helpers
 src/lib/auth/cookie-secure.ts — Barrel re-exporting the cookie name and Secure flag helpers
 src/lib/auth/create-session.ts — Inserts Session row, returns signed token
 src/lib/auth/ctx-for-membership.ts — Builds Ctx for a user in an ACTIVE workspace
+src/lib/auth/hash-password.test.ts — Pins the bcrypt cost: 4 under Vitest, 12 without Vitest or with OAKPORTAL_FULL_PASSWORD_COST=1
 src/lib/auth/hash-password.ts — bcrypt hash
 src/lib/auth/hash-reset-token.ts — SHA-256 of reset token
 src/lib/auth/is-cookie-secure.ts — Whether the session cookie should use the Secure flag
