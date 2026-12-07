@@ -4,10 +4,12 @@ import { resolveInitialCompany } from "./resolve-initial-company";
 const kopi = { id: "c1", name: "Kopi Lane Holdings", uen: "1" };
 const lumen = { id: "c3", name: "Lumen Orchard", uen: "3" };
 const northbridge = { id: "c4", name: "Northbridge Capital", uen: "4" };
-const none = vi.fn(async () => null);
+// A fresh lookup per test, so call counts never leak between tests.
+const lookupNone = () => vi.fn(async () => null);
 
 describe("resolveInitialCompany", () => {
   it("does nothing without an ID", async () => {
+    const none = lookupNone();
     expect(await resolveInitialCompany(null, [kopi], none)).toEqual({ companies: [kopi], initialCompanyId: undefined });
     expect(none).not.toHaveBeenCalled();
   });
@@ -26,7 +28,7 @@ describe("resolveInitialCompany", () => {
     expect((await resolveInitialCompany("c1", [lumen, northbridge], async () => kopi)).companies[0]).toEqual(kopi);
   });
   it("ignores an ID that is not found or whose lookup is refused", async () => {
-    expect(await resolveInitialCompany("nope", [kopi], none)).toEqual({ companies: [kopi], initialCompanyId: undefined });
+    expect(await resolveInitialCompany("nope", [kopi], lookupNone())).toEqual({ companies: [kopi], initialCompanyId: undefined });
     expect(await resolveInitialCompany("c3", [kopi], async () => { throw new Error("no permission"); })).toEqual({ companies: [kopi], initialCompanyId: undefined });
   });
 });
