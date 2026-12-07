@@ -1,6 +1,6 @@
 import type { ConnectorType } from "@/generated/prisma/client";
 import { CONNECTOR_TYPES } from "@/server/connectors/connector-types";
-import { firstParam } from "./first-param";
+import { firstParam } from "@/lib/url/first-param";
 
 export interface ConnectorSearch {
   tab: "connectors" | "usage";

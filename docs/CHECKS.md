@@ -10,6 +10,7 @@ Runs these in order and stops at the first failure:
 - npm run check:lines: fails if any source file in src, prisma, scripts or tests has more than 450 lines of code. Blank and comment-only lines do not count.
 - npm run check:one-function: see below.
 - npm run check:codemap: see below.
+- npm run check:reachable: see below.
 
 The production build is separate: npm run check:build (runs npm run build).
 
@@ -22,6 +23,15 @@ Fails when a source file in src, prisma, scripts or tests declares more than one
 ## npm run check:codemap
 
 Compares docs/CODEMAP.md and docs/codemap/*.md with the files tracked in git. Fails when a tracked file is not mentioned in a map, or a map names a path that does not exist.
+
+## npm run check:reachable
+
+Fails when a file in src or scripts cannot be reached from anything that runs, or is reached only by tests. It follows imports, dynamic imports, and strings that name a source file (including the file name of a plain .mjs worker such as merge-worker.mjs), starting from:
+
+- the Next.js route, page, layout and other convention files in src/app, middleware, instrumentation, server.mjs, the config files, prisma/ and tests/setup.ts;
+- every script whose path is written down anywhere except the code map: package.json, the CI file, a doc, or the script's own "Usage:" line.
+
+A file that tests import but no running code does (a "test-only" file) fails too: either wire it in, delete it with its test, or add it to scripts/reachable-allowlist.json. Each allowlist line has a "path" (a file, or a folder ending in "/") and a "reason". The check also fails on a line with no reason and on a stale line (the file is gone, or something now uses it), so the list shrinks as work is wired in. Today it holds the unfinished features waiting on an owner decision (SharePoint, exchange rates, some company edits), one test entry point and two test helpers.
 
 ## npm run check:screens
 

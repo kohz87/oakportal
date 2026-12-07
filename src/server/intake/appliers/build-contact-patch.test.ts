@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { buildIdNumberValue } from "../build-id-number-value";
+import { buildIdNumberValue } from "@/server/forms/build-id-number-value";
 import { buildContactPatch } from "./build-contact-patch";
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));

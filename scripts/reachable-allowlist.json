@@ -1,0 +1,70 @@
+[
+  {
+    "path": "src/lib/sharepoint/",
+    "reason": "Owner decision: SharePoint upload client, built and tested but wired to no screen or job yet."
+  },
+  {
+    "path": "src/server/connectors/load-sharepoint-settings.ts",
+    "reason": "Owner decision: reads the SharePoint connector settings for the unwired SharePoint client."
+  },
+  {
+    "path": "src/server/fx/",
+    "reason": "Owner decision: exchange-rate lookup, conversion and MAS rate sync, built and tested but not called by any screen or job yet."
+  },
+  {
+    "path": "src/server/companies/add-charge.ts",
+    "reason": "Owner decision: add a charge to a company; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/update-charge.ts",
+    "reason": "Owner decision: edit a company charge; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/add-company-note.ts",
+    "reason": "Owner decision: add a company note; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/update-company-note.ts",
+    "reason": "Owner decision: edit a company note; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/add-former-name.ts",
+    "reason": "Owner decision: add a former company name; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/update-officer.ts",
+    "reason": "Owner decision: edit an officer; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/update-shareholder.ts",
+    "reason": "Owner decision: edit a shareholder; no screen calls it yet."
+  },
+  {
+    "path": "src/server/companies/upsert-share-capital.ts",
+    "reason": "Owner decision: set share capital; no screen calls it yet."
+  },
+  {
+    "path": "src/server/billing/fee-templates/delete-fee-template.ts",
+    "reason": "Owner decision: delete a default fee; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/forms/get-contact-form-link-url.ts",
+    "reason": "Owner decision: rebuild a contact's form link for a Copy button; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/templates/list-presets.ts",
+    "reason": "Owner decision: list template presets; no screen calls it yet. An integration test uses it."
+  },
+  {
+    "path": "src/server/score/ask-score.ts",
+    "reason": "Test entry point: the Ask Score window calls prepareAskScore and deliverAskScore itself; three integration tests call this one-line wrapper."
+  },
+  {
+    "path": "src/lib/templates/oak-doc/build-test-docx.ts",
+    "reason": "Test helper: builds a small Word file for the fill tests."
+  },
+  {
+    "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
+    "reason": "Test helper: reads one part of a test Word file."
+  }
+]

@@ -431,8 +431,8 @@ src/app/(staff)/companies/_lib/company-saved-views.test.ts — tests for saved v
 src/app/(staff)/companies/_lib/company-types.ts — Company page types: stage, risk, list filters, form defaults
 src/app/(staff)/companies/_lib/dollars-to-cents.test.ts — Tests for dollars-to-cents
 src/app/(staff)/companies/_lib/dollars-to-cents.ts — Turns a typed dollar amount into a digit string of cents
-src/app/(staff)/companies/_lib/echo-form-values.test.ts — Tests for echo-form-values
-src/app/(staff)/companies/_lib/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
+src/app/(staff)/_shared/echo-form-values.test.ts — Tests for echo-form-values
+src/app/(staff)/_shared/echo-form-values.ts — Copies submitted text fields so a form can redisplay them
 src/app/(staff)/companies/_lib/first-field-error.test.ts — Tests for first-field-error
 src/app/(staff)/companies/_lib/first-field-error.ts — First error message among given fields
 src/app/(staff)/companies/_lib/fye-option-value.test.ts — Tests for fye-option-value
@@ -1153,7 +1153,6 @@ src/app/(staff)/documents/vault/[id]/file/route.ts — streams a vault file (GET
 
 ## src/app/(staff)/documents/vault/[id]/file/_lib
 src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.ts — headers for file responses
-src/app/(staff)/documents/vault/[id]/file/_lib/vault-text-response.ts — fixed plain-text error responses
 src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.test.ts — Vault header test (renamed from content-disposition.test.ts)
 
 ## src/app/(staff)/documents/vault/_components
@@ -1482,7 +1481,6 @@ src/app/(staff)/profile/assistant/page.tsx — Business Assistant stub; copy no 
 
 ## src/app/(staff)/setup/_lib
 src/app/(staff)/setup/_lib/action-error-state.ts — maps service errors to form state
-src/app/(staff)/setup/_lib/echo-form-values.ts — echoes submitted text fields after an error
 src/app/(staff)/setup/_lib/form-text.ts — reads a text field from FormData
 src/app/(staff)/setup/_lib/parse-json-field.ts — reads the editor's JSON field
 src/app/(staff)/setup/_lib/template-action-state.ts — form action state type
@@ -1607,7 +1605,6 @@ src/app/(staff)/setup/backup/import/_lib/import-status-view.ts — status pill t
 src/app/(staff)/setup/backup/import/_lib/import-view-helpers.test.ts — helper tests.
 src/app/(staff)/setup/backup/import/_lib/parse-upload-response.ts — reads the upload answer.
 src/app/(staff)/setup/backup/import/_lib/progress-view.ts — progress line and percent.
-src/app/(staff)/setup/backup/import/_lib/report-totals.ts — module count totals.
 src/app/(staff)/setup/backup/import/_lib/send-oakcloud-upload.ts — browser XHR upload with progress.
 
 ## src/app/(staff)/setup/backup/import/actions
@@ -1665,7 +1662,6 @@ src/app/(staff)/setup/connectors/_components/MailboxSettingsCard.tsx — Mailbox
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
 src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
 src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
-src/app/(staff)/setup/connectors/_lib/first-param.ts — first value of a repeatable search param
 src/app/(staff)/setup/connectors/_lib/planned-providers.ts — planned accounting providers
 src/app/(staff)/setup/connectors/_lib/purpose-model-text.ts — saved model for a purpose
 src/app/(staff)/setup/connectors/_lib/read-connector-form-values.ts — drawer FormData to service values

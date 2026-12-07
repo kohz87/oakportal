@@ -1,4 +1,4 @@
-import { isRecord } from "./is-record";
+import { isRecord } from "@/lib/db/is-record";
 import { pickOption } from "./pick-option";
 import { RECURRENCE_KIND_OPTIONS, type RecurrenceDraft } from "./recurrence-draft";
 

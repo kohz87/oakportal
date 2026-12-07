@@ -42,5 +42,3 @@ export const listScoreJobsSchema = z.object({
 
 // Ask Score is not a work kind, so it cannot be the source or the target of a copy.
 export const shareWorkTriggerSchema = z.object({ kind: z.enum(SCORE_WORK_KINDS) });
-
-export const kindOnlySchema = z.object({ kind: z.enum(SCORE_TRIGGER_KINDS) });

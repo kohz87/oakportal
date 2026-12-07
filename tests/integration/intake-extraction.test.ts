@@ -5,7 +5,7 @@ import { db } from "@/lib/db/client";
 import { AppError, PermissionError, ValidationError } from "@/lib/errors";
 import { applyProposal } from "@/server/intake/apply-proposal";
 import { approveAgentProposal } from "@/server/intake/approve-agent-proposal";
-import { buildIdNumberValue } from "@/server/intake/build-id-number-value";
+import { buildIdNumberValue } from "@/server/forms/build-id-number-value";
 import { decideProposalField } from "@/server/intake/decide-proposal-field";
 import { extractDocument } from "@/server/intake/extraction/extract-document";
 import { getIntakeItem } from "@/server/intake/get-intake-item";

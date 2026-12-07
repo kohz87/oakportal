@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export { sha256Hex } from "./sha256-hex";
+export { sha256Hex } from "../../../../src/server/vault/sha256-hex";
 
 // Deterministic id for a row or file copied from Oakcloud: the same source key in the same workspace always gives the
 // same id, so a re-run updates the row (or finds the file) it wrote before instead of writing it again.

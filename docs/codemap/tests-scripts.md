@@ -6,6 +6,8 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 scripts/check-codemap.mjs — Checks that docs/CODEMAP.md and docs/codemap/ list every in-scope file once and no missing file
 scripts/check-lines.mjs — Fails if a file exceeds 450 lines of code
 scripts/check-one-function.mjs — Fails when a source file declares more than one top-level function or component
+scripts/check-reachable.mjs — Fails when a source file in src or scripts is reached from nothing that runs, or only from tests, unless the allowlist names it
+scripts/reachable-allowlist.json — The files and folders the reachability check lets stand, each with the reason
 scripts/check-screens.mjs — Playwright visit of every screen at 1440/768/390
 
 ## scripts/lib
@@ -189,7 +191,6 @@ scripts/migration/fixture/lib/hash-fixture-password.ts — The made-up password 
 scripts/migration/fixture/lib/insert-rows.ts — Inserts rows with one parameterised INSERT
 scripts/migration/fixture/lib/make-sample-pdf.ts — Makes a tiny PDF: one page per entry in pages, each entry a list of text lines
 scripts/migration/fixture/lib/open-client.ts — Opens a pg client
-scripts/migration/fixture/lib/sha256-hex.ts — Lower-case hex sha256 of some bytes
 scripts/migration/fixture/lib/write-fixture-upload.ts — Writes bytes to .tmp/uploads/<storageKey> and returns the sha256 hex digest
 scripts/migration/fixture/lib/write-prisma-diff-inputs.ts — copies the Oakcloud schema so prisma migrate diff can build the fixture DDL
 
@@ -481,7 +482,6 @@ scripts/migration/migrate/source/is-fixture-target.ts — True only for the made
 scripts/migration/migrate/source/same-database.ts — True when two checked connection targets are the same database (loopback names count as one)
 scripts/migration/migrate/source/source-target.ts — Parsed host, port and database name of a source URL, for the guard checks
 scripts/migration/migrate/transform/number-to-plain.ts — Writes a number as plain digits, without exponent notation
-scripts/migration/migrate/transform/sha256-hex.ts — SHA-256 of file bytes, as StoredFile.sha256 stores it
 scripts/migration/migrate/transform/to-day-key.ts — The Singapore calendar day (YYYY-MM-DD) of a stored value
 scripts/migration/verify/expected/resolve-parent-id.ts — Target id of a parent row in the workspace, or null
 scripts/migration/verify/files/required-file-problem.ts — required-file check uses ctx.files
@@ -671,7 +671,6 @@ scripts/mockup-compare/lib/load-mock-page.mjs — Loads the mockup in standards 
 scripts/mockup-compare/lib/new-app-context.mjs — A fresh browser context for one app view: signed-in state, theme preference and colour scheme
 scripts/mockup-compare/lib/sign-in-state.mjs — Signs in once and returns the cookies and local storage that every app view starts from
 scripts/mockup-compare/lib/load-views.mjs — reads views.json, optional VIEWS filter
-scripts/mockup-compare/lib/mock-url.mjs — file:// URL for a mockup hash
 scripts/mockup-compare/lib/resolve-app-url.mjs — also fills `[company]` and `[previewcompany]` in a view route
 scripts/mockup-compare/lib/prepare-app.mjs — signs in and resolves ids via scripts/lib/screens, plus the first task id from the drawer links and a company with open client-link items
 scripts/mockup-compare/lib/resolve-preview-company.mjs — finds, at run time, a company whose client-link preview has open item cards

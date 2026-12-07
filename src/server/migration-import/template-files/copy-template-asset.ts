@@ -1,7 +1,7 @@
 import { MAX_STORED_FILE_BYTES } from "@/lib/storage/store-file-schema";
 import type { StorageProvider } from "@/lib/storage/types";
 import type { SourceFilesPort } from "../../../../scripts/migration/migrate/source/source-port";
-import { sha256Hex } from "../oakcloud-backup/sha256-hex";
+import { sha256Hex } from "@/server/vault/sha256-hex";
 import { isGeneratedAssetKey } from "./is-generated-asset-key";
 import { isTemplateAssetKey } from "./is-template-asset-key";
 import type { TemplateAssetOutcome, TemplateAssetRef } from "./template-file-types";

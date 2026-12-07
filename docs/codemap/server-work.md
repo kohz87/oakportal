@@ -383,7 +383,6 @@ src/server/billing/schedule/enumerate-prepaid-periods.test.ts — period enumera
 src/server/billing/schedule/enumerate-prepaid-periods.ts — Enumerate prepaid periods (billing).
 src/server/billing/schedule/prepaid-period-key.ts — Prepaid period key (billing).
 src/server/billing/schemas.ts — Zod input schemas for billing.
-src/server/billing/tiered/default-tiered-pricing.ts — Default tiered pricing (tiered pricing).
 src/server/billing/tiered/describe-tiered-pricing.ts — Describe tiered pricing (tiered pricing).
 src/server/billing/tiered/hundredths-to-text.ts — Hundredths to text (tiered pricing).
 src/server/billing/tiered/hundredths.ts — Hundredths (tiered pricing).
@@ -485,8 +484,6 @@ src/server/billing/list/timing-date-filter.ts — Expected-date bounds for the U
 src/server/billing/timing/due-window-end.ts — Last day that still counts as Due (today + 14 days)
 src/server/client-services/group-services-by-family.test.ts — Tests grouping services by family
 src/server/client-services/group-services-by-family.ts — Groups services by family name in name order
-src/server/client-services/matches-service-search.test.ts — Tests the company, UEN and service name search
-src/server/client-services/matches-service-search.ts — True when search text is in the service name, company name or UEN
 src/server/client-services/service-status-where.ts — Where clause for the Active, Paused, Ended and Archived service switch
 src/server/client-services/get-service-owner.ts — Which company a client service belongs to, by service id alone: live (active, paused, ended) or removed
 src/server/client-services/compute-service-warnings.test.ts — tests for the warning lines
@@ -531,7 +528,6 @@ src/server/migration-import/oakcloud-backup/read-import-limit.ts — reads OAKCL
 src/server/migration-import/oakcloud-backup/read-table-rows.ts — streams one manifest table's rows and checks the row count
 src/server/migration-import/oakcloud-backup/remove-staging-dir.ts — removes a staging folder
 src/server/migration-import/oakcloud-backup/scan-top-level-numbers.ts — exact text of top-level numeric members
-src/server/migration-import/oakcloud-backup/sha256-hex.ts — SHA-256 hex digest
 src/server/migration-import/oakcloud-backup/skip-space.ts — JSON token skippers used by the number scanner
 src/server/migration-import/oakcloud-backup/skip-string.ts — JSON token skippers used by the number scanner
 src/server/migration-import/oakcloud-backup/skip-value.ts — JSON token skippers used by the number scanner

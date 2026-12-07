@@ -1,6 +1,6 @@
 import { NotFoundError } from "@/lib/errors";
 import type { ScopedTx } from "@/lib/db/scoped-types";
-import { singaporeDayKey } from "./singapore-day-key";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import type { CompanySnapshot } from "./bizfile-field-drafts";
 
 // The live company and its current registered address, in the shape the BizFile drafts compare against.

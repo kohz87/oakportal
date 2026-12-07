@@ -18,6 +18,3 @@ export const FEE_TRIGGER_OPTIONS = [
 ];
 
 export const FEE_TIER_MODE_OPTIONS = Object.entries(TIERED_PRICING_MODE_LABELS).map(([value, label]) => ({ value, label }));
-
-// Tier rows on the form (the shared reader reads five).
-export const FEE_TIER_ROWS = 5;
