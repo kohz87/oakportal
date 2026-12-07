@@ -5,11 +5,9 @@ import { db } from "@/lib/db/client";
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import type { Ctx } from "@/lib/ctx/types";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
-import { convertAmount } from "@/server/fx/convert-amount";
 import { createManualRate } from "@/server/fx/create-manual-rate";
 import { deleteManualRate } from "@/server/fx/delete-manual-rate";
 import { listRates } from "@/server/fx/list-rates";
-import { syncMasRates } from "@/server/fx/sync-mas-rates";
 import { updateManualRate } from "@/server/fx/update-manual-rate";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -77,34 +75,6 @@ describe("exchange rates", () => {
     await expect(createManualRate(ctx, { sourceCurrency: "SGD", rate: "1", rateDate: "2026-11-20" })).rejects.toBeInstanceOf(ValidationError);
     await expect(createManualRate(ctx, { sourceCurrency: "USD", rate: "0", rateDate: "2026-11-20" })).rejects.toBeInstanceOf(ValidationError);
   });
-
-  it("converts through SGD using the manual rate for the day", async () => {
-    const { workspaceId, ctx } = await tenant("fx-convert");
-    await createManualRate(ctx, { sourceCurrency: "USD", rate: "1.30", rateDate: "2026-11-20" });
-    await createManualRate(ctx, { sourceCurrency: "EUR", rate: "1.50", rateDate: "2026-11-20" });
-    const toSgd = await convertAmount(ctx, { amountCents: 10000, currency: "USD", targetCurrency: "SGD", dayKey: "2026-11-20" });
-    expect(toSgd).toMatchObject({ amountCents: "13000", currency: "SGD" });
-    expect(toSgd.legs).toEqual([{ from: "USD", to: "SGD", rate: "1.30000000", rateDayKey: "2026-11-20", rateType: "MANUAL_RATE" }]);
-    const fromSgd = await convertAmount(ctx, { amountCents: 13000, currency: "SGD", targetCurrency: "USD", dayKey: "2026-11-20" });
-    expect(fromSgd.amountCents).toBe("10000");
-    const cross = await convertAmount(ctx, { amountCents: 10000, currency: "USD", targetCurrency: "EUR", dayKey: "2026-11-20" });
-    expect(cross.amountCents).toBe("8667");
-    expect(cross.legs).toHaveLength(2);
-    expect(workspaceId).toBeTruthy();
-  });
-
-  it("falls back to the nearest earlier stored rate when the preferred MAS rate is not there", async () => {
-    const { workspaceId, ctx } = await tenant("fx-fallback");
-    await masRow(workspaceId, "GBP", "2026-10-31", "1.70000000", "MAS_MONTHLY_RATE");
-    const result = await convertAmount(ctx, { amountCents: 1000, currency: "GBP", targetCurrency: "SGD", dayKey: "2026-11-26" });
-    expect(result).toMatchObject({ amountCents: "1700", legs: [{ rateDayKey: "2026-10-31", rateType: "MAS_MONTHLY_RATE" }] });
-  });
-
-  it("refuses a conversion when no rate exists on or before the day", async () => {
-    const { ctx } = await tenant("fx-none");
-    await expect(convertAmount(ctx, { amountCents: 100, currency: "JPY", targetCurrency: "SGD", dayKey: "2026-11-26" })).rejects.toBeInstanceOf(NotFoundError);
-  });
-
   it("edits and deletes manual rates but never MAS rates", async () => {
     const { workspaceId, ctx } = await tenant("fx-edit");
     const rate = await createManualRate(ctx, { sourceCurrency: "MYR", rate: "0.30", rateDate: "2026-11-20" });
@@ -115,12 +85,6 @@ describe("exchange rates", () => {
     await expect(deleteManualRate(ctx, { rateId: mas.id })).rejects.toBeInstanceOf(ValidationError);
     await expect(deleteManualRate(ctx, { rateId: rate.id })).resolves.toEqual({ id: rate.id });
   });
-
-  it("keeps MAS sync refused until the connector exists", async () => {
-    const { ctx } = await tenant("fx-sync");
-    await expect(syncMasRates(ctx, { kind: "MAS_DAILY" })).rejects.toThrow("MAS sync is set up in Setup › Connectors");
-  });
-
   it("refuses agents and people without the grant", async () => {
     const { ctx, workspaceId } = await tenant("fx-perm");
     const agentCtx: Ctx = { ...ctx, actor: "agent", channel: "score" };

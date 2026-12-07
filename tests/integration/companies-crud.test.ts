@@ -4,7 +4,6 @@ import type { PermissionAction } from "@/generated/prisma/client";
 import { db } from "@/lib/db/client";
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
 import { createContact } from "@/server/contacts/create-contact";
-import { updateOfficer } from "@/server/companies/update-officer";
 import { addOfficer } from "@/server/companies/add-officer";
 import { addShareholder } from "@/server/companies/add-shareholder";
 import { assignCompanyOwner } from "@/server/companies/assign-company-owner";
@@ -17,7 +16,6 @@ import { restoreCompany } from "@/server/companies/restore-company";
 import { setCompanyStage } from "@/server/companies/set-company-stage";
 import { softDeleteCompany } from "@/server/companies/soft-delete-company";
 import { updateCompany } from "@/server/companies/update-company";
-import { upsertShareCapital } from "@/server/companies/upsert-share-capital";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeUser } from "./helpers/make-user";
@@ -122,13 +120,6 @@ describe("companies CRUD", () => {
     expect(holder.numberOfShares).toBe("5000000000");
     const row = await db.companyShareholder.findFirstOrThrow({ where: { id: holder.id } });
     expect(row.numberOfShares).toBe(BigInt("5000000000"));
-
-    const capital = await upsertShareCapital(ctx, {
-      companyId: created.id,
-      numberOfShares: 100000,
-      totalValueCents: 10000000,
-    });
-    expect(capital.totalValueCents).toBe("10000000");
 
     await removeShareholder(ctx, { companyId: created.id, shareholderId: holder.id });
     const got = await getCompany(ctx, { companyId: created.id });
@@ -240,19 +231,11 @@ describe("companies CRUD", () => {
     expect(got.shareCapital).toHaveLength(1);
   });
 
-  it("refuses changes to the officers of a deleted company and links to archived contacts", async () => {
+  it("refuses changes to the officers of a deleted company", async () => {
     const { ctx } = await tenant("co-deleted-kids", [...FULL, ["contacts", "READ"], ["contacts", "CREATE"]]);
     const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
     const officer = await addOfficer(ctx, { companyId: created.id, role: "DIRECTOR", name: "Mei Ling Tan" });
-    const contact = await createContact(ctx, { contactType: "INDIVIDUAL", fullName: "Harbourline Contact" });
-    await db.contact.update({ where: { id: contact.id }, data: { deletedAt: new Date() } });
-    await expect(
-      updateOfficer(ctx, { companyId: created.id, officerId: officer.id, contactId: contact.id }),
-    ).rejects.toBeInstanceOf(NotFoundError);
     await softDeleteCompany(ctx, { companyId: created.id });
-    await expect(updateOfficer(ctx, { companyId: created.id, officerId: officer.id, name: "New name" })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
     await expect(
       endOfficer(ctx, { companyId: created.id, officerId: officer.id, cessationDate: "2026-06-30" }),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -261,13 +244,10 @@ describe("companies CRUD", () => {
   it("rejects share counts and amounts above the 64-bit limit", async () => {
     const { ctx } = await tenant("co-bigint");
     const created = await createCompany(ctx, { uen: KOPI.uen, name: KOPI.name });
-    await expect(
-      upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "99999999999999999999", totalValueCents: 1 }),
-    ).rejects.toBeInstanceOf(ValidationError);
-    await expect(
-      upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "9223372036854775808", totalValueCents: 1 }),
-    ).rejects.toBeInstanceOf(ValidationError);
-    const ok = await upsertShareCapital(ctx, { companyId: created.id, numberOfShares: "9223372036854775807", totalValueCents: 1 });
+    const holding = (numberOfShares: string) => ({ companyId: created.id, name: "Harbourline Logistics Pte Ltd", shareholderType: "CORPORATE" as const, numberOfShares });
+    await expect(addShareholder(ctx, holding("99999999999999999999"))).rejects.toBeInstanceOf(ValidationError);
+    await expect(addShareholder(ctx, holding("9223372036854775808"))).rejects.toBeInstanceOf(ValidationError);
+    const ok = await addShareholder(ctx, holding("9223372036854775807"));
     expect(ok.numberOfShares).toBe("9223372036854775807");
   });
 

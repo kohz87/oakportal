@@ -1,47 +1,7 @@
 [
   {
-    "path": "src/lib/sharepoint/",
-    "reason": "Owner decision: SharePoint upload client, built and tested but wired to no screen or job yet."
-  },
-  {
-    "path": "src/server/connectors/load-sharepoint-settings.ts",
-    "reason": "Owner decision: reads the SharePoint connector settings for the unwired SharePoint client."
-  },
-  {
-    "path": "src/server/fx/",
-    "reason": "Owner decision: exchange-rate lookup, conversion and MAS rate sync, built and tested but not called by any screen or job yet."
-  },
-  {
-    "path": "src/server/companies/add-charge.ts",
-    "reason": "Owner decision: add a charge to a company; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/update-charge.ts",
-    "reason": "Owner decision: edit a company charge; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/add-company-note.ts",
-    "reason": "Owner decision: add a company note; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/update-company-note.ts",
-    "reason": "Owner decision: edit a company note; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/add-former-name.ts",
-    "reason": "Owner decision: add a former company name; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/update-officer.ts",
-    "reason": "Owner decision: edit an officer; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/update-shareholder.ts",
-    "reason": "Owner decision: edit a shareholder; no screen calls it yet."
-  },
-  {
-    "path": "src/server/companies/upsert-share-capital.ts",
-    "reason": "Owner decision: set share capital; no screen calls it yet."
+    "path": "src/lib/sharepoint/clear-token-cache.ts",
+    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the SharePoint connector test)."
   },
   {
     "path": "src/server/billing/fee-templates/delete-fee-template.ts",

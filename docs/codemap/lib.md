@@ -767,40 +767,17 @@ src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
 src/lib/mcp/token/token-status.ts — active, expired or revoked status
 src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups (includes the onboarding tools)
 src/lib/mcp/tool-types.ts — tool definition and state types
-src/lib/sharepoint/assert-fragment-size.ts — fragment size rule (320 KiB multiple, under 60 MiB)
-src/lib/sharepoint/build-client-folder-path.ts — Clients/company/subfolders path
 src/lib/sharepoint/cache-key-of.ts — cache key from tenant, client and secret fingerprint
-src/lib/sharepoint/chunk-ranges.ts — splits a file into fragment ranges
 src/lib/sharepoint/clear-token-cache.ts — clears cached tokens
-src/lib/sharepoint/content-range-header.ts — Content-Range value
-src/lib/sharepoint/create-child-folder.ts — creates a folder, or returns the existing one
-src/lib/sharepoint/create-upload-session.ts — opens an upload session
-src/lib/sharepoint/drive-item-path.ts — Graph path of a drive item
-src/lib/sharepoint/drive-item-schema.ts — driveItem zod schema and type
-src/lib/sharepoint/encode-path-segments.ts — encodes and joins path segments
-src/lib/sharepoint/ensure-client-folder-path.ts — ensures Clients/company folder
-src/lib/sharepoint/ensure-folder-path.ts — creates missing folders top down
 src/lib/sharepoint/fetch-graph-token.ts — client-credentials token request
-src/lib/sharepoint/get-drive-item-by-path.ts — item at a path or null
 src/lib/sharepoint/get-graph-token.ts — cached or fresh token
 src/lib/sharepoint/graph-constants.ts — Graph URLs, upload limits, root folder name
 src/lib/sharepoint/graph-error.ts — Graph error with status and fixed message
 src/lib/sharepoint/graph-request.ts — authorised Graph call
-src/lib/sharepoint/join-drive-path.ts — folder path plus sanitised file name
-src/lib/sharepoint/list-drive-children.ts — lists children with paging
-src/lib/sharepoint/parse-drive-item.ts — validates an item response
-src/lib/sharepoint/put-fragment.ts — PUTs one fragment without a bearer token
 src/lib/sharepoint/read-cached-token.ts — cached token or null
-src/lib/sharepoint/resolve-drive-id.ts — configured or site default library
-src/lib/sharepoint/sanitize-and-paths.test.ts — name, path and chunk tests
-src/lib/sharepoint/sanitize-folder-name.ts — makes a name SharePoint-safe
 src/lib/sharepoint/sharepoint-settings.ts — settings type
 src/lib/sharepoint/token-cache.test.ts — cache and token request tests
 src/lib/sharepoint/token-store.ts — in-memory token map
-src/lib/sharepoint/upload-and-folders.test.ts — upload and folder creation tests with mocked fetch
-src/lib/sharepoint/upload-file.ts — chooses small or large upload
-src/lib/sharepoint/upload-large-file.ts — uploads through a session, fragment by fragment
-src/lib/sharepoint/upload-small-file.ts — one simple PUT up to 4 MiB
 src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry margin
 
 ## prisma/schema

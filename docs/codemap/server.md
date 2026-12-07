@@ -49,9 +49,6 @@ src/server/communication/propose-communication.ts — Creates a pending proposal
 src/server/communication/schemas.ts — Zod schemas and channel and direction lists for communications
 
 ## src/server/companies
-src/server/companies/add-charge.ts — Service: adds a charge to a company
-src/server/companies/add-company-note.ts — Service: adds a note to a company
-src/server/companies/add-former-name.ts — Service: adds a former name to a company
 src/server/companies/add-officer.ts — Service: adds an officer to a company
 src/server/companies/add-shareholder.ts — Service: adds a shareholder to a company
 src/server/companies/assert-contact-exists.ts — Checks a linked contact exists in the workspace
@@ -83,12 +80,7 @@ src/server/companies/set-company-address.ts — Service: sets a company address 
 src/server/companies/set-company-stage.ts — Service: moves a company to a new stage
 src/server/companies/soft-delete-company.ts — Service: soft-deletes a company
 src/server/companies/to-plain.ts — Makes a row safe to return (BigInt and Decimal become strings)
-src/server/companies/update-charge.ts — Service: updates a company charge
-src/server/companies/update-company-note.ts — Service: updates a company note
 src/server/companies/update-company.ts — Service: updates company fields, and optionally owner, registered address and paid-up capital, in one transaction; clearing a set year end needs a reason (5 to 200 characters) that goes into the audit entry
-src/server/companies/update-officer.ts — Service: updates an officer
-src/server/companies/update-shareholder.ts — Service: updates a shareholder
-src/server/companies/upsert-share-capital.ts — Service: creates or updates a company's share capital
 src/server/companies/without-id-secrets.ts — Removes ID number ciphertext and hash from a row
 src/server/companies/write-company-address.ts — Writes a current address inside a transaction (history kept, optional skip when unchanged)
 src/server/companies/full-address-of.ts — One-line Singapore address from address parts
@@ -923,7 +915,6 @@ src/server/connectors/list-connector-usage.ts — usage log rows
 src/server/connectors/list-connectors.ts — lists redacted connectors
 src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
 src/server/connectors/load-default-connector.ts — default enabled connector of a type
-src/server/connectors/load-sharepoint-settings.ts — validated SharePoint settings of the default connector
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed

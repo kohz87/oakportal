@@ -428,11 +428,6 @@ src/server/coa/would-create-cycle.test.ts — Tests for would create cycle (char
 src/server/coa/would-create-cycle.ts — Would create cycle (chart of accounts).
 src/server/coa/assert-unique-account-code.ts — Refuses an account code already used anywhere in the chart
 src/server/fx/assert-person-write.ts — Assert person write (exchange rates).
-src/server/fx/convert-amount.ts — Convert amount (exchange rates).
-src/server/fx/convert-cents-by-inverse.test.ts — Tests for convert cents by inverse (exchange rates).
-src/server/fx/convert-cents-by-inverse.ts — Convert cents by inverse (exchange rates).
-src/server/fx/convert-cents-by-rate.test.ts — Tests for convert cents by rate (exchange rates).
-src/server/fx/convert-cents-by-rate.ts — Convert cents by rate (exchange rates).
 src/server/fx/create-manual-rate.ts — Create manual rate (exchange rates).
 src/server/fx/delete-manual-rate.ts — Delete manual rate (exchange rates).
 src/server/fx/divide-round-half-up.test.ts — Tests for divide round half up (exchange rates).
@@ -440,23 +435,6 @@ src/server/fx/divide-round-half-up.ts — Divide round half up (exchange rates).
 src/server/fx/inverse-rate-scaled.test.ts — Tests for inverse rate scaled (exchange rates).
 src/server/fx/inverse-rate-scaled.ts — Inverse rate scaled (exchange rates).
 src/server/fx/list-rates.ts — List rates to SGD with search, filters and the latest-per-currency view, worked out in the database
-src/server/fx/load-rate-candidates.ts — Load rate candidates (exchange rates).
-src/server/fx/lookup-rate-to-sgd.ts — Lookup rate to sgd (exchange rates).
-src/server/fx/mas/mas-currency-map.ts — Mas currency map (MAS rate feed).
-src/server/fx/mas/mas-envelope-schema.ts — Mas envelope schema (MAS rate feed).
-src/server/fx/mas/mas-period-end.test.ts — Tests for mas period end (MAS rate feed).
-src/server/fx/mas/mas-period-end.ts — Mas period end (MAS rate feed).
-src/server/fx/mas/mas-rate-types.ts — Mas rate types (MAS rate feed).
-src/server/fx/mas/mas-record-rates.ts — Mas record rates (MAS rate feed).
-src/server/fx/mas/parse-mas-daily.test.ts — Tests for parse mas daily (MAS rate feed).
-src/server/fx/mas/parse-mas-daily.ts — Parse mas daily (MAS rate feed).
-src/server/fx/mas/parse-mas-monthly.test.ts — Tests for parse mas monthly (MAS rate feed).
-src/server/fx/mas/parse-mas-monthly.ts — Parse mas monthly (MAS rate feed).
-src/server/fx/pick-rate.test.ts — Tests for pick rate (exchange rates).
-src/server/fx/pick-rate.ts — Pick rate (exchange rates).
-src/server/fx/preferred-rate-type.test.ts — Tests for preferred rate type (exchange rates).
-src/server/fx/preferred-rate-type.ts — Preferred rate type (exchange rates).
-src/server/fx/rate-candidate.ts — Rate candidate (exchange rates).
 src/server/fx/rate-preference.ts — Rate preference (exchange rates).
 src/server/fx/rate-scale.ts — Rate scale (exchange rates).
 src/server/fx/rate-source-label.test.ts — Tests for rate source label (exchange rates).
@@ -466,7 +444,6 @@ src/server/fx/rate-text-to-scaled.ts — Rate text to scaled (exchange rates).
 src/server/fx/scaled-to-rate-text.test.ts — Tests for scaled to rate text (exchange rates).
 src/server/fx/scaled-to-rate-text.ts — Scaled to rate text (exchange rates).
 src/server/fx/schemas.ts — Zod input schemas for exchange rates.
-src/server/fx/sync-mas-rates.ts — Sync mas rates (exchange rates).
 src/server/fx/to-rate-dto.ts — To rate dto (exchange rates).
 src/server/fx/update-manual-rate.ts — Update manual rate (exchange rates).
 src/server/fx/build-rate-where.ts — The where clause for the rates list (filters and search)
