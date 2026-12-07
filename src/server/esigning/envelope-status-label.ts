@@ -10,5 +10,5 @@ const LABELS: Record<string, string> = {
 };
 
 export function envelopeStatusLabel(status: string): string {
-  return LABELS[status] ?? status;
+  return Object.hasOwn(LABELS, status) ? LABELS[status]! : status;
 }

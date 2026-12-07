@@ -1198,3 +1198,11 @@ src/lib/version/release-tags.test.ts — Tests for tag parsing, version comparis
 src/lib/version/update-check-types.ts — Types for the update check answer and its fetcher, and the "Couldn't reach GitHub" text
 src/lib/version/update-checker.test.ts — Tests for every update status, the cache and one-minute guard, size cap, timeout and failures
 src/lib/version/update-settings.test.ts — Tests for the update check's environment settings
+src/lib/time/money.invariants.test.ts — Money invariants: cents and amount text, shown money, percentages
+src/lib/time/calendar.invariants.test.ts — Calendar invariants checked for every day 2000 to 2100: date text, Singapore day, months, holidays, business days
+src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
+src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
+src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
+src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
+src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
+src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details

@@ -572,3 +572,5 @@ src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and docu
 src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
 src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited
 src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips
+src/server/fx/fx-rates.invariants.test.ts — Rate arithmetic invariants: rounding, scaled text, inverse rate, manual rate form
+src/server/tasks/state-machines.invariants.test.ts — State machine invariants for tasks and document requests, deadline timing, request expiry and rate age

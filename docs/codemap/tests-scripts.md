@@ -921,3 +921,6 @@ tests/integration/generated-document-imported-word.test.ts — Tests for the Wor
 tests/integration/word-template-person-answers.test.ts — Tests for per-person answers for a Word template.
 tests/migration/template-files/generated-files.test.ts — Tests for collectGeneratedAssets.
 scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The Word file each generated document of the source workspace points at.
+tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
+tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
+tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
