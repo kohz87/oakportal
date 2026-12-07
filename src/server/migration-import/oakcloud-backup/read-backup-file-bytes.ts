@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { BackupImportError } from "./backup-import-error";
 import { FILE_ENTRY_PREFIX } from "./constants";
 import type { FullBackupManifest } from "./manifest-schema";
-import { sha256Hex } from "./sha256-hex";
+import { sha256Hex } from "@/server/vault/sha256-hex";
 import { splitSafePath } from "./split-safe-path";
 
 // Reads one stored file by its manifest key. The key must be listed in the manifest; the bytes must match its size and SHA-256.

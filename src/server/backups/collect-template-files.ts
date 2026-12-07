@@ -1,6 +1,6 @@
 import { getStorageProvider } from "@/lib/storage/get-storage-provider";
 import { templateFileEntryName } from "@/lib/backup/template-file-entry-name";
-import { sha256Hex } from "@/server/migration-import/oakcloud-backup/sha256-hex";
+import { sha256Hex } from "@/server/vault/sha256-hex";
 import { collectTemplateAssets } from "@/server/migration-import/template-files/collect-template-assets";
 import { isGeneratedAssetKey } from "@/server/migration-import/template-files/is-generated-asset-key";
 import type { TemplateAssetRef } from "@/server/migration-import/template-files/template-file-types";

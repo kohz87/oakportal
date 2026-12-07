@@ -1,4 +1,4 @@
-import { isRecord } from "./is-record";
+import { isRecord } from "@/lib/db/is-record";
 import { isWholeInRange } from "./is-whole-in-range";
 import { DEFAULT_SIMPLE_EXPRESSION, type SimpleExpressionDraft } from "./simple-expression-draft";
 import { simpleSourceFrom } from "./simple-source-from";

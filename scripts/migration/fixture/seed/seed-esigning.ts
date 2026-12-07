@@ -2,7 +2,7 @@ import type { Client } from "pg";
 import { fxid, NOW, TENANT_ID } from "../lib/fixture-ids";
 import { insertRows, type Row } from "../lib/insert-rows";
 import { makeSamplePdf } from "../lib/make-sample-pdf";
-import { sha256Hex as sha256 } from "../lib/sha256-hex";
+import { sha256Hex as sha256 } from "../../../../src/server/vault/sha256-hex";
 import { writeFixtureUpload } from "../lib/write-fixture-upload";
 
 /** One completed two-signer envelope with fields, values, an event chain and issued PDFs. */

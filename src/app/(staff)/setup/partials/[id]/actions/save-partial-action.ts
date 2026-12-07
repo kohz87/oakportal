@@ -6,7 +6,7 @@ import { formatDateTime } from "@/lib/time/format";
 import { savePartialDraft } from "@/server/templates/save-partial-draft";
 import { updatePartial } from "@/server/templates/update-partial";
 import { actionErrorState } from "../../../_lib/action-error-state";
-import { echoFormValues } from "../../../_lib/echo-form-values";
+import { echoFormValues } from "@/app/(staff)/_shared/echo-form-values";
 import { formText } from "../../../_lib/form-text";
 import { parseJsonField } from "../../../_lib/parse-json-field";
 import type { TemplateActionState } from "../../../_lib/template-action-state";

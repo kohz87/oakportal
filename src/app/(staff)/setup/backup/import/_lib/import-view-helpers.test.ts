@@ -4,7 +4,6 @@ import { formatReportDate } from "./format-report-date";
 import { parseUploadResponse } from "./parse-upload-response";
 import { progressView } from "./progress-view";
 import { importStatusView } from "./import-status-view";
-import { reportTotals } from "./report-totals";
 
 describe("import page helpers", () => {
   it("reads the upload answer and falls back to a plain sentence", () => {
@@ -34,16 +33,6 @@ describe("import page helpers", () => {
     expect(importErrorText(null)).toBeNull();
     expect(importErrorText("interrupted")).toContain("interrupted");
     expect(importErrorText("something_else")).toContain("did not finish");
-  });
-
-  it("totals the module counts of a report", () => {
-    const totals = reportTotals({
-      workspaces: [
-        { id: "w1", name: "Kopi Lane Holdings", slug: "kopi", modules: [{ module: "contacts", read: 5, written: 4, skipped: 1, warnings: ["x"] }] },
-        { id: "w2", name: "Harbourline Logistics", slug: "harbour", modules: [{ module: "tasks", read: 2, written: 2, skipped: 0, warnings: [] }] },
-      ],
-    } as never);
-    expect(totals).toEqual({ read: 7, written: 6, skipped: 1, warnings: 1 });
   });
 
   it("formats a report date in Singapore time, or keeps text that is not a date", () => {

@@ -530,7 +530,6 @@ src/server/esigning/public/verify-access-code.ts — atomic attempt counting bef
 src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
 src/server/esigning/public/build-clean-png.ts — rebuilds a PNG from IHDR, IDAT and IEND only.
 src/server/esigning/public/check-png-header.ts — enforces the 8-bit RGBA, non-interlaced, 2000×1000 header rule.
-src/server/esigning/public/concat-bytes.ts — joins byte arrays.
 src/server/esigning/public/encode-rgba-png.ts — writes an 8-bit RGBA PNG from raw pixels.
 src/server/esigning/public/load-signer-document-file.ts — returns a signer's original PDF when the access rules and hash check pass.
 src/server/esigning/public/normalise-signature-png.test.ts — unit tests for the signature PNG rules.
@@ -754,8 +753,6 @@ src/server/intake/apply-outcome.ts — What an apply run achieved: all, some or 
 src/server/intake/apply-proposal.ts — Applies accepted fields through appliers
 src/server/intake/approve-agent-proposal.ts — Approves agent item with an applier
 src/server/intake/assert-person-decision.ts — Only a signed-in person decides intake items
-src/server/intake/build-id-number-value.test.ts — Tests for ID value
-src/server/intake/build-id-number-value.ts — The stored form of an ID number in a proposal: the mask for display and the encrypted payload for the applier
 src/server/intake/claim-pending-proposal.ts — Claims a pending proposal (APPROVED while applying) so two clicks cannot apply it twice
 src/server/intake/company-names.ts — Company names for a list of proposals
 src/server/intake/count-pending-intake.ts — Pending intake items, and those from agents, for the tab and dock badges
@@ -778,7 +775,6 @@ src/server/intake/extraction/parse-bizfile-reply.test.ts — Tests for reply par
 src/server/intake/extraction/parse-bizfile-reply.ts — Strict reply parser
 src/server/intake/extraction/record-bizfile-extraction.ts — Saves reading and proposal
 src/server/intake/extraction/record-failed-extraction.ts — Saves failed extraction
-src/server/intake/extraction/singapore-day-key.ts — Singapore calendar day key
 src/server/intake/extraction/to-nullable-json.ts — JsonNull for null Json values
 src/server/intake/extraction/mask-id-numbers.test.ts — tests for the masking rules and the strings that must survive.
 src/server/intake/extraction/mask-id-numbers.ts — masks NRIC/FIN and labelled passport numbers before text goes to the AI model.
@@ -798,6 +794,7 @@ src/server/intake/load-pending-proposal.ts — The proposal with its fields, whe
 src/server/intake/merge-apply-result.ts — Stores apply result beside changes
 src/server/intake/parse-intake-kind-param.ts — Reads the ?source= search parameter
 src/server/intake/read-id-number-value.ts — Returns the clear ID number for the applier only
+src/server/intake/read-id-number-value.test.ts — Tests that the applier reads the clear ID number back and refuses a value with no encrypted part
 src/server/intake/read-intake-flags.ts — Reads flags from changes
 src/server/intake/reject-proposal.ts — Reject an item and its fields
 src/server/intake/release-proposal-claim.ts — Puts a claimed proposal back to PENDING when nothing could be applied, so a person can try again
@@ -1352,7 +1349,6 @@ src/server/vault/financial/financial-values-from-row.ts — The stored reading i
 src/server/vault/financial/fit-image-to-page.test.ts — Tests for fitImageToPage
 src/server/vault/financial/fit-image-to-page.ts — Places an image centred on an A4 page (in points), scaled down to fit inside the margin and never enlarged
 src/server/vault/financial/flags-to-json.ts — Totals findings as the Json column stores them (always a list, empty when everything agrees)
-src/server/vault/financial/form-text.ts — A text field from form data, trimmed; null when it is absent or blank
 src/server/vault/financial/get-financial-extraction.ts — The financial reading of a document for the review screen, or null when there is none yet
 src/server/vault/financial/line-amount-cents.test.ts — Tests for lineAmountCents
 src/server/vault/financial/line-amount-cents.ts — Amount of one line: quantity times unit price, in cents, rounded half away from zero
@@ -1932,7 +1928,6 @@ src/server/migration-import/template-files/collect-template-assets.ts — Every 
 src/server/migration-import/template-files/is-template-asset-key.ts — True for a key inside the workspace template folders.
 src/server/migration-import/template-files/copy-template-asset.ts — Copies one template file to its recorded key if missing and matching.
 src/server/migration-import/template-files/copy-template-assets.ts — Copies a set of template files once each and counts the outcomes.
-src/server/migration-import/template-files/add-template-file-counts.ts — Adds two sets of template file counts.
 src/server/migration-import/template-files/backup-workspaces-note.ts — The note line that keeps the backup's workspace ids (no names)
 src/server/migration-import/template-files/describe-template-file-counts.ts — One plain-English sentence for template file counts.
 src/server/migration-import/template-files/template-files-restore-result.ts — Result type of a template files restore.

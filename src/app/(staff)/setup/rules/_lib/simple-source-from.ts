@@ -1,4 +1,4 @@
-import { isRecord } from "./is-record";
+import { isRecord } from "@/lib/db/is-record";
 import type { SimpleSource } from "./simple-expression-draft";
 
 const FIELD_SOURCES: readonly SimpleSource[] = ["financialYearEnd", "accountsDueDate", "incorporationDate"];

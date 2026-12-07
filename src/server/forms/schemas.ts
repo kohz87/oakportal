@@ -10,8 +10,6 @@ const text = (max: number) => z.string().trim().max(max);
 const idField = z.string().trim().min(1).max(64);
 const choiceList = z.array(z.string().trim().min(1).max(200)).max(200);
 
-export const formIdSchema = idField;
-
 export const createFormSchema = z.object({
   title: z.string().trim().min(1, "Give the form a name.").max(200),
   description: text(2000).optional(),

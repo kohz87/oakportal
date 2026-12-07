@@ -1,6 +1,6 @@
 import { deflateSync } from "node:zlib";
 import { encodePngChunk, PNG_SIGNATURE } from "./png-chunk";
-import { concatBytes } from "./concat-bytes";
+import { concatBytes } from "@/lib/backup/tar/concat-bytes";
 
 const BYTES_PER_PIXEL = 4;
 

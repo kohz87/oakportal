@@ -5,7 +5,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { formatDateTime } from "@/lib/time/format";
 import { updateTemplate } from "@/server/templates/update-template";
 import { actionErrorState } from "../../../_lib/action-error-state";
-import { echoFormValues } from "../../../_lib/echo-form-values";
+import { echoFormValues } from "@/app/(staff)/_shared/echo-form-values";
 import { formText } from "../../../_lib/form-text";
 import { parseJsonField } from "../../../_lib/parse-json-field";
 import type { TemplateActionState } from "../../../_lib/template-action-state";

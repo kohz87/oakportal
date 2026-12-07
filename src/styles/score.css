@@ -8,10 +8,6 @@
 .greet h1{font-size:38px;letter-spacing:-.035em}
 .greet p{margin:8px 0 0;font-size:16px;color:var(--muted)}
 .hero-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px;align-items:center;padding:26px 30px;border-radius:24px;background:linear-gradient(100deg,light-dark(#FFF3F0,#2A1715) 0%,light-dark(rgba(255,255,255,.94),rgba(23,23,27,.94)) 58%);box-shadow:0 0 0 1px light-dark(#F6D9D2,#4A2620),0 12px 32px light-dark(rgba(220,59,38,.07),rgba(0,0,0,.3))}
-.hsteps{display:flex;max-width:600px;margin-top:20px}
-.hs{flex:1;min-width:0}.hs .ln{display:flex;align-items:center}.hs .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:var(--ink);color:var(--onOak)}.hs .c.todo{background:var(--card);box-shadow:inset 0 0 0 2px var(--red)}
-.hs .bar2{flex:1;height:2px;background:var(--ink);margin:0 8px}.hs .bar2.todo{background:var(--hair)}
-.hs .t{font-size:13.5px;margin-top:9px;color:var(--muted);font-weight:500;padding-right:8px}.hs .t.todo{color:var(--red);font-weight:600}
 .sbox{background:var(--card);border-radius:20px;box-shadow:0 0 0 1px light-dark(#E9E3FB,#3A2F5C),0 6px 20px light-dark(rgba(91,33,182,.07),rgba(0,0,0,.3));padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .sbox.plain{box-shadow:var(--shadow)}
 .sbox-h{display:flex;align-items:center;gap:10px}.sbox-h b{font-size:14.5px;font-weight:600;display:block}.sbox-h div>span{font-size:12.5px;color:var(--muted)}

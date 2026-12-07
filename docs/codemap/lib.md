@@ -379,8 +379,6 @@ src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
 src/lib/labels/audit-action-word.test.ts — tests for it
 src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
-src/lib/labels/short-filing-name.ts — a filing name without its bracketed detail
-src/lib/labels/short-filing-name.test.ts — tests for shortFilingName
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through
 src/lib/labels/channel-label.test.ts — Tests for channel-label
@@ -699,7 +697,6 @@ src/lib/templates/template-field-refs.test.ts — tests for template field refs
 src/lib/templates/template-field-refs.ts — The field keys a person fills in: tokens that are not repeat-item fields ("officer.name") and not partials
 src/lib/templates/template-page-css.ts — Print styles for a template page. Page size and margins are set by the PDF renderer
 src/lib/templates/template-partial-keys.ts — The partial reference names used in a template document, without repeats
-src/lib/templates/template-placeholders.ts — Every field and partial reference in a template, in first-seen order, without repeats
 src/lib/templates/tiptap-types.ts — Minimal shape of tiptap (ProseMirror) JSON as stored in contentJson
 src/lib/templates/walk-path.ts — Walks the remaining segments of a path through nested objects; undefined when a segment is missing
 src/lib/templates/word-template-notes.ts — The label, hint and refusal text for Oakcloud Word templates
@@ -730,7 +727,6 @@ src/lib/backup/backup-format.ts — Fixed names and types of a workspace backup 
 src/lib/backup/backup-models.ts — Models that a backup leaves out
 src/lib/backup/backup-units.test.ts — Backup units tests
 src/lib/backup/build-manifest.ts — The manifest for a backup: the format version, the schema migration it was taken at, the row count per model
-src/lib/backup/count-ndjson-rows.ts — The number of non-empty lines in an NDJSON entry
 src/lib/backup/data-entry-name.ts — The archive entry that holds one model's rows, one JSON object per line
 src/lib/backup/encode-json-bytes.ts — A value as pretty JSON bytes (UTF-8)
 src/lib/backup/encode-ndjson.ts — One JSON object per line, UTF-8

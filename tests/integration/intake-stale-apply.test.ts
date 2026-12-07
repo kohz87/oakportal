@@ -2,7 +2,7 @@ import "./load-test-env";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db/client";
 import { applyProposal } from "@/server/intake/apply-proposal";
-import { buildIdNumberValue } from "@/server/intake/build-id-number-value";
+import { buildIdNumberValue } from "@/server/forms/build-id-number-value";
 import { decideProposalField } from "@/server/intake/decide-proposal-field";
 import { getIntakeItem } from "@/server/intake/get-intake-item";
 import { createContact } from "@/server/contacts/create-contact";

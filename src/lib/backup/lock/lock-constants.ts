@@ -17,5 +17,4 @@ export const FILE_KEY_INFO = "oakportal backup file key v1";
 export const ARGON2_VERIFIER = { memorySize: 65536, iterations: 3, parallelism: 1, hashLength: 32 } as const;
 // A stored verifier may come from an older release with weaker settings; these bounds only stop absurd values.
 export const ARGON2_VERIFY_MAX = { memorySize: 262144, iterations: 12, parallelism: 8 } as const;
-export const LOCKED_BACKUP_EXTENSION = ".oakbackup";
 export const LOCKED_BACKUP_MIME_TYPE = "application/x-oakportal-backup";

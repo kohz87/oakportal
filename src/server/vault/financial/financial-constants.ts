@@ -1,6 +1,5 @@
 // Shared limits and messages for the financial reading of vault documents.
 export const FINANCIAL_PURPOSE = "vault-financial-extraction";
-export const FINANCIAL_PROMPT_VERSION = "vault-financial-v1";
 // Two amounts within this many cents count as equal (rounding of quantity times unit price).
 export const LINE_TOLERANCE_CENTS = BigInt(1);
 export const MAX_LINES = 200;

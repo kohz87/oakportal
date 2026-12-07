@@ -8,7 +8,7 @@ import { updateCompany } from "@/server/companies/update-company";
 import { readFyeChange } from "../_lib/read-fye-change";
 import { readFyeClearReason } from "../_lib/read-fye-clear-reason";
 import type { CompanyActionState } from "../_lib/company-action-state";
-import { echoFormValues } from "../_lib/echo-form-values";
+import { echoFormValues } from "@/app/(staff)/_shared/echo-form-values";
 import { readCompanyFormInput } from "../_lib/read-company-form-input";
 import { toCompanyActionState } from "../_lib/to-company-action-state";
 
