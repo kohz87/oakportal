@@ -1209,3 +1209,11 @@ src/lib/labels/labels.regressions.test.ts — Property tests for plurals and rea
 src/lib/score/score.regressions.test.ts — Property tests for the Ask Score question id and the trigger origins
 src/lib/sort/sort.regressions.test.ts — Property tests for sorting, selection pruning, paging and id chunks
 src/lib/validation/validation.regressions.test.ts — Property tests for shareholding total, SSIC, name match, choices, date range and reveal reason
+src/lib/time/money.invariants.test.ts — Money invariants: cents and amount text, shown money, percentages
+src/lib/time/calendar.invariants.test.ts — Calendar invariants checked for every day 2000 to 2100: date text, Singapore day, months, holidays, business days
+src/lib/sort/sort.invariants.test.ts — Sorting and paging invariants
+src/lib/crypto/id-number/id-number.invariants.test.ts — ID number masking, check letter and normalising invariants
+src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, links, sanitiser, CSV cells, download headers, file names
+src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
+src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
+src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details

@@ -53,3 +53,4 @@ docs/DEPLOY.md — How to build and start the staff and public processes; the se
 docs/PROJECT-NOTES.md — In-repo pointer to the plan, decision log and handover, plus the decisions that affect code and the npm audit assessment
 docs/bugs/fixed-bugs-1.md — Every bug fixed in commits 1 to 67, one line each, with the test that pins it or why it cannot be tested
 docs/bugs/fixed-bugs-2.md — Bugs fixed in commits 68 to 123 of main and the test that pins each one
+docs/INVARIANTS.md — Rules the code assumes, how each was checked, and the counterexamples found

@@ -17,7 +17,7 @@ const ACTIONS: Record<string, PermissionAction> = {
 };
 
 export function toPermissionAction(action: PermissionActionInput): PermissionAction {
-  const mapped = ACTIONS[action];
+  const mapped = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined;
   if (!mapped) {
     throw new Error("Unknown permission action: " + String(action));
   }
