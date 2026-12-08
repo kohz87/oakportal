@@ -4,8 +4,9 @@ import type { DriveItem } from "@/lib/sharepoint/drive-item-types";
 import { ensureFolderPath } from "@/lib/sharepoint/ensure-folder-path";
 import { getDriveItem } from "@/lib/sharepoint/get-drive-item";
 import { libraryPathLength } from "@/lib/sharepoint/library-path-length";
-import { AD_HOC_FOLDER_NAME, SIGNED_FOLDER_NAME } from "@/lib/sharepoint/sharepoint-constants";
+import { AD_HOC_FOLDER_NAME } from "@/lib/sharepoint/sharepoint-constants";
 import { FilingNeedsReview } from "./filing-needs-review";
+import { filingFolderSegments } from "./filing-folder-segments";
 
 export interface FilingDestination {
   folderId: string;
@@ -26,14 +27,16 @@ export async function resolveFilingDestination(access: DriveAccess, row: Esignin
     folderPathLength: libraryPathLength(folder) ?? libraryPathLength((await getDriveItem(access, folder.id)) ?? folder),
     rerouted,
   });
-  const year = row.intendedRelativePath?.split("/").pop() ?? "";
-  if (!/^\d{4}$/.test(year)) throw new FilingNeedsReview("The folder year of this filing is not valid.");
+  const segments = filingFolderSegments(row);
   if (row.orphanDriveId !== "" && row.orphanDriveId !== access.driveId) throw new FilingNeedsReview("The library now set up is not the one this filing was queued for. Retry sends it to the library now set up.");
   if (row.destinationKind === "INTENDED" && row.intendedCompanyFolderId) {
     if (row.intendedCompanyDriveId !== access.driveId) throw new FilingNeedsReview("The company folder is in another library than the one now set up.");
     const company = await getDriveItem(access, row.intendedCompanyFolderId);
-    if (company?.folder) return await destinationOf(await ensureFolderPath(access, company.id, [SIGNED_FOLDER_NAME, year]), false);
-    return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, year]), true);
+    if (company?.folder) return await destinationOf(await ensureFolderPath(access, company.id, segments), false);
+    // A generated document is never filed under Ad hoc signing: a person decides when its company's folder is gone.
+    if (row.generatedDocumentId) throw new FilingNeedsReview("The company's folder is no longer in SharePoint. Link the company to a folder again, then Retry.");
+    return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, segments[segments.length - 1]]), true);
   }
-  return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, year]), false);
+  if (row.generatedDocumentId) throw new FilingNeedsReview("This filing has no company folder to go into.");
+  return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, segments[segments.length - 1]]), false);
 }

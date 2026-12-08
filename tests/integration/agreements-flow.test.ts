@@ -13,6 +13,11 @@ import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-
 import { terminateAgreement } from "@/server/agreements/terminate-agreement";
 import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
 import { listCompanyAgreements } from "@/server/agreements/list-company-agreements";
+import { clearTokenCache } from "@/lib/graph/clear-token-cache";
+import { linkCompanyFolder } from "@/server/sharepoint/link-company-folder";
+import { installFakeDrive } from "../helpers/fake-drive/install-fake-drive";
+import { expectAllScripted } from "../helpers/fake-graph/expect-all-scripted";
+import { makeSharePointConnector } from "./helpers/make-sharepoint-connector";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
 import { makeServiceCatalog } from "./helpers/make-service-catalog";
@@ -49,6 +54,7 @@ const GRANTS: [string, PermissionAction][] = [
   ["esigning", "READ"],
   ["esigning", "UPDATE"],
   ["esigning", "APPROVE"],
+  ["companies", "UPDATE"],
 ];
 
 beforeAll(() => {
@@ -200,6 +206,70 @@ describe("service agreements", () => {
       expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("CANCELLED");
       await expect(activateAgreement(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow(/cancelled/);
     } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  // SharePoint on, the company linked to a folder, the letter drafted and rendered.
+  async function withSharePoint(label: string) {
+    const t = await setup(label);
+    await makeSharePointConnector(t.ws.id);
+    const { drive } = installFakeDrive();
+    const folder = drive.addFolder(drive.addFolder(drive.rootId, "Clients").id, "Kopi Lane Holdings Pte Ltd");
+    await linkCompanyFolder(t.ctx, { companyId: t.primary.id, folderItemId: folder.id });
+    const draft = await createAgreementDraft(t.ctx, t.draftInput);
+    await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
+    return { t, draft };
+  }
+  const letterRows = (workspaceId: string, documentId: string) => db.esigningSharePointFiling.findMany({ where: { workspaceId, generatedDocumentId: documentId } });
+
+  it("queues no SharePoint filing for the letter when it is sent for signing", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-send");
+    try {
+      await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      expect((await db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } })).status).toBe("FINALIZED");
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("queues the letter's filing when the agreement is activated by hand, also after a voided envelope", async () => {
+    const direct = await withSharePoint("agreements-sp-manual");
+    try {
+      await activateAgreement(direct.t.ctx, { agreementId: direct.draft.agreementId });
+      expect(await letterRows(direct.t.ws.id, direct.draft.generatedDocumentId)).toHaveLength(1);
+    } finally {
+      await deleteTestWorkspace(db, direct.t.ws.id);
+    }
+    const { t, draft } = await withSharePoint("agreements-sp-void");
+    try {
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      const rows = await letterRows(t.ws.id, draft.generatedDocumentId);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ status: "PENDING", generatedRevision: (await db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } })).revision });
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("does not file the unsigned letter when it is activated by hand after its envelope completed", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-done");
+    try {
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED" } });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
       await deleteTestWorkspace(db, t.ws.id);
     }
   });

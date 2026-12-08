@@ -7,6 +7,7 @@ import { FilingNeedsReview } from "./filing-needs-review";
 // The signed PDF this filing was queued for: the issued copy with the fingerprint recorded at queue time. A copy that is gone or changed is
 // not filed (a person decides), so what reaches SharePoint is always exactly what was signed.
 export async function readSignedCopy(ctx: Ctx, row: EsigningSharePointFiling): Promise<Uint8Array> {
+  if (!row.envelopeId || !row.envelopeDocumentId) throw new FilingNeedsReview("This filing is not for a signed copy.");
   const artifact = await getScopedDb(ctx).esigningIssuedArtifact.findFirst({
     where: { envelopeId: row.envelopeId, documentId: row.envelopeDocumentId, kind: "SIGNED_DOCUMENT", sha256: row.sourceSignedHash ?? "" },
     select: { storedFileId: true, byteSize: true },

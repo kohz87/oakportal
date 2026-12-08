@@ -6,7 +6,10 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 
 export interface FilingListRow {
   id: string;
-  envelopeId: string;
+  /** The envelope the signed copy belongs to; null for a generated document. */
+  envelopeId: string | null;
+  /** The generated document this filing was queued for; null for a signed copy. */
+  generatedDocumentId: string | null;
   documentTitle: string;
   companyName: string | null;
   destination: string;
@@ -19,8 +22,8 @@ export interface FilingListRow {
 const OPEN: EsigningSharePointFilingStatus[] = ["PENDING", "PROCESSING", "FAILED_RETRYABLE", "FAILED_PERMANENT", "REVIEW_REQUIRED"];
 const SHOWN = 50;
 
-// The signed copies still on their way to SharePoint or stuck: waiting, being filed, waiting for another try, given up, or needing a person. Filed
-// copies and ones a person already resolved are not listed. For staff who can read e-signing.
+// The signed copies and finalised generated documents still on their way to SharePoint or stuck: waiting, being filed, waiting for another try, given up, or needing a person. Filed
+// ones and ones a person already resolved are not listed. For staff who can read e-signing.
 export async function listSharePointFilings(ctx: Ctx): Promise<FilingListRow[]> {
   await requirePermission(ctx, "esigning", "read");
   const rows = await getScopedDb(ctx).esigningSharePointFiling.findMany({
@@ -31,6 +34,7 @@ export async function listSharePointFilings(ctx: Ctx): Promise<FilingListRow[]> 
   return rows.map((row) => ({
     id: row.id,
     envelopeId: row.envelopeId,
+    generatedDocumentId: row.generatedDocumentId,
     documentTitle: row.documentTitleSnapshot,
     companyName: row.companyNameSnapshot,
     destination: row.destinationKind === "ORPHAN" ? "Ad hoc signing" : "Company folder",

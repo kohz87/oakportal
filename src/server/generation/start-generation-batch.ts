@@ -61,6 +61,7 @@ export async function startGenerationBatch(ctx: Ctx, input: unknown) {
           workspaceId,
           templateId: planned.template.id,
           templateVersion: planned.template.version,
+          sharePointRelativeFolderPathSnapshot: planned.template.sharePointRelativeFolderPath,
           companyId: planned.company.id,
           title: planned.title,
           content: "",

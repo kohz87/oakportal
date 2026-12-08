@@ -8,14 +8,21 @@ import { sanitizeFileName } from "@/lib/storage/sanitize-file-name";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { discardOrphanVaultDocument } from "@/server/vault/discard-orphan-vault-document";
 import { uploadVaultDocument } from "@/server/vault/upload-vault-document";
+import { planGeneratedDocumentFiling } from "@/server/sharepoint/filing/plan-generated-document-filing";
 import { assertNoMissingPlaceholders } from "./assert-no-missing-placeholders";
 import { loadLiveDocument } from "./load-live-document";
 import { lockFinalisedDocument } from "./lock-finalised-document";
 import { documentRefSchema } from "./schemas";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 
-// Locks the document and files a copy of its PDF in the company's vault (source GENERATED).
-export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown) {
+export interface FinaliseOptions {
+  /** False when the document is finalised only to be sent for signing: its signed copy is filed at completion, so the unsigned PDF is not queued. Default true. */
+  queueSharePointFiling?: boolean;
+}
+
+// Locks the document and files a copy of its PDF in the company's vault (source GENERATED), and queues its filing in SharePoint when that is on
+// (unless the caller says it is finalised only to go for signing).
+export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown, options: FinaliseOptions = {}) {
   const { documentId } = parseOrThrow(documentRefSchema, input);
   await requirePermission(ctx, "generation", "update");
   assertPersonWrite(ctx);
@@ -35,8 +42,14 @@ export async function finaliseGeneratedDocument(ctx: Ctx, input: unknown) {
   });
   const metadata = doc.metadata && typeof doc.metadata === "object" ? (doc.metadata as Record<string, unknown>) : {};
   const now = new Date();
+  const filing = options.queueSharePointFiling === false ? null : await planGeneratedDocumentFiling(
+    ctx,
+    { id: doc.id, revision: doc.revision, companyId: doc.companyId, title: doc.title, pdfFileId: doc.pdfFileId, routeSnapshot: doc.sharePointRelativeFolderPathSnapshot, templateId: doc.templateId, templateVersion: doc.templateVersion },
+    bytes,
+    now,
+  );
   try {
-    await lockFinalisedDocument(ctx, { documentId, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId });
+    await lockFinalisedDocument(ctx, { documentId, revision: doc.revision, userId, now, title: doc.title, metadata, vaultDocumentId: vault.documentId, filing });
   } catch (err) {
     // The lock did not take (someone else changed the document), so the copy just filed must not stay in the vault.
     await discardOrphanVaultDocument(ctx, vault.documentId, "Finalise did not complete");

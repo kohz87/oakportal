@@ -3,7 +3,7 @@ import { listActiveWorkspaceIds } from "@/lib/workspace/list-active-workspace-id
 import { runSharePointFilings } from "@/server/sharepoint/filing/run-sharepoint-filings";
 import type { JobContext } from "../types";
 
-// Files the signed copies queued by completed envelopes into SharePoint, every two minutes. Idempotent and safe to run twice at once: a filing is
+// Files the signed copies queued by completed envelopes, and the finalised documents, into SharePoint, every two minutes. Idempotent and safe to run twice at once: a filing is
 // taken with a lease (claimToken), uploaded without ever replacing a file, and recorded. One workspace failing is logged and does not stop the others.
 export async function sharepointFilingJob(jobCtx: JobContext): Promise<string> {
   const workspaceIds = await listActiveWorkspaceIds();
@@ -18,5 +18,5 @@ export async function sharepointFilingJob(jobCtx: JobContext): Promise<string> {
       jobCtx.log.warn("SharePoint filing failed for workspace", { workspaceId, error: err instanceof Error ? err.name : "error" });
     }
   }
-  return "Filed " + filed + " signed copies, " + failed + " not filed, across " + workspaceIds.length + " workspaces";
+  return "Filed " + filed + " files (signed copies and finalised documents), " + failed + " not filed, across " + workspaceIds.length + " workspaces";
 }

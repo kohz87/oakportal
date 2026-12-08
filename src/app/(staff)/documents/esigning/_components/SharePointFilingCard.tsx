@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, ListRow, Pill } from "@/components/ui";
 import { formatDateTime } from "@/lib/time/format";
 import type { FilingListRow } from "@/server/sharepoint/filing/list-sharepoint-filings";
@@ -10,11 +11,11 @@ export interface SharePointFilingCardProps {
   canEdit: boolean;
 }
 
-// "SharePoint filing": signed copies still on their way to SharePoint or stuck, with Retry and Mark as done. Nothing shows when all are filed.
+// "SharePoint filing": signed copies and finalised generated documents still on their way to SharePoint or stuck, with Retry and Mark as done. Nothing shows when all are filed.
 export function SharePointFilingCard({ rows, canEdit }: SharePointFilingCardProps) {
   if (rows.length === 0) return null;
   return (
-    <Card title="SharePoint filing" subtitle="Signed copies not yet in SharePoint">
+    <Card title="SharePoint filing" subtitle="Signed copies and finalised documents not yet in SharePoint">
       <div className="list">
         {rows.map((row) => {
           const status = filingStatusText(row.status);
@@ -23,7 +24,7 @@ export function SharePointFilingCard({ rows, canEdit }: SharePointFilingCardProp
           return (
             <ListRow
               key={row.id}
-              title={row.documentTitle}
+              title={row.generatedDocumentId ? <Link href={"/documents/generated/" + row.generatedDocumentId}>{row.documentTitle}</Link> : row.documentTitle}
               subtitle={detail}
               right={
                 <>

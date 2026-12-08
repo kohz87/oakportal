@@ -10,6 +10,7 @@ import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadl
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoSigningInProgress } from "./assert-no-signing-in-progress";
 import { createAgreementService } from "./create-agreement-service";
+import { planLetterFilingOnActivation } from "./plan-letter-filing-on-activation";
 import { rulesForVariants } from "./rules-for-variants";
 import { loadAgreementRow } from "./load-agreement-row";
 import { viewProblems } from "./agreement-problems";
@@ -44,10 +45,14 @@ export async function activateAgreement(
     throw new ValidationError("Finish the agreement before activating it.", { agreement: problems });
   }
 
+  let letterFiling: Awaited<ReturnType<typeof planLetterFilingOnActivation>> = null;
   if (source === "MANUAL") {
     await assertNoSigningInProgress(ctx, agreement.generatedDocumentId);
     if (agreement.generatedDocument.status === "DRAFT" && agreement.generatedDocument.pdfFileId) {
       await finaliseGeneratedDocument(ctx, { documentId: agreement.generatedDocumentId });
+    } else if (agreement.generatedDocument.status === "FINALIZED") {
+      // Finalised only to go for signing and never signed here: filed now, as a finalised document.
+      letterFiling = await planLetterFilingOnActivation(ctx, agreement.generatedDocumentId);
     }
   }
 
@@ -60,6 +65,7 @@ export async function activateAgreement(
       data: { activationStatus: "PROCESSING", activationSource: source, activationClaimedAt: now, activationAttemptCount: { increment: 1 } },
     });
     if (claimed.count !== 1) throw new ConflictError("This agreement is already being activated.");
+    if (letterFiling) await tx.esigningSharePointFiling.createMany({ data: [letterFiling], skipDuplicates: true });
     for (const item of agreement.items) {
       for (const link of item.entityLinks) {
         const companyId = link.agreementEntity.companyId;

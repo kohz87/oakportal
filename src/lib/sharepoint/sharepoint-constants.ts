@@ -35,3 +35,6 @@ export const FILING_BATCH_SIZE = 10;
 // The wait before try n+1 is one minute doubled for every try so far, never more than an hour.
 export const FILING_BACKOFF_BASE_MS = 60 * 1000;
 export const FILING_BACKOFF_CAP_MS = 60 * 60 * 1000;
+
+// Where a finalised generated document goes when its template has no route: the company's folder › "Generated documents" › the year (Singapore time).
+export const GENERATED_FOLDER_NAME = "Generated documents";

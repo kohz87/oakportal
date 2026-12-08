@@ -36,6 +36,7 @@ tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt 
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
+tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry, one-source rule
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
@@ -75,6 +76,7 @@ tests/integration/helpers/microsoft/make-signing-key.ts — a made-up RSA key an
 tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256 or alg none, for the RS256-only test
 tests/integration/helpers/microsoft/mint-id-token.ts — signs an id_token with exactly the given claims
 tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
+tests/integration/helpers/make-draft-document.ts — a draft generated document with a stored PDF, ready to finalise
 tests/integration/helpers/make-membership.ts — Membership factory
 tests/integration/helpers/make-role.ts — Role factory
 tests/integration/helpers/make-user.ts — User factory

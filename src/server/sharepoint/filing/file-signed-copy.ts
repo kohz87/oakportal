@@ -8,11 +8,11 @@ import { quickXorHash } from "@/lib/sharepoint/quick-xor-hash";
 import { uploadNewFile } from "@/lib/sharepoint/upload-new-file";
 import type { OpenSharePoint } from "../open-sharepoint";
 import { FilingNeedsReview } from "./filing-needs-review";
-import { readSignedCopy } from "./read-signed-copy";
+import { readFilingSource } from "./read-filing-source";
 import { resolveFilingDestination } from "./resolve-filing-destination";
-import { signedFileName } from "./signed-file-name";
+import { filingFileName } from "./filing-file-name";
 
-// Uploads one claimed filing. Safe to run again: the destination and the file name are saved on the row before the upload, so a retry after a lost
+// Uploads one claimed filing (a signed copy, or a finalised generated document). Safe to run again: the destination and the file name are saved on the row before the upload, so a retry after a lost
 // answer finds its own file under that name and takes it as done instead of filing a second copy. Nothing is ever replaced. Every write to the row
 // carries the claimToken: a worker whose lease was taken over cannot overwrite the new worker's result. A file already under a name is the filing's own
 // only when its content is the same (QuickXorHash and size; and, when Graph says who made it, made by this app) AND either this filing saved that name on
@@ -20,7 +20,7 @@ import { signedFileName } from "./signed-file-name";
 export async function fileSignedCopy(ctx: Ctx, access: OpenSharePoint, row: EsigningSharePointFiling): Promise<DriveItem> {
   const scoped = getScopedDb(ctx);
   const own = { id: row.id, claimToken: row.claimToken };
-  const bytes = await readSignedCopy(ctx, row);
+  const bytes = await readFilingSource(ctx, row);
   const destination = await resolveFilingDestination(access, row);
   // A name saved for another folder (the company's folder was deleted between two tries) means nothing in this one: it is cleared, not kept.
   const folderChanged = row.resolvedDestinationId !== null && row.resolvedDestinationId !== destination.folderId;
@@ -48,7 +48,7 @@ export async function fileSignedCopy(ctx: Ctx, access: OpenSharePoint, row: Esig
   const earlierName = folderChanged ? null : row.targetFileName;
   const { item } = await uploadNewFile(access, {
     parentId: destination.folderId,
-    fileName: signedFileName(row.documentTitleSnapshot, fileNameLimit(destination.folderPathLength)),
+    fileName: filingFileName(row, fileNameLimit(destination.folderPathLength)),
     bytes,
     earlierName,
     reserveName,

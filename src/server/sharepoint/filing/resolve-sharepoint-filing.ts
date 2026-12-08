@@ -5,6 +5,7 @@ import { ConflictError, NotFoundError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { resolveFilingSchema } from "../schemas";
+import { filingAuditTarget } from "./filing-audit-target";
 
 // A person closes a filing that needs review or was given up, with a note on what was done (for example "Filed by hand"). The row stays as a record
 // and leaves the status list; nothing is uploaded.
@@ -21,8 +22,7 @@ export async function resolveSharePointFiling(ctx: Ctx, input: unknown): Promise
     if (moved.count !== 1) throw new ConflictError("Only a filing that needs review or was given up can be resolved.");
     await writeAudit(tx, ctx, {
       action: "ESIGNING_SHAREPOINT_FILING_RESOLVED",
-      resource: "esigning",
-      resourceId: row.envelopeId,
+      ...filingAuditTarget(row),
       summary: "Closed the SharePoint filing of " + row.documentTitleSnapshot + ": " + note,
     });
   });

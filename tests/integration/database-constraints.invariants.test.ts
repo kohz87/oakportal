@@ -69,8 +69,14 @@ describe("database constraints", () => {
     expect(rows[0]?.d).toContain("num_nonnulls");
   });
 
-  it("the only check constraint in the database is that one, so every other rule is in code (see docs/INVARIANTS.md)", async () => {
+  it("a filing names exactly one source, and a generated-document filing always has its revision and PDF (check constraint)", async () => {
+    const rows = await query(`select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'EsigningSharePointFiling_one_source_check'`);
+    expect(rows[0]?.d).toContain("generatedRevision");
+    expect(rows[0]?.d).toContain("sourceStoredFileId");
+  });
+
+  it("the only check constraints in the database are those two, so every other rule is in code (see docs/INVARIANTS.md)", async () => {
     const rows = await query(`select conname as n from pg_constraint where contype = 'c' and connamespace = 'public'::regnamespace`);
-    expect(rows.map((r) => r.n)).toEqual(["EsigningEnvelopeDocument_one_source_check"]);
+    expect(rows.map((r) => r.n)).toEqual(["EsigningEnvelopeDocument_one_source_check", "EsigningSharePointFiling_one_source_check"]);
   });
 });
