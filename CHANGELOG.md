@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Microsoft 365 connector (one Entra app registration, set up with docs/MICROSOFT-365-SETUP.md). Every part starts switched off.
+- Send email: with "Send email" on, every Oakportal email goes out from the shared mailbox through Microsoft Graph (MAIL_MODE=outbox still keeps mail local). A mail that may have gone out after a timeout is never sent again automatically; staff are told to check Sent Items. "Send a test email to me" on the connector proves real mail will use it.
+- Read the mailbox: with "Read the mailbox into Communication" on, Inbox and Sent Items are read every 15 minutes (or with Sync now), and each email to or from a known client address becomes a Communication entry on that company: subject, people, time and an Open in Outlook link. No bodies or attachments are read, and other mail is not kept.
+- Firm calendar: open deadlines and task due dates for the next 180 days appear as all-day events in one Outlook calendar of the shared mailbox, updated every 30 minutes. Staff add that calendar in Outlook.
+- Sign in with Microsoft: built but off. It can be switched on only when the staff site has an https address. It works for existing active staff of the same Microsoft tenant, the first time by their Microsoft sign-in name. Password sign-in stays. An admin can unlink a Microsoft account from the Edit user dialog.
 - SharePoint (Microsoft 365 connector): link a company to its folder under Clients (or create it) on the Documents tab, with a header pill that opens it; signed copies are filed in the company's folder under Signed documents, or in Ad hoc signing, by a background job that never overwrites and retries; a SharePoint filing list on the E-signing page; and a SharePoint tab in the envelope wizard to copy PDFs in. It is off until an admin ticks "File signed copies to SharePoint" in the Microsoft 365 connector. Generated documents are not filed yet. The firm calendar is now kept by the workspace's default Microsoft 365 connector (else its only enabled one): a second, non-default connector that has the calendar on no longer keeps it, so its Outlook events stop being updated; make it the default to keep the calendar from it. Setup steps are in docs/MICROSOFT-365-SETUP.md.
 
 ## 0.3.0
