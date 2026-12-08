@@ -48,7 +48,7 @@ export const TARGET_RELATIONS: Record<string, Record<string, string>> = {
   EsigningRecipientDocument: {"envelopeId":"EsigningEnvelope","recipientId":"EsigningEnvelopeRecipient","documentId":"EsigningEnvelopeDocument"},
   EsigningEnvelopeEvent: {"envelopeId":"EsigningEnvelope","recipientId":"EsigningEnvelopeRecipient"},
   EsigningIssuedArtifact: {"envelopeId":"EsigningEnvelope","documentId":"EsigningEnvelopeDocument","storedFileId":"StoredFile"},
-  EsigningSharePointFiling: {"envelopeId":"EsigningEnvelope","envelopeDocumentId":"EsigningEnvelopeDocument","companyId":"Company","connectorId":"Connector","resolvedById":"User"},
+  EsigningSharePointFiling: {"envelopeId":"EsigningEnvelope","envelopeDocumentId":"EsigningEnvelopeDocument","generatedDocumentId":"GeneratedDocument","companyId":"Company","connectorId":"Connector","resolvedById":"User"},
   EsigningEmailDelivery: {"envelopeId":"EsigningEnvelope","recipientId":"EsigningEnvelopeRecipient"},
   EsigningEmailDeliveryAttempt: {"deliveryId":"EsigningEmailDelivery"},
   EsigningDocumentFieldDefinition: {"envelopeId":"EsigningEnvelope","documentId":"EsigningEnvelopeDocument","recipientId":"EsigningEnvelopeRecipient"},

@@ -8,7 +8,7 @@ export interface SharePointConnector {
   values: Microsoft365Values;
 }
 
-// The workspace's Microsoft 365 connector (the enabled default one, else the only enabled one), when SharePoint is switched on in it ("File signed copies to SharePoint", off until an admin
+// The workspace's Microsoft 365 connector (the enabled default one, else the only enabled one), when SharePoint is switched on in it ("File to SharePoint", off until an admin
 // turns it on) and it has a site. Null when there is none, or its settings cannot be read: SharePoint is then simply off, and nothing that calls this
 // (such as e-signing) fails because of it.
 export async function loadSharePointConnector(ctx: Ctx): Promise<SharePointConnector | null> {

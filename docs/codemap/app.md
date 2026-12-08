@@ -1045,7 +1045,7 @@ src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — 
 src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table
 
 ## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on in Details
+src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on and SharePoint filing state in Details
 
 ## src/app/(staff)/documents/generated/[id]/_components
 src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
@@ -1065,9 +1065,10 @@ src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF
 src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: opens the rename dialog, archive, finalized note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
-src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on
+src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
 src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.test.ts — Tests that the empty-preview text never tells staff to regenerate a finalized or signed document
 src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-preview text: a draft is sent to Generate documents, a finalized or signed document never is
+src/app/(staff)/documents/generated/[id]/_lib/sharepoint-filing-value.tsx — sharePointFilingValue(): "Filed to SharePoint" (a link when https), "Waiting to file", or needs a person
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
 
@@ -2164,7 +2165,7 @@ src/app/(staff)/companies/[id]/actions/link-sharepoint-folder-action.ts — serv
 src/app/(staff)/companies/[id]/actions/unlink-sharepoint-folder-action.ts — server action: unlinks the company's folder
 src/app/(staff)/companies/[id]/actions/verify-sharepoint-folder-action.ts — server action: checks the linked folder is still there
 src/app/(staff)/documents/esigning/_components/FilingRowButtons.tsx — Retry and Mark as done (with a note) for one SharePoint filing
-src/app/(staff)/documents/esigning/_components/SharePointFilingCard.tsx — "SharePoint filing" list on the e-signing page: signed copies waiting, failed or needing a person
+src/app/(staff)/documents/esigning/_components/SharePointFilingCard.tsx — "SharePoint filing" list on the e-signing page: signed copies and finalised generated documents waiting, failed or needing a person
 src/app/(staff)/documents/esigning/_lib/filing-status-text.ts — words and colour for a SharePoint filing status
 src/app/(staff)/documents/esigning/actions/resolve-filing-action.ts — server action: closes a filing with a note
 src/app/(staff)/documents/esigning/actions/retry-filing-action.ts — server action: queues a filing again

@@ -4,6 +4,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { loadSharePointConnector } from "../load-sharepoint-connector";
 import { openSharePoint } from "../open-sharepoint";
+import { filingAuditTarget } from "./filing-audit-target";
 import { FilingNeedsReview } from "./filing-needs-review";
 import { fileSignedCopy } from "./file-signed-copy";
 import { recordFilingFailure } from "./record-filing-failure";
@@ -44,9 +45,8 @@ export async function processClaimedFiling(ctx: Ctx, row: EsigningSharePointFili
       if (moved.count !== 1) return false;
       await writeAudit(tx, ctx, {
         action: "ESIGNING_SHAREPOINT_FILED",
-        resource: "esigning",
-        resourceId: row.envelopeId,
-        summary: "Filed the signed copy of " + row.documentTitleSnapshot + " in SharePoint as " + item.name,
+        ...filingAuditTarget(row),
+        summary: (row.generatedDocumentId ? "Filed " : "Filed the signed copy of ") + row.documentTitleSnapshot + " in SharePoint as " + item.name,
       });
       return true;
     });

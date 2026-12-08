@@ -237,7 +237,8 @@ src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item 
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
-src/server/agreements/activate-agreement.ts — Activate agreement (service agreements).
+src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing.
+src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, or anything fails; never throws) yet
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
 src/server/agreements/agreement-problems.ts — Agreement problems (service agreements).
@@ -270,7 +271,7 @@ src/server/agreements/resolve-agreement-entities.ts — Resolve agreement entiti
 src/server/agreements/resolve-representatives.ts — Resolve representatives (service agreements).
 src/server/agreements/rules-for-variants.ts — Rules for variants (service agreements).
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
-src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements).
+src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements); the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
 src/server/agreements/terminate-agreement.ts — Terminate agreement (service agreements).
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
@@ -280,7 +281,7 @@ src/server/agreements/write-agreement-entities.ts — Write agreement entities (
 src/server/agreements/write-agreement-items.ts — Write agreement items (service agreements).
 src/server/agreements/assert-no-signing-in-progress.ts — refuses manual activation while an envelope is SENT or IN_PROGRESS.
 src/server/agreements/record-activation-failure.ts — marks a draft FAILED_RETRYABLE with the error after an automatic activation fails.
-src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved.
+src/server/agreements/revert-letter-to-draft.ts — puts a finalised letter back to DRAFT when the draft is saved, closes its unstarted SharePoint filings and returns how many (or null when not unlocked).
 src/server/agreements/assert-distinct-signer-emails.ts — Refuses signers sharing an email before any envelope is created
 src/server/agreements/load-agreement-envelope.test.ts — Test for the permission check
 src/server/agreements/agreement-list-row.ts — Type: one row of the agreements list

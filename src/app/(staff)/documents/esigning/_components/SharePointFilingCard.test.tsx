@@ -7,7 +7,7 @@ import type { FilingListRow } from "@/server/sharepoint/filing/list-sharepoint-f
 import { SharePointFilingCard } from "./SharePointFilingCard";
 
 const row = (patch: Partial<FilingListRow>): FilingListRow => ({
-  id: "f1", envelopeId: "e1", documentTitle: "Share transfer", companyName: "ZZ Test Pte. Ltd.", destination: "Company folder",
+  id: "f1", envelopeId: "e1", generatedDocumentId: null, documentTitle: "Share transfer", companyName: "ZZ Test Pte. Ltd.", destination: "Company folder",
   status: "PENDING", attempts: 0, nextTryAt: null, error: null, ...patch,
 });
 

@@ -4,6 +4,7 @@ export interface PlanTemplate {
   id: string;
   name: string;
   version: number;
+  sharePointRelativeFolderPath: string | null;
 }
 
 export interface PlanCompany {

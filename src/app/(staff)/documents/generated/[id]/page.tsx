@@ -7,6 +7,7 @@ import { formatRelativeDateTime } from "@/lib/time/format";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError, PermissionError } from "@/lib/errors";
 import { getGeneratedDocument } from "@/server/generation/get-generated-document";
+import { getDocumentFiling } from "@/server/sharepoint/filing/get-document-filing";
 import { listDocumentEnvelopes } from "@/server/generation/list-document-envelopes";
 import { AddCommentForm } from "./_components/AddCommentForm";
 import { DocumentEnvelopesCard } from "./_components/DocumentEnvelopesCard";
@@ -16,6 +17,7 @@ import { FinaliseForm } from "./_components/FinaliseForm";
 import { GeneratedPdfPreview } from "./_components/GeneratedPdfPreview";
 import { UnlockButton } from "./_components/UnlockButton";
 import { documentDetailPairs } from "./_lib/document-detail-pairs";
+import { sharePointFilingValue } from "./_lib/sharepoint-filing-value";
 import { noPdfText } from "./_lib/no-pdf-text";
 
 export const metadata: Metadata = { title: "Generated document · Oakportal" };
@@ -40,6 +42,7 @@ export default async function Page(props: {
     if (err instanceof PermissionError) return null;
     throw err;
   });
+  const filing = await getDocumentFiling(ctx, id);
   const isDraft = doc.status === "DRAFT";
   const isFinal = doc.status === "FINALIZED";
   const finalizedNote = doc.finalizedAt
@@ -113,7 +116,7 @@ export default async function Page(props: {
             </Card>
           ) : null}
           <Card title="Details">
-            <KeyValue pairs={documentDetailPairs(doc, doc.signedAt)} />
+            <KeyValue pairs={documentDetailPairs(doc, doc.signedAt, filing ? sharePointFilingValue(filing) : null)} />
           </Card>
           <DocumentEnvelopesCard envelopes={envelopes} />
         </aside>

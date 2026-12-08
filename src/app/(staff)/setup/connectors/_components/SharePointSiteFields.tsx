@@ -17,8 +17,8 @@ export function SharePointSiteFields({ values, errors }: ConnectorFieldProps) {
         <TextInput name="driveId" defaultValue={fieldText(values, "driveId")} placeholder="Blank uses the site's default library" />
         <FieldMessages name="driveId" messages={errors.driveId} />
       </Field>
-      <SwitchField name="sharePointEnabled" label="File signed copies to SharePoint" checked={values.sharePointEnabled === true} />
-      <p className="foot-note">Off until you turn it on. Needs a site ID. With it on, staff can link company folders and pick files from SharePoint, and every completed envelope has its signed copies filed there. Client folders are created under Clients in the library.</p>
+      <SwitchField name="sharePointEnabled" label="File to SharePoint (signed copies and finalised documents)" checked={values.sharePointEnabled === true} />
+      <p className="foot-note">Off until you turn it on. Needs a site ID. With it on, staff can link company folders and pick files from SharePoint, every completed envelope has its signed copies filed there, and finalised documents are filed in the company&apos;s folder. Client folders are created under Clients in the library.</p>
     </fieldset>
   );
 }

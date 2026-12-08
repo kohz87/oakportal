@@ -1240,13 +1240,16 @@ src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryptio
 
 ## SharePoint (Phase 9.3)
 src/lib/sharepoint/migrated-filing-note.ts — the note Oakcloud-migrated unfinished filings carry; such rows are history, not listed and not retried
-src/lib/jobs/jobs/sharepoint-filing.ts — every 2 minutes: files queued signed copies into SharePoint (leased, never overwrites, safe to run twice)
+src/lib/jobs/jobs/sharepoint-filing.ts — every 2 minutes: files queued signed copies and finalised generated documents into SharePoint (leased, never overwrites, safe to run twice)
 src/lib/sharepoint/avoid-blocked-name.ts — avoidBlockedName(): CON, NUL, COM1, desktop.ini, _vti_ and ~$ names changed so SharePoint accepts them
 src/lib/sharepoint/cut-to-length.ts — cutToLength(): text cut to a length without splitting a two-part character
 src/lib/sharepoint/file-name-limit.ts — fileNameLimit(): the longest file name a folder's path leaves (whole path under 400)
 src/lib/sharepoint/library-path-length.ts — libraryPathLength(): how long an item's path is inside the library, or null
+src/lib/sharepoint/parse-relative-folder-path.test.ts — route parsing: trimming, refused shapes, length limits
+src/lib/sharepoint/parse-relative-folder-path.ts — parseRelativeFolderPath(): a template route as folders, or null when blank or not usable (Oakcloud rules)
 src/lib/sharepoint/quick-xor-hash.ts — quickXorHash(): Microsoft's QuickXorHash of bytes, base64 as Graph shows it
 src/lib/sharepoint/quick-xor-hash.test.ts — QuickXorHash against hand-worked cases (no vector is published)
+src/lib/sharepoint/reopened-filing-note.ts — the note on a filing closed because its document was reopened
 src/lib/sharepoint/send-upload-fragments.ts — sendUploadFragments(): the fragments of an upload in order without a token, resuming from the session's status after a failure
 src/lib/sharepoint/sharepoint-needs-person.ts — error: a SharePoint problem waiting never fixes (a file where a folder is needed, no free name)
 src/lib/sharepoint/start-upload-session.ts — startUploadSession(): opens an upload session (conflictBehavior fail), null on a name clash
@@ -1265,7 +1268,7 @@ src/lib/sharepoint/is-pdf-item.ts — isPdfItem(): a file whose name says PDF
 src/lib/sharepoint/list-child-items.ts — listChildItems(): the items in a folder, up to 25 pages of 200, following only Graph's own nextLinks
 src/lib/sharepoint/resolve-drive-id.ts — resolveDriveId(): the connector's Library ID looked up through the site (another site's ID is refused), or the site's default library
 src/lib/sharepoint/safe-item-name.ts — safeItemName(): a folder or file name SharePoint accepts (refused characters become -, no trailing period, blocked names changed, cut by whole characters)
-src/lib/sharepoint/sharepoint-constants.ts — folder names, name-clash limit, listing limits and filing retry limits
+src/lib/sharepoint/sharepoint-constants.ts — folder names (Signed documents, Ad hoc signing, Generated documents), name-clash limit, listing limits and filing retry limits
 src/lib/sharepoint/sharepoint-drive.test.ts — folders, upload sessions that never replace, clashes at the last fragment, resume after a lost answer or lost session, cancelling, name clashes, lost answers, download without a token, the picker's root check (fake drive)
 src/lib/sharepoint/sharepoint-names.test.ts — safe names (blocked names, emoji cuts), path limit, search term, suffixed names, https links, backoff
 src/lib/sharepoint/squash-name.ts — squashName(): a name for comparing only

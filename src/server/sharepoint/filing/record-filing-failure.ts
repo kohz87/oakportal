@@ -11,6 +11,7 @@ import { filingBackoffMs } from "./filing-backoff";
 import { FilingNeedsReview } from "./filing-needs-review";
 import { isNetworkFailure } from "./is-network-failure";
 import { isPersonMatter } from "./is-person-matter";
+import { filingAuditTarget } from "./filing-audit-target";
 
 // Records why a try failed. A filing that needs a person (FilingNeedsReview, or a name problem that waiting never fixes) goes to REVIEW_REQUIRED at once. Any other failure is tried again later (FAILED_RETRYABLE,
 // the wait doubling each time); after FILING_MAX_ATTEMPTS tries it goes to REVIEW_REQUIRED when Microsoft refused it in a way a person must fix
@@ -37,8 +38,7 @@ export async function recordFilingFailure(ctx: Ctx, row: EsigningSharePointFilin
     if (moved.count !== 1 || status === "FAILED_RETRYABLE") return;
     await writeAudit(tx, ctx, {
       action: status === "REVIEW_REQUIRED" ? "ESIGNING_SHAREPOINT_FILING_REVIEW" : "ESIGNING_SHAREPOINT_FILING_FAILED",
-      resource: "esigning",
-      resourceId: row.envelopeId,
+      ...filingAuditTarget(row),
       summary: (status === "REVIEW_REQUIRED" ? "SharePoint filing needs a person: " : "SharePoint filing gave up: ") + row.documentTitleSnapshot + ". " + text,
     });
   });

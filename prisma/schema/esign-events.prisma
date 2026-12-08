@@ -50,14 +50,22 @@ model EsigningIssuedArtifact {
   @@index([workspaceId, documentId])
 }
 
+// The SharePoint filing queue. Despite the name it holds two kinds of row: a signed copy of an envelope document (envelopeId and envelopeDocumentId set)
+// and a finalised generated document (generatedDocumentId, generatedRevision and sourceStoredFileId set). A CHECK constraint in the migration makes
+// exactly one source true. The model keeps its name so the job, lease, upload, retry and review code serve both.
 model EsigningSharePointFiling {
   id                         String                            @id @default(cuid())
   workspaceId                String
   workspace                  Workspace                         @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
-  envelopeId                 String
-  envelope                   EsigningEnvelope                  @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
-  envelopeDocumentId         String
-  envelopeDocument           EsigningEnvelopeDocument          @relation(fields: [workspaceId, envelopeDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  envelopeId                 String?
+  envelope                   EsigningEnvelope?                 @relation(fields: [workspaceId, envelopeId], references: [workspaceId, id], onDelete: Cascade)
+  envelopeDocumentId         String?
+  envelopeDocument           EsigningEnvelopeDocument?         @relation(fields: [workspaceId, envelopeDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  // Generated-document filings: the document, the revision that was finalised, and the PDF that was finalised (read back by the job).
+  generatedDocumentId        String?
+  generatedDocument          GeneratedDocument?                @relation(fields: [workspaceId, generatedDocumentId], references: [workspaceId, id], onDelete: Cascade)
+  generatedRevision          Int?
+  sourceStoredFileId         String?
   companyId                  String?
   company                    Company?                          @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Restrict)
   connectorId                String
@@ -102,6 +110,7 @@ model EsigningSharePointFiling {
   updatedAt                  DateTime                          @updatedAt
 
   @@unique([workspaceId, envelopeDocumentId])
+  @@unique([workspaceId, generatedDocumentId, generatedRevision])
   @@unique([connectorId, resolvedDestinationDriveId, resolvedDestinationId, targetFileName])
   @@unique([connectorId, uploadedDriveId, uploadedItemId])
   @@index([workspaceId])

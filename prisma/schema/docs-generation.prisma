@@ -43,6 +43,7 @@ model GeneratedDocument {
   // Phase 3 part 3: e-signing envelope documents and service agreements link here.
   esigningDocuments                    EsigningEnvelopeDocument[]   @relation("EsigningGeneratedDocument")
   serviceAgreement                     ServiceAgreement?
+  sharePointFilings                    EsigningSharePointFiling[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId])
