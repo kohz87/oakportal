@@ -7,6 +7,8 @@ const shared = sharedWorkerTests(root);
 const common = {
   environment: "node" as const,
   setupFiles: ["./tests/setup.ts"],
+  // afterAll cleanup loops (deleteTestWorkspace) overran the default 10 s on the slower, loaded CI runner.
+  hookTimeout: 120_000,
 };
 
 // Two projects: the unit tests that cannot leak state share workers (much less module loading); all the rest, including
