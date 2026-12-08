@@ -47,6 +47,7 @@ src/lib/auth/rate-limit/count-recent-attempts.ts — Counts attempts under a key
 src/lib/auth/rate-limit/limits.ts — Rate-limit rules for sign-in and password reset
 src/lib/auth/rate-limit/record-attempt.ts — Records one attempt under a key
 src/lib/auth/rate-limit/reset-key.ts — Rate-limit key for password-reset requests per account
+src/lib/auth/rate-limit/microsoft-sign-in-key.ts — microsoftSignInKey(): per-account key of Microsoft sign-in, apart from the password key
 src/lib/auth/rate-limit/sign-in-key.ts — Rate-limit key for sign-in attempts per account
 
 ## src/lib/auth
@@ -65,13 +66,14 @@ src/lib/auth/seen-cookie-name.ts — Name of the "was signed in" marker cookie (
 src/lib/auth/no-access-message.ts — The error text for a membership or workspace that is gone, shared by requireCtx and the staff layout
 src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
 src/lib/auth/session-ttl.ts — Session lifetimes: 12 hours, 14 days with Keep me signed in, and 30 days for the "was signed in" marker
-src/lib/auth/set-session-cookie.ts — Sets the session cookie; the remember flag decides between a persistent and a session cookie
+src/lib/auth/set-session-cookie.ts — Sets the session cookie (on the cookie jar given, e.g. a redirect response, else the request's); the remember flag decides between a persistent and a session cookie
 src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
 src/lib/auth/verify-password.ts — re-export of the password/verify-password function
 src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ password hashes
 src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password hashes
 src/lib/auth/password/verify-password.ts — verifies a password against a bcrypt or Argon2 hash; false for an unknown or damaged hash
 src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the session id or null
+src/lib/auth/verify-session-claims.ts — verifySessionClaims(): the session id and whether the session was opened with Microsoft (the via claim), or null
 
 ## src/lib/companies
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
@@ -342,7 +344,7 @@ src/lib/surface/assert-staff-surface.test.ts — Tests for the staff-surface gua
 src/lib/surface/assert-staff-surface.ts — Throws when staff-only code runs in the public process
 src/lib/surface/current-surface.test.ts — Tests for the surface reader
 src/lib/surface/current-surface.ts — Reads APP_SURFACE: staff or public
-src/lib/surface/is-auth-path.ts — Whether a path is a sign-in, forgot-password or reset-password page
+src/lib/surface/is-auth-path.ts — Whether a path is a sign-in, forgot-password or reset-password page, or one of the two Microsoft sign-in routes
 src/lib/surface/is-public-path.ts — Whether the public process serves a path
 src/lib/surface/is-server-action-request.test.ts — Tests for server-action request detection
 src/lib/surface/is-server-action-request.ts — Detects Next.js server action or RSC requests from headers

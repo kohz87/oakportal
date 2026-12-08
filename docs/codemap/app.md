@@ -11,6 +11,12 @@ src/app/page-titles.test.ts — Test: every page sets a browser-tab title ending
 ## src/app/(auth)
 src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
 
+## src/app/(auth)/auth/microsoft/callback
+src/app/(auth)/auth/microsoft/callback/route.ts — GET /auth/microsoft/callback (staff surface only): hands the return from Microsoft to finishMicrosoftSignIn
+
+## src/app/(auth)/auth/microsoft/start
+src/app/(auth)/auth/microsoft/start/route.ts — GET /auth/microsoft/start (staff surface only): hands over to startMicrosoftSignIn
+
 ## src/app/(auth)/change-password
 src/app/(auth)/change-password/ChangePasswordForm.test.tsx — Tests for the change-password form: messages under their own boxes, cleared when edited
 src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change; each error shows under its own box and clears when the box is edited
@@ -36,7 +42,7 @@ src/app/(auth)/login/LoginForm.test.tsx — Tests for the sign-in form keeping t
 src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction: "Keep me signed in", blanks named in the page, the wrong-password message goes away when a field is edited, reset link says to ask an admin when email is off
 src/app/(auth)/login/sign-in-problems.ts — signInProblems(): names the blank sign-in fields so the page can say so instead of a browser pop-up
 src/app/(auth)/login/sign-in-problems.test.ts — Tests for signInProblems
-src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, and shows the signed-out or no-access notice
+src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, shows the signed-out, no-access or Microsoft refusal notice, and "Sign in with Microsoft" only when sign-in is on for this site
 
 ## src/app/(auth)/login/actions
 src/app/(auth)/login/actions/sign-in-action.ts — Server action: checks credentials, sets session cookie
@@ -1658,7 +1664,8 @@ src/app/(staff)/setup/connectors/_components/CalendarFields.tsx — calendar swi
 src/app/(staff)/setup/connectors/_components/Microsoft365Fields.tsx — Microsoft 365 fields in their five groups
 src/app/(staff)/setup/connectors/_components/SharedMailboxFields.tsx — shared mailbox address, send and read switches, look-back
 src/app/(staff)/setup/connectors/_components/SharePointSiteFields.tsx — optional SharePoint site and library
-src/app/(staff)/setup/connectors/_components/SignInFields.tsx — Microsoft 365 sign-in switch with the HTTPS note
+src/app/(staff)/setup/connectors/_components/RedirectUriCopy.tsx — the redirect URI to register in Entra (worked out on the server, passed in) with a Copy button, or a note when there is no https address
+src/app/(staff)/setup/connectors/_components/SignInFields.tsx — Microsoft 365 sign-in switch with the HTTPS and redirect URI note
 src/app/(staff)/setup/connectors/_components/SwitchField.tsx — one tick box row of a connector form
 src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
 src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
@@ -1831,6 +1838,7 @@ src/app/(staff)/setup/users/_lib/user-columns.ts — Columns chooser options
 src/app/(staff)/setup/users/actions/invite-user-action.ts — invite server action
 src/app/(staff)/setup/users/actions/remove-member-action.ts — remove server action
 src/app/(staff)/setup/users/actions/revalidate-users.ts — refreshes users and roles screens
+src/app/(staff)/setup/users/actions/unlink-microsoft-account-action.ts — unlink a member's Microsoft account server action
 src/app/(staff)/setup/users/actions/set-member-active-action.ts — suspend or reactivate server action
 src/app/(staff)/setup/users/actions/update-member-role-action.ts — role change server action
 
@@ -1913,6 +1921,7 @@ src/app/(staff)/communication/_lib/load-logged-communications.ts — loads the l
 src/app/(staff)/communication/_lib/load-edit-notes.ts — "Edited by X, date" notes from the latest edit in the audit history
 src/app/(staff)/setup/backup/import/_components/DeleteEntryButton.tsx — Delete entry button with a confirm dialog
 src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts — Server action behind Delete entry
+src/app/(staff)/_shared/CopyButton.tsx — Copy button for any text (toast, "Copied", fallback box); the forms CopyLinkButton wraps it
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
 src/app/(staff)/_shared/use-copy-text.ts — Hook that copies text and shows a success or "press Ctrl C" toast
 src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps for a firm with no clients yet

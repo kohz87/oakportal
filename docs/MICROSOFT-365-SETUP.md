@@ -122,6 +122,11 @@ Pages: https://learn.microsoft.com/en-us/entra/identity-platform/reply-url and h
 1. In the app registration open **Authentication > Add a platform > Web** and add the redirect URI `https://staff.firm.example/auth/microsoft/callback` (your staff site's address, then `/auth/microsoft/callback`).
 2. Microsoft only accepts `https` redirect addresses, except for localhost during development. **The staff site must be served over HTTPS before this works**, and Oakportal will not let you switch sign-in on until it is.
 3. Existing active staff can sign in with Microsoft; people who are not already staff in Oakportal cannot. Password sign-in stays.
+4. Enter the **Tenant ID** as the GUID (Entra admin centre > Overview), not a domain name such as `firm.onmicrosoft.com`: Oakportal will not save sign-in on with a domain name, because Microsoft's tokens name the tenant by its GUID. (A connector saved earlier with sign-in on and a domain name keeps working for mail and calendar, but sign-in is treated as off for it until you enter the GUID.)
+5. **The first link:** a staff member's Oakportal email must be the same as their Microsoft sign-in name (user principal name, for example `alice@firm.example`). At their first Microsoft sign-in Oakportal matches them by that name and stores their Microsoft account id; from then on the account id is what identifies them, so a later change of name does not matter. The email address inside the token is not used for this.
+6. Only the tenant's own members can sign in: **guest accounts are refused**.
+7. Sign-in works for a person who is an active member of a workspace that switched sign-in on; a workspace that has not switched it on is not affected by another workspace's switch. A person who signed in with Microsoft cannot switch into a workspace that has not switched it on; they sign in with their password to open it.
+8. If someone's Microsoft account was deleted and made again (it has a new account id), they are refused until an admin opens **Setup > Users > Edit** and chooses **Unlink Microsoft account**; their next sign-in then links again by their sign-in name.
 
 ## 7. Enter the values in Oakportal
 

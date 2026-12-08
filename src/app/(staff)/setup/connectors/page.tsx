@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { signInRedirectUri } from "@/server/auth/microsoft/sign-in-redirect-uri";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { SystemNoticeStrip } from "../../_shared/SystemNoticeStrip";
 import { listConnectors } from "@/server/connectors/list-connectors";
@@ -53,6 +55,7 @@ export default async function Page({ searchParams }: PageProps) {
           connector={editing}
           newType={search.newType}
           closeHref="/setup/connectors"
+          redirectUri={signInRedirectUri(await headers())}
         />
       ) : null}
     </>

@@ -16,6 +16,7 @@ export type MemberRow = {
   // Access is workspace-wide today (no per-person company limit exists), so this reads "All companies".
   companiesLabel: string;
   isSelf: boolean;
+  microsoftLinked: boolean;
 };
 
 export const MEMBER_STATUS_LABEL: Record<MemberStatus, string> = {
@@ -44,5 +45,6 @@ export function toMemberRows(users: readonly WorkspaceUserRow[], selfId: string 
     lastLabel: user.lastLoginAt ? formatRelativeDate(user.lastLoginAt) : "Never",
     companiesLabel: "All companies",
     isSelf: user.userId === selfId,
+    microsoftLinked: user.microsoftLinked,
   }));
 }

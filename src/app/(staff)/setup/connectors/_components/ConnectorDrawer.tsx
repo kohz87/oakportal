@@ -12,10 +12,11 @@ export interface ConnectorDrawerProps {
   connector: ConnectorDto | null;
   newType: ConnectorType;
   closeHref: string;
+  redirectUri?: string | null;
 }
 
 // The configure drawer (or the Add connector drawer). Closing it returns to the list URL.
-export function ConnectorDrawer({ connector, newType, closeHref }: ConnectorDrawerProps) {
+export function ConnectorDrawer({ connector, newType, closeHref, redirectUri }: ConnectorDrawerProps) {
   const router = useRouter();
   const close = useCallback(() => router.replace(closeHref), [router, closeHref]);
   const title = connector ? "Configure " + connector.name : "Add connector";
@@ -33,6 +34,7 @@ export function ConnectorDrawer({ connector, newType, closeHref }: ConnectorDraw
         initialType={newType}
         onDone={close}
         onCancel={close}
+        redirectUri={redirectUri}
       />
     </Drawer>
   );

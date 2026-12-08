@@ -41,6 +41,7 @@ tests/integration/generation-template-content.test.ts — Integration test: gene
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/microsoft-sign-in.test.ts — integration: Microsoft sign-in start and callback with the fake Graph and a local key (happy path, first link, refusals, rate limit, http/localhost)
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
 tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
 tests/integration/mcp-get-document.test.ts — integration: get_document returns safe vault document details and refuses a creator who cannot read the vault
@@ -67,6 +68,12 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off (made-up secret)
+tests/integration/helpers/microsoft/begin-sign-in.ts — calls /auth/microsoft/start as a browser would; returns the redirect, state, nonce and flow cookie
+tests/integration/helpers/microsoft/call-back.ts — calls /auth/microsoft/callback with a query and the flow cookie
+tests/integration/helpers/microsoft/make-signing-key.ts — a made-up RSA key and its public JWK for the fake JWKS
+tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256 or alg none, for the RS256-only test
+tests/integration/helpers/microsoft/mint-id-token.ts — signs an id_token with exactly the given claims
 tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
 tests/integration/helpers/make-membership.ts — Membership factory
 tests/integration/helpers/make-role.ts — Role factory

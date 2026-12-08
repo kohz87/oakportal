@@ -13,6 +13,8 @@ export type WorkspaceUserRow = {
   roleName: string;
   status: MemberStatus;
   lastLoginAt: Date | null;
+  /** A Microsoft account is linked (its id is never sent to the screen). */
+  microsoftLinked: boolean;
 };
 
 // The people in this workspace, sorted by name. Last sign-in is the account's most recent sign-in anywhere.
@@ -26,7 +28,7 @@ export async function listWorkspaceUsers(ctx: Ctx): Promise<WorkspaceUserRow[]> 
       roleId: true,
       status: true,
       role: { select: { name: true } },
-      user: { select: { name: true, email: true, status: true, lastLoginAt: true } },
+      user: { select: { name: true, email: true, status: true, lastLoginAt: true, microsoftOid: true } },
     },
   });
   const withPassword = await db.user.findMany({
@@ -48,6 +50,7 @@ export async function listWorkspaceUsers(ctx: Ctx): Promise<WorkspaceUserRow[]> 
         lastLoginAt: row.user.lastLoginAt,
       }),
       lastLoginAt: row.user.lastLoginAt,
+      microsoftLinked: row.user.microsoftOid !== null,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

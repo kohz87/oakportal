@@ -23,10 +23,11 @@ export interface ConnectorFormProps {
   initialType: ConnectorType;
   onDone: () => void;
   onCancel: () => void;
+  redirectUri?: string | null;
 }
 
 // The configure form. Saving keeps the drawer open on error and closes it on success.
-export function ConnectorForm({ connector, initialType, onDone, onCancel }: ConnectorFormProps) {
+export function ConnectorForm({ connector, initialType, onDone, onCancel, redirectUri }: ConnectorFormProps) {
   const { state, pending, blocked, formProps } = useKeptForm(saveConnectorAction, null, "Connector saved");
   const [type, setType] = useState<ConnectorType>(connector?.type ?? initialType);
   useEffect(() => {
@@ -50,7 +51,7 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel }: Conn
       <Field label="Name">
         <TextInput name="name" defaultValue={connector?.name ?? ""} maxLength={80} placeholder="Blank uses the provider's name" />
       </Field>
-      <ConnectorFieldsByType type={type} connector={connector} errors={state && !state.ok ? state.fieldErrors : {}} />
+      <ConnectorFieldsByType type={type} connector={connector} errors={state && !state.ok ? state.fieldErrors : {}} redirectUri={redirectUri} />
       <FormError state={state} shownKeys={connectorFieldKeys(type)} />
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>

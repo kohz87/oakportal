@@ -4,6 +4,8 @@ const LABELS: Record<string, string> = {
   SIGN_IN: "Sign-in",
   SIGN_IN_FAILED: "Failed sign-in",
   SIGN_OUT: "Sign-out",
+  MICROSOFT_ACCOUNT_LINKED: "Linked",
+  MICROSOFT_ACCOUNT_UNLINKED: "Unlinked",
   SWITCH_WORKSPACE: "Switched",
   VIEW: "Viewed",
   READ: "Viewed",
