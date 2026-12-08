@@ -49,12 +49,10 @@ afterAll(async () => {
 const states = () => db.mailboxSyncState.findMany({ where: { connectorId } });
 
 describe("saving the connector with another mailbox", () => {
-  it("clears the saved places and counts of the old mailbox", async () => {
+  it("drops the saved places and counts of the old mailbox (the rows are deleted, so a running sync finds nothing to write to)", async () => {
     expect((await states()).every((s) => s.deltaLink !== null)).toBe(true);
     await upsertConnector(ctx, { id: connectorId, type: "SHAREPOINT", values: values("clients@firm.example") });
-    const after = await states();
-    expect(after).toHaveLength(2);
-    expect(after.every((s) => s.deltaLink === null && s.messagesSeen === 0 && s.messagesLinked === 0 && s.lastSyncedAt === null)).toBe(true);
+    expect(await states()).toHaveLength(0);
   });
 
   it("keeps them when the mailbox is the same (only its letter case differs)", async () => {

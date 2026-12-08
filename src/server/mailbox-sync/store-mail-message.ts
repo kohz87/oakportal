@@ -1,11 +1,13 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { findSentCommunication } from "./find-sent-communication";
 import { MAIL_BODY_NOTE, MAX_RECIPIENTS } from "./mailbox-sync-constants";
 import type { MailMessage } from "./mail-message";
 import type { MailboxTarget } from "./mailbox-target";
 
 // Writes one matched email as a Communication on each of its companies, with a MailboxMessageLink that keeps it to one row per company
 // however often (or in whichever folder) it is seen again. Returns how many Communication rows were created. No body is kept.
+// A copy of a mail the app sent itself (see findSentCommunication) is linked to the row the send wrote and creates none.
 // Each company's Communication and link go in one transaction; a link that already exists (a race) rolls that company's pair back.
 export async function storeMailMessage(ctx: Ctx, target: MailboxTarget, message: MailMessage, companyIds: readonly string[]): Promise<number> {
   const scoped = getScopedDb(ctx);
@@ -19,6 +21,22 @@ export async function storeMailMessage(ctx: Ctx, target: MailboxTarget, message:
   for (const companyId of companyIds) {
     if (have.has(companyId)) continue;
     try {
+      // The copy of a mail the app sent itself already has its row (written by the send): the copy is linked to it, not added again.
+      const sent = outbound ? await findSentCommunication(ctx, companyId, message) : null;
+      if (sent) {
+        await scoped.$transaction(async (tx) => {
+          if (!sent.hasExternalId || !sent.hasWebUrl) {
+            await tx.communication.update({
+              where: { id: sent.id },
+              data: { ...(sent.hasExternalId ? {} : { externalMessageId: message.internetMessageId }), ...(sent.hasWebUrl ? {} : { webUrl: message.webLink }) },
+            });
+          }
+          await tx.mailboxMessageLink.create({
+            data: { workspaceId: ctx.workspaceId, connectorId: target.connectorId, internetMessageId: message.internetMessageId, companyId, communicationId: sent.id },
+          });
+        });
+        continue;
+      }
       await scoped.$transaction(async (tx) => {
         const row = await tx.communication.create({
           data: {

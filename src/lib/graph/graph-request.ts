@@ -1,5 +1,6 @@
 import { GRAPH_TIMEOUT_MS } from "./graph-constants";
 import { fetchWithRetry, type RetryOptions } from "./fetch-with-retry";
+import { forgetGraphToken } from "./forget-graph-token";
 import { graphErrorCodeOf } from "./graph-error-code-of";
 import { GraphError } from "./graph-error";
 import { graphUrlOf } from "./graph-url-of";
@@ -33,6 +34,8 @@ export async function graphRequest(token: string, path: string, init: GraphReque
     () => fetch(url, { method: init.method ?? "GET", headers, body, redirect: "manual", signal: AbortSignal.timeout(init.timeoutMs ?? GRAPH_TIMEOUT_MS) }),
     { ...init, method: init.method ?? "GET" },
   );
+  // A 401 means the token is no longer accepted (revoked, or issued before a permission change): the next call must ask for a new one.
+  if (res.status === 401) forgetGraphToken(token);
   if (!res.ok && !(init.allowStatus ?? []).includes(res.status)) {
     throw new GraphError(res.status, undefined, await graphErrorCodeOf(res));
   }

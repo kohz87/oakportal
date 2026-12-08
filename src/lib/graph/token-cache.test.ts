@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cacheKeyOf } from "./cache-key-of";
 import { clearTokenCache } from "./clear-token-cache";
 import { getGraphToken } from "./get-graph-token";
+import { graphRequest } from "./graph-request";
 import { readCachedToken } from "./read-cached-token";
 import type { GraphCredentials } from "./graph-credentials";
 import { writeCachedToken } from "./write-cached-token";
@@ -57,5 +58,32 @@ describe("getGraphToken", () => {
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).toBe("Could not get a Microsoft Graph token.");
     expect((err as Error).message).not.toContain("secret-made-up-123");
+  });
+});
+
+describe("a 401 from Graph", () => {
+  it("drops the cached token, so the next call asks for a new one", async () => {
+    let tokens = 0;
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      if (String(url).startsWith("https://login.microsoftonline.com/")) return new Response(JSON.stringify({ access_token: "tok-" + ++tokens, expires_in: 3600 }), { status: 200 });
+      return new Response(JSON.stringify({ error: { code: "InvalidAuthenticationToken" } }), { status: 401, headers: { "Content-Type": "application/json" } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const token = await getGraphToken(settings);
+    await expect(graphRequest(token, "/me")).rejects.toMatchObject({ status: 401 });
+    expect(await getGraphToken(settings)).toBe("tok-2");
+    expect(tokens).toBe(2);
+  });
+
+  it("keeps the cached token on other errors", async () => {
+    let tokens = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string | URL) =>
+      String(url).startsWith("https://login.microsoftonline.com/")
+        ? new Response(JSON.stringify({ access_token: "tok-" + ++tokens, expires_in: 3600 }), { status: 200 })
+        : new Response("{}", { status: 403 }),
+    ));
+    const token = await getGraphToken(settings);
+    await expect(graphRequest(token, "/me")).rejects.toMatchObject({ status: 403 });
+    expect(await getGraphToken(settings)).toBe("tok-1");
   });
 });

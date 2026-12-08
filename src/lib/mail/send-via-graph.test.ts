@@ -63,14 +63,15 @@ describe("sendViaGraph", () => {
     const fake = installFakeGraph().on("POST", PATH, graphErrorReply(400, "ErrorInvalidRecipients"));
     const err = await failure(sendViaGraph(setup, "id", msg, timing));
     expect(err.code).toBe("MAIL_GRAPH_FAILED");
-    expect(err.message).toBe("Microsoft 365 refused the email (400 ErrorInvalidRecipients). It was not sent. Check the Microsoft 365 connector in Setup.");
+    expect(err.message).toBe("Microsoft 365 refused the email (400). It was not sent. Check the Microsoft 365 connector in Setup.");
     expect(fake.calls("POST", PATH)).toHaveLength(1);
   });
 
   it("a 403 fails with a plain note and no second send", async () => {
     const fake = installFakeGraph().on("POST", PATH, graphErrorReply(403, "ErrorAccessDenied"));
     const err = await failure(sendViaGraph(setup, "id", msg, timing));
-    expect(err.message).toContain("refused the email (403 ErrorAccessDenied)");
+    expect(err.message).toContain("refused the email (403)");
+    expect(err.message).not.toContain("ErrorAccessDenied");
     expect(err.message).not.toContain("may have been sent");
     expect(fake.calls("POST", PATH)).toHaveLength(1);
   });

@@ -86,6 +86,9 @@ describe("sendDocumentRequest when a mail may have been sent", () => {
     await expect(sendDocumentRequest(staff.ctx, requestId)).rejects.toBeInstanceOf(PartialSendError);
     expect((await db.clientRequest.findUniqueOrThrow({ where: { id: requestId } })).sentAt).not.toBeNull();
     expect(await notified(requestId)).toEqual(["maybe.only@firm.example"]);
+    const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, action: "DOCUMENT_REQUEST_SENT", resourceId: requestId } });
+    expect(audit.summary).toContain("to 0 recipient(s); 1 may have been sent");
+    expect(audit.summary).toContain("Sent Items");
   });
 
   it("still releases the request when every mail fails for certain", async () => {

@@ -713,7 +713,7 @@ src/server/forms/publish-form.ts — Publishes the form: its public link serves 
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
-src/server/forms/remind-draft.ts — emails the resume link of a saved draft
+src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
 src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
@@ -976,7 +976,7 @@ src/server/connectors/test-microsoft-365-mailbox.ts — mailbox test: reads one 
 src/server/connectors/test-microsoft-365-send.ts — Send a test email: one test mail from the shared mailbox to the signed-in person through sendViaGraph
 src/server/connectors/mail-goes-through.ts — true when the next real mail of the workspace would go through Graph using this connector (the test email checks it)
 src/server/connectors/test-microsoft-365-sharepoint.ts — SharePoint test: reads the site's library
-src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test
+src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test: always asks Microsoft for a new token and caches it
 src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
 src/server/connectors/test-screening-connection.ts — screening reachability test, no HTTP status in the message
 src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message; resolves the host and connects to the IP with tls.servername
@@ -984,7 +984,7 @@ src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no se
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site or a tenant that is not a GUID; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
@@ -2115,24 +2115,31 @@ src/server/mailbox-sync/clip-text.ts — text cut to a column length, or null wh
 src/server/mailbox-sync/date-of.ts — a Graph time text as a Date, or null
 src/server/mailbox-sync/delta-start-path.test.ts — first delta request: kept fields only, received-time filter over the look-back
 src/server/mailbox-sync/delta-start-path.ts — the first message-delta request of a round for one folder ($select, $filter receivedDateTime ge)
-src/server/mailbox-sync/folder-outcome.ts — type: how one folder's round went (counts of this run, short error text)
+src/server/mailbox-sync/find-sent-communication.ts — the Communication row the app wrote when it sent a mail (same company, subject, time window, recipients) that still lacks copies, so the Sent Items copy is linked to it
+src/server/mailbox-sync/folder-failure-text.test.ts — the failure text of a folder: Graph's status, none for the page limit
+src/server/mailbox-sync/folder-failure-text.ts — the short plain text kept for a folder whose round failed
+src/server/mailbox-sync/folder-outcome.ts — type: how one folder's round went (counts of this run, short error text, whether it stopped early)
 src/server/mailbox-sync/is-expired-delta.test.ts — expired delta link detection: 410 and sync-state codes
 src/server/mailbox-sync/is-expired-delta.ts — true when Graph says the saved delta place is no longer valid (410, syncStateNotFound)
+src/server/mailbox-sync/is-own-value-error.ts — true when a database error came from the message's own values (too long, bad character), not from the connection
+src/server/mailbox-sync/is-saved-link-refused.ts — true when Graph refuses a saved link with a plain 400 or 404
+src/server/mailbox-sync/is-target-unchanged.ts — whether the connector, Read email and the mailbox are still what a running sync started with
 src/server/mailbox-sync/load-address-book.ts — every email address on file for live companies and their live contacts, mapped to the companies holding it (mailbox address left out)
 src/server/mailbox-sync/load-mailbox-target.ts — the workspace's Microsoft 365 connector as a sync target; null when Read email is off or no mailbox is set
 src/server/mailbox-sync/mail-message.ts — types: a mail as the sync keeps it (no body) and a raw delta item
 src/server/mailbox-sync/mailbox-status.ts — type: last sync time and outcome shown on the Communication page
-src/server/mailbox-sync/mailbox-sync-constants.ts — mailbox sync constants: folders, selected fields, page size, system grants, column limits, fixed texts
-src/server/mailbox-sync/mailbox-sync-message.ts — the plain sentence Sync now shows for a result (counts and fixed texts only)
+src/server/mailbox-sync/mailbox-sync-constants.ts — mailbox sync constants: folders, selected fields, page size, system grants, column limits, sent-copy match window, fixed texts
+src/server/mailbox-sync/mailbox-sync-message.ts — the plain sentence Sync now shows for a result (counts, emails left out and fixed texts only)
 src/server/mailbox-sync/mailbox-sync-result.ts — type: result of a sync call (not configured, already running, done)
 src/server/mailbox-sync/mailbox-target.ts — type: connector id, mailbox, look-back and app credentials of one workspace's sync
 src/server/mailbox-sync/matched-company-ids.test.ts — matching: one company, two companies, mailbox itself, exact address
 src/server/mailbox-sync/matched-company-ids.ts — the companies a mail belongs to by its From, To and Cc addresses
 src/server/mailbox-sync/normalise-mail-message.test.ts — mail normalising: kept fields, case, removed items, over-long values, https links
 src/server/mailbox-sync/normalise-mail-message.ts — a delta item as the sync keeps it; null for removed items or without an internet message id
-src/server/mailbox-sync/read-folder-pages.ts — reads one folder's delta page by page, stores matched mail and saves the place after each page
-src/server/mailbox-sync/read-mailbox-status.ts — Service: last sync time and outcome (communication:read)
+src/server/mailbox-sync/read-folder-pages.ts — reads one folder's delta page by page, stores matched mail and saves the place after each page; checks the settings when a page arrives and again before saving, and stops when the mailbox settings changed or the saved place was reset; skips only a message whose own values cannot be stored, ends the round on any other error without saving that page's place
+src/server/mailbox-sync/read-mailbox-status.ts — Service: last sync time and outcome (communication:read); a failure shows its own text, the left-out notes only when every folder finished
 src/server/mailbox-sync/safe-web-link.ts — an Outlook link kept only when https and short enough
-src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one Communication and one MailboxMessageLink per company (once, however often seen; no body)
-src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart from the look-back on an expired link, save time, status and counts
-src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace; one audit entry with counts only
+src/server/mailbox-sync/skipped-text.ts — the note kept when a round left out emails it could not save
+src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one Communication and one MailboxMessageLink per company (once, however often seen; no body); the Sent Items copy of a mail the app sent is linked to the row the send wrote
+src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart once from the look-back on an expired or refused (400, 404) saved link, save time, status, counts and the note of emails left out
+src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace, ending early when the settings change; one audit entry with counts only

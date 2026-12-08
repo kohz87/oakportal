@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { expectAllScripted } from "../../../tests/helpers/fake-graph/expect-all-scripted";
 import { installFakeGraph } from "../../../tests/helpers/fake-graph/install-fake-graph";
 import { pagedReplies } from "../../../tests/helpers/fake-graph/paged-replies";
+import { PAGE_LIMIT_CODE } from "./graph-constants";
 import { GraphError } from "./graph-error";
 import { graphCollect } from "./graph-collect";
 
@@ -43,6 +44,6 @@ describe("graphCollect", () => {
 
   it("gives up on a loop of pages", async () => {
     installFakeGraph().on("GET", PATH, { json: { value: [], "@odata.nextLink": "https://graph.microsoft.com/v1.0" + PATH } });
-    await expect(graphCollect("t", PATH)).rejects.toMatchObject({ status: 502 });
+    await expect(graphCollect("t", PATH)).rejects.toMatchObject({ status: 502, code: PAGE_LIMIT_CODE });
   });
 });

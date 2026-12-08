@@ -24,6 +24,8 @@ export const GRAPH_RETRY_STATUSES_UNSAFE: readonly number[] = [429, 503];
 
 // A paged read stops (with an error) after this many pages, so a loop in the answers cannot run for ever.
 export const GRAPH_MAX_PAGES = 500;
+// The code of the GraphError a paged read throws at that limit. Microsoft sent no error then; the 502 status is this app's own.
+export const PAGE_LIMIT_CODE = "PageLimit";
 
 // Upload fragments must be a multiple of 320 KiB and less than 60 MiB.
 export const UPLOAD_FRAGMENT_UNIT_BYTES = 320 * 1024;

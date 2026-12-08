@@ -244,7 +244,7 @@ src/app/(staff)/communication/_lib/to-communication-rows.test.ts — Tests for t
 src/app/(staff)/communication/_lib/to-communication-rows.ts — Turns communications into display rows with Singapore dates
 src/app/(staff)/communication/_lib/with-singapore-offset.test.ts — Tests for with-singapore-offset
 src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapore offset to a datetime-local value
-src/app/(staff)/communication/_lib/mailbox-status-text.ts — the line under Matched emails: last sync time and outcome
+src/app/(staff)/communication/_lib/mailbox-status-text.ts — the line under Matched emails: last sync time and outcome, with the note of emails left out
 
 ## src/app/(staff)/communication/actions
 src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
@@ -1663,7 +1663,7 @@ src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card wit
 src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
 src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
 src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
-src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
+src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line; for email connectors a box to also send a test email to the signed-in person
 src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
 src/app/(staff)/setup/connectors/_components/AppRegistrationFields.tsx — tenant, client and client secret fields
 src/app/(staff)/setup/connectors/_components/CalendarFields.tsx — calendar switch and calendar name

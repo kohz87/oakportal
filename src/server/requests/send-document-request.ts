@@ -114,7 +114,9 @@ export async function sendDocumentRequest(ctx: Ctx, requestId: string): Promise<
       action: "DOCUMENT_REQUEST_SENT",
       resource: REQUEST_RESOURCE,
       resourceId: id,
-      summary: "Sent a document request for " + company.name + " to " + delivered.length + " recipient(s)",
+      summary:
+        "Sent a document request for " + company.name + " to " + delivered.length + " recipient(s)" +
+        (maybeSentEmails.length > 0 ? "; " + maybeSentEmails.length + " may have been sent (check Sent Items of the shared mailbox)" : ""),
     });
   });
   if (failure || maybeSentEmails.length > 0) throw new PartialSendError(id, delivered, failedEmails, maybeSentEmails);

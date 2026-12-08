@@ -12,5 +12,6 @@ export function mailboxStatusText(status: MailboxStatus): string | null {
     // A refused mailbox does not fix itself, so only the other failures say the next run tries again.
     return when + ": " + error + (error === FORBIDDEN_TEXT ? "" : " It will try again.");
   }
-  return when + ": " + status.linked + (status.linked === 1 ? " email added." : " emails added.");
+  // A finished sync can still carry a note (emails it left out).
+  return when + ": " + status.linked + (status.linked === 1 ? " email added." : " emails added.") + (status.error ? " " + status.error : "");
 }
