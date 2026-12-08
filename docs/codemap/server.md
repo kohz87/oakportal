@@ -75,7 +75,7 @@ src/server/auth/microsoft/sign-in-workspaces-cache.ts — the short-lived in-mem
 src/server/auth/microsoft/load-sign-in-workspaces.ts — loadSignInWorkspaces(): the workspaces where Microsoft sign-in is on, kept 30 seconds (or read fresh when asked)
 src/server/auth/microsoft/microsoft-session-allowed.ts — microsoftSessionAllowed(): a Microsoft session needs a linked account and sign-in on for its workspace (a workspace the kept answer lacks is looked up fresh once before refusing)
 src/server/auth/microsoft/assert-sign-in-matches-other-workspaces.ts — assertSignInMatchesOtherWorkspaces(): sign-in switched on must use the same tenant and client ID as any other active workspace's sign-in entry (plain field error)
-src/server/auth/microsoft/effective-sign-in-entry.ts — effectiveSignInEntry(): the one rule for a workspace's sign-in entry (its Microsoft 365 connector, switch on, secret present, tenant a GUID); used by sign-in and by the save checks
+src/server/auth/microsoft/effective-sign-in-entry.ts — effectiveSignInEntry(): the one rule for a workspace's sign-in entry (its Microsoft 365 connector, switch on, secret present, tenant a GUID); used by sign-in (every workspace) and by the check when a connector changes (this workspace before and after the change, and the other workspaces)
 
 ## src/server/communication
 src/server/communication/list-communications.ts — Service: lists communications of live companies, newest first
@@ -968,9 +968,10 @@ src/server/connectors/redact-connector-config.ts — schema-driven split into vi
 src/server/connectors/run-connector-test.ts — dispatches a test by connector type
 src/server/connectors/schemas.ts — zod inputs for connector services
 src/server/connectors/secret-keys.ts — secret fields per type, required secrets, messages
-src/server/connectors/assert-connector-sign-in-matches.ts — assertConnectorSignInMatches(): a Microsoft 365 connector that lets staff sign in must match other workspaces' tenant and client ID before it is switched on or made the default
-src/server/connectors/set-connector-default.ts — makes a connector the default of its type (checks the sign-in tenant match first)
-src/server/connectors/set-connector-enabled.ts — switches a connector on or off (switching on checks the sign-in tenant match first)
+src/server/connectors/apply-sign-in-change.ts — applySignInChange(): a workspace's Microsoft 365 connectors as they will be after a save, switch on or off or make default (in memory only); used by assertSignInAfterChange
+src/server/connectors/assert-sign-in-after-change.ts — assertSignInAfterChange(): before a Microsoft 365 connector is saved, switched on or off or made the default, works out this workspace's sign-in entry after the change (same rule as sign-in) and refuses one that differs in tenant or client ID from another workspace's
+src/server/connectors/set-connector-default.ts — makes a connector the default of its type (checks the sign-in entry after the change first)
+src/server/connectors/set-connector-enabled.ts — switches a connector on or off (switching on or off checks the sign-in entry after the change first)
 src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
@@ -994,7 +995,7 @@ src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no se
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site, a tenant that is not a GUID, or a tenant or client ID that differs from another workspace's sign-in; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site, a tenant that is not a GUID, or a sign-in entry (after the save) whose tenant or client ID differs from another workspace's; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
