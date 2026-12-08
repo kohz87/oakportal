@@ -91,11 +91,11 @@ export async function finishMicrosoftSignIn(request: NextRequest): Promise<NextR
   } catch (err) {
     // Nothing was written. A unique violation is another user having taken this account id between the check and the link; anything else
     // (a deadlock, a failed session) is not that, so it has its own reason.
-    if (isUniqueViolation(err)) return refuse("linked to another Microsoft account", "failed", match.user.id);
+    if (isUniqueViolation(err)) return refuse("linked to another Microsoft account", "failed", match.user.id, match.workspaceIds);
     logger.warn("Microsoft sign-in: could not be completed", describeFailure(err));
-    return refuse("sign-in could not be completed", "failed", match.user.id);
+    return refuse("sign-in could not be completed", "failed", match.user.id, match.workspaceIds);
   }
-  if (!token) return refuse("linked to another Microsoft account", "failed", match.user.id);
+  if (!token) return refuse("linked to another Microsoft account", "failed", match.user.id, match.workspaceIds);
 
   const response = sameHostRedirect(request, safeNextPath(flow.next), 303);
   await setSessionCookie(token, false, response.cookies);

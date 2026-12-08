@@ -1,5 +1,7 @@
 import { db } from "@/lib/db/client";
 import { readConnectorConfig } from "@/server/connectors/read-connector-config";
+import { logger } from "@/lib/log/logger";
+import { isTenantGuid } from "@/server/connectors/is-tenant-guid";
 import { microsoft365ValuesSchema } from "@/server/connectors/microsoft-365-values-schema";
 import type { SignInConnectorResult } from "./sign-in-connector";
 
@@ -18,6 +20,11 @@ export async function loadSignInConnector(): Promise<SignInConnectorResult> {
     const parsed = microsoft365ValuesSchema.safeParse(readConnectorConfig(row.id, row.configEncrypted));
     if (!parsed.success || !parsed.data.signInEnabled || !parsed.data.clientSecret) continue;
     const { tenantId, clientId, clientSecret } = parsed.data;
+    // Saved before the GUID was checked: sign-in is off for it (mail and calendar still work), and the log says why.
+    if (!isTenantGuid(tenantId)) {
+      logger.warn("Microsoft sign-in: a connector has sign-in on but its tenant ID is not a GUID, so it is treated as off", { workspaceId: row.workspaceId });
+      continue;
+    }
     on.push({ workspaceId: row.workspaceId, tenantId: tenantId.toLowerCase(), clientId: clientId.toLowerCase(), clientSecret });
   }
   const first = on[0];

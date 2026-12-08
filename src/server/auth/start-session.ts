@@ -25,7 +25,7 @@ export async function startSession(tx: Prisma.TransactionClient, input: StartSes
   await tx.authAttempt.deleteMany({ where: { id: input.globalSlot } });
   await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   const token = await createSession(
-    { userId: user.id, workspaceId: ctx.workspaceId, ip, userAgent: input.userAgent, remember: input.remember },
+    { userId: user.id, workspaceId: ctx.workspaceId, ip, userAgent: input.userAgent, remember: input.remember, via: input.method === "microsoft" ? "microsoft" : undefined },
     tx,
   );
   const microsoft = input.method === "microsoft";

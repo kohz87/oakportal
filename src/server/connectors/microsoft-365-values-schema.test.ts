@@ -27,11 +27,9 @@ describe("Microsoft 365 values", () => {
     expect(microsoft365ValuesSchema.safeParse({ ...base, mailbox: "Office@Firm.example", sendMail: true, syncMail: true, calendarEnabled: true }).data?.mailbox).toBe("office@firm.example");
   });
 
-  it("refuses sign-in on a tenant given as a domain name: the tokens name the tenant by its GUID", () => {
-    const result = microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com", signInEnabled: true });
-    expect(result.success).toBe(false);
-    expect(result.error?.issues.map((i) => i.path.join("."))).toEqual(["tenantId"]);
-    expect(microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com" }).success).toBe(true);
+  it("still parses sign-in on with a tenant given as a domain name: mail and calendar read the same settings (sign-in checks the GUID when saving)", () => {
+    const result = microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com", signInEnabled: true, mailbox: "office@firm.example", syncMail: true });
+    expect(result.success).toBe(true);
   });
 
   it("checks the mailbox address and the look-back range", () => {

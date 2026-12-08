@@ -9,9 +9,18 @@ vi.mock("@/lib/auth/rate-limit/limits", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/auth/rate-limit/limits")>()),
   GLOBAL_SIGN_IN_KEY: own.key,
 }));
-import { GLOBAL_SIGN_IN_KEY, signInKey } from "@/lib/auth/rate-limit/limits";
+// Lets one test make the first link lose a race it cannot lose for real in one process; every other call goes to the real function.
+const link = vi.hoisted(() => ({ lose: false }));
+vi.mock("@/server/auth/microsoft/link-microsoft-account", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/server/auth/microsoft/link-microsoft-account")>();
+  return { linkMicrosoftAccount: (...args: Parameters<typeof real.linkMicrosoftAccount>) => (link.lose ? Promise.resolve(false) : real.linkMicrosoftAccount(...args)) };
+});
+import { GLOBAL_SIGN_IN_KEY, SIGN_IN_PER_ACCOUNT, microsoftSignInKey, signInKey } from "@/lib/auth/rate-limit/limits";
 import { db } from "@/lib/db/client";
 import { logger } from "@/lib/log/logger";
+import { createSession } from "@/lib/auth/create-session";
+import { loadSessionByToken } from "@/lib/auth/load-session-by-token";
+import { assertMicrosoftMayEnter } from "@/server/auth/microsoft/assert-microsoft-may-enter";
 import { linkMicrosoftAccount } from "@/server/auth/microsoft/link-microsoft-account";
 import { MS_FLOW_COOKIE } from "@/server/auth/microsoft/microsoft-constants";
 import { pkceChallengeOf } from "@/server/auth/microsoft/pkce-challenge-of";
@@ -118,7 +127,8 @@ afterAll(async () => {
 beforeEach(async () => {
   vi.stubEnv("APP_URL", "http://localhost:3100");
   tenantId = randomUUID();
-  await db.connector.deleteMany({ where: { workspaceId } });
+  // Every workspace this file made, so one test's sign-in connector cannot make the next one a "mismatch".
+  await db.connector.deleteMany({ where: { workspaceId: { in: workspaces } } });
   await addSignInConnector(workspaceId, tenantId, CLIENT_ID);
   await db.authAttempt.deleteMany({ where: { key: GLOBAL_SIGN_IN_KEY } });
   fake = installFakeGraph();
@@ -167,6 +177,19 @@ describe("Microsoft sign-in start", () => {
     vi.stubEnv("APP_URL", "http://127.0.0.1:3100");
     expect((await beginSignIn("127.0.0.1:3100")).cookie).not.toBe("");
   }, TIMEOUT);
+
+  it("treats a connector saved with sign-in on and a tenant that is not a GUID as off, and logs why", async () => {
+    await db.connector.deleteMany({ where: { workspaceId } });
+    await addSignInConnector(workspaceId, "firm.onmicrosoft.com", CLIENT_ID);
+    const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
+    try {
+      const begun = await beginSignIn(HOST);
+      expect(begun.response.headers.get("location")).toMatch(/\/login\?ms=failed$/);
+      expect(JSON.stringify(warn.mock.calls)).toContain("not a GUID");
+    } finally {
+      warn.mockRestore();
+    }
+  });
 
   it("refuses a request whose host is not the site's own address", async () => {
     const begun = await beginSignIn("evil.example");
@@ -294,15 +317,23 @@ describe("Microsoft sign-in id_token checks", () => {
       (claims) => mintIdToken(key, claims, { kid: "kid-the-tenant-never-published" }),
       (claims) => mintForgedAlgIdToken(key, claims, "HS256"),
       (claims) => mintForgedAlgIdToken(key, claims, "none"),
+      // Signed with the tenant's own key, only the algorithm differs: refused by the RS256-only rule alone.
+      (claims) => mintForgedAlgIdToken(key, claims, "PS256"),
+      (claims) => mintForgedAlgIdToken(key, claims, "RS512"),
     ];
     for (const mint of forged) await tryRefused(user.email, randomUUID(), "code or id token refused", user.id, { mint });
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).microsoftOid).toBeNull();
   }, TIMEOUT);
 
-  it("refuses a guest account, even in the tenant's own name", async () => {
-    const user = await makeStaff();
-    const idp = "https://sts.windows.net/" + randomUUID() + "/";
-    await tryRefused(user.email, randomUUID(), "guest account", user.id, { claims: { idp } });
+  it("refuses a guest account, but signs in a member whose idp is the issuer or the tenant's sts.windows.net address", async () => {
+    const guest = await makeStaff();
+    await tryRefused(guest.email, randomUUID(), "guest account", guest.id, { claims: { idp: "https://sts.windows.net/" + randomUUID() + "/" } });
+    await tryRefused(guest.email, randomUUID(), "guest account", guest.id, { claims: { idp: "live.com" } });
+    for (const idp of ["https://login.microsoftonline.com/" + tenantId + "/v2.0", "https://sts.windows.net/" + tenantId + "/"]) {
+      const member = await makeStaff();
+      const result = await tryOnce(member.email, randomUUID(), { claims: { idp } });
+      expect(result.response.cookies.get("op_session")?.value).toBeTruthy();
+    }
   }, TIMEOUT);
 
   it("links by the Microsoft sign-in name only, never by the email claim", async () => {
@@ -360,6 +391,51 @@ describe("Microsoft sign-in and workspaces", () => {
   }, TIMEOUT);
 });
 
+describe("A session opened with Microsoft", () => {
+  it("carries that in its token, and may only move into a workspace that has switched Microsoft sign-in on", async () => {
+    const user = await makeStaff();
+    const other = (await makeWorkspace("ms-signin-switch")).id;
+    workspaces.push(other);
+    const role = await makeRole(other, [["companies", "READ"]]);
+    await makeMembership(user.id, other, role.id);
+    const result = await tryOnce(user.email, randomUUID());
+    const loaded = await loadSessionByToken(result.response.cookies.get("op_session")?.value);
+    expect(loaded?.viaMicrosoft).toBe(true);
+    // The workspace without the switch is refused with the plain message; the one with it is let in.
+    await expect(assertMicrosoftMayEnter(other)).rejects.toThrow("Sign in with your password to open that workspace.");
+    await expect(assertMicrosoftMayEnter(workspaceId)).resolves.toBeUndefined();
+    await addSignInConnector(other, tenantId, CLIENT_ID);
+    await expect(assertMicrosoftMayEnter(other)).resolves.toBeUndefined();
+    // A password session says nothing of Microsoft.
+    const password = await createSession({ userId: user.id, workspaceId, remember: false });
+    expect((await loadSessionByToken(password))?.viaMicrosoft).toBe(false);
+  }, TIMEOUT);
+});
+
+describe("Microsoft sign-in with two sign-in workspaces", () => {
+  it("writes a refusal that names a person only to the sign-in workspaces they belong to", async () => {
+    const shared = (await makeWorkspace("ms-signin-shared")).id;
+    const apart = (await makeWorkspace("ms-signin-apart")).id;
+    workspaces.push(shared, apart);
+    await addSignInConnector(shared, tenantId, CLIENT_ID);
+    await addSignInConnector(apart, tenantId, CLIENT_ID);
+    const alice = await makeStaff();
+    const role = await makeRole(shared, [["companies", "READ"]]);
+    await makeMembership(alice.id, shared, role.id);
+    // First link, and the link loses the race to another account (it returns false): the refusal that names Alice.
+    link.lose = true;
+    try {
+      await tryOnce(alice.email, randomUUID());
+    } finally {
+      link.lose = false;
+    }
+    const rows = (id: string) => db.auditLog.count({ where: { workspaceId: id, action: "SIGN_IN_FAILED", resourceId: alice.id } });
+    expect(await rows(workspaceId)).toBeGreaterThan(0);
+    expect(await rows(shared)).toBeGreaterThan(0);
+    expect(await rows(apart)).toBe(0);
+  }, TIMEOUT);
+});
+
 describe("Microsoft sign-in rate limits and linking", () => {
   it("keeps Microsoft sign-in working while password guesses on the same account are used up", async () => {
     const user = await makeStaff();
@@ -370,6 +446,23 @@ describe("Microsoft sign-in rate limits and linking", () => {
       expect(result.response.cookies.get("op_session")?.value).toBeTruthy();
     } finally {
       await db.authAttempt.deleteMany({ where: { key: passwordKey } });
+    }
+  }, TIMEOUT);
+
+  it("stops a Microsoft account at its own per-account limit, and gives the global slot back", async () => {
+    const user = await makeStaff();
+    const accountKey = microsoftSignInKey(user.email);
+    await db.authAttempt.createMany({ data: Array.from({ length: SIGN_IN_PER_ACCOUNT.limit }, () => ({ key: accountKey })) });
+    try {
+      const before = await db.auditLog.count({ where: { workspaceId, action: "SIGN_IN_FAILED" } });
+      const result = await tryOnce(user.email, randomUUID());
+      expect(result.response.headers.get("location")).toMatch(/\/login\?ms=limit$/);
+      expect(result.response.cookies.get("op_session")?.value).toBeUndefined();
+      expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
+      expect(await db.auditLog.count({ where: { workspaceId, action: "SIGN_IN_FAILED" } })).toBe(before);
+      expect(await db.authAttempt.count({ where: { key: GLOBAL_SIGN_IN_KEY } })).toBe(0);
+    } finally {
+      await db.authAttempt.deleteMany({ where: { key: accountKey } });
     }
   }, TIMEOUT);
 

@@ -5,7 +5,7 @@ import type { MicrosoftIdentity } from "./verify-id-token";
 import type { MicrosoftRefusal } from "./refuse-microsoft-sign-in";
 
 export type MicrosoftUserMatch =
-  | { ok: true; user: { id: string; name: string }; ctx: Ctx; firstLink: boolean }
+  | { ok: true; user: { id: string; name: string }; ctx: Ctx; firstLink: boolean; workspaceIds: string[] }
   | { ok: false; reason: MicrosoftRefusal; userId?: string; workspaceIds?: string[] };
 
 // The staff member a verified Microsoft account is. First by the stored account id (oid); if nobody has it, by the Microsoft sign-in name
@@ -32,5 +32,5 @@ export async function findMicrosoftUser(identity: MicrosoftIdentity, signInWorks
   const recent = await db.session.findMany({ where: { userId: found.id, workspaceId: { in: shared } }, orderBy: { createdAt: "desc" }, take: 1, select: { workspaceId: true } });
   const ctx = await ctxForMembership(found.id, recent[0]?.workspaceId ?? shared[0] ?? "");
   if (!ctx) return { ok: false, reason: "no matching staff member", userId: found.id, workspaceIds: shared };
-  return { ok: true, user: { id: found.id, name: found.name }, ctx, firstLink: !byOid };
+  return { ok: true, user: { id: found.id, name: found.name }, ctx, firstLink: !byOid, workspaceIds: shared };
 }

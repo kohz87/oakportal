@@ -2,6 +2,8 @@
 export const MS_START_PATH = "/auth/microsoft/start";
 export const MS_CALLBACK_PATH = "/auth/microsoft/callback";
 export const MS_LOGIN_BASE = "https://login.microsoftonline.com";
+// The older form of a tenant's issuer, which some tokens carry in idp for the tenant's own members.
+export const MS_STS_BASE = "https://sts.windows.net";
 export const MS_FLOW_COOKIE = "op_ms_flow";
 // The flow cookie is a signed token with its own audience. verifySessionToken refuses any token that has an audience, so it can never pass for a session token.
 export const MS_FLOW_AUDIENCE = "oakportal-microsoft-flow";

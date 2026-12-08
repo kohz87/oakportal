@@ -47,4 +47,20 @@ describe("unlinking a Microsoft account", () => {
     await unlinkMicrosoftAccount(personCtx(admin.id, ws.id, adminRole.id), { userId: person.id });
     expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "MICROSOFT_ACCOUNT_UNLINKED", resourceId: person.id } })).toBe(1);
   }, 60_000);
+
+  it("does not let a lower manager unlink someone whose role holds more than their own", async () => {
+    const ws = await makeWorkspace("ms-unlink-role");
+    workspaces.push(ws.id);
+    const managerRole = await makeRole(ws.id, [["users", "READ"], ["users", "UPDATE"]]);
+    const higherRole = await makeRole(ws.id, [["users", "READ"], ["users", "UPDATE"], ["companies", "READ"]]);
+    const manager = await makeUser({ name: "Lower Manager" });
+    await makeMembership(manager.id, ws.id, managerRole.id);
+    const oid = randomUUID();
+    const higher = await makeUser({ name: "Higher Person" });
+    await db.user.update({ where: { id: higher.id }, data: { microsoftOid: oid } });
+    await makeMembership(higher.id, ws.id, higherRole.id);
+    await expect(unlinkMicrosoftAccount(personCtx(manager.id, ws.id, managerRole.id), { userId: higher.id })).rejects.toBeInstanceOf(PermissionError);
+    expect((await db.user.findUniqueOrThrow({ where: { id: higher.id } })).microsoftOid).toBe(oid);
+    expect(await db.auditLog.count({ where: { workspaceId: ws.id, action: "MICROSOFT_ACCOUNT_UNLINKED" } })).toBe(0);
+  }, 60_000);
 });

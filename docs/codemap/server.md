@@ -63,6 +63,7 @@ src/server/auth/microsoft/refuse-microsoft-sign-in.ts — refuseMicrosoftSignIn(
 src/server/auth/microsoft/sign-flow-cookie.ts — signFlowCookie(): the flow as a signed ten-minute token with its own audience
 src/server/auth/microsoft/sign-in-connector.ts — types of the sign-in connector (tenant, client, secret, workspaces) and of its lookup result
 src/server/auth/microsoft/start-microsoft-sign-in.ts — startMicrosoftSignIn(): /auth/microsoft/start: checks, makes state, nonce and PKCE, sets the flow cookie, redirects to Microsoft
+src/server/auth/microsoft/assert-microsoft-may-enter.ts — assertMicrosoftMayEnter(): a Microsoft session may only switch into a workspace with sign-in on
 src/server/auth/microsoft/verify-id-token.ts — verifyIdToken(): signature (RS256, tenant keys), issuer, audience, expiry, nonce, tenant and guest checks; returns oid and the sign-in name
 src/server/auth/microsoft/guest-account-error.ts — GuestAccountError: the id_token is for a guest account
 src/server/auth/microsoft/describe-failure.ts — describeFailure(): error class and code (never its text) for the log
@@ -985,6 +986,9 @@ src/server/connectors/assert-allowed-host.ts — resolves a connector host and r
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
 src/server/connectors/assert-sign-in-address.ts — assertSignInAddress(): sign-in can only be switched on when APP_URL is https or localhost
 src/server/connectors/assert-sign-in-address.test.ts — tests for assertSignInAddress
+src/server/connectors/assert-sign-in-tenant.ts — assertSignInTenant(): sign-in saved on needs the tenant as a GUID (checked on save, not in the shared schema)
+src/server/connectors/assert-sign-in-tenant.test.ts — tests for assertSignInTenant
+src/server/connectors/is-tenant-guid.ts — isTenantGuid(): whether a tenant ID is a GUID
 src/server/connectors/assert-secret-reentered.ts — refuses a blank secret when the destination changed and a secret was saved
 src/server/connectors/assert-secret-reentered.test.ts — tests for assertSecretReentered
 src/server/connectors/classify-address.ts — sorts one IP address into its address class

@@ -9,6 +9,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { aiModelIdsOf } from "./ai-model-ids-of";
 import { assertPersonConnector } from "./assert-person-connector";
 import { assertSignInAddress } from "./assert-sign-in-address";
+import { assertSignInTenant } from "./assert-sign-in-tenant";
 import { assertSecretReentered } from "./assert-secret-reentered";
 import { assertRequiredSecrets } from "./assert-required-secrets";
 import type { ConnectorDto } from "./connector-dto";
@@ -47,8 +48,11 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
   const merged = mergeConnectorValues(req.type, incoming, savedConfig);
   assertRequiredSecrets(req.type, merged);
   const stored = parseOrThrow(schema, merged) as Record<string, unknown>;
-  // Microsoft 365 sign-in: refused when it is being switched on and the site is not on an https (or localhost) address.
-  if (req.type === "SHAREPOINT" && stored.signInEnabled === true && savedConfig.signInEnabled !== true) assertSignInAddress();
+  // Microsoft 365 sign-in: refused when it is being switched on and the site is not on an https (or localhost) address, and whenever it ends up on with a tenant that is not a GUID.
+  if (req.type === "SHAREPOINT" && stored.signInEnabled === true) {
+    if (savedConfig.signInEnabled !== true) assertSignInAddress();
+    assertSignInTenant(String(stored.tenantId));
+  }
 
   const provider = req.type === "AI" ? String(stored.provider) : DEFAULT_PROVIDER[req.type];
   const name = requestedName || PROVIDER_NAMES[provider] || CONNECTOR_TYPE_LABELS[req.type];

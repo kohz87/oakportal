@@ -73,6 +73,7 @@ src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ pas
 src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password hashes
 src/lib/auth/password/verify-password.ts — verifies a password against a bcrypt or Argon2 hash; false for an unknown or damaged hash
 src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the session id or null
+src/lib/auth/verify-session-claims.ts — verifySessionClaims(): the session id and whether the session was opened with Microsoft (the via claim), or null
 
 ## src/lib/companies
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
