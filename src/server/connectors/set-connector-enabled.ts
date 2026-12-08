@@ -5,7 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
-import { assertConnectorSignInMatches } from "./assert-connector-sign-in-matches";
+import { assertSignInAfterChange } from "./assert-sign-in-after-change";
 import { assertPersonConnector } from "./assert-person-connector";
 import { connectorDisplayName } from "./connector-display-name";
 import type { ConnectorDto } from "./connector-dto";
@@ -23,7 +23,7 @@ export async function setConnectorEnabled(ctx: Ctx, input: unknown): Promise<Con
   if (row.type === "ACCOUNTING" || row.status === "PLANNED") {
     throw new ConflictError("Planned connectors cannot be switched on yet.");
   }
-  if (req.enabled) await assertConnectorSignInMatches(row);
+  if (row.type === "SHAREPOINT") await assertSignInAfterChange(ctx, { kind: req.enabled ? "enable" : "disable", connectorId: row.id });
   const status = req.enabled ? "ENABLED" : "DISABLED";
   const updated = await getScopedDb(ctx).$transaction(async (tx) => {
     const next = await tx.connector.update({

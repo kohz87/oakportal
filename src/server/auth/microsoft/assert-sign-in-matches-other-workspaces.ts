@@ -2,8 +2,8 @@ import { db } from "@/lib/db/client";
 import { ValidationError } from "@/lib/errors";
 import { effectiveSignInEntry } from "./effective-sign-in-entry";
 
-// Sign-in is refused for everyone (and Microsoft sessions stop working) when two workspaces switch it on with another tenant or client ID. So saving
-// sign-in on is refused here when another active workspace already has it on (through its Microsoft 365 connector) with different ones.
+// Sign-in is refused for everyone (and Microsoft sessions stop working) when two workspaces switch it on with another tenant or client ID. So a change that gives this workspace a
+// sign-in entry is refused here when another active workspace already has it on (through its Microsoft 365 connector) with different ones.
 // Reads other workspaces' connectors on purpose: sign-in is one setting for the whole install. Only ids are compared; nothing is returned or logged.
 export async function assertSignInMatchesOtherWorkspaces(workspaceId: string, tenantId: string, clientId: string): Promise<void> {
   const rows = await db.connector.findMany({
@@ -17,7 +17,7 @@ export async function assertSignInMatchesOtherWorkspaces(workspaceId: string, te
     const entry = effectiveSignInEntry(group);
     if (!entry || (entry.tenantId === tenantId.toLowerCase() && entry.clientId === clientId.toLowerCase())) continue;
     throw new ValidationError("Some fields are invalid", {
-      signInEnabled: ["Another workspace already lets staff sign in with Microsoft using a different tenant ID or client ID. Every workspace that switches sign-in on must use the same ones."],
+      signInEnabled: ["After this change, this workspace's Microsoft 365 connector would let staff sign in with a different tenant ID or client ID than another workspace. Every workspace must use the same ones."],
     });
   }
 }

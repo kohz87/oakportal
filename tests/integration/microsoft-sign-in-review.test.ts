@@ -211,6 +211,7 @@ describe("Saving sign-in on while another workspace has it on", () => {
     const values = (tenant: string) => ({ tenantId: tenant, clientId: CLIENT_ID, clientSecret: "made-up-secret-for-save", signInEnabled: true });
     await expect(upsertConnector(ctx, { type: "SHAREPOINT", values: values(randomUUID()) })).rejects.toMatchObject({ fieldErrors: { signInEnabled: [expect.stringContaining("same")] } });
     expect(await db.connector.count({ where: { workspaceId: other } })).toBe(0);
+    expect(await db.auditLog.count({ where: { workspaceId: other, action: { startsWith: "CONNECTOR_" } } })).toBe(0);
     await expect(upsertConnector(ctx, { type: "SHAREPOINT", values: values(tenantId) })).resolves.toBeDefined();
   }, TIMEOUT);
 });
@@ -218,14 +219,17 @@ describe("Saving sign-in on while another workspace has it on", () => {
 describe("Switching a connector on, or making it the default, while another workspace has sign-in on", () => {
   const runnerCtx = (ws: string) => makeSystemCtx(ws, "Connector test runner", ["connectors:read", "connectors:create", "connectors:update"]);
   const SAME_TENANT_REFUSAL = { fieldErrors: { signInEnabled: [expect.stringContaining("same")] } };
+  const audits = (ws: string) => db.auditLog.count({ where: { workspaceId: ws, action: { startsWith: "CONNECTOR_" } } });
 
   it("refuses to switch on a connector with another tenant, and leaves it off", async () => {
     const other = (await makeWorkspace("ms-rev-f")).id;
     workspaces.push(other);
     const off = await addSignInConnector(other, randomUUID(), CLIENT_ID);
     await db.connector.update({ where: { id: off }, data: { status: "DISABLED" } });
+    const written = await audits(other);
     await expect(setConnectorEnabled(runnerCtx(other), { connectorId: off, enabled: true })).rejects.toMatchObject(SAME_TENANT_REFUSAL);
     expect((await db.connector.findUniqueOrThrow({ where: { id: off } })).status).toBe("DISABLED");
+    expect(await audits(other)).toBe(written);
   }, TIMEOUT);
 
   it("refuses to make a second connector with another tenant the default, and keeps the old default", async () => {
@@ -233,7 +237,9 @@ describe("Switching a connector on, or making it the default, while another work
     workspaces.push(other);
     const current = await addSignInConnector(other, tenantId, CLIENT_ID, false, true); // the default, sign-in off
     const candidate = await addSignInConnector(other, randomUUID(), CLIENT_ID); // enabled, not the default, sign-in on with another tenant
+    const written = await audits(other);
     await expect(setConnectorDefault(runnerCtx(other), { connectorId: candidate })).rejects.toMatchObject(SAME_TENANT_REFUSAL);
+    expect(await audits(other)).toBe(written);
     expect((await db.connector.findUniqueOrThrow({ where: { id: current } })).isDefault).toBe(true);
     expect((await db.connector.findUniqueOrThrow({ where: { id: candidate } })).isDefault).toBe(false);
   }, TIMEOUT);
@@ -244,6 +250,71 @@ describe("Switching a connector on, or making it the default, while another work
     const same = await addSignInConnector(other, tenantId, CLIENT_ID);
     await db.connector.update({ where: { id: same }, data: { status: "DISABLED" } });
     await expect(setConnectorEnabled(runnerCtx(other), { connectorId: same, enabled: true })).resolves.toBeDefined();
+  }, TIMEOUT);
+
+  it("(a) refuses to switch off the default connector when the one left would sign in with another tenant, and changes nothing", async () => {
+    const other = (await makeWorkspace("ms-rev-j")).id;
+    workspaces.push(other);
+    const first = await addSignInConnector(other, randomUUID(), CLIENT_ID, false, true); // the default, sign-in off: the workspace's sign-in entry is none
+    await addSignInConnector(other, randomUUID(), CLIENT_ID); // enabled, not the default, sign-in on with another tenant: unused while the default is on
+    const written = await audits(other);
+    await expect(setConnectorEnabled(runnerCtx(other), { connectorId: first, enabled: false })).rejects.toMatchObject(SAME_TENANT_REFUSAL);
+    const kept = await db.connector.findUniqueOrThrow({ where: { id: first } });
+    expect([kept.status, kept.isDefault]).toEqual(["ENABLED", true]);
+    expect((await loadSignInConnector()).ok).toBe(true);
+    expect(await audits(other)).toBe(written);
+  }, TIMEOUT);
+
+  it("(b) lets a second connector with another tenant be switched on when the workspace's default (which matches) stays the one sign-in uses", async () => {
+    const other = (await makeWorkspace("ms-rev-k")).id;
+    workspaces.push(other);
+    await addSignInConnector(other, tenantId, CLIENT_ID, true, true); // the default, same tenant as the first workspace
+    const second = await addSignInConnector(other, randomUUID(), CLIENT_ID);
+    await db.connector.update({ where: { id: second }, data: { status: "DISABLED" } });
+    await expect(setConnectorEnabled(runnerCtx(other), { connectorId: second, enabled: true })).resolves.toBeDefined();
+    expect((await loadSignInConnector()).ok).toBe(true);
+  }, TIMEOUT);
+
+  it("saves a second connector with another tenant while the default is the one sign-in uses, and refuses it once it is the only one left", async () => {
+    const other = (await makeWorkspace("ms-rev-l")).id;
+    workspaces.push(other);
+    const first = await addSignInConnector(other, tenantId, CLIENT_ID, false, true);
+    const second = await addSignInConnector(other, randomUUID(), CLIENT_ID, false);
+    const values = { tenantId: randomUUID(), clientId: CLIENT_ID, clientSecret: "made-up-secret-for-save", signInEnabled: true };
+    await expect(upsertConnector(runnerCtx(other), { id: second, type: "SHAREPOINT", values })).resolves.toBeDefined();
+    await expect(setConnectorEnabled(runnerCtx(other), { connectorId: first, enabled: false })).rejects.toMatchObject(SAME_TENANT_REFUSAL);
+  }, TIMEOUT);
+
+  it("compares another workspace by the one connector its sign-in uses, not by every enabled connector", async () => {
+    const other = (await makeWorkspace("ms-rev-n")).id;
+    workspaces.push(other);
+    await db.connector.deleteMany({ where: { workspaceId } });
+    await addSignInConnector(workspaceId, tenantId, CLIENT_ID, true, true); // the default: what sign-in uses there
+    await addSignInConnector(workspaceId, randomUUID(), CLIENT_ID); // enabled, sign-in on, another tenant, but never used while the default is on
+    const values = { tenantId, clientId: CLIENT_ID, clientSecret: "made-up-secret-for-save", signInEnabled: true };
+    await expect(upsertConnector(runnerCtx(other), { type: "SHAREPOINT", values })).resolves.toBeDefined();
+  }, TIMEOUT);
+
+  it("leaves other connector types alone: an AI connector can be made the default whatever the Microsoft 365 setup is", async () => {
+    const other = (await makeWorkspace("ms-rev-o")).id;
+    workspaces.push(other);
+    await addSignInConnector(other, randomUUID(), CLIENT_ID); // sign-in on with another tenant than the first workspace
+    const ai = await upsertConnector(runnerCtx(other), { type: "AI", values: { provider: "openrouter", apiKey: "made-up-key", defaultModel: "made-up/model" } });
+    await expect(setConnectorDefault(runnerCtx(other), { connectorId: ai.id })).resolves.toMatchObject({ isDefault: true });
+  }, TIMEOUT);
+
+  it("compares tenant and client IDs without regard to upper or lower case", async () => {
+    const other = (await makeWorkspace("ms-rev-m")).id;
+    workspaces.push(other);
+    await db.connector.deleteMany({ where: { workspaceId } });
+    await addSignInConnector(workspaceId, tenantId, "client-abc-made-up");
+    const values = { tenantId: tenantId.toUpperCase(), clientId: "CLIENT-ABC-MADE-UP", clientSecret: "made-up-secret-for-save", signInEnabled: true };
+    await expect(upsertConnector(runnerCtx(other), { type: "SHAREPOINT", values })).resolves.toBeDefined();
+    // And the other way round: the first workspace holds them in upper case, this one saves them in lower case.
+    await db.connector.deleteMany({ where: { workspaceId } });
+    await db.connector.deleteMany({ where: { workspaceId: other } });
+    await addSignInConnector(workspaceId, tenantId.toUpperCase(), "CLIENT-ABC-MADE-UP");
+    await expect(upsertConnector(runnerCtx(other), { type: "SHAREPOINT", values: { ...values, tenantId, clientId: "client-abc-made-up" } })).resolves.toBeDefined();
   }, TIMEOUT);
 
   it("does not count another workspace's old connector that sign-in itself treats as off (tenant is not a GUID)", async () => {

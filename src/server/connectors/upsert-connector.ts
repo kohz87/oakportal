@@ -10,7 +10,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { aiModelIdsOf } from "./ai-model-ids-of";
 import { assertPersonConnector } from "./assert-person-connector";
 import { assertSignInAddress } from "./assert-sign-in-address";
-import { assertSignInMatchesOtherWorkspaces } from "@/server/auth/microsoft/assert-sign-in-matches-other-workspaces";
+import { assertSignInAfterChange } from "./assert-sign-in-after-change";
 import { assertSignInTenant } from "./assert-sign-in-tenant";
 import { assertSecretReentered } from "./assert-secret-reentered";
 import { assertRequiredSecrets } from "./assert-required-secrets";
@@ -54,13 +54,14 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
   if (req.type === "SHAREPOINT" && stored.signInEnabled === true) {
     if (savedConfig.signInEnabled !== true) assertSignInAddress();
     assertSignInTenant(String(stored.tenantId));
-    await assertSignInMatchesOtherWorkspaces(ctx.workspaceId, String(stored.tenantId), String(stored.clientId));
   }
 
   const provider = req.type === "AI" ? String(stored.provider) : DEFAULT_PROVIDER[req.type];
   const name = requestedName || PROVIDER_NAMES[provider] || CONNECTOR_TYPE_LABELS[req.type];
   const replaced = SECRET_KEYS[req.type].filter((key) => typeof incoming[key] === "string" && incoming[key] !== "");
   const data = { name, provider, configEncrypted: encryptText(JSON.stringify(stored)) };
+  // The entry this workspace would sign in with after the save must match the other workspaces' (the same rule on switch on, switch off and make default).
+  if (req.type === "SHAREPOINT") await assertSignInAfterChange(ctx, { kind: "save", connectorId: existingRow?.id ?? null, configEncrypted: data.configEncrypted });
   const modelIds = req.type === "AI" ? aiModelIdsOf(stored as { defaultModel: string; purposeModels: Record<string, string> }) : [];
 
   const row = await getScopedDb(ctx).$transaction(async (tx) => {
