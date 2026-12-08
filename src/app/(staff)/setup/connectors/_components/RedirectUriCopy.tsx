@@ -4,7 +4,7 @@ import { CopyButton } from "@/app/(staff)/_shared/CopyButton";
 // install serves), so it is the one sign-in sends. Null: there is no https (or localhost) address, so sign-in cannot be switched on yet.
 export function RedirectUriCopy({ uri }: { uri: string | null | undefined }) {
   if (!uri) {
-    return <p className="foot-note">There is no https address for this site yet (set APP_URL to it), so there is no redirect URI to register and sign-in cannot be switched on.</p>;
+    return <p className="foot-note">This site has no https address yet, so there is no redirect URI to register and sign-in cannot be switched on. Ask whoever runs the server to set the site's address to its https address.</p>;
   }
   return (
     <p className="foot-note">
