@@ -1,3 +1,4 @@
+import { clearSignInMailCache } from "@/lib/mail/clear-sign-in-mail-cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { encryptText } from "@/lib/crypto/encrypt-text";
@@ -82,5 +83,6 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
     });
     return connector;
   });
+  clearSignInMailCache();
   return toConnectorDto(row, await listConnectorModelIds(ctx, row.id));
 }

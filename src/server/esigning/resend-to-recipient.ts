@@ -14,6 +14,7 @@ import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendSigningEmail } from "./send-signing-email";
 import { withSendGuard } from "./with-send-guard";
 import { writeEnvelopeEvent } from "./write-envelope-event";
@@ -27,7 +28,7 @@ const RESEND_WINDOW_MS = 60 * 60 * 1000;
 export async function resendToRecipient(
   ctx: Ctx,
   input: unknown,
-): Promise<{ url: string; emailed: boolean }> {
+): Promise<{ url: string; emailed: boolean; maybeSent: boolean }> {
   const data = parseOrThrow(recipientRefSchema, input);
   personUserId(ctx, "resend signing links");
   await requirePermission(ctx, "esigning", "update");
@@ -60,22 +61,31 @@ export async function resendToRecipient(
     );
     const { recipient, link } = prepared;
     const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
-    if (emailed && recipient.email) await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
+    let maybeSent = false;
+    if (emailed && recipient.email) {
+      try {
+        await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
+      } catch (err) {
+        // A send that may have gone out is recorded as sent, so the hour's wait applies and a retry does not mail the signer again.
+        if (!isMailMaybeSent(err)) throw err;
+        maybeSent = true;
+      }
+    }
     await scoped.$transaction(
       async (tx) => {
         await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { lastReminderAt: new Date() } });
         // Its own event, so the trail shows the resend while the automatic reminder cap (REMINDER_SENT only) is unchanged. Written
         // only when a mail went out: the certificate must never say a link was sent when staff only copied it.
-        if (emailed) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id, metadata: { emailed: true } });
+        if (emailed) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id, metadata: { emailed: true, ...(maybeSent ? { maybeSent: true } : {}) } });
         await writeAudit(tx, ctx, {
           action: "ESIGNING_LINK_RESENT",
           resource: "esigning",
           resourceId: envelope.id,
-          summary: (emailed ? "Sent the signing link again to " : "Gave staff the signing link again for ") + recipient.name,
+          summary: (emailed ? (maybeSent ? "The signing link may have been sent again (check Sent Items) to " : "Sent the signing link again to ") : "Gave staff the signing link again for ") + recipient.name,
         });
       },
       { timeout: 30_000, maxWait: 10_000 },
     );
-    return { url: link, emailed };
+    return { url: link, emailed, maybeSent };
   });
 }

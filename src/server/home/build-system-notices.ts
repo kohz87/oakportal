@@ -13,7 +13,7 @@ export function buildSystemNotices(state: { mailMode: MailStatus; schedulerOn: b
     notices.push({
       id: "mail-outbox",
       title: "Email is not being sent",
-      text: "Signing requests, document requests, invites and password resets are saved on this machine and show as sent, but nothing is emailed. To send real email, add the email connector in Setup and ask whoever runs the server to switch email sending on.",
+      text: "Signing requests, document requests, invites and password resets are saved on this machine and show as sent, but nothing is emailed. To send real email, turn on \"Send email\" in the Microsoft 365 connector in Setup, or add the email connector and ask whoever runs the server to switch email sending on.",
     });
   } else if (state.mailMode === "invalid") {
     notices.push({

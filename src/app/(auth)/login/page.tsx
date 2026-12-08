@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
-import { readMailStatus } from "@/lib/mail/mail-status";
+import { readSignInMailOn } from "@/lib/mail/read-sign-in-mail-on";
 import { safeNextPath } from "@/lib/surface/path-rules";
 import { LoginForm } from "./LoginForm";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in · Oakportal" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<LoginSearch> }) {
   const params = await searchParams;
-  const mailOn = readMailStatus() === "smtp";
+  const mailOn = await readSignInMailOn();
   return (
     <AuthCard
       title="Sign in"

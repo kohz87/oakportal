@@ -5,13 +5,14 @@ import type { MailMessage } from "./types";
 
 export type OutboxStatusValue = "QUEUED" | "SENT" | "FAILED";
 
-// Inserts an OutboxEmail row for the workspace and returns its id. Pass the caller's transaction as tx to write the row in it.
+// Inserts an OutboxEmail row for the workspace and returns its id. Pass the caller's transaction as tx to write the row in it. transport ("outbox", "smtp" or "graph") is how the mail was or will be sent.
 export async function recordOutbox(
   ctx: Ctx,
   msg: MailMessage,
   status: OutboxStatusValue,
   error?: string,
   tx?: ScopedTx,
+  transport?: string,
 ): Promise<string> {
   const row = await (tx ?? getScopedDb(ctx)).outboxEmail.create({
     data: {
@@ -24,6 +25,7 @@ export async function recordOutbox(
       status,
       error: error ?? null,
       sentAt: status === "SENT" ? new Date() : null,
+      transport: transport ?? null,
     },
   });
   return row.id;

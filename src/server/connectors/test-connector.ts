@@ -5,6 +5,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonConnector } from "./assert-person-connector";
 import type { ConnectorTestResultDto } from "./connector-dto";
 import { loadConnectorRow } from "./load-connector-row";
+import { mailGoesThrough } from "./mail-goes-through";
 import { readConnectorConfig } from "./read-connector-config";
 import { recordConnectorTest } from "./record-connector-test";
 import { runConnectorTest } from "./run-connector-test";
@@ -20,6 +21,8 @@ export async function testConnector(ctx: Ctx, input: unknown): Promise<Connector
     throw new ConflictError("Planned connectors cannot be tested yet.");
   }
   const config = readConnectorConfig(row.id, row.configEncrypted);
-  const outcome = await runConnectorTest(row.type, config, req.testRecipient);
+  // The test email is a real send, so it runs only when real mail would use this connector.
+  const realMailUsesThis = row.type !== "SHAREPOINT" || !req.testRecipient || (await mailGoesThrough(ctx, row.id));
+  const outcome = await runConnectorTest(row.type, config, req.testRecipient, realMailUsesThis);
   return recordConnectorTest(ctx, row, outcome);
 }

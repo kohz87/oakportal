@@ -74,6 +74,9 @@ tests/integration/helpers/unique-suffix.ts — Unique test suffix
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
+tests/integration/mail-graph.test.ts — Mail through the Microsoft 365 connector: transport choice, 202, 403, timeout, queued mail, Send a test email
+tests/integration/mail-graph-reminders.test.ts — a Graph send that times out counts as sent in the request and signing reminder jobs: one POST over two runs
+tests/integration/mail-graph-round2.test.ts — draft reminder sends once (reservation, FAILED row, maybe-sent), client email and resend after a maybe-sent Graph send, a workspace without Graph stays on the outbox
 tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
 tests/integration/permissions.test.ts — Permission check tests
 tests/integration/rate-limit.test.ts — Tests for rate limiting

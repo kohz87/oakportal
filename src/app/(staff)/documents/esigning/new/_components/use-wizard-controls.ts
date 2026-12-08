@@ -325,8 +325,11 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
       setChecked(true);
       return;
     }
-    const failed = result.emailFailed.length > 0 ? "?emailFailed=" + result.emailFailed.join(",") : "";
-    router.push("/documents/esigning/" + state.envelopeId + failed);
+    const query = [
+      result.emailFailed.length > 0 ? "emailFailed=" + result.emailFailed.join(",") : "",
+      result.emailMaybeSent.length > 0 ? "emailMaybeSent=" + result.emailMaybeSent.join(",") : "",
+    ].filter(Boolean);
+    router.push("/documents/esigning/" + state.envelopeId + (query.length > 0 ? "?" + query.join("&") : ""));
   }
 
   return {

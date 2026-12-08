@@ -81,9 +81,33 @@ describe("remind a form draft", () => {
     } finally {
       process.env.MAIL_MODE = "outbox";
     }
-    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "FORM_DRAFT_REMINDED", resourceId: draft.id } })).toBe(0);
+    const count = (action: string) => db.auditLog.count({ where: { workspaceId: staff.workspaceId, action, resourceId: draft.id } });
+    expect(await count("FORM_DRAFT_REMINDED")).toBe(1);
+    expect(await count("FORM_DRAFT_REMINDER_FAILED")).toBe(1);
     await remindDraft(staff.ctx, { formId: form.id, draftId: draft.id });
-    expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "FORM_DRAFT_REMINDED", resourceId: draft.id } })).toBe(1);
+    expect(await count("FORM_DRAFT_REMINDED")).toBe(2);
+  });
+
+  it("a failure written after the window edge does not cancel a later reminder", async () => {
+    const form = await makeForm();
+    const draft = await makeDraft(form.id);
+    const HOUR = 60 * 60 * 1000;
+    const base = { workspaceId: staff.workspaceId, actorType: "PERSON" as const, actorId: staff.ctx.userId, actorName: "Test", channel: "PORTAL" as const, resource: "forms", resourceId: draft.id, summary: "x" };
+    const t0 = Date.now() - 24 * HOUR - 20_000;
+    // R1 was reserved just outside the 24-hour window and failed 40 s later, inside it. R2 was reserved and sent an hour ago.
+    await db.auditLog.create({ data: { ...base, action: "FORM_DRAFT_REMINDED", at: new Date(t0), after: { formId: form.id, draftId: draft.id, reservationKey: "r1" } } });
+    await db.auditLog.create({ data: { ...base, action: "FORM_DRAFT_REMINDER_FAILED", at: new Date(t0 + 40_000), after: { formId: form.id, draftId: draft.id, reservationKey: "r1" } } });
+    await db.auditLog.create({ data: { ...base, action: "FORM_DRAFT_REMINDED", at: new Date(Date.now() - HOUR), after: { formId: form.id, draftId: draft.id, reservationKey: "r2" } } });
+    await expect(remindDraft(staff.ctx, { formId: form.id, draftId: draft.id })).rejects.toThrow(/already sent in the last 24 hours/);
+  });
+
+  it("a failed reservation inside the window is still subtracted", async () => {
+    const form = await makeForm();
+    const draft = await makeDraft(form.id);
+    const base = { workspaceId: staff.workspaceId, actorType: "PERSON" as const, actorId: staff.ctx.userId, actorName: "Test", channel: "PORTAL" as const, resource: "forms", resourceId: draft.id, summary: "x" };
+    await db.auditLog.create({ data: { ...base, action: "FORM_DRAFT_REMINDED", at: new Date(Date.now() - 60_000), after: { formId: form.id, draftId: draft.id, reservationKey: "r1" } } });
+    await db.auditLog.create({ data: { ...base, action: "FORM_DRAFT_REMINDER_FAILED", at: new Date(Date.now() - 30_000), after: { formId: form.id, draftId: draft.id, reservationKey: "r1" } } });
+    await expect(remindDraft(staff.ctx, { formId: form.id, draftId: draft.id })).resolves.toEqual({ maybeSent: false });
   });
 
   it("allows five reminders per form per hour", async () => {
