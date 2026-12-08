@@ -30,6 +30,10 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
           busy={ctl.busy !== null}
           onPick={(row, source) => void addPickedFromPanel(ctl, row, source)}
           onUpload={(file) => void ctl.uploadFile(file)}
+          envelopeId={state.envelopeId}
+          companyId={state.companyId}
+          onAddSharePoint={(items) => void ctl.addFromSharePoint(items)}
+          sharePointOn={pickers.sharePointOn}
         />
       </section>
       <aside className="side-col wiz-side">

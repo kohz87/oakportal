@@ -17,6 +17,8 @@ export const microsoft365ValuesSchema = z
     clientSecret: secretText,
     siteId: trimmedText(500).default(""),
     driveId: trimmedText(500).default(""),
+    // Off until an admin turns it on: a site alone (for example one brought over from Oakcloud) never starts filing into client folders.
+    sharePointEnabled: z.boolean().default(false),
     mailbox: trimmedText(254)
       .default("")
       .refine((value) => value === "" || z.email().safeParse(value).success, { error: "Enter the shared mailbox as an email address." })
@@ -29,6 +31,9 @@ export const microsoft365ValuesSchema = z
     calendarName: trimmedText(255).default(DEFAULT_CALENDAR_NAME).transform((value) => value || DEFAULT_CALENDAR_NAME),
   })
   .superRefine((values, ctx) => {
+    if (values.sharePointEnabled && values.siteId === "") {
+      ctx.addIssue({ code: "custom", path: ["siteId"], message: "Enter the SharePoint site ID: filing signed copies to SharePoint needs it." });
+    }
     if (values.mailbox === "" && MAILBOX_SWITCHES.some((key) => values[key])) {
       ctx.addIssue({ code: "custom", path: ["mailbox"], message: "Enter the shared mailbox address: a switch you turned on needs it." });
     }

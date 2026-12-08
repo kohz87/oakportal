@@ -13,10 +13,9 @@ export async function readSourceDocument(ctx: Ctx, doc: EsigningEnvelopeDocument
   } else if (doc.sourceKind === "GENERATED") {
     const row = await scoped.generatedDocument.findFirst({ where: { id: doc.generatedDocumentId ?? "" }, select: { pdfFileId: true } });
     fileId = row?.pdfFileId ?? null;
-  } else if (doc.sourceKind === "UPLOAD") {
-    fileId = doc.storedFileId;
   } else {
-    throw new Error("SharePoint documents are not supported for signing yet.");
+    // An upload, or a file copied in from SharePoint: the copy is kept as a StoredFile.
+    fileId = doc.storedFileId;
   }
   if (!fileId) throw new Error("The file for " + doc.fileName + " is missing.");
   const { file, bytes } = await readStoredFile(ctx, fileId);

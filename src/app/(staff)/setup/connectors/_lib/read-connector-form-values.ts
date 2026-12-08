@@ -3,7 +3,7 @@ import { readFormText } from "../../../_shared/read-form-text";
 import { AI_PURPOSES } from "@/server/connectors/provider-schemas";
 
 // The Microsoft 365 connector's tick boxes: unticked boxes are missing from the form, so they read as off.
-const MICROSOFT_365_SWITCHES = ["sendMail", "syncMail", "calendarEnabled", "signInEnabled"] as const;
+const MICROSOFT_365_SWITCHES = ["sendMail", "syncMail", "calendarEnabled", "signInEnabled", "sharePointEnabled"] as const;
 
 export interface ConnectorFormValues {
   id: string | undefined;

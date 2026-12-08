@@ -15,6 +15,5 @@ export function agentEnvelopeDelivery(now: Date) {
     notifySignersOnCompletion: true,
     copyCcOnCompletion: true,
     attachCertificate: true,
-    saveToSharePoint: false,
   };
 }

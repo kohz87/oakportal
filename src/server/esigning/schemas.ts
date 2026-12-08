@@ -39,9 +39,17 @@ const uploadSource = z.object({
   }),
 });
 
+// A file the server itself read from SharePoint (never bytes or IDs typed by the browser): the library and item it came from are kept as provenance.
+const sharePointSource = z.object({
+  kind: z.literal("SHAREPOINT"),
+  driveId: id,
+  itemId: id,
+  file: uploadSource.shape.file,
+});
+
 export const addEnvelopeDocumentSchema = z.object({
   envelopeId: id,
-  source: z.discriminatedUnion("kind", [vaultSource, generatedSource, uploadSource]),
+  source: z.discriminatedUnion("kind", [vaultSource, generatedSource, uploadSource, sharePointSource]),
   visibility: z.enum(["EVERYONE", "SIGNERS_ONLY"]).default("EVERYONE"),
 });
 
@@ -118,7 +126,8 @@ export const setEnvelopeDeliverySchema = z.object({
   notifySignersOnCompletion: z.boolean(),
   copyCcOnCompletion: z.boolean(),
   attachCertificate: z.boolean(),
-  saveToSharePoint: z.boolean(),
+  // Not used: signed copies are filed whenever SharePoint is switched on (the filing rows say what happened). Still accepted, and stored when given.
+  saveToSharePoint: z.boolean().optional(),
 });
 
 export const recipientRefSchema = z.object({ envelopeId: id, recipientId: id });

@@ -26,9 +26,5 @@
   {
     "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
     "reason": "Test helper: reads one part of a test Word file."
-  },
-  {
-    "path": "src/lib/graph/put-upload-fragment.ts",
-    "reason": "Phase 9 foundation: upload-session fragments for 9.3 (SharePoint filing)."
   }
 ]

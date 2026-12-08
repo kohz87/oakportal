@@ -195,7 +195,7 @@ src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
 src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
-src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice)
+src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice), including sharepoint-filing every 2 minutes
 src/lib/jobs/register-job.ts — Adds a job to the registry after validating its cron expression (a different cron replaces the job with a warning)
 src/lib/jobs/registry.ts — Registers jobs with validated cron
 src/lib/jobs/run-job.ts — Runs a job once, records JobRun
@@ -344,8 +344,11 @@ src/lib/graph/graph-request.test.ts — bearer header, address guard, retries by
 src/lib/graph/graph-request.ts — one authorised Graph call: guard, timeout, retries, no redirects, GraphError on failure
 src/lib/graph/graph-timing.ts — injectable sleep, clock and request timeout
 src/lib/graph/graph-url-of.ts — a path or Graph address checked and ready to call
+src/lib/graph/delete-upload-session.ts — deleteUploadSession(): cancels an abandoned upload session without a token, never throws
+src/lib/graph/get-upload-status.ts — getUploadStatus(): the next byte an upload session expects (resume), null when the session is gone
+src/lib/graph/parse-upload-url.ts — parseUploadUrl(): an upload address only when it is https, a name, with no credentials
 src/lib/graph/put-upload-fragment.test.ts — upload fragment: no Authorization, Content-Range, address refusals, retry
-src/lib/graph/put-upload-fragment.ts — PUT of one upload-session fragment to its (non-Graph) address, without Authorization
+src/lib/graph/put-upload-fragment.ts — PUT of one upload-session fragment to its (non-Graph) address, without Authorization; the per-fragment time limit is the caller's
 src/lib/graph/read-cached-token.ts — cached token or null
 src/lib/graph/retry-statuses-of.ts — statuses retried by method (504 only for GET, PUT, DELETE)
 src/lib/graph/retry-wait-of.test.ts — Retry-After, junk values, cap and backoff wait
@@ -1234,5 +1237,39 @@ src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, lin
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
+
+## SharePoint (Phase 9.3)
+src/lib/sharepoint/migrated-filing-note.ts — the note Oakcloud-migrated unfinished filings carry; such rows are history, not listed and not retried
+src/lib/jobs/jobs/sharepoint-filing.ts — every 2 minutes: files queued signed copies into SharePoint (leased, never overwrites, safe to run twice)
+src/lib/sharepoint/avoid-blocked-name.ts — avoidBlockedName(): CON, NUL, COM1, desktop.ini, _vti_ and ~$ names changed so SharePoint accepts them
+src/lib/sharepoint/cut-to-length.ts — cutToLength(): text cut to a length without splitting a two-part character
+src/lib/sharepoint/file-name-limit.ts — fileNameLimit(): the longest file name a folder's path leaves (whole path under 400)
+src/lib/sharepoint/library-path-length.ts — libraryPathLength(): how long an item's path is inside the library, or null
+src/lib/sharepoint/quick-xor-hash.ts — quickXorHash(): Microsoft's QuickXorHash of bytes, base64 as Graph shows it
+src/lib/sharepoint/quick-xor-hash.test.ts — QuickXorHash against hand-worked cases (no vector is published)
+src/lib/sharepoint/send-upload-fragments.ts — sendUploadFragments(): the fragments of an upload in order without a token, resuming from the session's status after a failure
+src/lib/sharepoint/sharepoint-needs-person.ts — error: a SharePoint problem waiting never fixes (a file where a folder is needed, no free name)
+src/lib/sharepoint/start-upload-session.ts — startUploadSession(): opens an upload session (conflictBehavior fail), null on a name clash
+src/lib/sharepoint/upload-file-in-session.ts — uploadFileInSession(): a new file through an upload session at every size; clash gives null, a vanished session starts over once, an abandoned one is cancelled
+src/lib/sharepoint/company-folder-search-term.ts — companyFolderSearchTerm(): the company name without Pte. Ltd. and the like (Oakcloud's rule)
+src/lib/sharepoint/create-child-folder.ts — createChildFolder(): makes a folder (conflictBehavior fail) or returns the one already there
+src/lib/sharepoint/download-drive-item.ts — downloadDriveItem(): a file's bytes through Graph's 302, the download address called without a token, size capped
+src/lib/sharepoint/drive-access.ts — type: a Graph token and the library's drive ID
+src/lib/sharepoint/drive-item-types.ts — type: the driveItem fields Oakportal reads
+src/lib/sharepoint/drive-items-path.ts — driveItemsPath(): the Graph path of one item by IDs
+src/lib/sharepoint/ensure-folder-path.ts — ensureFolderPath(): the folder at a path under a parent, made as far as it is missing
+src/lib/sharepoint/find-child-item.ts — findChildItem(): the item with a name directly under a folder, or null
+src/lib/sharepoint/get-drive-item.ts — getDriveItem(): one item by ID, or null when gone
+src/lib/sharepoint/https-url-or-null.ts — httpsUrlOrNull(): a stored address only when it is https
+src/lib/sharepoint/is-pdf-item.ts — isPdfItem(): a file whose name says PDF
+src/lib/sharepoint/list-child-items.ts — listChildItems(): the items in a folder, up to 25 pages of 200, following only Graph's own nextLinks
+src/lib/sharepoint/resolve-drive-id.ts — resolveDriveId(): the connector's Library ID looked up through the site (another site's ID is refused), or the site's default library
+src/lib/sharepoint/safe-item-name.ts — safeItemName(): a folder or file name SharePoint accepts (refused characters become -, no trailing period, blocked names changed, cut by whole characters)
+src/lib/sharepoint/sharepoint-constants.ts — folder names, name-clash limit, listing limits and filing retry limits
+src/lib/sharepoint/sharepoint-drive.test.ts — folders, upload sessions that never replace, clashes at the last fragment, resume after a lost answer or lost session, cancelling, name clashes, lost answers, download without a token, the picker's root check (fake drive)
+src/lib/sharepoint/sharepoint-names.test.ts — safe names (blocked names, emoji cuts), path limit, search term, suffixed names, https links, backoff
+src/lib/sharepoint/squash-name.ts — squashName(): a name for comparing only
+src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" for the second try
+src/lib/sharepoint/upload-new-file.ts — uploadNewFile(): puts a file under a free name (suffix on a clash), takes its own earlier upload as done
 src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
 src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on

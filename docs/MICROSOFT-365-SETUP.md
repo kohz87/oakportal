@@ -115,6 +115,15 @@ Pages: https://learn.microsoft.com/en-us/graph/permissions-selected-overview and
    Do it with Graph Explorer, not with Oakportal's app. Graph Explorer asks you to consent to `Sites.FullControl.All` for itself; **afterwards revoke that consent** (Entra admin centre > Enterprise applications > Graph Explorer > Permissions), so it does not stay.
 3. Leave the **Library ID** empty in Oakportal to use the site's default document library.
 
+### What Oakportal does with the site
+
+SharePoint stays **off** until an admin ticks **File signed copies to SharePoint** in the connector (it needs the Site ID). A site entered or brought over from Oakcloud does nothing by itself. While it is off, no folder can be linked, the wizard's SharePoint tab is disabled, nothing is queued, and filings already queued wait (they are not sent to review). Once it is on (and the connector is enabled and the default Microsoft 365 connector):
+- **Company folders.** On a company's Documents tab, "Link a folder" searches the folders directly under `Clients` in the library by the company's name, and offers them to pick, or creates `Clients › <company name>` (characters SharePoint refuses become "-", a trailing period is dropped). Link, check again and unlink need the permission to change companies. Unlinking never touches SharePoint.
+- **Signed copies.** When an envelope completes, each signed PDF is queued and a background job (every 2 minutes) files it in the company's folder under `Signed documents › <year>`, or under `Ad hoc signing › <year>` in the library when there is no company, the company has no linked folder, or the linked folder has been deleted. Nothing is ever replaced: a name already in use gets " (2)", " (3)", and a file already there counts as this copy's own only when its content is the same (Microsoft's QuickXorHash). Every file goes through an upload session, in 5 MiB pieces; after a lost answer or a timeout the upload goes on from where Microsoft says it stands, and a session that is given up is cancelled. A copy that cannot be filed is retried with growing waits (1, 2, 4, 8, 16 minutes); after the sixth try it is given up (server trouble) or sent to a person (access refused, folder missing). A problem no wait can fix (a file where a folder is needed, no free name) goes to a person at once. Retry files a copy through the connection now in use. The "SharePoint filing" list on the E-signing page shows what is waiting or stuck, with Retry and Mark as done. The envelope page shows, from these filings, what became of its copies.
+- **Envelope wizard.** The SharePoint tab on step 1 browses the company's linked folder (or `Clients` for an envelope with no company) and copies the PDFs you tick into the envelope. Files over 25 MB or that are not PDFs are refused. The copy is kept in Oakportal, so a later change in SharePoint does not alter what was sent.
+- The app needs **write** on the site (step 2 above). A set Library ID is looked up through the site, so an ID from another site is refused. File names that SharePoint blocks (CON, NUL, desktop.ini and the like) are changed with a "-", and a name is shortened so the whole path stays under 400 characters. The upload address is called without the token, as Microsoft requires.
+- **Not done yet:** generated documents are **not** filed to SharePoint when they are finalised (only the signed copies of envelopes are; a generated document that goes through signing is filed as a signed copy), and restoring a backup from SharePoint.
+
 ## 6. Sign-in with Microsoft (only if you will use it)
 
 Pages: https://learn.microsoft.com/en-us/entra/identity-platform/reply-url and https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc
@@ -137,6 +146,7 @@ Setup > Connectors > Add connector > **Microsoft 365** (admin only).
 | Tenant ID, Client ID | From step 1 |
 | Client secret | The secret **Value** from step 2 |
 | Site ID, Library ID | From step 5 (leave both empty if you do not use SharePoint) |
+| File signed copies to SharePoint | Tick to turn SharePoint on (needs the Site ID); off by default |
 | Mailbox address | `office@firm.example` |
 | Send email from this mailbox | Tick to send all Oakportal email through it (`MAIL_MODE=outbox` still forces the local outbox). The connector must be enabled, and be the default Microsoft 365 connector when you have more than one enabled (use **Make default** under Status). With only one enabled, it is used without that. **Send a test email to me** only sends when real mail would use this connector, so a pass means real mail goes through Graph |
 | Read the mailbox into Communication, Look back (days) | Tick to read it; how far back the first read goes (1 to 365, default 30) |

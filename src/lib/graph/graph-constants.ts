@@ -25,13 +25,9 @@ export const GRAPH_RETRY_STATUSES_UNSAFE: readonly number[] = [429, 503];
 // A paged read stops (with an error) after this many pages, so a loop in the answers cannot run for ever.
 export const GRAPH_MAX_PAGES = 500;
 
-// Files up to this size use one simple PUT. Larger files use an upload session.
-export const SMALL_UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
-
 // Upload fragments must be a multiple of 320 KiB and less than 60 MiB.
 export const UPLOAD_FRAGMENT_UNIT_BYTES = 320 * 1024;
 export const UPLOAD_FRAGMENT_LIMIT_BYTES = 60 * 1024 * 1024;
-export const DEFAULT_FRAGMENT_BYTES = 32 * UPLOAD_FRAGMENT_UNIT_BYTES; // 10 MiB
 
 // A cached token is refreshed this long before it expires.
 export const TOKEN_REFRESH_MARGIN_MS = 5 * 60 * 1000;

@@ -397,7 +397,7 @@ src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working) and marks them notified
-src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope; a person or the prepare_envelope act
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated, upload, or a SharePoint copy); a person or the prepare_envelope act
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
 src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
@@ -456,7 +456,7 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
-src/server/esigning/schemas.ts — E-signing: schemas
+src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
 src/server/esigning/send-envelope.ts — E-signing: send envelope
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
 src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
@@ -505,7 +505,7 @@ src/server/esigning/public/download-mac.ts — The signature of a download link:
 src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
 src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
-src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version.
+src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version; queues the SharePoint filings in the same transaction as the vault copies.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
@@ -529,7 +529,7 @@ src/server/esigning/public/plan-field-values.ts — E-signing: plan field values
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
-src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document
+src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
 src/server/esigning/public/request-access-code.ts — refuses new codes while locked; no longer resets attempts.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
@@ -948,6 +948,7 @@ src/server/connectors/load-default-connector.ts — default enabled connector of
 src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
+src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses: the enabled default, else the only enabled one
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
@@ -2054,6 +2055,48 @@ src/server/esigning/public/signature.bugs.test.ts — Property tests for blank-s
 src/server/billing/billing.regressions.test.ts — Property tests for the duplicate-charge repair plan and the Defer date
 src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status, Ask Score polling, session length and stale search
 
+## SharePoint (Phase 9.3)
+src/server/sharepoint/picker/picker-company-id.ts — pickerCompanyId(): the company whose folder the picker may browse (a saved envelope's own company, never the browser's)
+src/server/esigning/assert-not-already-picked.ts — a SharePoint file can be in an envelope once
+src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients folder at the top of the library
+src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
+src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)
+src/server/sharepoint/filing/claim-filing-rows.ts — claimFilingRows(): takes due filings with a claimToken and a lease; a dead worker's filing is taken over after the lease
+src/server/sharepoint/filing/file-signed-copy.ts — fileSignedCopy(): uploads one claimed filing, saving destination and name first so a retry never files twice; a file counts as its own only with the same QuickXorHash
+src/server/sharepoint/filing/filing-backoff.ts — filingBackoffMs(): a minute doubled per try, at most an hour
+src/server/sharepoint/filing/filing-needs-review.ts — error: a filing that needs a person
+src/server/sharepoint/filing/is-network-failure.ts — isNetworkFailure(): a call that got no answer (time-out or lost connection), said in words and not logged as a bug
+src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows (esigning:read)
+src/server/sharepoint/filing/is-person-matter.ts — isPersonMatter(): a Graph refusal waiting will not fix (4xx except 408, 423, 429)
+src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: filings waiting, failed or needing a person (esigning:read)
+src/server/sharepoint/filing/plan-signed-copy-filings.ts — planSignedCopyFilings(): the filing rows for a completed envelope (company folder or Ad hoc signing), none and never an error when SharePoint is off
+src/server/sharepoint/filing/process-claimed-filing.ts — processClaimedFiling(): one claimed filing to COMPLETED or a recorded failure; writes only while it holds the claimToken
+src/server/sharepoint/filing/read-signed-copy.ts — readSignedCopy(): the issued PDF with the fingerprint recorded at queue time
+src/server/sharepoint/filing/record-filing-failure.ts — recordFilingFailure(): retry with backoff, then FAILED_PERMANENT or REVIEW_REQUIRED after the limit
+src/server/sharepoint/filing/resolve-filing-destination.ts — resolveFilingDestination(): the folder to use; a deleted company folder falls back to Ad hoc signing
+src/server/sharepoint/filing/resolve-sharepoint-filing.ts — Service: a person closes a stuck filing with a note (esigning:update, audited)
+src/server/sharepoint/filing/retry-sharepoint-filing.ts — Service: queues a failed or stuck filing again (esigning:update, audited)
+src/server/sharepoint/filing/run-sharepoint-filings.ts — runSharePointFilings(): one workspace's run of the filing job; takes one filing at a time, and none while SharePoint is off
+src/server/sharepoint/filing/signed-copy-for-filing.ts — type: one signed PDF as the filing queue needs it
+src/server/sharepoint/filing/signed-file-name.ts — signedFileName(): "<title> (signed).pdf"
+src/server/sharepoint/filing/takeable-filing-where.ts — takeableFilingWhere(): the filings a worker may take now
+src/server/sharepoint/find-company-folder-candidates.ts — Service: folders under Clients that look like the company, best match first (companies:update)
+src/server/sharepoint/refuse-on-sharepoint-failure.ts — refuseOnSharePointFailure(): turns a Graph refusal or a name problem into a plain ConflictError for a person
+src/server/sharepoint/graph-failure-text.ts — graphFailureText(): plain words for a failed SharePoint call
+src/server/sharepoint/link-company-folder.ts — Service: links a company to a picked folder directly under Clients (companies:update, audited)
+src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the workspace's Microsoft 365 connector (enabled default, else the only enabled one) when SharePoint is switched on and it has a site, else null (never throws)
+src/server/sharepoint/open-sharepoint-or-refuse.ts — openSharePointOrRefuse(): token and library, or a plain refusal for a person
+src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token and drive ID for the connector
+src/server/sharepoint/picker/is-inside-root.ts — isInsideRoot(): item is the root or under it, by whole path segments
+src/server/sharepoint/picker/item-path-of.ts — itemPathOf(): an item's decoded lower-case path
+src/server/sharepoint/picker/list-picker-folder.ts — Service: folders and PDFs in one folder under the picker's root (esigning:update)
+src/server/sharepoint/picker/load-picker-root.ts — loadPickerRoot(): the company's linked folder, or Clients for no company, worked out on the server
+src/server/sharepoint/picker/picker-root.ts — type: the folder the picker may browse
+src/server/sharepoint/picker/read-picked-pdf.ts — readPickedPdf(): one picked PDF under the root, size checked before download
+src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services
+src/server/sharepoint/unlink-company-folder.ts — Service: forgets the company's folder; the folder is left alone (companies:update, audited)
+src/server/sharepoint/verify-company-folder.ts — Service: checks the linked folder still exists and refreshes its name (companies:update, audited)
+src/server/sharepoint/write-company-folder.ts — writeCompanyFolder(): stores the link with who checked it and the audit entry; one folder, one company
 ## src/server/mailbox-sync
 src/server/mailbox-sync/address-of.ts — a Graph recipient's address, lower case, or null
 src/server/mailbox-sync/clip-text.ts — text cut to a column length, or null when empty

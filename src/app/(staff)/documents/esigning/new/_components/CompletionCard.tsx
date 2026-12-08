@@ -8,11 +8,13 @@ export interface CompletionCardProps {
   delivery: WizardDelivery;
   copyTo: WizardCopyRecipient[];
   folder: string;
+  /** SharePoint is switched on in the Microsoft 365 connector. */
+  sharePointOn: boolean;
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
-// What happens when everyone has signed: copies, CC, the certificate, and SharePoint filing.
-export function CompletionCard({ delivery, copyTo, folder, onChange }: CompletionCardProps) {
+// What happens when everyone has signed: copies, CC, the certificate, and SharePoint filing (shown as it is: on or off for the whole workspace, not per envelope).
+export function CompletionCard({ delivery, copyTo, folder, sharePointOn, onChange }: CompletionCardProps) {
   const ccNames = copyTo.map((copy) => copy.name).join(", ") || "No one in CC";
   return (
     <Card title="When everyone has signed">
@@ -35,10 +37,14 @@ export function CompletionCard({ delivery, copyTo, folder, onChange }: Completio
         onChange={(attachCertificate) => onChange({ attachCertificate })}
       />
       <ToggleRow
-        checked={false}
+        checked={sharePointOn}
         disabled
-        label="Save to SharePoint (after launch)"
-        detail={"SharePoint files come after launch. Signed copies stay in the vault. Folder: " + folder}
+        label="Also file the signed copies in SharePoint"
+        detail={
+          sharePointOn
+            ? "Every completed envelope is filed while SharePoint is switched on; the vault copy is kept either way. Folder: " + folder
+            : "SharePoint is switched off (Setup › Connectors › Microsoft 365). Signed copies stay in the vault."
+        }
         onChange={() => undefined}
       />
     </Card>

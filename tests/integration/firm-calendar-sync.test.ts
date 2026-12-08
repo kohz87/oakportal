@@ -212,6 +212,17 @@ describe("firm calendar sync: deadlines", () => {
     expect(fake.requests.some((r) => r.kind === "graph" && r.method === "GET")).toBe(true);
   });
 
+  it("tells a non-default connector with the calendar on to become the default when the default keeps no calendar", async () => {
+    await db.connector.update({ where: { id: connectorId }, data: { isDefault: false } });
+    const plain = await addConnector(workspaceId, { calendarEnabled: false }, true);
+    try {
+      await expect(syncFirmCalendar(ctx, { connectorId })).rejects.toThrow("Make this connector the default to keep the calendar from it.");
+    } finally {
+      await db.connector.delete({ where: { id: plain.id } });
+      await db.connector.update({ where: { id: connectorId }, data: { isDefault: true } });
+    }
+  });
+
   it("does nothing, quietly, for a workspace with no calendar set up", async () => {
     const other = await makeStageWorkspace("firm-cal-none");
     const fresh = fake.requests.length;

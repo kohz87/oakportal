@@ -4,13 +4,14 @@ import { useState } from "react";
 import { MoreMenu, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
+import { SharePointPicker } from "./SharePointPicker";
 import { SourceSeg } from "./SourceSeg";
 import { UploadDropZone } from "./UploadDropZone";
 
 // The mockup's list is short and plain. A long list gets a "…" with Search documents and Show all; nothing else shows.
 const LONG_FROM = 8;
 
-export type SourceChoice = "vault" | "generated" | "upload";
+export type SourceChoice = "vault" | "generated" | "sharepoint" | "upload";
 
 export interface DocumentSourcePanelProps {
   vaultRows: PickerDocument[];
@@ -19,22 +20,29 @@ export interface DocumentSourcePanelProps {
   busy: boolean;
   onPick: (row: PickerDocument, source: "VAULT" | "GENERATED") => void;
   onUpload: (file: File) => void;
+  /** The envelope's company, which decides the SharePoint folder to browse; null browses Clients. */
+  envelopeId: string | null;
+  companyId: string | null;
+  onAddSharePoint: (items: { id: string; name: string }[]) => void;
+  /** SharePoint is switched on; when off its tab is disabled. */
+  sharePointOn: boolean;
 }
 
-// Where documents come from: the vault, generated documents, an upload, and a disabled SharePoint option.
+// Where documents come from: the vault, generated documents, SharePoint, or an upload.
 export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
   const [source, setSource] = useState<SourceChoice>("vault");
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [all, setAll] = useState(false);
   const sourceRows = source === "vault" ? props.vaultRows : props.generatedRows;
+  const listed = source === "vault" || source === "generated";
   const needle = query.trim().toLowerCase();
   const matches = (rows: PickerDocument[]) => rows.filter((row) => !needle || row.name.toLowerCase().includes(needle));
   return (
     <>
       <div className="tools esg-wrap">
-        <SourceSeg value={source} onChange={setSource} />
-        {source !== "upload" && sourceRows.length > LONG_FROM ? (
+        <SourceSeg value={source} onChange={setSource} sharePointOn={props.sharePointOn} />
+        {listed && sourceRows.length > LONG_FROM ? (
           <MoreMenu label="More actions for the document list">
             {(close) => (
               <>
@@ -51,6 +59,8 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
       </div>
       {source === "upload" ? (
         <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
+      ) : source === "sharepoint" ? (
+        <SharePointPicker envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
       ) : (
         <>
           {searching && sourceRows.length > LONG_FROM ? (
