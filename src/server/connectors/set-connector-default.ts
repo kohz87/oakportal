@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { assertConnectorSignInMatches } from "./assert-connector-sign-in-matches";
 import { assertPersonConnector } from "./assert-person-connector";
 import { connectorDisplayName } from "./connector-display-name";
 import type { ConnectorDto } from "./connector-dto";
@@ -24,6 +25,7 @@ export async function setConnectorDefault(ctx: Ctx, input: unknown): Promise<Con
     throw new ConflictError("Planned connectors cannot be the default yet.");
   }
   if (row.status !== "ENABLED") throw new ConflictError("Enable the connector before making it the default.");
+  await assertConnectorSignInMatches(row);
   const updated = await getScopedDb(ctx).$transaction(async (tx) => {
     await tx.connector.updateMany({
       where: { type: row.type, isDefault: true, id: { not: row.id } },

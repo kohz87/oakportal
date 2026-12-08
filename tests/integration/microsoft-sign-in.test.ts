@@ -20,6 +20,7 @@ import { db } from "@/lib/db/client";
 import { logger } from "@/lib/log/logger";
 import { createSession } from "@/lib/auth/create-session";
 import { loadSessionByToken } from "@/lib/auth/load-session-by-token";
+import { clearSignInCache } from "./helpers/microsoft/clear-sign-in-cache";
 import { assertMicrosoftMayEnter } from "@/server/auth/microsoft/assert-microsoft-may-enter";
 import { linkMicrosoftAccount } from "@/server/auth/microsoft/link-microsoft-account";
 import { MS_FLOW_COOKIE } from "@/server/auth/microsoft/microsoft-constants";
@@ -33,6 +34,7 @@ import { beginSignIn } from "./helpers/microsoft/begin-sign-in";
 import { callBack } from "./helpers/microsoft/call-back";
 import { makeSigningKey, type SigningKey } from "./helpers/microsoft/make-signing-key";
 import { mintForgedAlgIdToken } from "./helpers/microsoft/mint-forged-alg-id-token";
+import { holdSignInLock } from "./helpers/microsoft/hold-sign-in-lock";
 import { mintIdToken } from "./helpers/microsoft/mint-id-token";
 import { deleteTestWorkspace } from "./helpers/delete-test-workspace";
 import { makeMembership } from "./helpers/make-membership";
@@ -44,12 +46,15 @@ import { uniqueSuffix } from "./helpers/unique-suffix";
 const HOST = "localhost:3100";
 const CLIENT_ID = "11111111-1111-4111-8111-111111111111";
 const TIMEOUT = 30_000;
+// Waiting for the sign-in lock (another file holds it for all its tests) counts against the first hook.
+const LOCK_WAIT_TIMEOUT = 180_000;
 
 let key: SigningKey;
 let tenantId: string;
 let workspaceId: string;
 let fake: FakeGraph;
 const workspaces: string[] = [];
+let releaseLock: () => Promise<void>;
 
 async function makeStaff(options: { status?: "ACTIVE" | "DISABLED"; oid?: string } = {}) {
   const user = await makeUser({ status: options.status, name: "Alice Tan" });
@@ -112,21 +117,24 @@ async function tryRefused(email: string, oid: string, reason: string, userId?: s
 }
 
 beforeAll(async () => {
+  releaseLock = await holdSignInLock();
   // A connector with sign-in on, left by a run that was killed, would make every try here a "mismatch".
   for (const old of await db.workspace.findMany({ where: { slug: { startsWith: "test-ms-signin" } }, select: { id: true } })) await deleteTestWorkspace(db, old.id);
   key = await makeSigningKey("test-kid-1");
   workspaceId = (await makeWorkspace("ms-signin")).id;
   workspaces.push(workspaceId);
-}, TIMEOUT);
+}, LOCK_WAIT_TIMEOUT);
 
 afterAll(async () => {
   for (const id of workspaces) await deleteTestWorkspace(db, id);
   await db.authAttempt.deleteMany({ where: { key: own.key } });
+  await releaseLock();
 }, TIMEOUT);
 
 beforeEach(async () => {
   vi.stubEnv("APP_URL", "http://localhost:3100");
   tenantId = randomUUID();
+  clearSignInCache();
   // Every workspace this file made, so one test's sign-in connector cannot make the next one a "mismatch".
   await db.connector.deleteMany({ where: { workspaceId: { in: workspaces } } });
   await addSignInConnector(workspaceId, tenantId, CLIENT_ID);
@@ -275,7 +283,7 @@ describe("Microsoft sign-in callback", () => {
     expect((await db.user.findUniqueOrThrow({ where: { id: user.id } })).microsoftOid).toBeNull();
   }, TIMEOUT);
 
-  it("accepts a token a few seconds past its expiry (clock skew) and refuses one that is well past it", async () => {
+  it("accepts a token a few seconds past its expiry (clock skew)", async () => {
     const user = await makeStaff();
     const now = Math.floor(Date.now() / 1000);
     const near = await tryOnce(user.email, randomUUID(), { claims: { iat: now - 3600, exp: now - 20 } });

@@ -103,7 +103,7 @@ describe("reconcileFirmCalendar", () => {
     expect(links.map((l) => l.sourceId)).toEqual(["d2"]);
   });
 
-  it("creates the event again when it was deleted in Outlook, with nothing else changed", async () => {
+  it("creates the event again when it was deleted in Outlook, with nothing else changed: the update finds it gone (404) and makes a new one", async () => {
     const held: Held[] = [];
     const fake = installFakeGraph();
     scriptCalendar(fake, held);
@@ -111,11 +111,29 @@ describe("reconcileFirmCalendar", () => {
     await run([entry("d1")], links);
     const oldId = links[0]?.eventId;
     held.length = 0; // somebody deleted it in Outlook; the link row and the hash still match
+    const before = fake.requests.length;
     const counts = await run([entry("d1")], links);
     expect(counts).toEqual({ created: 1, updated: 0, deleted: 0, failed: 0 });
+    expect(fake.requests.slice(before).filter((r) => r.method !== "GET").map((r) => r.method)).toEqual(["PATCH", "POST"]);
     expect(held.map((e) => e.tag)).toEqual(["ws-1:DEADLINE:d1"]);
     expect(links[0]?.eventId).toBe(held[0]?.id);
     expect(links[0]?.eventId).not.toBe(oldId);
+  });
+
+  it("makes no copies and deletes nothing when the list comes back empty while the events still exist", async () => {
+    const held: Held[] = [];
+    const fake = installFakeGraph();
+    scriptCalendar(fake, held);
+    const links: EventLinkRow[] = [];
+    await run([entry("d1"), entry("d2"), entry("d3")], links);
+    const ids = links.map((l) => l.eventId);
+    fake.on("GET", EVENTS, { json: { value: [] } }); // a filter Graph answered differently from what we assume
+    const counts = await run([entry("d1"), entry("d2")], links); // d3 is no longer wanted
+    expect(counts).toEqual({ created: 0, updated: 2, deleted: 0, failed: 0 });
+    expect(fake.calls("POST", EVENTS)).toHaveLength(3); // only the first run's
+    expect(fake.calls("DELETE", ONE)).toHaveLength(0);
+    expect(held).toHaveLength(3);
+    expect(links.map((l) => l.eventId).sort()).toEqual(ids.slice(0, 2).sort());
   });
 
   it("creates the event again when it is listed but the update finds it gone (404)", async () => {
@@ -207,7 +225,7 @@ describe("reconcileFirmCalendar", () => {
 
   it("treats a 404 on delete as done", async () => {
     const fake = installFakeGraph();
-    scriptCalendar(fake, []);
+    scriptCalendar(fake, [{ id: "ev-old", tag: "ws-1:DEADLINE:old" }]); // listed with our tag, so it is deleted
     fake.on("DELETE", ONE, graphErrorReply(404, "ErrorItemNotFound"));
     const links: EventLinkRow[] = [{ kind: "DEADLINE", sourceId: "old", eventId: "ev-old", contentHash: "h" }];
     const counts = await run([], links);

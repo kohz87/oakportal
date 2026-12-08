@@ -4,6 +4,7 @@ import { safeNextPath } from "@/lib/surface/path-rules";
 import { flowCookieOptions } from "./flow-cookie-options";
 import { loadSignInConnector } from "./load-sign-in-connector";
 import { loginRedirect } from "./login-redirect";
+import { publicSurfaceRefusal } from "./public-surface-refusal";
 import { MS_CALLBACK_PATH, MS_FLOW_COOKIE, MS_LOGIN_BASE, MS_SCOPE } from "./microsoft-constants";
 import { pkceChallengeOf } from "./pkce-challenge-of";
 import { randomUrlSafe } from "./random-url-safe";
@@ -15,6 +16,8 @@ import { signFlowCookie } from "./sign-flow-cookie";
 // the person to Microsoft's authorize address (code flow, S256, select_account; response_mode stays query so the SameSite=Lax cookie comes back).
 // Page: https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow
 export async function startMicrosoftSignIn(request: NextRequest): Promise<NextResponse> {
+  const notHere = publicSurfaceRefusal();
+  if (notHere) return notHere;
   const ip = clientIp(request.headers);
   const loaded = await loadSignInConnector();
   if (!loaded.ok) {

@@ -67,10 +67,15 @@ describe("planCalendarChanges", () => {
     expect(plan.deletes).toEqual([{ eventId: "ev-x" }]);
   });
 
-  it("creates the event again when the link row names an event that is not listed (deleted in Outlook), even with the same hash", () => {
+  it("sends again to its own event a linked event that is not listed, even with the same hash, and creates nothing (the PATCH decides)", () => {
     const wanted = toDesiredEvent(entry("d1"));
     const plan = planCalendarChanges([wanted], [link("d1", wanted.hash)], []);
-    expect(plan).toEqual({ creates: [wanted], updates: [], deletes: [], dropLinks: [] });
+    expect(plan).toEqual({ creates: [], updates: [{ desired: wanted, eventId: "ev-d1" }], deletes: [], dropLinks: [] });
+  });
+
+  it("drops the link of an unwanted source without deleting an event that is not listed", () => {
+    const plan = planCalendarChanges([], [link("gone", "h")], []);
+    expect(plan).toEqual({ creates: [], updates: [], deletes: [], dropLinks: [{ kind: "DEADLINE", sourceId: "gone" }] });
   });
 
   it("keeps the listed event and deletes nothing when a restored link row names another one", () => {

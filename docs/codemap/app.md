@@ -215,7 +215,7 @@ src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: c
 ## src/app/(staff)/actions
 src/app/(staff)/actions/search-palette-action.ts — Server action behind the search palette: clients and people matching the typed text, checked against the person's permissions
 src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing the client ip) and redirects to login
-src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace
+src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace (passes whether the session was opened with Microsoft, so switchWorkspace holds it to workspaces with Microsoft sign-in on)
 
 ## src/app/(staff)/communication
 src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log.

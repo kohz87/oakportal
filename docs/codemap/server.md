@@ -46,12 +46,12 @@ src/server/auth/upgrade-password-hash.ts — inside the sign-in transaction, swa
 ## src/server/auth/microsoft
 src/server/auth/microsoft/exchange-code.ts — exchangeCode(): trades the authorization code for the id_token (client secret and PKCE verifier; no redirect followed; fixed error text)
 src/server/auth/microsoft/find-microsoft-user.ts — findMicrosoftUser(): existing active staff of a workspace with sign-in on, by account id (oid), else by sign-in name for a first link; refuses unknown, inactive and linked-elsewhere; never creates a user
-src/server/auth/microsoft/finish-microsoft-sign-in.ts — finishMicrosoftSignIn(): the callback: global slot, state, code exchange, id_token check, per-account limit, user, session cookie; every refusal is one fixed message; an audit row once a global slot is held
+src/server/auth/microsoft/finish-microsoft-sign-in.ts — finishMicrosoftSignIn(): the callback: 404 on the public surface, global slot, state, code exchange, id_token check, per-account limit, user, session cookie; every refusal is one fixed message; an audit row once a global slot is held
 src/server/auth/microsoft/flow-cookie-options.ts — flowCookieOptions(): httpOnly, SameSite=Lax, callback path only, ten minutes, Secure from the site's scheme
 src/server/auth/microsoft/flow-cookie.ts — type of what the flow cookie carries (state, nonce, verifier, tenant, client, redirect URI, next)
 src/server/auth/microsoft/jwks-for-tenant.ts — jwksForTenant(): the tenant's signing keys from Microsoft, kept per tenant by jose
 src/server/auth/microsoft/link-microsoft-account.ts — linkMicrosoftAccount(): stores the oid at a first sign-in (only while none is stored) and writes MICROSOFT_ACCOUNT_LINKED
-src/server/auth/microsoft/load-sign-in-connector.ts — loadSignInConnector(): the Microsoft 365 connector(s) with sign-in on across workspaces; off, or "mismatch" when tenant or client differ
+src/server/auth/microsoft/load-sign-in-connector.ts — loadSignInConnector(): the sign-in entry of each workspace (effectiveSignInEntry), across workspaces; off, or "mismatch" when tenant or client differ; the secret is the one of the lowest connector id
 src/server/auth/microsoft/login-redirect.ts — loginRedirect(): back to /login?ms=<message key> with the flow cookie cleared
 src/server/auth/microsoft/microsoft-constants.ts — paths, flow cookie name and audience, limits, scope and the fixed login-page messages
 src/server/auth/microsoft/microsoft-sign-in-available.ts — microsoftSignInAvailable(): whether the login page shows the Microsoft button (sign-in on and an address Microsoft accepts)
@@ -59,15 +59,23 @@ src/server/auth/microsoft/pkce-challenge-of.ts — pkceChallengeOf(): S256 chall
 src/server/auth/microsoft/random-url-safe.ts — randomUrlSafe(): 32 random bytes as URL-safe text (state, nonce, verifier)
 src/server/auth/microsoft/read-flow-cookie.ts — readFlowCookie(): the flow from the cookie, or null when missing, forged, for another purpose or expired
 src/server/auth/microsoft/redirect-base-of.ts — redirectBaseOf(): the origin Microsoft returns to (trusted host, https or localhost), else null
-src/server/auth/microsoft/refuse-microsoft-sign-in.ts — refuseMicrosoftSignIn(): writes SIGN_IN_FAILED with a fixed reason into each workspace with sign-in on; never throws
+src/server/auth/microsoft/refuse-microsoft-sign-in.ts — refuseMicrosoftSignIn(): writes SIGN_IN_FAILED with a fixed reason into each workspace passed in (with none it only logs, no audit row); never throws
 src/server/auth/microsoft/sign-flow-cookie.ts — signFlowCookie(): the flow as a signed ten-minute token with its own audience
 src/server/auth/microsoft/sign-in-connector.ts — types of the sign-in connector (tenant, client, secret, workspaces) and of its lookup result
-src/server/auth/microsoft/start-microsoft-sign-in.ts — startMicrosoftSignIn(): /auth/microsoft/start: checks, makes state, nonce and PKCE, sets the flow cookie, redirects to Microsoft
-src/server/auth/microsoft/assert-microsoft-may-enter.ts — assertMicrosoftMayEnter(): a Microsoft session may only switch into a workspace with sign-in on
+src/server/auth/microsoft/start-microsoft-sign-in.ts — startMicrosoftSignIn(): /auth/microsoft/start: answers 404 on the public surface, checks, makes state, nonce and PKCE, sets the flow cookie, redirects to Microsoft
+src/server/auth/microsoft/assert-microsoft-may-enter.ts — assertMicrosoftMayEnter(): a Microsoft session may only switch into a workspace with sign-in on (called by switchWorkspace)
 src/server/auth/microsoft/verify-id-token.ts — verifyIdToken(): signature (RS256, tenant keys), issuer, audience, expiry, nonce, tenant and guest checks; returns oid and the sign-in name
 src/server/auth/microsoft/guest-account-error.ts — GuestAccountError: the id_token is for a guest account
 src/server/auth/microsoft/describe-failure.ts — describeFailure(): error class and code (never its text) for the log
-src/server/auth/microsoft/sign-in-redirect-uri.ts — signInRedirectUri(): the redirect URI to register in Entra, as sign-in builds it, or null
+src/server/auth/microsoft/sign-in-redirect-uri.ts — signInRedirectUri(): the redirect URI to register in Entra, as sign-in builds it (from the site's https or localhost address when the request host cannot be used), or null
+src/server/auth/microsoft/sign-in-redirect-uri.test.ts — signInRedirectUri: own host, the site's https address from a LAN address, null without one
+src/server/auth/microsoft/app-url-origin.ts — appUrlOrigin(): the origin of the site's address when it is https or localhost, else null
+src/server/auth/microsoft/public-surface-refusal.ts — publicSurfaceRefusal(): a 404 for the sign-in routes on the public surface, else null
+src/server/auth/microsoft/sign-in-workspaces-cache.ts — the short-lived in-memory answer of loadSignInWorkspaces (workspace ids only) and its 30 second life
+src/server/auth/microsoft/load-sign-in-workspaces.ts — loadSignInWorkspaces(): the workspaces where Microsoft sign-in is on, kept 30 seconds (or read fresh when asked)
+src/server/auth/microsoft/microsoft-session-allowed.ts — microsoftSessionAllowed(): a Microsoft session needs a linked account and sign-in on for its workspace (a workspace the kept answer lacks is looked up fresh once before refusing)
+src/server/auth/microsoft/assert-sign-in-matches-other-workspaces.ts — assertSignInMatchesOtherWorkspaces(): sign-in switched on must use the same tenant and client ID as any other active workspace's sign-in entry (plain field error)
+src/server/auth/microsoft/effective-sign-in-entry.ts — effectiveSignInEntry(): the one rule for a workspace's sign-in entry (its Microsoft 365 connector, switch on, secret present, tenant a GUID); used by sign-in and by the save checks
 
 ## src/server/communication
 src/server/communication/list-communications.ts — Service: lists communications of live companies, newest first
@@ -878,7 +886,7 @@ src/server/admin-identity/role-summary.ts — role list select and mapper (membe
 src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
 src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
 src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
-src/server/admin-identity/unlink-microsoft-account.ts — unlinkMicrosoftAccount(): forgets a member's stored Microsoft account id, audited (MICROSOFT_ACCOUNT_UNLINKED)
+src/server/admin-identity/unlink-microsoft-account.ts — unlinkMicrosoftAccount(): forgets a member's stored Microsoft account id, audited (MICROSOFT_ACCOUNT_UNLINKED); their Microsoft sessions stop working (session rows are not ended, as a row cannot say how it was opened)
 src/server/admin-identity/update-member-role.ts — locks Admin memberships before the last-Admin check
 src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 days)
 src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
@@ -948,7 +956,8 @@ src/server/connectors/load-default-connector.ts — default enabled connector of
 src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
-src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses: the enabled default, else the only enabled one
+src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses for one workspace (chooseMicrosoft365Connector over its enabled ones)
+src/server/connectors/choose-microsoft-365-connector.ts — chooseMicrosoft365Connector(): the pure rule every Microsoft 365 feature (and sign-in) uses: the default one, else the only one
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
@@ -959,8 +968,9 @@ src/server/connectors/redact-connector-config.ts — schema-driven split into vi
 src/server/connectors/run-connector-test.ts — dispatches a test by connector type
 src/server/connectors/schemas.ts — zod inputs for connector services
 src/server/connectors/secret-keys.ts — secret fields per type, required secrets, messages
-src/server/connectors/set-connector-default.ts — makes a connector the default of its type
-src/server/connectors/set-connector-enabled.ts — switches a connector on or off
+src/server/connectors/assert-connector-sign-in-matches.ts — assertConnectorSignInMatches(): a Microsoft 365 connector that lets staff sign in must match other workspaces' tenant and client ID before it is switched on or made the default
+src/server/connectors/set-connector-default.ts — makes a connector the default of its type (checks the sign-in tenant match first)
+src/server/connectors/set-connector-enabled.ts — switches a connector on or off (switching on checks the sign-in tenant match first)
 src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
@@ -984,12 +994,12 @@ src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no se
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; with sign-in on, checks the tenant is a GUID and matches other workspaces' sign-in
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
-src/server/connectors/assert-sign-in-address.ts — assertSignInAddress(): sign-in can only be switched on when APP_URL is https or localhost
-src/server/connectors/assert-sign-in-address.test.ts — tests for assertSignInAddress
+src/server/connectors/assert-sign-in-address.ts — assertSignInAddress(): sign-in can only be switched on when the site's address is https or localhost (plain-worded field error)
+src/server/connectors/assert-sign-in-address.test.ts — tests for assertSignInAddress, including that the message names no setting
 src/server/connectors/assert-sign-in-tenant.ts — assertSignInTenant(): sign-in saved on needs the tenant as a GUID (checked on save, not in the shared schema)
 src/server/connectors/assert-sign-in-tenant.test.ts — tests for assertSignInTenant
 src/server/connectors/is-tenant-guid.ts — isTenantGuid(): whether a tenant ID is a GUID
@@ -1624,7 +1634,7 @@ tests/integration/esigning-public-routes.test.ts — Decline, consent and keepal
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
 tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
 tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
-tests/integration/unlink-microsoft-account.test.ts — unlinking a Microsoft account: permission, audit without the id, no-op when none
+tests/integration/unlink-microsoft-account.test.ts — unlinking a Microsoft account: permission, audit without the id, no-op when none, and the role guard (nobody unlinks a member whose role holds more than their own)
 tests/integration/sign-in-global-limit.test.ts — Burst and success-not-counted tests for the global limit
 tests/integration/terminal-company-status-stops-work.test.ts — Pause, resume and permission-refusal tests for terminal status changes
 tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict, counts, filter and audit tests
@@ -1711,7 +1721,7 @@ src/server/home/load-first-steps.ts — What a brand-new firm still has to set u
 src/server/home/active-company-filter.ts — Where-fragments that hide rows of archived companies, keeping rows with no company
 src/server/home/build-system-notices.test.ts — Unit test for the notice builder
 src/server/home/build-system-notices.ts — Builds the mail and scheduler notice texts
-src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update)
+src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update); the mail notice follows the workspace's real mail transport (Microsoft 365 sending counts as on)
 src/server/home/build-job-notices.test.ts — Tests for the job notices
 src/server/home/build-job-notices.ts — Builds the failed/late job notices
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
@@ -1924,11 +1934,11 @@ src/server/mcp/tools/enter-quantity-proposal.ts — MCP tool enter_quantity_prop
 src/server/mcp/tools/invite-member-proposal.ts — MCP tool invite_member_proposal: proposes inviting a person with a role
 src/server/mcp/tools/mark-occurrences-billed.ts — MCP act tool mark_occurrences_billed: marks open billing occurrences billed directly
 src/server/mcp/tools/reactivate-member-proposal.ts — MCP tool reactivate_member_proposal: proposes lifting a member suspension
-src/server/mcp/tools/remind-form-draft.ts — MCP act tool remind_form_draft: emails the resume link of a saved form draft
+src/server/mcp/tools/remind-form-draft.ts — MCP act tool remind_form_draft: emails the resume link of a saved form draft; says maybeSent when the mail may have gone out
 src/server/mcp/tools/remind-signers.ts — MCP act tool remind_signers: emails the signers still waiting on an envelope
 src/server/mcp/tools/reopen-occurrence-proposal.ts — MCP tool reopen_occurrence_proposal: proposes reopening a billed or waived occurrence
 src/server/mcp/tools/send-client-email.ts — MCP act tool send_client_email: emails contacts on file for a company directly
-src/server/mcp/tools/send-document-request.ts — MCP act tool send_document_request: creates and mails a document request directly
+src/server/mcp/tools/send-document-request.ts — MCP act tool send_document_request: creates and mails a document request directly; lists maybeSentContactIds when a mail may have gone out
 src/server/mcp/tools/send-request-reminder.ts — MCP act tool send_request_reminder: sends a reminder for a document request now
 src/server/mcp/tools/start-backup-proposal.ts — MCP tool start_backup_proposal: proposes a workspace backup (never a restore)
 src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_proposal: proposes suspending a member

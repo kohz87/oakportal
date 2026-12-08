@@ -38,7 +38,7 @@ src/lib/auth/hash-reset-token.ts — SHA-256 of reset token
 src/lib/auth/is-cookie-secure.ts — Whether the session cookie should use the Secure flag
 src/lib/auth/is-plausible-email.test.ts — Tests for the email spelling check
 src/lib/auth/is-plausible-email.ts — Spelling check for an email address (name@firm.com), used by Forgot password
-src/lib/auth/load-session-by-token.ts — Validates token, row, expiry, active user
+src/lib/auth/load-session-by-token.ts — Validates token, row, expiry, active user; a Microsoft session (the token's via claim, reported as viaMicrosoft) is also refused once its workspace has sign-in off or the person's Microsoft account is unlinked
 
 ## src/lib/auth/rate-limit
 src/lib/auth/rate-limit/account-digest.ts — Hashes an email so attempt rows never hold plain addresses
@@ -67,7 +67,7 @@ src/lib/auth/no-access-message.ts — The error text for a membership or workspa
 src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
 src/lib/auth/session-ttl.ts — Session lifetimes: 12 hours, 14 days with Keep me signed in, and 30 days for the "was signed in" marker
 src/lib/auth/set-session-cookie.ts — Sets the session cookie (on the cookie jar given, e.g. a redirect response, else the request's); the remember flag decides between a persistent and a session cookie
-src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
+src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id, and via: "microsoft" for a session opened with Microsoft
 src/lib/auth/verify-password.ts — re-export of the password/verify-password function
 src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ password hashes
 src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password hashes
@@ -422,7 +422,7 @@ src/lib/workspace/is-workspace-member.ts — True when a user is an active membe
 src/lib/workspace/list-workspace-members.ts — Active members of the caller's workspace, sorted by name (owner pickers)
 src/lib/workspace/list-workspaces-for-user.ts — Workspaces a user belongs to
 src/lib/workspace/load-user-names.ts — Loads display names for user ids who are members of the workspace
-src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited
+src/lib/workspace/switch-workspace.ts — Moves session to another workspace, audited (a Microsoft session only into a workspace with Microsoft sign-in on)
 src/lib/workspace/list-active-workspace-ids.ts — Ids of all ACTIVE workspaces, for background jobs
 
 ## src

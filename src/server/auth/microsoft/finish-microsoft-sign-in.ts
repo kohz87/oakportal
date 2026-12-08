@@ -18,6 +18,7 @@ import { flowCookieOptions } from "./flow-cookie-options";
 import { linkMicrosoftAccount } from "./link-microsoft-account";
 import { loadSignInConnector } from "./load-sign-in-connector";
 import { loginRedirect } from "./login-redirect";
+import { publicSurfaceRefusal } from "./public-surface-refusal";
 import { MS_CALLBACK_PATH, MS_FLOW_COOKIE, type MsMessageKey } from "./microsoft-constants";
 import { readFlowCookie } from "./read-flow-cookie";
 import { redirectBaseOf } from "./redirect-base-of";
@@ -31,6 +32,8 @@ import { verifyIdToken, type MicrosoftIdentity } from "./verify-id-token";
 // Every refusal is one fixed message on the login page, and the flow cookie is cleared on every outcome. Before a global slot is granted a
 // refusal is only logged; after it, it is also an audit row. Nothing of Microsoft's answer is stored or shown.
 export async function finishMicrosoftSignIn(request: NextRequest): Promise<NextResponse> {
+  const notHere = publicSurfaceRefusal();
+  if (notHere) return notHere;
   const ip = clientIp(request.headers);
   const loaded = await loadSignInConnector();
   if (!loaded.ok) {

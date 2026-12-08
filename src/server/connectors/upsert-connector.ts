@@ -10,6 +10,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { aiModelIdsOf } from "./ai-model-ids-of";
 import { assertPersonConnector } from "./assert-person-connector";
 import { assertSignInAddress } from "./assert-sign-in-address";
+import { assertSignInMatchesOtherWorkspaces } from "@/server/auth/microsoft/assert-sign-in-matches-other-workspaces";
 import { assertSignInTenant } from "./assert-sign-in-tenant";
 import { assertSecretReentered } from "./assert-secret-reentered";
 import { assertRequiredSecrets } from "./assert-required-secrets";
@@ -53,6 +54,7 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
   if (req.type === "SHAREPOINT" && stored.signInEnabled === true) {
     if (savedConfig.signInEnabled !== true) assertSignInAddress();
     assertSignInTenant(String(stored.tenantId));
+    await assertSignInMatchesOtherWorkspaces(ctx.workspaceId, String(stored.tenantId), String(stored.clientId));
   }
 
   const provider = req.type === "AI" ? String(stored.provider) : DEFAULT_PROVIDER[req.type];
