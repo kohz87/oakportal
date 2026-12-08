@@ -1216,3 +1216,5 @@ src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, lin
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
+src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
+src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on

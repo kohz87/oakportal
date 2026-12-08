@@ -9,6 +9,7 @@ const LABELS: Record<string, string> = {
   "bin-purge": "Bin clean-up",
   "task-stages-advance": "Task stage updates",
   "workspace-backups": "Scheduled backups",
+  "firm-calendar-sync": "Firm calendar updates",
 };
 
 // A plain-English name for a job; an unknown job shows its own name.
