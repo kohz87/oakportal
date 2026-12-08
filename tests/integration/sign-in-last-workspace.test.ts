@@ -42,7 +42,7 @@ describe("sign-in workspace", () => {
     const { second, user } = await twoWorkspaces();
     const one = await signInAs(user.email);
     const loaded = await loadSessionByToken(one.token);
-    await switchWorkspace({ userId: user.id, sessionId: loaded!.session.id, targetWorkspaceId: second.id });
+    await switchWorkspace({ userId: user.id, sessionId: loaded!.session.id, targetWorkspaceId: second.id, viaMicrosoft: false });
     await db.session.update({ where: { id: loaded!.session.id }, data: { revokedAt: new Date() } });
     expect((await signInAs(user.email)).workspaceId).toBe(second.id);
   });
@@ -51,7 +51,7 @@ describe("sign-in workspace", () => {
     const { first, second, user } = await twoWorkspaces();
     const one = await signInAs(user.email);
     const loaded = await loadSessionByToken(one.token);
-    await switchWorkspace({ userId: user.id, sessionId: loaded!.session.id, targetWorkspaceId: second.id });
+    await switchWorkspace({ userId: user.id, sessionId: loaded!.session.id, targetWorkspaceId: second.id, viaMicrosoft: false });
     await db.membership.update({ where: { userId_workspaceId: { userId: user.id, workspaceId: second.id } }, data: { status: "SUSPENDED" } });
     expect((await signInAs(user.email)).workspaceId).toBe(first.id);
   });

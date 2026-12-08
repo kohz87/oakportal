@@ -10,7 +10,7 @@ import { loadMember } from "./load-member";
 import { memberSchema } from "./schemas";
 
 // Forgets the Microsoft account stored for a member (for example after their Entra account was deleted and made again, which gives a new
-// account id). Their next Microsoft sign-in links again by their Microsoft sign-in name. Passwords and sessions are untouched. Like the other member actions, only for someone whose role holds no more than the person acting does. The account
+// account id). Their next Microsoft sign-in links again by their Microsoft sign-in name. Passwords are untouched, and so are the session rows (a session row does not say how it was opened, so only the Microsoft ones cannot be picked out and ended); a session opened with Microsoft stops working at once because it needs a linked account (see loadSessionByToken). Like the other member actions, only for someone whose role holds no more than the person acting does. The account
 // id itself is not written to the audit log. Nothing happens when none is stored.
 export async function unlinkMicrosoftAccount(ctx: Ctx, input: unknown): Promise<void> {
   assertSignedInPerson(ctx);

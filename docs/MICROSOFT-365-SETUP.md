@@ -82,6 +82,7 @@ Notes from the page and where this guide had to choose:
 - An email address added to a company or contact after a read does not pick up earlier mail: the read has already moved past it, and mail that matched no known address is not kept. Mail from then on is picked up. There is no way yet to force a new look-back from the app; the only workaround is for a developer to clear the saved place of the folders (the `deltaLink` of the connector's `MailboxSyncState` rows). Saving the connector with a different shared mailbox does clear it, so the new mailbox is read from the look-back window.
 - The read happens every 15 minutes in the background and on **Sync now**. Deleting mail in Outlook does not delete the record in Oakportal.
 - Oakportal creates its own calendar ("Oakportal deadlines") inside this mailbox. Staff add it in Outlook once the mailbox owner shares that calendar with them (this part is Outlook, not Oakportal, and is not covered by the pages above).
+- **Changing the calendar name** moves the calendar: Oakportal removes its own events from the old calendar and fills the new one. If removing some of them fails, it keeps the old calendar in mind and tries again at the next run before it fills the new one. **Changing the shared mailbox** does not clean up the old mailbox: Oakportal only ever works in the mailbox that is set now, so the events it added to the old mailbox stay there until someone deletes the "Oakportal deadlines" calendar (or its events) in Outlook. Do that before or just after the change.
 
 ### First live check of the firm calendar (before you switch it on)
 
@@ -92,7 +93,9 @@ Oakportal finds its own events in the calendar with a Microsoft Graph query that
 3. Add an event of your own to the calendar in Outlook, then press the button again. Your event must still be there afterwards.
 4. Delete one Oakportal event in Outlook and press the button: it must come back.
 
-Only after steps 1 to 4 pass should the calendar stay switched on.
+5. Look at the result line of every run in which nothing was changed in Oakportal or Outlook. It must say "up to date", never "updated N". If a run with no changes says "updated" with a number, Graph's list is coming back empty or without the events: Oakportal then sends every event again on every run (no copies are made, but it is wrong). **Switch the calendar off** and tell the developer.
+
+Only after steps 1 to 5 pass should the calendar stay switched on.
 
 ## 5. SharePoint: write access to one site (Sites.Selected)
 
@@ -137,6 +140,7 @@ Pages: https://learn.microsoft.com/en-us/entra/identity-platform/reply-url and h
 6. Only the tenant's own members can sign in: **guest accounts are refused**.
 7. Sign-in works for a person who is an active member of a workspace that switched sign-in on; a workspace that has not switched it on is not affected by another workspace's switch. A person who signed in with Microsoft cannot switch into a workspace that has not switched it on; they sign in with their password to open it.
 8. If someone's Microsoft account was deleted and made again (it has a new account id), they are refused until an admin opens **Setup > Users > Edit** and chooses **Unlink Microsoft account**; their next sign-in then links again by their sign-in name.
+9. Sign-in uses each workspace's one Microsoft 365 connector (the enabled default, else the only enabled one), the same one mail and the calendar use; a second enabled connector never switches sign-in on. When sign-in is turned off, the connector is switched off, or a person's Microsoft account is unlinked, sessions they opened with Microsoft stop working within about half a minute and they sign in again with their password. Password sessions are not affected, and the session itself is not ended in the list of sessions. The same happens in **every** workspace when two workspaces have sign-in on with a different tenant ID or client ID (a mismatch); saving sign-in on with ones that differ from another workspace's is refused for this reason. The session is not ended, so if sign-in is turned back on (or the person's account is linked again) within the 12 hours a session lasts, their earlier Microsoft sessions work again. After a security incident, end the person's sessions or change their password; do not rely on switching sign-in off.
 
 ## 7. Enter the values in Oakportal
 

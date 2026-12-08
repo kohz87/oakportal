@@ -44,11 +44,11 @@ describe("switching to a workspace whose id is a UUID", () => {
   });
 
   it("lets a member switch to it", async () => {
-    const ctx = await switchWorkspace({ userId: memberId, sessionId: memberSession, targetWorkspaceId: uuidId });
+    const ctx = await switchWorkspace({ userId: memberId, sessionId: memberSession, targetWorkspaceId: uuidId, viaMicrosoft: false });
     expect(ctx.workspaceId).toBe(uuidId);
   });
 
   it("refuses a non-member with a permission error", async () => {
-    await expect(switchWorkspace({ userId: outsiderId, sessionId: outsiderSession, targetWorkspaceId: uuidId })).rejects.toBeInstanceOf(PermissionError);
+    await expect(switchWorkspace({ userId: outsiderId, sessionId: outsiderSession, targetWorkspaceId: uuidId, viaMicrosoft: false })).rejects.toBeInstanceOf(PermissionError);
   });
 });

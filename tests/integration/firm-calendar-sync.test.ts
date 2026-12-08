@@ -28,6 +28,7 @@ vi.mock("@/lib/deadlines/compute-occurrence-dates", () => ({
   ]),
 }));
 
+const ONE_EVENT = "/users/:mb/calendars/:cal/events/:ev";
 const SECRET = "client-secret-made-up-ABC123";
 const TAG = SOURCE_PROPERTY_ID.toLowerCase();
 const today = () => sgToday();
@@ -181,6 +182,32 @@ describe("firm calendar sync: deadlines", () => {
     expect(after).toHaveLength(1);
     expect(after[0]?.eventId).toBe(state.events.at(-1)?.id);
     await db.connector.update({ where: { id: connectorId }, data: { configEncrypted: encryptText(JSON.stringify(config)) } });
+  });
+
+  it("keeps the old calendar's id and fills nothing new when clearing the old calendar partly fails, and finishes on the next run", async () => {
+    // After the rename test the settings name the old calendar again; the one we remember is "Firm deadlines" with our event in it.
+    const remembered = (await db.firmCalendar.findFirstOrThrow({ where: { workspaceId, connectorId } })).calendarId;
+    const stuck = state.events.find((e) => e.tag !== null && e.calendarId === remembered);
+    expect(stuck).toBeDefined();
+    let failing = true;
+    fake.on("DELETE", ONE_EVENT, (request) => {
+      if (failing) return graphErrorReply(500, "ErrorInternalServerError");
+      const i = state.events.findIndex((e) => request.path.endsWith("/" + e.id));
+      if (i >= 0) state.events.splice(i, 1);
+      return { status: 204 };
+    });
+    const first = await syncFirmCalendar(ctx, { connectorId });
+    expect(first).toMatchObject({ created: 0, deleted: 0, failed: 1 });
+    expect(first.message).toContain("new one is not filled");
+    expect(first.message).not.toContain("up to date");
+    expect((await syncFirmCalendar(ctx, { connectorId })).message).toContain("new one is not filled"); // still held back on the next run
+    expect((await db.firmCalendar.findFirstOrThrow({ where: { workspaceId, connectorId } })).calendarId).toBe(remembered);
+    expect(await db.calendarEventLink.count({ where: { workspaceId, connectorId, eventId: stuck!.id } })).toBe(1);
+    expect(fake.calls("POST", "/users/:mb/calendars/:cal/events")).toHaveLength(0);
+    failing = false;
+    expect(await syncFirmCalendar(ctx, { connectorId })).toMatchObject({ created: 1, deleted: 1, failed: 0 });
+    expect(state.events.filter((e) => e.tag !== null && e.calendarId === remembered)).toEqual([]);
+    expect(state.events.filter((e) => e.tag !== null)).toHaveLength(1);
   });
 
   it("does nothing, and sends nothing, while another sync of the workspace holds the lock", async () => {

@@ -6,6 +6,6 @@ import { isHttpsOrLoopback } from "./is-https-or-loopback";
 export function assertSignInAddress(env: Record<string, string | undefined> = process.env): void {
   if (env.APP_URL && isHttpsOrLoopback(env.APP_URL)) return;
   throw new ValidationError("Some fields are invalid", {
-    signInEnabled: ["Sign-in can only be switched on when this site's address (APP_URL) is https, or localhost. Set it up on https first."],
+    signInEnabled: ["Sign-in can only be switched on when this site is opened on its https address (or on localhost). Set the site up on https first."],
   });
 }

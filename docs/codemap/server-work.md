@@ -564,7 +564,7 @@ src/server/firm-calendar/event-tag.ts — "<workspaceId>:<KIND>:<id>": the tag v
 src/server/firm-calendar/event-key.ts — "DEADLINE:<id>" or "TASK:<id>": the map key of one source
 src/server/firm-calendar/firm-calendar-message.ts — The short result line: counts only, no titles or names
 src/server/firm-calendar/firm-calendar-result.ts — Type of what a calendar sync reports
-src/server/firm-calendar/firm-calendar-settings.ts — The enabled Microsoft 365 connector with the calendar switch on and a mailbox (the default first), settings read in memory only
+src/server/firm-calendar/firm-calendar-settings.ts — The enabled Microsoft 365 connector with the calendar switch on and a mailbox (the one every Microsoft 365 feature uses: the enabled default, else the only enabled one, or the connector passed in), settings read in memory only
 src/server/firm-calendar/list-own-events.ts — Events of the calendar that carry this workspace's tag (documented $filter); anything without a strict tag is dropped; throws when events come back without the tag property
 src/server/firm-calendar/load-calendar-entries.test.ts — The window (today in Singapore to 180 days, both included) and the link with or without APP_URL
 src/server/firm-calendar/load-calendar-entries.ts — What should be on the calendar: open deadlines and open tasks due from today to 180 days ahead
@@ -576,13 +576,13 @@ src/server/firm-calendar/next-day-key.ts — The day after a YYYY-MM-DD key (the
 src/server/firm-calendar/parse-event-tag.ts — Reads a tag value strictly (this workspace's id, DEADLINE or TASK, then an id); anything else is not ours
 src/server/firm-calendar/plain-sync-error.test.ts — A refused Graph call becomes plain words with the status only (400, throttling and a missing tag have their own)
 src/server/firm-calendar/plain-sync-error.ts — Turns a GraphError into a plain ConflictError message; other errors pass through
-src/server/firm-calendar/plan-calendar-changes.test.ts — Create, nothing, update, take over by tag, remove, duplicates, kinds kept apart, gone event and stale link
-src/server/firm-calendar/plan-calendar-changes.ts — Pure plan: what to create, send again, delete and unlink so the calendar matches the wanted events
-src/server/firm-calendar/reconcile-firm-calendar.test.ts — Against the fake Graph: create, update, delete, recreate when gone, pinned tag query, two workspaces, missing tag stops, 429 stops, logging, idempotent second run, take over after a restore, foreign events untouched
+src/server/firm-calendar/plan-calendar-changes.test.ts — Create, nothing, update, take over by tag, remove, duplicates, kinds kept apart, a linked event not listed is sent again (never created or deleted blind)
+src/server/firm-calendar/plan-calendar-changes.ts — Pure plan: what to create, send again (also a linked event that is not listed), delete (only events listed with our tag) and unlink so the calendar matches the wanted events
+src/server/firm-calendar/reconcile-firm-calendar.test.ts — Against the fake Graph: create, update, delete, recreate when gone (PATCH 404 then POST), an empty list makes no copies, pinned tag query, two workspaces, missing tag stops, 429 stops, logging, idempotent second run, take over after a restore, foreign events untouched
 src/server/firm-calendar/reconcile-firm-calendar.ts — One pass over one calendar: read our events by tag, plan, apply (counts kept in the object passed in)
 src/server/firm-calendar/remember-firm-calendar.ts — Keeps the calendar's id and name for the connector (FirmCalendar)
 src/server/firm-calendar/resolve-firm-calendar.test.ts — Calendar found by name, found again without a kept id, created when missing, refusal creates nothing
 src/server/firm-calendar/resolve-firm-calendar.ts — Finds the calendar by name in the shared mailbox, creates it only when none has that name; says whether the remembered one still exists
-src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed, wanted events, reconcile, audit entry in a finally
+src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed (the new one is remembered only when that left no failure, and the result line then says it is not filled), wanted events, reconcile, audit entry in a finally
 src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
 src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash

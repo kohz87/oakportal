@@ -43,6 +43,7 @@ tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
 tests/integration/microsoft-sign-in.test.ts — integration: Microsoft sign-in start and callback with the fake Graph and a local key (happy path, first link, refusals, rate limit, http/localhost)
+tests/integration/microsoft-sign-in-review.test.ts — integration: one connector per workspace, fixed secret choice, Microsoft sessions refused once sign-in is off or unlinked (30 second cache expiry, a workspace switched on later), the tenant guard (saving, switching on, making the default; an old non-GUID connector is not counted), switching workspace, public surface 404, callback refusals (switched off, error, settings changed, bad cookie)
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
 tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
 tests/integration/mcp-get-document.test.ts — integration: get_document returns safe vault document details and refuses a creator who cannot read the vault
@@ -73,11 +74,13 @@ tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: 
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
-tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off (made-up secret)
+tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
+tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on
+tests/integration/helpers/microsoft/hold-sign-in-lock.ts — holdSignInLock(): a database lock so test files that switch sign-in on run one after the other
 tests/integration/helpers/microsoft/begin-sign-in.ts — calls /auth/microsoft/start as a browser would; returns the redirect, state, nonce and flow cookie
 tests/integration/helpers/microsoft/call-back.ts — calls /auth/microsoft/callback with a query and the flow cookie
 tests/integration/helpers/microsoft/make-signing-key.ts — a made-up RSA key and its public JWK for the fake JWKS
-tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256 or alg none, for the RS256-only test
+tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256, alg none, PS256 or RS512 (the last two signed with the tenant key), for the RS256-only test
 tests/integration/helpers/microsoft/mint-id-token.ts — signs an id_token with exactly the given claims
 tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
 tests/integration/helpers/make-draft-document.ts — a draft generated document with a stored PDF, ready to finalise
@@ -851,7 +854,7 @@ scripts/migration/column-map/find-unparsed-updates.ts — Counts UPDATE statemen
 scripts/migration/column-map/slice-from-top-level-update.ts — The text from the UPDATE keyword after a WITH clause.
 scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
 scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
-tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.
+tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member (password session).
 tests/integration/sign-in-mail-every-workspace.test.ts — the sign-in pages say email is on only when every active workspace sends through Microsoft 365
 tests/integration/sign-in-last-workspace.test.ts — DB-backed tests: sign-in returns to the last used workspace (skips a suspended one) and sessions last 12 hours or 14 days
 tests/integration/ask-score-retry.test.ts — DB-backed tests: Retry of a failed Ask Score question (row, ownership, one winner of two clicks, stale sending), the failure reason, the delivery audit and Not sent in Earlier questions
@@ -1021,6 +1024,6 @@ tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plai
 tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
 tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
 tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
-tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, foreign events, permission, tasks, job registration
+tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names

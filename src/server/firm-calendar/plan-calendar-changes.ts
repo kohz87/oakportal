@@ -2,11 +2,13 @@ import type { CalendarPlan, DesiredEvent, EventLinkRow, ListedEvent } from "./ca
 import { eventKey } from "./event-key";
 
 // What to do so the calendar matches the wanted events. Pure: it only compares.
-// - wanted, no event listed: create (even when a link row names an event: that event is gone). Wanted, with a link row whose event is listed:
-//   send again when the hash changed. Wanted, found by its tag but with no link row
+// - wanted, no event listed and no link row: create. Wanted with a link row whose event is not listed: send it again to that event (the list is
+//   not proof the event is gone; a PATCH that finds it gone (404) creates it, see applyCalendarChanges). Wanted, with a link row whose event is
+//   listed: send again when the hash changed. Wanted, found by its tag but with no link row
 //   (a restore emptied the table): take the event over and send it once, so no copy is made.
 // - Two events of ours for one source: the linked one stays if it is listed, else the first listed; the others go.
-// - Not wanted any more (done, removed, out of the window): the event and its link row go.
+// - Not wanted any more (done, removed, out of the window): the link row goes; the event goes only when it is listed with our tag. A linked event
+//   that is not listed is never deleted blind (the link is just dropped).
 // Only events with a link row or our tag appear here, so an event Oakportal did not create is never in a plan.
 export function planCalendarChanges(desired: DesiredEvent[], links: EventLinkRow[], listed: ListedEvent[]): CalendarPlan {
   const plan: CalendarPlan = { creates: [], updates: [], deletes: [], dropLinks: [] };
@@ -27,16 +29,16 @@ export function planCalendarChanges(desired: DesiredEvent[], links: EventLinkRow
   for (const event of desired) {
     const link = linkByKey.get(event.key);
     const found = listedByKey.get(event.key) ?? [];
-    // What Outlook lists wins over the link row: a linked event that is not listed is gone (or the link is from an older backup).
-    const keep = link && found.includes(link.eventId) ? link.eventId : found[0];
+    // What Outlook lists wins over the link row. A linked event that is not listed is sent again to its own id, never created blind.
+    const listedKeep = link && found.includes(link.eventId) ? link.eventId : found[0];
+    const keep = listedKeep ?? link?.eventId;
     for (const eventId of found) if (eventId !== keep) remove(eventId);
     if (keep === undefined) plan.creates.push(event);
-    else if (!link || link.eventId !== keep || link.contentHash !== event.hash) plan.updates.push({ desired: event, eventId: keep });
+    else if (listedKeep === undefined || !link || link.eventId !== keep || link.contentHash !== event.hash) plan.updates.push({ desired: event, eventId: keep });
   }
   for (const link of links) {
     const key = eventKey(link.kind, link.sourceId);
     if (wanted.has(key)) continue;
-    remove(link.eventId);
     plan.dropLinks.push({ kind: link.kind, sourceId: link.sourceId });
   }
   for (const event of listed) if (!wanted.has(eventKey(event.kind, event.sourceId))) remove(event.eventId);
