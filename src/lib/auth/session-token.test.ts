@@ -1,3 +1,4 @@
+import { SignJWT } from "jose";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { signSessionToken, verifySessionToken } from "./session-token";
 
@@ -23,6 +24,15 @@ describe("session tokens", () => {
     const token = await signSessionToken("sess_2");
     process.env.SESSION_SECRET = "another-unit-test-secret-0123456789abcdef";
     expect(await verifySessionToken(token)).toBeNull();
+  });
+
+  it("rejects a token signed with the same secret that has an audience, even when it carries a sid", async () => {
+    const flow = await new SignJWT({ sid: "sess_5" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setAudience("oakportal-microsoft-flow")
+      .setExpirationTime("10m")
+      .sign(new TextEncoder().encode(SECRET));
+    expect(await verifySessionToken(flow)).toBeNull();
   });
 
   it("rejects malformed tokens", async () => {

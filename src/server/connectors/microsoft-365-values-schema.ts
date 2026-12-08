@@ -4,6 +4,9 @@ import { trimmedText } from "./trimmed-text";
 
 export const DEFAULT_CALENDAR_NAME = "Oakportal deadlines";
 
+// The tenant as Microsoft puts it in an id_token (iss and tid are the GUID), which sign-in compares with.
+const TENANT_GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // Switches that read or write the shared mailbox, so they cannot be saved without one.
 const MAILBOX_SWITCHES = ["sendMail", "syncMail", "calendarEnabled"] as const;
 
@@ -29,6 +32,9 @@ export const microsoft365ValuesSchema = z
     calendarName: trimmedText(255).default(DEFAULT_CALENDAR_NAME).transform((value) => value || DEFAULT_CALENDAR_NAME),
   })
   .superRefine((values, ctx) => {
+    if (values.signInEnabled && !TENANT_GUID.test(values.tenantId)) {
+      ctx.addIssue({ code: "custom", path: ["tenantId"], message: "Sign-in needs the tenant ID as a GUID (like 00000000-0000-0000-0000-000000000000), not a domain name." });
+    }
     if (values.mailbox === "" && MAILBOX_SWITCHES.some((key) => values[key])) {
       ctx.addIssue({ code: "custom", path: ["mailbox"], message: "Enter the shared mailbox address: a switch you turned on needs it." });
     }

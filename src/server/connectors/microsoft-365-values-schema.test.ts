@@ -23,8 +23,15 @@ describe("Microsoft 365 values", () => {
   });
 
   it("lets sign-in be switched on without a mailbox, and any switch with one", () => {
-    expect(microsoft365ValuesSchema.safeParse({ ...base, signInEnabled: true }).success).toBe(true);
+    expect(microsoft365ValuesSchema.safeParse({ ...base, tenantId: "11111111-1111-4111-8111-111111111111", signInEnabled: true }).success).toBe(true);
     expect(microsoft365ValuesSchema.safeParse({ ...base, mailbox: "Office@Firm.example", sendMail: true, syncMail: true, calendarEnabled: true }).data?.mailbox).toBe("office@firm.example");
+  });
+
+  it("refuses sign-in on a tenant given as a domain name: the tokens name the tenant by its GUID", () => {
+    const result = microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com", signInEnabled: true });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((i) => i.path.join("."))).toEqual(["tenantId"]);
+    expect(microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com" }).success).toBe(true);
   });
 
   it("checks the mailbox address and the look-back range", () => {
