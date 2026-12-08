@@ -27,5 +27,6 @@ export function buildConnectorConfig(
     siteId: text(credentials.siteId),
     driveId: text(credentials.driveId),
   });
-  return parsed.success && parsed.data.clientSecret !== "" ? (parsed.data as Record<string, unknown>) : null;
+  // An Oakcloud connector is a SharePoint one: without a site it has nothing to bring over.
+  return parsed.success && parsed.data.clientSecret !== "" && parsed.data.siteId !== "" ? (parsed.data as Record<string, unknown>) : null;
 }

@@ -10,7 +10,8 @@ export interface ConnectorGroupView {
 
 const GROUPS: readonly { label: string; types: readonly ConnectorType[]; planned: boolean }[] = [
   { label: "AI providers", types: ["AI"], planned: false },
-  { label: "Storage and email", types: ["SHAREPOINT", "SMTP", "STORAGE"], planned: false },
+  { label: "Microsoft 365", types: ["SHAREPOINT"], planned: false },
+  { label: "Storage and email", types: ["SMTP", "STORAGE"], planned: false },
   { label: "Rates and company data", types: ["MAS_RATES", "ACRA", "SCREENING"], planned: false },
   { label: "Accounting", types: ["ACCOUNTING"], planned: true },
 ];

@@ -158,6 +158,7 @@ prisma/seed-data/money/system-account-seeds.ts — The standard Singapore SME ch
 prisma/schema/setup-backups.prisma — Models SystemBackup, BackupSettings and BackupSchedule (global backups)
 prisma/schema/setup-connectors.prisma — Connector usage and per-model settings
 prisma/schema/setup-enums.prisma — Setup enums: backups, connector test results and the Score connection
+prisma/schema/microsoft-365.prisma — Microsoft 365 (Phase 9): mailbox sync bookmarks, mailbox message links (one email once per company), calendar event links, the firm calendar id per connector
 prisma/schema/setup-mcp.prisma — MCP tool switches, agent tokens for MCP clients, the single Score connection per workspace, and the receipts that make act-tool calls run once per key
 prisma/schema/score.prisma — ScoreTrigger, ScoreJobLink and ScoreManualChoice (a person's Do it myself choice per Home item) models with their enums.
 

@@ -5,6 +5,7 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonConnector } from "./assert-person-connector";
+import { connectorDisplayName } from "./connector-display-name";
 import type { ConnectorDto } from "./connector-dto";
 import { listConnectorModelIds } from "./list-connector-model-ids";
 import { loadConnectorRow } from "./load-connector-row";
@@ -32,7 +33,7 @@ export async function setConnectorDefault(ctx: Ctx, input: unknown): Promise<Con
       action: "CONNECTOR_DEFAULT_SET",
       resource: "connectors",
       resourceId: row.id,
-      summary: "Made " + row.name + " the default " + CONNECTOR_TYPE_LABELS[row.type] + " connector",
+      summary: "Made " + connectorDisplayName(row.name) + " the default " + CONNECTOR_TYPE_LABELS[row.type] + " connector",
     });
     return next;
   });

@@ -905,6 +905,7 @@ src/server/connectors/ai-model-ids-of.ts — distinct AI model ids of a connecto
 src/server/connectors/assert-person-connector.ts — refuses changes by agents
 src/server/connectors/assert-required-secrets.ts — field errors for missing required secrets
 src/server/connectors/bearer-headers.ts — bearer header for API-key probes
+src/server/connectors/connector-display-name.ts — the name shown for a connector (old SharePoint rows show as Microsoft 365), also used in audit text
 src/server/connectors/connector-dto.ts — browser-safe connector and usage DTO types
 src/server/connectors/connector-network.test.ts — every connection test against mocked network
 src/server/connectors/connector-test-outcome.ts — type of a test result
@@ -932,9 +933,19 @@ src/server/connectors/set-connector-enabled.ts — switches a connector on or of
 src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
+src/server/connectors/microsoft-365-refusal-text.ts — plain words for a failed Graph call (refused (403): ...)
+src/server/connectors/microsoft-365-test-part.ts — what the test of one Microsoft 365 part found
+src/server/connectors/microsoft-365-values-schema.ts — Microsoft 365 connector settings (stored type SHAREPOINT): app registration, optional site, shared mailbox, four switches, look-back, calendar name
+src/server/connectors/microsoft-365-values-schema.test.ts — Microsoft 365 settings: defaults, old settings, mailbox rule, ranges
+src/server/connectors/secret-text.ts — a secret setting that defaults to blank
+src/server/connectors/test-microsoft-365-calendar.ts — calendar test: lists the mailbox's calendars
+src/server/connectors/test-microsoft-365-connection.ts — Microsoft 365 test: token, then each part set up, named in the message
+src/server/connectors/test-microsoft-365-connection.test.ts — Microsoft 365 connection test against the fake Graph
+src/server/connectors/test-microsoft-365-mailbox.ts — mailbox test: reads one inbox message id
+src/server/connectors/test-microsoft-365-sharepoint.ts — SharePoint test: reads the site's library
+src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test
 src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
 src/server/connectors/test-screening-connection.ts — screening reachability test, no HTTP status in the message
-src/server/connectors/test-sharepoint-connection.ts — Graph token and library read test
 src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message; resolves the host and connects to the IP with tls.servername
 src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no secrets
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO

@@ -4,7 +4,7 @@ import { AcraFields } from "./AcraFields";
 import { AiFields } from "./AiFields";
 import { MasRatesFields } from "./MasRatesFields";
 import { ScreeningFields } from "./ScreeningFields";
-import { SharePointFields } from "./SharePointFields";
+import { Microsoft365Fields } from "./Microsoft365Fields";
 import { SmtpFields } from "./SmtpFields";
 
 export interface ConnectorFieldsByTypeProps {
@@ -23,7 +23,7 @@ export function ConnectorFieldsByType({ type, connector, errors }: ConnectorFiel
     case "SMTP":
       return <SmtpFields values={values} secretsSet={secretsSet} errors={errors} />;
     case "SHAREPOINT":
-      return <SharePointFields values={values} secretsSet={secretsSet} errors={errors} />;
+      return <Microsoft365Fields values={values} secretsSet={secretsSet} errors={errors} />;
     case "MAS_RATES":
       return <MasRatesFields values={values} secretsSet={secretsSet} errors={errors} />;
     case "ACRA":

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearTokenCache } from "@/lib/sharepoint/clear-token-cache";
+import { clearTokenCache } from "@/lib/graph/clear-token-cache";
 import { runConnectorTest } from "./run-connector-test";
 
 vi.mock("./assert-allowed-host", () => ({ resolveAllowedHost: vi.fn(async (host: string) => host) }));
@@ -93,33 +93,6 @@ describe("AI test", () => {
   it("says a provider that is not built yet is not available", async () => {
     const outcome = await runConnectorTest("AI", { ...aiConfig, provider: "anthropic" });
     expect(outcome).toEqual({ ok: false, message: "The Anthropic AI provider is not available yet." });
-  });
-});
-
-describe("SharePoint test", () => {
-  const spConfig = { tenantId: "tenant-made-up", clientId: "client-made-up", clientSecret: SECRET_KEY, siteId: "site-made-up", driveId: "" };
-
-  it("gets a token and reads the site's library", async () => {
-    const calls: string[] = [];
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string | URL | Request) => {
-        const text = String(url);
-        calls.push(text);
-        if (text.includes("login.microsoftonline.com")) return jsonResponse({ access_token: "tok", expires_in: 3600 });
-        return jsonResponse({ id: "b!drive" });
-      }),
-    );
-    const outcome = await runConnectorTest("SHAREPOINT", spConfig);
-    expect(outcome.ok).toBe(true);
-    expect(calls.some((url) => url.endsWith("/sites/site-made-up/drive"))).toBe(true);
-  });
-
-  it("does not echo the client secret when sign-in fails", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("invalid_client " + SECRET_KEY, { status: 401 })));
-    const outcome = await runConnectorTest("SHAREPOINT", spConfig);
-    expect(outcome.message).toBe("Could not sign in to Microsoft Graph. Check the tenant ID, client ID and client secret.");
-    expect(JSON.stringify(outcome)).not.toContain(SECRET_KEY);
   });
 });
 

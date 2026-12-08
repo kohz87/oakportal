@@ -303,6 +303,39 @@ src/lib/storage/store-file-schema.ts — Zod schema, 50 MB limit
 src/lib/storage/store-file.ts — Stores bytes and StoredFile row
 src/lib/storage/types.ts — StorageProvider interface
 
+## src/lib/graph
+
+src/lib/graph/assert-graph-url.ts — refuses any address that is not https://graph.microsoft.com/v1.0/ after normalising it (the only place a token may go)
+src/lib/graph/cache-key-of.ts — cache key from tenant, client and secret fingerprint
+src/lib/graph/clear-token-cache.ts — clears cached tokens (tests, settings change)
+src/lib/graph/default-sleep.ts — the real wait between retries
+src/lib/graph/fetch-graph-token.test.ts — secret goes to the login host only; a 3xx is an error after one request
+src/lib/graph/fetch-graph-token.ts — client-credentials token request (follows no redirect: the body holds the secret)
+src/lib/graph/fetch-with-retry.ts — runs a fetch up to 3 times on 429/503 (and 504 for GET, PUT, DELETE) after Retry-After; a Retry-After over 30 s returns the answer at once
+src/lib/graph/get-graph-token.ts — cached or fresh token
+src/lib/graph/graph-collect.test.ts — paging, delta link, off-Graph links refused, page limit
+src/lib/graph/graph-collect.ts — reads every page into one list (small lists only) and returns the items and the @odata.deltaLink
+src/lib/graph/graph-constants.ts — Graph URLs, retry limits, upload limits, root folder name
+src/lib/graph/graph-credentials.ts — tenant, client and secret the Graph client signs in with
+src/lib/graph/graph-error-code-of.ts — Graph's short error code from an error answer, or null
+src/lib/graph/graph-error.ts — Graph error with status, Graph's error code and a fixed message (never a token or body)
+src/lib/graph/graph-json.ts — a Graph call with JSON in and out (undefined for 202 and 204)
+src/lib/graph/graph-pages.test.ts — pages, lazy reads, restart from a saved nextLink, off-Graph links refused
+src/lib/graph/graph-pages.ts — reads a collection page by page (async iterator) and hands out each nextLink so a caller can save its place
+src/lib/graph/graph-request.test.ts — bearer header, address guard, retries by method, Retry-After, timeout, error contents
+src/lib/graph/graph-request.ts — one authorised Graph call: guard, timeout, retries, no redirects, GraphError on failure
+src/lib/graph/graph-timing.ts — injectable sleep, clock and request timeout
+src/lib/graph/graph-url-of.ts — a path or Graph address checked and ready to call
+src/lib/graph/put-upload-fragment.test.ts — upload fragment: no Authorization, Content-Range, address refusals, retry
+src/lib/graph/put-upload-fragment.ts — PUT of one upload-session fragment to its (non-Graph) address, without Authorization
+src/lib/graph/read-cached-token.ts — cached token or null
+src/lib/graph/retry-statuses-of.ts — statuses retried by method (504 only for GET, PUT, DELETE)
+src/lib/graph/retry-wait-of.test.ts — Retry-After, junk values, cap and backoff wait
+src/lib/graph/retry-wait-of.ts — wait before a retry: Retry-After seconds or HTTP date, else doubling; null when over the cap
+src/lib/graph/token-cache.test.ts — cache and token request tests
+src/lib/graph/token-store.ts — in-memory token map
+src/lib/graph/write-cached-token.ts — caches a token before its expiry margin
+
 ## src/lib/surface
 src/lib/surface/assert-staff-surface.test.ts — Tests for the staff-surface guard
 src/lib/surface/assert-staff-surface.ts — Throws when staff-only code runs in the public process
@@ -767,18 +800,6 @@ src/lib/mcp/token/hash-agent-token.ts — SHA-256 of a token
 src/lib/mcp/token/token-status.ts — active, expired or revoked status
 src/lib/mcp/tool-catalogue.ts — The tools Score gets through the MCP server, with their labels and groups (includes the onboarding tools)
 src/lib/mcp/tool-types.ts — tool definition and state types
-src/lib/sharepoint/cache-key-of.ts — cache key from tenant, client and secret fingerprint
-src/lib/sharepoint/clear-token-cache.ts — clears cached tokens
-src/lib/sharepoint/fetch-graph-token.ts — client-credentials token request
-src/lib/sharepoint/get-graph-token.ts — cached or fresh token
-src/lib/sharepoint/graph-constants.ts — Graph URLs, upload limits, root folder name
-src/lib/sharepoint/graph-error.ts — Graph error with status and fixed message
-src/lib/sharepoint/graph-request.ts — authorised Graph call
-src/lib/sharepoint/read-cached-token.ts — cached token or null
-src/lib/sharepoint/sharepoint-settings.ts — settings type
-src/lib/sharepoint/token-cache.test.ts — cache and token request tests
-src/lib/sharepoint/token-store.ts — in-memory token map
-src/lib/sharepoint/write-cached-token.ts — caches a token before its expiry margin
 
 ## prisma/schema
 
