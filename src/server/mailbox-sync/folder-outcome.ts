@@ -6,7 +6,9 @@ export interface FolderOutcome {
   seen: number;
   /** Communication rows created this run. */
   linked: number;
-  /** Messages that could not be stored even on a second try, so the round moved past them. */
+  /** Messages whose own values could not be stored (too long, bad characters), so the round moved past them. */
   skipped: number;
   error: string | null;
+  /** True when the round ended early because the mailbox settings changed (or the feature was switched off) while it ran. */
+  stopped: boolean;
 }

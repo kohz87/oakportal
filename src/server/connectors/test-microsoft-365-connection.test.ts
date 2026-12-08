@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearTokenCache } from "@/lib/graph/clear-token-cache";
+import { getGraphToken } from "@/lib/graph/get-graph-token";
 import { graphErrorReply } from "../../../tests/helpers/fake-graph/graph-error-reply";
 import { expectAllScripted } from "../../../tests/helpers/fake-graph/expect-all-scripted";
 import { installFakeGraph } from "../../../tests/helpers/fake-graph/install-fake-graph";
@@ -22,6 +23,18 @@ beforeEach(() => {
 afterEach(() => expectAllScripted());
 
 describe("Microsoft 365 connection test", () => {
+  it("always asks Microsoft for a new token, even when one is cached, and stores it", async () => {
+    const fake = installFakeGraph();
+    expect(await getGraphToken(base)).toBe("fake-token-1");
+    fake.tokenReply = { json: { access_token: "fake-token-2", expires_in: 3600, token_type: "Bearer" } };
+    const outcome = await testMicrosoft365Connection(values(), noWait);
+    expect(outcome.ok).toBe(true);
+    expect(fake.requests.filter((r) => r.kind === "token")).toHaveLength(2);
+    // The new token replaced the old one in the cache: no third request.
+    expect(await getGraphToken(base)).toBe("fake-token-2");
+    expect(fake.requests.filter((r) => r.kind === "token")).toHaveLength(2);
+  });
+
   it("with nothing but the app registration, tests only the token and says so", async () => {
     const fake = installFakeGraph();
     const outcome = await testMicrosoft365Connection(values(), noWait);

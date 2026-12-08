@@ -119,7 +119,8 @@ describe("mail through the Microsoft 365 connector", () => {
     await expect(sendMail(ws.ctx, MSG)).rejects.toMatchObject({ code: "MAIL_GRAPH_FAILED" });
     const row = await db.outboxEmail.findFirstOrThrow({ where: { workspaceId: ws.workspaceId } });
     expect(row).toMatchObject({ status: "FAILED", transport: "graph", sentAt: null });
-    expect(row.error).toContain("refused the email (403 ErrorAccessDenied)");
+    expect(row.error).toContain("refused the email (403)");
+    expect(row.error).not.toContain("ErrorAccessDenied");
     expect(row.error).not.toContain(SECRET);
     expect(fake.calls("POST", PATH)).toHaveLength(1);
   });
@@ -156,6 +157,7 @@ describe("mail through the Microsoft 365 connector", () => {
     const result = await testConnector(personCtx, { connectorId: second.id, testRecipient: "alice@firm.example" });
     expect(result.ok).toBe(false);
     expect(result.message).toContain("no test email was sent");
+    expect(result.message).not.toMatch(/MAIL_MODE/);
     expect(fake.calls("POST", PATH)).toHaveLength(0);
   });
 
@@ -166,12 +168,19 @@ describe("mail through the Microsoft 365 connector", () => {
     process.env.MAIL_MODE = "smtp";
     expect(await readSignInMailOn()).toBe(true);
     process.env.MAIL_MODE = "outbox";
-    await workspace("graph-sign-in", { sendMail: true });
+    const ws = await workspace("graph-sign-in", { sendMail: true });
     expect(await readSignInMailOn()).toBe(false);
     process.env.MAIL_MODE = "wrong";
     expect(await readSignInMailOn()).toBe(false);
     delete process.env.MAIL_MODE;
-    expect(await readSignInMailOn()).toBe(true);
+    // Unset: on when every active workspace sends through Graph. The shared test database holds other workspaces, so only this one is listed.
+    const { db: appDb } = await import("@/lib/db/client");
+    const spy = vi.spyOn(appDb.workspace, "findMany").mockResolvedValue([{ id: ws.workspaceId }] as never);
+    try {
+      expect(await readSignInMailOn()).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   const noRowTransport = {
@@ -278,6 +287,7 @@ describe("mail through the Microsoft 365 connector", () => {
     installFakeGraph().on("POST", PATH, graphErrorReply(403, "ErrorAccessDenied"));
     const result = await testConnector(personCtx, { connectorId: connector.id, testRecipient: "alice@firm.example" });
     expect(result.ok).toBe(false);
-    expect(result.message).toContain("Send email: Microsoft 365 refused the email (403 ErrorAccessDenied)");
+    expect(result.message).toContain("Send email: Microsoft 365 refused the email (403)");
+    expect(result.message).not.toContain("ErrorAccessDenied");
   });
 });

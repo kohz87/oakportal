@@ -1,4 +1,4 @@
-import { GRAPH_MAX_PAGES } from "./graph-constants";
+import { GRAPH_MAX_PAGES, PAGE_LIMIT_CODE } from "./graph-constants";
 import { assertGraphUrl } from "./assert-graph-url";
 import { GraphError } from "./graph-error";
 import { graphJson } from "./graph-json";
@@ -25,7 +25,7 @@ interface RawPage<T> {
 export async function* graphPages<T>(token: string, start: string, init: GraphRequestInit = {}): AsyncGenerator<GraphPage<T>, void, undefined> {
   let next: string | null = start;
   for (let pages = 0; next !== null; pages++) {
-    if (pages >= GRAPH_MAX_PAGES) throw new GraphError(502, "Microsoft Graph returned too many pages.");
+    if (pages >= GRAPH_MAX_PAGES) throw new GraphError(502, "Microsoft Graph returned too many pages.", PAGE_LIMIT_CODE);
     const raw: RawPage<T> | undefined = await graphJson<RawPage<T>>(token, next, init);
     const link: string | undefined = raw?.["@odata.nextLink"];
     const delta: string | undefined = raw?.["@odata.deltaLink"];

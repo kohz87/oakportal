@@ -8,7 +8,7 @@ import type { Microsoft365TestPart } from "./microsoft-365-test-part";
 export const TEST_MAIL_OUTBOX_ID = "connector-test";
 
 const NOT_USED_TEXT =
-  "no test email was sent, because Oakportal would not send real email through this connector. Make sure it is enabled and saved with Send email on, and that it is the default Microsoft 365 connector if you have more than one. MAIL_MODE=outbox on the server also keeps email local.";
+  "no test email was sent, because Oakportal would not send real email through this connector. Make sure it is enabled and saved with Send email on, and that it is the default Microsoft 365 connector if you have more than one. The server may also be set up to keep email on the server instead of sending it.";
 
 // Sends one short test email from the shared mailbox to the signed-in person, through the same sendViaGraph real mail uses. One try only
 // (a person waits, and a send must never be repeated). A failure shows the stored plain wording, which never holds a token.

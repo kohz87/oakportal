@@ -1,5 +1,5 @@
 // A delta item as Graph sends the selected fields (made-up values).
-export function mailItem(id: string, o: { from: string; to?: string[]; cc?: string[]; subject?: string }) {
+export function mailItem(id: string, o: { from: string; to?: string[]; cc?: string[]; subject?: string; sentAt?: string }) {
   const who = (address: string) => ({ emailAddress: { address } });
   return {
     id: "graph-" + id,
@@ -9,7 +9,7 @@ export function mailItem(id: string, o: { from: string; to?: string[]; cc?: stri
     toRecipients: (o.to ?? []).map(who),
     ccRecipients: (o.cc ?? []).map(who),
     receivedDateTime: "2026-12-05T01:00:00Z",
-    sentDateTime: "2026-12-05T00:59:00Z",
+    sentDateTime: o.sentAt ?? "2026-12-05T00:59:00Z",
     webLink: "https://outlook.office.com/mail/item/" + id,
     conversationId: "conv-" + id,
   };

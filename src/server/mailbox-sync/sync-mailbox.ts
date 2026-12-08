@@ -23,7 +23,12 @@ export async function syncMailbox(ctx: Ctx, now: Date = new Date()): Promise<Mai
     const book = await loadAddressBook(ctx, target.mailbox);
     const getToken = () => getGraphToken(target.credentials);
     const folders: FolderOutcome[] = [];
-    for (const folder of MAILBOX_FOLDERS) folders.push(await syncMailboxFolder(ctx, target, getToken, folder, book, now));
+    for (const folder of MAILBOX_FOLDERS) {
+      const outcome = await syncMailboxFolder(ctx, target, getToken, folder, book, now);
+      folders.push(outcome);
+      // The settings changed while it ran: the next folder would read the old mailbox, so the run ends here.
+      if (outcome.stopped) break;
+    }
     return folders;
   });
   if (!locked.ran) return { status: "already-running" };

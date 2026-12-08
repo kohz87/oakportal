@@ -76,12 +76,10 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
         }
       }
     }
-    // A saved link belongs to the old mailbox, so a new address starts its folders again from the look-back window.
+    // A saved link belongs to the old mailbox, so a new address starts its folders again from the look-back window. The rows are deleted (not
+    // blanked): a sync that is running then finds its row gone and stops, instead of writing the old mailbox's next page back.
     if (existingRow && req.type === "SHAREPOINT" && mailboxOfConfig(savedConfig) !== mailboxOfConfig(stored)) {
-      await tx.mailboxSyncState.updateMany({
-        where: { connectorId: connector.id },
-        data: { deltaLink: null, messagesSeen: 0, messagesLinked: 0, lastSyncedAt: null, lastStatus: null, lastError: null },
-      });
+      await tx.mailboxSyncState.deleteMany({ where: { connectorId: connector.id } });
     }
     await writeAudit(tx, ctx, {
       action: existingRow ? "CONNECTOR_UPDATED" : "CONNECTOR_CREATED",

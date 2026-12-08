@@ -26,9 +26,13 @@ export const MAX_SUBJECT_LENGTH = 998;
 export const MAX_THREAD_ID_LENGTH = 1024;
 export const MAX_RECIPIENTS = 100;
 
+// How far apart (either way) the send time on a Communication row the app wrote and the sent time of its Sent Items copy may be.
+export const SENT_MATCH_WINDOW_MS = 10 * 60 * 1000;
+
 // The note the Communication body holds: the model needs one and no mail content is kept.
 export const MAIL_BODY_NOTE = "";
 
 // Short texts for the last outcome (shown on the Communication page).
 export const FORBIDDEN_TEXT = "The app may not read this mailbox. Check the Exchange access for the shared mailbox.";
 export const FAILED_TEXT = "The sync could not finish.";
+export const STOPPED_TEXT = "The sync stopped because the mailbox settings were changed. The new settings are used next time.";

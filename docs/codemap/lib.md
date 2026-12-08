@@ -256,11 +256,11 @@ src/lib/mail/build-graph-message.ts — the JSON body of Graph sendMail: subject
 src/lib/mail/choose-mail-transport.ts — the one rule: MAIL_MODE=outbox wins, else Microsoft 365 with Send email on gives Graph, else SMTP or the outbox as before
 src/lib/mail/choose-mail-transport.test.ts — transport choice for every combination of MAIL_MODE and the Microsoft 365 setup
 src/lib/mail/deliver-mail.ts — hands one outbox mail to the chosen transport (file, SMTP or Graph)
-src/lib/mail/graph-mail-failure-text.ts — plain note stored on a failed Graph send; says "may have been sent" after a timeout, a drop or a 5xx other than 503
+src/lib/mail/graph-mail-failure-text.ts — plain note stored on a failed Graph send (status only, never Microsoft's error code); says "may have been sent" after a timeout, a drop or a 5xx other than 503
 src/lib/mail/load-graph-mail-setup.ts — the default (else the only) enabled Microsoft 365 connector as a mail setup, or null unless Send email is on and a mailbox is set
 src/lib/mail/graph-mail-maybe-sent.ts — true when a failed Graph send leaves it unknown whether Microsoft took the mail (timeout, dropped connection, 5xx other than 503)
 src/lib/mail/is-mail-maybe-sent.ts — the MAIL_GRAPH_MAYBE_SENT code and the check callers use to treat such a send as delivered
-src/lib/mail/read-sign-in-mail-on.ts — whether the sign-in pages may say email is on: one answer per install (MAIL_MODE, else any workspace with Graph sending, kept 60 s)
+src/lib/mail/read-sign-in-mail-on.ts — whether the sign-in pages may say email is on: one answer per install (MAIL_MODE, else only when every active workspace has Graph sending, kept 60 s)
 src/lib/mail/sign-in-mail-cache.ts — the process's remembered sign-in mail answer
 src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector saved, enabled or made default)
 src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
@@ -271,7 +271,7 @@ src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
 src/lib/mail/mail-schema.ts — Zod schema for a mail message
-src/lib/mail/record-outbox.ts — Inserts OutboxEmail row
+src/lib/mail/record-outbox.ts — Inserts OutboxEmail row; the transport column says how the mail was or will be sent (outbox, smtp or graph)
 src/lib/mail/send-mail-smtp.ts — SMTP path: send then record outcome
 src/lib/mail/send-mail.ts — Single entry point for sending email: outbox, SMTP or Microsoft Graph (the transport comes from resolveMailTransport)
 src/lib/mail/send-via-smtp.ts — Sends through nodemailer
@@ -325,23 +325,25 @@ src/lib/storage/types.ts — StorageProvider interface
 
 src/lib/graph/assert-graph-url.ts — refuses any address that is not https://graph.microsoft.com/v1.0/ after normalising it (the only place a token may go)
 src/lib/graph/cache-key-of.ts — cache key from tenant, client and secret fingerprint
-src/lib/graph/clear-token-cache.ts — clears cached tokens (tests, settings change)
+src/lib/graph/clear-token-cache.ts — clears every cached token (tests); the app drops one token on a Graph 401 (forgetGraphToken) and the connection test replaces it (freshGraphToken)
 src/lib/graph/default-sleep.ts — the real wait between retries
 src/lib/graph/fetch-graph-token.test.ts — secret goes to the login host only; a 3xx is an error after one request
 src/lib/graph/fetch-graph-token.ts — client-credentials token request (follows no redirect: the body holds the secret)
 src/lib/graph/fetch-with-retry.ts — runs a fetch up to 3 times on 429/503 (and 504 for GET, PUT, DELETE) after Retry-After; a Retry-After over 30 s returns the answer at once
-src/lib/graph/get-graph-token.ts — cached or fresh token
+src/lib/graph/forget-graph-token.ts — drops the cached token entries that hold a token Graph answered 401 to
+src/lib/graph/fresh-graph-token.ts — a new token always asked of Microsoft, then stored in the cache in place of the old one (the connection test uses it)
+src/lib/graph/get-graph-token.ts — cached token while fresh, else a new one (freshGraphToken) that is cached
 src/lib/graph/graph-collect.test.ts — paging, delta link, off-Graph links refused, page limit
 src/lib/graph/graph-collect.ts — reads every page into one list (small lists only) and returns the items and the @odata.deltaLink
-src/lib/graph/graph-constants.ts — Graph URLs, retry limits, upload limits, root folder name
+src/lib/graph/graph-constants.ts — Graph URLs, retry limits, page limit and its error code, upload limits, root folder name
 src/lib/graph/graph-credentials.ts — tenant, client and secret the Graph client signs in with
 src/lib/graph/graph-error-code-of.ts — Graph's short error code from an error answer, or null
 src/lib/graph/graph-error.ts — Graph error with status, Graph's error code and a fixed message (never a token or body)
 src/lib/graph/graph-json.ts — a Graph call with JSON in and out (undefined for 202 and 204)
 src/lib/graph/graph-pages.test.ts — pages, lazy reads, restart from a saved nextLink, off-Graph links refused
-src/lib/graph/graph-pages.ts — reads a collection page by page (async iterator) and hands out each nextLink so a caller can save its place
+src/lib/graph/graph-pages.ts — reads a collection page by page (async iterator) and hands out each nextLink so a caller can save its place; stops with a 502 GraphError carrying the PageLimit code after 500 pages
 src/lib/graph/graph-request.test.ts — bearer header, address guard, retries by method, Retry-After, timeout, error contents
-src/lib/graph/graph-request.ts — one authorised Graph call: guard, timeout, retries, no redirects, GraphError on failure
+src/lib/graph/graph-request.ts — one authorised Graph call: guard, timeout, retries, no redirects, GraphError on failure; a 401 drops the cached token
 src/lib/graph/graph-timing.ts — injectable sleep, clock and request timeout
 src/lib/graph/graph-url-of.ts — a path or Graph address checked and ready to call
 src/lib/graph/delete-upload-session.ts — deleteUploadSession(): cancels an abandoned upload session without a token, never throws
@@ -353,7 +355,7 @@ src/lib/graph/read-cached-token.ts — cached token or null
 src/lib/graph/retry-statuses-of.ts — statuses retried by method (504 only for GET, PUT, DELETE)
 src/lib/graph/retry-wait-of.test.ts — Retry-After, junk values, cap and backoff wait
 src/lib/graph/retry-wait-of.ts — wait before a retry: Retry-After seconds or HTTP date, else doubling; null when over the cap
-src/lib/graph/token-cache.test.ts — cache and token request tests
+src/lib/graph/token-cache.test.ts — cache and token request tests; a Graph 401 drops the cached token, other errors keep it
 src/lib/graph/token-store.ts — in-memory token map
 src/lib/graph/write-cached-token.ts — caches a token before its expiry margin
 

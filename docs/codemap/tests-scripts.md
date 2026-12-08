@@ -62,8 +62,12 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
-tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox clears the saved places of the old one
-tests/integration/mailbox-sync-skip.test.ts — a message that keeps failing is skipped after a second try and the round moves on
+tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox deletes the saved places of the old one
+tests/integration/mailbox-own-value-error.test.ts — the real database errors for a too-long message id and a NUL character are recognised as the message's own values
+tests/integration/mailbox-sent-copy.test.ts — the Sent Items copy of a client email sent from the app is linked to the row the send wrote: one Communication, with the Outlook link; one row for a send to two contacts; a separate Outlook mail with the same subject keeps its own row
+tests/integration/mailbox-sync-retry.test.ts — a database error ends the round without saving the page's place and the email is stored next run; a refused saved link restarts once
+tests/integration/mailbox-sync-skip.test.ts — a message whose own values cannot be stored is skipped and counted, the round moves on and the status line says so (a failure is not hidden by the note)
+tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is changed, Read email is switched off (also while a page is being fetched) or its saved places are reset
 tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
 tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 
@@ -85,7 +89,7 @@ tests/integration/helpers/person-ctx.ts — Person Ctx builder
 tests/integration/helpers/test-db.ts — Loads the db client against the test database
 tests/integration/helpers/unique-suffix.ts — Unique test suffix
 tests/integration/helpers/delta-handler.ts — fake Graph handler for message delta of any folder: pages, resume by deltatoken, 410, failures
-tests/integration/helpers/mail-item.ts — a made-up delta mail item
+tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional subject and sent time)
 tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
 tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 
@@ -93,6 +97,7 @@ tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector wi
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
 tests/integration/mail-graph.test.ts — Mail through the Microsoft 365 connector: transport choice, 202, 403, timeout, queued mail, Send a test email
 tests/integration/mail-graph-reminders.test.ts — a Graph send that times out counts as sent in the request and signing reminder jobs: one POST over two runs
+tests/integration/mail-maybe-sent-branches.test.ts — the "may have been sent" branches of sendEnvelope, remindSigners, resendToRecipient, sendManualRequestReminder and sendStageForm: counted as sent, claim or hour kept, doubt in the audit
 tests/integration/mail-graph-round2.test.ts — draft reminder sends once (reservation, FAILED row, maybe-sent), client email and resend after a maybe-sent Graph send, a workspace without Graph stays on the outbox
 tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
 tests/integration/pick-microsoft-365-connector.test.ts — mail, mailbox, SharePoint and calendar all use the same Microsoft 365 connector (default, else the only enabled one)
@@ -847,6 +852,7 @@ scripts/migration/column-map/slice-from-top-level-update.ts — The text from th
 scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
 scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
 tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.
+tests/integration/sign-in-mail-every-workspace.test.ts — the sign-in pages say email is on only when every active workspace sends through Microsoft 365
 tests/integration/sign-in-last-workspace.test.ts — DB-backed tests: sign-in returns to the last used workspace (skips a suspended one) and sessions last 12 hours or 14 days
 tests/integration/ask-score-retry.test.ts — DB-backed tests: Retry of a failed Ask Score question (row, ownership, one winner of two clicks, stale sending), the failure reason, the delivery audit and Not sent in Earlier questions
 prisma/schema/docs-drafts.prisma — GenerationWizardDraft and TemplatePartialDraft models
