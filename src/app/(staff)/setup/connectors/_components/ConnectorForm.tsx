@@ -71,7 +71,8 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel, redire
           <ConnectorTestButton
             connectorId={connector.id}
             disabled={connector.status !== "ENABLED"}
-            offerSendToMe={connector.type === "SMTP"}
+            offerSendToMe={connector.type === "SMTP" || (connector.type === "SHAREPOINT" && connector.values.sendMail === true)}
+            sendToMeLabel={connector.type === "SMTP" ? undefined : "Send a test email to me"}
             lastStatus={connector.lastTestStatus}
             lastMessage={connector.lastTestMessage}
           />

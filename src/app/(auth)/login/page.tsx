@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthNotice } from "@/components/auth/AuthNotice";
 import { buttonClasses } from "@/components/ui/buttonClasses";
-import { readMailStatus } from "@/lib/mail/mail-status";
+import { readSignInMailOn } from "@/lib/mail/read-sign-in-mail-on";
 import { safeNextPath } from "@/lib/surface/path-rules";
 import { MS_MESSAGES, MS_START_PATH } from "@/server/auth/microsoft/microsoft-constants";
 import { microsoftSignInAvailable } from "@/server/auth/microsoft/microsoft-sign-in-available";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Sign in · Oakportal" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<LoginSearch> }) {
   const params = await searchParams;
-  const mailOn = readMailStatus() === "smtp";
+  const mailOn = await readSignInMailOn();
   const microsoftOn = await microsoftSignInAvailable(await headers());
   const next = safeNextPath(params.next);
   const microsoftMessage = params.ms && Object.hasOwn(MS_MESSAGES, params.ms) ? MS_MESSAGES[params.ms as keyof typeof MS_MESSAGES] : null;

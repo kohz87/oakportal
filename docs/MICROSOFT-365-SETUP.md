@@ -138,7 +138,7 @@ Setup > Connectors > Add connector > **Microsoft 365** (admin only).
 | Client secret | The secret **Value** from step 2 |
 | Site ID, Library ID | From step 5 (leave both empty if you do not use SharePoint) |
 | Mailbox address | `office@firm.example` |
-| Send email from this mailbox | Tick to send all Oakportal email through it (`MAIL_MODE=outbox` still forces the local outbox) |
+| Send email from this mailbox | Tick to send all Oakportal email through it (`MAIL_MODE=outbox` still forces the local outbox). The connector must be enabled, and be the default Microsoft 365 connector when you have more than one enabled (use **Make default** under Status). With only one enabled, it is used without that. **Send a test email to me** only sends when real mail would use this connector, so a pass means real mail goes through Graph |
 | Read the mailbox into Communication, Look back (days) | Tick to read it; how far back the first read goes (1 to 365, default 30) |
 | Put deadlines and task due dates in the firm calendar, Calendar name | Tick to use it; default name "Oakportal deadlines" |
 | Let staff sign in with Microsoft 365 | Tick when the staff site is on HTTPS and step 6 is done |

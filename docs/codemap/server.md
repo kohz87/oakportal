@@ -714,6 +714,7 @@ src/server/forms/read-field-mapping.ts — The record field a form field is mapp
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft
+src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
@@ -971,6 +972,8 @@ src/server/connectors/test-microsoft-365-calendar.ts — calendar test: lists th
 src/server/connectors/test-microsoft-365-connection.ts — Microsoft 365 test: token, then each part set up, named in the message
 src/server/connectors/test-microsoft-365-connection.test.ts — Microsoft 365 connection test against the fake Graph
 src/server/connectors/test-microsoft-365-mailbox.ts — mailbox test: reads one inbox message id
+src/server/connectors/test-microsoft-365-send.ts — Send a test email: one test mail from the shared mailbox to the signed-in person through sendViaGraph
+src/server/connectors/mail-goes-through.ts — true when the next real mail of the workspace would go through Graph using this connector (the test email checks it)
 src/server/connectors/test-microsoft-365-sharepoint.ts — SharePoint test: reads the site's library
 src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test
 src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
@@ -1587,6 +1590,7 @@ tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past 
 tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
 tests/integration/document-request-actions.test.ts — Create and send document-request action refusal and happy-path tests
 tests/integration/document-request-partial-send.test.ts — Partial mail failure on an agent request is not re-sent
+tests/integration/send-document-request-mail.test.ts — A first send of a document request: a maybe-sent recipient keeps its claim, a failed one is left open, and all-failed releases the request
 tests/integration/esigning-mail-outside-tx.test.ts — Tests that remind and resend hold no lock while the mail goes out
 tests/integration/esigning-public-privacy.test.ts — Consent needs the code; public certificate hides restricted names
 tests/integration/forms-public-double-submit.test.ts — Tests for M7 replace-on-reupload and M8 idempotent submit

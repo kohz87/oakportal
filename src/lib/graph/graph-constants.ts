@@ -6,9 +6,11 @@ export const LOGIN_BASE_URL = "https://login.microsoftonline.com";
 export const GRAPH_SCOPE = "https://graph.microsoft.com/.default";
 export const GRAPH_TIMEOUT_MS = 30_000;
 
-// The connection test must answer within about 30 s: one try per call (no retries), 8 s for the token and 7 s for each of up to three parts.
+// The connection test must answer within about 45 s: one try per call (no retries), 8 s for the token, 7 s for each of up to three read
+// parts and 15 s for the test email (a send is slower, and a send that times out cannot be told from one that went out).
 export const CONNECTION_TEST_TOKEN_TIMEOUT_MS = 8_000;
 export const CONNECTION_TEST_PART_TIMEOUT_MS = 7_000;
+export const CONNECTION_TEST_SEND_TIMEOUT_MS = 15_000;
 
 // A call is tried at most this many times; a wait before a retry never exceeds the cap.
 // https://learn.microsoft.com/en-us/graph/throttling (429 and 503 or 504 answers carry Retry-After).

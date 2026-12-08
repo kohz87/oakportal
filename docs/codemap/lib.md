@@ -252,13 +252,28 @@ src/lib/markdown/markdown-to-plain-text.test.ts — Tests for markdownToPlainTex
 src/lib/markdown/markdown-to-plain-text.ts — Score's Markdown answer as plain text for a spreadsheet cell
 
 ## src/lib/mail
+src/lib/mail/build-graph-message.ts — the JSON body of Graph sendMail: subject, text or html body, To, Cc, the X-Oakportal-Outbox-Id header, saved to Sent Items, no From
+src/lib/mail/choose-mail-transport.ts — the one rule: MAIL_MODE=outbox wins, else Microsoft 365 with Send email on gives Graph, else SMTP or the outbox as before
+src/lib/mail/choose-mail-transport.test.ts — transport choice for every combination of MAIL_MODE and the Microsoft 365 setup
+src/lib/mail/deliver-mail.ts — hands one outbox mail to the chosen transport (file, SMTP or Graph)
+src/lib/mail/graph-mail-failure-text.ts — plain note stored on a failed Graph send; says "may have been sent" after a timeout, a drop or a 5xx other than 503
+src/lib/mail/load-graph-mail-setup.ts — the default (else the only) enabled Microsoft 365 connector as a mail setup, or null unless Send email is on and a mailbox is set
+src/lib/mail/graph-mail-maybe-sent.ts — true when a failed Graph send leaves it unknown whether Microsoft took the mail (timeout, dropped connection, 5xx other than 503)
+src/lib/mail/is-mail-maybe-sent.ts — the MAIL_GRAPH_MAYBE_SENT code and the check callers use to treat such a send as delivered
+src/lib/mail/read-sign-in-mail-on.ts — whether the sign-in pages may say email is on: one answer per install (MAIL_MODE, else any workspace with Graph sending, kept 60 s)
+src/lib/mail/sign-in-mail-cache.ts — the process's remembered sign-in mail answer
+src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector saved, enabled or made default)
+src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
+src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
+src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox; never sent twice; failures become an AppError safe to store
+src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
+src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
-src/lib/mail/mail-mode.ts — MAIL_MODE (outbox or smtp)
 src/lib/mail/mail-schema.ts — Zod schema for a mail message
 src/lib/mail/record-outbox.ts — Inserts OutboxEmail row
 src/lib/mail/send-mail-smtp.ts — SMTP path: send then record outcome
-src/lib/mail/send-mail.ts — Single entry point for sending email
+src/lib/mail/send-mail.ts — Single entry point for sending email: outbox, SMTP or Microsoft Graph (the transport comes from resolveMailTransport)
 src/lib/mail/send-via-smtp.ts — Sends through nodemailer
 src/lib/mail/smtp-config-schema.ts — Zod schema for SMTP connector config
 src/lib/mail/types.ts — MailMessage type
@@ -896,7 +911,7 @@ src/lib/auth/rate-limit/take-rate-slot.ts — Atomic slot take that returns the 
 src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep me signed in" (marker cookie)
 src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
-src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
+src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit through the same transport choice and marks its outbox row SENT or FAILED with the transport used
 src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
 src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score

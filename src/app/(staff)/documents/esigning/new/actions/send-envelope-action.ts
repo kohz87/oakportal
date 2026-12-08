@@ -19,6 +19,8 @@ export interface SendOutcome {
   links: { recipientId: string; name: string; url: string }[];
   // Signers whose email could not be sent. Their links still work.
   emailFailed: string[];
+  // Signers whose email may have gone out. Check Sent Items.
+  emailMaybeSent: string[];
 }
 
 // Save as draft keeps the envelope in draft. Create links or send checks the envelope, then sends it.
@@ -30,13 +32,13 @@ export async function sendEnvelopeAction(input: unknown): Promise<ActionResult<S
     await setEnvelopeDelivery(ctx, { envelopeId: parsed.envelopeId, ...deliveryInput(parsed.delivery, new Date()) });
     if (parsed.mode === "draft") {
       revalidatePath("/documents/esigning");
-      return { ok: true, sent: false, problems: [], links: [], emailFailed: [] };
+      return { ok: true, sent: false, problems: [], links: [], emailFailed: [], emailMaybeSent: [] };
     }
     const check = await validateEnvelopeForSend(ctx, { envelopeId: parsed.envelopeId });
-    if (!check.ok) return { ok: true, sent: false, problems: check.problems, links: [], emailFailed: [] };
+    if (!check.ok) return { ok: true, sent: false, problems: check.problems, links: [], emailFailed: [], emailMaybeSent: [] };
     const result = await sendEnvelope(ctx, { envelopeId: parsed.envelopeId });
     revalidatePath("/documents/esigning");
-    return { ok: true, sent: true, problems: [], links: result.links, emailFailed: result.emailFailed };
+    return { ok: true, sent: true, problems: [], links: result.links, emailFailed: result.emailFailed, emailMaybeSent: result.emailMaybeSent };
   } catch (err) {
     return mapActionError(err);
   }

@@ -12,4 +12,4 @@ export type InviteContext = {
   inviterName: string;
 };
 
-export type InviteUserResult = { userId: string; emailSent: boolean; addedExisting: boolean };
+export type InviteUserResult = { userId: string; emailSent: boolean; emailMaybeSent?: boolean; addedExisting: boolean };

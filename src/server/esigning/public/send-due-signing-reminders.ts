@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { signingLinkUrl } from "./signing-link-url";
 import { writeSigningEvent } from "./write-signing-event";
@@ -28,11 +29,16 @@ export async function sendDueSigningReminders(ctx: Ctx, envelopeId: string, now:
     if (envelope.reminderMaxCount !== null && count >= envelope.reminderMaxCount) continue;
     const url = signingLinkUrl(r.accessTokenEncrypted);
     if (!url || envelope.deliveryMethod !== "EMAIL") continue;
-    await sendMail(ctx, {
-      to: [r.email],
-      subject: "Reminder: please sign " + envelope.title,
-      text: "Hello " + r.name + ",\n\nThis is a reminder to sign: " + url,
-    });
+    try {
+      await sendMail(ctx, {
+        to: [r.email],
+        subject: "Reminder: please sign " + envelope.title,
+        text: "Hello " + r.name + ",\n\nThis is a reminder to sign: " + url,
+      });
+    } catch (err) {
+      // A send that may have gone out is recorded as sent, so the next run does not mail the signer again.
+      if (!isMailMaybeSent(err)) throw err;
+    }
     await db.$transaction(async (tx) => {
       await tx.esigningEnvelopeRecipient.updateMany({ where: { id: r.id, workspaceId }, data: { lastReminderAt: now } });
       await writeSigningEvent(tx, ctx, { envelopeId, recipientId: r.id, action: "REMINDER_SENT", ip: null, userAgent: null });
