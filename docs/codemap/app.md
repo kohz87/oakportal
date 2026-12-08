@@ -224,6 +224,8 @@ src/app/(staff)/communication/_components/CommunicationSubLine.test.tsx — Test
 src/app/(staff)/communication/_components/CommunicationSubLine.tsx — The lines under a logged entry's subject: channel, direction and summary, then "Edited by …" on its own line
 src/app/(staff)/communication/_components/EditCommunicationForm.tsx — form to change a logged call, meeting or note
 src/app/(staff)/communication/_components/LoggedCommunicationTable.tsx — calls, meetings and notes table with Logged by, When and row actions
+src/app/(staff)/communication/_components/OutlookMark.tsx — the "From mailbox" mark and the Open in Outlook link under an email's subject (https links only)
+src/app/(staff)/communication/_components/SyncMailboxButton.tsx — Sync now: reads the shared mailbox and shows the outcome; disabled with a reason when the mailbox is not set up
 
 ## src/app/(staff)/communication/_lib
 src/app/(staff)/communication/_lib/communication-columns.tsx — Table columns: emails (From, Received) and the log (Logged by, When)
@@ -236,6 +238,7 @@ src/app/(staff)/communication/_lib/to-communication-rows.test.ts — Tests for t
 src/app/(staff)/communication/_lib/to-communication-rows.ts — Turns communications into display rows with Singapore dates
 src/app/(staff)/communication/_lib/with-singapore-offset.test.ts — Tests for with-singapore-offset
 src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapore offset to a datetime-local value
+src/app/(staff)/communication/_lib/mailbox-status-text.ts — the line under Matched emails: last sync time and outcome
 
 ## src/app/(staff)/communication/actions
 src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
@@ -243,6 +246,7 @@ src/app/(staff)/communication/actions/form-to-log-input.ts — Reads the log-com
 src/app/(staff)/communication/actions/log-communication-action.ts — Server action: logs a communication for the signed-in person
 src/app/(staff)/communication/actions/remove-communication-action.ts — removes a logged call, meeting or note
 src/app/(staff)/communication/actions/update-communication-action.ts — saves changes to a logged call, meeting or note
+src/app/(staff)/communication/actions/sync-mailbox-action.ts — Sync now action: syncMailbox for the person's workspace
 
 ## src/app/(staff)/companies
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card

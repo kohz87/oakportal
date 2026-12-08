@@ -190,6 +190,7 @@ src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset token
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
 src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
 src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice)
