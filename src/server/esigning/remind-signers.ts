@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -27,6 +28,8 @@ export interface RemindSignersResult {
   reminded: number;
   // Signers whose email could not be sent. Their link is unchanged; they still hold it.
   emailFailed: string[];
+  // Signers whose email may have gone out (counted in reminded). Staff should check Sent Items in the shared mailbox.
+  maybeSent: string[];
 }
 
 // Emails every signer who is still waiting to sign their existing link again: the link is not changed, so the one a signer
@@ -70,6 +73,7 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
       { timeout: 30_000, maxWait: 10_000 },
     );
     const emailFailed: string[] = [];
+    const maybeSent: string[] = [];
     const deliveredIds: string[] = [];
     for (const signer of prepared) {
       const mail = buildSigningMail({
@@ -83,7 +87,13 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
       try {
         await sendMail(ctx, { to: [signer.email], subject: "Reminder: " + mail.subject, text: mail.text });
         deliveredIds.push(signer.id);
-      } catch {
+      } catch (err) {
+        // A send that may have gone out counts as delivered: it starts the hour's wait, so no click mails the signer again at once.
+        if (isMailMaybeSent(err)) {
+          deliveredIds.push(signer.id);
+          maybeSent.push(signer.name);
+          continue;
+        }
         emailFailed.push(signer.name);
       }
     }
@@ -97,13 +107,15 @@ export async function remindSigners(ctx: Ctx, input: unknown): Promise<RemindSig
             action: REMINDER_ACTION,
             resource: "esigning",
             resourceId: envelope.id,
-            summary: "Sent a reminder to " + deliveredIds.length + " signer" + (deliveredIds.length === 1 ? "" : "s") + " of " + envelope.title,
-            after: { signers: deliveredIds.length },
+            summary:
+              "Sent a reminder to " + deliveredIds.length + " signer" + (deliveredIds.length === 1 ? "" : "s") + " of " + envelope.title +
+              (maybeSent.length > 0 ? " (" + maybeSent.length + " may have been sent: " + maybeSent.join(", ") + ")" : ""),
+            after: { signers: deliveredIds.length, maybeSent: maybeSent.length },
           });
         },
         { timeout: 30_000, maxWait: 10_000 },
       );
     }
-    return { reminded: deliveredIds.length, emailFailed };
+    return { reminded: deliveredIds.length, emailFailed, maybeSent };
   });
 }

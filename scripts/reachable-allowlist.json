@@ -26,9 +26,5 @@
   {
     "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
     "reason": "Test helper: reads one part of a test Word file."
-  },
-  {
-    "path": "src/lib/graph/graph-collect.ts",
-    "reason": "Phase 9 foundation: paged and delta reads, used by 9.2 (mailbox sync) and 9.3 (folder lists)."
   }
 ]

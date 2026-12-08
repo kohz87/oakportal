@@ -40,7 +40,34 @@ src/server/auth/reset-ttl.ts — Reset link lifetime (30 min)
 src/server/auth/schemas.ts — Zod schemas for sign-in, reset, new password
 src/server/auth/sign-in.ts — verifies either hash format; on an Argon2 success, re-hashes with bcrypt and stores it
 src/server/auth/sign-out.ts — Service: revoke session by token
+src/server/auth/start-session.ts — startSession(): what every successful sign-in does in one transaction (forget attempts, give back the global slot, lastLoginAt, session, SIGN_IN audit); method password or microsoft
 src/server/auth/upgrade-password-hash.ts — inside the sign-in transaction, swaps an Argon2 hash for bcrypt and writes the PASSWORD_HASH_UPGRADED audit
+
+## src/server/auth/microsoft
+src/server/auth/microsoft/exchange-code.ts — exchangeCode(): trades the authorization code for the id_token (client secret and PKCE verifier; no redirect followed; fixed error text)
+src/server/auth/microsoft/find-microsoft-user.ts — findMicrosoftUser(): existing active staff of a workspace with sign-in on, by account id (oid), else by sign-in name for a first link; refuses unknown, inactive and linked-elsewhere; never creates a user
+src/server/auth/microsoft/finish-microsoft-sign-in.ts — finishMicrosoftSignIn(): the callback: global slot, state, code exchange, id_token check, per-account limit, user, session cookie; every refusal is one fixed message; an audit row once a global slot is held
+src/server/auth/microsoft/flow-cookie-options.ts — flowCookieOptions(): httpOnly, SameSite=Lax, callback path only, ten minutes, Secure from the site's scheme
+src/server/auth/microsoft/flow-cookie.ts — type of what the flow cookie carries (state, nonce, verifier, tenant, client, redirect URI, next)
+src/server/auth/microsoft/jwks-for-tenant.ts — jwksForTenant(): the tenant's signing keys from Microsoft, kept per tenant by jose
+src/server/auth/microsoft/link-microsoft-account.ts — linkMicrosoftAccount(): stores the oid at a first sign-in (only while none is stored) and writes MICROSOFT_ACCOUNT_LINKED
+src/server/auth/microsoft/load-sign-in-connector.ts — loadSignInConnector(): the Microsoft 365 connector(s) with sign-in on across workspaces; off, or "mismatch" when tenant or client differ
+src/server/auth/microsoft/login-redirect.ts — loginRedirect(): back to /login?ms=<message key> with the flow cookie cleared
+src/server/auth/microsoft/microsoft-constants.ts — paths, flow cookie name and audience, limits, scope and the fixed login-page messages
+src/server/auth/microsoft/microsoft-sign-in-available.ts — microsoftSignInAvailable(): whether the login page shows the Microsoft button (sign-in on and an address Microsoft accepts)
+src/server/auth/microsoft/pkce-challenge-of.ts — pkceChallengeOf(): S256 challenge of a PKCE verifier
+src/server/auth/microsoft/random-url-safe.ts — randomUrlSafe(): 32 random bytes as URL-safe text (state, nonce, verifier)
+src/server/auth/microsoft/read-flow-cookie.ts — readFlowCookie(): the flow from the cookie, or null when missing, forged, for another purpose or expired
+src/server/auth/microsoft/redirect-base-of.ts — redirectBaseOf(): the origin Microsoft returns to (trusted host, https or localhost), else null
+src/server/auth/microsoft/refuse-microsoft-sign-in.ts — refuseMicrosoftSignIn(): writes SIGN_IN_FAILED with a fixed reason into each workspace with sign-in on; never throws
+src/server/auth/microsoft/sign-flow-cookie.ts — signFlowCookie(): the flow as a signed ten-minute token with its own audience
+src/server/auth/microsoft/sign-in-connector.ts — types of the sign-in connector (tenant, client, secret, workspaces) and of its lookup result
+src/server/auth/microsoft/start-microsoft-sign-in.ts — startMicrosoftSignIn(): /auth/microsoft/start: checks, makes state, nonce and PKCE, sets the flow cookie, redirects to Microsoft
+src/server/auth/microsoft/assert-microsoft-may-enter.ts — assertMicrosoftMayEnter(): a Microsoft session may only switch into a workspace with sign-in on
+src/server/auth/microsoft/verify-id-token.ts — verifyIdToken(): signature (RS256, tenant keys), issuer, audience, expiry, nonce, tenant and guest checks; returns oid and the sign-in name
+src/server/auth/microsoft/guest-account-error.ts — GuestAccountError: the id_token is for a guest account
+src/server/auth/microsoft/describe-failure.ts — describeFailure(): error class and code (never its text) for the log
+src/server/auth/microsoft/sign-in-redirect-uri.ts — signInRedirectUri(): the redirect URI to register in Entra, as sign-in builds it, or null
 
 ## src/server/communication
 src/server/communication/list-communications.ts — Service: lists communications of live companies, newest first
@@ -687,6 +714,7 @@ src/server/forms/read-field-mapping.ts — The record field a form field is mapp
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft
+src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
@@ -850,6 +878,7 @@ src/server/admin-identity/role-summary.ts — role list select and mapper (membe
 src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
 src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
 src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
+src/server/admin-identity/unlink-microsoft-account.ts — unlinkMicrosoftAccount(): forgets a member's stored Microsoft account id, audited (MICROSOFT_ACCOUNT_UNLINKED)
 src/server/admin-identity/update-member-role.ts — locks Admin memberships before the last-Admin check
 src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 days)
 src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
@@ -916,6 +945,7 @@ src/server/connectors/list-connector-usage.ts — usage log rows
 src/server/connectors/list-connectors.ts — lists redacted connectors
 src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
 src/server/connectors/load-default-connector.ts — default enabled connector of a type
+src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
@@ -942,6 +972,8 @@ src/server/connectors/test-microsoft-365-calendar.ts — calendar test: lists th
 src/server/connectors/test-microsoft-365-connection.ts — Microsoft 365 test: token, then each part set up, named in the message
 src/server/connectors/test-microsoft-365-connection.test.ts — Microsoft 365 connection test against the fake Graph
 src/server/connectors/test-microsoft-365-mailbox.ts — mailbox test: reads one inbox message id
+src/server/connectors/test-microsoft-365-send.ts — Send a test email: one test mail from the shared mailbox to the signed-in person through sendViaGraph
+src/server/connectors/mail-goes-through.ts — true when the next real mail of the workspace would go through Graph using this connector (the test email checks it)
 src/server/connectors/test-microsoft-365-sharepoint.ts — SharePoint test: reads the site's library
 src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test
 src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
@@ -955,6 +987,11 @@ src/server/connectors/upsert-connector.ts — creates or changes a connector, en
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
+src/server/connectors/assert-sign-in-address.ts — assertSignInAddress(): sign-in can only be switched on when APP_URL is https or localhost
+src/server/connectors/assert-sign-in-address.test.ts — tests for assertSignInAddress
+src/server/connectors/assert-sign-in-tenant.ts — assertSignInTenant(): sign-in saved on needs the tenant as a GUID (checked on save, not in the shared schema)
+src/server/connectors/assert-sign-in-tenant.test.ts — tests for assertSignInTenant
+src/server/connectors/is-tenant-guid.ts — isTenantGuid(): whether a tenant ID is a GUID
 src/server/connectors/assert-secret-reentered.ts — refuses a blank secret when the destination changed and a secret was saved
 src/server/connectors/assert-secret-reentered.test.ts — tests for assertSecretReentered
 src/server/connectors/classify-address.ts — sorts one IP address into its address class
@@ -1553,6 +1590,7 @@ tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past 
 tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
 tests/integration/document-request-actions.test.ts — Create and send document-request action refusal and happy-path tests
 tests/integration/document-request-partial-send.test.ts — Partial mail failure on an agent request is not re-sent
+tests/integration/send-document-request-mail.test.ts — A first send of a document request: a maybe-sent recipient keeps its claim, a failed one is left open, and all-failed releases the request
 tests/integration/esigning-mail-outside-tx.test.ts — Tests that remind and resend hold no lock while the mail goes out
 tests/integration/esigning-public-privacy.test.ts — Consent needs the code; public certificate hides restricted names
 tests/integration/forms-public-double-submit.test.ts — Tests for M7 replace-on-reupload and M8 idempotent submit
@@ -1585,6 +1623,7 @@ tests/integration/esigning-public-routes.test.ts — Decline, consent and keepal
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
 tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
 tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
+tests/integration/unlink-microsoft-account.test.ts — unlinking a Microsoft account: permission, audit without the id, no-op when none
 tests/integration/sign-in-global-limit.test.ts — Burst and success-not-counted tests for the global limit
 tests/integration/terminal-company-status-stops-work.test.ts — Pause, resume and permission-refusal tests for terminal status changes
 tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict, counts, filter and audit tests
@@ -2057,3 +2096,30 @@ src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services
 src/server/sharepoint/unlink-company-folder.ts — Service: forgets the company's folder; the folder is left alone (companies:update, audited)
 src/server/sharepoint/verify-company-folder.ts — Service: checks the linked folder still exists and refreshes its name (companies:update, audited)
 src/server/sharepoint/write-company-folder.ts — writeCompanyFolder(): stores the link with who checked it and the audit entry; one folder, one company
+## src/server/mailbox-sync
+src/server/mailbox-sync/address-of.ts — a Graph recipient's address, lower case, or null
+src/server/mailbox-sync/clip-text.ts — text cut to a column length, or null when empty
+src/server/mailbox-sync/date-of.ts — a Graph time text as a Date, or null
+src/server/mailbox-sync/delta-start-path.test.ts — first delta request: kept fields only, received-time filter over the look-back
+src/server/mailbox-sync/delta-start-path.ts — the first message-delta request of a round for one folder ($select, $filter receivedDateTime ge)
+src/server/mailbox-sync/folder-outcome.ts — type: how one folder's round went (counts of this run, short error text)
+src/server/mailbox-sync/is-expired-delta.test.ts — expired delta link detection: 410 and sync-state codes
+src/server/mailbox-sync/is-expired-delta.ts — true when Graph says the saved delta place is no longer valid (410, syncStateNotFound)
+src/server/mailbox-sync/load-address-book.ts — every email address on file for live companies and their live contacts, mapped to the companies holding it (mailbox address left out)
+src/server/mailbox-sync/load-mailbox-target.ts — the workspace's Microsoft 365 connector as a sync target; null when Read email is off or no mailbox is set
+src/server/mailbox-sync/mail-message.ts — types: a mail as the sync keeps it (no body) and a raw delta item
+src/server/mailbox-sync/mailbox-status.ts — type: last sync time and outcome shown on the Communication page
+src/server/mailbox-sync/mailbox-sync-constants.ts — mailbox sync constants: folders, selected fields, page size, system grants, column limits, fixed texts
+src/server/mailbox-sync/mailbox-sync-message.ts — the plain sentence Sync now shows for a result (counts and fixed texts only)
+src/server/mailbox-sync/mailbox-sync-result.ts — type: result of a sync call (not configured, already running, done)
+src/server/mailbox-sync/mailbox-target.ts — type: connector id, mailbox, look-back and app credentials of one workspace's sync
+src/server/mailbox-sync/matched-company-ids.test.ts — matching: one company, two companies, mailbox itself, exact address
+src/server/mailbox-sync/matched-company-ids.ts — the companies a mail belongs to by its From, To and Cc addresses
+src/server/mailbox-sync/normalise-mail-message.test.ts — mail normalising: kept fields, case, removed items, over-long values, https links
+src/server/mailbox-sync/normalise-mail-message.ts — a delta item as the sync keeps it; null for removed items or without an internet message id
+src/server/mailbox-sync/read-folder-pages.ts — reads one folder's delta page by page, stores matched mail and saves the place after each page
+src/server/mailbox-sync/read-mailbox-status.ts — Service: last sync time and outcome (communication:read)
+src/server/mailbox-sync/safe-web-link.ts — an Outlook link kept only when https and short enough
+src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one Communication and one MailboxMessageLink per company (once, however often seen; no body)
+src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart from the look-back on an expired link, save time, status and counts
+src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace; one audit entry with counts only

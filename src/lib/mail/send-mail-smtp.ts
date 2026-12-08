@@ -13,9 +13,9 @@ export async function sendMailSmtp(ctx: Ctx, msg: MailMessage): Promise<string> 
     await sendViaSmtp(settings, msg);
   } catch (err) {
     const error = errorMessage(err);
-    const id = await recordOutbox(ctx, msg, "FAILED", error);
+    const id = await recordOutbox(ctx, msg, "FAILED", error, undefined, "smtp");
     logger.error("smtp send failed", { outboxId: id, error });
     throw err;
   }
-  return recordOutbox(ctx, msg, "SENT");
+  return recordOutbox(ctx, msg, "SENT", undefined, undefined, "smtp");
 }

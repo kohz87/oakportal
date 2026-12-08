@@ -11,10 +11,11 @@ export interface ConnectorFieldsByTypeProps {
   type: ConnectorType;
   connector: ConnectorDto | null;
   errors: Record<string, string[]>;
+  redirectUri?: string | null;
 }
 
 // Picks the fields for one connector type. Saved values fill the inputs; secrets show only "set".
-export function ConnectorFieldsByType({ type, connector, errors }: ConnectorFieldsByTypeProps) {
+export function ConnectorFieldsByType({ type, connector, errors, redirectUri }: ConnectorFieldsByTypeProps) {
   const values = connector?.values ?? {};
   const secretsSet = connector?.secretsSet ?? {};
   switch (type) {
@@ -23,7 +24,7 @@ export function ConnectorFieldsByType({ type, connector, errors }: ConnectorFiel
     case "SMTP":
       return <SmtpFields values={values} secretsSet={secretsSet} errors={errors} />;
     case "SHAREPOINT":
-      return <Microsoft365Fields values={values} secretsSet={secretsSet} errors={errors} />;
+      return <Microsoft365Fields values={values} secretsSet={secretsSet} errors={errors} redirectUri={redirectUri} />;
     case "MAS_RATES":
       return <MasRatesFields values={values} secretsSet={secretsSet} errors={errors} />;
     case "ACRA":

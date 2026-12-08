@@ -14,10 +14,11 @@ export async function draftReminderAction(_previous: FormActionState, formData: 
   const input = { formId, draftId: readText(formData, "draftId") };
   try {
     const ctx = await requireCtx();
+    let maybeSent = false;
     if (readText(formData, "intent") === "extend") await extendDraft(ctx, input);
-    else await remindDraft(ctx, input);
+    else maybeSent = (await remindDraft(ctx, input)).maybeSent;
     revalidateForms(formId);
-    return { ok: true };
+    return { ok: true, ...(maybeSent ? { maybeSent: true } : {}) };
   } catch (err) {
     return mapActionError(err);
   }

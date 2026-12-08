@@ -2,7 +2,10 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { type DataColumn } from "@/components/ui";
 import { CommunicationSubLine } from "../_components/CommunicationSubLine";
+import { OutlookMark } from "../_components/OutlookMark";
 import type { CommunicationRow } from "./to-communication-rows";
+
+const NO_SUBJECT = "(no subject)";
 
 export interface CommunicationColumnOptions {
   /** Company names are links only when the person can read companies. */
@@ -25,8 +28,8 @@ export function communicationColumns({ canLinkCompanies, log = false, showCompan
     {
       key: "subject",
       label: "Subject",
-      render: (row) => <b>{row.subject || row.summary}</b>,
-      sub: log ? (row) => <CommunicationSubLine row={row} /> : undefined,
+      render: (row) => <b>{row.subject || row.summary || NO_SUBJECT}</b>,
+      sub: log ? (row) => <CommunicationSubLine row={row} /> : (row) => (row.fromMailbox ? <OutlookMark webUrl={row.webUrl} /> : null),
     },
     ...(showCompany ? [company] : []),
     log ? { key: "loggedBy", label: "Logged by" } : { key: "from", label: "From" },

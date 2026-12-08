@@ -47,6 +47,7 @@ src/lib/auth/rate-limit/count-recent-attempts.ts — Counts attempts under a key
 src/lib/auth/rate-limit/limits.ts — Rate-limit rules for sign-in and password reset
 src/lib/auth/rate-limit/record-attempt.ts — Records one attempt under a key
 src/lib/auth/rate-limit/reset-key.ts — Rate-limit key for password-reset requests per account
+src/lib/auth/rate-limit/microsoft-sign-in-key.ts — microsoftSignInKey(): per-account key of Microsoft sign-in, apart from the password key
 src/lib/auth/rate-limit/sign-in-key.ts — Rate-limit key for sign-in attempts per account
 
 ## src/lib/auth
@@ -65,13 +66,14 @@ src/lib/auth/seen-cookie-name.ts — Name of the "was signed in" marker cookie (
 src/lib/auth/no-access-message.ts — The error text for a membership or workspace that is gone, shared by requireCtx and the staff layout
 src/lib/auth/session-token.ts — Signs and verifies session JWT (HS256)
 src/lib/auth/session-ttl.ts — Session lifetimes: 12 hours, 14 days with Keep me signed in, and 30 days for the "was signed in" marker
-src/lib/auth/set-session-cookie.ts — Sets the session cookie; the remember flag decides between a persistent and a session cookie
+src/lib/auth/set-session-cookie.ts — Sets the session cookie (on the cookie jar given, e.g. a redirect response, else the request's); the remember flag decides between a persistent and a session cookie
 src/lib/auth/sign-session-token.ts — Signs a session JWT carrying the session row id
 src/lib/auth/verify-password.ts — re-export of the password/verify-password function
 src/lib/auth/password/is-argon2-hash.ts — detects $argon2id$ and $argon2i$ password hashes
 src/lib/auth/password/is-bcrypt-hash.ts — detects $2a$, $2b$ and $2y$ password hashes
 src/lib/auth/password/verify-password.ts — verifies a password against a bcrypt or Argon2 hash; false for an unknown or damaged hash
 src/lib/auth/verify-session-token.ts — Verifies a session JWT and returns the session id or null
+src/lib/auth/verify-session-claims.ts — verifySessionClaims(): the session id and whether the session was opened with Microsoft (the via claim), or null
 
 ## src/lib/companies
 src/lib/companies/map-acra-entity-type.test.ts — Tests for map-acra-entity-type
@@ -190,6 +192,7 @@ src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset token
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
 src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
 src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice), including sharepoint-filing every 2 minutes
@@ -249,13 +252,28 @@ src/lib/markdown/markdown-to-plain-text.test.ts — Tests for markdownToPlainTex
 src/lib/markdown/markdown-to-plain-text.ts — Score's Markdown answer as plain text for a spreadsheet cell
 
 ## src/lib/mail
+src/lib/mail/build-graph-message.ts — the JSON body of Graph sendMail: subject, text or html body, To, Cc, the X-Oakportal-Outbox-Id header, saved to Sent Items, no From
+src/lib/mail/choose-mail-transport.ts — the one rule: MAIL_MODE=outbox wins, else Microsoft 365 with Send email on gives Graph, else SMTP or the outbox as before
+src/lib/mail/choose-mail-transport.test.ts — transport choice for every combination of MAIL_MODE and the Microsoft 365 setup
+src/lib/mail/deliver-mail.ts — hands one outbox mail to the chosen transport (file, SMTP or Graph)
+src/lib/mail/graph-mail-failure-text.ts — plain note stored on a failed Graph send; says "may have been sent" after a timeout, a drop or a 5xx other than 503
+src/lib/mail/load-graph-mail-setup.ts — the default (else the only) enabled Microsoft 365 connector as a mail setup, or null unless Send email is on and a mailbox is set
+src/lib/mail/graph-mail-maybe-sent.ts — true when a failed Graph send leaves it unknown whether Microsoft took the mail (timeout, dropped connection, 5xx other than 503)
+src/lib/mail/is-mail-maybe-sent.ts — the MAIL_GRAPH_MAYBE_SENT code and the check callers use to treat such a send as delivered
+src/lib/mail/read-sign-in-mail-on.ts — whether the sign-in pages may say email is on: one answer per install (MAIL_MODE, else any workspace with Graph sending, kept 60 s)
+src/lib/mail/sign-in-mail-cache.ts — the process's remembered sign-in mail answer
+src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector saved, enabled or made default)
+src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
+src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
+src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox; never sent twice; failures become an AppError safe to store
+src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
+src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
 src/lib/mail/build-eml.ts — Builds .eml text for outbox
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
-src/lib/mail/mail-mode.ts — MAIL_MODE (outbox or smtp)
 src/lib/mail/mail-schema.ts — Zod schema for a mail message
 src/lib/mail/record-outbox.ts — Inserts OutboxEmail row
 src/lib/mail/send-mail-smtp.ts — SMTP path: send then record outcome
-src/lib/mail/send-mail.ts — Single entry point for sending email
+src/lib/mail/send-mail.ts — Single entry point for sending email: outbox, SMTP or Microsoft Graph (the transport comes from resolveMailTransport)
 src/lib/mail/send-via-smtp.ts — Sends through nodemailer
 src/lib/mail/smtp-config-schema.ts — Zod schema for SMTP connector config
 src/lib/mail/types.ts — MailMessage type
@@ -344,7 +362,7 @@ src/lib/surface/assert-staff-surface.test.ts — Tests for the staff-surface gua
 src/lib/surface/assert-staff-surface.ts — Throws when staff-only code runs in the public process
 src/lib/surface/current-surface.test.ts — Tests for the surface reader
 src/lib/surface/current-surface.ts — Reads APP_SURFACE: staff or public
-src/lib/surface/is-auth-path.ts — Whether a path is a sign-in, forgot-password or reset-password page
+src/lib/surface/is-auth-path.ts — Whether a path is a sign-in, forgot-password or reset-password page, or one of the two Microsoft sign-in routes
 src/lib/surface/is-public-path.ts — Whether the public process serves a path
 src/lib/surface/is-server-action-request.test.ts — Tests for server-action request detection
 src/lib/surface/is-server-action-request.ts — Detects Next.js server action or RSC requests from headers
@@ -896,7 +914,7 @@ src/lib/auth/rate-limit/take-rate-slot.ts — Atomic slot take that returns the 
 src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep me signed in" (marker cookie)
 src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
-src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit and marks its outbox row SENT or FAILED
+src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit through the same transport choice and marks its outbox row SENT or FAILED with the transport used
 src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
 src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
@@ -1253,3 +1271,5 @@ src/lib/sharepoint/sharepoint-names.test.ts — safe names (blocked names, emoji
 src/lib/sharepoint/squash-name.ts — squashName(): a name for comparing only
 src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" for the second try
 src/lib/sharepoint/upload-new-file.ts — uploadNewFile(): puts a file under a free name (suffix on a clash), takes its own earlier upload as done
+src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
+src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on

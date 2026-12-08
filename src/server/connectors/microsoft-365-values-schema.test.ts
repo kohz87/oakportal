@@ -31,8 +31,13 @@ describe("Microsoft 365 values", () => {
   });
 
   it("lets sign-in be switched on without a mailbox, and any switch with one", () => {
-    expect(microsoft365ValuesSchema.safeParse({ ...base, signInEnabled: true }).success).toBe(true);
+    expect(microsoft365ValuesSchema.safeParse({ ...base, tenantId: "11111111-1111-4111-8111-111111111111", signInEnabled: true }).success).toBe(true);
     expect(microsoft365ValuesSchema.safeParse({ ...base, mailbox: "Office@Firm.example", sendMail: true, syncMail: true, calendarEnabled: true }).data?.mailbox).toBe("office@firm.example");
+  });
+
+  it("still parses sign-in on with a tenant given as a domain name: mail and calendar read the same settings (sign-in checks the GUID when saving)", () => {
+    const result = microsoft365ValuesSchema.safeParse({ ...base, tenantId: "firm.onmicrosoft.com", signInEnabled: true, mailbox: "office@firm.example", syncMail: true });
+    expect(result.success).toBe(true);
   });
 
   it("checks the mailbox address and the look-back range", () => {

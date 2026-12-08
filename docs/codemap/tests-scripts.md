@@ -41,6 +41,7 @@ tests/integration/generation-template-content.test.ts — Integration test: gene
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/microsoft-sign-in.test.ts — integration: Microsoft sign-in start and callback with the fake Graph and a local key (happy path, first link, refusals, rate limit, http/localhost)
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
 tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
 tests/integration/mcp-get-document.test.ts — integration: get_document returns safe vault document details and refuses a creator who cannot read the vault
@@ -60,9 +61,19 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
+tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox clears the saved places of the old one
+tests/integration/mailbox-sync-skip.test.ts — a message that keeps failing is skipped after a second try and the round moves on
+tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
+tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off (made-up secret)
+tests/integration/helpers/microsoft/begin-sign-in.ts — calls /auth/microsoft/start as a browser would; returns the redirect, state, nonce and flow cookie
+tests/integration/helpers/microsoft/call-back.ts — calls /auth/microsoft/callback with a query and the flow cookie
+tests/integration/helpers/microsoft/make-signing-key.ts — a made-up RSA key and its public JWK for the fake JWKS
+tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256 or alg none, for the RS256-only test
+tests/integration/helpers/microsoft/mint-id-token.ts — signs an id_token with exactly the given claims
 tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
 tests/integration/helpers/make-membership.ts — Membership factory
 tests/integration/helpers/make-role.ts — Role factory
@@ -71,9 +82,16 @@ tests/integration/helpers/make-workspace.ts — Workspace factory
 tests/integration/helpers/person-ctx.ts — Person Ctx builder
 tests/integration/helpers/test-db.ts — Loads the db client against the test database
 tests/integration/helpers/unique-suffix.ts — Unique test suffix
+tests/integration/helpers/delta-handler.ts — fake Graph handler for message delta of any folder: pages, resume by deltatoken, 410, failures
+tests/integration/helpers/mail-item.ts — a made-up delta mail item
+tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
+tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
+tests/integration/mail-graph.test.ts — Mail through the Microsoft 365 connector: transport choice, 202, 403, timeout, queued mail, Send a test email
+tests/integration/mail-graph-reminders.test.ts — a Graph send that times out counts as sent in the request and signing reminder jobs: one POST over two runs
+tests/integration/mail-graph-round2.test.ts — draft reminder sends once (reservation, FAILED row, maybe-sent), client email and resend after a maybe-sent Graph send, a workspace without Graph stays on the outbox
 tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
 tests/integration/permissions.test.ts — Permission check tests
 tests/integration/rate-limit.test.ts — Tests for rate limiting
@@ -993,3 +1011,7 @@ tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings wa
 tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
 tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
 tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
+tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
+tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, foreign events, permission, tasks, job registration
+tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
+tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names

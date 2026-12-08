@@ -14,9 +14,9 @@ export async function sendEnvelopeAction(_previous: EsigningActionState, formDat
     revalidateEnvelope(envelopeId);
     return {
       ok: true,
-      message: result.emailFailed.length > 0
-        ? "Sent. Some emails could not be delivered; copy those signers' links instead."
-        : "Sent for signing.",
+      message:
+        (result.emailFailed.length > 0 ? "Sent. Some emails could not be delivered; copy those signers' links instead." : "Sent for signing.") +
+        (result.emailMaybeSent.length > 0 ? " Some emails may have been sent: check the Sent Items of the shared mailbox before sending again." : ""),
     };
   } catch (err) {
     return toEsigningActionState(err);

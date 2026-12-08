@@ -42,6 +42,6 @@ export async function inviteNewUser(input: InviteContext): Promise<InviteUserRes
     workspaceName: input.workspaceName,
     link: buildSetPasswordLink(created.token),
   });
-  const emailSent = await deliverMail(ctx, { to: [input.email], ...mail });
-  return { userId: created.userId, emailSent, addedExisting: false };
+  const delivery = await deliverMail(ctx, { to: [input.email], ...mail });
+  return { userId: created.userId, emailSent: delivery === "sent", ...(delivery === "maybe_sent" ? { emailMaybeSent: true } : {}), addedExisting: false };
 }

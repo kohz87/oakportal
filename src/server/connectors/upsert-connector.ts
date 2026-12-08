@@ -1,3 +1,4 @@
+import { clearSignInMailCache } from "@/lib/mail/clear-sign-in-mail-cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { encryptText } from "@/lib/crypto/encrypt-text";
@@ -8,6 +9,8 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { aiModelIdsOf } from "./ai-model-ids-of";
 import { assertPersonConnector } from "./assert-person-connector";
+import { assertSignInAddress } from "./assert-sign-in-address";
+import { assertSignInTenant } from "./assert-sign-in-tenant";
 import { assertSecretReentered } from "./assert-secret-reentered";
 import { assertRequiredSecrets } from "./assert-required-secrets";
 import type { ConnectorDto } from "./connector-dto";
@@ -15,6 +18,7 @@ import { CONNECTOR_TYPE_LABELS, DEFAULT_PROVIDER, PROVIDER_NAMES } from "./provi
 import { CONNECTOR_VALUE_SCHEMAS } from "./provider-schemas";
 import { listConnectorModelIds } from "./list-connector-model-ids";
 import { loadConnectorRow } from "./load-connector-row";
+import { mailboxOfConfig } from "./mailbox-of-config";
 import { mergeConnectorValues } from "./merge-connector-values";
 import { readConnectorConfig } from "./read-connector-config";
 import { redactConnectorConfig } from "./redact-connector-config";
@@ -45,6 +49,11 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
   const merged = mergeConnectorValues(req.type, incoming, savedConfig);
   assertRequiredSecrets(req.type, merged);
   const stored = parseOrThrow(schema, merged) as Record<string, unknown>;
+  // Microsoft 365 sign-in: refused when it is being switched on and the site is not on an https (or localhost) address, and whenever it ends up on with a tenant that is not a GUID.
+  if (req.type === "SHAREPOINT" && stored.signInEnabled === true) {
+    if (savedConfig.signInEnabled !== true) assertSignInAddress();
+    assertSignInTenant(String(stored.tenantId));
+  }
 
   const provider = req.type === "AI" ? String(stored.provider) : DEFAULT_PROVIDER[req.type];
   const name = requestedName || PROVIDER_NAMES[provider] || CONNECTOR_TYPE_LABELS[req.type];
@@ -67,6 +76,13 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
         }
       }
     }
+    // A saved link belongs to the old mailbox, so a new address starts its folders again from the look-back window.
+    if (existingRow && req.type === "SHAREPOINT" && mailboxOfConfig(savedConfig) !== mailboxOfConfig(stored)) {
+      await tx.mailboxSyncState.updateMany({
+        where: { connectorId: connector.id },
+        data: { deltaLink: null, messagesSeen: 0, messagesLinked: 0, lastSyncedAt: null, lastStatus: null, lastError: null },
+      });
+    }
     await writeAudit(tx, ctx, {
       action: existingRow ? "CONNECTOR_UPDATED" : "CONNECTOR_CREATED",
       resource: "connectors",
@@ -82,5 +98,6 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
     });
     return connector;
   });
+  clearSignInMailCache();
   return toConnectorDto(row, await listConnectorModelIds(ctx, row.id));
 }

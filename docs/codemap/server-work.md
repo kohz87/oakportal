@@ -548,3 +548,40 @@ src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Scor
 src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips
 src/server/fx/fx-rates.invariants.test.ts — Rate arithmetic invariants: rounding, scaled text, inverse rate, manual rate form
 src/server/tasks/state-machines.invariants.test.ts — State machine invariants for tasks and document requests, deadline timing, request expiry and rate age
+
+## src/server/firm-calendar
+src/server/firm-calendar/apply-calendar-changes.ts — Carries out a plan against Graph (POST, PATCH, DELETE), writes each link row after its call; a 404 on update makes a new event, a 404 on delete is fine, a 401, 403, 429 or 503 stops the run; failed calls are logged with status only
+src/server/firm-calendar/audit-calendar-sync.ts — One audit entry with the counts so far when a sync changed something or made the calendar; returns the result line
+src/server/firm-calendar/build-event-payload.test.ts — The all-day event: day, zone, subject, body, free, no reminder, hash
+src/server/firm-calendar/build-event-payload.ts — The all-day Singapore event of one entry: subject (title · company), person, status and path, free, no reminder
+src/server/firm-calendar/calendar-constants.ts — 180-day window, Asia/Singapore, the extended property id that tags our events, the code of a missing tag, format version, page size and the job's one grant
+src/server/firm-calendar/calendar-events-path.ts — The events path of one calendar in the shared mailbox, ids encoded
+src/server/firm-calendar/calendar-types.ts — Types of the firm calendar: entry, payload, desired event, link row, target, listed event, plan, counts, link store
+src/server/firm-calendar/db-link-store.ts — The link store on CalendarEventLink (save replaces, drop removes)
+src/server/firm-calendar/event-content-hash.ts — 64-character hash of what would be sent, with the format version
+src/server/firm-calendar/event-tag.ts — "<workspaceId>:<KIND>:<id>": the tag value of one event, so workspaces sharing a calendar keep apart
+src/server/firm-calendar/event-key.ts — "DEADLINE:<id>" or "TASK:<id>": the map key of one source
+src/server/firm-calendar/firm-calendar-message.ts — The short result line: counts only, no titles or names
+src/server/firm-calendar/firm-calendar-result.ts — Type of what a calendar sync reports
+src/server/firm-calendar/firm-calendar-settings.ts — The enabled Microsoft 365 connector with the calendar switch on and a mailbox (the default first), settings read in memory only
+src/server/firm-calendar/list-own-events.ts — Events of the calendar that carry this workspace's tag (documented $filter); anything without a strict tag is dropped; throws when events come back without the tag property
+src/server/firm-calendar/load-calendar-entries.test.ts — The window (today in Singapore to 180 days, both included) and the link with or without APP_URL
+src/server/firm-calendar/load-calendar-entries.ts — What should be on the calendar: open deadlines and open tasks due from today to 180 days ahead
+src/server/firm-calendar/load-deadline-entries.ts — Open deadlines in the window (no row cap), with company, rule name and responsible person
+src/server/firm-calendar/load-event-links.ts — The CalendarEventLink rows of one connector
+src/server/firm-calendar/load-remembered-calendar-id.ts — The calendar id kept from an earlier run, or null
+src/server/firm-calendar/load-task-entries.ts — Open tasks with a due date in the window (not completed, cancelled or in the bin; not of a removed company)
+src/server/firm-calendar/next-day-key.ts — The day after a YYYY-MM-DD key (the end of an all-day event)
+src/server/firm-calendar/parse-event-tag.ts — Reads a tag value strictly (this workspace's id, DEADLINE or TASK, then an id); anything else is not ours
+src/server/firm-calendar/plain-sync-error.test.ts — A refused Graph call becomes plain words with the status only (400, throttling and a missing tag have their own)
+src/server/firm-calendar/plain-sync-error.ts — Turns a GraphError into a plain ConflictError message; other errors pass through
+src/server/firm-calendar/plan-calendar-changes.test.ts — Create, nothing, update, take over by tag, remove, duplicates, kinds kept apart, gone event and stale link
+src/server/firm-calendar/plan-calendar-changes.ts — Pure plan: what to create, send again, delete and unlink so the calendar matches the wanted events
+src/server/firm-calendar/reconcile-firm-calendar.test.ts — Against the fake Graph: create, update, delete, recreate when gone, pinned tag query, two workspaces, missing tag stops, 429 stops, logging, idempotent second run, take over after a restore, foreign events untouched
+src/server/firm-calendar/reconcile-firm-calendar.ts — One pass over one calendar: read our events by tag, plan, apply (counts kept in the object passed in)
+src/server/firm-calendar/remember-firm-calendar.ts — Keeps the calendar's id and name for the connector (FirmCalendar)
+src/server/firm-calendar/resolve-firm-calendar.test.ts — Calendar found by name, found again without a kept id, created when missing, refusal creates nothing
+src/server/firm-calendar/resolve-firm-calendar.ts — Finds the calendar by name in the shared mailbox, creates it only when none has that name; says whether the remembered one still exists
+src/server/firm-calendar/run-firm-calendar-sync.ts — One sync under the lock: token, calendar, clear the old calendar when it changed, wanted events, reconcile, audit entry in a finally
+src/server/firm-calendar/sync-firm-calendar.ts — Service for "Sync calendar now" and the job: checks permission, one run at a time per workspace, button only for the connector the job uses, plain errors
+src/server/firm-calendar/to-desired-event.ts — An entry with its payload, key and hash

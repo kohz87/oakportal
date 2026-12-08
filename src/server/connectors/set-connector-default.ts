@@ -1,3 +1,4 @@
+import { clearSignInMailCache } from "@/lib/mail/clear-sign-in-mail-cache";
 import type { Ctx } from "@/lib/ctx/types";
 import { writeAudit } from "@/lib/audit/write-audit";
 import { getScopedDb } from "@/lib/db/scoped";
@@ -37,5 +38,6 @@ export async function setConnectorDefault(ctx: Ctx, input: unknown): Promise<Con
     });
     return next;
   });
+  clearSignInMailCache();
   return toConnectorDto(updated, await listConnectorModelIds(ctx, row.id));
 }

@@ -1,6 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { queueMail } from "@/lib/mail/queue-mail";
 import { sendQueuedMail } from "@/lib/mail/send-queued-mail";
 import type { MailMessage } from "@/lib/mail/types";
@@ -16,6 +17,8 @@ export interface SendClientEmailResult {
   sentTo: number;
   emailedContactIds: string[];
   failedContactIds: string[];
+  // A Microsoft 365 send that timed out and may have gone out. Not in the two lists above; never send it again without checking Sent Items.
+  maybeSentContactIds: string[];
   // Set only when a delivery failed, so the agent never has to guess whether to try again.
   note?: string;
 }
@@ -60,17 +63,20 @@ export async function sendClientEmail(ctx: Ctx, input: unknown): Promise<SendCli
   });
   const emailedContactIds: string[] = [];
   const failedContactIds: string[] = [];
+  const maybeSentContactIds: string[] = [];
   for (const [index, mail] of queued.mails.entries()) {
     const contactId = target.recipients[index].contactId;
     try {
       await sendQueuedMail(ctx, mail.id, mail.message);
       emailedContactIds.push(contactId);
-    } catch {
-      failedContactIds.push(contactId);
+    } catch (err) {
+      (isMailMaybeSent(err) ? maybeSentContactIds : failedContactIds).push(contactId);
     }
   }
-  const result: SendClientEmailResult = { communicationId: queued.communicationId, sentTo: emailedContactIds.length, emailedContactIds, failedContactIds };
-  const failedNames = target.recipients.filter((recipient) => failedContactIds.includes(recipient.contactId)).map((recipient) => recipient.name);
+  const result: SendClientEmailResult = { communicationId: queued.communicationId, sentTo: emailedContactIds.length, emailedContactIds, failedContactIds, maybeSentContactIds };
+  const namesOf = (ids: string[]) => target.recipients.filter((recipient) => ids.includes(recipient.contactId)).map((recipient) => recipient.name);
+  const failedNames = namesOf(failedContactIds);
+  const maybeSentNames = namesOf(maybeSentContactIds);
   // The audit rows are written after the sends, so the history never says "Emailed" for a mail that did not go. Nothing in the app
   // lists the outbox for a person to resend from, so a failure is recorded where staff look: the audit history and the record itself.
   await scoped.$transaction(async (tx) => {
@@ -92,11 +98,29 @@ export async function sendClientEmail(ctx: Ctx, input: unknown): Promise<SendCli
           "Email to " + target.companyName + " was not delivered to " + failedContactIds.length + " of " + emails.length + " contact(s): " + failedNames.join(", ") + ". Subject: " + data.subject,
         after: { companyId: data.companyId, contactIds: failedContactIds, subject: data.subject },
       });
-      await tx.communication.update({ where: { id: queued.communicationId }, data: { body: data.body + "\n\nNot delivered to: " + failedNames.join(", ") } });
     }
+    if (maybeSentContactIds.length > 0) {
+      await writeAudit(tx, ctx, {
+        action: "COMMUNICATION_EMAIL_FAILED",
+        resource: "communication",
+        resourceId: queued.communicationId,
+        summary:
+          "Email to " + target.companyName + " may have been sent to " + maybeSentContactIds.length + " contact(s): " + maybeSentNames.join(", ") + ". Check the Sent Items of the shared mailbox before sending again. Subject: " + data.subject,
+        after: { companyId: data.companyId, contactIds: maybeSentContactIds, subject: data.subject },
+      });
+    }
+    const notes = [
+      failedNames.length > 0 ? "Not delivered to: " + failedNames.join(", ") : "",
+      maybeSentNames.length > 0 ? "May have been sent to (check Sent Items): " + maybeSentNames.join(", ") : "",
+    ].filter((line) => line !== "");
+    if (notes.length > 0) await tx.communication.update({ where: { id: queued.communicationId }, data: { body: data.body + "\n\n" + notes.join("\n") } });
   });
   // The call returns rather than throws: the email is already logged, so an error would invite a retry that mails the others twice.
-  if (failedContactIds.length > 0 && emailedContactIds.length === 0) {
+  if (maybeSentContactIds.length > 0) {
+    result.note =
+      "Delivery to the contacts in maybeSentContactIds timed out and the email may have been sent. Do not send it again; check the Sent Items of the shared mailbox." +
+      (failedContactIds.length > 0 ? " Delivery failed for the contacts in failedContactIds. A person must follow up with them." : "");
+  } else if (failedContactIds.length > 0 && emailedContactIds.length === 0) {
     result.note = "Every delivery failed, so nobody was emailed. Do not send it again. A person must follow up with the contacts directly.";
   } else if (failedContactIds.length > 0) {
     result.note =

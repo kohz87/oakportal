@@ -36,6 +36,8 @@ describe("isAuthPath", () => {
     expect(isAuthPath("/login")).toBe(true);
     expect(isAuthPath("/forgot-password/")).toBe(true);
     expect(isAuthPath("/reset-password")).toBe(true);
+    expect(isAuthPath("/auth/microsoft/start")).toBe(true);
+    expect(isAuthPath("/auth/microsoft/callback/")).toBe(true);
   });
 
   it("does not match change-password, which needs a session", () => {
@@ -65,7 +67,7 @@ describe("middleware on the public surface", () => {
 
   it("returns 404 for everything else, including sign-in pages", () => {
     vi.stubEnv("APP_SURFACE", "public");
-    for (const path of ["/", "/companies", "/login", "/change-password"]) {
+    for (const path of ["/", "/companies", "/login", "/change-password", "/auth/microsoft/start", "/auth/microsoft/callback"]) {
       expect(middleware(request(path)).status, path).toBe(404);
     }
   });
@@ -124,7 +126,7 @@ describe("middleware matcher", () => {
 describe("middleware on the staff surface", () => {
   it("lets sign-in pages and public paths through without a cookie", () => {
     vi.stubEnv("APP_SURFACE", "staff");
-    for (const path of ["/login", "/reset-password", "/s/abc", "/verify/x", "/_next/static/a.js"]) {
+    for (const path of ["/login", "/reset-password", "/auth/microsoft/start", "/auth/microsoft/callback", "/s/abc", "/verify/x", "/_next/static/a.js"]) {
       expect(passesThrough(middleware(request(path))), path).toBe(true);
     }
   });

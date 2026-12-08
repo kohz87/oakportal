@@ -16,6 +16,7 @@ export async function runConnectorTest(
   type: ConnectorType,
   config: Record<string, unknown>,
   testRecipient?: string,
+  realMailUsesThis = true,
 ): Promise<ConnectorTestOutcome> {
   try {
     switch (type) {
@@ -29,7 +30,7 @@ export async function runConnectorTest(
       }
       case "SHAREPOINT": {
         const parsed = microsoft365ValuesSchema.safeParse(config);
-        return parsed.success ? await testMicrosoft365Connection(parsed.data) : INCOMPLETE;
+        return parsed.success ? await testMicrosoft365Connection(parsed.data, {}, testRecipient, realMailUsesThis) : INCOMPLETE;
       }
       case "MAS_RATES": {
         const parsed = masRatesValuesSchema.safeParse(config);

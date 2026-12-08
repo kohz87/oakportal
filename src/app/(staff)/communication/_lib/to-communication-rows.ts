@@ -19,6 +19,8 @@ export interface CommunicationSource {
   fromEmail?: string | null;
   /** Set for a message that came from a mailbox; a call, meeting or note logged by hand has none. */
   externalMessageId?: string | null;
+  /** The "Open in Outlook" address of an email read from the shared mailbox; only those have one. */
+  webUrl?: string | null;
 }
 
 export interface CommunicationRow {
@@ -48,6 +50,10 @@ export interface CommunicationRow {
   editedBy: string | null;
   subject: string | null;
   summary: string;
+  /** The "Open in Outlook" address, or null. Set only for an email read from the shared mailbox. */
+  webUrl: string | null;
+  /** An email read from the shared mailbox (it has a message id and is not a manual entry), whether or not it has a usable link. */
+  fromMailbox: boolean;
 }
 
 const SUMMARY_LENGTH = 140;
@@ -80,6 +86,8 @@ export function toCommunicationRows(
       manual: isManualCommunication({ channel: item.channel, externalMessageId: item.externalMessageId ?? null }),
       editedBy: edits.get(item.id) ?? null,
       subject: item.subject,
+      webUrl: item.webUrl ?? null,
+      fromMailbox: item.externalMessageId != null,
       summary: text.length > SUMMARY_LENGTH ? text.slice(0, SUMMARY_LENGTH - 1) + "…" : text,
     };
   });

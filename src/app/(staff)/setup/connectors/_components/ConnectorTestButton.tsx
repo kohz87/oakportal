@@ -9,12 +9,14 @@ export interface ConnectorTestButtonProps {
   disabled?: boolean;
   /** Email connectors can also send one test message to the signed-in person. */
   offerSendToMe?: boolean;
+  /** The words of the send-to-me box. Default: "Also send a test message to me". */
+  sendToMeLabel?: string;
   lastStatus: "PASSED" | "FAILED" | null;
   lastMessage: string | null;
 }
 
 // Runs the connection test and shows the result line. Before the first run it shows the last saved result.
-export function ConnectorTestButton({ connectorId, disabled, offerSendToMe, lastStatus, lastMessage }: ConnectorTestButtonProps) {
+export function ConnectorTestButton({ connectorId, disabled, offerSendToMe, sendToMeLabel, lastStatus, lastMessage }: ConnectorTestButtonProps) {
   const [pending, start] = useTransition();
   const [sendToMe, setSendToMe] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -32,7 +34,7 @@ export function ConnectorTestButton({ connectorId, disabled, offerSendToMe, last
       {offerSendToMe ? (
         <label className="field">
           <span>
-            <input type="checkbox" checked={sendToMe} onChange={(event) => setSendToMe(event.target.checked)} /> Also send a test message to me
+            <input type="checkbox" checked={sendToMe} onChange={(event) => setSendToMe(event.target.checked)} /> {sendToMeLabel ?? "Also send a test message to me"}
           </span>
         </label>
       ) : null}

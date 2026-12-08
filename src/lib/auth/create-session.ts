@@ -10,6 +10,8 @@ export type CreateSessionInput = {
   userAgent?: string;
   /** "Keep me signed in" was ticked: the session (and its cookie) last 14 days, not 12 hours. */
   remember: boolean;
+  /** Opened with Microsoft: the token says so, so a switch of workspace can be held to that workspace's sign-in setting. */
+  via?: "microsoft";
 };
 
 // Inserts the Session row and returns the signed token to store in the cookie.
@@ -25,5 +27,5 @@ export async function createSession(input: CreateSessionInput, client: SessionCl
     },
     select: { id: true },
   });
-  return signSessionToken(row.id, ttlMs);
+  return signSessionToken(row.id, ttlMs, input.via);
 }

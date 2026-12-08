@@ -19,5 +19,6 @@ export const GLOBAL_SIGN_IN_KEY = "sign-in:global";
 export const GLOBAL_RESET_KEY = "reset:global";
 
 export { signInKey } from "./sign-in-key";
+export { microsoftSignInKey } from "./microsoft-sign-in-key";
 export { resetKey } from "./reset-key";
 export { resetSubmitKey } from "./reset-submit-key";

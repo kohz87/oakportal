@@ -50,7 +50,8 @@ export const sendDocumentRequestTool = defineMcpTool({
         sent: true,
         emailedContactIds: idsOf(err.deliveredEmails),
         failedContactIds: idsOf(err.failedEmails),
-        note: "The request exists and was sent to some recipients, but not to the contacts in failedContactIds. Do not create it again. A person has to follow up with the failed ones.",
+        maybeSentContactIds: idsOf(err.maybeSentEmails),
+        note: "The request exists and was sent to some recipients, but not to the contacts in failedContactIds; the mail to maybeSentContactIds may have gone out. Do not create it again or send to those contacts again. A person has to follow up with the failed ones and check Sent Items for the others.",
       };
     }
   },

@@ -77,7 +77,22 @@ Notes from the page and where this guide had to choose:
 - The page's own example scope uses a custom attribute, and recommends an administrative unit where you can use one. The `PrimarySmtpAddress` filter for a single mailbox comes from Microsoft's list of filterable recipient properties (https://learn.microsoft.com/en-us/powershell/exchange/recipientfilter-properties), which recommends the same filter shape for one address.
 - A change can take **30 minutes to 2 hours** to take effect (the page says so). `Test-ServicePrincipalAuthorization` ignores that wait, so use it to check the setting and the Oakportal connection test to check that Microsoft has caught up.
 - The shared mailbox must exist already. Whether it needs a licence for mail and calendar use was not confirmed by the pages read for this guide: check with Microsoft or your reseller.
+- **The first real mailbox read must confirm that message delta works with the scoped role.** Microsoft's message delta page lists `Mail.ReadBasic.All` as the least privileged application permission (https://learn.microsoft.com/en-us/graph/api/message-delta), and the Exchange role `Application Mail.ReadBasic` scoped to one mailbox is this guide's matching choice; no page read for this guide shows delta running under a scoped role. If **Sync now** on the Communication page says "The app may not read this mailbox" (a 403 from delta), the role, the scope or the 30 minute to 2 hour wait is the first thing to check. The connection test only lists one inbox message, so it can pass while delta is still refused.
+- Message delta with a received-time filter (how the first read limits itself to the look-back days) returns at most 5,000 messages according to Microsoft (https://learn.microsoft.com/en-us/graph/delta-query-messages). On a very busy mailbox a long look-back can therefore come up short; use fewer days.
+- An email address added to a company or contact after a read does not pick up earlier mail: the read has already moved past it, and mail that matched no known address is not kept. Mail from then on is picked up. There is no way yet to force a new look-back from the app; the only workaround is for a developer to clear the saved place of the folders (the `deltaLink` of the connector's `MailboxSyncState` rows). Saving the connector with a different shared mailbox does clear it, so the new mailbox is read from the look-back window.
+- The read happens every 15 minutes in the background and on **Sync now**. Deleting mail in Outlook does not delete the record in Oakportal.
 - Oakportal creates its own calendar ("Oakportal deadlines") inside this mailbox. Staff add it in Outlook once the mailbox owner shares that calendar with them (this part is Outlook, not Oakportal, and is not covered by the pages above).
+
+### First live check of the firm calendar (before you switch it on)
+
+Oakportal finds its own events in the calendar with a Microsoft Graph query that has **not yet been run against a real mailbox**. The page that documents it (https://learn.microsoft.com/en-us/graph/api/singlevaluelegacyextendedproperty-get) shows the filter on a list of events but shows `$expand` only on a single event. Oakportal stops, and changes nothing, if Graph answers without the marker it needs (the message says "did not return the marker"). Check this once with a test mailbox or a test calendar first:
+
+1. Turn on "Put deadlines and task due dates in the firm calendar" for the connector and press **Sync calendar now**. Expect "Created the calendar. Firm calendar synced: N added…".
+2. Press it again. Expect "The firm calendar is up to date." If it instead adds the same events again, or stops with the "marker" message, **switch the calendar off** and tell the developer: the query is not answered as expected.
+3. Add an event of your own to the calendar in Outlook, then press the button again. Your event must still be there afterwards.
+4. Delete one Oakportal event in Outlook and press the button: it must come back.
+
+Only after steps 1 to 4 pass should the calendar stay switched on.
 
 ## 5. SharePoint: write access to one site (Sites.Selected)
 
@@ -116,6 +131,11 @@ Pages: https://learn.microsoft.com/en-us/entra/identity-platform/reply-url and h
 1. In the app registration open **Authentication > Add a platform > Web** and add the redirect URI `https://staff.firm.example/auth/microsoft/callback` (your staff site's address, then `/auth/microsoft/callback`).
 2. Microsoft only accepts `https` redirect addresses, except for localhost during development. **The staff site must be served over HTTPS before this works**, and Oakportal will not let you switch sign-in on until it is.
 3. Existing active staff can sign in with Microsoft; people who are not already staff in Oakportal cannot. Password sign-in stays.
+4. Enter the **Tenant ID** as the GUID (Entra admin centre > Overview), not a domain name such as `firm.onmicrosoft.com`: Oakportal will not save sign-in on with a domain name, because Microsoft's tokens name the tenant by its GUID. (A connector saved earlier with sign-in on and a domain name keeps working for mail and calendar, but sign-in is treated as off for it until you enter the GUID.)
+5. **The first link:** a staff member's Oakportal email must be the same as their Microsoft sign-in name (user principal name, for example `alice@firm.example`). At their first Microsoft sign-in Oakportal matches them by that name and stores their Microsoft account id; from then on the account id is what identifies them, so a later change of name does not matter. The email address inside the token is not used for this.
+6. Only the tenant's own members can sign in: **guest accounts are refused**.
+7. Sign-in works for a person who is an active member of a workspace that switched sign-in on; a workspace that has not switched it on is not affected by another workspace's switch. A person who signed in with Microsoft cannot switch into a workspace that has not switched it on; they sign in with their password to open it.
+8. If someone's Microsoft account was deleted and made again (it has a new account id), they are refused until an admin opens **Setup > Users > Edit** and chooses **Unlink Microsoft account**; their next sign-in then links again by their sign-in name.
 
 ## 7. Enter the values in Oakportal
 
@@ -128,7 +148,7 @@ Setup > Connectors > Add connector > **Microsoft 365** (admin only).
 | Site ID, Library ID | From step 5 (leave both empty if you do not use SharePoint) |
 | File signed copies to SharePoint | Tick to turn SharePoint on (needs the Site ID); off by default |
 | Mailbox address | `office@firm.example` |
-| Send email from this mailbox | Tick to send all Oakportal email through it (`MAIL_MODE=outbox` still forces the local outbox) |
+| Send email from this mailbox | Tick to send all Oakportal email through it (`MAIL_MODE=outbox` still forces the local outbox). The connector must be enabled, and be the default Microsoft 365 connector when you have more than one enabled (use **Make default** under Status). With only one enabled, it is used without that. **Send a test email to me** only sends when real mail would use this connector, so a pass means real mail goes through Graph |
 | Read the mailbox into Communication, Look back (days) | Tick to read it; how far back the first read goes (1 to 365, default 30) |
 | Put deadlines and task due dates in the firm calendar, Calendar name | Tick to use it; default name "Oakportal deadlines" |
 | Let staff sign in with Microsoft 365 | Tick when the staff site is on HTTPS and step 6 is done |
