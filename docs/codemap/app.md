@@ -2133,3 +2133,5 @@ src/app/(staff)/setup/about/actions/check-updates-action.test.ts — Tests: the 
 src/app/(staff)/setup/about/actions/check-updates-action.ts — Check now server action
 src/app/(staff)/_shared/form-summary-lines.bugs.test.ts — Property tests that form summary lines never repeat or lose a message (fixed bugs)
 src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps an email typed before the page finished loading
+src/app/(staff)/setup/connectors/_components/SyncCalendarButton.tsx — "Sync calendar now" button and its result line on the Microsoft 365 connector
+src/app/(staff)/setup/connectors/actions/sync-firm-calendar-action.ts — Server action: runs one firm calendar sync for a connector and returns the result line

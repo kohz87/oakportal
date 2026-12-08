@@ -5,6 +5,7 @@ import { deadlinesReconcileJob } from "./jobs/deadlines-reconcile";
 import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { esigningExpiryJob } from "./jobs/esigning-expiry";
 import { esigningRemindersJob } from "./jobs/esigning-reminders";
+import { firmCalendarSyncJob } from "./jobs/firm-calendar-sync";
 import { formsCleanupJob } from "./jobs/forms-cleanup";
 import { mailboxSyncJob } from "./jobs/mailbox-sync";
 import { taskStagesAdvanceJob } from "./jobs/task-stages-advance";
@@ -33,4 +34,6 @@ export function registerCoreJobs(): void {
   if (!getJob("workspace-backups")) registerJob("workspace-backups", "*/15 * * * *", workspaceBackupsJob);
   // Every 15 minutes: reads the shared mailbox (Inbox and Sent Items) into Communication, where the Microsoft 365 connector has Read email on.
   if (!getJob("mailbox-sync")) registerJob("mailbox-sync", "*/15 * * * *", mailboxSyncJob);
+  // Every 30 minutes: puts open deadlines and task due dates on the firm calendar of workspaces that switched it on.
+  if (!getJob("firm-calendar-sync")) registerJob("firm-calendar-sync", "*/30 * * * *", firmCalendarSyncJob);
 }

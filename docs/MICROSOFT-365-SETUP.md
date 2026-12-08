@@ -83,6 +83,17 @@ Notes from the page and where this guide had to choose:
 - The read happens every 15 minutes in the background and on **Sync now**. Deleting mail in Outlook does not delete the record in Oakportal.
 - Oakportal creates its own calendar ("Oakportal deadlines") inside this mailbox. Staff add it in Outlook once the mailbox owner shares that calendar with them (this part is Outlook, not Oakportal, and is not covered by the pages above).
 
+### First live check of the firm calendar (before you switch it on)
+
+Oakportal finds its own events in the calendar with a Microsoft Graph query that has **not yet been run against a real mailbox**. The page that documents it (https://learn.microsoft.com/en-us/graph/api/singlevaluelegacyextendedproperty-get) shows the filter on a list of events but shows `$expand` only on a single event. Oakportal stops, and changes nothing, if Graph answers without the marker it needs (the message says "did not return the marker"). Check this once with a test mailbox or a test calendar first:
+
+1. Turn on "Put deadlines and task due dates in the firm calendar" for the connector and press **Sync calendar now**. Expect "Created the calendar. Firm calendar synced: N added…".
+2. Press it again. Expect "The firm calendar is up to date." If it instead adds the same events again, or stops with the "marker" message, **switch the calendar off** and tell the developer: the query is not answered as expected.
+3. Add an event of your own to the calendar in Outlook, then press the button again. Your event must still be there afterwards.
+4. Delete one Oakportal event in Outlook and press the button: it must come back.
+
+Only after steps 1 to 4 pass should the calendar stay switched on.
+
 ## 5. SharePoint: write access to one site (Sites.Selected)
 
 Pages: https://learn.microsoft.com/en-us/graph/permissions-selected-overview and https://learn.microsoft.com/en-us/graph/api/site-post-permissions
