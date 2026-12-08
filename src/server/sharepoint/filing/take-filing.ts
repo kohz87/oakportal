@@ -18,5 +18,6 @@ export async function takeFiling(ctx: Ctx, id: string, now: Date): Promise<Esign
   if (taken.count !== 1) return "lost";
   const row = await scoped.esigningSharePointFiling.findFirst({ where: { id, claimToken } });
   if (!row) return "lost";
-  return (await closeStaleGeneratedFiling(ctx, row)) ? "stale" : row;
+  const stale = await closeStaleGeneratedFiling(ctx, row);
+  return stale === "closed" || stale === "review" ? "stale" : row;
 }

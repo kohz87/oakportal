@@ -25,4 +25,9 @@ describe("SharePointFilingCard", () => {
     expect((html.match(/retry-only/g) ?? []).length).toBe(1);
     expect(renderToStaticMarkup(<SharePointFilingCard rows={rows} canEdit={false} />)).not.toContain("retry");
   });
+
+  it("says how many more filings are open than the list shows", () => {
+    expect(renderToStaticMarkup(<SharePointFilingCard rows={[row({})]} canEdit more={3} />)).toContain("and 3 more");
+    expect(renderToStaticMarkup(<SharePointFilingCard rows={[row({})]} canEdit />)).not.toContain("more");
+  });
 });

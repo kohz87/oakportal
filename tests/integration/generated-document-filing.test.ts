@@ -329,7 +329,7 @@ describe("stale filings", () => {
 
 describe("Retry after the company's folder was lost", () => {
   it("points the filing at the folder the company is linked to now, and forgets the old destination", async () => {
-    const { staff, drive } = await setup("gf-relink");
+    const { staff, drive, system } = await setup("gf-relink");
     const doc = await finalised(staff, "Relinked");
     const where = { workspaceId: staff.workspaceId, generatedDocumentId: doc.id };
     await db.esigningSharePointFiling.updateMany({ where, data: { status: "REVIEW_REQUIRED", lastError: "The company's folder is no longer in SharePoint.", targetFileName: "old.pdf", resolvedDestinationId: "old-folder", resolvedDestinationDriveId: "old-drive" } });
@@ -340,6 +340,12 @@ describe("Retry after the company's folder was lost", () => {
     const after = await db.esigningSharePointFiling.findFirstOrThrow({ where });
     expect(after).toMatchObject({ status: "PENDING", intendedCompanyFolderId: fresh.id, targetFileName: null, resolvedDestinationId: null, resolvedDestinationDriveId: null });
     expect(after.intendedCompanyFolderId).not.toBe(before.intendedCompanyFolderId);
+    // The audit entry of the Retry says the filing was pointed at another folder, and the next run files it there.
+    const entry = await db.auditLog.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_SHAREPOINT_FILING_RETRIED" } });
+    expect(entry.after).toMatchObject({ intendedCompanyFolderId: fresh.id });
+    expect(entry.before).toMatchObject({ intendedCompanyFolderId: before.intendedCompanyFolderId });
+    expect(await runSharePointFilings(system)).toEqual({ filed: 1, failed: 0 });
+    expect(drive.find(drive.folderAt("Clients/Kopi Lane Holdings (new folder)/Generated documents/" + YEAR)!.id, "Relinked.pdf")).toBeDefined();
   });
 });
 
@@ -426,6 +432,9 @@ describe("the one-source rule", () => {
     const envelopeDocument = await db.esigningEnvelopeDocument.create({ data: { workspaceId: staff.workspaceId, envelopeId: envelope.id, sourceKind: "UPLOAD", storedFileId: row!.sourceStoredFileId, fileName: "E.pdf", originalHash: "h", pageCount: 1, sortOrder: 0, fileSize: 1 } });
     await expect(db.esigningSharePointFiling.create({ data: { ...base, generatedRevision: 9, envelopeId: envelope.id, envelopeDocumentId: envelopeDocument.id } })).rejects.toThrow(/one_source_check/);
     await expect(db.esigningSharePointFiling.create({ data: { ...base, generatedRevision: 9, generatedDocumentId: null } })).rejects.toThrow(/one_source_check/);
+    // The revision and the stored PDF are part of the rule too: a row without either is refused.
+    await expect(db.esigningSharePointFiling.create({ data: { ...base, generatedRevision: null } })).rejects.toThrow(/one_source_check/);
+    await expect(db.esigningSharePointFiling.create({ data: { ...base, generatedRevision: 9, sourceStoredFileId: null } })).rejects.toThrow(/one_source_check/);
     expect(doc.id).toBe(row!.generatedDocumentId);
   });
 });

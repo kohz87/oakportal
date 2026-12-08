@@ -16,8 +16,9 @@ export interface FilingDestination {
   rerouted: boolean;
 }
 
-// The folder a copy goes into, made as far as it is missing. The year is the last part of the path kept when the filing was queued. A company
-// folder that has been deleted in SharePoint does not lose the copy: it goes to Ad hoc signing, and the filing says why (COMPANY_FOLDER_UNAVAILABLE).
+// The folder a copy goes into, made as far as it is missing. The year is the last part of the path kept when the filing was queued. A signed copy's company
+// folder that has been deleted in SharePoint, or is in another library than the one now set up, does not lose the copy: it goes to Ad hoc signing, and the filing says why
+// (COMPANY_FOLDER_UNAVAILABLE). A generated document goes to a person instead.
 // The library now set up must be the one the filing was queued for (a library set at queue time is kept in orphanDriveId, the company's in
 // intendedCompanyDriveId), so a changed setting never sends a copy to a library nobody chose for it.
 export async function resolveFilingDestination(access: DriveAccess, row: EsigningSharePointFiling): Promise<FilingDestination> {
@@ -30,11 +31,11 @@ export async function resolveFilingDestination(access: DriveAccess, row: Esignin
   const segments = filingFolderSegments(row);
   if (row.orphanDriveId !== "" && row.orphanDriveId !== access.driveId) throw new FilingNeedsReview("The library now set up is not the one this filing was queued for. Retry sends it to the library now set up.");
   if (row.destinationKind === "INTENDED" && row.intendedCompanyFolderId) {
-    if (row.intendedCompanyDriveId !== access.driveId) throw new FilingNeedsReview("The company folder is in another library than the one now set up.");
-    const company = await getDriveItem(access, row.intendedCompanyFolderId);
+    // A company folder in another library than the one now set up counts as gone: it is not looked up there.
+    const company = row.intendedCompanyDriveId === access.driveId ? await getDriveItem(access, row.intendedCompanyFolderId) : null;
     if (company?.folder) return await destinationOf(await ensureFolderPath(access, company.id, segments), false);
     // A generated document is never filed under Ad hoc signing: a person decides when its company's folder is gone.
-    if (row.generatedDocumentId) throw new FilingNeedsReview("The company's folder is no longer in SharePoint. Link the company to a folder again, then Retry.");
+    if (row.generatedDocumentId) throw new FilingNeedsReview("The company's folder is no longer in SharePoint, or is in another library than the one now set up. Link the company to a folder again, then Retry.");
     return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, segments[segments.length - 1]]), true);
   }
   if (row.generatedDocumentId) throw new FilingNeedsReview("This filing has no company folder to go into.");

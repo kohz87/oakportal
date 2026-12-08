@@ -3,6 +3,7 @@ import { countNoun } from "@/lib/labels/count-noun";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, PermissionError, ValidationError } from "@/lib/errors";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
@@ -65,7 +66,6 @@ export async function activateAgreement(
       data: { activationStatus: "PROCESSING", activationSource: source, activationClaimedAt: now, activationAttemptCount: { increment: 1 } },
     });
     if (claimed.count !== 1) throw new ConflictError("This agreement is already being activated.");
-    if (letterFiling) await tx.esigningSharePointFiling.createMany({ data: [letterFiling], skipDuplicates: true });
     for (const item of agreement.items) {
       for (const link of item.entityLinks) {
         const companyId = link.agreementEntity.companyId;
@@ -114,6 +114,24 @@ export async function activateAgreement(
       after: { status: "EFFECTIVE", clientServices: clientServiceIds.length },
     });
   });
+  // Queued only after the activation has committed, so a failure here (the connector or company gone since it was planned) can never undo the activation.
+  if (letterFiling) {
+    try {
+      await scoped.$transaction(async (tx) => {
+        const queued = await tx.esigningSharePointFiling.createMany({ data: [letterFiling], skipDuplicates: true });
+        if (queued.count === 0) return;
+        await writeAudit(tx, ctx, {
+          action: "ESIGNING_SHAREPOINT_FILING_QUEUED",
+          resource: "generation",
+          resourceId: agreement.generatedDocumentId,
+          summary: "Queued the finalised letter of the service agreement for SharePoint, as the agreement was activated",
+          after: { agreementId: agreement.id },
+        });
+      });
+    } catch (err) {
+      logUnexpectedError("Queueing the SharePoint filing of an activated letter failed", err);
+    }
+  }
   for (const clientServiceId of clientServiceIds) {
     await triggerDeadlineReconcile(ctx.workspaceId, { clientServiceId });
   }

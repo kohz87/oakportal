@@ -1,8 +1,8 @@
 import type { EsigningSharePointFilingStatus } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
-import { MIGRATED_FILING_NOTE_START } from "@/lib/sharepoint/migrated-filing-note";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { FILING_LIST_LIMIT, openFilingWhere } from "./open-filing-where";
 
 export interface FilingListRow {
   id: string;
@@ -19,18 +19,15 @@ export interface FilingListRow {
   error: string | null;
 }
 
-const OPEN: EsigningSharePointFilingStatus[] = ["PENDING", "PROCESSING", "FAILED_RETRYABLE", "FAILED_PERMANENT", "REVIEW_REQUIRED"];
-const SHOWN = 50;
-
 // The signed copies and finalised generated documents still on their way to SharePoint or stuck: waiting, being filed, waiting for another try, given up, or needing a person. Filed
-// ones and ones a person already resolved are not listed. For staff who can read e-signing.
+// ones and ones a person already resolved are not listed. Only the first FILING_LIST_LIMIT are shown, the ones that need a person first, so waiting ones never push them out of
+// view (countUnlistedSharePointFilings says how many are left out). For staff who can read e-signing.
 export async function listSharePointFilings(ctx: Ctx): Promise<FilingListRow[]> {
   await requirePermission(ctx, "esigning", "read");
-  const rows = await getScopedDb(ctx).esigningSharePointFiling.findMany({
-    where: { status: { in: OPEN }, resolvedAt: null, OR: [{ lastError: null }, { NOT: { lastError: { startsWith: MIGRATED_FILING_NOTE_START } } }] },
-    orderBy: { createdAt: "asc" },
-    take: SHOWN,
-  });
+  const filings = getScopedDb(ctx).esigningSharePointFiling;
+  const stuck = await filings.findMany({ where: { AND: [openFilingWhere(), { status: { in: ["REVIEW_REQUIRED", "FAILED_PERMANENT"] } }] }, orderBy: { createdAt: "asc" }, take: FILING_LIST_LIMIT });
+  const others = stuck.length >= FILING_LIST_LIMIT ? [] : await filings.findMany({ where: { AND: [openFilingWhere(), { status: { in: ["PENDING", "PROCESSING", "FAILED_RETRYABLE"] } }] }, orderBy: { createdAt: "asc" }, take: FILING_LIST_LIMIT - stuck.length });
+  const rows = [...stuck, ...others];
   return rows.map((row) => ({
     id: row.id,
     envelopeId: row.envelopeId,

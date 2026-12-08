@@ -1258,7 +1258,7 @@ src/lib/sharepoint/start-upload-session.ts — startUploadSession(): opens an up
 src/lib/sharepoint/upload-file-in-session.ts — uploadFileInSession(): a new file through an upload session at every size; clash gives null, a vanished session starts over once, an abandoned one is cancelled
 src/lib/sharepoint/company-folder-search-term.ts — companyFolderSearchTerm(): the company name without Pte. Ltd. and the like (Oakcloud's rule)
 src/lib/sharepoint/create-child-folder.ts — createChildFolder(): makes a folder (conflictBehavior fail) or returns the one already there
-src/lib/sharepoint/download-drive-item.ts — downloadDriveItem(): a file's bytes through Graph's 302, the download address called without a token, size capped
+src/lib/sharepoint/download-drive-item.ts — downloadDriveItem(): a file's bytes through Graph's 302, the download address called without a token, read with a running count and stopped at the size cap whatever the host declares
 src/lib/sharepoint/drive-access.ts — type: a Graph token and the library's drive ID
 src/lib/sharepoint/drive-item-types.ts — type: the driveItem fields Oakportal reads
 src/lib/sharepoint/drive-items-path.ts — driveItemsPath(): the Graph path of one item by IDs
@@ -1271,7 +1271,7 @@ src/lib/sharepoint/list-child-items.ts — listChildItems(): the items in a fold
 src/lib/sharepoint/resolve-drive-id.ts — resolveDriveId(): the connector's Library ID looked up through the site (another site's ID is refused), or the site's default library
 src/lib/sharepoint/safe-item-name.ts — safeItemName(): a folder or file name SharePoint accepts (refused characters become -, no trailing period, blocked names changed, cut by whole characters)
 src/lib/sharepoint/sharepoint-constants.ts — folder names (Signed documents, Ad hoc signing, Generated documents), name-clash limit, listing limits and filing retry limits
-src/lib/sharepoint/sharepoint-drive.test.ts — folders, upload sessions that never replace, clashes at the last fragment, resume after a lost answer or lost session, cancelling, name clashes, lost answers, download without a token, the picker's root check (fake drive)
+src/lib/sharepoint/sharepoint-drive.test.ts — folders, upload sessions that never replace, clashes at the last fragment, resume after a lost answer or lost session, cancelling, name clashes, lost answers, download without a token and stopped at the cap with no length, the picker's root check (fake drive)
 src/lib/sharepoint/sharepoint-names.test.ts — safe names (blocked names, emoji cuts), path limit, search term, suffixed names, https links, backoff
 src/lib/sharepoint/squash-name.ts — squashName(): a name for comparing only
 src/lib/sharepoint/suffixed-file-name.ts — suffixedFileName(): "Deed (2).pdf" for the second try

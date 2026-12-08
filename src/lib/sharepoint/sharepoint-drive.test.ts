@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectAllScripted } from "../../../tests/helpers/fake-graph/expect-all-scripted";
 import { DOWNLOAD_HOST } from "../../../tests/helpers/fake-drive/fake-drive-get";
 import { FAKE_APP_ID } from "../../../tests/helpers/fake-drive/fake-app-id";
@@ -257,6 +257,28 @@ describe("downloadDriveItem", () => {
     await expect(downloadDriveItem(access, file.id, 10)).rejects.toMatchObject({ status: 413 });
     fake.on("GET", "/drives/drive-1/items/odd/content", { status: 302, headers: { Location: "http://plain.example/x" } });
     await expect(downloadDriveItem(access, "odd", 1000)).rejects.toThrow(/not an https address/);
+  });
+
+  it("stops reading soon after the limit when the host sends no length", async () => {
+    const { drive, fake } = installFakeDrive();
+    const file = drive.addFile(drive.rootId, "In.pdf", bytes(5));
+    const graphFetch = fake.fetch;
+    let pulled = 0;
+    const chunk = 1000;
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!String(input).startsWith(DOWNLOAD_HOST)) return graphFetch(input, init);
+      // A stream of 100 pieces and no Content-Length: reading it all would pull 100 times.
+      const body = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          pulled++;
+          if (pulled > 100) controller.close();
+          else controller.enqueue(new Uint8Array(chunk));
+        },
+      });
+      return Promise.resolve(new Response(body, { status: 200 }));
+    });
+    await expect(downloadDriveItem(access, file.id, 2500)).rejects.toMatchObject({ status: 413 });
+    expect(pulled).toBeLessThan(10);
   });
 });
 

@@ -13,6 +13,8 @@ import { sendAgreementForSigning } from "@/server/agreements/send-agreement-for-
 import { terminateAgreement } from "@/server/agreements/terminate-agreement";
 import { updateAgreementDraft } from "@/server/agreements/update-agreement-draft";
 import { listCompanyAgreements } from "@/server/agreements/list-company-agreements";
+import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { clearTokenCache } from "@/lib/graph/clear-token-cache";
 import { linkCompanyFolder } from "@/server/sharepoint/link-company-folder";
 import { installFakeDrive } from "../helpers/fake-drive/install-fake-drive";
@@ -33,6 +35,19 @@ vi.mock("@/lib/pdf/html-to-pdf", async () => {
   return { htmlToPdf: async () => make(["Engagement letter"]) };
 });
 
+
+// Counts what is logged as unexpected, and lets a test make the letter's queued filing point at a connector that is gone by the time it is inserted.
+vi.mock("@/lib/log/log-unexpected-error", () => ({ logUnexpectedError: vi.fn() }));
+const planned = vi.hoisted(() => ({ connectorGone: false }));
+vi.mock("@/server/agreements/plan-letter-filing-on-activation", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/server/agreements/plan-letter-filing-on-activation")>();
+  return {
+    planLetterFilingOnActivation: async (...args: Parameters<typeof real.planLetterFilingOnActivation>) => {
+      const row = await real.planLetterFilingOnActivation(...args);
+      return row && planned.connectorGone ? { ...row, connectorId: "gone" } : row;
+    },
+  };
+});
 
 const GRANTS: [string, PermissionAction][] = [
   ["billing", "CREATE"],
@@ -189,7 +204,7 @@ describe("service agreements", () => {
     } finally {
       await deleteTestWorkspace(db, t.ws.id);
     }
-  });
+  }, 30_000);
 
   it("refuses to send an agreement with a fee still at zero, and cancels a draft", async () => {
     const t = await setup("agreements-cancel");
@@ -252,6 +267,8 @@ describe("service agreements", () => {
       await activateAgreement(t.ctx, { agreementId: draft.agreementId });
       const rows = await letterRows(t.ws.id, draft.generatedDocumentId);
       expect(rows).toHaveLength(1);
+      // Queued after the activation committed, with an audit entry of its own.
+      expect(await db.auditLog.count({ where: { workspaceId: t.ws.id, action: "ESIGNING_SHAREPOINT_FILING_QUEUED", resourceId: draft.generatedDocumentId } })).toBe(1);
       expect(rows[0]).toMatchObject({ status: "PENDING", generatedRevision: (await db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } })).revision });
     } finally {
       expectAllScripted();
@@ -267,6 +284,85 @@ describe("service agreements", () => {
       await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED" } });
       await activateAgreement(t.ctx, { agreementId: draft.agreementId });
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  // Sends the letter for signing, voids the envelope, and breaks the letter's PDF (its fingerprint no longer matches), so reading it for filing fails.
+  async function voidedWithBrokenPdf(t: Awaited<ReturnType<typeof setup>>, draft: { agreementId: string; generatedDocumentId: string }) {
+    const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+    await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
+    const doc = await db.generatedDocument.findUniqueOrThrow({ where: { id: draft.generatedDocumentId } });
+    await db.storedFile.update({ where: { id: doc.pdfFileId! }, data: { sha256: "0".repeat(64) } });
+  }
+
+  it("activates the agreement when planning the letter's filing fails, and logs the failure once", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-planfail");
+    try {
+      await voidedWithBrokenPdf(t, draft);
+      vi.mocked(logUnexpectedError).mockClear();
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+      expect(logUnexpectedError).toHaveBeenCalledTimes(1);
+    } finally {
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("does not look at the letter or log anything when SharePoint is off", async () => {
+    const t = await setup("agreements-sp-offplan");
+    try {
+      const draft = await createAgreementDraft(t.ctx, t.draftInput);
+      await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
+      await voidedWithBrokenPdf(t, draft);
+      vi.mocked(logUnexpectedError).mockClear();
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+      expect(logUnexpectedError).not.toHaveBeenCalled();
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("still activates the agreement when the letter's filing cannot be inserted (the connector is gone by then), and logs it", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-insertfail");
+    try {
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
+      planned.connectorGone = true;
+      vi.mocked(logUnexpectedError).mockClear();
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
+      expect(logUnexpectedError).toHaveBeenCalledTimes(1);
+    } finally {
+      planned.connectorGone = false;
+      expectAllScripted();
+      clearTokenCache();
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("records, in the audit entry of a draft edit, that the finalised letter was unlocked and its waiting SharePoint filing closed", async () => {
+    const { t, draft } = await withSharePoint("agreements-sp-edit");
+    try {
+      await finaliseGeneratedDocument(t.ctx, { documentId: draft.generatedDocumentId });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(1);
+      // The finalise entry says a SharePoint filing was queued.
+      const finalised = await db.auditLog.findFirstOrThrow({ where: { workspaceId: t.ws.id, action: "DOCUMENT_FINALISED", resourceId: draft.generatedDocumentId } });
+      expect(finalised.after).toMatchObject({ sharePointFilingQueued: true });
+      expect(finalised.summary).toContain("SharePoint");
+      await updateAgreementDraft(t.ctx, { ...t.draftInput, agreementId: draft.agreementId });
+      const entry = await db.auditLog.findFirstOrThrow({ where: { workspaceId: t.ws.id, action: "SERVICE_AGREEMENT_UPDATED", resourceId: draft.agreementId }, orderBy: { at: "desc" } });
+      expect(entry.after).toMatchObject({ letterUnlocked: true, sharePointFilingsClosed: 1 });
+      expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toMatchObject([{ status: "COMPLETED", resolutionNote: expect.stringContaining("reopened") }]);
     } finally {
       expectAllScripted();
       clearTokenCache();

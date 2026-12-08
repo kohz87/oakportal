@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MoreMenu, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
+import { sharePointPickerKey } from "./share-point-picker-key";
 import { SharePointPicker } from "./SharePointPicker";
 import { SourceSeg } from "./SourceSeg";
 import { UploadDropZone } from "./UploadDropZone";
@@ -60,7 +61,7 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
       {source === "upload" ? (
         <UploadDropZone busy={props.busy} onUpload={props.onUpload} />
       ) : source === "sharepoint" ? (
-        <SharePointPicker envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
+        <SharePointPicker key={sharePointPickerKey(props.companyId)} envelopeId={props.envelopeId} companyId={props.companyId} busy={props.busy} onAdd={props.onAddSharePoint} />
       ) : (
         <>
           {searching && sourceRows.length > LONG_FROM ? (
