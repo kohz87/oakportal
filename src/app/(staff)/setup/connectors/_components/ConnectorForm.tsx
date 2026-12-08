@@ -13,6 +13,7 @@ import { ConnectorDefaultButton } from "./ConnectorDefaultButton";
 import { ConnectorEnabledButton } from "./ConnectorEnabledButton";
 import { ConnectorFieldsByType } from "./ConnectorFieldsByType";
 import { ConnectorTestButton } from "./ConnectorTestButton";
+import { SyncCalendarButton } from "./SyncCalendarButton";
 
 // The types a person can add from the drawer. Accounting and file storage are not set up here yet.
 const ADDABLE_TYPES: readonly ConnectorType[] = ["AI", "SMTP", "SHAREPOINT", "MAS_RATES", "ACRA", "SCREENING"];
@@ -74,6 +75,13 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel, redire
             lastStatus={connector.lastTestStatus}
             lastMessage={connector.lastTestMessage}
           />
+          {connector.type === "SHAREPOINT" && connector.status === "ENABLED" && connector.values.calendarEnabled === true ? (
+            <>
+              <h3>Firm calendar</h3>
+              <p className="foot-note">Uses the saved settings. Open deadlines and task due dates (next 180 days) go to the calendar of the shared mailbox.</p>
+              <SyncCalendarButton connectorId={connector.id} />
+            </>
+          ) : null}
         </section>
       ) : null}
     </form>

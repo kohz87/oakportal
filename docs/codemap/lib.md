@@ -191,6 +191,7 @@ src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset token
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
 src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
 src/lib/jobs/register-core-jobs.ts — Registers the built-in jobs (safe to call twice)
@@ -1217,3 +1218,5 @@ src/lib/templates/escaping.invariants.test.ts — Escaping invariants: HTML, lin
 src/lib/permissions/permissions.invariants.test.ts — Seeded role invariants for every role pair, and own-property lookups
 src/lib/labels/labels.invariants.test.ts — Label invariants for every database enum value, and counts with nouns
 src/lib/ids/identity.invariants.test.ts — Invariants of ids, tokens, encryption at rest and typed contact details
+src/lib/jobs/jobs/firm-calendar-sync.test.ts — The job syncs each workspace as the system, sums the changes, logs a failing workspace without a token and goes on
+src/lib/jobs/jobs/firm-calendar-sync.ts — Job (every 30 minutes): updates the firm calendar of each workspace that has the Microsoft 365 calendar on

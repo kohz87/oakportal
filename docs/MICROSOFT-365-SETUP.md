@@ -77,7 +77,22 @@ Notes from the page and where this guide had to choose:
 - The page's own example scope uses a custom attribute, and recommends an administrative unit where you can use one. The `PrimarySmtpAddress` filter for a single mailbox comes from Microsoft's list of filterable recipient properties (https://learn.microsoft.com/en-us/powershell/exchange/recipientfilter-properties), which recommends the same filter shape for one address.
 - A change can take **30 minutes to 2 hours** to take effect (the page says so). `Test-ServicePrincipalAuthorization` ignores that wait, so use it to check the setting and the Oakportal connection test to check that Microsoft has caught up.
 - The shared mailbox must exist already. Whether it needs a licence for mail and calendar use was not confirmed by the pages read for this guide: check with Microsoft or your reseller.
+- **The first real mailbox read must confirm that message delta works with the scoped role.** Microsoft's message delta page lists `Mail.ReadBasic.All` as the least privileged application permission (https://learn.microsoft.com/en-us/graph/api/message-delta), and the Exchange role `Application Mail.ReadBasic` scoped to one mailbox is this guide's matching choice; no page read for this guide shows delta running under a scoped role. If **Sync now** on the Communication page says "The app may not read this mailbox" (a 403 from delta), the role, the scope or the 30 minute to 2 hour wait is the first thing to check. The connection test only lists one inbox message, so it can pass while delta is still refused.
+- Message delta with a received-time filter (how the first read limits itself to the look-back days) returns at most 5,000 messages according to Microsoft (https://learn.microsoft.com/en-us/graph/delta-query-messages). On a very busy mailbox a long look-back can therefore come up short; use fewer days.
+- An email address added to a company or contact after a read does not pick up earlier mail: the read has already moved past it, and mail that matched no known address is not kept. Mail from then on is picked up. There is no way yet to force a new look-back from the app; the only workaround is for a developer to clear the saved place of the folders (the `deltaLink` of the connector's `MailboxSyncState` rows). Saving the connector with a different shared mailbox does clear it, so the new mailbox is read from the look-back window.
+- The read happens every 15 minutes in the background and on **Sync now**. Deleting mail in Outlook does not delete the record in Oakportal.
 - Oakportal creates its own calendar ("Oakportal deadlines") inside this mailbox. Staff add it in Outlook once the mailbox owner shares that calendar with them (this part is Outlook, not Oakportal, and is not covered by the pages above).
+
+### First live check of the firm calendar (before you switch it on)
+
+Oakportal finds its own events in the calendar with a Microsoft Graph query that has **not yet been run against a real mailbox**. The page that documents it (https://learn.microsoft.com/en-us/graph/api/singlevaluelegacyextendedproperty-get) shows the filter on a list of events but shows `$expand` only on a single event. Oakportal stops, and changes nothing, if Graph answers without the marker it needs (the message says "did not return the marker"). Check this once with a test mailbox or a test calendar first:
+
+1. Turn on "Put deadlines and task due dates in the firm calendar" for the connector and press **Sync calendar now**. Expect "Created the calendar. Firm calendar synced: N added…".
+2. Press it again. Expect "The firm calendar is up to date." If it instead adds the same events again, or stops with the "marker" message, **switch the calendar off** and tell the developer: the query is not answered as expected.
+3. Add an event of your own to the calendar in Outlook, then press the button again. Your event must still be there afterwards.
+4. Delete one Oakportal event in Outlook and press the button: it must come back.
+
+Only after steps 1 to 4 pass should the calendar stay switched on.
 
 ## 5. SharePoint: write access to one site (Sites.Selected)
 

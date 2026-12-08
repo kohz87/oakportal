@@ -45,6 +45,8 @@ describe("toCommunicationRows", () => {
       outbound: true,
       subject: "Bank statements",
       summary: "Called about the October statements.",
+      webUrl: null,
+      fromMailbox: false,
     });
   });
 
@@ -58,6 +60,7 @@ describe("toCommunicationRows", () => {
     expect(call?.loggedBy).toBe("Mei Ling Tan");
     expect(call?.manual).toBe(true);
     expect(mail?.manual).toBe(false);
+    expect(mail?.webUrl).toBeNull();
   });
 
   it("marks only calls, meetings and notes as editable, and carries the edit note", () => {
@@ -94,5 +97,25 @@ describe("toCommunicationRows", () => {
     const [row] = toCommunicationRows([{ ...base, body: "word ".repeat(100) }], new Map());
     expect(row?.summary.length).toBe(140);
     expect(row?.summary.endsWith("…")).toBe(true);
+  });
+});
+
+describe("an email read from the shared mailbox", () => {
+  const mailbox: CommunicationSource = {
+    ...base,
+    id: "m1",
+    channel: "EMAIL_CHANNEL",
+    direction: "OUTBOUND",
+    body: "",
+    fromEmail: "office@firm.example",
+    externalMessageId: "<id-1@mail.example>",
+    webUrl: "https://outlook.office.com/mail/item/1",
+  };
+
+  it("keeps its Outlook address and shows the mailbox as the sender of a sent email", () => {
+    const [row] = toCommunicationRows([mailbox], new Map());
+    expect(row?.webUrl).toBe("https://outlook.office.com/mail/item/1");
+    expect(row?.from).toBe("office@firm.example");
+    expect(row?.manual).toBe(false);
   });
 });

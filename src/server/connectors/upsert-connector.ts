@@ -16,6 +16,7 @@ import { CONNECTOR_TYPE_LABELS, DEFAULT_PROVIDER, PROVIDER_NAMES } from "./provi
 import { CONNECTOR_VALUE_SCHEMAS } from "./provider-schemas";
 import { listConnectorModelIds } from "./list-connector-model-ids";
 import { loadConnectorRow } from "./load-connector-row";
+import { mailboxOfConfig } from "./mailbox-of-config";
 import { mergeConnectorValues } from "./merge-connector-values";
 import { readConnectorConfig } from "./read-connector-config";
 import { redactConnectorConfig } from "./redact-connector-config";
@@ -69,6 +70,13 @@ export async function upsertConnector(ctx: Ctx, input: unknown): Promise<Connect
           });
         }
       }
+    }
+    // A saved link belongs to the old mailbox, so a new address starts its folders again from the look-back window.
+    if (existingRow && req.type === "SHAREPOINT" && mailboxOfConfig(savedConfig) !== mailboxOfConfig(stored)) {
+      await tx.mailboxSyncState.updateMany({
+        where: { connectorId: connector.id },
+        data: { deltaLink: null, messagesSeen: 0, messagesLinked: 0, lastSyncedAt: null, lastStatus: null, lastError: null },
+      });
     }
     await writeAudit(tx, ctx, {
       action: existingRow ? "CONNECTOR_UPDATED" : "CONNECTOR_CREATED",
