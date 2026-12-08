@@ -31,9 +31,12 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   });
   const idByName = new Map<string, string>();
   for (const company of named) if (!idByName.has(company.name)) idByName.set(company.name, company.id);
+  const links = sharePoint === null ? [] : await getScopedDb(ctx).companySharePointFolder.findMany({ where: { connectorId: sharePoint.id }, select: { companyId: true, folderName: true } });
+  const linkedFolders = Object.fromEntries(links.map((link) => [link.companyId, link.folderName]));
   return {
     companies,
     sharePointOn: sharePoint !== null,
+    linkedFolders,
     vault: vault.rows.map((row) => ({
       id: row.id,
       // A file whose own name is only a code reads as category, company and date, so the envelope is not titled with a code.

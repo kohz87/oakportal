@@ -93,6 +93,7 @@ tests/integration/mail-graph.test.ts — Mail through the Microsoft 365 connecto
 tests/integration/mail-graph-reminders.test.ts — a Graph send that times out counts as sent in the request and signing reminder jobs: one POST over two runs
 tests/integration/mail-graph-round2.test.ts — draft reminder sends once (reservation, FAILED row, maybe-sent), client email and resend after a maybe-sent Graph send, a workspace without Graph stays on the outbox
 tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
+tests/integration/pick-microsoft-365-connector.test.ts — mail, mailbox, SharePoint and calendar all use the same Microsoft 365 connector (default, else the only enabled one)
 tests/integration/permissions.test.ts — Permission check tests
 tests/integration/rate-limit.test.ts — Tests for rate limiting
 tests/integration/run-job.test.ts — Job runner tests

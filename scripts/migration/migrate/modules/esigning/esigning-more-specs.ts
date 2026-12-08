@@ -30,7 +30,7 @@ export const ESIGNING_MORE_SPECS: TableSpec[] = [
     source: "EsigningSharePointFiling",
     map: SOURCE_ESIGNING_MORE,
     scope: "tenant",
-    rules: queueRules("lastError"),
+    rules: queueRules("lastError", (status) => status !== "COMPLETED"),
   },
   {
     target: "EsigningEmailDelivery",

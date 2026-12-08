@@ -4,6 +4,7 @@ import { db } from "@/lib/db/client";
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { clearTokenCache } from "@/lib/graph/clear-token-cache";
 import { singaporeParts } from "@/lib/time/singapore-parts";
+import { listSharePointFilings } from "@/server/sharepoint/filing/list-sharepoint-filings";
 import { claimFilingRows } from "@/server/sharepoint/filing/claim-filing-rows";
 import { processClaimedFiling } from "@/server/sharepoint/filing/process-claimed-filing";
 import { readStoredFile } from "@/lib/storage/read-file";
@@ -86,6 +87,41 @@ describe("SharePoint is off until an admin switches it on", () => {
     await db.connector.updateMany({ where: { workspaceId: staff.workspaceId }, data: { status: "ENABLED" } });
     expect(await runSharePointFilings(system)).toEqual({ filed: 1, failed: 0 });
     expect(drive.find(adHocYear(drive).id, FILED)).toBeDefined();
+  });
+
+  it("lists a freshly queued filing as waiting", async () => {
+    const { staff } = await setup("spr-listed");
+    installFakeDrive();
+    await completeEnvelope(staff, { withCompany: false });
+    expect(await listSharePointFilings(staff.ctx)).toMatchObject([{ status: "PENDING", error: null }]);
+  });
+
+  it("stops filing the rest of a batch when SharePoint is switched off during the run: they stay waiting, with no try counted", async () => {
+    const { staff, system } = await setup("spr-off-mid");
+    installFakeDrive();
+    await completeEnvelope(staff, { withCompany: false });
+    await completeEnvelope(staff, { withCompany: false });
+    // Switched off after the first claim, before the filing is worked on.
+    const [claimed] = await claimFilingRows(system, new Date(), 1);
+    await db.connector.updateMany({ where: { workspaceId: staff.workspaceId }, data: { status: "DISABLED" } });
+    expect(await processClaimedFiling(system, claimed!)).toBe("failed");
+    expect(await runSharePointFilings(system)).toEqual({ filed: 0, failed: 0 });
+    for (const row of await rowsOf(staff.workspaceId)) expect(row).toMatchObject({ status: "PENDING", attempts: 0, lastError: null, claimToken: null });
+  });
+
+  it("keeps Retry from hitting the file-name index when the connector was replaced and another filing holds the same folder and name", async () => {
+    const { staff } = await setup("spr-retry-name");
+    const { drive } = installFakeDrive();
+    await completeEnvelope(staff, { withCompany: false });
+    await completeEnvelope(staff, { withCompany: false });
+    await db.connector.updateMany({ where: { workspaceId: staff.workspaceId }, data: { isDefault: false } });
+    const fresh = await makeSharePointConnector(staff.workspaceId);
+    const [first, second] = await rowsOf(staff.workspaceId);
+    // The second filing was filed under the new connector, holding the name the first one had been given under the old one.
+    await db.esigningSharePointFiling.update({ where: { id: first!.id }, data: { status: "REVIEW_REQUIRED", resolvedDestinationDriveId: drive.driveId, resolvedDestinationId: "folder-1", targetFileName: FILED } });
+    await db.esigningSharePointFiling.update({ where: { id: second!.id }, data: { connectorId: fresh.id, resolvedDestinationDriveId: drive.driveId, resolvedDestinationId: "folder-1", targetFileName: FILED } });
+    await retrySharePointFiling(staff.ctx, { filingId: first!.id });
+    expect(await db.esigningSharePointFiling.findUniqueOrThrow({ where: { id: first!.id } })).toMatchObject({ status: "PENDING", connectorId: fresh.id, targetFileName: null, resolvedDestinationId: null });
   });
 
   it("sends a filing of a replaced connector to review, and Retry points it at the connector now in use", async () => {
@@ -237,12 +273,12 @@ describe("problems waiting never fixes go to a person at once", () => {
 });
 
 describe("the library and the path", () => {
-  it("looks a set Library ID up through the site, and refuses one that is not the site's", async () => {
+  it("checks a set Library ID against the site's list of libraries, and refuses one that is not the site's", async () => {
     const good = await setup("spr-lib-good", { driveId: "drive-1" });
     const { fake } = installFakeDrive();
     await completeEnvelope(good.staff, { withCompany: false });
     expect(await runSharePointFilings(good.system)).toEqual({ filed: 1, failed: 0 });
-    expect(fake.calls("GET", "/sites/:site/drives/:library")).toHaveLength(1);
+    expect(fake.calls("GET", "/sites/:site/drives")).toHaveLength(1);
 
     const bad = await setup("spr-lib-bad", { driveId: "another-sites-library" });
     await completeEnvelope(bad.staff, { withCompany: false });

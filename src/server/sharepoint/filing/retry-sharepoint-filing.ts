@@ -20,8 +20,8 @@ export async function retrySharePointFiling(ctx: Ctx, input: unknown): Promise<v
     const row = await tx.esigningSharePointFiling.findFirst({ where: { id: filingId } });
     if (!row) throw new NotFoundError("Filing not found.");
     const moved = await tx.esigningSharePointFiling.updateMany({
-      where: { id: filingId, status: { in: ["FAILED_RETRYABLE", "FAILED_PERMANENT", "REVIEW_REQUIRED"] }, NOT: { lastError: { startsWith: MIGRATED_FILING_NOTE_START } } },
-      data: { status: "PENDING", connectorId: connector?.id, orphanDriveId: connector?.values.driveId, attempts: 0, availableAt: new Date(), claimToken: null, leaseExpiresAt: null, lastError: null, lastErrorCode: null, resolvedAt: null, resolvedById: null, resolutionNote: null },
+      where: { id: filingId, status: { in: ["FAILED_RETRYABLE", "FAILED_PERMANENT", "REVIEW_REQUIRED"] }, OR: [{ lastError: null }, { NOT: { lastError: { startsWith: MIGRATED_FILING_NOTE_START } } }] },
+      data: { status: "PENDING", connectorId: connector?.id, orphanDriveId: connector?.values.driveId, ...(connector && connector.id !== row.connectorId ? { targetFileName: null, resolvedDestinationId: null, resolvedDestinationDriveId: null } : {}), attempts: 0, availableAt: new Date(), claimToken: null, leaseExpiresAt: null, lastError: null, lastErrorCode: null, resolvedAt: null, resolvedById: null, resolutionNote: null },
     });
     if (moved.count !== 1) throw new ConflictError("This filing is being worked on, is already filed, or was brought over from Oakcloud.");
     await writeAudit(tx, ctx, {

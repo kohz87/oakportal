@@ -1,5 +1,7 @@
 "use client";
 
+import { singaporeParts } from "@/lib/time/singapore-parts";
+import { filingFolderText } from "../_lib/filing-folder-text";
 import { AccessExpiryCard } from "./AccessExpiryCard";
 import { CompletionCard } from "./CompletionCard";
 import { DeliveryMethodCard } from "./DeliveryMethodCard";
@@ -12,7 +14,7 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
   const { state, pickers } = ctl;
   const delivery = state.delivery;
   const change = (patch: Partial<typeof delivery>) => ctl.update({ delivery: { ...delivery, ...patch } });
-  const folder = state.companyName ? "Clients › " + state.companyName + " › Signed documents › 2026" : "Ad hoc signing › 2026";
+  const folder = filingFolderText({ companyId: state.companyId, linkedFolders: pickers.linkedFolders, year: singaporeParts(new Date()).year });
   const withoutEmail = state.signers.filter((signer) => !signer.email).map((signer) => signer.name);
   return (
     <div className="row">

@@ -24,7 +24,7 @@ const SHOWN = 50;
 export async function listSharePointFilings(ctx: Ctx): Promise<FilingListRow[]> {
   await requirePermission(ctx, "esigning", "read");
   const rows = await getScopedDb(ctx).esigningSharePointFiling.findMany({
-    where: { status: { in: OPEN }, resolvedAt: null, NOT: { lastError: { startsWith: MIGRATED_FILING_NOTE_START } } },
+    where: { status: { in: OPEN }, resolvedAt: null, OR: [{ lastError: null }, { NOT: { lastError: { startsWith: MIGRATED_FILING_NOTE_START } } }] },
     orderBy: { createdAt: "asc" },
     take: SHOWN,
   });

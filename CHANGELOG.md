@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- SharePoint (Microsoft 365 connector): link a company to its folder under Clients (or create it) on the Documents tab, with a header pill that opens it; signed copies are filed in the company's folder under Signed documents, or in Ad hoc signing, by a background job that never overwrites and retries; a SharePoint filing list on the E-signing page; and a SharePoint tab in the envelope wizard to copy PDFs in. It is off until an admin ticks "File signed copies to SharePoint" in the Microsoft 365 connector. Generated documents are not filed yet. Setup steps are in docs/MICROSOFT-365-SETUP.md.
+- SharePoint (Microsoft 365 connector): link a company to its folder under Clients (or create it) on the Documents tab, with a header pill that opens it; signed copies are filed in the company's folder under Signed documents, or in Ad hoc signing, by a background job that never overwrites and retries; a SharePoint filing list on the E-signing page; and a SharePoint tab in the envelope wizard to copy PDFs in. It is off until an admin ticks "File signed copies to SharePoint" in the Microsoft 365 connector. Generated documents are not filed yet. The firm calendar is now kept by the workspace's default Microsoft 365 connector (else its only enabled one): a second, non-default connector that has the calendar on no longer keeps it, so its Outlook events stop being updated; make it the default to keep the calendar from it. Setup steps are in docs/MICROSOFT-365-SETUP.md.
 
 ## 0.3.0
 

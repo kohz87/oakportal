@@ -10,8 +10,9 @@ import { processClaimedFiling } from "./process-claimed-filing";
 export async function runSharePointFilings(ctx: Ctx): Promise<{ filed: number; failed: number }> {
   let filed = 0;
   let failed = 0;
-  if ((await loadSharePointConnector(ctx)) === null) return { filed, failed };
+  // The connector is checked again before every claim: SharePoint may be switched off while a large upload runs, and the rest must stay PENDING.
   for (let taken = 0; taken < FILING_BATCH_SIZE; taken++) {
+    if ((await loadSharePointConnector(ctx)) === null) break;
     const [row] = await claimFilingRows(ctx, new Date(), 1);
     if (!row) break;
     if ((await processClaimedFiling(ctx, row)) === "filed") filed++;

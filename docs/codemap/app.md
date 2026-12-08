@@ -827,6 +827,8 @@ src/app/(staff)/documents/esigning/new/_lib/cc-email-problem.test.ts — tests f
 src/app/(staff)/documents/esigning/new/_lib/draft-save-status.ts — where the new envelope draft stands: none, saving, saved or changed since the last save
 src/app/(staff)/documents/esigning/new/_lib/next-draft-save-memory.ts — what to remember about saves after each look at the new envelope wizard
 src/app/(staff)/documents/esigning/new/_lib/draft-save-status.test.ts — tests for the draft save status and memory
+src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.ts — where the signed copies of a new envelope will be filed: the company's linked folder or Ad hoc signing, and the year
+src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.test.ts — tests for the filing folder text
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action

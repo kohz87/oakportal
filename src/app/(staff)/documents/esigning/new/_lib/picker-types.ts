@@ -28,4 +28,6 @@ export interface DocumentPickers {
   companies: PickerCompany[];
   /** SharePoint is switched on in the Microsoft 365 connector (a site is set and the filing switch is on). */
   sharePointOn: boolean;
+  /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
+  linkedFolders: Record<string, string>;
 }

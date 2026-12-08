@@ -21,11 +21,13 @@ export interface CompanyHeadProps {
   view: CompanyView;
   tab: CompanyTab;
   ownerOptions: readonly SelectOption[];
+  /** SharePoint is switched on; while off, the pill does not link to the folder. */
+  sharePointOn?: boolean;
 }
 
 // The card at the top of the client page: name, lifecycle stage, risk, owner, the actions and the tabs. The Sentroweb
 // check is a deferred feature (DeferredControl); the SharePoint pill shows only when the company has a folder mapped.
-export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadProps) {
+export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn = false }: CompanyHeadProps) {
   const c = view.company;
   const verified = companyVerificationText(c.status, view.verification);
   return (
@@ -64,7 +66,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <span className="co-pills">
           <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
           {isNotYetIncorporated(c.incorporationDate) ? <Pill tone="amber">{NOT_YET_INCORPORATED_TEXT}</Pill> : null}
-          {view.sharePointFolder ? <SharePointPill folderUrl={httpsUrlOrNull(view.sharePointFolder.folderWebUrl)} /> : null}
+          {view.sharePointFolder ? <SharePointPill folderUrl={sharePointOn ? httpsUrlOrNull(view.sharePointFolder.folderWebUrl) : null} /> : null}
         </span>
       </div>
       <ScoreWorkingSlot resource="companies" resourceId={companyId} />

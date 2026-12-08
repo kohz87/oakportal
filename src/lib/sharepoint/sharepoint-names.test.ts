@@ -23,9 +23,12 @@ describe("safeItemName", () => {
 
 describe("safeItemName and the names SharePoint blocks", () => {
   it("changes CON, PRN, AUX, NUL, COM0-9 and LPT0-9 (alone or before an extension), desktop.ini, _vti_ and ~$ names, and nothing else", () => {
-    for (const blocked of ["CON", "con", "PRN", "AUX", "NUL", "COM1", "com0", "LPT9", "CON.pdf", "desktop.ini", "Desktop.INI"]) {
+    for (const blocked of ["CON", "con", "PRN", "AUX", "NUL", "COM1", "com0", "LPT9", "desktop.ini", "Desktop.INI"]) {
       expect(safeItemName(blocked, "X")).toBe(blocked + "-");
     }
+    // The part before the first dot is what counts, so the "-" goes right after it.
+    expect(safeItemName("CON.pdf", "X")).toBe("CON-.pdf");
+    expect(safeItemName("AUX. Holdings Pte. Ltd", "X")).toBe("AUX-. Holdings Pte. Ltd");
     expect(safeItemName("Report_vti_2026", "X")).toBe("Report_vti-2026");
     expect(safeItemName("~$budget.xlsx", "X")).toBe("~-budget.xlsx");
     for (const fine of ["Console", "COM10", "CONTRACT", "Auxiliary", "LPT", "Hello"]) expect(safeItemName(fine, "X")).toBe(fine);

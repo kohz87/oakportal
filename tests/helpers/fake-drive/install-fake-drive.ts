@@ -7,7 +7,6 @@ import type { FakeDrive } from "./fake-drive-types";
 import { fakeUploadCancel } from "./fake-upload-cancel";
 import { fakeUploadFragment } from "./fake-upload-fragment";
 import { fakeUploadStatus } from "./fake-upload-status";
-import { graphErrorReply } from "../fake-graph/graph-error-reply";
 import { newFakeDrive } from "./new-fake-drive";
 
 export interface InstalledDrive {
@@ -16,7 +15,7 @@ export interface InstalledDrive {
 }
 
 // A fake Graph with one working document library behind it, in place of fetch for this test. The site's default library answers
-// /sites/{site}/drive, and the library by its ID /sites/{site}/drives/{id}. Downloads come from the download host without any token, as Graph's 302 does. Call expectAllScripted() in afterEach.
+// /sites/{site}/drive, and the site's list of libraries /sites/{site}/drives (the one library). Downloads come from the download host without any token, as Graph's 302 does. Call expectAllScripted() in afterEach.
 export function installFakeDrive(): InstalledDrive {
   const drive = newFakeDrive();
   const fake = installFakeGraph();
@@ -28,7 +27,7 @@ export function installFakeDrive(): InstalledDrive {
   fake.on("PUT", UPLOAD_HOST + ":id", (request) => fakeUploadFragment(drive, request.path.slice(UPLOAD_HOST.length), request));
   fake.on("GET", UPLOAD_HOST + ":id", (request) => fakeUploadStatus(drive, request.path.slice(UPLOAD_HOST.length)));
   fake.on("DELETE", UPLOAD_HOST + ":id", (request) => fakeUploadCancel(drive, request.path.slice(UPLOAD_HOST.length)));
-  fake.on("GET", "/sites/:site/drives/:library", (request) => (request.path.endsWith("/drives/" + drive.driveId) ? { json: { id: drive.driveId } } : graphErrorReply(404, "itemNotFound")));
+  fake.on("GET", "/sites/:site/drives", { json: { value: [{ id: drive.driveId }] } });
   // The download host is not Graph: it answers the file's bytes (the fake Graph's replies are text or JSON only).
   const graphFetch = fake.fetch;
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {

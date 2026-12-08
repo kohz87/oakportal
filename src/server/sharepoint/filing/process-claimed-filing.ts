@@ -13,7 +13,15 @@ import { recordFilingFailure } from "./record-filing-failure";
 export async function processClaimedFiling(ctx: Ctx, row: EsigningSharePointFiling): Promise<"filed" | "failed"> {
   try {
     const connector = await loadSharePointConnector(ctx);
-    if (!connector || connector.id !== row.connectorId) throw new FilingNeedsReview("SharePoint was set up again under a new connection after this was queued. Retry files it through the connection now in use.");
+    // SharePoint switched off (or no site) after the claim: the filing goes back to waiting, and the counted try is given back. Not a matter for a person.
+    if (!connector) {
+      await getScopedDb(ctx).esigningSharePointFiling.updateMany({
+        where: { id: row.id, claimToken: row.claimToken },
+        data: { status: "PENDING", claimToken: null, leaseExpiresAt: null, claimedAt: null, attempts: { decrement: 1 } },
+      });
+      return "failed";
+    }
+    if (connector.id !== row.connectorId) throw new FilingNeedsReview("SharePoint was set up again under a new connection after this was queued. Retry files it through the connection now in use.");
     const access = await openSharePoint(connector);
     const item = await fileSignedCopy(ctx, access, row);
     const now = new Date();

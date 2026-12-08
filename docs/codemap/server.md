@@ -948,6 +948,7 @@ src/server/connectors/load-default-connector.ts — default enabled connector of
 src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
+src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses: the enabled default, else the only enabled one
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
@@ -2083,7 +2084,7 @@ src/server/sharepoint/find-company-folder-candidates.ts — Service: folders und
 src/server/sharepoint/refuse-on-sharepoint-failure.ts — refuseOnSharePointFailure(): turns a Graph refusal or a name problem into a plain ConflictError for a person
 src/server/sharepoint/graph-failure-text.ts — graphFailureText(): plain words for a failed SharePoint call
 src/server/sharepoint/link-company-folder.ts — Service: links a company to a picked folder directly under Clients (companies:update, audited)
-src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the enabled default Microsoft 365 connector when SharePoint is switched on and it has a site, else null (never throws)
+src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the workspace's Microsoft 365 connector (enabled default, else the only enabled one) when SharePoint is switched on and it has a site, else null (never throws)
 src/server/sharepoint/open-sharepoint-or-refuse.ts — openSharePointOrRefuse(): token and library, or a plain refusal for a person
 src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token and drive ID for the connector
 src/server/sharepoint/picker/is-inside-root.ts — isInsideRoot(): item is the root or under it, by whole path segments

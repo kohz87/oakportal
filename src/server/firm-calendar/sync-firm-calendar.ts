@@ -27,9 +27,11 @@ export async function syncFirmCalendar(ctx: Ctx, input: unknown = {}): Promise<F
     if (req.connectorId) throw new ConflictError("Switch the connector on, turn on the firm calendar and enter the shared mailbox first.");
     return { ran: false, ...NOTHING, message: "No Microsoft 365 calendar is set up." };
   }
-  // The job keeps the first ready connector only, so the button may not fill a calendar from any other one (it would never be kept up to date).
-  if (req.connectorId && (await firmCalendarSettings(ctx))?.connectorId !== settings.connectorId) {
-    throw new ConflictError("The firm calendar is kept by another Microsoft 365 connector of this workspace (the default one comes first). Sync from that connector.");
+  // The job keeps the workspace's one Microsoft 365 connector only, so the button may not fill a calendar from any other one (it would never be kept up to date).
+  const kept = req.connectorId ? await firmCalendarSettings(ctx) : null;
+  if (req.connectorId && kept?.connectorId !== settings.connectorId) {
+    if (kept === null) throw new ConflictError("Make this connector the default to keep the calendar from it.");
+    throw new ConflictError("The firm calendar is kept by another Microsoft 365 connector of this workspace (the default one, else the only enabled one). Sync from that connector.");
   }
   const locked = await withAdvisoryLock("firm-calendar:" + ctx.workspaceId, () => runFirmCalendarSync(ctx, settings).catch((err: unknown) => Promise.reject(plainSyncError(err))));
   return locked.ran ? locked.value : { ran: false, ...NOTHING, message: "A calendar sync is already running." };
