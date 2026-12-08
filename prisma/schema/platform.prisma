@@ -20,6 +20,10 @@ model Connector {
   esigningSharePointFilings EsigningSharePointFiling[]
   usageLogs                 ConnectorUsageLog[]
   modelConfigs              ConnectorModelConfig[]
+  mailboxSyncStates         MailboxSyncState[]
+  mailboxMessageLinks       MailboxMessageLink[]
+  calendarEventLinks        CalendarEventLink[]
+  firmCalendars             FirmCalendar[]
 
   @@unique([workspaceId, id])
   @@index([workspaceId, type])
@@ -70,6 +74,8 @@ model OutboxEmail {
   error       String?
   createdAt   DateTime     @default(now())
   sentAt      DateTime?
+  // How it was sent: "outbox", "smtp" or "graph". Null on rows from before Microsoft 365.
+  transport   String?      @db.VarChar(16)
   workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
 
   @@index([workspaceId, status])

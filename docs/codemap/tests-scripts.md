@@ -876,6 +876,19 @@ tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" direct
 tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
 
 ## tests/helpers
+tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
+tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
+tests/helpers/fake-graph/fake-graph-types.ts — types: RecordedRequest, FakeReply, FakeHandler, FakeRoute
+tests/helpers/fake-graph/fake-reply-response.ts — the Response a scripted reply stands for
+tests/helpers/fake-graph/graph-error-reply.ts — graphErrorReply(status, code): Graph's error answer
+tests/helpers/fake-graph/install-fake-graph.ts — installFakeGraph(): a fake Graph put in place of fetch for the test (vi.stubGlobal)
+tests/helpers/fake-graph/installed-fakes.ts — the fakes installed in the current test
+tests/helpers/fake-graph/match-fake-route.ts — route pattern match (:name, trailing *)
+tests/helpers/fake-graph/network-error-reply.ts — networkError(): a deliberate network failure (the fetch rejects)
+tests/helpers/fake-graph/paged-replies.ts — pagedReplies(path, pages, deltaLink?): a handler that pages with @odata.nextLink and ends with a deltaLink
+tests/helpers/fake-graph/read-fake-body.ts — reads a request body for the record; client_secret is redacted and flagged (sentSecret)
+tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a RecordedRequest
+tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules

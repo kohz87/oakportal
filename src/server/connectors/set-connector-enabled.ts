@@ -5,6 +5,7 @@ import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertPersonConnector } from "./assert-person-connector";
+import { connectorDisplayName } from "./connector-display-name";
 import type { ConnectorDto } from "./connector-dto";
 import { listConnectorModelIds } from "./list-connector-model-ids";
 import { loadConnectorRow } from "./load-connector-row";
@@ -30,7 +31,7 @@ export async function setConnectorEnabled(ctx: Ctx, input: unknown): Promise<Con
       action: req.enabled ? "CONNECTOR_ENABLED" : "CONNECTOR_DISABLED",
       resource: "connectors",
       resourceId: row.id,
-      summary: (req.enabled ? "Switched on " : "Switched off ") + row.name,
+      summary: (req.enabled ? "Switched on " : "Switched off ") + connectorDisplayName(row.name),
     });
     return next;
   });

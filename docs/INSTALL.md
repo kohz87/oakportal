@@ -140,7 +140,7 @@ Notes on the import:
 ## 11. Check it
 
 - Sign in to the staff process and open the imported workspace.
-- Open Setup > Connectors and confirm the mail and AI settings you need.
+- Open Setup > Connectors and confirm the mail and AI settings you need. For Microsoft 365 (email through a shared mailbox, SharePoint, calendar, sign-in) follow docs/MICROSOFT-365-SETUP.md; every Microsoft 365 feature starts switched off.
 - Open Setup > Backup and make a first backup.
 
 ## Troubleshooting

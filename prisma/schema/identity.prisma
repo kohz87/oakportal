@@ -5,6 +5,8 @@ model User {
   name                             String
   // Null for users who cannot sign in with a password (for example Microsoft 365 users).
   passwordHash                     String?
+  // The Microsoft Entra object id, set at the first Microsoft 365 sign-in.
+  microsoftOid                     String?                     @unique @db.VarChar(64)
   status                           UserStatus                  @default(ACTIVE)
   mustChangePassword               Boolean                     @default(false)
   lastLoginAt                      DateTime?

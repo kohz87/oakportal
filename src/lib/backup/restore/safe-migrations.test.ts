@@ -31,4 +31,10 @@ describe("safe migrations", () => {
     const applied = ["20261201150000_score_job_answers", "20261201160000_ask_score_hidden"];
     expect(firstUnsafeMigration(applied, "20261201150000_score_job_answers", "20261201160000_ask_score_hidden")).toBeNull();
   });
+
+  it("lists the Microsoft 365 migration (new tables and nullable columns only), so older backups still restore", () => {
+    expect(SAFE_TO_CROSS).toContain("20261208100000_microsoft_365");
+    const applied = ["20261201160000_ask_score_hidden", "20261208100000_microsoft_365"];
+    expect(firstUnsafeMigration(applied, "20261201160000_ask_score_hidden", "20261208100000_microsoft_365")).toBeNull();
+  });
 });

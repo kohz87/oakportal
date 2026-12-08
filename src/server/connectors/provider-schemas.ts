@@ -1,12 +1,12 @@
 import { z } from "zod";
 import type { ConnectorType } from "@/generated/prisma/client";
 import { isHttpsOrLoopback } from "./is-https-or-loopback";
+import { microsoft365ValuesSchema } from "./microsoft-365-values-schema";
+import { secretText } from "./secret-text";
 import { trimmedText } from "./trimmed-text";
 
 // The settings each connector type stores (encrypted as JSON). Secret fields default to "" on input,
 // and the save step fills them from the saved connector when they are blank.
-const secretText = z.string().max(1000).default("");
-
 const httpsUrl = z
   .url({ error: "Enter a full address, for example https://example.com." })
   .refine((value) => isHttpsOrLoopback(value), { error: "Use an https address." });
@@ -42,14 +42,6 @@ export const aiValuesSchema = z.object({
   purposeModels,
 });
 
-export const sharePointValuesSchema = z.object({
-  tenantId: trimmedText(100).min(1, { error: "Enter the Microsoft Entra tenant ID." }),
-  clientId: trimmedText(100).min(1, { error: "Enter the app client ID." }),
-  clientSecret: secretText,
-  siteId: trimmedText(500).min(1, { error: "Enter the SharePoint site ID." }),
-  driveId: trimmedText(500).default(""),
-});
-
 export const masRatesValuesSchema = z.object({
   endpoint: httpsUrl,
   apiKey: secretText,
@@ -73,7 +65,7 @@ export const emptyValuesSchema = z.object({});
 export const CONNECTOR_VALUE_SCHEMAS = {
   AI: aiValuesSchema,
   SMTP: smtpValuesSchema,
-  SHAREPOINT: sharePointValuesSchema,
+  SHAREPOINT: microsoft365ValuesSchema,
   MAS_RATES: masRatesValuesSchema,
   ACRA: acraValuesSchema,
   SCREENING: screeningValuesSchema,

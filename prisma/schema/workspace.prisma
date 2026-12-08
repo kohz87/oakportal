@@ -132,4 +132,8 @@ model Workspace {
   scoreJobLinks                    ScoreJobLink[]
   scoreManualChoices               ScoreManualChoice[]
   savedConversations               SavedConversation[]
+  mailboxSyncStates                MailboxSyncState[]
+  mailboxMessageLinks              MailboxMessageLink[]
+  calendarEventLinks               CalendarEventLink[]
+  firmCalendars                    FirmCalendar[]
 }

@@ -4,7 +4,7 @@ import type { ConnectorType } from "@/generated/prisma/client";
 export const CONNECTOR_TYPE_LABELS: Record<ConnectorType, string> = {
   AI: "AI providers",
   SMTP: "Email (SMTP)",
-  SHAREPOINT: "SharePoint",
+  SHAREPOINT: "Microsoft 365",
   MAS_RATES: "MAS exchange rates",
   ACRA: "ACRA company data",
   SCREENING: "Sentroweb screening",
@@ -30,7 +30,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
   smtp: "SMTP email",
-  "microsoft-graph": "Microsoft Graph (SharePoint)",
+  "microsoft-graph": "Microsoft 365",
   "mas-api": "MAS exchange rates",
   "data-gov-sg": "ACRA via data.gov.sg",
   sentroweb: "Sentroweb",

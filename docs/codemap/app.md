@@ -1649,14 +1649,19 @@ src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped
 src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
 src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
 src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
+src/app/(staff)/setup/connectors/_components/AppRegistrationFields.tsx — tenant, client and client secret fields
+src/app/(staff)/setup/connectors/_components/CalendarFields.tsx — calendar switch and calendar name
+src/app/(staff)/setup/connectors/_components/Microsoft365Fields.tsx — Microsoft 365 fields in their five groups
+src/app/(staff)/setup/connectors/_components/SharedMailboxFields.tsx — shared mailbox address, send and read switches, look-back
+src/app/(staff)/setup/connectors/_components/SharePointSiteFields.tsx — optional SharePoint site and library
+src/app/(staff)/setup/connectors/_components/SignInFields.tsx — Microsoft 365 sign-in switch with the HTTPS note
+src/app/(staff)/setup/connectors/_components/SwitchField.tsx — one tick box row of a connector form
 src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
 src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
 src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
 src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
-src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
 src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
 src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
-src/app/(staff)/setup/connectors/_components/MailboxSettingsCard.tsx — Mailbox settings card (Microsoft Graph, switched off with the reason shown)
 
 ## src/app/(staff)/setup/connectors/_lib
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards

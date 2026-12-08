@@ -3,15 +3,13 @@ import { cacheKeyOf } from "./cache-key-of";
 import { clearTokenCache } from "./clear-token-cache";
 import { getGraphToken } from "./get-graph-token";
 import { readCachedToken } from "./read-cached-token";
-import type { SharePointSettings } from "./sharepoint-settings";
+import type { GraphCredentials } from "./graph-credentials";
 import { writeCachedToken } from "./write-cached-token";
 
-const settings: SharePointSettings = {
+const settings: GraphCredentials = {
   tenantId: "tenant-made-up",
   clientId: "client-made-up",
   clientSecret: "secret-made-up-123",
-  siteId: "site-made-up",
-  driveId: "",
 };
 
 beforeEach(() => {

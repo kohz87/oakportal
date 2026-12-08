@@ -27,6 +27,14 @@ function rowWith(configEncrypted: string): Connector {
 }
 
 describe("toConnectorDto", () => {
+  it("shows a connector saved as 'Microsoft Graph (SharePoint)' as Microsoft 365", () => {
+    process.env.ENCRYPTION_KEY = "ab".repeat(32);
+    const row = { ...rowWith(encryptText("{}")), type: "SHAREPOINT", provider: "microsoft-graph", name: "Microsoft Graph (SharePoint)" } as Connector;
+    const dto = toConnectorDto(row, []);
+    expect(dto.name).toBe("Microsoft 365");
+    expect(dto.providerLabel).toBe("Microsoft 365");
+  });
+
   it("never returns the secret, only whether one is saved", () => {
     process.env.ENCRYPTION_KEY = "ab".repeat(32);
     const config = JSON.stringify({ provider: "openrouter", apiKey: SECRET, defaultModel: "example/model-a", purposeModels: {} });

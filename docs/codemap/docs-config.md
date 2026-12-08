@@ -14,6 +14,7 @@ docs/CODEMAP.md — Index of the code map and the rules for keeping it up to dat
 docs/CONTRACTS.md — Fixed rules every module follows
 docs/UI-PATTERNS.md — round-4 rule, MoreMenu, workspace switcher, palette, company-name and nav notes
 docs/SCORE-SETUP.md — Setup guide for the six Score triggers, the report-back tools and the MCP connection
+docs/MICROSOFT-365-SETUP.md — Owner's setup guide for the Microsoft 365 connector: app registration, Exchange RBAC for one shared mailbox, Sites.Selected, sign-in, and what Oakportal stores
 
 ## docs/codemap
 docs/codemap/app.md — Code map for src/app (routes, layouts, server actions)

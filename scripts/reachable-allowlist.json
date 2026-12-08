@@ -1,7 +1,7 @@
 [
   {
-    "path": "src/lib/sharepoint/clear-token-cache.ts",
-    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the SharePoint connector test)."
+    "path": "src/lib/graph/clear-token-cache.ts",
+    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the Microsoft 365 connector test)."
   },
   {
     "path": "src/server/billing/fee-templates/delete-fee-template.ts",
@@ -26,5 +26,21 @@
   {
     "path": "src/lib/templates/oak-doc/read-test-docx-part.ts",
     "reason": "Test helper: reads one part of a test Word file."
+  },
+  {
+    "path": "src/lib/graph/graph-json.ts",
+    "reason": "Phase 9 foundation: JSON requests to Graph, used by tasks 9.1 to 9.5 (mail send, mailbox sync, calendar, SharePoint)."
+  },
+  {
+    "path": "src/lib/graph/graph-collect.ts",
+    "reason": "Phase 9 foundation: paged and delta reads, used by 9.2 (mailbox sync) and 9.3 (folder lists)."
+  },
+  {
+    "path": "src/lib/graph/put-upload-fragment.ts",
+    "reason": "Phase 9 foundation: upload-session fragments for 9.3 (SharePoint filing)."
+  },
+  {
+    "path": "src/lib/graph/graph-pages.ts",
+    "reason": "Phase 9 foundation: page-by-page reads that keep their place, used by 9.2 (mailbox sync). Reached today through graph-collect."
   }
 ]
