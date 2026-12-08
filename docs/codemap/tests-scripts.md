@@ -60,6 +60,10 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
+tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox clears the saved places of the old one
+tests/integration/mailbox-sync-skip.test.ts — a message that keeps failing is skipped after a second try and the round moves on
+tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
+tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
@@ -71,6 +75,10 @@ tests/integration/helpers/make-workspace.ts — Workspace factory
 tests/integration/helpers/person-ctx.ts — Person Ctx builder
 tests/integration/helpers/test-db.ts — Loads the db client against the test database
 tests/integration/helpers/unique-suffix.ts — Unique test suffix
+tests/integration/helpers/delta-handler.ts — fake Graph handler for message delta of any folder: pages, resume by deltatoken, 410, failures
+tests/integration/helpers/mail-item.ts — a made-up delta mail item
+tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
+tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL

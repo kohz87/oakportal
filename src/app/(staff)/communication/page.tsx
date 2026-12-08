@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import { readSort } from "@/lib/sort/read-sort";
-import { ActiveFilterChips, ButtonLink, Card, DataTable, DeferredControl, describeEmpty, EmptyClear, PageHead } from "@/components/ui";
+import { ActiveFilterChips, ButtonLink, Card, DataTable, describeEmpty, EmptyClear, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
 import { listCommunications } from "@/server/communication/list-communications";
+import { readMailboxStatus } from "@/server/mailbox-sync/read-mailbox-status";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { loadCompanyNames } from "../_shared/load-company-names";
 import { CommunicationFilters } from "./_components/CommunicationFilters";
 import { LogCommunicationButton } from "./_components/LogCommunicationButton";
 import { LoggedCommunicationTable } from "./_components/LoggedCommunicationTable";
+import { SyncMailboxButton } from "./_components/SyncMailboxButton";
 import { communicationFilterItems } from "./_lib/communication-filter-items";
 import { communicationHref } from "./_lib/communication-href";
 import { loadLoggedCommunications } from "./_lib/load-logged-communications";
+import { mailboxStatusText } from "./_lib/mailbox-status-text";
 import { parseCommunicationFilters } from "./_lib/parse-communication-filters";
 import { communicationColumns } from "./_lib/communication-columns";
 import { toCommunicationRows } from "./_lib/to-communication-rows";
@@ -23,8 +26,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // Communication (mockup): the "Matched emails" table (subject, company, from, received), emails only and with the subject alone.
 // The call, meeting and note log is its own card underneath, always shown: its filters sit in the Filter menu and apply on change,
-// and each entry can be opened, edited and removed. The mailbox settings are in Setup > Connectors; Sync now is switched off until
-// the Microsoft Graph connector is set up, and the page says so (DECISIONS.md).
+// and each entry can be opened, edited and removed. The mailbox settings are in Setup > Connectors (Microsoft 365: Read email). Sync now reads
+// the shared mailbox once and needs the permission to create communications; the card says when it was last read and how it went.
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   const rawParams = await searchParams;
   const filters = parseCommunicationFilters(rawParams);
@@ -34,6 +37,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   // Without companies:read the company list is not loaded, so the company filter, the company select and the links are left out.
   const canReadCompanies = await hasPermission(ctx, "companies", "read");
   const canOpenSetup = await hasPermission(ctx, "connectors", "read");
+  const canSync = await hasPermission(ctx, "communication", "create");
+  const mailbox = await readMailboxStatus(ctx);
   const scope = canReadCompanies ? filters : { ...filters, companyId: undefined };
   // Emails and logged calls are asked for separately, each in its own query, so neither list's 100-row limit eats into the other.
   const wantsEmails = !filters.channel || filters.channel === "EMAIL_CHANNEL";
@@ -63,12 +68,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         actions={
           <>
             <LogCommunicationButton companies={companyOptions ?? undefined} />
-            <DeferredControl label="Sync now" icon="link" connector="Microsoft Graph" />
+            {canSync ? <SyncMailboxButton reason={mailbox.configured ? undefined : "Turn on Read the mailbox into Communication and set the shared mailbox in Setup › Connectors"} /> : null}
           </>
         }
       />
       <div className="co-stack">
-        <Card title="Matched emails">
+        <Card title="Matched emails" subtitle={mailboxStatusText(mailbox) ?? undefined}>
           <DataTable
             columns={communicationColumns({ canLinkCompanies: canReadCompanies })}
             rows={emails}
@@ -76,11 +81,13 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             rowKey={(row) => row.id}
             emptyText="No matched emails yet"
             emptyHint={
-              canOpenSetup
-                ? "Email matching is switched off until the Microsoft Graph connector is set up. The mailbox settings are in Setup › Connectors."
-                : "Email matching is switched off until an administrator sets up the Microsoft Graph connector."
+              mailbox.configured
+                ? "Emails to or from an address on a company or one of its contacts appear here after a sync. Other mail is not kept."
+                : canOpenSetup
+                ? "Email matching is switched off until Read the mailbox into Communication is turned on and the shared mailbox is set in the Microsoft 365 connector. The settings are in Setup › Connectors."
+                : "Email matching is switched off until an administrator sets up the Microsoft 365 connector."
             }
-            emptyAction={canOpenSetup ? <ButtonLink href="/setup/connectors" size="sm">Open connectors</ButtonLink> : undefined}
+            emptyAction={canOpenSetup && !mailbox.configured ? <ButtonLink href="/setup/connectors" size="sm">Open connectors</ButtonLink> : undefined}
           />
         </Card>
         <section className="card">
