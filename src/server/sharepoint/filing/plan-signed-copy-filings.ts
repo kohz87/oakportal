@@ -9,7 +9,7 @@ import type { SignedCopyForFiling } from "./signed-copy-for-filing";
 
 // The filing rows to queue for the signed copies of a completed envelope, or none when SharePoint has no site. Everything is read here, before the
 // completion's own transaction, and any failure gives none: SharePoint can never stop an envelope from completing.
-// Where a copy goes: the company's mapped folder › "Signed documents › <year>"; with no company, or no mapped folder, the library's
+// Where a copy goes: the company's mapped folder (a link in the library now set up, when the connection names one; one in an older library does not count) › "Signed documents › <year>"; with no company, or no mapped folder, the library's
 // "Ad hoc signing › <year>" (ORPHAN). The year is the year of completion in Singapore. The relative path is kept in intendedRelativePath for both. An
 // orphan's folder is not looked up yet (Microsoft is not called here): orphanFolderItemId "root" means "under the top of the library", and an empty
 // orphanDriveId the connector's own library; the job fills in the resolved folder.
@@ -23,7 +23,7 @@ export async function planSignedCopyFilings(
     const connector = await loadSharePointConnector(ctx);
     if (!connector || copies.length === 0) return [];
     const mapped = envelope.companyId
-      ? await getScopedDb(ctx).companySharePointFolder.findFirst({ where: { companyId: envelope.companyId, connectorId: connector.id } })
+      ? await getScopedDb(ctx).companySharePointFolder.findFirst({ where: { companyId: envelope.companyId, connectorId: connector.id, ...(connector.values.driveId ? { driveId: connector.values.driveId } : {}) } })
       : null;
     const year = String(singaporeParts(envelope.completedAt ?? new Date()).year);
     return copies.map((copy) => ({

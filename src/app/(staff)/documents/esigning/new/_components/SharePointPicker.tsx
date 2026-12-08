@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, EmptyState, ListRow } from "@/components/ui";
 import type { PickerEntry, PickerListing } from "@/server/sharepoint/picker/list-picker-folder";
+import { SharePointPickerBar } from "./SharePointPickerBar";
 import { listSharePointFolderAction } from "../actions/list-sharepoint-folder-action";
 
 export interface SharePointPickerProps {
@@ -14,7 +15,7 @@ export interface SharePointPickerProps {
   onAdd: (items: { id: string; name: string }[]) => void;
 }
 
-// Step 1, "SharePoint": browse the company's folder (or Clients for an ad hoc envelope), open folders, tick PDFs and add them. The folder the
+// Step 1, "SharePoint" (the parent keys it on the company only, so the trail and ticks start again when the company changes, not when the envelope is saved): browse the company's folder (or Clients for an ad hoc envelope), open folders, tick PDFs and add them. The folder the
 // browsing may reach is worked out on the server; a copy of each file is made when it is added.
 export function SharePointPicker({ envelopeId, companyId, busy, onAdd }: SharePointPickerProps) {
   const [trail, setTrail] = useState<string[]>([]);
@@ -52,17 +53,10 @@ export function SharePointPicker({ envelopeId, companyId, busy, onAdd }: SharePo
           {error}
         </p>
       ) : null}
+      <SharePointPickerBar depth={trail.length} folderName={listing?.folder.name ?? null} busy={busy} onBack={() => { setListing(null); setError(null); setTrail(trail.slice(0, -1)); }} />
       {!listing && !error ? <p className="foot-note">Looking in SharePoint…</p> : null}
       {listing ? (
         <>
-          <div className="acts">
-            {trail.length > 0 ? (
-              <Button size="sm" disabled={busy} onClick={() => { setListing(null); setTrail(trail.slice(0, -1)); }}>
-                Back
-              </Button>
-            ) : null}
-            <span className="mono">{listing.folder.name}</span>
-          </div>
           {listing.entries.length === 0 ? <EmptyState title="Nothing to pick here." description="This folder has no PDFs or folders." /> : null}
           {listing.entries.map((entry) =>
             entry.kind === "folder" ? (

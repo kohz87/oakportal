@@ -10,7 +10,7 @@ import { planGeneratedDocumentFiling } from "@/server/sharepoint/filing/plan-gen
 // A letter that was finalised only to go for signing (so nothing was queued) and is then activated by hand, for example signed on paper after its envelope was
 // voided, would never be filed. This plans the filing of that finalised letter, or returns null when SharePoint is off, the letter is not finalised, an envelope
 // holding it was completed (its signed copy is filed instead), it already has a filing for its current version, or SharePoint has nowhere to file it. Never
-// throws: SharePoint can never stop an agreement from being activated. The caller queues it inside the activation's transaction.
+// throws, and the caller queues the row only after the activation has committed (logged if that fails), so SharePoint can never stop an agreement from being activated.
 export async function planLetterFilingOnActivation(ctx: Ctx, documentId: string): Promise<Prisma.EsigningSharePointFilingCreateManyInput | null> {
   try {
     if (!(await loadSharePointConnector(ctx))) return null;

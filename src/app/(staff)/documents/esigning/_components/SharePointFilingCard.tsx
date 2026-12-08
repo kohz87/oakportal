@@ -9,10 +9,12 @@ export interface SharePointFilingCardProps {
   rows: FilingListRow[];
   /** The person may retry and close (e-signing update). */
   canEdit: boolean;
+  /** How many more filings are open than the list shows. */
+  more?: number;
 }
 
 // "SharePoint filing": signed copies and finalised generated documents still on their way to SharePoint or stuck, with Retry and Mark as done. Nothing shows when all are filed.
-export function SharePointFilingCard({ rows, canEdit }: SharePointFilingCardProps) {
+export function SharePointFilingCard({ rows, canEdit, more = 0 }: SharePointFilingCardProps) {
   if (rows.length === 0) return null;
   return (
     <Card title="SharePoint filing" subtitle="Signed copies and finalised documents not yet in SharePoint">
@@ -36,6 +38,7 @@ export function SharePointFilingCard({ rows, canEdit }: SharePointFilingCardProp
           );
         })}
       </div>
+      {more > 0 ? <p className="foot-note">{`…and ${more} more not shown here.`}</p> : null}
     </Card>
   );
 }

@@ -226,7 +226,7 @@ src/server/generation/schemas.test.ts — Tests for batch master values
 src/server/generation/schemas.ts — Schemas
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
-src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet; a person or the generate_document act
+src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template, each draft taking a copy of the template's SharePoint folder route. Nothing is rendered yet; a person or the generate_document act
 src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry; closes a waiting SharePoint filing
 src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics; a person or the generate_document act
 src/server/generation/with-master-values.test.ts — tests for with master values
@@ -566,7 +566,7 @@ src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answ
 src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
 src/server/generation/generate-agent-document.ts — Makes and renders one draft from a template for one company as an agent; never finalises or sends
 src/server/generation/is-person-only-answer-key.ts — True for an answer key that names an ID number, bare or dotted
-src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction, and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
+src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -2062,8 +2062,11 @@ src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients fol
 src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
 src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)
 src/server/sharepoint/filing/cancel-generated-document-filings.ts — cancelGeneratedDocumentFilings(): in the reopen transaction, closes the document's unstarted, stuck or given-up filings as not needed (COMPLETED, filedAt empty); one with a saved file name or being uploaded stays
-src/server/sharepoint/filing/close-stale-generated-filing.ts — closeStaleGeneratedFiling(): a filing of a generated document that is gone or at another revision is closed (or sent to review when a file may be uploaded), with an audit entry; used by the claim and Retry
-src/server/sharepoint/filing/claim-filing-rows.ts — claimFilingRows(): takes due filings with a claimToken and a lease; a dead worker's filing is taken over after the lease; stale ones are closed and skipped
+src/server/sharepoint/filing/count-unlisted-sharepoint-filings.ts — Service: how many open filings the status list leaves out (esigning:read)
+src/server/sharepoint/filing/open-filing-where.ts — openFilingWhere(): the filings the status list is about, and how many it shows
+src/server/sharepoint/filing/send-worn-out-filings-to-review.ts — sendWornOutFilingsToReview(): a filing whose worker died on every try goes to a person, with an audit entry
+src/server/sharepoint/filing/close-stale-generated-filing.ts — closeStaleGeneratedFiling(): a filing of a generated document that is gone or at another revision is closed (or sent to review when a file may be uploaded), with an audit entry; "lost" when the row changed under it; used by the claim and Retry
+src/server/sharepoint/filing/claim-filing-rows.ts — claimFilingRows(): takes due filings with a claimToken and a lease; a dead worker's filing is taken over after the lease (one with every try used goes to a person); stale ones are closed and skipped
 src/server/sharepoint/filing/take-filing.ts — takeFiling(): takes one filing with a conditional update, closing it instead when its document was reopened
 src/server/sharepoint/filing/file-signed-copy.ts — fileSignedCopy(): uploads one claimed filing, saving destination and name first so a retry never files twice; a file counts as its own only with the same QuickXorHash
 src/server/sharepoint/filing/filing-audit-target.ts — filingAuditTarget(): the audit resource of a filing (the generated document, or the envelope)
@@ -2072,26 +2075,26 @@ src/server/sharepoint/filing/filing-file-name.ts — filingFileName(): the name 
 src/server/sharepoint/filing/filing-folder-segments.ts — filingFolderSegments(): the folders below the company folder that a filing goes into
 src/server/sharepoint/filing/filing-needs-review.ts — error: a filing that needs a person
 src/server/sharepoint/filing/generated-file-name.ts — generatedFileName(): "Title.pdf" cut to leave room for a clash suffix
-src/server/sharepoint/filing/get-document-filing.ts — Service: where a generated document stands in SharePoint (filed, waiting, needs a person), from its filing rows (generation:read)
+src/server/sharepoint/filing/get-document-filing.ts — Service: where a generated document stands in SharePoint (filed, waiting, needs a person, closed), from its filing rows (generation:read)
 src/server/sharepoint/filing/is-network-failure.ts — isNetworkFailure(): a call that got no answer (time-out or lost connection), said in words and not logged as a bug
-src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows (esigning:read)
+src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart and the linked folder's name (esigning:read)
 src/server/sharepoint/filing/is-person-matter.ts — isPersonMatter(): a Graph refusal waiting will not fix (4xx except 408, 423, 429)
-src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: signed-copy and generated-document filings waiting, failed or needing a person (esigning:read)
+src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: the first 50 signed-copy and generated-document filings waiting, failed or needing a person, those needing a person first (esigning:read)
 src/server/sharepoint/filing/plan-generated-document-filing.ts — planGeneratedDocumentFiling(): the filing row for a document being finalised (company folder › template route, else Generated documents › year); none and never an error when not filed
-src/server/sharepoint/filing/plan-signed-copy-filings.ts — planSignedCopyFilings(): the filing rows for a completed envelope (company folder or Ad hoc signing), none and never an error when SharePoint is off
+src/server/sharepoint/filing/plan-signed-copy-filings.ts — planSignedCopyFilings(): the filing rows for a completed envelope (company folder in the library now set up, or Ad hoc signing), none and never an error when SharePoint is off
 src/server/sharepoint/filing/process-claimed-filing.ts — processClaimedFiling(): one claimed filing to COMPLETED or a recorded failure; writes only while it holds the claimToken
 src/server/sharepoint/filing/read-filing-source.ts — readFilingSource(): the bytes a filing was queued for, a generated PDF or a signed copy
 src/server/sharepoint/filing/read-generated-pdf.ts — readGeneratedPdf(): the stored PDF of a generated-document filing; a missing or changed file goes to review
 src/server/sharepoint/filing/read-signed-copy.ts — readSignedCopy(): the issued PDF with the fingerprint recorded at queue time
 src/server/sharepoint/filing/record-filing-failure.ts — recordFilingFailure(): retry with backoff, then FAILED_PERMANENT or REVIEW_REQUIRED after the limit
-src/server/sharepoint/filing/relink-generated-filing-folder.ts — relinkGeneratedFilingFolder(): on Retry of a generated-document filing, the changes that point it at the company's folder link now (and forget the old destination)
-src/server/sharepoint/filing/resolve-filing-destination.ts — resolveFilingDestination(): the folder to use; a deleted company folder falls back to Ad hoc signing
+src/server/sharepoint/filing/relink-filing-folder.ts — relinkFilingFolder(): on Retry, the changes that point a filing at the company's folder link now, in the library now set up (and forget the old destination); a signed copy whose company has no link there goes to Ad hoc signing; nothing changes with no connection (SharePoint off)
+src/server/sharepoint/filing/resolve-filing-destination.ts — resolveFilingDestination(): the folder to use; a signed copy whose company folder is deleted or in another library goes to Ad hoc signing, a generated document goes to a person
 src/server/sharepoint/filing/resolve-sharepoint-filing.ts — Service: a person closes a stuck filing with a note (esigning:update, audited)
-src/server/sharepoint/filing/retry-sharepoint-filing.ts — Service: queues a failed or stuck filing again (esigning:update, audited)
+src/server/sharepoint/filing/retry-sharepoint-filing.ts — Service: queues a failed or stuck filing again, pointed at the company's folder link now (esigning:update, audited with the old and new folder, library and connection, and in words when it goes to Ad hoc signing; does not reroute with SharePoint off); refuses one marked as done; a filing of a reopened document is closed or sent to a person instead, and a lost race is a conflict
 src/server/sharepoint/filing/run-sharepoint-filings.ts — runSharePointFilings(): one workspace's run of the filing job; takes one filing at a time, and none while SharePoint is off
 src/server/sharepoint/filing/signed-copy-for-filing.ts — type: one signed PDF as the filing queue needs it
 src/server/sharepoint/filing/signed-file-name.ts — signedFileName(): "<title> (signed).pdf"
-src/server/sharepoint/filing/takeable-filing-where.ts — takeableFilingWhere(): the filings a worker may take now
+src/server/sharepoint/filing/takeable-filing-where.ts — takeableFilingWhere(): the filings a worker may take now (waiting, due, or a dead worker's with tries left)
 src/server/sharepoint/find-company-folder-candidates.ts — Service: folders under Clients that look like the company, best match first (companies:update)
 src/server/sharepoint/refuse-on-sharepoint-failure.ts — refuseOnSharePointFailure(): turns a Graph refusal or a name problem into a plain ConflictError for a person
 src/server/sharepoint/graph-failure-text.ts — graphFailureText(): plain words for a failed SharePoint call

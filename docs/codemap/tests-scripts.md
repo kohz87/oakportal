@@ -36,7 +36,9 @@ tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt 
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
-tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry, one-source rule
+tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
+tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
@@ -160,7 +162,7 @@ tests/integration/forms-public.test.ts — Integration: save, resume, submit, ra
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
-tests/integration/agreements-flow.test.ts — Tests for agreements flow (this area).
+tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, and a draft edit closing it.
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
 tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
