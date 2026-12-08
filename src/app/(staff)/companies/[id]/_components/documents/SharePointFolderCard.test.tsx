@@ -1,0 +1,51 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./FolderManageButtons", () => ({ FolderManageButtons: (props: { ready: boolean }) => <span>{props.ready ? "manage" : "unlink only"}</span> }));
+vi.mock("./LinkFolderButton", () => ({ LinkFolderButton: (props: { label: string }) => <button>{props.label}</button> }));
+
+import { SharePointFolderCard } from "./SharePointFolderCard";
+
+const base = { companyId: "co1", statements: 0, corporateSecretarial: 0, signed: 0 };
+const folder = { name: "ZZ Test", url: "https://firm.sharepoint.example/Clients/ZZ%20Test", checked: "8 Dec 2026, 10:00" };
+
+describe("SharePointFolderCard", () => {
+  it("offers Link a folder when SharePoint is set up and the person may edit", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready canEdit />);
+    expect(html).toContain("Link a folder");
+    expect(html).not.toContain("disabled");
+  });
+
+  it("keeps the deferred control when SharePoint is not set up, or the person may not edit", () => {
+    for (const props of [{ ready: false, canEdit: true }, { ready: true, canEdit: false }]) {
+      const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} {...props} />);
+      expect(html).toContain("Link a folder");
+      expect(html).toContain("aria-disabled");
+    }
+  });
+
+  it("shows the linked folder as a link with its checked time, and the buttons only for an editor", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit />);
+    expect(html).toContain('href="https://firm.sharepoint.example/Clients/ZZ%20Test"');
+    expect(html).toContain("Clients › ZZ Test");
+    expect(html).toContain("Checked 8 Dec 2026, 10:00");
+    expect(html).toContain("manage");
+    expect(renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit={false} />)).not.toContain("manage");
+  });
+
+  it("shows a linked folder as plain text, with a note and Unlink only, while SharePoint is switched off", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready={false} canEdit />);
+    expect(html).toContain("Clients › ZZ Test");
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain("Checked");
+    expect(html).toContain("SharePoint is switched off");
+    expect(html).toContain("unlink only");
+    expect(html).not.toContain("manage");
+  });
+
+  it("shows the name without a link when the stored address is not https", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={{ ...folder, url: null }} ready canEdit={false} />);
+    expect(html).toContain("Clients › ZZ Test");
+    expect(html).not.toContain("<a ");
+  });
+});

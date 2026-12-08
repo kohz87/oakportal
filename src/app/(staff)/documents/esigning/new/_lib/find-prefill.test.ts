@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findPrefill } from "./find-prefill";
 
 const pickers = {
+  sharePointOn: false,
   companies: [{ id: "k1", name: "Kopi Lane Holdings" }],
   vault: [{ id: "v1", name: "Consent letter.pdf", companyId: "k1", companyName: "Kopi Lane Holdings", detail: "Contract", blockedReason: null }],
   generated: [{ id: "g1", name: "Resolution", companyId: null, companyName: null, detail: "Final", blockedReason: null }, { id: "g2", name: "Draft resolution", companyId: null, companyName: null, detail: "Draft", blockedReason: "Finalise this document before sending it for signing." }],

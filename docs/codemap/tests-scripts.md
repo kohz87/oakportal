@@ -974,3 +974,22 @@ scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The
 tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
 tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
+
+## SharePoint (Phase 9.3)
+tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, and content (302 to the download host)
+tests/helpers/fake-drive/fake-drive-post.ts — fake drive: POST new folder and createUploadSession (both refuse anything but conflictBehavior=fail; a clash is 409 for a folder, and shows at the last fragment for a file)
+tests/helpers/fake-drive/fake-app-id.ts — the app id the fake library gives files made through the code under test
+tests/helpers/fake-drive/fake-upload-cancel.ts — fake drive: DELETE of an upload session
+tests/helpers/fake-drive/fake-upload-status.ts — fake drive: GET of an upload session (the next byte it expects, or 404)
+tests/helpers/fake-drive/fake-drive-types.ts — types: FakeItem, UploadSession, FakeDrive
+tests/helpers/fake-drive/fake-item-json.ts — fakeItemJson(): a driveItem as Graph answers it, with its quickXorHash
+tests/helpers/fake-drive/fake-upload-fragment.ts — fake drive: one upload-session fragment as Graph documents it (in order, 320 KiB multiples, 416 for a repeat, 409 at the last fragment, 404 for a gone session, can lose one reply)
+tests/helpers/fake-drive/install-fake-drive.ts — installFakeDrive(): fake Graph with a working document library and download host
+tests/helpers/fake-drive/new-fake-drive.ts — newFakeDrive(): an empty library with a root folder
+tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
+tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
+tests/integration/sharepoint-company-folder.test.ts — folder search, link, create, unlink, re-verify, refusals, permissions and audit
+tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
+tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
+tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
+tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT

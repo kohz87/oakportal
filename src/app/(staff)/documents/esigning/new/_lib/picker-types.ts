@@ -26,4 +26,6 @@ export interface DocumentPickers {
   vault: PickerDocument[];
   generated: PickerDocument[];
   companies: PickerCompany[];
+  /** SharePoint is switched on in the Microsoft 365 connector (a site is set and the filing switch is on). */
+  sharePointOn: boolean;
 }

@@ -1,0 +1,39 @@
+import type { EsigningSharePointFiling } from "@/generated/prisma/client";
+import type { DriveAccess } from "@/lib/sharepoint/drive-access";
+import type { DriveItem } from "@/lib/sharepoint/drive-item-types";
+import { ensureFolderPath } from "@/lib/sharepoint/ensure-folder-path";
+import { getDriveItem } from "@/lib/sharepoint/get-drive-item";
+import { libraryPathLength } from "@/lib/sharepoint/library-path-length";
+import { AD_HOC_FOLDER_NAME, SIGNED_FOLDER_NAME } from "@/lib/sharepoint/sharepoint-constants";
+import { FilingNeedsReview } from "./filing-needs-review";
+
+export interface FilingDestination {
+  folderId: string;
+  /** How long the folder's path is in the library, or null when SharePoint did not say (it limits how long the file name may be). */
+  folderPathLength: number | null;
+  /** Set when the company's folder was gone and the copy goes to Ad hoc signing instead. */
+  rerouted: boolean;
+}
+
+// The folder a copy goes into, made as far as it is missing. The year is the last part of the path kept when the filing was queued. A company
+// folder that has been deleted in SharePoint does not lose the copy: it goes to Ad hoc signing, and the filing says why (COMPANY_FOLDER_UNAVAILABLE).
+// The library now set up must be the one the filing was queued for (a library set at queue time is kept in orphanDriveId, the company's in
+// intendedCompanyDriveId), so a changed setting never sends a copy to a library nobody chose for it.
+export async function resolveFilingDestination(access: DriveAccess, row: EsigningSharePointFiling): Promise<FilingDestination> {
+  // A folder just made may come back without its path: it is read again, so the file-name limit is never silently dropped.
+  const destinationOf = async (folder: DriveItem, rerouted: boolean): Promise<FilingDestination> => ({
+    folderId: folder.id,
+    folderPathLength: libraryPathLength(folder) ?? libraryPathLength((await getDriveItem(access, folder.id)) ?? folder),
+    rerouted,
+  });
+  const year = row.intendedRelativePath?.split("/").pop() ?? "";
+  if (!/^\d{4}$/.test(year)) throw new FilingNeedsReview("The folder year of this filing is not valid.");
+  if (row.orphanDriveId !== "" && row.orphanDriveId !== access.driveId) throw new FilingNeedsReview("The library now set up is not the one this filing was queued for. Retry sends it to the library now set up.");
+  if (row.destinationKind === "INTENDED" && row.intendedCompanyFolderId) {
+    if (row.intendedCompanyDriveId !== access.driveId) throw new FilingNeedsReview("The company folder is in another library than the one now set up.");
+    const company = await getDriveItem(access, row.intendedCompanyFolderId);
+    if (company?.folder) return await destinationOf(await ensureFolderPath(access, company.id, [SIGNED_FOLDER_NAME, year]), false);
+    return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, year]), true);
+  }
+  return await destinationOf(await ensureFolderPath(access, "root", [AD_HOC_FOLDER_NAME, year]), false);
+}

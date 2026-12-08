@@ -6,6 +6,7 @@ import { documentRequestRemindersJob } from "./jobs/document-request-reminders";
 import { esigningExpiryJob } from "./jobs/esigning-expiry";
 import { esigningRemindersJob } from "./jobs/esigning-reminders";
 import { formsCleanupJob } from "./jobs/forms-cleanup";
+import { sharepointFilingJob } from "./jobs/sharepoint-filing";
 import { taskStagesAdvanceJob } from "./jobs/task-stages-advance";
 import { workspaceBackupsJob } from "./jobs/workspace-backups";
 import { getJob, registerJob } from "./registry";
@@ -30,4 +31,6 @@ export function registerCoreJobs(): void {
   if (!getJob("task-stages-advance")) registerJob("task-stages-advance", "11 * * * *", taskStagesAdvanceJob);
   // Every 15 minutes: runs any workspace backup schedule that is due.
   if (!getJob("workspace-backups")) registerJob("workspace-backups", "*/15 * * * *", workspaceBackupsJob);
+  // Every two minutes: files signed copies queued by completed envelopes into SharePoint.
+  if (!getJob("sharepoint-filing")) registerJob("sharepoint-filing", "*/2 * * * *", sharepointFilingJob);
 }

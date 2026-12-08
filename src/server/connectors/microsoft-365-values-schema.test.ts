@@ -7,11 +7,19 @@ const base = { tenantId: "t", clientId: "c", clientSecret: "s" };
 describe("Microsoft 365 values", () => {
   it("accepts settings saved before the mailbox existed and switches everything off", () => {
     const parsed = microsoft365ValuesSchema.parse({ ...base, siteId: "site-1", driveId: "" });
-    expect(parsed).toMatchObject({ siteId: "site-1", mailbox: "", sendMail: false, syncMail: false, calendarEnabled: false, signInEnabled: false, lookbackDays: 30, calendarName: "Oakportal deadlines" });
+    expect(parsed).toMatchObject({ siteId: "site-1", mailbox: "", sendMail: false, syncMail: false, calendarEnabled: false, signInEnabled: false, sharePointEnabled: false, lookbackDays: 30, calendarName: "Oakportal deadlines" });
   });
 
   it("does not need a SharePoint site", () => {
     expect(microsoft365ValuesSchema.safeParse(base).success).toBe(true);
+  });
+
+  it("keeps SharePoint filing off unless it is switched on, and the switch needs a site ID, with the message on the site field", () => {
+    expect(microsoft365ValuesSchema.parse({ ...base, siteId: "site-1" }).sharePointEnabled).toBe(false);
+    expect(microsoft365ValuesSchema.safeParse({ ...base, siteId: "site-1", sharePointEnabled: true }).success).toBe(true);
+    const result = microsoft365ValuesSchema.safeParse({ ...base, sharePointEnabled: true });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((i) => i.path.join("."))).toEqual(["siteId"]);
   });
 
   it("refuses a switch that needs the mailbox, with the message on the mailbox field", () => {

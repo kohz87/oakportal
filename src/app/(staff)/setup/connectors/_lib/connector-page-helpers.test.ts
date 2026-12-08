@@ -65,7 +65,7 @@ describe("readConnectorFormValues", () => {
     form.set("syncMail", "on");
     form.set("calendarName", "Firm deadlines");
     const { values } = readConnectorFormValues(form);
-    expect(values).toMatchObject({ tenantId: "t", mailbox: "office@firm.example", lookbackDays: "14", calendarName: "Firm deadlines", sendMail: false, syncMail: true, calendarEnabled: false, signInEnabled: false });
+    expect(values).toMatchObject({ tenantId: "t", mailbox: "office@firm.example", lookbackDays: "14", calendarName: "Firm deadlines", sendMail: false, syncMail: true, calendarEnabled: false, signInEnabled: false, sharePointEnabled: false });
   });
 
   it("gathers the AI purpose models and keeps the connector id for an update", () => {

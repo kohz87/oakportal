@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ButtonLink, describeEmpty, EmptyClear, InlineSearch, PageHead, Pager } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { hasPermission } from "@/lib/permissions/has-permission";
 import { listEnvelopes } from "@/server/esigning/list-envelopes";
+import { listSharePointFilings } from "@/server/sharepoint/filing/list-sharepoint-filings";
+import { loadIfPermitted } from "../../companies/_lib/load-if-permitted";
+import { SharePointFilingCard } from "./_components/SharePointFilingCard";
 import { EsigningCards } from "./_components/EsigningCards";
 import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import { EsigningTabs } from "./_components/EsigningTabs";
@@ -26,6 +30,7 @@ export default async function Page({ searchParams }: PageProps) {
   const params = readEnvelopeListParams(await searchParams);
   const ctx = await requireCtx();
   const list = await listEnvelopes(ctx, { status: params.tab, q: params.q || null, page: params.page, sort: params.sort });
+  const [filings, canEditFilings] = await Promise.all([loadIfPermitted(() => listSharePointFilings(ctx)), hasPermission(ctx, "esigning", "update")]);
   // Relative dates are written here on the server; the table is a client component and must not compute "today" itself.
   const rows = withRelativeDates(list.rows);
   const empty = describeEmpty({
@@ -52,6 +57,7 @@ export default async function Page({ searchParams }: PageProps) {
         }
       />
       <EsigningDropStrip />
+      <SharePointFilingCard rows={filings ?? []} canEdit={canEditFilings} />
       <div className="tools">
         <EsigningTabs params={params} counts={list.counts} />
         <EsigningViewToggle params={params} />

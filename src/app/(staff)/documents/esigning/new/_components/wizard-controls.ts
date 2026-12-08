@@ -16,6 +16,8 @@ export interface WizardControls {
   setError: (message: string | null) => void;
   addPicked: (pick: PickedDocument, adoptCompany?: boolean) => Promise<boolean>;
   uploadFile: (file: File) => Promise<boolean>;
+  /** Copies the picked SharePoint PDFs into the envelope. */
+  addFromSharePoint: (items: { id: string; name: string }[]) => Promise<void>;
   removeDocument: (envelopeDocumentId: string) => Promise<void>;
   changeCompany: (company: PickerCompany | null) => Promise<void>;
   setVisibility: (envelopeDocumentId: string, visibility: CopyVisibility) => Promise<void>;

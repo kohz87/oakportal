@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { storeFile } from "@/lib/storage/store-file";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
+import { assertNotAlreadyPicked } from "./assert-not-already-picked";
 import { discardStoredFile } from "@/server/vault/discard-stored-file";
 import { ensurePdfUpload } from "./ensure-pdf-upload";
 import { loadEnvelope } from "./load-envelope";
@@ -40,12 +41,13 @@ export async function addEnvelopeDocument(
     resolved = await resolveGeneratedSource(ctx, source.generatedDocumentId);
   } else {
     await ensurePdfUpload(source.file.bytes);
+    if (source.kind === "SHAREPOINT") await assertNotAlreadyPicked(ctx, envelope.id, source.itemId);
     resolved = { fileName: source.file.name, bytes: source.file.bytes, vaultDocumentId: null, generatedDocumentId: null };
   }
   const pageCount = await readPageCount(resolved.bytes);
   const originalHash = createHash("sha256").update(resolved.bytes).digest("hex");
 
-  if (source.kind === "UPLOAD") {
+  if (source.kind === "UPLOAD" || source.kind === "SHAREPOINT") {
     const stored = await storeFile(ctx, { name: resolved.fileName, mimeType: "application/pdf", bytes: resolved.bytes });
     uploaded = { id: stored.id, storageKey: stored.storageKey };
     storedFileId = stored.id;
@@ -66,6 +68,8 @@ export async function addEnvelopeDocument(
           vaultDocumentId: resolved.vaultDocumentId,
           generatedDocumentId: resolved.generatedDocumentId,
           storedFileId,
+          sharePointDriveId: source.kind === "SHAREPOINT" ? source.driveId : null,
+          sharePointItemId: source.kind === "SHAREPOINT" ? source.itemId : null,
           fileName: resolved.fileName,
           originalFileName: resolved.fileName,
           originalHash,

@@ -5,6 +5,7 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { readableFileName } from "@/lib/labels/readable-file-name";
 import { formatDate } from "@/lib/time/format";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
+import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
 import { loadCompanyChoices } from "../../../../_shared/load-company-choices";
 import { generatedBlockedReason } from "../_lib/generated-blocked-reason";
@@ -15,10 +16,11 @@ import type { DocumentPickers } from "../_lib/picker-types";
 // Generated documents come with the company name only, so they are matched to a company by name (any live company, not
 // only the ones in the picker list).
 export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
-  const [choices, vault, generated] = await Promise.all([
+  const [choices, vault, generated, sharePoint] = await Promise.all([
     loadCompanyChoices(ctx),
     listVaultDocuments(ctx, { limit: 500, withCounts: false }),
     listGeneratedDocuments(ctx, {}),
+    loadSharePointConnector(ctx),
   ]);
   const companies = (choices ?? []).map((company) => ({ id: company.value, name: company.label }));
   const names = [...new Set(generated.flatMap((row) => (row.companyName ? [row.companyName] : [])))];
@@ -31,6 +33,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
   for (const company of named) if (!idByName.has(company.name)) idByName.set(company.name, company.id);
   return {
     companies,
+    sharePointOn: sharePoint !== null,
     vault: vault.rows.map((row) => ({
       id: row.id,
       // A file whose own name is only a code reads as category, company and date, so the envelope is not titled with a code.

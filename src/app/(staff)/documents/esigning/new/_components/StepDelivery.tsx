@@ -9,7 +9,7 @@ import type { WizardControls } from "./wizard-controls";
 
 // Step 4: how signers get the envelope, access and expiry, reminders, and completion options.
 export function StepDelivery({ ctl }: { ctl: WizardControls }) {
-  const { state } = ctl;
+  const { state, pickers } = ctl;
   const delivery = state.delivery;
   const change = (patch: Partial<typeof delivery>) => ctl.update({ delivery: { ...delivery, ...patch } });
   const folder = state.companyName ? "Clients › " + state.companyName + " › Signed documents › 2026" : "Ad hoc signing › 2026";
@@ -22,7 +22,7 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
         <RemindersCard delivery={delivery} onChange={change} />
       </div>
       <aside className="side-col wiz-side">
-        <CompletionCard delivery={delivery} copyTo={state.copyTo} folder={folder} onChange={change} />
+        <CompletionCard delivery={delivery} copyTo={state.copyTo} folder={folder} sharePointOn={pickers.sharePointOn} onChange={change} />
         <WizardNav
           onBack={() => ctl.goTo(3)}
           onNext={() => void ctl.nextFromDelivery()}

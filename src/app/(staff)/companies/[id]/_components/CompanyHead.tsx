@@ -13,6 +13,8 @@ import { isNotYetIncorporated, NOT_YET_INCORPORATED_TEXT } from "@/lib/labels/is
 import { riskText } from "@/lib/labels/risk-text";
 import { riskTone } from "@/lib/labels/risk-tone";
 import { StageChips } from "./StageChips";
+import { SharePointPill } from "./SharePointPill";
+import { httpsUrlOrNull } from "@/lib/sharepoint/https-url-or-null";
 
 export interface CompanyHeadProps {
   companyId: string;
@@ -62,7 +64,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions }: CompanyHeadP
         <span className="co-pills">
           <Pill tone={riskTone(c.riskRating)}>{riskText(c.riskRating)}</Pill>
           {isNotYetIncorporated(c.incorporationDate) ? <Pill tone="amber">{NOT_YET_INCORPORATED_TEXT}</Pill> : null}
-          {view.sharePointFolder ? <Pill tone="blue">SharePoint folder linked</Pill> : null}
+          {view.sharePointFolder ? <SharePointPill folderUrl={httpsUrlOrNull(view.sharePointFolder.folderWebUrl)} /> : null}
         </span>
       </div>
       <ScoreWorkingSlot resource="companies" resourceId={companyId} />

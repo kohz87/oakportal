@@ -10,6 +10,8 @@ import { loadCompletionBundle } from "./load-completion-bundle";
 import { LostCompletionClaim } from "./lost-completion-claim";
 import { markCompletionFailed } from "./mark-completion-failed";
 import { nextArtifactVersion } from "./next-artifact-version";
+import { planSignedCopyFilings } from "@/server/sharepoint/filing/plan-signed-copy-filings";
+import type { SignedCopyForFiling } from "@/server/sharepoint/filing/signed-copy-for-filing";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
 import { notifyCompletion, type IssuedForMail } from "./notify-completion";
 import { stampEnvelopeDocument } from "./stamp-envelope-document";
@@ -33,6 +35,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     const fingerprints: { documentId: string; signedSha256: string }[] = [];
     const signed: VaultCopyInput[] = [];
     const mailDocs: IssuedForMail["documents"] = [];
+    const filingCopies: SignedCopyForFiling[] = [];
     for (const doc of bundle.documents) {
       const { bytes } = await stampEnvelopeDocument(ctx, bundle, doc.id, fontReport);
       const name = doc.fileName.replace(/\.pdf$/i, "") + " (signed).pdf";
@@ -48,6 +51,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
       fingerprints.push({ documentId: doc.id, signedSha256: issued.sha256 });
       signed.push({ documentId: doc.id, name, storedFileId: issued.storedFileId, originalFileName: doc.fileName });
       mailDocs.push({ documentId: doc.id, artifactId: issued.artifact.id, name });
+      filingCopies.push({ documentId: doc.id, fileName: doc.fileName, sha256: issued.sha256, size: bytes.byteLength, fromGenerated: doc.sourceKind === "GENERATED" });
     }
     const certBytes = await buildCertificatePdf(buildCertificateInput(bundle, fingerprints, completedAt), fontReport);
     const certName = "Certificate " + bundle.envelope.certificateId + ".pdf";
@@ -62,6 +66,8 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
     });
     // The vault copies and the "done" mark are one transaction: a failure between them files nothing, so a retry never
     // files the copies twice. Done is recorded before any mail goes out: a retry would mail people twice.
+    // SharePoint filings are queued in the same transaction (none when SharePoint is not set up or cannot be read: that never stops a completion).
+    const filings = await planSignedCopyFilings(ctx, bundle.envelope, bundle.companyName, filingCopies);
     let lostClaim = false;
     await fileVaultCopies(ctx, bundle, signed, { name: certName, storedFileId: certificate.storedFileId }, async (tx) => {
       const marked = await tx.esigningEnvelope.updateMany({
@@ -72,6 +78,7 @@ export async function finishEnvelopeCompletion(ctx: Ctx, envelopeId: string): Pr
         lostClaim = true;
         throw new LostCompletionClaim();
       }
+      if (filings.length > 0) await tx.esigningSharePointFiling.createMany({ data: filings, skipDuplicates: true });
       if (fontReport.unsupported.size > 0) {
         // Staff see this in the audit history: those characters are printed as "?" on the signed PDF or certificate.
         await writeAudit(tx, ctx, {

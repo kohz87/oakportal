@@ -1,8 +1,10 @@
 import { Card, KeyValue, type KeyValuePair } from "@/components/ui";
+import type { EnvelopeFilingRow } from "@/server/sharepoint/filing/list-envelope-filings";
 import type { EnvelopeView } from "../_lib/envelope-types";
+import { saveToText } from "../_lib/save-to-text";
 
 // How and when the envelope goes out, what it reminds, and where the signed copies go.
-export function DeliveryRulesCard({ envelope }: { envelope: EnvelopeView }) {
+export function DeliveryRulesCard({ envelope, filings, sharePointOn }: { envelope: EnvelopeView; filings: EnvelopeFilingRow[]; sharePointOn: boolean }) {
   const copies = envelope.recipients.filter((recipient) => recipient.type === "CC").map((recipient) => recipient.name);
   const pairs: KeyValuePair[] = [
     ["Delivery", envelope.deliveryMethod === "EMAIL" ? "Email" : "Links shared by staff"],
@@ -29,14 +31,8 @@ export function DeliveryRulesCard({ envelope }: { envelope: EnvelopeView }) {
         : "Off",
     ],
     ["CC when done", copies.length > 0 ? copies.join(", ") : "No one"],
-    [
-      "Save to",
-      envelope.saveToSharePoint
-        ? envelope.companyName
-          ? "Clients › " + envelope.companyName + " › Signed documents"
-          : "Ad hoc signing"
-        : "Not saved to SharePoint",
-    ],
+    // From the filing rows, not from a stored choice: every completed envelope is filed while SharePoint is switched on.
+    ["Save to", saveToText({ completed: envelope.status === "COMPLETED", rows: filings, companyName: envelope.companyName, sharePointOn })],
   ];
   return (
     <Card title="Delivery and rules" subtitle={envelope.status === "DRAFT" ? "Not sent yet. Change these in the wizard." : "Set when the envelope was sent"}>

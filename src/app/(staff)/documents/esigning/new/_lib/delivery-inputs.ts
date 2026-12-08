@@ -16,7 +16,5 @@ export function deliveryInput(delivery: WizardDelivery, now: Date) {
     notifySignersOnCompletion: delivery.notifySignersOnCompletion,
     copyCcOnCompletion: delivery.copyCcOnCompletion,
     attachCertificate: delivery.attachCertificate,
-    // SharePoint filing is not available until after launch, so a new envelope never asks for it.
-    saveToSharePoint: false,
   };
 }

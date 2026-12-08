@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- SharePoint (Microsoft 365 connector): link a company to its folder under Clients (or create it) on the Documents tab, with a header pill that opens it; signed copies are filed in the company's folder under Signed documents, or in Ad hoc signing, by a background job that never overwrites and retries; a SharePoint filing list on the E-signing page; and a SharePoint tab in the envelope wizard to copy PDFs in. It is off until an admin ticks "File signed copies to SharePoint" in the Microsoft 365 connector. Generated documents are not filed yet. Setup steps are in docs/MICROSOFT-365-SETUP.md.
+
 ## 0.3.0
 
 - Fixes found by checking the code's hidden rules: very large amounts no longer lose digits when formatted; an ID number containing a bullet character is still masked; a file name with a broken emoji no longer breaks downloads; a list asked for page size 0 or an unreadable page shows rows instead of nothing; internal ids keep their order even when made very fast; a code or currency named "constructor" no longer shows program text.
