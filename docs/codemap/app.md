@@ -11,6 +11,12 @@ src/app/page-titles.test.ts — Test: every page sets a browser-tab title ending
 ## src/app/(auth)
 src/app/(auth)/layout.tsx — Auth frame: styles plus centred card, no app shell
 
+## src/app/(auth)/auth/microsoft/callback
+src/app/(auth)/auth/microsoft/callback/route.ts — GET /auth/microsoft/callback (staff surface only): hands the return from Microsoft to finishMicrosoftSignIn
+
+## src/app/(auth)/auth/microsoft/start
+src/app/(auth)/auth/microsoft/start/route.ts — GET /auth/microsoft/start (staff surface only): hands over to startMicrosoftSignIn
+
 ## src/app/(auth)/change-password
 src/app/(auth)/change-password/ChangePasswordForm.test.tsx — Tests for the change-password form: messages under their own boxes, cleared when edited
 src/app/(auth)/change-password/ChangePasswordForm.tsx — Current + new password form; "required" mode for forced change; each error shows under its own box and clears when the box is edited
@@ -36,7 +42,7 @@ src/app/(auth)/login/LoginForm.test.tsx — Tests for the sign-in form keeping t
 src/app/(auth)/login/LoginForm.tsx — Sign-in form wired to signInAction: "Keep me signed in", blanks named in the page, the wrong-password message goes away when a field is edited, reset link says to ask an admin when email is off
 src/app/(auth)/login/sign-in-problems.ts — signInProblems(): names the blank sign-in fields so the page can say so instead of a browser pop-up
 src/app/(auth)/login/sign-in-problems.test.ts — Tests for signInProblems
-src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, and shows the signed-out or no-access notice
+src/app/(auth)/login/page.tsx — Sign-in page; reads ?next, shows the signed-out, no-access or Microsoft refusal notice, and "Sign in with Microsoft" only when sign-in is on for this site
 
 ## src/app/(auth)/login/actions
 src/app/(auth)/login/actions/sign-in-action.ts — Server action: checks credentials, sets session cookie
@@ -209,7 +215,7 @@ src/app/(staff)/acra/actions/add-acra-as-prospect-action.ts — Server action: c
 ## src/app/(staff)/actions
 src/app/(staff)/actions/search-palette-action.ts — Server action behind the search palette: clients and people matching the typed text, checked against the person's permissions
 src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing the client ip) and redirects to login
-src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace
+src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace (passes whether the session was opened with Microsoft, so switchWorkspace holds it to workspaces with Microsoft sign-in on)
 
 ## src/app/(staff)/communication
 src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log.
@@ -224,6 +230,8 @@ src/app/(staff)/communication/_components/CommunicationSubLine.test.tsx — Test
 src/app/(staff)/communication/_components/CommunicationSubLine.tsx — The lines under a logged entry's subject: channel, direction and summary, then "Edited by …" on its own line
 src/app/(staff)/communication/_components/EditCommunicationForm.tsx — form to change a logged call, meeting or note
 src/app/(staff)/communication/_components/LoggedCommunicationTable.tsx — calls, meetings and notes table with Logged by, When and row actions
+src/app/(staff)/communication/_components/OutlookMark.tsx — the "From mailbox" mark and the Open in Outlook link under an email's subject (https links only)
+src/app/(staff)/communication/_components/SyncMailboxButton.tsx — Sync now: reads the shared mailbox and shows the outcome; disabled with a reason when the mailbox is not set up
 
 ## src/app/(staff)/communication/_lib
 src/app/(staff)/communication/_lib/communication-columns.tsx — Table columns: emails (From, Received) and the log (Logged by, When)
@@ -236,6 +244,7 @@ src/app/(staff)/communication/_lib/to-communication-rows.test.ts — Tests for t
 src/app/(staff)/communication/_lib/to-communication-rows.ts — Turns communications into display rows with Singapore dates
 src/app/(staff)/communication/_lib/with-singapore-offset.test.ts — Tests for with-singapore-offset
 src/app/(staff)/communication/_lib/with-singapore-offset.ts — Adds the Singapore offset to a datetime-local value
+src/app/(staff)/communication/_lib/mailbox-status-text.ts — the line under Matched emails: last sync time and outcome, with the note of emails left out
 
 ## src/app/(staff)/communication/actions
 src/app/(staff)/communication/actions/form-to-log-input.test.ts — Tests for form-to-log-input
@@ -243,6 +252,7 @@ src/app/(staff)/communication/actions/form-to-log-input.ts — Reads the log-com
 src/app/(staff)/communication/actions/log-communication-action.ts — Server action: logs a communication for the signed-in person
 src/app/(staff)/communication/actions/remove-communication-action.ts — removes a logged call, meeting or note
 src/app/(staff)/communication/actions/update-communication-action.ts — saves changes to a logged call, meeting or note
+src/app/(staff)/communication/actions/sync-mailbox-action.ts — Sync now action: syncMailbox for the person's workspace
 
 ## src/app/(staff)/companies
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
@@ -261,11 +271,11 @@ src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit 
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
 src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill in the client head
-src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future.
+src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future; the SharePoint pill opens the linked folder.
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person with Role, mailto and tel links, and an Unlink on each row.
-src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault".
+src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
 src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
@@ -328,7 +338,7 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx 
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card (deferred control when no folder)
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; "Link a folder" when none (deferred control when SharePoint is not set up)
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
@@ -580,7 +590,7 @@ src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence 
 src/app/(staff)/contacts/new/page.tsx — Add contact page
 
 ## src/app/(staff)/documents/esigning
-src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging
+src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging; the SharePoint filing list above the tabs when copies are waiting or stuck
 
 ## src/app/(staff)/documents/esigning/[id]
 src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; expiry as "Wed 9 Dec", Download signed PDF has no icon
@@ -588,7 +598,7 @@ src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, link
 ## src/app/(staff)/documents/esigning/[id]/_components
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.tsx — Fetches one signer's link and copies it
-src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row
+src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row; Save to reads where the signed copy is filed when SharePoint is set up
 src/app/(staff)/documents/esigning/[id]/_components/DiscardDraftForm.tsx — Discard draft: a confirmation dialog for a never-sent draft
 src/app/(staff)/documents/esigning/[id]/_components/EmailFailedNotice.tsx — lists signers whose email failed
 src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The outcome line under a form: a short success note or the error
@@ -615,6 +625,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/esigning-action-state.ts — What a
 src/app/(staff)/documents/esigning/[id]/_lib/recipient-detail-text.ts — locked-out wording
 src/app/(staff)/documents/esigning/[id]/_lib/revalidate-envelope.ts — Refreshes the list and the envelope page after a change
 src/app/(staff)/documents/esigning/[id]/_lib/signing-order-label.ts — How the signers take turns, as the page words it
+src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.ts — saveToText(): the "Save to" line from the filing rows (filed, closed by hand, waiting, need a person, and where: the linked folder's name, the year only when it is one)
+src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.test.ts — before completion, completed with no filings, the real state, closed by hand, the linked folder's name and a year that is not a year
 src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.ts — builds the menu entries from the envelope's artifacts
 
 ## src/app/(staff)/documents/esigning/[id]/actions
@@ -665,12 +677,12 @@ src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (do
 src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.tsx — Component: access expiry card
 src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.tsx — Cancel: leaves at once, or once a draft exists asks to keep or discard it
 src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; the company can be changed until the envelope is sent
-src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — Component: completion card
+src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — Component: completion card; SharePoint filing is shown as always on (when set up)
 src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Component: contact search card
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — Component: copy to card
 src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — Component: delivery method card
 src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — Who signs which document: a tick per signer and document, and who gets a copy of each
-src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all
+src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all; the SharePoint tab shows the picker
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
 src/app/(staff)/documents/esigning/new/_components/FieldActionBar.tsx — phone-only bottom bar for the selected field: summary, change signer, Delete, Done
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
@@ -696,7 +708,7 @@ src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — Component:
 src/app/(staff)/documents/esigning/new/_components/SignerOrderControl.tsx — Component: signer order control
 src/app/(staff)/documents/esigning/new/_components/SignerRow.tsx — Component: signer row
 src/app/(staff)/documents/esigning/new/_components/StepDelivery.tsx — Step 4: how signers get the envelope, access and expiry, reminders, and completion options
-src/app/(staff)/documents/esigning/new/_components/StepDocuments.tsx — company can change on a draft
+src/app/(staff)/documents/esigning/new/_components/StepDocuments.tsx — company can change on a draft; passes the company and the SharePoint add to the source panel
 src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer; toolbar, phone bar, keys, Undo and the full screen page
 src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews with the placed fields, the signers, the problems list, and the actions
 src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — passes busy and onVisibility to the matrix
@@ -711,9 +723,10 @@ src/app/(staff)/documents/esigning/new/_components/save-signers-step.ts — Save
 src/app/(staff)/documents/esigning/new/_components/use-delete-field.ts — deletes the selected field with an Undo toast
 src/app/(staff)/documents/esigning/new/_components/use-field-keys.ts — Delete/Backspace removes and Escape deselects the selected field
 src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — locks body scroll and hides Ask Score while the full screen page is open
-src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed
-src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany and setVisibility
-src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch with SharePoint disabled inside it
+src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed; addFromSharePoint copies picked SharePoint PDFs in
+src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany, setVisibility and addFromSharePoint
+src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch: vault, generated, SharePoint (disabled with its reason while SharePoint is off), upload
+src/app/(staff)/documents/esigning/new/_components/SourceSeg.test.tsx — the SharePoint tab is disabled with a reason when off, usable when on
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quiet Saving or Draft saved line in the new envelope wizard
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — tests for DraftSavedNote
 
@@ -814,6 +827,8 @@ src/app/(staff)/documents/esigning/new/_lib/cc-email-problem.test.ts — tests f
 src/app/(staff)/documents/esigning/new/_lib/draft-save-status.ts — where the new envelope draft stands: none, saving, saved or changed since the last save
 src/app/(staff)/documents/esigning/new/_lib/next-draft-save-memory.ts — what to remember about saves after each look at the new envelope wizard
 src/app/(staff)/documents/esigning/new/_lib/draft-save-status.test.ts — tests for the draft save status and memory
+src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.ts — where the signed copies of a new envelope will be filed: the company's linked folder or Ad hoc signing, and the year
+src/app/(staff)/documents/esigning/new/_lib/filing-folder-text.test.ts — tests for the filing folder text
 
 ## src/app/(staff)/documents/esigning/new/actions
 src/app/(staff)/documents/esigning/new/actions/add-document-action.ts — Add document action
@@ -1030,7 +1045,7 @@ src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — 
 src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table
 
 ## src/app/(staff)/documents/generated/[id]
-src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on in Details
+src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on and SharePoint filing state in Details
 
 ## src/app/(staff)/documents/generated/[id]/_components
 src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-comment form
@@ -1050,9 +1065,10 @@ src/app/(staff)/documents/generated/[id]/_components/render-pdf-pages.ts — PDF
 src/app/(staff)/documents/generated/[id]/_components/GeneratedMoreMenu.tsx — header "…" menu: opens the rename dialog, archive, finalized note, vault copy link
 
 ## src/app/(staff)/documents/generated/[id]/_lib
-src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on
+src/app/(staff)/documents/generated/[id]/_lib/document-detail-pairs.tsx — Details pairs: Company, Created by, Updated, Signed on, SharePoint (filed, waiting, closed or needs a person)
 src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.test.ts — Tests that the empty-preview text never tells staff to regenerate a finalized or signed document
 src/app/(staff)/documents/generated/[id]/_lib/no-pdf-text.ts — The empty-preview text: a draft is sent to Generate documents, a finalized or signed document never is
+src/app/(staff)/documents/generated/[id]/_lib/sharepoint-filing-value.tsx — sharePointFilingValue(): "Filed to SharePoint" (a link when https), "Waiting to file", or needs a person
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.test.ts — Tests for telling a real rename from the same name, extra spaces or a blank
 src/app/(staff)/documents/generated/[id]/_lib/title-changed.ts — True when a typed document name is not blank and really differs from the saved name
 
@@ -1647,16 +1663,22 @@ src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card wit
 src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
 src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
 src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
-src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line
+src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line; for email connectors a box to also send a test email to the signed-in person
 src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
+src/app/(staff)/setup/connectors/_components/AppRegistrationFields.tsx — tenant, client and client secret fields
+src/app/(staff)/setup/connectors/_components/CalendarFields.tsx — calendar switch and calendar name
+src/app/(staff)/setup/connectors/_components/Microsoft365Fields.tsx — Microsoft 365 fields in their five groups
+src/app/(staff)/setup/connectors/_components/SharedMailboxFields.tsx — shared mailbox address, send and read switches, look-back
+src/app/(staff)/setup/connectors/_components/SharePointSiteFields.tsx — optional SharePoint site and library
+src/app/(staff)/setup/connectors/_components/RedirectUriCopy.tsx — the redirect URI to register in Entra (worked out on the server, passed in) with a Copy button, or a note when there is no https address
+src/app/(staff)/setup/connectors/_components/SignInFields.tsx — Microsoft 365 sign-in switch with the HTTPS and redirect URI note
+src/app/(staff)/setup/connectors/_components/SwitchField.tsx — one tick box row of a connector form
 src/app/(staff)/setup/connectors/_components/MasRatesFields.tsx — MAS endpoint and key
 src/app/(staff)/setup/connectors/_components/PlannedConnectorRow.tsx — planned accounting row
 src/app/(staff)/setup/connectors/_components/ScreeningFields.tsx — screening base address and key
 src/app/(staff)/setup/connectors/_components/SecretField.tsx — secret input showing "set"
-src/app/(staff)/setup/connectors/_components/SharePointFields.tsx — SharePoint fields
 src/app/(staff)/setup/connectors/_components/SmtpFields.tsx — SMTP fields
 src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props for provider fields
-src/app/(staff)/setup/connectors/_components/MailboxSettingsCard.tsx — Mailbox settings card (Microsoft Graph, switched off with the reason shown)
 
 ## src/app/(staff)/setup/connectors/_lib
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
@@ -1822,6 +1844,7 @@ src/app/(staff)/setup/users/_lib/user-columns.ts — Columns chooser options
 src/app/(staff)/setup/users/actions/invite-user-action.ts — invite server action
 src/app/(staff)/setup/users/actions/remove-member-action.ts — remove server action
 src/app/(staff)/setup/users/actions/revalidate-users.ts — refreshes users and roles screens
+src/app/(staff)/setup/users/actions/unlink-microsoft-account-action.ts — unlink a member's Microsoft account server action
 src/app/(staff)/setup/users/actions/set-member-active-action.ts — suspend or reactivate server action
 src/app/(staff)/setup/users/actions/update-member-role-action.ts — role change server action
 
@@ -1904,6 +1927,7 @@ src/app/(staff)/communication/_lib/load-logged-communications.ts — loads the l
 src/app/(staff)/communication/_lib/load-edit-notes.ts — "Edited by X, date" notes from the latest edit in the audit history
 src/app/(staff)/setup/backup/import/_components/DeleteEntryButton.tsx — Delete entry button with a confirm dialog
 src/app/(staff)/setup/backup/import/actions/delete-oakcloud-import-action.ts — Server action behind Delete entry
+src/app/(staff)/_shared/CopyButton.tsx — Copy button for any text (toast, "Copied", fallback box); the forms CopyLinkButton wraps it
 src/app/(staff)/_shared/ManualCopyField.tsx — Read-only pre-selected box shown when copying fails, with "press Ctrl C"
 src/app/(staff)/_shared/use-copy-text.ts — Hook that copies text and shows a success or "press Ctrl C" toast
 src/app/(staff)/_home/FirstStepsCard.tsx — Start here card with set-up steps for a firm with no clients yet
@@ -2124,3 +2148,35 @@ src/app/(staff)/setup/about/actions/check-updates-action.test.ts — Tests: the 
 src/app/(staff)/setup/about/actions/check-updates-action.ts — Check now server action
 src/app/(staff)/_shared/form-summary-lines.bugs.test.ts — Property tests that form summary lines never repeat or lose a message (fixed bugs)
 src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps an email typed before the page finished loading
+
+## SharePoint (Phase 9.3)
+src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, deferred control, linked folder with checked time, no link for a non-https address
+src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
+src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
+src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company
+src/app/(staff)/companies/[id]/_components/documents/FolderManageButtons.tsx — linked folder: Check again, Change folder, Unlink (confirmed; the folder in SharePoint is left alone)
+src/app/(staff)/companies/[id]/_components/documents/LinkFolderButton.tsx — "Link a folder" button that opens the folder chooser in a dialog
+src/app/(staff)/companies/[id]/_components/documents/sharepoint-folder-view.ts — type: the linked folder as the card shows it (name, https link, checked time)
+src/app/(staff)/companies/[id]/_components/documents/to-folder-view.ts — toFolderView(): the stored folder row as the card and header show it
+src/app/(staff)/companies/[id]/actions/create-sharepoint-folder-action.ts — server action: makes Clients › company in SharePoint and links it
+src/app/(staff)/companies/[id]/actions/find-sharepoint-folders-action.ts — server action: folders under Clients that look like the company
+src/app/(staff)/companies/[id]/actions/link-sharepoint-folder-action.ts — server action: links the company to a picked folder
+src/app/(staff)/companies/[id]/actions/unlink-sharepoint-folder-action.ts — server action: unlinks the company's folder
+src/app/(staff)/companies/[id]/actions/verify-sharepoint-folder-action.ts — server action: checks the linked folder is still there
+src/app/(staff)/documents/esigning/_components/FilingRowButtons.tsx — Retry and Mark as done (with a note) for one SharePoint filing
+src/app/(staff)/documents/esigning/_components/SharePointFilingCard.tsx — "SharePoint filing" list on the e-signing page: signed copies and finalised generated documents waiting, failed or needing a person, and how many more are not shown
+src/app/(staff)/documents/esigning/_lib/filing-status-text.ts — words and colour for a SharePoint filing status
+src/app/(staff)/documents/esigning/actions/resolve-filing-action.ts — server action: closes a filing with a note
+src/app/(staff)/documents/esigning/actions/retry-filing-action.ts — server action: queues a filing again
+src/app/(staff)/documents/esigning/new/_components/SharePointPicker.tsx — wizard step 1 SharePoint tab: browse the company's folder (Clients when ad hoc), tick PDFs, add them; starts again when the company changes
+src/app/(staff)/documents/esigning/new/_components/share-point-picker-key.ts — sharePointPickerKey(): the picker's React key, the company only, so it starts again on a new company but not when the envelope is saved
+src/app/(staff)/documents/esigning/new/_components/share-point-picker-key.test.ts — the key follows the company
+src/app/(staff)/documents/esigning/new/_components/picker-back-visible.ts — pickerBackVisible(): Back shows whenever the person is inside a folder, also when the listing failed
+src/app/(staff)/documents/esigning/new/_components/picker-back-visible.test.ts — on inside a folder, off at the top
+src/app/(staff)/documents/esigning/new/_components/SharePointPickerBar.tsx — Back (also when a folder could not be read) and the folder name above the picker's list
+src/app/(staff)/documents/esigning/new/_components/SharePointPickerBar.test.tsx — Back shows inside a folder even with no listing, and not at the top
+src/app/(staff)/documents/esigning/new/actions/add-sharepoint-documents-action.ts — server action: copies picked SharePoint PDFs into the envelope (starts the draft with the first)
+src/app/(staff)/documents/esigning/new/actions/list-sharepoint-folder-action.ts — server action: one folder of the picker
+src/app/(staff)/setup/connectors/_components/SyncCalendarButton.tsx — "Sync calendar now" button and its result line on the Microsoft 365 connector
+src/app/(staff)/setup/connectors/actions/sync-firm-calendar-action.ts — Server action: runs one firm calendar sync for a connector and returns the result line

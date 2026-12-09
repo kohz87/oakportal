@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Microsoft 365 connector (one Entra app registration, set up with docs/MICROSOFT-365-SETUP.md). Every part starts switched off.
+- Send email: with "Send email" on, every Oakportal email goes out from the shared mailbox through Microsoft Graph (MAIL_MODE=outbox still keeps mail local). A mail that may have gone out after a timeout is never sent again automatically; staff are told to check Sent Items. "Send a test email to me" on the connector proves real mail will use it.
+- Read the mailbox: with "Read the mailbox into Communication" on, Inbox and Sent Items are read every 15 minutes (or with Sync now), and each email to or from a known client address becomes a Communication entry on that company: subject, people, time and an Open in Outlook link. No bodies or attachments are read, and other mail is not kept.
+- Firm calendar: open deadlines and task due dates for the next 180 days appear as all-day events in one Outlook calendar of the shared mailbox, updated every 30 minutes. Staff add that calendar in Outlook.
+- Sign in with Microsoft: built but off. It can be switched on only when the staff site has an https address. It works for existing active staff of the same Microsoft tenant, the first time by their Microsoft sign-in name. Password sign-in stays. An admin can unlink a Microsoft account from the Edit user dialog.
+- SharePoint (Microsoft 365 connector): link a company to its folder under Clients (or create it) on the Documents tab, with a header pill that opens it; signed copies are filed in the company's folder under Signed documents, or in Ad hoc signing, by a background job that never overwrites and retries; a SharePoint filing list on the E-signing page; and a SharePoint tab in the envelope wizard to copy PDFs in. It is off until an admin ticks "File to SharePoint (signed copies and finalised documents)" in the Microsoft 365 connector. The firm calendar is now kept by the workspace's default Microsoft 365 connector (else its only enabled one): a second, non-default connector that has the calendar on no longer keeps it, so its Outlook events stop being updated; make it the default to keep the calendar from it. Setup steps are in docs/MICROSOFT-365-SETUP.md.
+- SharePoint: a finalised generated document is now filed too, in its company's linked folder (the template's subfolder, else Generated documents › year), with the same retries and review list; reopening a document drops a filing not yet done.
+- Microsoft 365 review fixes: an email sent through Microsoft 365 now appears once in Communication, with its Outlook link; a mailbox sync stops as soon as the mailbox changes or reading is switched off; the forgot-password page says an email was sent only when every workspace sends real mail.
+- Firm calendar: an event that Outlook's list leaves out is updated rather than created again, so the calendar can't fill with copies; after the calendar is renamed, the new one is filled only once the old one is cleared.
+- Sign in with Microsoft: every workspace that switches it on must use the same tenant and client ID; Microsoft sessions stop working within about 30 seconds of sign-in being switched off for their workspace or the account being unlinked.
+- SharePoint: Retry picks up the company's current folder link (and the library now set up) and the audit log records the change; a filing that keeps failing part-way goes to a person; the filing list shows filings that need a person first, with a count of any not shown.
+
 ## 0.3.0
 
 - Fixes found by checking the code's hidden rules: very large amounts no longer lose digits when formatted; an ID number containing a bullet character is still masked; a file name with a broken emoji no longer breaks downloads; a list asked for page size 0 or an unreadable page shows rows instead of nothing; internal ids keep their order even when made very fast; a code or currency named "constructor" no longer shows program text.

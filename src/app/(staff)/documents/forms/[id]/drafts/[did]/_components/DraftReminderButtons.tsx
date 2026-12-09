@@ -31,6 +31,9 @@ export function DraftReminderButtons({ formId, draftId }: { formId: string; draf
           {remindState?.ok ? "Reminder sent" : "Send a reminder"}
         </Button>
       </form>
+      {remindState?.ok && remindState.maybeSent ? (
+        <p role="status" className="notice">The reminder may have been sent: check the Sent Items of the shared mailbox before sending it again.</p>
+      ) : null}
       {error ? <p role="alert" className="notice">{error}</p> : null}
     </>
   );

@@ -4,6 +4,7 @@ import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { assertPersonWrite } from "@/server/vault/assert-person-write";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { buildRequestLink } from "./build-request-link";
 import { publicBaseUrl } from "./public-base-url";
@@ -81,6 +82,11 @@ export async function sendRequestReminder(ctx: Ctx, requestId: string, now: Date
       await sendMail(ctx, { to: [recipient.email], subject: mail.subject, text: mail.text });
       delivered += 1;
     } catch (err) {
+      // A send that may have gone out counts as delivered: the schedule stays moved, so it is never mailed again automatically.
+      if (isMailMaybeSent(err)) {
+        delivered += 1;
+        continue;
+      }
       failure = err;
       break;
     }

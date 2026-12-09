@@ -5,6 +5,7 @@ import type { CompanyTab } from "./company-tabs";
 import type { CompanyView } from "./company-view";
 import { BillingTab } from "./BillingTab";
 import { ContactsTab } from "./ContactsTab";
+import { toFolderView } from "./documents/to-folder-view";
 import { DocumentsTab } from "./DocumentsTab";
 import { OverviewTab } from "./OverviewTab";
 import { ProfileTab } from "./ProfileTab";
@@ -31,7 +32,7 @@ export function TabBody({ tab, companyId, view, ctx, showMore = false, sort }: T
   if (tab === "screening") return <ScreeningTab companyId={companyId} view={view} ctx={ctx} />;
   if (tab === "services") return <ServicesTab companyId={companyId} companyName={view.company.name} ctx={ctx} />;
   if (tab === "activity") return <ActivityTab companyId={companyId} ctx={ctx} />;
-  if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} folderName={view.sharePointFolder?.folderName ?? null} />;
+  if (tab === "documents") return <DocumentsTab companyId={companyId} ctx={ctx} folder={toFolderView(view.sharePointFolder)} />;
   if (tab === "billing") return <BillingTab companyId={companyId} showMore={showMore} sort={sort} />;
   return <SigningTab companyId={companyId} ctx={ctx} />;
 }

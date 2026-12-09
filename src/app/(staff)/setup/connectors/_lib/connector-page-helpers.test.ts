@@ -56,6 +56,18 @@ describe("readConnectorFormValues", () => {
     expect(readConnectorFormValues(form).values.secure).toBe(false);
   });
 
+  it("reads the Microsoft 365 text, number and tick boxes; an unticked box is off", () => {
+    const form = new FormData();
+    form.set("type", "SHAREPOINT");
+    form.set("tenantId", "t");
+    form.set("mailbox", " office@firm.example ");
+    form.set("lookbackDays", "14");
+    form.set("syncMail", "on");
+    form.set("calendarName", "Firm deadlines");
+    const { values } = readConnectorFormValues(form);
+    expect(values).toMatchObject({ tenantId: "t", mailbox: "office@firm.example", lookbackDays: "14", calendarName: "Firm deadlines", sendMail: false, syncMail: true, calendarEnabled: false, signInEnabled: false, sharePointEnabled: false });
+  });
+
   it("gathers the AI purpose models and keeps the connector id for an update", () => {
     const form = new FormData();
     form.set("connectorId", "conn-9");
@@ -74,12 +86,14 @@ describe("buildConnectorGroups", () => {
     const groups = buildConnectorGroups([dto("AI", "OpenRouter"), dto("SMTP", "SMTP email"), dto("STORAGE", "Disk")]);
     expect(groups.map((group) => group.label)).toEqual([
       "AI providers",
+      "Microsoft 365",
       "Storage and email",
       "Rates and company data",
       "Accounting",
     ]);
     expect(groups[0]?.connectors.map((c) => c.name)).toEqual(["OpenRouter"]);
-    expect(groups[1]?.connectors.map((c) => c.name)).toEqual(["SMTP email", "Disk"]);
-    expect(groups[3]?.planned.map((p) => p.name)).toEqual(["Xero", "QuickBooks"]);
+    expect(groups[1]?.connectors).toEqual([]);
+    expect(groups[2]?.connectors.map((c) => c.name)).toEqual(["SMTP email", "Disk"]);
+    expect(groups[4]?.planned.map((p) => p.name)).toEqual(["Xero", "QuickBooks"]);
   });
 });

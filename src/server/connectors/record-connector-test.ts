@@ -2,6 +2,7 @@ import type { Connector } from "@/generated/prisma/client";
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { connectorDisplayName } from "./connector-display-name";
 import type { ConnectorTestResultDto } from "./connector-dto";
 import type { ConnectorTestOutcome } from "./connector-test-outcome";
 
@@ -33,7 +34,7 @@ export async function recordConnectorTest(
       action: "CONNECTOR_TESTED",
       resource: "connectors",
       resourceId: row.id,
-      summary: "Tested " + row.name + ": " + (outcome.ok ? "passed" : "failed"),
+      summary: "Tested " + connectorDisplayName(row.name) + ": " + (outcome.ok ? "passed" : "failed"),
     });
   });
   return { ok: outcome.ok, status, message: outcome.message };

@@ -12,11 +12,12 @@ export async function remindSignersAction(_previous: EsigningActionState, formDa
     const ctx = await requireCtx();
     const result = await remindSigners(ctx, { envelopeId });
     revalidateEnvelope(envelopeId);
+    const maybeText = result.maybeSent.length > 0 ? " The email to " + result.maybeSent.join(", ") + " may have been sent: check the Sent Items of the shared mailbox." : "";
     if (result.emailFailed.length > 0) {
       const sent = result.reminded === 0 ? "No reminder could be sent." : result.reminded + " reminder(s) sent.";
-      return { ok: false, error: sent + " The email to " + result.emailFailed.join(", ") + " failed; their link is unchanged.", fieldErrors: {} };
+      return { ok: false, error: sent + " The email to " + result.emailFailed.join(", ") + " failed; their link is unchanged." + maybeText, fieldErrors: {} };
     }
-    return { ok: true, message: result.reminded === 1 ? "Reminder sent." : "Reminders sent." };
+    return { ok: true, message: (result.reminded === 1 ? "Reminder sent." : "Reminders sent.") + maybeText };
   } catch (err) {
     return toEsigningActionState(err);
   }

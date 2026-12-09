@@ -13,7 +13,9 @@ export const remindFormDraftTool = defineMcpTool({
     idempotencyKey: IDEMPOTENCY_KEY.optional(),
   },
   run: async (ctx, args) => {
-    await remindDraft(ctx, { formId: args.formId, draftId: args.draftId });
-    return { reminded: true };
+    const { maybeSent } = await remindDraft(ctx, { formId: args.formId, draftId: args.draftId });
+    return maybeSent
+      ? { reminded: true, maybeSent: true, note: "The email may have been sent. Do not send it again; a person should check the Sent Items of the shared mailbox." }
+      : { reminded: true };
   },
 });

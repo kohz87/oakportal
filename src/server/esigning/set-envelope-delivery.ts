@@ -38,7 +38,7 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
         notifySignersOnCompletion: data.notifySignersOnCompletion,
         copyCcOnCompletion: data.copyCcOnCompletion,
         attachCertificate: data.attachCertificate,
-        saveToSharePoint: data.saveToSharePoint,
+        ...(data.saveToSharePoint === undefined ? {} : { saveToSharePoint: data.saveToSharePoint }),
       },
     });
     for (const recipient of recipients) {

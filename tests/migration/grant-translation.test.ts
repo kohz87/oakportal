@@ -42,4 +42,16 @@ describe("unfinished queue rows", () => {
     expect(rule("lastError")?.transform?.("PENDING", { status: "PENDING" }, ctx)).toMatch(/will not be sent/);
     expect(rule("lastError")?.transform?.("SUCCEEDED", { status: "SUCCEEDED", lastError: "old" }, ctx)).toBe("old");
   });
+
+  it("turns every SharePoint filing but a COMPLETED one into noted history", () => {
+    const rules = queueRules("lastError", (status) => status !== "COMPLETED");
+    const rule = (to: string) => rules.find((r) => r.to === to);
+    const ctx = {} as never;
+    for (const s of ["PENDING", "PROCESSING", "FAILED_RETRYABLE", "FAILED_PERMANENT", "REVIEW_REQUIRED"]) {
+      expect(rule("status")?.transform?.(s, { status: s }, ctx)).toBe("FAILED_PERMANENT");
+      expect(rule("lastError")?.transform?.(s, { status: s, lastError: "Oakcloud wording" }, ctx)).toMatch(/^Migrated from Oakcloud/);
+    }
+    expect(rule("status")?.transform?.("COMPLETED", { status: "COMPLETED" }, ctx)).toBe("COMPLETED");
+    expect(rule("lastError")?.transform?.("COMPLETED", { status: "COMPLETED", lastError: null }, ctx)).toBeNull();
+  });
 });

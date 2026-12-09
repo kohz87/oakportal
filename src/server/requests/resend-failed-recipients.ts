@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
@@ -49,6 +50,7 @@ export async function resendFailedRecipients(ctx: Ctx, requestId: string): Promi
   const link = buildRequestLink(publicBaseUrl(), decryptText(request.publicTokenEncrypted));
   const delivered: string[] = [];
   let failed = 0;
+  let maybeSent = 0;
   for (const recipient of recipients) {
     const claimed = await scoped.documentRequestRecipient.updateMany({ where: { id: recipient.id, notifiedAt: null }, data: { notifiedAt: new Date() } });
     if (claimed.count === 0) continue;
@@ -64,28 +66,39 @@ export async function resendFailedRecipients(ctx: Ctx, requestId: string): Promi
     try {
       await sendMail(ctx, { to: [recipient.email], subject: mail.subject, text: mail.text });
       delivered.push(recipient.id);
-    } catch {
+    } catch (err) {
+      // A send that may have gone out keeps its claim (notifiedAt), so "Send again" does not offer it and nothing mails it twice.
+      if (isMailMaybeSent(err)) {
+        maybeSent += 1;
+        continue;
+      }
       failed += 1;
       await scoped.documentRequestRecipient.updateMany({ where: { id: recipient.id }, data: { notifiedAt: null } });
     }
   }
-  if (delivered.length > 0) {
+  // Written whenever a claim is kept, delivered or not: a recipient whose mail may have gone out is no longer offered "Send again".
+  if (delivered.length > 0 || maybeSent > 0) {
     await scoped.$transaction(async (tx) => {
       await writeAudit(tx, ctx, {
         action: "DOCUMENT_REQUEST_SENT",
         resource: REQUEST_RESOURCE,
         resourceId: id,
-        summary: "Sent a document request for " + company.name + " again to " + delivered.length + " recipient(s) who had not received it",
+        summary:
+          "Sent a document request for " + company.name + " again to " + delivered.length + " recipient(s) who had not received it" +
+          (maybeSent > 0 ? "; " + maybeSent + " more may have been sent (check the Sent Items of the shared mailbox)" : ""),
       });
     });
   }
-  if (delivered.length === 0 && failed === 0) throw new ConflictError("Someone else is already sending this request again.");
-  if (failed > 0) {
-    throw new ConflictError(
-      delivered.length > 0
-        ? "Sent to " + delivered.length + ", but " + failed + " could not be emailed. Check the outbox."
-        : "No one could be emailed. Check the outbox.",
-    );
+  if (delivered.length === 0 && failed === 0 && maybeSent === 0) throw new ConflictError("Someone else is already sending this request again.");
+  if (failed > 0 || maybeSent > 0) {
+    const maybeText = maybeSent > 0 ? " " + maybeSent + " may have been sent: check the Sent Items of the shared mailbox before sending again." : "";
+    const failedText =
+      failed === 0
+        ? ""
+        : delivered.length > 0 || maybeSent > 0
+          ? " " + failed + " could not be emailed. Check the outbox."
+          : "No one could be emailed. Check the outbox.";
+    throw new ConflictError((delivered.length > 0 ? "Sent to " + delivered.length + "." : "") + maybeText + failedText);
   }
   return { id, sent: delivered.length, failed };
 }

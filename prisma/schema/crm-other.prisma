@@ -22,7 +22,10 @@ model Communication {
   sentAt            DateTime?
   readAt            DateTime?
   createdAt         DateTime               @default(now())
+  // "Open in Outlook" link of an email read from the shared mailbox.
+  webUrl            String?                @db.VarChar(2048)
   workspace         Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  mailboxLinks      MailboxMessageLink[]
   company           Company                @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
 
   @@index([workspaceId])

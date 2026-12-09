@@ -38,6 +38,6 @@ export async function inviteExistingUser(
     throw err;
   }
   const mail = buildAddedMail({ name: input.name, inviterName: input.inviterName, workspaceName: input.workspaceName });
-  const emailSent = await deliverMail(ctx, { to: [input.email], ...mail });
-  return { userId: input.userId, emailSent, addedExisting: true };
+  const delivery = await deliverMail(ctx, { to: [input.email], ...mail });
+  return { userId: input.userId, emailSent: delivery === "sent", ...(delivery === "maybe_sent" ? { emailMaybeSent: true } : {}), addedExisting: true };
 }

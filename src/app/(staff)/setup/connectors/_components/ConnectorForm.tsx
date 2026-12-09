@@ -13,6 +13,7 @@ import { ConnectorDefaultButton } from "./ConnectorDefaultButton";
 import { ConnectorEnabledButton } from "./ConnectorEnabledButton";
 import { ConnectorFieldsByType } from "./ConnectorFieldsByType";
 import { ConnectorTestButton } from "./ConnectorTestButton";
+import { SyncCalendarButton } from "./SyncCalendarButton";
 
 // The types a person can add from the drawer. Accounting and file storage are not set up here yet.
 const ADDABLE_TYPES: readonly ConnectorType[] = ["AI", "SMTP", "SHAREPOINT", "MAS_RATES", "ACRA", "SCREENING"];
@@ -22,10 +23,11 @@ export interface ConnectorFormProps {
   initialType: ConnectorType;
   onDone: () => void;
   onCancel: () => void;
+  redirectUri?: string | null;
 }
 
 // The configure form. Saving keeps the drawer open on error and closes it on success.
-export function ConnectorForm({ connector, initialType, onDone, onCancel }: ConnectorFormProps) {
+export function ConnectorForm({ connector, initialType, onDone, onCancel, redirectUri }: ConnectorFormProps) {
   const { state, pending, blocked, formProps } = useKeptForm(saveConnectorAction, null, "Connector saved");
   const [type, setType] = useState<ConnectorType>(connector?.type ?? initialType);
   useEffect(() => {
@@ -49,7 +51,7 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel }: Conn
       <Field label="Name">
         <TextInput name="name" defaultValue={connector?.name ?? ""} maxLength={80} placeholder="Blank uses the provider's name" />
       </Field>
-      <ConnectorFieldsByType type={type} connector={connector} errors={state && !state.ok ? state.fieldErrors : {}} />
+      <ConnectorFieldsByType type={type} connector={connector} errors={state && !state.ok ? state.fieldErrors : {}} redirectUri={redirectUri} />
       <FormError state={state} shownKeys={connectorFieldKeys(type)} />
       <div className="acts end">
         <Button onClick={onCancel}>Cancel</Button>
@@ -69,10 +71,18 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel }: Conn
           <ConnectorTestButton
             connectorId={connector.id}
             disabled={connector.status !== "ENABLED"}
-            offerSendToMe={connector.type === "SMTP"}
+            offerSendToMe={connector.type === "SMTP" || (connector.type === "SHAREPOINT" && connector.values.sendMail === true)}
+            sendToMeLabel={connector.type === "SMTP" ? undefined : "Send a test email to me"}
             lastStatus={connector.lastTestStatus}
             lastMessage={connector.lastTestMessage}
           />
+          {connector.type === "SHAREPOINT" && connector.status === "ENABLED" && connector.values.calendarEnabled === true ? (
+            <>
+              <h3>Firm calendar</h3>
+              <p className="foot-note">Uses the saved settings. Open deadlines and task due dates (next 180 days) go to the calendar of the shared mailbox.</p>
+              <SyncCalendarButton connectorId={connector.id} />
+            </>
+          ) : null}
         </section>
       ) : null}
     </form>

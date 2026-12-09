@@ -1,7 +1,7 @@
 [
   {
-    "path": "src/lib/sharepoint/clear-token-cache.ts",
-    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the SharePoint connector test)."
+    "path": "src/lib/graph/clear-token-cache.ts",
+    "reason": "Test helper: resets the Microsoft Graph token cache between tests (the cache itself is used by the Microsoft 365 connector test)."
   },
   {
     "path": "src/server/billing/fee-templates/delete-fee-template.ts",

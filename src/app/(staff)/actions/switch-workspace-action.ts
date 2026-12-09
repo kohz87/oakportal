@@ -18,6 +18,7 @@ export async function switchWorkspaceAction(workspaceId: string): Promise<void> 
       userId: loaded.user.id,
       sessionId: loaded.session.id,
       targetWorkspaceId: parsed.data,
+      viaMicrosoft: loaded.viaMicrosoft,
     });
   } catch (err) {
     // Not a member (or the workspace is not active): a clear message, not a sign-in page.

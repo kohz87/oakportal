@@ -1,4 +1,5 @@
 import type { Connector } from "@/generated/prisma/client";
+import { connectorDisplayName } from "./connector-display-name";
 import { PROVIDER_NAMES } from "./provider-labels";
 import type { ConnectorDto } from "./connector-dto";
 import { redactConnectorConfig } from "./redact-connector-config";
@@ -11,7 +12,7 @@ export function toConnectorDto(row: Connector, modelIds: readonly string[]): Con
   return {
     id: row.id,
     type: row.type,
-    name: row.name,
+    name: connectorDisplayName(row.name),
     provider: row.provider,
     providerLabel: PROVIDER_NAMES[row.provider] ?? row.provider,
     isDefault: row.isDefault,

@@ -173,7 +173,7 @@ describe("send_request_reminder", () => {
     try {
       vi.mocked(sendViaSmtp).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("down"));
       const partial = await sendManualRequestReminder(agent({ agentAct: "send_request_reminder" }), out.requestId);
-      expect(partial).toEqual({ sent: 1, failedRecipients: ["Siti Rahman"] });
+      expect(partial).toEqual({ sent: 1, failedRecipients: ["Siti Rahman"], maybeSentRecipients: [] });
       expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "DOCUMENT_REQUEST_REMINDER_SENT", resourceId: out.requestId } })).toBe(1);
     } finally {
       process.env.MAIL_MODE = "outbox";

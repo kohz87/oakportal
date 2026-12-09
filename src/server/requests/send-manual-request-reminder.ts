@@ -3,6 +3,7 @@ import type { Ctx } from "@/lib/ctx/types";
 import { decryptText } from "@/lib/crypto/decrypt-text";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
 import { withSendGuard } from "@/server/esigning/with-send-guard";
 import { assertPersonOrAgentAct } from "@/lib/permissions/assert-person-or-agent-act";
@@ -21,6 +22,8 @@ import { requestIdSchema } from "./schemas";
 export interface ManualReminderResult {
   sent: number;
   failedRecipients: string[];
+  // Recipients (counted in sent) whose email may have gone out. Never send to them again without checking Sent Items.
+  maybeSentRecipients: string[];
   note?: string;
 }
 
@@ -83,6 +86,7 @@ export async function sendManualRequestReminder(ctx: Ctx, requestId: string): Pr
     );
     let delivered = 0;
     const failedRecipients: string[] = [];
+    const maybeSentRecipients: string[] = [];
     for (const recipient of recipients) {
       const mail = buildRequestMail({
         companyName: company.name,
@@ -96,7 +100,13 @@ export async function sendManualRequestReminder(ctx: Ctx, requestId: string): Pr
       try {
         await sendMail(ctx, { to: [recipient.email], subject: mail.subject, text: mail.text });
         delivered += 1;
-      } catch {
+      } catch (err) {
+        // A send that may have gone out counts as delivered: the 24-hour window is used up, so nothing mails it again.
+        if (isMailMaybeSent(err)) {
+          delivered += 1;
+          maybeSentRecipients.push(recipient.name);
+          continue;
+        }
         failedRecipients.push(recipient.name);
       }
     }
@@ -105,9 +115,22 @@ export async function sendManualRequestReminder(ctx: Ctx, requestId: string): Pr
       return {
         sent: 0,
         failedRecipients,
+        maybeSentRecipients,
         note: "Every reminder email failed, so nobody was reminded. The 24-hour window for this request is now used up. A person must follow up with the recipients.",
       };
     }
-    return { sent: delivered, failedRecipients };
+    if (maybeSentRecipients.length > 0) {
+      const note = "The email to " + maybeSentRecipients.join(", ") + " may have been sent: check the Sent Items of the shared mailbox before sending again.";
+      await scoped.$transaction(async (tx) => {
+        await writeAudit(tx, ctx, {
+          action: "DOCUMENT_REQUEST_REMINDER_MAYBE_SENT",
+          resource: REQUEST_RESOURCE,
+          resourceId: id,
+          summary: "The reminder for this request to " + maybeSentRecipients.join(", ") + " may have been sent: check the Sent Items of the shared mailbox",
+        });
+      });
+      return { sent: delivered, failedRecipients, maybeSentRecipients, note };
+    }
+    return { sent: delivered, failedRecipients, maybeSentRecipients };
   });
 }

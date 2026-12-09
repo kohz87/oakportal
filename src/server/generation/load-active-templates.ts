@@ -10,7 +10,7 @@ import type { PlanTemplate } from "./plan-batch-items";
 export async function loadActiveTemplates(ctx: Ctx, ids: readonly string[]): Promise<PlanTemplate[]> {
   const rows = await getScopedDb(ctx).documentTemplate.findMany({
     where: { id: { in: [...ids] }, deletedAt: null, isActive: true },
-    select: { id: true, name: true, version: true },
+    select: { id: true, name: true, version: true, sharePointRelativeFolderPath: true },
   });
   const byId = new Map(rows.map((row) => [row.id, row]));
   const missing = ids.filter((id) => !byId.has(id));

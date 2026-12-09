@@ -1,0 +1,79 @@
+// Microsoft 365 (Phase 9): shared mailbox sync and the firm calendar. Every table here is new; the connector itself stays a SHAREPOINT connector.
+
+enum CalendarSourceKind {
+  DEADLINE
+  TASK
+}
+
+// Where the incremental read of one mailbox folder stands. folder is "inbox" or "sentitems". lastError is short text, never a token.
+model MailboxSyncState {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  connectorId    String
+  folder         String    @db.VarChar(20)
+  deltaLink      String?
+  lastSyncedAt   DateTime?
+  lastStatus     String?   @db.VarChar(20)
+  lastError      String?   @db.VarChar(500)
+  messagesSeen   Int       @default(0)
+  messagesLinked Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  connector      Connector @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, connectorId, folder])
+  @@index([workspaceId])
+}
+
+// One email on one company, once, however often the sync sees it. Only emails that matched a known address get a row.
+model MailboxMessageLink {
+  id                String        @id @default(cuid())
+  workspaceId       String
+  connectorId       String
+  internetMessageId String        @db.VarChar(998)
+  companyId         String
+  communicationId   String
+  createdAt         DateTime      @default(now())
+  workspace         Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  connector         Connector     @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Cascade)
+  company           Company       @relation(fields: [workspaceId, companyId], references: [workspaceId, id], onDelete: Cascade)
+  communication     Communication @relation(fields: [communicationId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, companyId, internetMessageId])
+  @@index([workspaceId, connectorId])
+  @@index([communicationId])
+}
+
+// The Outlook event that stands for one deadline or task. contentHash tells whether the event needs updating.
+model CalendarEventLink {
+  id          String             @id @default(cuid())
+  workspaceId String
+  connectorId String
+  sourceKind  CalendarSourceKind
+  sourceId    String
+  eventId     String
+  contentHash String             @db.VarChar(64)
+  syncedAt    DateTime
+  createdAt   DateTime           @default(now())
+  workspace   Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  connector   Connector          @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, connectorId, sourceKind, sourceId])
+  @@index([workspaceId, connectorId])
+}
+
+// The firm calendar's id in the shared mailbox, one per connector. Kept in its own table so the connector row and its encrypted settings stay untouched.
+model FirmCalendar {
+  id          String    @id @default(cuid())
+  workspaceId String
+  connectorId String
+  calendarId  String
+  name        String    @db.VarChar(255)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  connector   Connector @relation(fields: [workspaceId, connectorId], references: [workspaceId, id], onDelete: Cascade)
+
+  @@unique([workspaceId, connectorId])
+}

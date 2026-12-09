@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { formSummaryText } from "../../../../_shared/form-summary-text";
+import { addSharePointDocumentsAction } from "../actions/add-sharepoint-documents-action";
 import { addDocumentAction } from "../actions/add-document-action";
 import { autoPlaceAction } from "../actions/auto-place-action";
 import { removeDocumentAction } from "../actions/remove-document-action";
@@ -149,6 +150,22 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
       result.name,
     );
     return true;
+  }
+
+  async function addFromSharePoint(items: { id: string; name: string }[]): Promise<void> {
+    setBusy("add");
+    setError(null);
+    const result = await addSharePointDocumentsAction({ envelopeId: state.envelopeId, companyId: state.companyId, itemIds: items.map((item) => item.id) });
+    setBusy(null);
+    if (!result.ok) {
+      setError(result.error);
+      if (result.envelopeId) resumeWith(result.envelopeId);
+      return;
+    }
+    for (const doc of result.added) {
+      adopt(result.envelopeId, { envelopeDocumentId: doc.envelopeDocumentId, name: stripExtension(doc.name), pageCount: doc.pageCount, sourceLabel: "SharePoint", sourceId: doc.itemId, visibility: "EVERYONE" }, state.companyId, state.companyName, doc.name);
+    }
+    if (result.failed.length > 0) setError(result.failed.map((f) => f.name + ": " + f.error).join(" "));
   }
 
   async function removeDocument(envelopeDocumentId: string): Promise<void> {
@@ -325,8 +342,11 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
       setChecked(true);
       return;
     }
-    const failed = result.emailFailed.length > 0 ? "?emailFailed=" + result.emailFailed.join(",") : "";
-    router.push("/documents/esigning/" + state.envelopeId + failed);
+    const query = [
+      result.emailFailed.length > 0 ? "emailFailed=" + result.emailFailed.join(",") : "",
+      result.emailMaybeSent.length > 0 ? "emailMaybeSent=" + result.emailMaybeSent.join(",") : "",
+    ].filter(Boolean);
+    router.push("/documents/esigning/" + state.envelopeId + (query.length > 0 ? "?" + query.join("&") : ""));
   }
 
   return {
@@ -341,6 +361,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
     setError,
     addPicked,
     uploadFile,
+    addFromSharePoint,
     removeDocument,
     changeCompany,
     setVisibility,

@@ -3,6 +3,8 @@ import { prefillBlockedReason } from "./prefill-blocked-reason";
 
 const reason = "Finalise this document before sending it for signing.";
 const pickers = {
+  sharePointOn: false,
+  linkedFolders: {},
   companies: [],
   vault: [],
   generated: [

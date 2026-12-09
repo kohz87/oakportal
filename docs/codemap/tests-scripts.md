@@ -36,11 +36,16 @@ tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt 
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
+tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
+tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
+tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows
 tests/integration/generated-document-no-writes.test.ts — Integration test: viewing never changes a generated document; signed PDF and signing time, permissions, and staleness after unlock
 tests/integration/generation-template-content.test.ts — Integration test: generation from stored-HTML templates, blank pages, Word templates and broken images
 tests/integration/is-workspace-member.test.ts — Tests for isWorkspaceMember
 tests/integration/contacts-crud.test.ts — Tests for the contact services, merge, reveal permission and short ID numbers
 tests/integration/list-duplicate-pairs.test.ts — Tests for the duplicate pair list, scope, permission and master order
+tests/integration/microsoft-sign-in.test.ts — integration: Microsoft sign-in start and callback with the fake Graph and a local key (happy path, first link, refusals, rate limit, http/localhost)
+tests/integration/microsoft-sign-in-review.test.ts — integration: one connector per workspace, fixed secret choice, Microsoft sessions refused once sign-in is off or unlinked (30 second cache expiry, a workspace switched on later), the tenant guard (saving, switching on or off, making the default; only the connector sign-in would use counts, in this and other workspaces; upper or lower case; other connector types untouched; an old non-GUID connector is not counted), switching workspace, public surface 404, callback refusals (switched off, error, settings changed, bad cookie)
 tests/integration/mcp-add-service-proposal.test.ts — integration: add_service_proposal, list_service_catalogue and the add-service applier
 tests/integration/mcp-create-company-proposal.test.ts — integration: create_company_proposal, ACRA prefill, clashes and the new-company applier
 tests/integration/mcp-get-document.test.ts — integration: get_document returns safe vault document details and refuses a creator who cannot read the vault
@@ -60,10 +65,27 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
+tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox deletes the saved places of the old one
+tests/integration/mailbox-own-value-error.test.ts — the real database errors for a too-long message id and a NUL character are recognised as the message's own values
+tests/integration/mailbox-sent-copy.test.ts — the Sent Items copy of a client email sent from the app is linked to the row the send wrote: one Communication, with the Outlook link; one row for a send to two contacts; a separate Outlook mail with the same subject keeps its own row
+tests/integration/mailbox-sync-retry.test.ts — a database error ends the round without saving the page's place and the email is stored next run; a refused saved link restarts once
+tests/integration/mailbox-sync-skip.test.ts — a message whose own values cannot be stored is skipped and counted, the round moves on and the status line says so (a failure is not hidden by the note)
+tests/integration/mailbox-sync-stop.test.ts — a sync stops when the mailbox is changed, Read email is switched off (also while a page is being fetched) or its saved places are reset
+tests/integration/mailbox-sync-workspaces.test.ts — two workspaces do not touch or block each other; the mailbox sync job skips, survives a failing workspace and sums up
+tests/integration/mailbox-sync.test.ts — mailbox sync against the fake Graph: first round, paging, resume, expired link, matching, dedupe, failure, permission, audit
 
 ## tests/integration/helpers
 tests/integration/helpers/create-test-workspace.ts — Creates an isolated test workspace
+tests/integration/helpers/microsoft/add-sign-in-connector.ts — a Microsoft 365 connector with sign-in on or off, default or not (made-up secret)
+tests/integration/helpers/microsoft/clear-sign-in-cache.ts — clearSignInCache(): forget the 30 second answer about which workspaces have Microsoft sign-in on
+tests/integration/helpers/microsoft/hold-sign-in-lock.ts — holdSignInLock(): a database lock so test files that switch sign-in on run one after the other
+tests/integration/helpers/microsoft/begin-sign-in.ts — calls /auth/microsoft/start as a browser would; returns the redirect, state, nonce and flow cookie
+tests/integration/helpers/microsoft/call-back.ts — calls /auth/microsoft/callback with a query and the flow cookie
+tests/integration/helpers/microsoft/make-signing-key.ts — a made-up RSA key and its public JWK for the fake JWKS
+tests/integration/helpers/microsoft/mint-forged-alg-id-token.ts — an id_token naming HS256, alg none, PS256 or RS512 (the last two signed with the tenant key), for the RS256-only test
+tests/integration/helpers/microsoft/mint-id-token.ts — signs an id_token with exactly the given claims
 tests/integration/helpers/delete-test-workspace.ts — Deletes a test workspace and its rows
+tests/integration/helpers/make-draft-document.ts — a draft generated document with a stored PDF, ready to finalise
 tests/integration/helpers/make-membership.ts — Membership factory
 tests/integration/helpers/make-role.ts — Role factory
 tests/integration/helpers/make-user.ts — User factory
@@ -71,10 +93,19 @@ tests/integration/helpers/make-workspace.ts — Workspace factory
 tests/integration/helpers/person-ctx.ts — Person Ctx builder
 tests/integration/helpers/test-db.ts — Loads the db client against the test database
 tests/integration/helpers/unique-suffix.ts — Unique test suffix
+tests/integration/helpers/delta-handler.ts — fake Graph handler for message delta of any folder: pages, resume by deltatoken, 410, failures
+tests/integration/helpers/mail-item.ts — a made-up delta mail item (optional subject and sent time)
+tests/integration/helpers/mailbox-address.ts — the shared mailbox address of the mailbox sync tests
+tests/integration/helpers/make-mailbox-fixture.ts — Microsoft 365 connector with Read email on, two companies and contacts for the mailbox sync tests
 
 ## tests/integration
 tests/integration/load-test-env.ts — Points DATABASE_URL at TEST_DATABASE_URL
+tests/integration/mail-graph.test.ts — Mail through the Microsoft 365 connector: transport choice, 202, 403, timeout, queued mail, Send a test email
+tests/integration/mail-graph-reminders.test.ts — a Graph send that times out counts as sent in the request and signing reminder jobs: one POST over two runs
+tests/integration/mail-maybe-sent-branches.test.ts — the "may have been sent" branches of sendEnvelope, remindSigners, resendToRecipient, sendManualRequestReminder and sendStageForm: counted as sent, claim or hour kept, doubt in the audit
+tests/integration/mail-graph-round2.test.ts — draft reminder sends once (reservation, FAILED row, maybe-sent), client email and resend after a maybe-sent Graph send, a workspace without Graph stays on the outbox
 tests/integration/mail-outbox.test.ts — Outbox and SMTP mail tests
+tests/integration/pick-microsoft-365-connector.test.ts — mail, mailbox, SharePoint and calendar all use the same Microsoft 365 connector (default, else the only enabled one)
 tests/integration/permissions.test.ts — Permission check tests
 tests/integration/rate-limit.test.ts — Tests for rate limiting
 tests/integration/run-job.test.ts — Job runner tests
@@ -139,7 +170,7 @@ tests/integration/forms-public.test.ts — Integration: save, resume, submit, ra
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
-tests/integration/agreements-flow.test.ts — Tests for agreements flow (this area).
+tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, and a draft edit closing it.
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
 tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
@@ -825,7 +856,8 @@ scripts/migration/column-map/find-unparsed-updates.ts — Counts UPDATE statemen
 scripts/migration/column-map/slice-from-top-level-update.ts — The text from the UPDATE keyword after a WITH clause.
 scripts/migration/migrate/engine/creator-style-link.ts — True for a link to a person that only records who did something.
 scripts/migration/migrate/engine/status-bearing-link.ts — True for a link to a person that carries a status (deleted by, waived by, owner).
-tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member.
+tests/integration/switch-workspace-uuid.test.ts — Tests switching to a workspace with a UUID id, member and non-member (password session).
+tests/integration/sign-in-mail-every-workspace.test.ts — the sign-in pages say email is on only when every active workspace sends through Microsoft 365
 tests/integration/sign-in-last-workspace.test.ts — DB-backed tests: sign-in returns to the last used workspace (skips a suspended one) and sessions last 12 hours or 14 days
 tests/integration/ask-score-retry.test.ts — DB-backed tests: Retry of a failed Ask Score question (row, ownership, one winner of two clicks, stale sending), the failure reason, the delivery audit and Not sent in Earlier questions
 prisma/schema/docs-drafts.prisma — GenerationWizardDraft and TemplatePartialDraft models
@@ -876,6 +908,19 @@ tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" direct
 tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
 
 ## tests/helpers
+tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
+tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
+tests/helpers/fake-graph/fake-graph-types.ts — types: RecordedRequest, FakeReply, FakeHandler, FakeRoute
+tests/helpers/fake-graph/fake-reply-response.ts — the Response a scripted reply stands for
+tests/helpers/fake-graph/graph-error-reply.ts — graphErrorReply(status, code): Graph's error answer
+tests/helpers/fake-graph/install-fake-graph.ts — installFakeGraph(): a fake Graph put in place of fetch for the test (vi.stubGlobal)
+tests/helpers/fake-graph/installed-fakes.ts — the fakes installed in the current test
+tests/helpers/fake-graph/match-fake-route.ts — route pattern match (:name, trailing *)
+tests/helpers/fake-graph/network-error-reply.ts — networkError(): a deliberate network failure (the fetch rejects)
+tests/helpers/fake-graph/paged-replies.ts — pagedReplies(path, pages, deltaLink?): a handler that pages with @odata.nextLink and ends with a deltaLink
+tests/helpers/fake-graph/read-fake-body.ts — reads a request body for the record; client_secret is redacted and flagged (sentSecret)
+tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a RecordedRequest
+tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
@@ -961,3 +1006,26 @@ scripts/migration/migrate/modules/docs/read-generated-document-assets.ts — The
 tests/lint/server-guards.invariants.test.ts — Static check: every server action and staff route reads the signed-in context, e-sign guards allow only draft or live
 tests/lint/schema.invariants.test.ts — Static check of the Prisma schema: workspace indexes, money columns, precision, ids, secret-looking columns
 tests/integration/database-constraints.invariants.test.ts — Reads the test database catalogue: unique keys, workspace indexes, delete rules, float columns, check constraints
+
+## SharePoint (Phase 9.3)
+tests/helpers/fake-drive/fake-drive-get.ts — fake drive: GET item, children, by name, and content (302 to the download host)
+tests/helpers/fake-drive/fake-drive-post.ts — fake drive: POST new folder and createUploadSession (both refuse anything but conflictBehavior=fail; a clash is 409 for a folder, and shows at the last fragment for a file)
+tests/helpers/fake-drive/fake-app-id.ts — the app id the fake library gives files made through the code under test
+tests/helpers/fake-drive/fake-upload-cancel.ts — fake drive: DELETE of an upload session
+tests/helpers/fake-drive/fake-upload-status.ts — fake drive: GET of an upload session (the next byte it expects, or 404)
+tests/helpers/fake-drive/fake-drive-types.ts — types: FakeItem, UploadSession, FakeDrive
+tests/helpers/fake-drive/fake-item-json.ts — fakeItemJson(): a driveItem as Graph answers it, with its quickXorHash
+tests/helpers/fake-drive/fake-upload-fragment.ts — fake drive: one upload-session fragment as Graph documents it (in order, 320 KiB multiples, 416 for a repeat, 409 at the last fragment, 404 for a gone session, can lose one reply)
+tests/helpers/fake-drive/install-fake-drive.ts — installFakeDrive(): fake Graph with a working document library and download host
+tests/helpers/fake-drive/new-fake-drive.ts — newFakeDrive(): an empty library with a root folder
+tests/integration/helpers/complete-envelope.ts — a sent and signed envelope that completes, for filing tests
+tests/integration/helpers/make-sharepoint-connector.ts — an enabled default Microsoft 365 connector with made-up settings
+tests/integration/sharepoint-company-folder.test.ts — folder search, link, create, unlink, re-verify, refusals, permissions and audit
+tests/integration/sharepoint-filing-rules.test.ts — the off switch, filings waiting while it is off, a replaced connector, same-size files that are not ours, two workspaces, two runs at once, one-at-a-time claims, a late success, a stale name after a reroute, review at once, library and path limits
+tests/integration/sharepoint-plain-words.test.ts — SharePoint refusals in plain words for folders and the picker; adding several picked files one at a time, partial failure, taking back a fresh draft
+tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan routing, claim and lease, upload, name clash, lost answer, retries, limits, retry and resolve
+tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
+tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
+tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
+tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
+tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names

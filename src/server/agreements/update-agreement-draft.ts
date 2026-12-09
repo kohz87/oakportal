@@ -59,13 +59,13 @@ export async function updateAgreementDraft(ctx: Ctx, input: unknown): Promise<{ 
       where: { id: letter.batchId },
       data: { masterFieldValues: asJson(agreementMasterValues(data)) as Prisma.InputJsonValue },
     });
-    const letterUnlocked = await revertLetterToDraft(tx, agreement.generatedDocumentId);
+    const filingsClosed = await revertLetterToDraft(tx, ctx.workspaceId, agreement.generatedDocumentId);
     await writeAudit(tx, ctx, {
       action: "SERVICE_AGREEMENT_UPDATED",
       resource: "billing",
       resourceId: agreement.id,
       summary: "Updated the service agreement draft",
-      after: { items: prepared.items.length, companies: entities.length, letterUnlocked } as Prisma.InputJsonValue,
+      after: { items: prepared.items.length, companies: entities.length, letterUnlocked: filingsClosed !== null, sharePointFilingsClosed: filingsClosed ?? 0 } as Prisma.InputJsonValue,
     });
   });
   return { agreementId: agreement.id };

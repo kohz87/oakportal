@@ -14,7 +14,7 @@ export interface InviteUserFormProps {
   onDone: () => void;
 }
 
-type InviteState = ActionResult<{ emailSent: boolean }> | null;
+type InviteState = ActionResult<{ emailSent: boolean; emailMaybeSent?: boolean }> | null;
 
 // Name, email and role. The invitation mail carries the set-password link; if it could not be sent, the form says so.
 export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
@@ -43,7 +43,9 @@ export function InviteUserForm({ roles, onDone }: InviteUserFormProps) {
       </Field>
       {notSent ? (
         <p className="foot-note" role="status">
-          The invitation is saved, but the email could not be sent. The person can use Forgot password on the sign-in page to set a password.
+          {state.emailMaybeSent
+            ? "The invitation is saved. The email may have been sent: check the Sent Items of the shared mailbox before sending anything again. The person can use Forgot password on the sign-in page to set a password."
+            : "The invitation is saved, but the email could not be sent. The person can use Forgot password on the sign-in page to set a password."}
         </p>
       ) : null}
       <FormError state={state} summaryOnly />

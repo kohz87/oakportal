@@ -7,6 +7,7 @@ import { readSort } from "@/lib/sort/read-sort";
 import { titleMetadata } from "../../_shared/title-metadata";
 import { loadCompany } from "./_components/load-company";
 import { normalizeTab } from "./_components/company-tabs";
+import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { TabBody } from "./_components/TabBody";
 
 export const generateMetadata = titleMetadata("company");
@@ -28,9 +29,10 @@ export default async function Page(props: {
     );
   }
   const ownerOptions = buildOwnerOptions(await listWorkspaceMembers(loaded.ctx), loaded.ctx.userId);
+  const sharePointOn = loaded.view.sharePointFolder ? (await loadSharePointConnector(loaded.ctx)) !== null : false;
   return (
     <>
-      <CompanyHead companyId={id} view={loaded.view} tab={tab} ownerOptions={ownerOptions} />
+      <CompanyHead companyId={id} view={loaded.view} tab={tab} ownerOptions={ownerOptions} sharePointOn={sharePointOn} />
       <TabBody tab={tab} companyId={id} view={loaded.view} ctx={loaded.ctx} showMore={firstParam(search.more) === "1"} sort={readSort(search, ["feeDescription", "periodLabel", "statusLabel", "amountLabel"])} />
     </>
   );

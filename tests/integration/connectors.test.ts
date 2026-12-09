@@ -8,6 +8,7 @@ import { loadTestDb } from "./helpers/test-db";
 
 const SMTP_PASS = "not-a-real-password-smtp";
 const AI_KEY = "sk-made-up-connector-key";
+const M365_SECRET = "m365-secret-made-up-XYZ";
 const sendMail = vi.fn();
 const verify = vi.fn();
 const close = vi.fn();
@@ -169,12 +170,47 @@ describe("connectors in the database", () => {
     expect(row?.isDefault).toBe(false);
   });
 
+  it("saves the Microsoft 365 connector: refuses a mailbox switch without a mailbox, keeps the secret blank, shows no secret", async () => {
+    const values = { tenantId: "tenant-made-up", clientId: "client-made-up", clientSecret: M365_SECRET, sendMail: true };
+    await expect(svc.upsertConnector(ctx, { type: "SHAREPOINT", values })).rejects.toMatchObject({ fieldErrors: { mailbox: [expect.any(String)] } });
+    const saved = (await svc.upsertConnector(ctx, { type: "SHAREPOINT", values: { ...values, mailbox: "office@firm.example", lookbackDays: "14" } })) as {
+      id: string;
+      name: string;
+      values: Record<string, unknown>;
+      secretsSet: Record<string, boolean>;
+    };
+    expect(saved.name).toBe("Microsoft 365");
+    expect(saved.values).toMatchObject({ mailbox: "office@firm.example", sendMail: true, syncMail: false, lookbackDays: 14, siteId: "" });
+    expect(saved.secretsSet.clientSecret).toBe(true);
+    expect(JSON.stringify(saved)).not.toContain(M365_SECRET);
+    // A save with the secret left blank keeps the stored one and can switch a feature off.
+    const again = (await svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { tenantId: "tenant-made-up", clientId: "client-made-up", clientSecret: "", mailbox: "office@firm.example" } })) as {
+      values: Record<string, unknown>;
+      secretsSet: Record<string, boolean>;
+    };
+    expect(again.secretsSet.clientSecret).toBe(true);
+    expect(again.values.sendMail).toBe(false);
+    // Moving to another tenant needs the secret typed again.
+    await expect(svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { tenantId: "other-tenant", clientId: "client-made-up", clientSecret: "" } })).rejects.toMatchObject({
+      fieldErrors: { clientSecret: [expect.any(String)] },
+    });
+    // Sign-in is refused on a site that is not on https or localhost, and on a tenant given as a domain name. (Nothing is saved with it on:
+    // a connector with sign-in on would take part in every sign-in test running beside this one.)
+    const signIn = { tenantId: "11111111-1111-4111-8111-111111111111", clientId: "client-made-up", clientSecret: M365_SECRET, signInEnabled: true };
+    vi.stubEnv("APP_URL", "http://10.1.1.199:3100");
+    await expect(svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: signIn })).rejects.toMatchObject({ fieldErrors: { signInEnabled: [expect.stringContaining("https")] } });
+    vi.stubEnv("APP_URL", "https://staff.firm.example");
+    await expect(svc.upsertConnector(ctx, { id: saved.id, type: "SHAREPOINT", values: { ...signIn, tenantId: "firm.onmicrosoft.com" } })).rejects.toMatchObject({ fieldErrors: { tenantId: [expect.any(String)] } });
+    vi.unstubAllEnvs();
+  });
+
   it("writes no secret into the audit trail or the test messages", async () => {
     const audit = await db.auditLog.findMany({ where: { workspaceId: ws.workspaceId, resource: "connectors" } });
     expect(audit.length).toBeGreaterThan(0);
     const text = JSON.stringify(audit);
     expect(text).not.toContain(SMTP_PASS);
     expect(text).not.toContain(AI_KEY);
+    expect(text).not.toContain(M365_SECRET);
     const rows = await db.connector.findMany({ where: { workspaceId: ws.workspaceId } });
     expect(JSON.stringify(rows.map((row) => row.lastTestMessage))).not.toContain(SMTP_PASS);
   });

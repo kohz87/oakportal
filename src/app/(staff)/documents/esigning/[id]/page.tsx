@@ -12,6 +12,8 @@ import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
+import { listEnvelopeFilings } from "@/server/sharepoint/filing/list-envelope-filings";
+import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
@@ -38,7 +40,9 @@ type PageProps = {
 // One envelope: signers and their status, the signing links, delivery rules, documents, the audit trail and the issued documents.
 export default async function Page({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const failedIds = (firstParam((await searchParams).emailFailed) ?? "").split(",");
+  const query = await searchParams;
+  const failedIds = (firstParam(query.emailFailed) ?? "").split(",");
+  const maybeSentIds = (firstParam(query.emailMaybeSent) ?? "").split(",");
   const ctx = await requireCtx();
   let envelope;
   try {
@@ -47,7 +51,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (err instanceof NotFoundError) notFound();
     throw err;
   }
-  const firm = await getWorkspaceFirm(ctx.workspaceId);
+  const [firm, filings, sharePoint] = await Promise.all([getWorkspaceFirm(ctx.workspaceId), listEnvelopeFilings(ctx, envelope.id), loadSharePointConnector(ctx)]);
   const live = LIVE_STATUSES.includes(envelope.status);
   const firstWaiting = envelope.recipients.find(
     (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
@@ -126,13 +130,16 @@ export default async function Page({ params, searchParams }: PageProps) {
         }
       />
       <ScoreWorkingSlot resource="esigning" resourceId={envelope.id} />
-      <EmailFailedNotice names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)} />
+      <EmailFailedNotice
+        names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)}
+        maybeSentNames={envelope.recipients.filter((recipient) => maybeSentIds.includes(recipient.id)).map((recipient) => recipient.name)}
+      />
       <div className="row">
         <div className="grow esg-col esg-col-top">
           <div id="signers" className="esg-col">
             <SignersCard envelope={envelope} />
           </div>
-          <DeliveryRulesCard envelope={envelope} />
+          <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} />
         </div>
         <aside className="side-col">
           {envelope.deliveryMethod === "SHARE_LINK" && live ? <SigningLinksCard envelope={envelope} /> : null}

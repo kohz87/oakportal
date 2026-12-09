@@ -54,7 +54,8 @@ export async function sendAgreementForSigning(ctx: Ctx, input: unknown): Promise
         agreement: rendered.missing.map((key) => "Missing letter detail: " + key),
       });
     }
-    await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId });
+    // Finalised only to go for signing: its signed copy is filed at completion, so the unsigned letter is not queued for SharePoint.
+    await finaliseGeneratedDocument(ctx, { documentId: view.generatedDocumentId }, { queueSharePointFiling: false });
   }
   const people = await resolveRepresentatives(ctx, view.primaryCompanyId, view.representatives.map((rep) => rep.id), view.signerOfficerIds);
   assertDistinctSignerEmails(people.signers);

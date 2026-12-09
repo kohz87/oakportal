@@ -7,7 +7,12 @@ export class PartialSendError extends ConflictError {
     readonly requestId: string,
     readonly deliveredEmails: string[],
     readonly failedEmails: string[],
+    readonly maybeSentEmails: string[] = [],
   ) {
-    super("The request was sent, but not every recipient could be emailed. Check the outbox.");
+    super(
+      "The request was sent, but not every recipient could be emailed." +
+        (maybeSentEmails.length > 0 ? " " + maybeSentEmails.length + " may have been sent: check Sent Items in the shared mailbox." : "") +
+        (failedEmails.length > 0 ? " Check the outbox." : ""),
+    );
   }
 }

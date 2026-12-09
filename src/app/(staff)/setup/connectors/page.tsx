@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { ButtonLink, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { signInRedirectUri } from "@/server/auth/microsoft/sign-in-redirect-uri";
 import { loadSystemNotices } from "@/server/home/load-system-notices";
 import { SystemNoticeStrip } from "../../_shared/SystemNoticeStrip";
 import { listConnectors } from "@/server/connectors/list-connectors";
 import { listConnectorUsage } from "@/server/connectors/list-connector-usage";
 import { ConnectorDrawer } from "./_components/ConnectorDrawer";
 import { ConnectorGroups } from "./_components/ConnectorGroups";
-import { MailboxSettingsCard } from "./_components/MailboxSettingsCard";
 import { ConnectorUsageCard } from "./_components/ConnectorUsageCard";
 import { readConnectorSearch } from "./_lib/read-connector-search";
 
@@ -17,7 +18,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// External services for AI, email, SharePoint, rates, screening and accounting. Secrets are never shown.
+// External services for AI, email, Microsoft 365, rates, screening and accounting. Secrets are never shown.
 export default async function Page({ searchParams }: PageProps) {
   const search = readConnectorSearch(await searchParams);
   const ctx = await requireCtx();
@@ -46,10 +47,7 @@ export default async function Page({ searchParams }: PageProps) {
       {search.tab === "usage" ? (
         <ConnectorUsageCard rows={usage} />
       ) : (
-        <>
-          <ConnectorGroups connectors={connectors} />
-          <MailboxSettingsCard />
-        </>
+        <ConnectorGroups connectors={connectors} />
       )}
       {drawerOpen ? (
         <ConnectorDrawer
@@ -57,6 +55,7 @@ export default async function Page({ searchParams }: PageProps) {
           connector={editing}
           newType={search.newType}
           closeHref="/setup/connectors"
+          redirectUri={signInRedirectUri(await headers())}
         />
       ) : null}
     </>

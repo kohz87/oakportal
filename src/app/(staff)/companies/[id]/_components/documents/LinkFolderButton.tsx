@@ -1,0 +1,30 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { Button, Dialog } from "@/components/ui";
+import { FolderChooser } from "./FolderChooser";
+
+export interface LinkFolderButtonProps {
+  companyId: string;
+  label: string;
+}
+
+// The "Link a folder" button; the choice opens in a dialog.
+export function LinkFolderButton({ companyId, label }: LinkFolderButtonProps) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <Button size="sm" onClick={() => setOpen(true)}>
+        {label}
+      </Button>
+      <Dialog open={open} onClose={close} label={label}>
+        <h2>{label}</h2>
+        {open ? <FolderChooser companyId={companyId} onDone={close} /> : null}
+        <div className="acts end">
+          <Button onClick={close}>Close</Button>
+        </div>
+      </Dialog>
+    </>
+  );
+}

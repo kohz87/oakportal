@@ -40,7 +40,42 @@ src/server/auth/reset-ttl.ts — Reset link lifetime (30 min)
 src/server/auth/schemas.ts — Zod schemas for sign-in, reset, new password
 src/server/auth/sign-in.ts — verifies either hash format; on an Argon2 success, re-hashes with bcrypt and stores it
 src/server/auth/sign-out.ts — Service: revoke session by token
+src/server/auth/start-session.ts — startSession(): what every successful sign-in does in one transaction (forget attempts, give back the global slot, lastLoginAt, session, SIGN_IN audit); method password or microsoft
 src/server/auth/upgrade-password-hash.ts — inside the sign-in transaction, swaps an Argon2 hash for bcrypt and writes the PASSWORD_HASH_UPGRADED audit
+
+## src/server/auth/microsoft
+src/server/auth/microsoft/exchange-code.ts — exchangeCode(): trades the authorization code for the id_token (client secret and PKCE verifier; no redirect followed; fixed error text)
+src/server/auth/microsoft/find-microsoft-user.ts — findMicrosoftUser(): existing active staff of a workspace with sign-in on, by account id (oid), else by sign-in name for a first link; refuses unknown, inactive and linked-elsewhere; never creates a user
+src/server/auth/microsoft/finish-microsoft-sign-in.ts — finishMicrosoftSignIn(): the callback: 404 on the public surface, global slot, state, code exchange, id_token check, per-account limit, user, session cookie; every refusal is one fixed message; an audit row once a global slot is held
+src/server/auth/microsoft/flow-cookie-options.ts — flowCookieOptions(): httpOnly, SameSite=Lax, callback path only, ten minutes, Secure from the site's scheme
+src/server/auth/microsoft/flow-cookie.ts — type of what the flow cookie carries (state, nonce, verifier, tenant, client, redirect URI, next)
+src/server/auth/microsoft/jwks-for-tenant.ts — jwksForTenant(): the tenant's signing keys from Microsoft, kept per tenant by jose
+src/server/auth/microsoft/link-microsoft-account.ts — linkMicrosoftAccount(): stores the oid at a first sign-in (only while none is stored) and writes MICROSOFT_ACCOUNT_LINKED
+src/server/auth/microsoft/load-sign-in-connector.ts — loadSignInConnector(): the sign-in entry of each workspace (effectiveSignInEntry), across workspaces; off, or "mismatch" when tenant or client differ; the secret is the one of the lowest connector id
+src/server/auth/microsoft/login-redirect.ts — loginRedirect(): back to /login?ms=<message key> with the flow cookie cleared
+src/server/auth/microsoft/microsoft-constants.ts — paths, flow cookie name and audience, limits, scope and the fixed login-page messages
+src/server/auth/microsoft/microsoft-sign-in-available.ts — microsoftSignInAvailable(): whether the login page shows the Microsoft button (sign-in on and an address Microsoft accepts)
+src/server/auth/microsoft/pkce-challenge-of.ts — pkceChallengeOf(): S256 challenge of a PKCE verifier
+src/server/auth/microsoft/random-url-safe.ts — randomUrlSafe(): 32 random bytes as URL-safe text (state, nonce, verifier)
+src/server/auth/microsoft/read-flow-cookie.ts — readFlowCookie(): the flow from the cookie, or null when missing, forged, for another purpose or expired
+src/server/auth/microsoft/redirect-base-of.ts — redirectBaseOf(): the origin Microsoft returns to (trusted host, https or localhost), else null
+src/server/auth/microsoft/refuse-microsoft-sign-in.ts — refuseMicrosoftSignIn(): writes SIGN_IN_FAILED with a fixed reason into each workspace passed in (with none it only logs, no audit row); never throws
+src/server/auth/microsoft/sign-flow-cookie.ts — signFlowCookie(): the flow as a signed ten-minute token with its own audience
+src/server/auth/microsoft/sign-in-connector.ts — types of the sign-in connector (tenant, client, secret, workspaces) and of its lookup result
+src/server/auth/microsoft/start-microsoft-sign-in.ts — startMicrosoftSignIn(): /auth/microsoft/start: answers 404 on the public surface, checks, makes state, nonce and PKCE, sets the flow cookie, redirects to Microsoft
+src/server/auth/microsoft/assert-microsoft-may-enter.ts — assertMicrosoftMayEnter(): a Microsoft session may only switch into a workspace with sign-in on (called by switchWorkspace)
+src/server/auth/microsoft/verify-id-token.ts — verifyIdToken(): signature (RS256, tenant keys), issuer, audience, expiry, nonce, tenant and guest checks; returns oid and the sign-in name
+src/server/auth/microsoft/guest-account-error.ts — GuestAccountError: the id_token is for a guest account
+src/server/auth/microsoft/describe-failure.ts — describeFailure(): error class and code (never its text) for the log
+src/server/auth/microsoft/sign-in-redirect-uri.ts — signInRedirectUri(): the redirect URI to register in Entra, as sign-in builds it (from the site's https or localhost address when the request host cannot be used), or null
+src/server/auth/microsoft/sign-in-redirect-uri.test.ts — signInRedirectUri: own host, the site's https address from a LAN address, null without one
+src/server/auth/microsoft/app-url-origin.ts — appUrlOrigin(): the origin of the site's address when it is https or localhost, else null
+src/server/auth/microsoft/public-surface-refusal.ts — publicSurfaceRefusal(): a 404 for the sign-in routes on the public surface, else null
+src/server/auth/microsoft/sign-in-workspaces-cache.ts — the short-lived in-memory answer of loadSignInWorkspaces (workspace ids only) and its 30 second life
+src/server/auth/microsoft/load-sign-in-workspaces.ts — loadSignInWorkspaces(): the workspaces where Microsoft sign-in is on, kept 30 seconds (or read fresh when asked)
+src/server/auth/microsoft/microsoft-session-allowed.ts — microsoftSessionAllowed(): a Microsoft session needs a linked account and sign-in on for its workspace (a workspace the kept answer lacks is looked up fresh once before refusing)
+src/server/auth/microsoft/assert-sign-in-matches-other-workspaces.ts — assertSignInMatchesOtherWorkspaces(): sign-in switched on must use the same tenant and client ID as any other active workspace's sign-in entry (plain field error)
+src/server/auth/microsoft/effective-sign-in-entry.ts — effectiveSignInEntry(): the one rule for a workspace's sign-in entry (its Microsoft 365 connector, switch on, secret present, tenant a GUID); used by sign-in (every workspace) and by the check when a connector changes (this workspace before and after the change, and the other workspaces)
 
 ## src/server/communication
 src/server/communication/list-communications.ts — Service: lists communications of live companies, newest first
@@ -156,7 +191,7 @@ src/server/generation/contact-person.ts — A company contact as a person in a l
 src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one batch when given)
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
-src/server/generation/finalise-generated-document.ts — Locks the document and files a copy of its PDF in the company's vault (source GENERATED)
+src/server/generation/finalise-generated-document.ts — Locks the document, files a copy of its PDF in the company's vault (source GENERATED) and, inside the lock, queues its SharePoint filing
 src/server/generation/find-missing-placeholders.test.ts — tests for find missing placeholders
 src/server/generation/find-missing-placeholders.ts — Keys with no text in the data, resolved the way the renderer resolves them. A blank value counts as missing
 src/server/generation/find-pdf-file-id.ts — The stored PDF to show for a document: signed copy, its own PDF, then the vault copy, each only if the person may read it
@@ -199,8 +234,8 @@ src/server/generation/schemas.test.ts — Tests for batch master values
 src/server/generation/schemas.ts — Schemas
 src/server/generation/set-document-comment-status.ts — Resolves a comment or reopens it. Resolving records who did it and when
 src/server/generation/short-company-name.ts — "Kopi Lane Holdings Pte. Ltd." to "Kopi Lane Holdings", for titles and file names
-src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template. Nothing is rendered yet; a person or the generate_document act
-src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry
+src/server/generation/start-generation-batch.ts — Starts a batch: one draft document and one batch item per company and template, each draft taking a copy of the template's SharePoint folder route. Nothing is rendered yet; a person or the generate_document act
+src/server/generation/unlock-generated-document.ts — Puts a finalised document back to draft. The reason is required and goes into the audit entry; closes a waiting SharePoint filing
 src/server/generation/validate-batch-item.ts — Checks the placeholders of one item against its company and the batch values. Missing ones become diagnostics; a person or the generate_document act
 src/server/generation/with-master-values.test.ts — tests for with master values
 src/server/generation/with-master-values.ts — Batch-wide typed values fill the keys the company record does not supply. Keys the system derives
@@ -370,7 +405,7 @@ src/server/vault/pdf-worker-url.ts — file address of the pdf.js worker so PDF 
 ## src/server/esigning
 src/server/esigning/access-mode-for.ts — The access mode a signer gets
 src/server/esigning/activate-recipient.ts — Gives a signer a fresh link (the old one stops working) and marks them notified
-src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope; a person or the prepare_envelope act
+src/server/esigning/add-envelope-document.ts — Adds one PDF to a draft envelope (vault, generated, upload, or a SharePoint copy); a person or the prepare_envelope act
 src/server/esigning/agent-envelope-delivery.test.ts — Tests agent envelope delivery stays in step with the wizard defaults
 src/server/esigning/agent-envelope-delivery.ts — The delivery settings an agent envelope starts with: wizard defaults, but by email
 src/server/esigning/agent-envelope-title.ts — The envelope title from its documents, by the wizard rule
@@ -429,7 +464,7 @@ src/server/esigning/resolve-generated-source.ts — requires a finalised generat
 src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault document, after the vault read permission
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
-src/server/esigning/schemas.ts — E-signing: schemas
+src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
 src/server/esigning/send-envelope.ts — E-signing: send envelope
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
 src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
@@ -478,7 +513,7 @@ src/server/esigning/public/download-mac.ts — The signature of a download link:
 src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at WRAP characters) and moves the cursor down
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
 src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
-src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version.
+src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version; queues the SharePoint filings in the same transaction as the vault copies.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
@@ -502,7 +537,7 @@ src/server/esigning/public/plan-field-values.ts — E-signing: plan field values
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
-src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document
+src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
 src/server/esigning/public/request-access-code.ts — refuses new codes while locked; no longer resets attempts.
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
@@ -539,7 +574,7 @@ src/server/generation/check-agent-answers.test.ts — Tests for check-agent-answ
 src/server/generation/check-agent-answers.ts — Refuses agent answers that are unknown keys, ID-number keys or carry an ID number or secret
 src/server/generation/generate-agent-document.ts — Makes and renders one draft from a template for one company as an agent; never finalises or sends
 src/server/generation/is-person-only-answer-key.ts — True for an answer key that names an ID number, bare or dotted
-src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction
+src/server/generation/lock-finalised-document.ts — guarded DRAFT to FINALIZED update plus audit entry in one transaction (it says when a SharePoint filing was queued), and inserts the SharePoint filing row in the same transaction (a failure there undoes the finalise)
 
 ## src/server/requests
 src/server/requests/create-and-send-document-request.ts — creates and sends a request, discarding the draft on send failure
@@ -686,7 +721,8 @@ src/server/forms/publish-form.ts — Publishes the form: its public link serves 
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
 src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
-src/server/forms/remind-draft.ts — emails the resume link of a saved draft
+src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
+src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
@@ -850,6 +886,7 @@ src/server/admin-identity/role-summary.ts — role list select and mapper (membe
 src/server/admin-identity/schemas.ts — Zod schemas for the identity admin services (invite, role, member)
 src/server/admin-identity/set-role-permissions.ts — saves the matrix diff for a custom role, audited
 src/server/admin-identity/split-grant-key.ts — "companies:READ" back into its resource and action
+src/server/admin-identity/unlink-microsoft-account.ts — unlinkMicrosoftAccount(): forgets a member's stored Microsoft account id, audited (MICROSOFT_ACCOUNT_UNLINKED); their Microsoft sessions stop working (session rows are not ended, as a row cannot say how it was opened)
 src/server/admin-identity/update-member-role.ts — locks Admin memberships before the last-Admin check
 src/server/admin-identity/invite-ttl.ts — invite link lifetime constant (7 days)
 src/server/admin-identity/lock-admin-memberships.ts — row-locks the workspace Admin memberships inside a transaction for the last-Admin check
@@ -905,6 +942,7 @@ src/server/connectors/ai-model-ids-of.ts — distinct AI model ids of a connecto
 src/server/connectors/assert-person-connector.ts — refuses changes by agents
 src/server/connectors/assert-required-secrets.ts — field errors for missing required secrets
 src/server/connectors/bearer-headers.ts — bearer header for API-key probes
+src/server/connectors/connector-display-name.ts — the name shown for a connector (old SharePoint rows show as Microsoft 365), also used in audit text
 src/server/connectors/connector-dto.ts — browser-safe connector and usage DTO types
 src/server/connectors/connector-network.test.ts — every connection test against mocked network
 src/server/connectors/connector-test-outcome.ts — type of a test result
@@ -915,8 +953,11 @@ src/server/connectors/list-connector-usage.ts — usage log rows
 src/server/connectors/list-connectors.ts — lists redacted connectors
 src/server/connectors/load-connector-row.ts — loads one connector in the workspace or reports not found
 src/server/connectors/load-default-connector.ts — default enabled connector of a type
+src/server/connectors/mailbox-of-config.ts — the shared mailbox address saved in a connector's settings, lower case
 src/server/connectors/merge-and-secrets.test.ts — secret merge, required secrets, redaction
 src/server/connectors/merge-connector-values.ts — keeps a saved secret when the submitted one is blank
+src/server/connectors/pick-microsoft-365-connector.ts — the Microsoft 365 connector every feature uses for one workspace (chooseMicrosoft365Connector over its enabled ones)
+src/server/connectors/choose-microsoft-365-connector.ts — chooseMicrosoft365Connector(): the pure rule every Microsoft 365 feature (and sign-in) uses: the default one, else the only one
 src/server/connectors/probe-get.ts — one GET probe with timeout; host check first, redirects not followed
 src/server/connectors/provider-labels.ts — group headings, default provider per type, provider display names
 src/server/connectors/provider-schemas.test.ts — settings schemas and stored-shape round trips
@@ -927,23 +968,42 @@ src/server/connectors/redact-connector-config.ts — schema-driven split into vi
 src/server/connectors/run-connector-test.ts — dispatches a test by connector type
 src/server/connectors/schemas.ts — zod inputs for connector services
 src/server/connectors/secret-keys.ts — secret fields per type, required secrets, messages
-src/server/connectors/set-connector-default.ts — makes a connector the default of its type
-src/server/connectors/set-connector-enabled.ts — switches a connector on or off
+src/server/connectors/apply-sign-in-change.ts — applySignInChange(): a workspace's Microsoft 365 connectors as they will be after a save, switch on or off or make default (in memory only); used by assertSignInAfterChange
+src/server/connectors/assert-sign-in-after-change.ts — assertSignInAfterChange(): before a Microsoft 365 connector is saved, switched on or off or made the default, works out this workspace's sign-in entry after the change (same rule as sign-in) and refuses one that differs in tenant or client ID from another workspace's
+src/server/connectors/set-connector-default.ts — makes a connector the default of its type (checks the sign-in entry after the change first)
+src/server/connectors/set-connector-enabled.ts — switches a connector on or off (switching on or off checks the sign-in entry after the change first)
 src/server/connectors/test-acra-connection.ts — data.gov.sg dataset test
 src/server/connectors/test-ai-connection.ts — tiny AI completion test
 src/server/connectors/test-connector.ts — tests a saved connector
+src/server/connectors/microsoft-365-refusal-text.ts — plain words for a failed Graph call (refused (403): ...)
+src/server/connectors/microsoft-365-test-part.ts — what the test of one Microsoft 365 part found
+src/server/connectors/microsoft-365-values-schema.ts — Microsoft 365 connector settings (stored type SHAREPOINT): app registration, optional site, shared mailbox, four switches, look-back, calendar name
+src/server/connectors/microsoft-365-values-schema.test.ts — Microsoft 365 settings: defaults, old settings, mailbox rule, ranges
+src/server/connectors/secret-text.ts — a secret setting that defaults to blank
+src/server/connectors/test-microsoft-365-calendar.ts — calendar test: lists the mailbox's calendars
+src/server/connectors/test-microsoft-365-connection.ts — Microsoft 365 test: token, then each part set up, named in the message
+src/server/connectors/test-microsoft-365-connection.test.ts — Microsoft 365 connection test against the fake Graph
+src/server/connectors/test-microsoft-365-mailbox.ts — mailbox test: reads one inbox message id
+src/server/connectors/test-microsoft-365-send.ts — Send a test email: one test mail from the shared mailbox to the signed-in person through sendViaGraph
+src/server/connectors/mail-goes-through.ts — true when the next real mail of the workspace would go through Graph using this connector (the test email checks it)
+src/server/connectors/test-microsoft-365-sharepoint.ts — SharePoint test: reads the site's library
+src/server/connectors/test-microsoft-365-token.ts — token part of the Microsoft 365 test: always asks Microsoft for a new token and caches it
 src/server/connectors/test-mas-rates-connection.ts — MAS endpoint test, no HTTP status in the message
 src/server/connectors/test-screening-connection.ts — screening reachability test, no HTTP status in the message
-src/server/connectors/test-sharepoint-connection.ts — Graph token and library read test
 src/server/connectors/test-smtp-connection.ts — SMTP verify and optional test message; resolves the host and connects to the IP with tls.servername
 src/server/connectors/to-connector-dto.test.ts — DTO and usage DTO carry no secrets
 src/server/connectors/to-connector-dto.ts — connector row to redacted DTO
 src/server/connectors/to-usage-dto.ts — usage row to DTO
 src/server/connectors/trimmed-text.ts — A trimmed string of at most max characters
-src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging
+src/server/connectors/upsert-connector.ts — creates or changes a connector, encrypted settings, audit; calls assertSecretReentered before merging; refuses Microsoft 365 sign-in on a non-https site, a tenant that is not a GUID, or a sign-in entry (after the save) whose tenant or client ID differs from another workspace's; deletes the saved mailbox-sync places when the shared mailbox changes (a running sync then stops); clears the sign-in mail cache
 src/server/connectors/address-class.ts — types for address classes and allowed-host options
 src/server/connectors/assert-allowed-host.ts — resolves a connector host and refuses disallowed addresses (SSRF guard for HTTP and SMTP)
 src/server/connectors/assert-allowed-host.test.ts — unit tests for resolveAllowedHost and classifyAddress (IP literals only)
+src/server/connectors/assert-sign-in-address.ts — assertSignInAddress(): sign-in can only be switched on when the site's address is https or localhost (plain-worded field error)
+src/server/connectors/assert-sign-in-address.test.ts — tests for assertSignInAddress, including that the message names no setting
+src/server/connectors/assert-sign-in-tenant.ts — assertSignInTenant(): sign-in saved on needs the tenant as a GUID (checked on save, not in the shared schema)
+src/server/connectors/assert-sign-in-tenant.test.ts — tests for assertSignInTenant
+src/server/connectors/is-tenant-guid.ts — isTenantGuid(): whether a tenant ID is a GUID
 src/server/connectors/assert-secret-reentered.ts — refuses a blank secret when the destination changed and a secret was saved
 src/server/connectors/assert-secret-reentered.test.ts — tests for assertSecretReentered
 src/server/connectors/classify-address.ts — sorts one IP address into its address class
@@ -1542,6 +1602,7 @@ tests/integration/deadline-periods-fye-change.test.ts — FYE change keeps past 
 tests/integration/deadline-reconcile-archived.test.ts — Archived company deadlines are not touched
 tests/integration/document-request-actions.test.ts — Create and send document-request action refusal and happy-path tests
 tests/integration/document-request-partial-send.test.ts — Partial mail failure on an agent request is not re-sent
+tests/integration/send-document-request-mail.test.ts — A first send of a document request: a maybe-sent recipient keeps its claim, a failed one is left open, and all-failed releases the request
 tests/integration/esigning-mail-outside-tx.test.ts — Tests that remind and resend hold no lock while the mail goes out
 tests/integration/esigning-public-privacy.test.ts — Consent needs the code; public certificate hides restricted names
 tests/integration/forms-public-double-submit.test.ts — Tests for M7 replace-on-reupload and M8 idempotent submit
@@ -1574,6 +1635,7 @@ tests/integration/esigning-public-routes.test.ts — Decline, consent and keepal
 tests/integration/mcp-route.test.ts — MCP route refusals and one happy initialize and tools/list
 tests/integration/picker-lists-uncapped.test.ts — Chart-of-accounts and e-sign company lists are short and keep the chosen company
 tests/integration/resend-failed-recipients.test.ts — Partly sent request shows the unsent recipient and resends only to them
+tests/integration/unlink-microsoft-account.test.ts — unlinking a Microsoft account: permission, audit without the id, no-op when none, and the role guard (nobody unlinks a member whose role holds more than their own)
 tests/integration/sign-in-global-limit.test.ts — Burst and success-not-counted tests for the global limit
 tests/integration/terminal-company-status-stops-work.test.ts — Pause, resume and permission-refusal tests for terminal status changes
 tests/integration/vault-filed-not-read.test.ts — Service, permission, conflict, counts, filter and audit tests
@@ -1660,7 +1722,7 @@ src/server/home/load-first-steps.ts — What a brand-new firm still has to set u
 src/server/home/active-company-filter.ts — Where-fragments that hide rows of archived companies, keeping rows with no company
 src/server/home/build-system-notices.test.ts — Unit test for the notice builder
 src/server/home/build-system-notices.ts — Builds the mail and scheduler notice texts
-src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update)
+src/server/home/load-system-notices.ts — Loads notices for Admins only (connectors:update); the mail notice follows the workspace's real mail transport (Microsoft 365 sending counts as on)
 src/server/home/build-job-notices.test.ts — Tests for the job notices
 src/server/home/build-job-notices.ts — Builds the failed/late job notices
 src/server/home/load-job-statuses.ts — Loads job statuses for Admins when the scheduler is on
@@ -1873,11 +1935,11 @@ src/server/mcp/tools/enter-quantity-proposal.ts — MCP tool enter_quantity_prop
 src/server/mcp/tools/invite-member-proposal.ts — MCP tool invite_member_proposal: proposes inviting a person with a role
 src/server/mcp/tools/mark-occurrences-billed.ts — MCP act tool mark_occurrences_billed: marks open billing occurrences billed directly
 src/server/mcp/tools/reactivate-member-proposal.ts — MCP tool reactivate_member_proposal: proposes lifting a member suspension
-src/server/mcp/tools/remind-form-draft.ts — MCP act tool remind_form_draft: emails the resume link of a saved form draft
+src/server/mcp/tools/remind-form-draft.ts — MCP act tool remind_form_draft: emails the resume link of a saved form draft; says maybeSent when the mail may have gone out
 src/server/mcp/tools/remind-signers.ts — MCP act tool remind_signers: emails the signers still waiting on an envelope
 src/server/mcp/tools/reopen-occurrence-proposal.ts — MCP tool reopen_occurrence_proposal: proposes reopening a billed or waived occurrence
 src/server/mcp/tools/send-client-email.ts — MCP act tool send_client_email: emails contacts on file for a company directly
-src/server/mcp/tools/send-document-request.ts — MCP act tool send_document_request: creates and mails a document request directly
+src/server/mcp/tools/send-document-request.ts — MCP act tool send_document_request: creates and mails a document request directly; lists maybeSentContactIds when a mail may have gone out
 src/server/mcp/tools/send-request-reminder.ts — MCP act tool send_request_reminder: sends a reminder for a document request now
 src/server/mcp/tools/start-backup-proposal.ts — MCP tool start_backup_proposal: proposes a workspace backup (never a restore)
 src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_proposal: proposes suspending a member
@@ -2003,3 +2065,95 @@ src/server/esigning/public/certificate-events.bugs.test.ts — Property tests fo
 src/server/esigning/public/signature.bugs.test.ts — Property tests for blank-signature refusal and the signature PNG check (fixed bugs)
 src/server/billing/billing.regressions.test.ts — Property tests for the duplicate-charge repair plan and the Defer date
 src/server/tasks/tasks.regressions.test.ts — Property tests for Resume status, Ask Score polling, session length and stale search
+
+## SharePoint (Phase 9.3)
+src/server/sharepoint/picker/picker-company-id.ts — pickerCompanyId(): the company whose folder the picker may browse (a saved envelope's own company, never the browser's)
+src/server/esigning/assert-not-already-picked.ts — a SharePoint file can be in an envelope once
+src/server/sharepoint/clients-folder.ts — findClientsFolder(): the Clients folder at the top of the library
+src/server/sharepoint/company-folder-types.ts — types: a folder choice and the candidates for a company
+src/server/sharepoint/create-company-folder.ts — Service: makes Clients › company and links it (companies:update, audited)
+src/server/sharepoint/filing/cancel-generated-document-filings.ts — cancelGeneratedDocumentFilings(): in the reopen transaction, closes the document's unstarted, stuck or given-up filings as not needed (COMPLETED, filedAt empty); one with a saved file name or being uploaded stays
+src/server/sharepoint/filing/count-unlisted-sharepoint-filings.ts — Service: how many open filings the status list leaves out (esigning:read)
+src/server/sharepoint/filing/open-filing-where.ts — openFilingWhere(): the filings the status list is about, and how many it shows
+src/server/sharepoint/filing/send-worn-out-filings-to-review.ts — sendWornOutFilingsToReview(): a filing whose worker died on every try goes to a person, with an audit entry
+src/server/sharepoint/filing/close-stale-generated-filing.ts — closeStaleGeneratedFiling(): a filing of a generated document that is gone or at another revision is closed (or sent to review when a file may be uploaded), with an audit entry; "lost" when the row changed under it; used by the claim and Retry
+src/server/sharepoint/filing/claim-filing-rows.ts — claimFilingRows(): takes due filings with a claimToken and a lease; a dead worker's filing is taken over after the lease (one with every try used goes to a person); stale ones are closed and skipped
+src/server/sharepoint/filing/take-filing.ts — takeFiling(): takes one filing with a conditional update, closing it instead when its document was reopened
+src/server/sharepoint/filing/file-signed-copy.ts — fileSignedCopy(): uploads one claimed filing, saving destination and name first so a retry never files twice; a file counts as its own only with the same QuickXorHash
+src/server/sharepoint/filing/filing-audit-target.ts — filingAuditTarget(): the audit resource of a filing (the generated document, or the envelope)
+src/server/sharepoint/filing/filing-backoff.ts — filingBackoffMs(): a minute doubled per try, at most an hour
+src/server/sharepoint/filing/filing-file-name.ts — filingFileName(): the name a filing is first tried under (title.pdf, or title (signed).pdf)
+src/server/sharepoint/filing/filing-folder-segments.ts — filingFolderSegments(): the folders below the company folder that a filing goes into
+src/server/sharepoint/filing/filing-needs-review.ts — error: a filing that needs a person
+src/server/sharepoint/filing/generated-file-name.ts — generatedFileName(): "Title.pdf" cut to leave room for a clash suffix
+src/server/sharepoint/filing/get-document-filing.ts — Service: where a generated document stands in SharePoint (filed, waiting, needs a person, closed), from its filing rows (generation:read)
+src/server/sharepoint/filing/is-network-failure.ts — isNetworkFailure(): a call that got no answer (time-out or lost connection), said in words and not logged as a bug
+src/server/sharepoint/filing/list-envelope-filings.ts — Service: what became of one envelope's signed copies in SharePoint, from the filing rows, with closed-by-hand ones told apart and the linked folder's name (esigning:read)
+src/server/sharepoint/filing/is-person-matter.ts — isPersonMatter(): a Graph refusal waiting will not fix (4xx except 408, 423, 429)
+src/server/sharepoint/filing/list-sharepoint-filings.ts — Service: the first 50 signed-copy and generated-document filings waiting, failed or needing a person, those needing a person first (esigning:read)
+src/server/sharepoint/filing/plan-generated-document-filing.ts — planGeneratedDocumentFiling(): the filing row for a document being finalised (company folder › template route, else Generated documents › year); none and never an error when not filed
+src/server/sharepoint/filing/plan-signed-copy-filings.ts — planSignedCopyFilings(): the filing rows for a completed envelope (company folder in the library now set up, or Ad hoc signing), none and never an error when SharePoint is off
+src/server/sharepoint/filing/process-claimed-filing.ts — processClaimedFiling(): one claimed filing to COMPLETED or a recorded failure; writes only while it holds the claimToken
+src/server/sharepoint/filing/read-filing-source.ts — readFilingSource(): the bytes a filing was queued for, a generated PDF or a signed copy
+src/server/sharepoint/filing/read-generated-pdf.ts — readGeneratedPdf(): the stored PDF of a generated-document filing; a missing or changed file goes to review
+src/server/sharepoint/filing/read-signed-copy.ts — readSignedCopy(): the issued PDF with the fingerprint recorded at queue time
+src/server/sharepoint/filing/record-filing-failure.ts — recordFilingFailure(): retry with backoff, then FAILED_PERMANENT or REVIEW_REQUIRED after the limit
+src/server/sharepoint/filing/relink-filing-folder.ts — relinkFilingFolder(): on Retry, the changes that point a filing at the company's folder link now, in the library now set up (and forget the old destination); a signed copy whose company has no link there goes to Ad hoc signing; nothing changes with no connection (SharePoint off)
+src/server/sharepoint/filing/resolve-filing-destination.ts — resolveFilingDestination(): the folder to use; a signed copy whose company folder is deleted or in another library goes to Ad hoc signing, a generated document goes to a person
+src/server/sharepoint/filing/resolve-sharepoint-filing.ts — Service: a person closes a stuck filing with a note (esigning:update, audited)
+src/server/sharepoint/filing/retry-sharepoint-filing.ts — Service: queues a failed or stuck filing again, pointed at the company's folder link now (esigning:update, audited with the old and new folder, library and connection, and in words when it goes to Ad hoc signing; does not reroute with SharePoint off); refuses one marked as done; a filing of a reopened document is closed or sent to a person instead, and a lost race is a conflict
+src/server/sharepoint/filing/run-sharepoint-filings.ts — runSharePointFilings(): one workspace's run of the filing job; takes one filing at a time, and none while SharePoint is off
+src/server/sharepoint/filing/signed-copy-for-filing.ts — type: one signed PDF as the filing queue needs it
+src/server/sharepoint/filing/signed-file-name.ts — signedFileName(): "<title> (signed).pdf"
+src/server/sharepoint/filing/takeable-filing-where.ts — takeableFilingWhere(): the filings a worker may take now (waiting, due, or a dead worker's with tries left)
+src/server/sharepoint/find-company-folder-candidates.ts — Service: folders under Clients that look like the company, best match first (companies:update)
+src/server/sharepoint/refuse-on-sharepoint-failure.ts — refuseOnSharePointFailure(): turns a Graph refusal or a name problem into a plain ConflictError for a person
+src/server/sharepoint/graph-failure-text.ts — graphFailureText(): plain words for a failed SharePoint call
+src/server/sharepoint/link-company-folder.ts — Service: links a company to a picked folder directly under Clients (companies:update, audited)
+src/server/sharepoint/load-sharepoint-connector.ts — loadSharePointConnector(): the workspace's Microsoft 365 connector (enabled default, else the only enabled one) when SharePoint is switched on and it has a site, else null (never throws)
+src/server/sharepoint/open-sharepoint-or-refuse.ts — openSharePointOrRefuse(): token and library, or a plain refusal for a person
+src/server/sharepoint/open-sharepoint.ts — openSharePoint(): token and drive ID for the connector
+src/server/sharepoint/picker/is-inside-root.ts — isInsideRoot(): item is the root or under it, by whole path segments
+src/server/sharepoint/picker/item-path-of.ts — itemPathOf(): an item's decoded lower-case path
+src/server/sharepoint/picker/list-picker-folder.ts — Service: folders and PDFs in one folder under the picker's root (esigning:update)
+src/server/sharepoint/picker/load-picker-root.ts — loadPickerRoot(): the company's linked folder, or Clients for no company, worked out on the server
+src/server/sharepoint/picker/picker-root.ts — type: the folder the picker may browse
+src/server/sharepoint/picker/read-picked-pdf.ts — readPickedPdf(): one picked PDF under the root, size checked before download
+src/server/sharepoint/schemas.ts — Zod schemas for the SharePoint services
+src/server/sharepoint/unlink-company-folder.ts — Service: forgets the company's folder; the folder is left alone (companies:update, audited)
+src/server/sharepoint/verify-company-folder.ts — Service: checks the linked folder still exists and refreshes its name (companies:update, audited)
+src/server/sharepoint/write-company-folder.ts — writeCompanyFolder(): stores the link with who checked it and the audit entry; one folder, one company
+## src/server/mailbox-sync
+src/server/mailbox-sync/address-of.ts — a Graph recipient's address, lower case, or null
+src/server/mailbox-sync/clip-text.ts — text cut to a column length, or null when empty
+src/server/mailbox-sync/date-of.ts — a Graph time text as a Date, or null
+src/server/mailbox-sync/delta-start-path.test.ts — first delta request: kept fields only, received-time filter over the look-back
+src/server/mailbox-sync/delta-start-path.ts — the first message-delta request of a round for one folder ($select, $filter receivedDateTime ge)
+src/server/mailbox-sync/find-sent-communication.ts — the Communication row the app wrote when it sent a mail (same company, subject, time window, recipients) that still lacks copies, so the Sent Items copy is linked to it
+src/server/mailbox-sync/folder-failure-text.test.ts — the failure text of a folder: Graph's status, none for the page limit
+src/server/mailbox-sync/folder-failure-text.ts — the short plain text kept for a folder whose round failed
+src/server/mailbox-sync/folder-outcome.ts — type: how one folder's round went (counts of this run, short error text, whether it stopped early)
+src/server/mailbox-sync/is-expired-delta.test.ts — expired delta link detection: 410 and sync-state codes
+src/server/mailbox-sync/is-expired-delta.ts — true when Graph says the saved delta place is no longer valid (410, syncStateNotFound)
+src/server/mailbox-sync/is-own-value-error.ts — true when a database error came from the message's own values (too long, bad character), not from the connection
+src/server/mailbox-sync/is-saved-link-refused.ts — true when Graph refuses a saved link with a plain 400 or 404
+src/server/mailbox-sync/is-target-unchanged.ts — whether the connector, Read email and the mailbox are still what a running sync started with
+src/server/mailbox-sync/load-address-book.ts — every email address on file for live companies and their live contacts, mapped to the companies holding it (mailbox address left out)
+src/server/mailbox-sync/load-mailbox-target.ts — the workspace's Microsoft 365 connector as a sync target; null when Read email is off or no mailbox is set
+src/server/mailbox-sync/mail-message.ts — types: a mail as the sync keeps it (no body) and a raw delta item
+src/server/mailbox-sync/mailbox-status.ts — type: last sync time and outcome shown on the Communication page
+src/server/mailbox-sync/mailbox-sync-constants.ts — mailbox sync constants: folders, selected fields, page size, system grants, column limits, sent-copy match window, fixed texts
+src/server/mailbox-sync/mailbox-sync-message.ts — the plain sentence Sync now shows for a result (counts, emails left out and fixed texts only)
+src/server/mailbox-sync/mailbox-sync-result.ts — type: result of a sync call (not configured, already running, done)
+src/server/mailbox-sync/mailbox-target.ts — type: connector id, mailbox, look-back and app credentials of one workspace's sync
+src/server/mailbox-sync/matched-company-ids.test.ts — matching: one company, two companies, mailbox itself, exact address
+src/server/mailbox-sync/matched-company-ids.ts — the companies a mail belongs to by its From, To and Cc addresses
+src/server/mailbox-sync/normalise-mail-message.test.ts — mail normalising: kept fields, case, removed items, over-long values, https links
+src/server/mailbox-sync/normalise-mail-message.ts — a delta item as the sync keeps it; null for removed items or without an internet message id
+src/server/mailbox-sync/read-folder-pages.ts — reads one folder's delta page by page, stores matched mail and saves the place after each page; checks the settings when a page arrives and again before saving, and stops when the mailbox settings changed or the saved place was reset; skips only a message whose own values cannot be stored, ends the round on any other error without saving that page's place
+src/server/mailbox-sync/read-mailbox-status.ts — Service: last sync time and outcome (communication:read); a failure shows its own text, the left-out notes only when every folder finished
+src/server/mailbox-sync/safe-web-link.ts — an Outlook link kept only when https and short enough
+src/server/mailbox-sync/skipped-text.ts — the note kept when a round left out emails it could not save
+src/server/mailbox-sync/store-mail-message.ts — writes a matched mail as one Communication and one MailboxMessageLink per company (once, however often seen; no body); the Sent Items copy of a mail the app sent is linked to the row the send wrote
+src/server/mailbox-sync/sync-mailbox-folder.ts — one round for one folder: resume, restart once from the look-back on an expired or refused (400, 404) saved link, save time, status, counts and the note of emails left out
+src/server/mailbox-sync/sync-mailbox.ts — Service: reads the shared mailbox (Inbox and Sent Items) into Communication under one lock per workspace, ending early when the settings change; one audit entry with counts only

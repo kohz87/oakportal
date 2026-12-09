@@ -8,7 +8,7 @@ import type { MailMessage } from "./types";
 // Outbox mode: store the mail as QUEUED, write storage/outbox/<id>.txt, then mark it SENT.
 // If the file write fails the row stays QUEUED so it can be retried.
 export async function writeOutbox(ctx: Ctx, msg: MailMessage): Promise<string> {
-  const id = await recordOutbox(ctx, msg, "QUEUED");
+  const id = await recordOutbox(ctx, msg, "QUEUED", undefined, undefined, "outbox");
   const eml = buildEml(id, msg, new Date());
   await new LocalDiskProvider().put("outbox/" + id + ".txt", new TextEncoder().encode(eml));
   await getScopedDb(ctx).outboxEmail.update({ where: { id }, data: { status: "SENT", sentAt: new Date() } });

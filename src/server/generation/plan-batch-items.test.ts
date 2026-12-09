@@ -5,8 +5,8 @@ describe("planBatchItems", () => {
   it("creates one numbered item per company and template", () => {
     const items = planBatchItems(
       [
-        { id: "t1", name: "Notice of AGM", version: 2 },
-        { id: "t2", name: "Minutes of AGM", version: 1 },
+        { id: "t1", name: "Notice of AGM", version: 2, sharePointRelativeFolderPath: null },
+        { id: "t2", name: "Minutes of AGM", version: 1, sharePointRelativeFolderPath: null },
       ],
       [
         { id: "c1", name: "Kopi Lane Holdings Pte Ltd" },

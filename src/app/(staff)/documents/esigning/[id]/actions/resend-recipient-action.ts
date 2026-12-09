@@ -13,7 +13,7 @@ export async function resendRecipientAction(_previous: EsigningActionState, form
     const ctx = await requireCtx();
     const result = await resendToRecipient(ctx, { envelopeId, recipientId });
     revalidateEnvelope(envelopeId);
-    return { ok: true, message: result.emailed ? "Link emailed again." : "Link ready. Copy it from Signing links." };
+    return { ok: true, message: result.maybeSent ? "The link email may have been sent: check the Sent Items of the shared mailbox before sending again." : result.emailed ? "Link emailed again." : "Link ready. Copy it from Signing links." };
   } catch (err) {
     return toEsigningActionState(err);
   }

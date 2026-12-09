@@ -1,11 +1,12 @@
 import type { ConnectorType } from "@/generated/prisma/client";
-import { aiValuesSchema, acraValuesSchema, masRatesValuesSchema, screeningValuesSchema, sharePointValuesSchema, smtpValuesSchema } from "./provider-schemas";
+import { microsoft365ValuesSchema } from "./microsoft-365-values-schema";
+import { aiValuesSchema, acraValuesSchema, masRatesValuesSchema, screeningValuesSchema, smtpValuesSchema } from "./provider-schemas";
 import type { ConnectorTestOutcome } from "./connector-test-outcome";
 import { testAcraConnection } from "./test-acra-connection";
 import { testAiConnection } from "./test-ai-connection";
 import { testMasRatesConnection } from "./test-mas-rates-connection";
 import { testScreeningConnection } from "./test-screening-connection";
-import { testSharePointConnection } from "./test-sharepoint-connection";
+import { testMicrosoft365Connection } from "./test-microsoft-365-connection";
 import { testSmtpConnection } from "./test-smtp-connection";
 
 const INCOMPLETE: ConnectorTestOutcome = { ok: false, message: "The settings are incomplete. Save them first." };
@@ -15,6 +16,7 @@ export async function runConnectorTest(
   type: ConnectorType,
   config: Record<string, unknown>,
   testRecipient?: string,
+  realMailUsesThis = true,
 ): Promise<ConnectorTestOutcome> {
   try {
     switch (type) {
@@ -27,8 +29,8 @@ export async function runConnectorTest(
         return parsed.success ? await testAiConnection(parsed.data) : INCOMPLETE;
       }
       case "SHAREPOINT": {
-        const parsed = sharePointValuesSchema.safeParse(config);
-        return parsed.success ? await testSharePointConnection(parsed.data) : INCOMPLETE;
+        const parsed = microsoft365ValuesSchema.safeParse(config);
+        return parsed.success ? await testMicrosoft365Connection(parsed.data, {}, testRecipient, realMailUsesThis) : INCOMPLETE;
       }
       case "MAS_RATES": {
         const parsed = masRatesValuesSchema.safeParse(config);
