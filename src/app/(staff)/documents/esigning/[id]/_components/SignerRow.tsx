@@ -15,7 +15,7 @@ export function SignerRow({ recipient, envelopeStatus }: { recipient: EnvelopeRe
   return (
     <div className="stack">
       <div className={cx("signline", recipient.status === "SIGNED" ? undefined : declined ? "dec" : "wait")}>
-        <span className="sig">{recipient.status === "SIGNED" ? recipient.name : ""}</span>
+        <span className="sig" title={recipient.status === "SIGNED" ? recipient.name : undefined}>{recipient.status === "SIGNED" ? recipient.name : ""}</span>
         <StatusPill status={pillStatus} />
       </div>
       <span className="esg-signer-line">

@@ -74,7 +74,7 @@ export async function VaultFoldersView({ ctx, params, companies }: VaultFoldersV
         <h2>{open}</h2>
         <div className="grid min-230">
           {docs.map((doc) => {
-            const label = queueStatusLabel(doc.pipelineStatus as PipelineStatus);
+            const label = queueStatusLabel(doc.pipelineStatus as PipelineStatus, doc.financialStatus);
             return (
               <Link key={doc.id} href={"/documents/vault/" + doc.id} className="card vault-folder-doc">
                 <span className="vault-folder-doc-h">

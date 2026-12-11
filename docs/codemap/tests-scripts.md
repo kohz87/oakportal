@@ -158,6 +158,7 @@ scripts/lib/screens/resolved-ids.mjs — Holds the ids resolved at run time, key
 
 ## Phase 3: documents (vault, requests, templates, generation)
 
+tests/integration/generated-signed-on.test.ts — Generated documents list: signed date only when signed, and only with e-signing read
 tests/integration/generation.test.ts — integration tests: batch, validation, comments, permissions
 tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
 tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests

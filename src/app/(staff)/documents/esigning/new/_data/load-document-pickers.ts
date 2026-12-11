@@ -43,7 +43,7 @@ export async function loadDocumentPickers(ctx: Ctx): Promise<DocumentPickers> {
       name: readableFileName({ fileName: row.fileName, originalFileName: maskIdText(row.originalFileName), category: row.category, companyName: row.companyName, createdAt: row.createdAt }),
       companyId: row.companyId,
       companyName: row.companyName,
-      detail: humanizeEnum(row.category) + " · " + formatDate(row.createdAt),
+      detail: [row.category ? humanizeEnum(row.category) : null, formatDate(row.createdAt)].filter(Boolean).join(" · "),
       blockedReason: null,
     })),
     generated: generated.map((row) => ({

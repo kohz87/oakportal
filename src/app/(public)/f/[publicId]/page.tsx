@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PublicFooter } from "@/components/public/PublicFooter";
+import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
 import { parseFormNotice } from "@/server/forms/public/parse-form-notice";
 import { resolveFormByPublicId } from "@/server/forms/public/resolve-form-by-public-id";
@@ -29,8 +31,20 @@ export default async function Page(props: {
     bad: firstParam(search.bad),
   });
   if (state.kind === "hidden") notFound();
-  if (state.kind === "closed") return <PublicFormStateCard kind="closed" title={state.title} />;
-  if (state.kind === "link-invalid") return <PublicFormStateCard kind="link-invalid" title={state.title} />;
-  if (state.kind === "thanks") return <PublicFormThanks title={state.title} />;
-  return <PublicFormView form={state.form} />;
+  // A link that does not work names no firm.
+  const firmName = state.kind === "link-invalid" ? null : (await getWorkspaceFirm(found.workspaceId)).name;
+  const card =
+    state.kind === "closed" || state.kind === "link-invalid" ? (
+      <PublicFormStateCard kind={state.kind} title={state.title} />
+    ) : state.kind === "thanks" ? (
+      <PublicFormThanks title={state.title} />
+    ) : (
+      <PublicFormView form={state.form} />
+    );
+  return (
+    <>
+      {card}
+      <PublicFooter firmName={firmName} />
+    </>
+  );
 }

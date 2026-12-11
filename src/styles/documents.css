@@ -1,7 +1,8 @@
 /* Oakportal documents: viewer, field placement, wizard, signing, PDF preview */
 .sig{font-family:var(--font-signature),"Mrs Saint Delafield",cursive;font-size:32px;line-height:1;color:light-dark(#1E2A5A,#C9D4FF)}
-.signline{height:40px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:1.5px solid var(--ink)}
+.signline{min-height:40px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:1.5px solid var(--ink)}
 .signline.wait{border-bottom-style:dashed;border-color:var(--faint)}.signline.dec{border-color:var(--red)}
+.signline .sig{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;padding:0 4px}
 .phone{width:min(390px,100%);margin:0 auto;border-radius:40px;border:10px solid light-dark(#18181B,#2C2C33);background:var(--bg);overflow:hidden}
 .pdf{background:#FFFFFF;color:#1A1A1A;border-radius:10px;padding:28px 30px;font:13px/1.6 Georgia,"Times New Roman",serif;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 30px -18px rgba(0,0,0,.4)}
 .pdf h4{font:700 14px/1.4 Arial,sans-serif;text-align:center;margin:0 0 10px}
