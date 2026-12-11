@@ -175,6 +175,7 @@ tests/integration/vault-upload.test.ts — upload rules, types, duplicates, perm
 tests/integration/forms-builder.test.ts — Integration tests for the builder services
 tests/integration/forms-public-upload.test.ts — Integration: real multipart upload and submit routes link files to the response
 tests/integration/forms-public.test.ts — Integration: save, resume, submit, rate limit, 404, 403
+tests/integration/forms-imported-rules.test.ts — Integration: imported show or hide rules on submit, draft, page, publish and builder
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
@@ -1039,6 +1040,6 @@ tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the de
 tests/integration/forms-imported-options.test.ts — Saving an imported question keeps its stored options and condition
 tests/integration/forms-read-only-required.test.ts — A required read-only or hidden question never blocks a client, and prefilled values stay
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check
-tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with imported conditions Oakportal cannot apply
+tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names

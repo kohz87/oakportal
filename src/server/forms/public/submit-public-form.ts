@@ -9,6 +9,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { submissionIdForToken } from "@/server/forms/submission-id-for-token";
 import { toAnswerFields } from "@/server/forms/to-answer-fields";
 import { validateFormAnswers } from "@/server/forms/validate-form-answers";
+import { pruneHiddenAnswers } from "@/server/forms/rules/prune-hidden-answers";
 import type { AttachedUpload } from "./read-attached-uploads";
 import { loadDraftUploads } from "./load-draft-uploads";
 import { loadFormDraft } from "./load-form-draft";
@@ -41,13 +42,14 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
   const fileIds = new Map<string, string[]>();
   // Draft files that the posted files replace: removed only once the response is stored.
   const replacedUploads: { uploadId: string; fileId: string }[] = [];
+  const draftUploads = input.draftId === null ? [] : await loadDraftUploads(ctx, input.draftId);
   if (input.draftId !== null) {
     const draft = await loadFormDraft(ctx, input.draftId, input.formId);
     if (draft === null) throw new NotFoundError("This saved draft has expired or was removed.");
     stored = draft.answers;
     // A new file for a question replaces the one kept on the draft (removed after the response is stored).
     const replaced = new Set(input.uploads.map((upload) => upload.fieldKey));
-    for (const upload of await loadDraftUploads(ctx, input.draftId)) {
+    for (const upload of draftUploads) {
       if (replaced.has(upload.fieldKey)) {
         replacedUploads.push({ uploadId: upload.uploadId, fileId: upload.fileId });
         continue;
@@ -67,10 +69,16 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
   for (const [fieldKey, ids] of fileIds) stand[fieldKey] = ids;
   for (const upload of input.uploads) stand[upload.fieldKey] = [...(Array.isArray(stand[upload.fieldKey]) ? (stand[upload.fieldKey] as string[]) : []), "pending-upload"];
   validateFormAnswers(answerFields, stand);
+  // A file for a question that is hidden is not part of the response: not stored, and a draft one is removed afterwards.
+  const { hidden } = pruneHiddenAnswers(answerFields, stand);
+  for (const upload of draftUploads) {
+    if (hidden.has(upload.fieldKey) && fileIds.has(upload.fieldKey)) replacedUploads.push({ uploadId: upload.uploadId, fileId: upload.fileId });
+  }
+  for (const key of hidden) fileIds.delete(key);
 
   const kept: StoreFormUploadResult[] = [];
   try {
-    for (const upload of input.uploads) {
+    for (const upload of input.uploads.filter((candidate) => !hidden.has(candidate.fieldKey))) {
       const result = await storeFormUpload(ctx, { formId: input.formId, fieldKey: upload.fieldKey, draftId: input.draftId, file: upload.file, keepEarlier: true });
       kept.push(result);
       fileIds.set(upload.fieldKey, [...(fileIds.get(upload.fieldKey) ?? []), result.fileId]);

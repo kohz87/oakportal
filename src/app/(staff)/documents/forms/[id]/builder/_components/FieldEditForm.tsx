@@ -56,7 +56,7 @@ export function FieldEditForm({ formId, field, earlierFields, presets, tab, onTa
       <input type="hidden" name="originalConditionFieldKey" value={field.condition?.fieldKey ?? ""} />
       <input type="hidden" name="originalConditionEquals" value={field.condition?.equals ?? ""} />
       <div hidden={tab !== "general"} data-tab="general">
-        <FieldGeneralFields field={field} earlierFields={earlierFields} labelError={labelMissing ? missing : undefined} />
+        <FieldGeneralFields formId={formId} field={field} earlierFields={earlierFields} labelError={labelMissing ? missing : undefined} />
       </div>
       <div hidden={tab !== "mapping"} data-tab="mapping">
         <FieldMappingFields field={field} />

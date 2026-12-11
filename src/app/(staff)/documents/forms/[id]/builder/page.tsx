@@ -42,7 +42,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
     throw err;
   }
   const tab = readTab(params.tab, TABS);
-  const fields = form.fields.map(toEditableField);
+  const fields = form.fields.map((field) => toEditableField(field, form.fields));
   const presets = (await listOptionPresets(ctx)).map((preset) => ({ id: preset.id, name: preset.name, optionCount: preset.optionCount }));
   const url = buildFormPublicUrl(form.publicId);
   const tabs = [

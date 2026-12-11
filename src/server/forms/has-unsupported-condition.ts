@@ -1,13 +1,8 @@
-import { parseFieldCondition } from "./parse-field-condition";
+import { classifyFieldRule } from "./rules/classify-field-rule";
 
-// True when a stored condition is set but is one Oakportal cannot apply (an imported Oakcloud condition, for example).
-// Such a question would otherwise read as "Always shown", so the builder and the staff preview warn about it.
-// An empty object or an empty rule list is no condition at all (Oakcloud reads them that way too).
-export function hasUnsupportedCondition(raw: unknown): boolean {
-  if (raw === null || raw === undefined) return false;
-  if (typeof raw === "object" && !Array.isArray(raw)) {
-    const rules = (raw as { rules?: unknown }).rules;
-    if (Object.keys(raw).length === 0 || (Array.isArray(rules) && rules.length === 0)) return false;
-  }
-  return parseFieldCondition(raw) === null;
+// True when a stored show or hide rule cannot be checked (malformed, an unknown operator, or, when the form's question keys
+// are given, one that points at a question that is not there). The builder and the staff preview warn, publishing is refused.
+export function hasUnsupportedCondition(raw: unknown, fieldKeys?: ReadonlySet<string>): boolean {
+  const result = classifyFieldRule(raw, fieldKeys);
+  return result !== "none" && result !== "supported";
 }

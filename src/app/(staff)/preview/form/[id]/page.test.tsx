@@ -8,8 +8,8 @@ vi.mock("../../_components/PreviewFormPages", () => ({ PreviewFormPages: () => n
 vi.mock("@/components/public/PreviewBanner", () => ({ PreviewBanner: () => null }));
 
 describe("form preview page", () => {
-  it("says the form has conditions Oakportal cannot apply", async () => {
+  it("says the form has conditions Oakportal cannot check", async () => {
     const page = await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) });
-    expect(renderToStaticMarkup(page)).toContain("2 questions on this form have imported conditions");
+    expect(renderToStaticMarkup(page)).toContain("2 questions on this form have show or hide rules");
   });
 });

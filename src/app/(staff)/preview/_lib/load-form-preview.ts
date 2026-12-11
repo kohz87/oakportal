@@ -5,15 +5,19 @@ import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-conditio
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { loadFormFields } from "@/server/forms/public/load-form-fields";
 import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
-import { visiblePageFields } from "@/server/forms/public/visible-page-fields";
+import { relaxRuleFields } from "@/server/forms/public/relax-rule-fields";
+import { describeFieldRule } from "@/server/forms/rules/describe-field-rule";
 
 // The form as the public page would show it with no draft and no personal link, for any status (a draft or
 // unpublished form is previewable by staff). It needs forms read, reads nothing but the form and its questions, and
-// writes nothing. Questions with a condition Oakportal cannot apply are marked and counted.
+// writes nothing. Every question is shown, each with its rule in plain words, because nothing is answered here for the rules to
+// act on. Questions with a rule Oakportal cannot check are marked and counted.
 export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form: PublicFormPageForm; status: string; unsupportedConditionCount: number }> {
   const row = await getForm(ctx, formId);
   const allFields = await loadFormFields(makeFormPublicCtx(ctx.workspaceId, row.id), row.id);
-  const unsupported = new Set(row.fields.filter((field) => hasUnsupportedCondition(field.condition)).map((field) => field.id));
+  const keys = new Set(row.fields.map((field) => field.key));
+  const unsupported = new Set(row.fields.filter((field) => hasUnsupportedCondition(field.condition, keys)).map((field) => field.id));
+  const notes = new Map(row.fields.map((field) => [field.id, describeFieldRule(field.condition, row.fields)]));
   return {
     status: row.status,
     unsupportedConditionCount: unsupported.size,
@@ -22,7 +26,7 @@ export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form:
       title: row.title,
       description: row.description,
       canSave: parseFormSettings(row.settings).saveAndContinue,
-      fields: visiblePageFields(allFields, {}).map((field) => (unsupported.has(field.id) ? { ...field, conditionUnsupported: true } : field)),
+      fields: relaxRuleFields(allFields).map((field) => ({ ...field, ruleSummary: notes.get(field.id) ?? null, conditionUnsupported: unsupported.has(field.id) })),
       answers: {},
       storedFiles: [],
       draftToken: null,

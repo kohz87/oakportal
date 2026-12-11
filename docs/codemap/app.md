@@ -70,6 +70,7 @@ src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, help
 src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer with its own upload button
 src/app/(public)/f/[publicId]/_components/PublicFormNotice.tsx — Notice sentence for a code
 src/app/(public)/f/[publicId]/_components/PublicFormResumeLink.tsx — Resume link shown once after saving
+src/app/(public)/f/[publicId]/_components/PublicFormRules.tsx — Runs the show or hide rules on the public form as the person answers
 src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards
 src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML or page break text
 src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers
@@ -893,20 +894,21 @@ src/app/(staff)/documents/forms/[id]/actions/set-form-status-action.ts — Publi
 src/app/(staff)/documents/forms/[id]/actions/update-form-settings-action.ts — Saves the name, description and tags of a form from the settings tab
 
 ## src/app/(staff)/documents/forms/[id]/builder
-src/app/(staff)/documents/forms/[id]/builder/page.test.tsx — Test: the builder warns about conditions it cannot apply
-src/app/(staff)/documents/forms/[id]/builder/page.tsx — Form builder: the question list with add, edit, reorder and conditions, and the publish controls
+src/app/(staff)/documents/forms/[id]/builder/page.test.tsx — Test: the builder warns about rules it cannot check
+src/app/(staff)/documents/forms/[id]/builder/page.tsx — Form builder: the question list with add, edit, reorder and show or hide rules, and the publish controls
 
 ## src/app/(staff)/documents/forms/[id]/builder/_components
 src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldButton.tsx — Add field dialog
 src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldList.tsx — Ordered question list
-src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.test.tsx — Test: the row marks a condition that is not applied
+src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.test.tsx — Test: the row shows an imported rule and marks one that cannot be checked
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderResponsesPanel.tsx — subtitle, relative dates, no All responses link
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditDrawer.tsx — Question editor drawer
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditForm.tsx — The one form (one Save) behind every tab of the question panel
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.test.tsx — Test: imported and orphaned conditions in the question panel
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.tsx — Label, required, choices and condition fields of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.test.tsx — Test: imported and orphaned rules in the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.tsx — Label, required, choices and show or hide rule of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/ImportedRuleFields.tsx — An imported rule in plain words, with replace and remove
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingFields.tsx — Record mapping field of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetFields.tsx — Option list field of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldRowActions.tsx — Up, down and remove buttons
@@ -921,11 +923,12 @@ src/app/(staff)/documents/forms/[id]/builder/_lib/group-fields-by-section.test.t
 src/app/(staff)/documents/forms/[id]/builder/_lib/group-fields-by-section.ts — splits questions into sections at page breaks (a repeat-group marker starts none)
 src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.test.ts — Test: repeat-group marker names
 src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.ts — Plain name of a repeat-group marker
-src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.test.ts — Test: unsupported conditions and repeat markers reach the builder
-src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns
+src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.test.ts — Test: rules and repeat markers reach the builder
+src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns, with its rule in words
 
 ## src/app/(staff)/documents/forms/[id]/builder/actions
 src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form from the builder's add panel
+src/app/(staff)/documents/forms/[id]/builder/actions/remove-field-rule-action.ts — Removes a question's imported show or hide rule
 src/app/(staff)/documents/forms/[id]/builder/actions/move-form-field-action.ts — Moves one question up or down by swapping it with its neighbour
 src/app/(staff)/documents/forms/[id]/builder/actions/remove-form-field-action.ts — Removes a question from the form
 src/app/(staff)/documents/forms/[id]/builder/actions/save-form-field-action.test.ts — Test: the builder sends a condition only when it changed
@@ -938,7 +941,7 @@ src/app/(staff)/documents/forms/[id]/drafts/[did]/page.tsx — relative saved da
 ## src/app/(staff)/documents/forms/[id]/drafts/[did]/_components
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DeleteDraftButton.tsx — Delete draft button
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftAnswersCard.tsx — Answers so far
-src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftProgressCard.test.tsx — Test: repeat markers are not progress steps
+src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftProgressCard.test.tsx — Test: repeat markers and hidden questions are not progress steps
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftProgressCard.tsx — Progress by question
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_components/DraftReminderButtons.tsx — Extend 30 days and Send a reminder
 
@@ -957,7 +960,7 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/page.test.tsx — Tests tha
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/MarkReviewedButton.tsx — Mark-reviewed button
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.test.tsx — Tests for ResponseAiCard
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAiCard.tsx — no intake status line; says AI review is off when no AI connector is set up
-src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.test.tsx — Test: repeat markers are not answer sections
+src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.test.tsx — Test: repeat markers, page numbers, and stored answers under show or hide rules
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAnswersCard.tsx — Answers card
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/ResponseAttachmentsCard.tsx — Files card
 
@@ -1017,7 +1020,7 @@ src/app/(staff)/documents/forms/_lib/page-title.test.ts — Tests for pageTitle
 src/app/(staff)/documents/forms/_lib/page-title.ts — Title of one page of form answers; never the builder's "Page break"
 src/app/(staff)/documents/forms/_lib/section-label.ts — A page break's own heading, or null when it has none
 src/app/(staff)/documents/forms/_lib/unsupported-conditions-text.test.ts — Tests for unsupportedConditionsText
-src/app/(staff)/documents/forms/_lib/unsupported-conditions-text.ts — The warning for a form with conditions Oakportal cannot apply
+src/app/(staff)/documents/forms/_lib/unsupported-conditions-text.ts — The warning for a form with rules Oakportal cannot check
 
 ## src/app/(staff)/documents/forms/actions
 src/app/(staff)/documents/forms/actions/create-form-action.ts — Creates a draft form from the "New form" panel
@@ -1493,7 +1496,7 @@ src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual 
 ## src/app/(staff)/preview/_lib
 src/app/(staff)/preview/_lib/load-client-link-greeting.ts — The first name the client link page greets
 src/app/(staff)/preview/_lib/load-client-link-items.ts — Open envelopes and requests for one company
-src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, marking and counting conditions it cannot apply; writes nothing
+src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form for staff preview with every question and its rule in plain words, marking and counting rules it cannot check; writes nothing
 src/app/(staff)/preview/_lib/or-empty.ts — Empty list when read permission is missing
 src/app/(staff)/preview/_lib/split-form-pages.test.ts — test for splitting a form into pages
 src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions into pages at its page breaks (not repeat-group markers)
@@ -1502,7 +1505,7 @@ src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions i
 src/app/(staff)/preview/envelope/[id]/page.tsx — Staff preview of the signing page as one signer sees it
 
 ## src/app/(staff)/preview/form/[id]
-src/app/(staff)/preview/form/[id]/page.test.tsx — Test: the preview warns about conditions it cannot apply
+src/app/(staff)/preview/form/[id]/page.test.tsx — Test: the preview warns about rules it cannot check
 src/app/(staff)/preview/form/[id]/page.tsx — Staff preview of the public form
 
 ## src/app/(staff)/preview/request/[id]
@@ -2068,7 +2071,7 @@ src/app/(public)/s/[token]/_lib/refreshed-access-headers.ts — Builds the refre
 src/app/(public)/s/[token]/_lib/saved-answers-key.ts — SessionStorage key for kept answers
 src/app/(public)/s/[token]/keepalive/route.ts — Extends the code session while the signer is reading
 src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.test.tsx — Render test for the marked field and message.
-src/app/(public)/f/[publicId]/_components/PublicFormView.test.tsx — Test: the condition warning shows in the staff preview only
+src/app/(public)/f/[publicId]/_components/PublicFormView.test.tsx — Test: the staff rule note, the rule wrappers and the control names
 src/app/(public)/f/[publicId]/_components/public-field-aria.test.ts — Tests it.
 src/app/(public)/f/[publicId]/_components/public-field-aria.ts — Aria-invalid, describedby and autoFocus attributes for a wrong field.
 src/app/(staff)/_shared/field-error-messages.test.ts — Tests that file and `actionFailureText`.

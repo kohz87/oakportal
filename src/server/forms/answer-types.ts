@@ -15,7 +15,10 @@ export interface AnswerField {
   choices: string[];
   mapTo: MappingTarget | null;
   isIdNumber: boolean;
-  condition: FieldCondition | null;
+  /** The stored show or hide rule, in any of its shapes (see rules/). */
+  condition: unknown;
+  /** Tells a repeat-group marker from a page break. */
+  inputType?: string | null;
   /** The person filling in cannot change it, so it never blocks them. */
   isReadOnly?: boolean;
 }

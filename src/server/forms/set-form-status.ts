@@ -9,20 +9,21 @@ import { hasUnsupportedCondition } from "./has-unsupported-condition";
 import { loadFormOrThrow } from "./load-form-or-throw";
 
 // Moves a form between draft, published and archived. Publishing needs at least one question, and is refused while a
-// question has a condition Oakportal cannot apply (it would show to everyone). A refusal changes no status.
+// question has a show or hide rule Oakportal cannot check. A refusal changes no status.
 export async function setFormStatus(ctx: Ctx, formId: string, status: FormStatus) {
   await requirePermission(ctx, "forms", "update");
   const existing = await loadFormOrThrow(ctx, formId);
   if (status === "PUBLISHED") {
     const questions = await getScopedDb(ctx).formField.findMany({ where: { formId }, orderBy: { position: "asc" }, select: { label: true, key: true, condition: true } });
     if (questions.length === 0) throw new ValidationError("Add at least one question before publishing.");
-    const blocked = questions.filter((question) => hasUnsupportedCondition(question.condition));
+    const keys = new Set(questions.map((question) => question.key));
+    const blocked = questions.filter((question) => hasUnsupportedCondition(question.condition, keys));
     if (blocked.length > 0) {
       const one = blocked.length === 1;
       const names = blocked.slice(0, 3).map((question) => question.label ?? "Untitled question").join(", ") + (blocked.length > 3 ? " and " + (blocked.length - 3) + " more" : "");
       throw new ValidationError(
-        "Publishing is blocked: " + countNoun(blocked.length, "question") + (one ? " has an imported condition" : " have imported conditions") +
-          " that Oakportal cannot apply (" + names + "). The form cannot be published while " + (one ? "it has this condition." : "they have these conditions."),
+        "Publishing is blocked: " + countNoun(blocked.length, "question") + (one ? " has a show or hide rule" : " have show or hide rules") +
+          " that Oakportal cannot check (" + names + "). Fix or remove " + (one ? "the rule" : "the rules") + " first.",
       );
     }
   }

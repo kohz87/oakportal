@@ -25,7 +25,7 @@ export async function handleUploadPost(ctx: Ctx, form: FormData, target: FormPos
   if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid", rejectedKeys: rejected });
   let saved;
   try {
-    saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers, recovery: true });
+    saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers, recovery: true, fileKeys: uploads.map((upload) => upload.fieldKey) });
   } catch (err) {
     // A wrong answer must not lose the valid ones or the file: same path as a failed submit.
     if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "uploaded-invalid" });

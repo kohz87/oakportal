@@ -13,6 +13,10 @@ export interface EditableField {
   condition: { fieldKey: string; equals: string } | null;
   /** Tells a repeat-group marker from a page break. */
   inputType?: string | null;
-  /** True when the stored condition is one Oakportal cannot apply (condition then reads null). */
+  /** True when the stored rule is one Oakportal cannot check. */
   conditionUnsupported?: boolean;
+  /** True when the rule came from the imported form (condition then reads null); a plain save keeps it. */
+  hasImportedRule?: boolean;
+  /** The imported rule in plain words; null when it cannot be checked. */
+  ruleSummary?: string | null;
 }

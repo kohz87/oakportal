@@ -5,6 +5,7 @@ import { answerLabel } from "../../../../_lib/answer-label";
 import { pageTitle } from "../../../../_lib/page-title";
 import { isAnswerable } from "@/server/forms/answerable-types";
 import { isPageBoundary } from "@/server/forms/is-page-boundary";
+import { viewHiddenKeys } from "@/server/forms/rules/view-hidden-keys";
 
 export interface ResponseAnswersCardProps {
   fields: FormField[];
@@ -15,13 +16,15 @@ export interface ResponseAnswersCardProps {
 // mask only. A form without page breaks gets one "Answers" card.
 export function ResponseAnswersCard({ fields, answers }: ResponseAnswersCardProps) {
   const sections: { label: string | null; asks: boolean; fields: FormField[] }[] = [{ label: null, asks: false, fields: [] }];
+  // A question hidden by its rule and left unanswered was not asked, so it does not make a page count.
+  const hidden = viewHiddenKeys(fields, answers);
   for (const field of fields) {
     if (field.type === "PAGE_BREAK") {
       if (isPageBoundary(field)) sections.push({ label: field.label, asks: false, fields: [] });
       continue;
     }
     const section = sections[sections.length - 1];
-    if (!section) continue;
+    if (!section || hidden.has(field.key)) continue;
     const answered = answers[field.key] !== undefined && answers[field.key] !== null;
     if (answered || isAnswerable(field.type)) section.asks = true;
     if (answered) section.fields.push(field);

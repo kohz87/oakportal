@@ -7,7 +7,7 @@ import { loadFormRow } from "@/server/forms/public/load-form-row";
 import { makeFormPublicCtx } from "@/server/forms/public/make-form-public-ctx";
 import { omitIdNumberAnswers } from "@/server/forms/public/omit-id-number-answers";
 import { pageFieldErrors } from "@/server/forms/public/page-field-errors";
-import { visiblePageFields } from "@/server/forms/public/visible-page-fields";
+import { relaxRuleFields } from "@/server/forms/public/relax-rule-fields";
 import { storedIdState } from "@/server/forms/public/stored-id-state";
 import { parseBadKeys } from "@/server/forms/public/parse-bad-keys";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
@@ -41,7 +41,8 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
   if (!link.valid) return { kind: "link-invalid", title: row.title };
   const allFields = await loadFormFields(ctx, input.formId);
   const draft = await loadPageDraft(ctx, input.formId, input.draft);
-  const fields = visiblePageFields(allFields, draft.loaded?.answers ?? {});
+  // Every question goes to the page: its rules run there as the person answers. One with a rule is never browser-required.
+  const fields = relaxRuleFields(allFields);
   const draftToken = draft.loaded ? draft.token : null;
   const notice: FormNoticeCode | null =
     input.msg ?? (draft.expired ? "draft-expired" : draft.loaded ? "resumed" : null);
