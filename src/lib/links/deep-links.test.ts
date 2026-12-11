@@ -3,6 +3,7 @@ import { envelopeHref } from "./envelope-href";
 import { generatedBatchHref } from "./generated-batch-href";
 import { generatedDocumentHref } from "./generated-document-href";
 import { openDeadlineHref } from "./open-deadline-href";
+import { overdueDeadlineHref } from "./overdue-deadline-href";
 import { overdueDeadlinesHref } from "./overdue-deadlines-href";
 
 describe("deep links", () => {
@@ -12,6 +13,10 @@ describe("deep links", () => {
 
   it("opens the overdue filter from the bell", () => {
     expect(overdueDeadlinesHref()).toBe("/deadlines?overdue=1");
+  });
+
+  it("opens a late deadline over the overdue list", () => {
+    expect(overdueDeadlineHref("a b&c")).toBe("/deadlines?view=table&overdue=1&deadline=a%20b%26c");
   });
 
   it("opens one batch's documents", () => {

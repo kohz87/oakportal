@@ -6,7 +6,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { PreviewFormPages } from "../../_components/PreviewFormPages";
 import { loadFormPreview } from "../../_lib/load-form-preview";
-import { safeBackHref } from "../../_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 
 export const metadata: Metadata = { title: "Preview as client · Oakportal" };
 

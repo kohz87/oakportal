@@ -14,7 +14,7 @@ export function plainBoxLabel(item: HomeItem): string {
       return "Open the task";
     case "overdue-deadline":
     case "week-deadline":
-      return "Open the deadline";
+      return item.nextAction?.kind === "check_period" || item.nextAction?.kind === "record_status" ? item.nextAction.label : "Open the deadline";
     default:
       return "Open";
   }

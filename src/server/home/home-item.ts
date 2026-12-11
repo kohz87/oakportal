@@ -1,3 +1,5 @@
+import type { DeadlineNextAction } from "@/lib/deadlines/deadline-next-action";
+
 // One row on a Home card. Every row has a title, a context line, a link and a tone.
 export type HomeTone = "red" | "amber" | "blue" | "green" | "grey" | "violet";
 
@@ -37,6 +39,8 @@ export interface HomeItem {
   declined?: boolean;
   // True on the one row that stands for several Form C deadlines (shown on a dark grey mark).
   folded?: boolean;
+  // Set on overdue deadline rows: the next step, which is not always filing it.
+  nextAction?: DeadlineNextAction;
 }
 
 export interface SectionResult {

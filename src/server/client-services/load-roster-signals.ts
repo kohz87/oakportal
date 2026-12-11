@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
+import { deadlineNextAction } from "@/lib/deadlines/deadline-next-action";
 import { dayKeyToDbDate } from "@/lib/deadlines/day-key-to-db-date";
 import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
@@ -51,7 +52,7 @@ export async function loadRosterSignals(
         status: "OPEN",
         operativeDueDate: { lt: dayKeyToDbDate(today) },
       },
-      select: { clientServiceId: true, deliveryClientServiceId: true },
+      select: { clientServiceId: true, deliveryClientServiceId: true, periodProvisional: true, filingStatusUnconfirmed: true, filingResponsibility: true },
     }),
     showBilling
       ? scoped.billingOccurrence.findMany({
@@ -62,13 +63,23 @@ export async function loadRosterSignals(
   ]);
   const withFeeLine = new Set(feeLines.map((line) => line.clientServiceId));
   const overdueBy = new Map<string, number>();
+  // Per service, how many of those need a step other than filing, by how that step reads in a count.
+  const stepsBy = new Map<string, Map<string, number>>();
   for (const row of overdue) {
-    for (const id of new Set([row.clientServiceId, row.deliveryClientServiceId])) if (id) overdueBy.set(id, (overdueBy.get(id) ?? 0) + 1);
+    const next = deadlineNextAction(row);
+    for (const id of new Set([row.clientServiceId, row.deliveryClientServiceId])) {
+      if (!id) continue;
+      overdueBy.set(id, (overdueBy.get(id) ?? 0) + 1);
+      if (next.kind === "file") continue;
+      const steps = stepsBy.get(id) ?? new Map<string, number>();
+      stepsBy.set(id, steps.set(next.tally, (steps.get(next.tally) ?? 0) + 1));
+    }
   }
   const byCompany: RosterSignals["byCompany"] = new Map();
   for (const companyId of companyIds) byCompany.set(companyId, { warnings: [], billing: null });
   const warningsByService: RosterSignals["warningsByService"] = new Map();
   for (const service of active) {
+    const overdueSteps = [...(stepsBy.get(service.id) ?? [])].sort(([a], [b]) => a.localeCompare(b)).map(([tally, count]) => ({ tally, count }));
     warningsByService.set(
       service.id,
       computeServiceWarnings({
@@ -76,6 +87,7 @@ export async function loadRosterSignals(
         hasBillingRule: withFeeLine.has(service.id) || service.billingDisposition === "NOT_REQUIRED",
         noOwner: ownerlessCompanyIds.has(service.companyId),
         overdueDeadlines: overdueBy.get(service.id) ?? 0,
+        overdueSteps,
         bare: true,
       }),
     );
@@ -88,6 +100,7 @@ export async function loadRosterSignals(
         // The company's missing owner is reported once, below, not for every service.
         noOwner: false,
         overdueDeadlines: overdueBy.get(service.id) ?? 0,
+        overdueSteps,
       }),
     );
   }

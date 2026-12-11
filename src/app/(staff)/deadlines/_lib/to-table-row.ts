@@ -2,6 +2,7 @@ import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { formatDate } from "@/lib/time/format";
 import type { PillTone } from "@/components/ui";
 import { deadlineHref } from "./deadline-href";
+import { deadlineNextAction, type DeadlineNextAction } from "@/lib/deadlines/deadline-next-action";
 import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import { deadlineStatusView } from "./deadline-status-view";
 import type { DeadlineSearch } from "./parse-deadline-search";
@@ -43,6 +44,7 @@ export type DeadlineTableRow = {
   responsibility: string;
   statusLabel: string;
   statusTone: PillTone;
+  next: DeadlineNextAction;
 };
 
 // One table row, with the text already formatted and the link that opens its drawer.
@@ -63,5 +65,6 @@ export function toDeadlineTableRow(row: DeadlineListRow, search: DeadlineSearch)
     responsibility: responsibilityLabel(row.filingResponsibility),
     statusLabel: view.label,
     statusTone: view.tone,
+    next: deadlineNextAction(row),
   };
 }

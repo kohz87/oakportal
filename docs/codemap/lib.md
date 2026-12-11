@@ -285,6 +285,7 @@ src/lib/links/envelope-href.ts — envelopeHref(): the page of one e-signing env
 src/lib/links/generated-batch-href.ts — generatedBatchHref(): the generated list showing one batch only
 src/lib/links/generated-document-href.ts — generatedDocumentHref(): the page of one generated document
 src/lib/links/open-deadline-href.ts — openDeadlineHref(): the Deadlines page with one deadline's panel open
+src/lib/links/overdue-deadline-href.ts — overdueDeadlineHref(): the overdue list with one deadline's panel open
 src/lib/links/overdue-deadlines-href.ts — overdueDeadlinesHref(): the Deadlines page filtered to overdue
 
 ## src/lib/nav
@@ -371,6 +372,8 @@ src/lib/surface/is-server-action-request.ts — Detects Next.js server action or
 src/lib/surface/path-constants.ts — Public path prefixes and auth paths
 src/lib/surface/path-rules.ts — Pure public/auth path rules for middleware
 src/lib/surface/safe-next-path.ts — Accepts only same-site relative paths for the post-sign-in redirect
+src/lib/surface/safe-back-href.ts — Accepts only an in-portal path as a Back link (previews and the client page)
+src/lib/surface/safe-back-href.test.ts — Tests that a Back link stays inside the portal
 src/lib/surface/without-trailing-slash.ts — Removes a trailing slash from a path
 src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash case
 
@@ -525,6 +528,8 @@ src/lib/deadlines/days-between.ts — Whole calendar days from one date to anoth
 src/lib/deadlines/days-in-month.ts — month is 1-based (1 = January)
 src/lib/deadlines/deadline-needs-check.ts — whether a deadline's date still needs checking (unconfirmed filing status or provisional period)
 src/lib/deadlines/deadline-needs-check.test.ts — unit tests for deadlineNeedsCheck
+src/lib/deadlines/deadline-next-action.ts — The next step on a deadline: check the period, record or waive, filed by others, or file it
+src/lib/deadlines/deadline-next-action.test.ts — Tests the next step for each flag and filer, and their precedence
 src/lib/deadlines/earliest-date.ts — The earliest of one or more dates
 src/lib/deadlines/evaluate-coalesce.ts — COALESCE returns the first candidate that has every input it needs, and reports the last missing input when none does
 src/lib/deadlines/evaluate-date-expression.ts — Evaluates one stored expression for the current cycle

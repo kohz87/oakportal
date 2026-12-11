@@ -31,7 +31,9 @@ export async function loadStartHereScore(
   if (!connected || !isPerson) return plain;
   try {
     const chosenManual = await readManualChoice(ctx, item.id);
-    const canOffer = !chosenManual && target !== null && (await canHandToScore(ctx, target.kind));
+    // Score is not offered a deadline whose next step is something other than filing it.
+    const filable = (item.nextAction?.kind ?? "file") === "file";
+    const canOffer = filable && !chosenManual && target !== null && (await canHandToScore(ctx, target.kind));
     const state = chooseStartHereState({
       connected,
       isPerson,

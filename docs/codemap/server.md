@@ -1051,7 +1051,7 @@ src/server/home/load-failed-extraction-items.ts — vault documents whose extrac
 src/server/home/readable-file-title.ts — readableFileTitle(): a file saved under a bare ID reads "Unnamed file" in a list
 src/server/home/readable-file-title.test.ts — Tests for readableFileTitle
 src/server/home/load-home-data.ts — orchestrates the shared Home loading
-src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here)
+src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here), each with its next step and a link that opens it in the overdue list
 src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
 src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
@@ -1070,7 +1070,7 @@ src/server/home/build-start-here.ts — picks the Start here item from the share
 src/server/home/describe-draft.ts — Start here draft: title, short summary and whether this person can approve it as a whole
 src/server/home/load-score-jobs-soft.ts — recent Score jobs for the Home strip; empty for agents and on a failed read
 src/server/home/load-score-work.ts — two batched reads of open Score jobs and pending agent drafts for the Home rows
-src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data
+src/server/home/load-start-here-score.ts — Start here Score state (offer, working, draft or manual) from real data; no offer for a deadline whose next step is not filing
 src/server/home/match-score-work.test.ts — unit test for matching a row to its Score job and draft
 src/server/home/match-score-work.ts — matches one Home row to its open Score job and pending agent draft
 src/server/home/read-manual-choice.ts — whether this person chose Do it myself for a Home item
@@ -1478,7 +1478,7 @@ src/server/intake/appliers/same-live-value.ts — Compares a stored current valu
 ## src/server/mcp/tools
 src/server/mcp/tools/assign-task-proposal.ts — MCP `assign_task_proposal`: proposes a task owner (an active member, or none)
 src/server/mcp/tools/company-officer-proposal.ts — MCP `company_officer_proposal`: proposes a new role and/or ended appointment for an officer; no ID numbers
-src/server/mcp/tools/mark-deadline-filed-proposal.ts — MCP `mark_deadline_filed_proposal`: proposes closing an open deadline with a proof note
+src/server/mcp/tools/mark-deadline-filed-proposal.ts — MCP `mark_deadline_filed_proposal`: proposes closing an open deadline with a proof note; the title names an unconfirmed period or unknown filing status
 src/server/mcp/tools/merge-contacts-proposal.ts — MCP `merge_contacts_proposal`: proposes merging duplicate contacts; approval needs contacts:delete
 src/server/mcp/tools/task-status-proposal.ts — MCP `task_status_proposal`: proposes pause, resume, cancel or complete for a task
 src/server/intake/as-record.ts — Treats an unknown value as a plain record when it is one
@@ -1649,6 +1649,7 @@ tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
+tests/integration/deadline-next-action.test.ts — Overdue deadlines that should not just be filed: Home, Score offer, agent proposal and roster warnings
 tests/integration/search-palette-documents.test.ts — Palette search finds documents, vault files and forms with a second line, and respects permissions
 tests/integration/search-palette-deadlines.test.ts — Palette search finds open deadlines by rule name with company and due date, only for a person who may read deadlines
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect

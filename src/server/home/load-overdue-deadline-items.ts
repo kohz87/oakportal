@@ -2,7 +2,8 @@ import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { assembleDeadlineRows } from "@/server/deadlines/assemble-deadline-rows";
-import { openDeadlineHref } from "@/lib/links/open-deadline-href";
+import { deadlineNextAction } from "@/lib/deadlines/deadline-next-action";
+import { overdueDeadlineHref } from "@/lib/links/overdue-deadline-href";
 import { dayKeyDifference } from "./day-key-difference";
 import { emptySection } from "./empty-section";
 import { formatDayKey } from "@/lib/time/format-day-key";
@@ -34,13 +35,14 @@ export async function loadOverdueDeadlineItems(ctx: Ctx, clock: HomeClock, compa
         source: "overdue-deadline" as const,
         title: (row.companyName ?? "Client") + " · " + (row.ruleName ?? "Deadline"),
         context: (row.serviceName ?? "Filing") + " · was due " + formatDayKey(row.dueDay),
-        href: openDeadlineHref(row.id),
+        href: overdueDeadlineHref(row.id),
         tone: "red" as const,
         companyId: row.companyId,
         companyName: row.companyName,
         dayKey: row.dueDay,
         pill: "Start here · " + lateText(days),
         scoreDrafted: false,
+        nextAction: deadlineNextAction(row),
       };
     }),
   };

@@ -1,7 +1,6 @@
 import { Card, ListRow, Pill } from "@/components/ui";
-import { shortFilingLabel } from "../../../deadlines/_lib/short-filing-label";
-import { dateText } from "@/lib/labels/date-text";
 import { cadenceLabel } from "./cadence-label";
+import { nextDeadlineText } from "./next-deadline-text";
 import { serviceStatusView } from "../../../services/_lib/service-status";
 import type { OverviewData } from "./load-overview-data";
 
@@ -19,9 +18,7 @@ export function SummaryServicesCard({ data }: SummaryServicesCardProps) {
           const view = serviceStatusView(s.status);
           const next = data.deadlines?.find((d) => d.serviceName === s.serviceName);
           const first = data.fees?.find((f) => f.clientServiceId === s.id)?.lines[0];
-          const nextText = next
-            ? shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? null) + (next.timing === "OVERDUE" ? " overdue" : ", " + dateText(next.dueDay))
-            : "";
+          const nextText = next ? nextDeadlineText(next) : "";
           return (
             <ListRow
               key={s.id}

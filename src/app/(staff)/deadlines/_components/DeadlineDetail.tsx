@@ -3,10 +3,10 @@ import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
 import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
 import { deadlineStatusView } from "../_lib/deadline-status-view";
-import { CHECK_DEADLINE_HINT } from "../_lib/check-deadline-hint";
 import { periodLabel } from "../_lib/period-label";
 import { responsibilityLabel } from "../_lib/responsibility-label";
 import { CloseDeadlineForm } from "./CloseDeadlineForm";
+import { DeadlineNextActionNote } from "./DeadlineNextActionNote";
 import { DeadlineOwnerForm } from "./DeadlineOwnerForm";
 import { DeadlineProof } from "./DeadlineProof";
 import { DeadlineResponsibilityForm } from "./DeadlineResponsibilityForm";
@@ -17,7 +17,7 @@ import { WaiveDeadlineForm } from "./WaiveDeadlineForm";
 export type DeadlineDetailRow = Awaited<ReturnType<typeof getDeadline>>;
 
 // The drawer body: the deadline's facts, its proof once closed, and the forms that change it.
-export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; owners: SelectOption[] }) {
+export function DeadlineDetail({ detail, owners, backHref }: { detail: DeadlineDetailRow; owners: SelectOption[]; backHref: string }) {
   const view = deadlineStatusView(detail.status, detail.timing, deadlineNeedsCheck(detail));
   const isOpen = detail.status === "OPEN";
   const isClosed = detail.status === "COMPLETED" || detail.status === "WAIVED";
@@ -40,11 +40,14 @@ export function DeadlineDetail({ detail, owners }: { detail: DeadlineDetailRow; 
           ["Filed by", detail.filingProviderName ? responsibility + " · " + detail.filingProviderName : responsibility],
         ]}
       />
-      {detail.periodProvisional ? (
-        <p className="foot-note">
-          <Pill tone="amber" title={CHECK_DEADLINE_HINT}>Check this deadline</Pill> Either its financial period is not confirmed yet, or the deadline no longer matches the current year end of the company but was kept because work had started on it. Check the financial periods on the company page (Services tab), then mark it as filed, waive it or keep it.
-        </p>
-      ) : null}
+      <DeadlineNextActionNote
+        companyId={detail.companyId}
+        isOpen={isOpen}
+        periodProvisional={detail.periodProvisional}
+        filingStatusUnconfirmed={detail.filingStatusUnconfirmed}
+        filingResponsibility={detail.filingResponsibility}
+        backHref={backHref}
+      />
       {isClosed ? <DeadlineProof detail={detail} /> : null}
       {isOpen ? (
         <Card title="Record filing" subtitle="Marking as filed needs a note, a file, or both">

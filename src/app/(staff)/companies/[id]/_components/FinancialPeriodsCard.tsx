@@ -46,6 +46,7 @@ export async function FinancialPeriodsCard({ companyId, ctx }: FinancialPeriodsC
   ];
   return (
     <Card
+      id="financial-periods"
       title="Financial periods"
       subtitle={data.missingFinancialYearEnd ? "Set the financial year end on the Profile tab first" : "Deadlines follow these periods"}
       actions={<SetPeriodButton companyId={companyId} />}
