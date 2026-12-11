@@ -27,8 +27,8 @@ vi.mock("../_components/FormStatusButton", () => ({ FormStatusButton: () => null
 vi.mock("../../_components/FormTabNav", () => ({ FormTabNav: () => null }));
 
 describe("form builder page", () => {
-  it("warns on the form when a question has a condition Oakportal cannot apply", async () => {
+  it("warns on the form when a question has a condition Oakportal cannot check", async () => {
     const page = await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) });
-    expect(renderToStaticMarkup(page)).toContain("1 question on this form has an imported condition");
+    expect(renderToStaticMarkup(page)).toContain("1 question on this form has a show or hide rule");
   });
 });

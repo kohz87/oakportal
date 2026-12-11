@@ -47,6 +47,8 @@ export const updateFormFieldSchema = z.object({
   layoutWidth: z.union([z.literal(50), z.literal(100)]).optional(),
   choices: choiceList.optional(),
   condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  // Set when the person chose to replace an imported rule with the condition above.
+  replaceRule: z.boolean().optional(),
 });
 
 // Everything the question panel saves at once. mapTo and presetId are left out when unchanged; null clears them.
@@ -57,6 +59,8 @@ export const saveFormFieldSchema = z.object({
   isRequired: z.boolean(),
   choices: choiceList.optional(),
   condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  // Set when the person chose to replace an imported rule with the condition above.
+  replaceRule: z.boolean().optional(),
   mapTo: z.enum(MAPPING_KEYS).nullable().optional(),
   presetId: idField.nullable().optional(),
 });
@@ -120,6 +124,8 @@ export const saveFormDraftSchema = z.object({
   answers: z.record(z.string(), z.unknown()),
   // ID-number questions whose saved value must be dropped rather than carried over (a wrong one was just typed).
   clearStoredKeys: z.array(z.string().max(200)).max(500).optional(),
+  // Questions that have a file arriving with this post (it is stored after the draft), so rules see them as answered.
+  fileKeys: z.array(z.string().max(200)).max(500).optional(),
   // Set only by the server when a failed submit keeps what was typed: allowed even when the form does not offer saving.
   recovery: z.boolean().optional(),
 });

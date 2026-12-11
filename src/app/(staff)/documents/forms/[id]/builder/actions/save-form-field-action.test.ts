@@ -61,6 +61,16 @@ describe("saveFormFieldAction sends a condition only when the builder changed it
     expect(sentCondition()).toMatchObject({ condition: { fieldKey: "company_status", equals: "Dormant" } });
   });
 
+  it("says the person chose to replace an imported rule", async () => {
+    await saveFormFieldAction(null, post({ replaceRule: "1", conditionFieldKey: "company_status", conditionEquals: "Dormant", originalConditionFieldKey: "", originalConditionEquals: "" }));
+    expect(sentCondition()).toMatchObject({ replaceRule: true, condition: { fieldKey: "company_status", equals: "Dormant" } });
+  });
+
+  it("keeps the imported rule when Replace was opened but nothing was chosen", async () => {
+    await saveFormFieldAction(null, post({ replaceRule: "1", conditionFieldKey: "", originalConditionFieldKey: "", originalConditionEquals: "" }));
+    expect(sentCondition()).not.toHaveProperty("condition");
+  });
+
   it("sends no condition at all when the panel did not post one", async () => {
     await saveFormFieldAction(null, post({}));
     expect(sentCondition()).not.toHaveProperty("condition");

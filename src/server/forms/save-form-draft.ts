@@ -17,6 +17,8 @@ import { hashFormToken } from "./hash-form-token";
 import { loadPublishedForm } from "./load-published-form";
 import { pickRespondent } from "./pick-respondent";
 import { parseFormSettings } from "./public/form-settings";
+import { loadDraftUploads } from "./public/load-draft-uploads";
+import { pruneHiddenAnswers } from "./rules/prune-hidden-answers";
 import { saveFormDraftSchema } from "./schemas";
 import { toAnswerFields } from "./to-answer-fields";
 import { toInputJson } from "./to-input-json";
@@ -32,30 +34,34 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
   // A form that does not let people save and come back refuses a deliberate save. A failed submit still keeps what was typed (recovery), so nothing is lost.
   if (!data.recovery && !parseFormSettings(form.settings).saveAndContinue) throw new ConflictError("This form does not allow saving to finish later.");
   const fields = toAnswerFields(form.fields);
-  const values = validateDraftAnswers(fields, data.answers);
   const now = new Date();
   const scoped = getScopedDb(ctx);
   const existing = data.draftToken
     ? await scoped.formDraft.findFirst({ where: { draftTokenHash: hashFormToken(data.draftToken), formId: form.id, expiresAt: { gt: now } } })
     : null;
+  const before = existing ? asJsonRecord(existing.answers) : {};
+  const cleared = new Set(data.clearStoredKeys ?? []);
+  // Saved answers the post leaves out: the page never shows an ID number back, and never posts a read-only answer.
+  const carried: Record<string, unknown> = {};
+  for (const field of form.fields) {
+    const answerField = fields.find((candidate) => candidate.key === field.key);
+    if (cleared.has(field.key) || !(answerField?.isIdNumber || field.isReadOnly)) continue;
+    if (before[field.key] !== undefined) carried[field.key] = before[field.key];
+  }
+  // Files are not among the posted answers, so a question with a file (kept or arriving) is marked as answered for the rules.
+  const filed = [...(existing ? (await loadDraftUploads(ctx, existing.id)).map((upload) => upload.fieldKey) : []), ...(data.fileKeys ?? [])];
+  const fileMarkers: Record<string, unknown> = Object.fromEntries(filed.map((key) => [key, ["kept"]]));
+  const values = validateDraftAnswers(fields, data.answers, { ...carried, ...fileMarkers });
   const draftId = existing?.id ?? newId();
   await verifyUploadAnswers(ctx, { formId: form.id, draftId, fields, values });
   const stored = encodeAnswers(fields, values);
-  // The page never shows an ID number back, so a blank ID input means "keep what is saved": carry the stored value over.
-  // Except for an ID the person just typed wrongly: the old one is cleared, so it can never be submitted in its place.
-  if (existing) {
-    const before = asJsonRecord(existing.answers);
-    const cleared = new Set(data.clearStoredKeys ?? []);
-    for (const field of fields) {
-      if (cleared.has(field.key)) continue;
-      if (field.isIdNumber && stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key];
-    }
-    // The post never carries a read-only answer, so a prefilled one already saved is carried over.
-    for (const field of form.fields) {
-      if (cleared.has(field.key) || !field.isReadOnly) continue;
-      if (stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key] as (typeof stored)[string];
-    }
+  // A blank ID input means "keep what is saved", so the stored value is carried over (a wrong one just typed is in cleared,
+  // so the old one can never be submitted in its place). A prefilled read-only answer is carried over the same way.
+  for (const [key, value] of Object.entries(carried)) {
+    if (stored[key] === undefined) stored[key] = value as (typeof stored)[string];
   }
+  // A carried answer of a question that is now hidden is dropped with the rest.
+  for (const key of pruneHiddenAnswers(fields, { ...stored, ...fileMarkers }).hidden) delete stored[key];
   const { clearByTarget } = collectMappedAnswers(form.fields, values);
   const respondent = pickRespondent(clearByTarget, findRespondentEmail(fields, values));
   if (existing) {

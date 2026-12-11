@@ -16,11 +16,15 @@ export interface PublicFormField {
   isReadOnly: boolean;
   // True for an ID-number question (decided by the same rule as submissions): its value is never sent back to a page.
   isIdNumber: boolean;
-  // Shown only when the named earlier question has this answer; such a question never renders as required.
-  condition: { fieldKey: string; equals: string } | null;
+  // The stored show or hide rule, in any of its shapes; a question with one never renders as browser-required.
+  condition: unknown;
+  /** Show the required star without the browser required attribute (a rule decides whether the question applies). */
+  requiredMark?: boolean;
   options: FieldOption[];
   /** Tells a repeat-group marker from a page break. */
   inputType?: string | null;
-  /** Set by the staff preview only: the question has a condition Oakportal cannot apply. */
+  /** Set by the staff preview only: the question's rule in plain words. */
+  ruleSummary?: string | null;
+  /** Set by the staff preview only: the question has a rule Oakportal cannot check. */
   conditionUnsupported?: boolean;
 }

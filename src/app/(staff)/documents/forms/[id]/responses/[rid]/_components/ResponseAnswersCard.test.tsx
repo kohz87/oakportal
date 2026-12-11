@@ -32,3 +32,22 @@ describe("ResponseAnswersCard repeat markers", () => {
     expect(html).not.toContain("Page 4");
   });
 });
+
+describe("ResponseAnswersCard show or hide rules", () => {
+  const ask = (key: string, condition: unknown = null) => ({ id: key, key, type: "SHORT_TEXT", label: "Question " + key, inputType: null, condition });
+  const brk = (key: string) => ({ id: key, key, type: "PAGE_BREAK", label: "Next page", inputType: null });
+  const rule = { fieldKey: "a", operator: "equals", value: "yes" };
+
+  it("lists a stored answer even when the rules would hide its question now", () => {
+    const fields = [ask("a"), ask("b", rule)];
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={fields as unknown as FormField[]} answers={{ b: "Warehouse lease" }} />);
+    expect(html).toContain("Warehouse lease");
+  });
+
+  it("does not count a page whose only question was hidden and left unanswered", () => {
+    const fields = [ask("a"), brk("p2"), ask("b", rule), brk("p3"), ask("c")];
+    const html = renderToStaticMarkup(<ResponseAnswersCard fields={fields as unknown as FormField[]} answers={{ a: "no", c: "x3" }} />);
+    expect(html).toContain("Page 2");
+    expect(html).not.toContain("Page 3");
+  });
+});

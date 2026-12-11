@@ -47,31 +47,31 @@ async function makeFormWithCondition(title: string, condition: (companyKey: stri
   return { formId: form.id, dormantId: dormant.id, dormantCondition: condition(company.key) };
 }
 
-describe("publishing a form with imported conditions", () => {
-  it("refuses an imported {fieldKey, operator, value} condition and names the question", async () => {
-    const made = await makeFormWithCondition("Imported operator form", (key) => ({ fieldKey: key, operator: "equals", value: "Dormant" }));
+describe("publishing a form with rules Oakportal cannot check", () => {
+  it("refuses a rule with an unknown operator and names the question", async () => {
+    const made = await makeFormWithCondition("Unknown operator form", (key) => ({ fieldKey: key, operator: "matches", value: "Dormant" }));
     const attempt = publishForm(ctx, made.formId);
     await expect(attempt).rejects.toThrow(ValidationError);
-    await expect(attempt).rejects.toThrow(/cannot apply/);
+    await expect(attempt).rejects.toThrow(/cannot check/);
     await expect(attempt).rejects.toThrow(/Dormant details/);
     const row = await db.form.findUniqueOrThrow({ where: { id: made.formId } });
     expect(row.status).toBe("DRAFT");
   });
 
-  it("refuses an imported {logic, rules} condition", async () => {
+  it("refuses a rule group that points at a missing question", async () => {
     const made = await makeFormWithCondition("Imported rules form", (key) => ({
       logic: "and",
-      rules: [{ fieldKey: key, operator: "equals", value: "Dormant" }],
+      rules: [{ fieldKey: key, operator: "equals", value: "Dormant" }, { fieldKey: "no_such_question", operator: "not_empty" }],
     }));
-    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot apply/);
+    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot check/);
     const row = await db.form.findUniqueOrThrow({ where: { id: made.formId } });
     expect(row.status).toBe("DRAFT");
   });
 
-  it("refuses a form that is already published when it has an imported condition, and leaves it published", async () => {
-    const made = await makeFormWithCondition("Already live form", (key) => ({ fieldKey: key, operator: "equals", value: "Dormant" }));
+  it("refuses a form that is already published when it has such a rule, and leaves it published", async () => {
+    const made = await makeFormWithCondition("Already live form", (key) => ({ fieldKey: key, operator: "matches", value: "Dormant" }));
     await db.form.update({ where: { id: made.formId }, data: { status: "PUBLISHED" } });
-    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot apply/);
+    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot check/);
     const row = await db.form.findUniqueOrThrow({ where: { id: made.formId } });
     expect(row.status).toBe("PUBLISHED");
   });
@@ -83,8 +83,21 @@ describe("publishing a form with imported conditions", () => {
     expect(row.status).toBe("PUBLISHED");
   });
 
+  it("publishes both imported shapes", async () => {
+    let number = 1;
+    for (const condition of [
+      (key: string) => ({ fieldKey: key, operator: "equals", value: "Dormant" }),
+      (key: string) => ({ logic: "or", rules: [{ fieldKey: key, operator: "not_empty" }] }),
+    ]) {
+      const made = await makeFormWithCondition("Imported rule form " + number++, condition);
+      await publishForm(ctx, made.formId);
+      const row = await db.form.findUniqueOrThrow({ where: { id: made.formId } });
+      expect(row.status).toBe("PUBLISHED");
+    }
+  });
+
   it("flags the affected question in the staff preview and leaves the others unflagged", async () => {
-    const made = await makeFormWithCondition("Preview warning form", (key) => ({ fieldKey: key, operator: "equals", value: "Dormant" }));
+    const made = await makeFormWithCondition("Preview warning form", (key) => ({ fieldKey: key, operator: "matches", value: "Dormant" }));
     const preview = await loadFormPreview(ctx, made.formId);
     expect(preview.unsupportedConditionCount).toBe(1);
     const dormant = preview.form.fields.find((field) => field.label === "Dormant details");
@@ -93,9 +106,23 @@ describe("publishing a form with imported conditions", () => {
     expect(company?.conditionUnsupported).not.toBe(true);
   });
 
+  it("shows every question in the staff preview, with its rule in plain words and the broken one flagged", async () => {
+    const form = await createForm(ctx, { title: "Preview rules form" });
+    const company = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Company status" });
+    const dormant = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Dormant details", isRequired: true });
+    const broken = await addFormField(ctx, { formId: form.id, type: "SHORT_TEXT", label: "Orphaned details" });
+    await db.formField.update({ where: { id: dormant.id }, data: { condition: { fieldKey: company.key, operator: "equals", value: "Dormant" } } });
+    await db.formField.update({ where: { id: broken.id }, data: { condition: { fieldKey: "no_such_question", operator: "equals", value: "x" } } });
+    const { fields } = (await loadFormPreview(ctx, form.id)).form;
+    expect(fields.map((field) => field.label)).toEqual(["Company status", "Dormant details", "Orphaned details"]);
+    expect(fields[1]?.ruleSummary).toBe("Shown when 'Company status' is 'Dormant'");
+    expect(fields[1]?.requiredMark).toBe(true);
+    expect(fields[2]?.conditionUnsupported).toBe(true);
+  });
+
   it("keeps the stored condition unchanged after a refused publish", async () => {
-    const made = await makeFormWithCondition("Unchanged condition form", (key) => ({ fieldKey: key, operator: "equals", value: "Dormant" }));
-    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot apply/);
+    const made = await makeFormWithCondition("Unchanged condition form", (key) => ({ fieldKey: key, operator: "matches", value: "Dormant" }));
+    await expect(publishForm(ctx, made.formId)).rejects.toThrow(/cannot check/);
     const row = await db.formField.findUniqueOrThrow({ where: { id: made.dormantId } });
     expect(row.condition).toEqual(made.dormantCondition);
   });

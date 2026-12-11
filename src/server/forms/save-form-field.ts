@@ -5,6 +5,8 @@ import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { assertConditionOrder } from "./assert-condition-order";
+import { assertImportedRuleKept } from "./rules/assert-imported-rule-kept";
+import { isImportedRule } from "./rules/is-imported-rule";
 import { choiceCountMessage } from "./choice-count-message";
 import { readFieldOptions } from "./field-options";
 import { loadFieldOrThrow } from "./load-field-or-throw";
@@ -27,6 +29,8 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
   const scoped = getScopedDb(ctx);
   const current = readFieldOptions(field.options);
+  assertImportedRuleKept(field.condition, data.condition, data.replaceRule);
+  const replacesRule = data.condition !== undefined && isImportedRule(field.condition);
 
   if (data.condition !== undefined) {
     const rows = await scoped.formField.findMany({ where: { formId: form.id }, select: { id: true, key: true, position: true, condition: true } });
@@ -73,7 +77,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
         condition: data.condition === undefined ? undefined : toJsonOrDbNull(data.condition),
       },
     });
-    await writeAudit(tx, ctx, { action: "FORM_FIELD_UPDATED", resource: "forms", resourceId: form.id, summary: "Updated a question on " + form.title });
+    await writeAudit(tx, ctx, { action: "FORM_FIELD_UPDATED", resource: "forms", resourceId: form.id, summary: (replacesRule ? "Replaced the imported show or hide rule on a question on " : "Updated a question on ") + form.title });
     return updated;
   });
 }

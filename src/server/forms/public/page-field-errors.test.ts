@@ -33,6 +33,16 @@ describe("pageFieldErrors", () => {
     const id = field("n", { isIdNumber: true });
     expect(pageFieldErrors([id, field("a")], { n: { masked: "****567D", encrypted: "x" } }, [])).toEqual({ a: "This question is required." });
   });
+  it("lets a rule see an ID number kept on the draft", () => {
+    const id = field("n", { isIdNumber: true });
+    const after = field("d", { condition: { fieldKey: "n", operator: "not_empty" } });
+    expect(pageFieldErrors([id, after], { n: { masked: "****567D", encrypted: "x" } }, [])).toEqual({ d: "This question is required." });
+  });
+  it("still knows a kept ID-number question is hidden when a rule asks whether it is shown", () => {
+    const id = field("n", { isIdNumber: true, condition: { fieldKey: "a", equals: "yes" } });
+    const after = field("d", { condition: { fieldKey: "n", operator: "is_visible" } });
+    expect(pageFieldErrors([field("a"), id, after], { a: "no", n: { masked: "****567D", encrypted: "x" } }, [])).toEqual({});
+  });
   it("marks a wrong optional answer with its format reason, and one the validator cannot flag with a plain line", () => {
     const email = field("email", { isRequired: false });
     const kept = field("note", { isRequired: false });

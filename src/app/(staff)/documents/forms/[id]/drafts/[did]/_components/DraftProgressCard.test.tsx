@@ -34,3 +34,12 @@ describe("DraftProgressCard repeat markers", () => {
     expect(html).not.toContain("Next page");
   });
 });
+
+describe("DraftProgressCard hidden questions", () => {
+  it("does not count a question hidden by its rule", () => {
+    const fields = [question("a"), { ...question("b"), condition: { fieldKey: "a", operator: "equals", value: "yes" } }];
+    const html = renderToStaticMarkup(<DraftProgressCard fields={fields as unknown as FormField[]} answers={{ a: "no" }} progress={100} />);
+    expect(html).toContain("100%");
+    expect(html).toContain("Complete");
+  });
+});

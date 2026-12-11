@@ -5,6 +5,8 @@ import { ValidationError } from "@/lib/errors";
 import { choiceCountMessage } from "./choice-count-message";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { assertConditionOrder } from "./assert-condition-order";
+import { assertImportedRuleKept } from "./rules/assert-imported-rule-kept";
+import { isImportedRule } from "./rules/is-imported-rule";
 import { parseFieldCondition } from "./parse-field-condition";
 import { toJsonOrDbNull } from "./to-json-or-db-null";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -20,6 +22,8 @@ export async function updateFormField(ctx: Ctx, input: unknown) {
   await requirePermission(ctx, "forms", "update");
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
+  assertImportedRuleKept(field.condition, data.condition, data.replaceRule);
+  const replacesRule = data.condition !== undefined && isImportedRule(field.condition);
   if (data.condition !== undefined) {
     const rows = await getScopedDb(ctx).formField.findMany({ where: { formId: form.id }, select: { id: true, key: true, position: true, condition: true } });
     assertConditionOrder(
@@ -53,7 +57,7 @@ export async function updateFormField(ctx: Ctx, input: unknown) {
       action: "FORM_FIELD_UPDATED",
       resource: "forms",
       resourceId: form.id,
-      summary: "Updated a question on " + form.title,
+      summary: (replacesRule ? "Replaced the imported show or hide rule on a question on " : "Updated a question on ") + form.title,
     });
     return updated;
   });
