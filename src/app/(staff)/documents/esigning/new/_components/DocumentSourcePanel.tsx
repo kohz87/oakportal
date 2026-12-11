@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MoreMenu, SearchField } from "@/components/ui";
+import { Button, describeEmpty, MoreMenu, SearchField } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
 import { PickerDocumentList } from "./PickerDocumentList";
 import { sharePointPickerKey } from "./share-point-picker-key";
@@ -39,6 +39,11 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
   const listed = source === "vault" || source === "generated";
   const needle = query.trim().toLowerCase();
   const matches = (rows: PickerDocument[]) => rows.filter((row) => !needle || row.name.toLowerCase().includes(needle));
+  const empty = describeEmpty({
+    noun: source === "vault" ? "vault documents" : "generated documents",
+    search: query,
+    firstRun: { title: source === "vault" ? "Nothing in this vault yet" : "No generated documents yet", hint: "" },
+  });
   return (
     <>
       <div className="tools esg-wrap">
@@ -72,7 +77,9 @@ export function DocumentSourcePanel(props: DocumentSourcePanelProps) {
             addedSourceIds={props.addedSourceIds}
             busy={props.busy}
             all={all}
-            emptyText={source === "vault" ? "Nothing in this vault yet" : "No generated documents yet"}
+            emptyText={empty.title}
+            emptyHint={empty.hint || undefined}
+            emptyAction={empty.filtered ? <Button size="sm" className="empty-clear" onClick={() => setQuery("")}>{empty.clearLabel}</Button> : undefined}
             onPick={(row) => props.onPick(row, source === "vault" ? "VAULT" : "GENERATED")}
           />
         </>

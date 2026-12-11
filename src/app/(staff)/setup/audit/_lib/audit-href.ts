@@ -5,6 +5,9 @@ export interface AuditHrefPatch {
   channel?: string | null;
   resource?: string | null;
   action?: string | null;
+  actor?: string | null;
+  from?: string | null;
+  to?: string | null;
   entry?: string | null;
   sort?: string | null;
   dir?: string | null;

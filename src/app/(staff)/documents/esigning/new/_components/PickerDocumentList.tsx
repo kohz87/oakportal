@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { Button, EmptyState } from "@/components/ui";
 import type { PickerDocument } from "../_lib/picker-types";
@@ -13,12 +14,14 @@ export interface PickerDocumentListProps {
   /** Show every row; otherwise the first page only (the "…" menu above the list switches it). */
   all: boolean;
   emptyText: string;
+  emptyHint?: string;
+  emptyAction?: ReactNode;
   onPick: (row: PickerDocument) => void;
 }
 
 // Documents that can be added to the envelope, each with an Add or Added button.
-export function PickerDocumentList({ rows, addedSourceIds, busy, all, emptyText, onPick }: PickerDocumentListProps) {
-  if (rows.length === 0) return <EmptyState title={emptyText} />;
+export function PickerDocumentList({ rows, addedSourceIds, busy, all, emptyText, emptyHint, emptyAction, onPick }: PickerDocumentListProps) {
+  if (rows.length === 0) return <EmptyState title={emptyText} description={emptyHint} action={emptyAction} />;
   return (
     <div className="list">
       {(all ? rows : rows.slice(0, PAGE)).map((row) => (

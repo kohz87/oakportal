@@ -1,3 +1,4 @@
+import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import { formatRelativeDateTime } from "@/lib/time/format";
 import { DELETED_KIND_LABEL, type DeletedKind } from "@/server/recycle-bin/deleted-kinds";
 import type { DeletedListItem } from "@/server/recycle-bin/list-deleted-items";
@@ -7,6 +8,8 @@ export interface BinRowView {
   kind: DeletedKind;
   id: string;
   label: string;
+  /** The second line: what tells same-named records apart, and why it was deleted. */
+  detail: string | null;
   typeLabel: string;
   deletedBy: string;
   deleted: string;
@@ -21,6 +24,8 @@ export function toBinRowView(item: DeletedListItem): BinRowView {
     kind: item.kind,
     id: item.id,
     label: item.label,
+    // Reasons are free text, so ID numbers typed into them are masked.
+    detail: maskIdText([item.detail, item.reason ? "Reason: " + item.reason : null].filter(Boolean).join(" · ")) || null,
     typeLabel: DELETED_KIND_LABEL[item.kind],
     deletedBy: item.deletedByName ?? "—",
     deleted: formatRelativeDateTime(item.deletedAt),

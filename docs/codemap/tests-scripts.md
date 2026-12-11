@@ -192,6 +192,7 @@ tests/integration/home.test.ts — integration tests: ranking, Score flag, permi
 tests/integration/home-score.test.ts — Start here Score states (offer, working, draft, manual) and the Score tag, with real rows
 tests/integration/mcp-settings.test.ts — MCP and token integration tests
 tests/integration/recycle-bin.test.ts — bin list, restore and guarded purge
+tests/integration/recycle-bin-details.test.ts — who deleted each bin record and the generated-document detail line
 tests/integration/workspace-backups.test.ts — workspace backups; prune test uses scheduled backups
 tests/integration/workspace-settings.test.ts — rename, logo and permissions
 tests/integration/review-p56-b.test.ts — review fixes: backups, admin locking, token revocation, invite expiry, Score connect race, Need a fix
