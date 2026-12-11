@@ -46,7 +46,7 @@ src/app/(staff)/_shared/map-action-error.test.ts — Tests for mapActionError
 src/app/(staff)/_shared/map-action-error.ts — Maps any thrown value to a form result
 src/app/(staff)/_shared/menu-confirm-context.ts — Context and request type for confirming from a menu item
 src/app/(staff)/_shared/option-label.ts — label for a picked value in a select option list
-src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines and Billing lists filter by (validated; undefined for all)
+src/app/(staff)/_shared/read-company-scope.ts — the top-bar company id the Companies, Tasks, Deadlines, Billing, E-signing, Services, Contacts and Generated documents lists filter by (validated; undefined for all)
 src/app/(staff)/_shared/read-form-text.test.ts — Tests for readFormText
 src/app/(staff)/_shared/read-form-text.ts — The trimmed text of one form field; "" when the field is missing or is not text
 src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalText
@@ -287,7 +287,7 @@ src/app/(staff)/pipelines/actions/save-stage-action.ts — Adds a stage to the d
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 
 ## src/app/(staff)/services
-src/app/(staff)/services/page.tsx — Services page; ?assign=owner opens the client owner dialog; a column sort orders every matching service across pages and loads the full rows of just that page
+src/app/(staff)/services/page.tsx — Services page, limited to the header company; ?assign=owner opens the client owner dialog; a column sort orders every matching service across pages and loads the full rows of just that page
 
 ## src/app/(staff)/services/_components
 src/app/(staff)/services/_components/AssignClientOwnerDialog.test.tsx — Tests that the owner dialog states the client-wide scope before the field

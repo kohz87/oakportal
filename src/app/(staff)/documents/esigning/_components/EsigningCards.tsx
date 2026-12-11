@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { EmptyState, StatusPill, type EmptyDescription } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
 import { signedText, type EnvelopeListRow } from "./envelope-list-row";
+import { EnvelopeMatchLine } from "./EnvelopeMatchLine";
 
 // The cards view: one card per envelope, with its status and signing progress.
 export function EsigningCards({ rows, empty, emptyAction }: { rows: EnvelopeListRow[]; empty: EmptyDescription; emptyAction: ReactNode }) {
@@ -19,6 +20,7 @@ export function EsigningCards({ rows, empty, emptyAction }: { rows: EnvelopeList
               <StatusPill status={row.status} />
             </span>
             <b>{row.title}</b>
+            <EnvelopeMatchLine text={row.matched} />
             <div className="bar esg-bar">
               <span style={{ "--w": share + "%" } as CSSProperties} />
             </div>

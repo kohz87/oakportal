@@ -18,14 +18,17 @@ export const rosterSchema = z.object({
   family: z.string().trim().max(200).optional(),
   // Only these services (and their companies): the page of a column-sorted list, found with listServiceSortKeys.
   serviceIds: z.array(idInput).max(500).optional(),
+  // Only this company's services (the company picked in the top bar).
+  companyId: idInput.optional(),
 });
 
-// The services a column sort orders: all that the status, search and family match.
+// The services a column sort orders: all that the status, search, family and company match.
 export const sortKeysSchema = z.object({
   status: z.enum(SERVICE_STATUS_FILTERS).default("active"),
   q: z.string().trim().max(100).optional(),
   family: z.string().trim().max(200).optional(),
   withNext: z.boolean().optional(),
+  companyId: idInput.optional(),
 });
 
 export const assignServiceSchema = z.object({

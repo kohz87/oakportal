@@ -147,7 +147,7 @@ src/server/contacts/link-contact-to-company.ts — Service: links a contact to a
 src/server/contacts/link-key.ts — Key identifying a company link by company and role
 src/server/contacts/list-contact-form-links.ts — KYC/CDD forms offered to one contact, with submission date
 src/server/contacts/list-contact-roles.ts — current officer roles and shareholdings of a contact, by company
-src/server/contacts/list-contacts.ts — Service: lists contacts with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
+src/server/contacts/list-contacts.ts — Service: lists contacts (of one company when given) with masked ID numbers, nationality and active company links; search also matches an exact ID number by hash
 src/server/contacts/list-duplicate-pairs.ts — Service: open duplicate pairs, master record on the left
 src/server/contacts/load-contact-company-links.ts — Active company links (id, name) for a batch of contacts; names need companies:read
 src/server/contacts/merge-contact-details.ts — Moves live details of merged contacts to the master, folding duplicates and keeping one primary per type
@@ -189,7 +189,7 @@ src/server/generation/build-document-title.test.ts — tests for build document 
 src/server/generation/build-document-title.ts — "DR_Appointment of Corp Sec_Kopi Lane Holdings_27 Nov 2026", the title pattern the mockup uses
 src/server/generation/claim-batch-item.ts — A claim older than this is treated as abandoned (the render process stopped), so the item can be tried again
 src/server/generation/contact-person.ts — A company contact as a person in a list; the role is how the contact relates to the company. A company contact shows its UEN.
-src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one batch when given)
+src/server/generation/count-generated-documents.ts — How many generated documents are in each status (of one company or batch when given)
 src/server/generation/failure-message.ts — The text shown for a failed item: app errors say what went wrong; anything else gets a plain line
 src/server/generation/file-data-uri.ts — A stored image as a data URI for the letterhead band, or null when there is no image
 src/server/generation/finalise-generated-document.ts — Locks the document, files a copy of its PDF in the company's vault (source GENERATED) and, inside the lock, queues its SharePoint filing
@@ -444,8 +444,9 @@ src/server/esigning/get-recipient-link.ts — requires a person and `esigning:up
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
-src/server/esigning/list-envelopes.ts — E-signing: list envelopes
-src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, signer and file names (file names left out when the search holds an ID number)
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched when asked for
+src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient and file names (file names left out when the search holds an ID number)
+src/server/esigning/load-envelope-match-lines.ts — The masked document and recipient names a search matched, for envelopes whose title does not hold the text
 src/server/esigning/build-envelope-search-where.test.ts — Tests for it
 src/server/esigning/list-company-envelope-choices.ts — One company's newest envelopes (id, readable title, status) for the task E-signing stage picker
 src/server/esigning/load-envelope-document-names.ts — The document names of some envelopes, in order, to give a code-titled envelope a readable title
@@ -1853,9 +1854,9 @@ src/server/esigning/public/certificate-event-text.ts — Formats one audit line:
 src/server/esigning/public/was-not-emailed.ts — True when a resend event says `emailed: false`
 src/server/contacts/id-type-applies.test.ts — Tests
 src/server/contacts/id-type-applies.ts — Whether a stored ID type still fits a contact type
-src/server/contacts/build-contact-where.ts — Contact list where clause (type, search, ID hash), shared by the list and the count
+src/server/contacts/build-contact-where.ts — Contact list where clause (type, company, search, ID hash), shared by the list and the count
 src/server/contacts/check-id-number.ts — Zod refinement that checks the NRIC/FIN check letter when the ID type is NRIC or FIN
-src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search and type as the list (pager total)
+src/server/contacts/count-listed-contacts.ts — Count of contacts matching the same search, type and company as the list (pager total)
 src/server/contacts/find-similar-contacts.ts — Finds existing contacts that look like a contact about to be added (matching name, email or phone)
 src/server/contacts/id-number-problem.ts — One shared rule: message for an NRIC/FIN number with a wrong check letter, or null
 src/server/contacts/name-match-reason.ts — Says why two contacts with matching names are a possible duplicate, if they are

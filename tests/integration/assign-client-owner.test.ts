@@ -20,6 +20,8 @@ import { personCtx } from "./helpers/person-ctx";
 const mocks = vi.hoisted(() => ({ requireCtx: vi.fn(), revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: mocks.requireCtx }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
+// No header company picked: the page reads the shell cookies, which need a request.
+vi.mock("@/app/(staff)/_shared/read-shell-cookies", () => ({ readShellCookies: async () => ({}) }));
 
 const MEI_GRANTS: [string, PermissionAction][] = [
   ["companies", "CREATE"], ["companies", "READ"], ["companies", "UPDATE"],

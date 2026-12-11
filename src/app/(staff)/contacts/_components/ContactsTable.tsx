@@ -62,11 +62,13 @@ export interface ContactsTableProps {
   filterLabels: string[];
   /** The order of the list (the page sorts it on the server, before cutting the page) and the link its headers sort from. */
   sort?: DataTableSort;
+  /** Where the empty result's Clear button leads; by default the plain list. */
+  clearHref?: string;
 }
 
 // Contacts list (mockup): search left, Columns right (5 of 7; Email and Phone start hidden), the whole row opens the
 // contact and Edit sits at the end. The Individual/Corporate filter is a row of chips beside the search box.
-export function ContactsTable({ rows, search, typeFilter, searchText, filterLabels, sort }: ContactsTableProps) {
+export function ContactsTable({ rows, search, typeFilter, searchText, filterLabels, sort, clearHref = "/contacts" }: ContactsTableProps) {
   const [chosen, setChosen] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   // A list of organisations with no ID number leaves the ID number column out instead of showing a column of dashes.
   const noIds = rows.length > 0 && rows.every((row) => row.contactType === "CORPORATE" && !row.idNumber);
@@ -95,7 +97,7 @@ export function ContactsTable({ rows, search, typeFilter, searchText, filterLabe
         rowActions={(row) => <EditRowLink href={"/contacts/" + row.id + "/edit"} label={"Edit " + row.fullName} />}
         emptyText={empty.title}
         emptyHint={empty.hint}
-        emptyAction={<EmptyClear empty={empty} href="/contacts" />}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

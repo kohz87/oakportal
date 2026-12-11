@@ -4,6 +4,11 @@ import { ActiveFilterChips, Button, ButtonLink, InlineSearch, PageHead } from "@
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { countGeneratedDocuments } from "@/server/generation/count-generated-documents";
 import { listGeneratedDocuments } from "@/server/generation/list-generated-documents";
+import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
+import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
+import { loadCompanyChoices } from "../../_shared/load-company-choices";
+import { optionLabel } from "../../_shared/option-label";
+import { readCompanyScope } from "../../_shared/read-company-scope";
 import { GeneratedStatusChips } from "./_components/GeneratedStatusChips";
 import { GeneratedTable } from "./_components/GeneratedTable";
 import { generatedListHref } from "./_lib/generated-list-href";
@@ -19,7 +24,14 @@ type PageProps = {
 export default async function Page({ searchParams }: PageProps) {
   const filters = readGeneratedFilters(await searchParams);
   const ctx = await requireCtx();
-  const [rows, counts] = await Promise.all([listGeneratedDocuments(ctx, filters), countGeneratedDocuments(ctx, filters.batchId)]);
+  // A batch link names its own documents, so it wins over the company picked in the top bar.
+  const companyId = filters.batchId ? undefined : await readCompanyScope(ctx);
+  const [rows, counts, companyChoices] = await Promise.all([
+    listGeneratedDocuments(ctx, { ...filters, companyId }),
+    countGeneratedDocuments(ctx, filters.batchId, companyId),
+    companyId ? loadCompanyChoices(ctx, [companyId]) : null,
+  ]);
+  const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   return (
     <>
       <PageHead
@@ -31,6 +43,7 @@ export default async function Page({ searchParams }: PageProps) {
           </ButtonLink>
         }
       />
+      {companyId && companyLabel ? <CompanyScopeChip label={companyLabel} next={generatedListHref(filters)} /> : null}
       <div className="tools">
         <GeneratedStatusChips filters={filters} counts={counts} />
         {filters.batchId ? (
@@ -39,6 +52,8 @@ export default async function Page({ searchParams }: PageProps) {
       </div>
       <section className="card" aria-label="Generated documents">
         <GeneratedTable rows={rows} statusFilter={filters.status} searchText={filters.q}
+          companyLabel={companyLabel}
+          clearHref={companyId ? clearCompanyScopeHref("/documents/generated") : "/documents/generated"}
           toolbar={
             <>
               <Suspense fallback={null}>

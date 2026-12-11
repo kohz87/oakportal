@@ -21,14 +21,14 @@ export type ServiceSortKeys = {
   nextDeadlineDay: string | null;
 };
 
-// The few fields a column sort of the Services table needs, for every service the status, search and family match (not one
+// The few fields a column sort of the Services table needs, for every service the status, search, family and company match (not one
 // page of them): the page sorts these, cuts one page of ids, and then loads the full rows of just that page. The next deadline is
 // only looked up (in groups of ids) when the sort is on it.
 export async function listServiceSortKeys(ctx: Ctx, input: unknown): Promise<ServiceSortKeys[]> {
   const args = parseOrThrow(sortKeysSchema, input);
   await requirePermission(ctx, "services", "read");
   const rows = await getScopedDb(ctx).clientService.findMany({
-    where: { ...rosterServiceWhere(args.status, args.q), ...(args.family ? { familyName: args.family } : {}) },
+    where: { ...rosterServiceWhere(args.status, args.q, args.companyId), ...(args.family ? { familyName: args.family } : {}) },
     orderBy: [{ serviceName: "asc" }, { id: "asc" }],
     select: {
       id: true,
