@@ -1,7 +1,12 @@
+import type { FaqBlock } from "./read-faq-block";
+
 // What the public form shows for one question. type is the FormFieldType name.
 export interface FieldOption {
   value: string;
   label: string;
+  defaultSelected?: boolean;
+  /** Always ticked: the client cannot untick it. */
+  requiredSelected?: boolean;
 }
 
 export interface PublicFormField {
@@ -21,6 +26,8 @@ export interface PublicFormField {
   /** Show the required star without the browser required attribute (a rule decides whether the question applies). */
   requiredMark?: boolean;
   options: FieldOption[];
+  /** An imported FAQ block (a paragraph with questions and answers). */
+  faq?: FaqBlock;
   /** Tells a repeat-group marker from a page break. */
   inputType?: string | null;
   /** Set by the staff preview only: the question's rule in plain words. */

@@ -63,23 +63,26 @@ src/app/(public)/f/[publicId]/page.tsx — Public form page: state switch (404, 
 
 ## src/app/(public)/f/[publicId]/_components
 src/app/(public)/f/[publicId]/_components/PublicFormActions.tsx — Submit and Save and continue later buttons
-src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices
+src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.test.tsx — Tests radio and check-box choices, including locked ones
+src/app/(public)/f/[publicId]/_components/PublicFormChoiceControl.tsx — Radio and check-box choices, with required ones ticked and locked
 src/app/(public)/f/[publicId]/_components/PublicFormControl.tsx — Picks the control for a question type
 src/app/(public)/f/[publicId]/_components/PublicFormDropdownControl.tsx — Dropdown answer
+src/app/(public)/f/[publicId]/_components/PublicFormFaqBlock.test.tsx — Tests the FAQ block's markup and sanitising
+src/app/(public)/f/[publicId]/_components/PublicFormFaqBlock.tsx — An imported FAQ block: questions that open to their answers
 src/app/(public)/f/[publicId]/_components/PublicFormFieldRow.tsx — Label, help text and control for one question
 src/app/(public)/f/[publicId]/_components/PublicFormFileControl.tsx — File answer with its own upload button
 src/app/(public)/f/[publicId]/_components/PublicFormNotice.tsx — Notice sentence for a code
 src/app/(public)/f/[publicId]/_components/PublicFormResumeLink.tsx — Resume link shown once after saving
 src/app/(public)/f/[publicId]/_components/PublicFormRules.tsx — Runs the show or hide rules on the public form as the person answers
 src/app/(public)/f/[publicId]/_components/PublicFormStateCard.tsx — Closed and invalid-link cards
-src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML or page break text
+src/app/(public)/f/[publicId]/_components/PublicFormStaticBlock.tsx — Paragraph, HTML, page break or FAQ block
 src/app/(public)/f/[publicId]/_components/PublicFormTextControl.tsx — Single-line and long text answers
 src/app/(public)/f/[publicId]/_components/PublicFormThanks.tsx — Thank-you card
 src/app/(public)/f/[publicId]/_components/PublicFormView.tsx — The form: one plain POST form with its buttons
 
 ## src/app/(public)/f/[publicId]/_lib
 src/app/(public)/f/[publicId]/_lib/form-page-state.ts — Types for the public form page state
-src/app/(public)/f/[publicId]/_lib/load-form-page-state.ts — Decides what the public form page shows
+src/app/(public)/f/[publicId]/_lib/load-form-page-state.ts — Decides what the public form page shows, with preselected choices on a fresh page
 src/app/(public)/f/[publicId]/_lib/load-page-draft.ts — Loads the draft named in the query
 src/app/(public)/f/[publicId]/_lib/load-page-link.ts — Validates the personal contact link in the query
 
@@ -902,12 +905,12 @@ src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldButton.tsx — 
 src/app/(staff)/documents/forms/[id]/builder/_components/AddFieldForm.tsx — Add-question form
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldList.tsx — Ordered question list
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.test.tsx — Test: the row shows an imported rule and marks one that cannot be checked
-src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row
+src/app/(staff)/documents/forms/[id]/builder/_components/BuilderFieldRow.tsx — One question row, with its condition, mapping and no-choices marks
 src/app/(staff)/documents/forms/[id]/builder/_components/BuilderResponsesPanel.tsx — subtitle, relative dates, no All responses link
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditDrawer.tsx — Question editor drawer
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldEditForm.tsx — The one form (one Save) behind every tab of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.test.tsx — Test: imported and orphaned rules in the question panel
-src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.tsx — Label, required, choices and show or hide rule of the question panel
+src/app/(staff)/documents/forms/[id]/builder/_components/FieldGeneralFields.tsx — Label, required, choices with their notes, and show or hide rule of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/ImportedRuleFields.tsx — An imported rule in plain words, with replace and remove
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldMappingFields.tsx — Record mapping field of the question panel
 src/app/(staff)/documents/forms/[id]/builder/_components/FieldPresetFields.tsx — Option list field of the question panel
@@ -924,7 +927,7 @@ src/app/(staff)/documents/forms/[id]/builder/_lib/group-fields-by-section.ts —
 src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.test.ts — Test: repeat-group marker names
 src/app/(staff)/documents/forms/[id]/builder/_lib/repeat-marker-label.ts — Plain name of a repeat-group marker
 src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.test.ts — Test: rules and repeat markers reach the builder
-src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns, with its rule in words
+src/app/(staff)/documents/forms/[id]/builder/_lib/to-editable-field.ts — Question view from its Json columns, with its choice wording and rule in words
 
 ## src/app/(staff)/documents/forms/[id]/builder/actions
 src/app/(staff)/documents/forms/[id]/builder/actions/add-form-field-action.ts — Adds a question to the end of the form from the builder's add panel
@@ -1496,7 +1499,7 @@ src/app/(staff)/money/fx/actions/update-manual-rate-action.ts — Update manual 
 ## src/app/(staff)/preview/_lib
 src/app/(staff)/preview/_lib/load-client-link-greeting.ts — The first name the client link page greets
 src/app/(staff)/preview/_lib/load-client-link-items.ts — Open envelopes and requests for one company
-src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form for staff preview with every question and its rule in plain words, marking and counting rules it cannot check; writes nothing
+src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form for staff preview with preselected choices and every question's rule in plain words, marking and counting rules it cannot check; writes nothing
 src/app/(staff)/preview/_lib/or-empty.ts — Empty list when read permission is missing
 src/app/(staff)/preview/_lib/split-form-pages.test.ts — test for splitting a form into pages
 src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions into pages at its page breaks (not repeat-group markers)

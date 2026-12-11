@@ -40,3 +40,6 @@ fieldset.fs.pub-choice { gap: 0; }
 /* The wrapper of a question with a show or hide rule. */
 fieldset.pub-rule { border: 0; margin: 0; padding: 0; min-width: 0; }
 fieldset.pub-rule[hidden] { display: none; }
+
+/* An imported FAQ block on the public form. */
+.pub-faq summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

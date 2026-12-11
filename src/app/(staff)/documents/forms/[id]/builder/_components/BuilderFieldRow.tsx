@@ -34,10 +34,11 @@ export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields,
             {field.ruleSummary ? " · " + field.ruleSummary : ""}
           </span>
         </span>
-        {field.condition || field.ruleSummary || field.conditionUnsupported || mapped ? (
+        {field.condition || field.ruleSummary || field.conditionUnsupported || field.noChoices || mapped ? (
           <span className="acts">
             {field.condition || field.ruleSummary ? <Pill tone="blue">Condition</Pill> : null}
             {field.conditionUnsupported ? <Pill tone="amber">Rule needs attention</Pill> : null}
+            {field.noChoices ? <Pill tone="amber">No choices</Pill> : null}
             {mapped ? <Pill tone="violet">{mapped}</Pill> : null}
           </span>
         ) : null}

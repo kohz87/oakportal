@@ -4,24 +4,30 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { assertChoicesMappable } from "./assert-choices-mappable";
 import { assertConditionOrder } from "./assert-condition-order";
 import { assertImportedRuleKept } from "./rules/assert-imported-rule-kept";
 import { isImportedRule } from "./rules/is-imported-rule";
 import { choiceCountMessage } from "./choice-count-message";
+import { choiceEditorLabel } from "./choice-editor-label";
 import { readFieldOptions } from "./field-options";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
+import { mergeEditedChoices } from "./merge-edited-choices";
 import { parseFieldCondition } from "./parse-field-condition";
 import { readPresetOptions } from "./read-preset-options";
+import { readStoredChoices } from "./read-stored-choices";
+import { readStoredList } from "./read-stored-list";
 import { saveFormFieldSchema } from "./schemas";
 import { toFieldOptionsJson } from "./to-field-options-json";
+import { toInputJson } from "./to-input-json";
 import { toJsonOrDbNull } from "./to-json-or-db-null";
 import type { MappingTarget } from "./mapping-targets";
 
 // Saves the whole question panel as one change: wording, requirement, choices, condition, record mapping and option list.
 // Every rule is checked before anything is written and the write is one update, so a refused save leaves the question as it
 // was. A chosen option list replaces the typed choices. The stored options are written only when the person changed the
-// choices, mapping or list, so options this panel cannot show (an imported list) survive every other edit.
+// choices, mapping or list, and a choice left as it was keeps its stored entry (value, wording, flags).
 export async function saveFormField(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(saveFormFieldSchema, input);
   await requirePermission(ctx, "forms", "update");
@@ -37,28 +43,26 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
     assertConditionOrder(rows.map((row) => ({ key: row.key, position: row.position, condition: row.id === field.id ? data.condition ?? null : parseFieldCondition(row.condition) })));
   }
 
-  const choicesChanged = data.choices !== undefined && JSON.stringify(data.choices) !== JSON.stringify(current.choices);
+  const shownChoices = current.entries.map((entry) => choiceEditorLabel(entry.label));
+  const choicesChanged = data.choices !== undefined && JSON.stringify(data.choices) !== JSON.stringify(shownChoices);
   const listChanged = data.presetId !== undefined && (data.presetId !== null || current.presetId !== null);
   const mappingChanged = data.mapTo !== undefined && data.mapTo !== current.mapTo;
   const optionsChanged = choicesChanged || listChanged || mappingChanged;
-  // An imported list is a bare array; a mapping has nowhere to go beside it, so saving one alone would drop the list.
-  if (mappingChanged && !choicesChanged && !data.presetId && Array.isArray(field.options) && field.options.length > 0) {
-    const message = "This question has imported choices that a record mapping would erase, so it cannot be mapped yet.";
-    throw new ValidationError(message, { mapTo: [message] });
-  }
-
-  let choices = data.choices ?? current.choices;
+  let stored: unknown[] = choicesChanged ? mergeEditedChoices(data.choices ?? [], current.entries) : readStoredList(field.options);
   let presetId = data.presetId === undefined ? current.presetId : data.presetId;
   if (data.presetId) {
     const preset = await scoped.formOptionPreset.findFirst({ where: { id: data.presetId } });
     if (!preset) throw new NotFoundError("That list was not found.");
-    choices = readPresetOptions(preset.options);
+    stored = readPresetOptions(preset.options);
     presetId = preset.id;
   }
-  const choiceProblem = !choicesChanged && !data.presetId ? null : choiceCountMessage(field.type, choices);
+  // An imported declaration is one tick box: rewording it, still as one choice, is allowed.
+  const rewordsOnlyChoice = !data.presetId && current.entries.length === 1 && stored.length === 1;
+  const choiceProblem = (!choicesChanged && !data.presetId) || rewordsOnlyChoice ? null : choiceCountMessage(field.type, readStoredChoices(stored).map((choice) => choice.label));
   if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
 
   const mapTo = (data.mapTo === undefined ? current.mapTo : data.mapTo) as MappingTarget | null;
+  if (mappingChanged && mapTo) assertChoicesMappable(readStoredChoices(stored));
   if (data.mapTo !== undefined && mapTo) {
     if (mapTo === "contact.idNumber" && field.type !== "SHORT_TEXT") {
       throw new ValidationError("Only a short text question can hold an ID number.", { mapTo: ["Choose a short text question."] });
@@ -73,7 +77,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
       data: {
         label: data.label,
         isRequired: data.isRequired,
-        options: optionsChanged ? toFieldOptionsJson({ choices, mapTo, presetId }) : undefined,
+        options: !optionsChanged ? undefined : Array.isArray(field.options) && !mapTo && !presetId ? toInputJson(stored) : toFieldOptionsJson({ stored, mapTo, presetId }),
         condition: data.condition === undefined ? undefined : toJsonOrDbNull(data.condition),
       },
     });

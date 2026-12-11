@@ -1037,6 +1037,7 @@ tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan r
 tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
 tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
 tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
+tests/integration/forms-imported-choices.test.ts — Imported choices: client page, submit, response, PDF, draft, preview and builder saves
 tests/integration/forms-imported-options.test.ts — Saving an imported question keeps its stored options and condition
 tests/integration/forms-read-only-required.test.ts — A required read-only or hidden question never blocks a client, and prefilled values stay
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check

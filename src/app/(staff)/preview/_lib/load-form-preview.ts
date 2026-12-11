@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import type { PublicFormPageForm } from "@/app/(public)/f/[publicId]/_lib/form-page-state";
 import { getForm } from "@/server/forms/get-form";
+import { defaultChoiceAnswers } from "@/server/forms/public/default-choice-answers";
 import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-condition";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
 import { loadFormFields } from "@/server/forms/public/load-form-fields";
@@ -27,7 +28,7 @@ export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form:
       description: row.description,
       canSave: parseFormSettings(row.settings).saveAndContinue,
       fields: relaxRuleFields(allFields).map((field) => ({ ...field, ruleSummary: notes.get(field.id) ?? null, conditionUnsupported: unsupported.has(field.id) })),
-      answers: {},
+      answers: defaultChoiceAnswers(allFields),
       storedFiles: [],
       draftToken: null,
       linkToken: null,

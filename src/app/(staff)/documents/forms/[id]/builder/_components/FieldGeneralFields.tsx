@@ -41,9 +41,19 @@ export function FieldGeneralFields({ formId = "", field, earlierFields, labelErr
         <input type="checkbox" name="isRequired" defaultChecked={field.isRequired} /> Required
       </label>
       {isChoice ? (
-        <Field label="Choices, one per line">
-          <TextArea name="choices" rows={5} defaultValue={field.choices.join("\n")} />
-        </Field>
+        <>
+          <Field label="Choices, one per line">
+            <TextArea name="choices" rows={5} defaultValue={field.choices.join("\n")} />
+          </Field>
+          {field.noChoices ? <FieldWarning>This question has no choices, so clients cannot answer it and it is not treated as required. Add the choices here.</FieldWarning> : null}
+          {field.preselectedChoices?.length ? <p className="foot-note">Already selected for the client: {field.preselectedChoices.join(", ")}</p> : null}
+          {field.lockedChoices?.length ? <p className="foot-note">Always ticked, the client cannot untick: {field.lockedChoices.join(", ")}</p> : null}
+          <p className="foot-note">
+            {field.rewordKeepsValue
+              ? "Changing one line in place rewords that choice, so earlier answers and rules stay with it. For a different choice, add it as a new line and save, then remove the old one."
+              : "A reworded line counts as a new choice, so earlier answers and rules keep the old wording."}
+          </p>
+        </>
       ) : null}
       {field.hasImportedRule ? (
         <ImportedRuleFields formId={formId} field={field} earlierFields={earlierFields} />

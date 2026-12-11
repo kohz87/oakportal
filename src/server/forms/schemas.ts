@@ -8,7 +8,8 @@ const FIELD_TYPES = Object.values(FormFieldType) as [FormFieldType, ...FormField
 const MAPPING_KEYS = MAPPING_TARGET_KEYS as unknown as [string, ...string[]];
 const text = (max: number) => z.string().trim().max(max);
 const idField = z.string().trim().min(1).max(64);
-const choiceList = z.array(z.string().trim().min(1).max(200)).max(200);
+// Imported declaration wording runs long and country lists are long; the builder posts every choice back on each save.
+const choiceList = z.array(z.string().trim().min(1).max(2000)).max(500);
 
 export const createFormSchema = z.object({
   title: z.string().trim().min(1, "Give the form a name.").max(200),

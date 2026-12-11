@@ -8,6 +8,14 @@ export interface EditableField {
   type: FormFieldType;
   isRequired: boolean;
   choices: string[];
+  /** Choices already selected when the client opens the form. */
+  preselectedChoices?: string[];
+  /** Choices always ticked, which the client cannot untick. */
+  lockedChoices?: string[];
+  /** A choice question with no choice a client could pick. */
+  noChoices?: boolean;
+  /** Imported choices: one line changed in place keeps the stored value. */
+  rewordKeepsValue?: boolean;
   mapTo: string | null;
   presetId: string | null;
   condition: { fieldKey: string; equals: string } | null;

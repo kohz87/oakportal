@@ -209,7 +209,7 @@ src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links)
 src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
 src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark
 src/styles/documents.css — gen side button stretch, PDF host scroll, `.pop-form`
-src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress)
+src/styles/forms.css — forms screens styles (list cards, builder, drop-off, progress, public FAQ)
 src/styles/index.css — Entry: fonts, then all sheets in cascade order
 src/styles/layout.css — App shell, main column, grids (with the min-width classes), page head, rows and the .tools toolbar (right-hand group keeps right when it wraps)
 src/styles/nav.css — Dock, top bar (icon row and picker row at 600px and below), section tabs (sideways scroll at 600px and below), short-screen bottom bar, notifications

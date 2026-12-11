@@ -1,5 +1,6 @@
 import { newId } from "@/lib/ids/new-id";
 import { buildFormPublicUrl } from "@/server/forms/build-form-public-url";
+import { defaultChoiceAnswers } from "@/server/forms/public/default-choice-answers";
 import type { FormNoticeCode } from "@/server/forms/public/form-notice-code";
 import { formAccessState } from "@/server/forms/public/form-access-state";
 import { loadFormFields } from "@/server/forms/public/load-form-fields";
@@ -64,7 +65,7 @@ export async function loadFormPageState(input: FormPageInput): Promise<FormPageS
       description: row.description,
       canSave: settings.saveAndContinue,
       fields,
-      answers: draft.loaded ? omitIdNumberAnswers(fields, draft.loaded.answers) : {},
+      answers: draft.loaded ? omitIdNumberAnswers(fields, draft.loaded.answers) : defaultChoiceAnswers(fields),
       storedFiles: draft.storedFiles,
       draftToken,
       linkToken: link.token,

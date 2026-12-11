@@ -1,4 +1,5 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ValidationError } from "@/lib/errors";
@@ -10,7 +11,10 @@ import { isImportedRule } from "./rules/is-imported-rule";
 import { parseFieldCondition } from "./parse-field-condition";
 import { toJsonOrDbNull } from "./to-json-or-db-null";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { choiceEditorLabel } from "./choice-editor-label";
 import { readFieldOptions } from "./field-options";
+import { mergeEditedChoices } from "./merge-edited-choices";
+import { toInputJson } from "./to-input-json";
 import { toFieldOptionsJson } from "./to-field-options-json";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
@@ -34,11 +38,18 @@ export async function updateFormField(ctx: Ctx, input: unknown) {
       })),
     );
   }
-  const choiceProblem = data.choices === undefined ? null : choiceCountMessage(field.type, data.choices);
-  if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
-  const options = data.choices !== undefined
-    ? toFieldOptionsJson({ ...readFieldOptions(field.options), choices: data.choices })
-    : undefined;
+  const current = readFieldOptions(field.options);
+  const choicesChanged = data.choices !== undefined && JSON.stringify(data.choices) !== JSON.stringify(current.entries.map((entry) => choiceEditorLabel(entry.label)));
+  let options: Prisma.InputJsonValue | undefined;
+  if (data.choices !== undefined && choicesChanged) {
+    const stored = mergeEditedChoices(data.choices, current.entries);
+    // An imported declaration is one tick box: rewording it, still as one choice, is allowed.
+    const rewordsOnlyChoice = current.entries.length === 1 && stored.length === 1;
+    const choiceProblem = rewordsOnlyChoice ? null : choiceCountMessage(field.type, data.choices);
+    if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
+    const bare = Array.isArray(field.options) && !current.mapTo && !current.presetId;
+    options = bare ? toInputJson(stored) : toFieldOptionsJson({ stored, mapTo: current.mapTo, presetId: current.presetId });
+  }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const updated = await tx.formField.update({
       where: { id: field.id },
