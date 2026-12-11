@@ -1,0 +1,38 @@
+/* Touch screens: every tappable control is at least 44px each way. A mouse keeps the V14 mockup sizes. */
+/* The label DataTable puts around a row's tick box: no box of its own with a mouse, a 44px tap area on touch. */
+.tick-hit{display:contents}
+@media (pointer: coarse) {
+  /* Buttons, chips, segmented tabs and section tabs, icon buttons, menu and list entries grow to 44px. */
+  .btn,.chip,.seg button,.seg a,.ssn a,.tabs a,.tabs button,.sn,.pn-btn,.iconbtn,.me,.dk,.modal-x,.date-input-btn,.pw-toggle,.search-clear,.toast-x,.toast-act,.t th a.th-sort,.pop a,.pop button,.pal-item,.cell-link,.title-btn,.ftool,.s-sug button,.mx-cell,.search,.coa-head{min-width:44px;min-height:44px}
+  summary,select,.input,.filter,.filter input{min-height:44px}
+  /* Rules with a more specific smaller size. */
+  .fs-top .btn,.fs-nav .btn,.esg-fields-step .tools .btn,.fld-bar .btn{min-width:44px;min-height:44px}
+  /* The e-sign field toolbar grows with its buttons; the code that places it reads this height. */
+  :root{--fld-bar-h:48px}
+  /* Tick boxes and radios keep their drawn size. A flex or block label around one takes 44px (an inline label ignores min-height); the box also gets a 44px tap area. */
+  label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:44px}
+  .tick-hit{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  :where(input[type=checkbox],input[type=radio]){position:relative}
+  input[type=checkbox]::after,input[type=radio]::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+  /* Controls placed inside a box that has to grow with them. */
+  .date-input>.input{padding-right:48px}
+  .date-input-btn{top:0;right:0}
+  .modal>.modal-x{top:8px;right:8px}
+  .modal>.modal-x~h2:first-of-type{padding-right:44px}
+  .drawer>.drawer-x:has(.modal-x){margin-bottom:-58px}
+  .drawer>.drawer-x:has(.modal-x)~h2:first-of-type,.drawer>.drawer-x:has(.modal-x)~form>h2:first-child,.drawer>.drawer-x:has(.modal-x)~.drawer-title{padding-right:52px}
+  /* Drop-down menus open under a button that is now 44px high. */
+  .colsel .pop,.filter-pop,.more-menu .pop{top:48px}
+  /* The role permission grid: rows as high as a tick box's tap area, so one row's area does not cover the next row's box. */
+  .perm>*{min-height:44px}
+  .top>.brand{min-height:44px}
+  .pn[data-more-l]>.pn-cue-l,.pn[data-more-r]>.pn-cue-r{flex-basis:44px}
+  .pn[data-more-r]>.pn-cue-r{margin-left:calc(-44px - var(--pn-gap,0px))}
+  .pn[data-more-l]>.pn-cue-l{margin-right:calc(-44px - var(--pn-gap,0px))}
+}
+/* The one-row phone top bar has no room for bigger icons: they keep their size and get a 44px tap area around them. */
+@media (pointer: coarse) and (max-width:600px), (pointer: coarse) and (max-width:1100px) and (max-height:600px) {
+  .top>.search,.top .top-pick-btn,.top .sp .iconbtn,.top .sp .me{min-width:0;min-height:0}
+  .top>.search,.top .sp .me,.top>.brand{position:relative}
+  .top>.search::before,.top .top-pick-btn::before,.top .sp .iconbtn::before,.top .sp .me::before,.top>.brand::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+}

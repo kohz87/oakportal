@@ -145,6 +145,9 @@ export function DataTable<T>({
                       <Link href={href} className="row-link" scroll={scroll}>
                         {content}
                       </Link>
+                    ) : column.key === SELECT_COLUMN_KEY ? (
+                      // The row's tick box gets a tap-size label on touch screens (touch.css).
+                      <label className="tick-hit">{content}</label>
                     ) : (
                       content
                     );

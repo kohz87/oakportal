@@ -55,6 +55,11 @@ describe("DataTable", () => {
     expect(html).toMatch(/data-l="Name"[^>]*><div class="cell-wrap"><a class="row-link" href="\/open">Zeta/);
     expect(html).not.toMatch(/data-l="Select"[^>]*>(<div class="cell-wrap">)?<a/);
   });
+  it("puts only the row's tick box in a tap-size label", () => {
+    const html = renderToStaticMarkup(<DataTable columns={columns} rows={rows.slice(0, 1)} />);
+    expect(html).toMatch(/data-l="Select"[^>]*><div class="cell-wrap"><label class="tick-hit"><input type="checkbox"/);
+    expect(html.match(/tick-hit/g)).toHaveLength(1);
+  });
   it("keeps a table with too many columns a table in a sideways-scrolling box instead of cards", () => {
     const many: DataColumn<Record<string, string>>[] = Array.from({ length: 14 }, (_, i) => ({ key: "k" + i, label: "C" + i }));
     const html = renderToStaticMarkup(<DataTable columns={many} rows={[{ k0: "a" }]} columnWidths={{}} />);

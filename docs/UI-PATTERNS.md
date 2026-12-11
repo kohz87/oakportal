@@ -1,6 +1,6 @@
 # UI patterns
 
-The shared classes and components every screen uses. Each one mirrors a class or helper in the approved mockup (prototype-v14/index.html). Use these; do not add a second class for the same job. Shared CSS lives in src/styles/{tokens,base,layout,controls,data,nav,overlays}.css and utilities.css; module CSS files hold only what is specific to one module.
+The shared classes and components every screen uses. Each one mirrors a class or helper in the approved mockup (prototype-v14/index.html). Use these; do not add a second class for the same job. Shared CSS lives in src/styles/{tokens,base,layout,controls,data,nav,overlays}.css, utilities.css and touch.css (imported last); module CSS files hold only what is specific to one module.
 
 ## The round-4 rule: default look matches the mockup
 
@@ -74,4 +74,5 @@ The note is the tooltip and the accessible description (aria-describedby), not a
 - Ask Score history: Clear in the window header asks for a one-line confirm in the window ("Clear these questions from the window? They stay in Earlier questions."), never a browser confirm, and only hides the person's questions; the window shows the last 20 not-hidden ones. "Earlier questions" at the bottom of the window opens /score/questions: a Card with a plain GET search (question or answer text), 25 questions a page through the Pager, each with asked time, status pill, answered time and the answer as ScoreMarkdown (no nested or sideways scroll), and Download Markdown / Download CSV links in the page head that keep the search.
 - Nav: profile pages (/profile/*) belong to the "profile" section, which is not in the dock, so no dock item is active there and no tabs show. The client-link preview (/preview, "Client link on a phone") belongs to Clients, so the Clients tabs show.
 - Controls that every module may use and must not copy: .field>.filter, .tools-search, .tools-l.fill, .input[type=file] (controls.css).
+- Touch screens (pointer: coarse): every control is at least 44px, set in touch.css; DataTable puts a row's tick box in label.tick-hit. A new control class, or a rule that makes a control smaller, needs its line there.
 - Theme: useTheme (src/components/shell/use-theme.ts) is the one source for every toggle.
