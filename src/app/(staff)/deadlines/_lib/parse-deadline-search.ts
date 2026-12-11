@@ -53,6 +53,7 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     from = undefined;
     to = undefined;
   }
+  const check = first(raw.check) === "1" ? true : undefined;
   return {
     view: (DEADLINE_VIEWS as readonly string[]).includes(view) ? (view as DeadlineView) : "matrix",
     status: (DEADLINE_STATUSES as readonly string[]).includes(status) ? (status as DeadlineStatus) : undefined,
@@ -63,8 +64,9 @@ export function parseDeadlineSearch(raw: RawSearch): DeadlineSearch {
     reversedRange,
     overdue: first(raw.overdue) === "1" ? true : undefined,
     unconfirmed: first(raw.unconfirmed) === "1" ? true : undefined,
-    pending: first(raw.pending) === "1" ? true : undefined,
-    check: first(raw.check) === "1" ? true : undefined,
+    // Pending filing means the date is settled, so it can never overlap Date to check; the check wins.
+    pending: first(raw.pending) === "1" && !check ? true : undefined,
+    check,
     rules: readRules(first(raw.rules)),
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(first(raw.month) ?? "") ? first(raw.month) : undefined,
     sort: readSort(raw, DEADLINE_SORT_KEYS),

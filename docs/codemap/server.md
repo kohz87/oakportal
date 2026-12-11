@@ -1655,6 +1655,7 @@ tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
+tests/integration/deadline-no-owner.test.ts — The No owner filter lists, totals and groups only deadlines with neither a monitoring owner nor a client owner
 tests/integration/search-palette-documents.test.ts — Palette search finds documents, vault files and forms with a second line, and respects permissions
 tests/integration/search-palette-deadlines.test.ts — Palette search finds open deadlines by rule name with company and due date, only for a person who may read deadlines
 tests/integration/verify-lookup-route.test.ts — Integration tests for the certificate lookup redirect
@@ -1952,7 +1953,7 @@ src/server/mcp/tools/suspend-member-proposal.ts — MCP tool suspend_member_prop
 src/server/mcp/tools/waive-occurrence-proposal.ts — MCP tool waive_occurrence_proposal: proposes waiving a billing occurrence with a reason
 src/server/mcp/tools/workspace-setting-proposal.ts — MCP tool workspace_setting_proposal: proposes one of three allowed workspace settings
 src/server/requests/send-manual-request-reminder.ts — sends a hand-triggered reminder for a document request, once per 24 hours
-src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing and Date to check filters
+src/server/deadlines/build-deadline-where.test.ts — unit tests for the Overdue, To be confirmed, Pending filing, Date to check and No owner filters
 src/server/deadlines/deadline-sort-keys.ts — The columns of the Deadlines table that sort it (table column keys, so also the ?sort= values)
 src/server/deadlines/deadline-sort-value.test.ts — Tests for deadline-sort-value
 src/server/deadlines/deadline-sort-value.ts — What a deadline row sorts on under a column key

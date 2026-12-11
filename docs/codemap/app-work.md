@@ -149,31 +149,37 @@ src/app/(staff)/companies/[id]/_components/money-text-or-not-set.ts — MoneyTex
 src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choice and redirects to the page it came from
 
 ## src/app/(staff)/deadlines
-src/app/(staff)/deadlines/page.tsx — Deadlines page; filters menu sits in the right-hand tools group
+src/app/(staff)/deadlines/page.test.tsx — Tests for the Deadlines page filter chips
+src/app/(staff)/deadlines/page.tsx — Deadlines page; filter chips on the left, view switch and Filters menu on the right
 
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CalendarChip.tsx — one filing chip in a calendar day
-src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to check chip: every open deadline whose date needs checking, late or not
+src/app/(staff)/deadlines/_components/DeadlineActiveFilters.test.tsx — Tests for the filter chips: each clears only its own filter; no date chips in matrix or workload
+src/app/(staff)/deadlines/_components/DeadlineCheckChip.test.tsx — Tests that Date to check drops the Pending filing filter
+src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to check chip: every open deadline whose date needs checking, late or not; turning it on drops Pending filing
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
-src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — Removable chips for the active deadline filters, shown after the Filters button
+src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — One removable chip per active deadline filter, and Clear filters
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
 src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions
 src/app/(staff)/deadlines/_components/DeadlineDrawerBody.tsx — Loads one deadline for the drawer
 src/app/(staff)/deadlines/_components/DeadlineDrawerFrame.tsx — The deadline drawer
+src/app/(staff)/deadlines/_components/DeadlineEmptyViews.test.tsx — Tests that the table, matrix and workload empty states name the filters and offer Clear
 src/app/(staff)/deadlines/_components/DeadlineFilingChips.tsx — ECI, Form C, AGM and AR toggle chips
-src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The selects inside the deadlines Filters popover; each applies as soon as it changes
+src/app/(staff)/deadlines/_components/DeadlineFilterFields.test.tsx — Tests for All clients clearing the header company, and the No owner choice
+src/app/(staff)/deadlines/_components/DeadlineFilterFields.tsx — The fields inside the deadlines Filters popover, including No owner; All clients also clears the header company
 src/app/(staff)/deadlines/_components/DeadlineFilterForm.tsx — "…" filters menu for deadlines, after the view switch
-src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: one row per company and one column per deadline type
+src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: one row per company and one column per deadline type; its empty state names the active filters
 src/app/(staff)/deadlines/_components/DeadlineOwnerForm.tsx — Form that sets the staff owner of a deadline
 src/app/(staff)/deadlines/_components/DeadlinePager.tsx — Previous and next links for the table
 src/app/(staff)/deadlines/_components/DeadlineProof.tsx — The record of a closed or waived deadline: the note and file for a filing, or the reason for a waiver
 src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.tsx — Form that sets who files a deadline (firm, client or provider)
 src/app/(staff)/deadlines/_components/DeadlineStatRow.tsx — Four counts across all deadlines
-src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines
+src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; its empty state names the active filters
 src/app/(staff)/deadlines/_components/DeadlineTableView.tsx — The table view: one page of deadlines, each row linking to its drawer
-src/app/(staff)/deadlines/_components/DeadlineViewBody.tsx — Picks the matrix, table, calendar or workload body for the chosen view
+src/app/(staff)/deadlines/_components/DeadlineViewBody.tsx — Picks the matrix, table, calendar or workload body for the chosen view, with its empty-state words
 src/app/(staff)/deadlines/_components/DeadlineViewSwitch.tsx — Segmented control that switches between the deadline views
-src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadlines per owner
+src/app/(staff)/deadlines/_components/DeadlineWorkloadView.test.tsx — Tests for the workload rows linking to the owner-filtered table
+src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadlines per owner; each row opens the table filtered to that owner
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
@@ -187,6 +193,10 @@ src/app/(staff)/deadlines/_lib/calendar-chip-tone.test.ts — test
 src/app/(staff)/deadlines/_lib/calendar-chip-tone.ts — filed, overdue, pending or to-be-confirmed tone
 src/app/(staff)/deadlines/_lib/day-label.ts — formats a YYYY-MM-DD day as a date
 src/app/(staff)/deadlines/_lib/day-range.ts — Type for an inclusive from/to range of day keys
+src/app/(staff)/deadlines/_lib/deadline-clear-href.ts — The deadlines address with every filter cleared
+src/app/(staff)/deadlines/_lib/deadline-empty.test.ts — Tests for deadlineEmpty and deadlineClearHref
+src/app/(staff)/deadlines/_lib/deadline-empty.ts — The words for an empty deadline list, naming the filters in effect
+src/app/(staff)/deadlines/_lib/deadline-filter-items.ts — One item per active deadline filter, for the chips and the empty-state words
 src/app/(staff)/deadlines/_lib/deadline-href.test.ts — Tests for deadlineHref
 src/app/(staff)/deadlines/_lib/deadline-href.ts — The /deadlines address for the current search with some values changed
 src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts — Tests for deadlineStatusView
@@ -205,7 +215,7 @@ src/app/(staff)/deadlines/_lib/month-grid.ts — Weeks start on Monday
 src/app/(staff)/deadlines/_lib/month-keys-in.ts — The "YYYY-MM" keys a range touches, in order
 src/app/(staff)/deadlines/_lib/month-label.ts — Month heading text such as "November 2026"
 src/app/(staff)/deadlines/_lib/parse-deadline-search.test.ts — Tests for parseDeadlineSearch
-src/app/(staff)/deadlines/_lib/parse-deadline-search.ts — Parses the deadlines URL search params into a view, status and filters
+src/app/(staff)/deadlines/_lib/parse-deadline-search.ts — Parses the deadlines URL search params into a view, status and filters; Date to check wins over Pending filing
 src/app/(staff)/deadlines/_lib/period-label.test.ts — test
 src/app/(staff)/deadlines/_lib/period-label.ts — "YA 2026" and "FY 2026" periods, also from YA and ANNUALLY period keys
 src/app/(staff)/deadlines/_lib/read-day-key.ts — A "YYYY-MM-DD" search param, or undefined when it is missing or malformed
@@ -215,6 +225,7 @@ src/app/(staff)/deadlines/_lib/responsibility-label.ts — The label for who fil
 src/app/(staff)/deadlines/_lib/short-filing-label.test.ts — test
 src/app/(staff)/deadlines/_lib/short-filing-label.ts — rule code to short name
 src/app/(staff)/deadlines/_lib/split-month.ts — "2026-11" to [2026, 11]
+src/app/(staff)/deadlines/_lib/status-labels.ts — The on-screen words for each deadline status
 src/app/(staff)/deadlines/_lib/to-table-row.ts — The fields a deadline list row needs, as the list service returns them
 
 ## src/app/(staff)/deadlines/actions

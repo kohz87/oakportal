@@ -203,13 +203,13 @@ describe("deadlines", () => {
     expect(gone.rows.some((r) => r.id === deadline.id)).toBe(false);
   });
 
-  it("shows every open deadline in the workload view, with an Unassigned lane", async () => {
+  it("shows every open deadline in the workload view, with a No owner lane", async () => {
     const { ctx, deadline } = await fixture();
     await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { operativeDueDate: new Date("2020-01-01T00:00:00.000Z") } });
     const workload = await getDeadlineWorkload(ctx, {});
     const total = workload.owners.reduce((sum, owner) => sum + owner.open, 0);
     expect(total).toBeGreaterThan(0);
-    expect(workload.owners.some((owner) => owner.ownerName === "Unassigned")).toBe(true);
+    expect(workload.owners.some((owner) => owner.ownerName === "No owner")).toBe(true);
   });
 
   it("lists only overdue open deadlines with overdue, and hides deadlines of deleted companies", async () => {

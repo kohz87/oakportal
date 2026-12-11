@@ -95,7 +95,7 @@ src/server/client-services/end-service-in-tx.ts — Ends a service and cancels i
 ## src/server/deadlines
 src/server/deadlines/assemble-deadline-rows.ts — Adds company, service, cycle and owner names to occurrence rows
 src/server/deadlines/assign-deadline-owner.ts — Sets the monitoring owner of an occurrence
-src/server/deadlines/build-deadline-where.ts — Owner means monitoringOwnerId
+src/server/deadlines/build-deadline-where.ts — Owner means monitoringOwnerId, or the company owner when none is set; ownerId=none means neither
 src/server/deadlines/close-deadline.ts — Closes an open deadline
 src/server/deadlines/count-overdue-deadlines.ts — Open deadlines due before today (Singapore)
 src/server/deadlines/deadline-timing.test.ts — Tests for deadlineTiming
@@ -126,7 +126,7 @@ src/server/deadlines/discard-proof-file.ts — Removes a proof file left behind 
 src/server/deadlines/close-deadline-with-proof.ts — Checks permission and status, stores the proof file, then closes the deadline; removes the file on failure
 src/server/deadlines/assert-proof-file-record-allowed.ts — Checks a stored file may serve as proof (uploader, type, not used elsewhere)
 src/server/deadlines/assert-proof-file-allowed.ts — Checks an uploaded proof file is non-empty, small enough and an allowed type
-src/server/deadlines/group-deadline-workload.test.ts — Sort tests
+src/server/deadlines/group-deadline-workload.test.ts — Sort tests, and the No owner lane label
 
 ## src/server/pipelines
 src/server/pipelines/ad-hoc-pipeline-name.ts — Holds tasks started by hand, without a pipeline

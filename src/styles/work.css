@@ -71,6 +71,7 @@ details[open]>.ver-sum::before{transform:rotate(45deg)}
 /* Deadlines: workload, calendar, matrix */
 .wl-list{display:flex;flex-direction:column;gap:14px}
 .wl-row{display:flex;flex-direction:column;gap:6px}
+a.wl-row,a.wl-row:hover{color:inherit;font-weight:inherit;text-decoration:none}a.wl-row:hover b{text-decoration:underline}
 .wl-head{display:flex;justify-content:space-between;gap:12px}
 .wl-count{color:var(--muted)}
 .bar>span.wl-split{display:flex;background:none;border-radius:4px;overflow:hidden}.wl-split>span{display:block;height:100%}.wl-split>span.wl-red{background:var(--red)}.wl-split>span.wl-rest{background:var(--ink)}

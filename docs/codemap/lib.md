@@ -542,6 +542,7 @@ src/lib/deadlines/is-business-day.ts — The one business-day test
 src/lib/deadlines/missing-deadline-input-error.ts — Raised when an expression needs a value the caller did not supply
 src/lib/deadlines/next-business-day.test.ts — Tests for nextBusinessDay
 src/lib/deadlines/next-business-day.ts — Longest run of non-business days the search walks
+src/lib/deadlines/no-owner.ts — The ownerId value for deadlines with no monitoring owner and no client owner
 src/lib/deadlines/normalize-milestone.ts — Parses one stored milestone
 src/lib/deadlines/normalize-milestones.ts — Parses every milestone of a version
 src/lib/deadlines/occurrence-for-cycle.ts — One occurrence per cycle
