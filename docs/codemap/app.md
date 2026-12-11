@@ -197,7 +197,8 @@ src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that l
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
 ## src/app/(staff)/acra
-src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case.
+src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data.
+src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data
 
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AcraTable.tsx — ACRA table; row action sits in a row More menu.
@@ -218,7 +219,8 @@ src/app/(staff)/actions/sign-out-action.ts — Server action: signs out (passing
 src/app/(staff)/actions/switch-workspace-action.ts — Server action: switches the active workspace (passes whether the session was opened with Microsoft, so switchWorkspace holds it to workspaces with Microsoft sign-in on)
 
 ## src/app/(staff)/communication
-src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log.
+src/app/(staff)/communication/page.tsx — Communication page: matched emails and the always-shown calls, meetings and notes log; the setup link is for people who may change connectors.
+src/app/(staff)/communication/page.test.tsx — Tests that the Communication setup link needs the right to change connectors
 
 ## src/app/(staff)/communication/_components
 src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
@@ -270,7 +272,7 @@ src/app/(staff)/companies/[id]/_components/AddressesCard.tsx — Card listing co
 src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit table; absolute When and Through by kind.
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
-src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill in the client head
+src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill, the deferred Sentroweb check and the SharePoint pill in the client head
 src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future; the SharePoint pill opens the linked folder.
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
@@ -295,7 +297,7 @@ src/app/(staff)/companies/[id]/_components/ProfileTab.tsx — Profile tab; the r
 src/app/(staff)/companies/[id]/_components/RemoveShareholderButton.tsx — Button that opens the remove-shareholder form
 src/app/(staff)/companies/[id]/_components/RemoveShareholderForm.tsx — Form to remove a shareholder
 src/app/(staff)/companies/[id]/_components/ScreeningTab.test.tsx — Tests for ScreeningTab
-src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: visible reason Run check is off, risk rating row.
+src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: Sentroweb comes after launch; people show Not run unless the company status is not Clear; risk rating row.
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
@@ -312,7 +314,7 @@ src/app/(staff)/companies/[id]/_components/audit-row-input.ts — Type of one au
 src/app/(staff)/companies/[id]/_components/company-tabs.test.ts — Tests for company-tabs
 src/app/(staff)/companies/[id]/_components/company-tabs.ts — The client page tabs and tab name check
 src/app/(staff)/companies/[id]/_components/company-verification-text.test.ts — Tests for the ACRA and BizFile verification text
-src/app/(staff)/companies/[id]/_components/company-verification-text.ts — Header badge, tooltip and profile subtitle saying whether ACRA or BizFile backs the company (ACRA's own status, dates), or Not verified or Not checked
+src/app/(staff)/companies/[id]/_components/company-verification-text.ts — Header badge, tooltip and profile subtitle saying whether ACRA or BizFile backs the company (ACRA's own status, dates), or Not verified or Not checked; the tooltip says Oakportal holds no ACRA data yet while that copy is empty
 src/app/(staff)/companies/[id]/_components/company-view.ts — Type of the company record the client page renders
 src/app/(staff)/companies/[id]/_components/form-error-text.ts — Message text from a form result
 src/app/(staff)/companies/[id]/_components/form-errors.ts — Field errors from a form result
@@ -338,7 +340,7 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx 
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; "Link a folder" when none (deferred control when SharePoint is not set up)
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; "Link a folder" when none (off, with the reason, when SharePoint is off or the person may not edit)
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
@@ -407,7 +409,7 @@ src/app/(staff)/companies/_components/FieldError.tsx — Error message under a f
 src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
 src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: people and addresses shared across clients
 src/app/(staff)/companies/_components/RepeatableRows.tsx — Card of rows the person adds and removes on the add-company form
-src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card
+src/app/(staff)/companies/_components/ScreeningKycCard.tsx — Screening and KYC side card; says when no screening has run yet
 src/app/(staff)/companies/_components/ShareholderRow.tsx — One shareholder row of the add-company form
 src/app/(staff)/companies/_components/CompanyFormFyeField.tsx — Year-end select with the required radios when it changes, and a reason box when it is cleared
 src/app/(staff)/companies/_components/CompanyStatusField.tsx — Status select with a confirm line saying what will stop or resume
@@ -415,6 +417,7 @@ src/app/(staff)/companies/_components/RelationshipsSection.tsx — Collapsible s
 src/app/(staff)/companies/_components/SharedAddressItem.tsx — Collapsible address row with linked company bullets
 src/app/(staff)/companies/_components/SharedPersonItem.tsx — Collapsible person row with bullets grouped by relationship and an Open contact link
 src/app/(staff)/companies/_components/CompanyFormCapitalFields.test.tsx — Checks paid-up capital and issued shares each show their star once the other is filled in
+src/app/(staff)/companies/_components/ScreeningKycCard.test.tsx — Tests None against No screening has run yet
 
 ## src/app/(staff)/companies/_lib
 src/app/(staff)/companies/_lib/blank-to-null.ts — Turns blank text into null
@@ -926,7 +929,8 @@ src/app/(staff)/documents/forms/[id]/drafts/[did]/actions/draft-reminder-actions
 src/app/(staff)/documents/forms/[id]/drafts/[did]/_lib/is-answered-value.ts — whether a draft answer holds something
 
 ## src/app/(staff)/documents/forms/[id]/responses/[rid]
-src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — relative submitted date
+src/app/(staff)/documents/forms/[id]/responses/[rid]/page.tsx — relative submitted date; the AI card setup link is for people who may change connectors
+src/app/(staff)/documents/forms/[id]/responses/[rid]/page.test.tsx — Tests that the AI setup link needs the right to change connectors
 
 ## src/app/(staff)/documents/forms/[id]/responses/[rid]/_components
 src/app/(staff)/documents/forms/[id]/responses/[rid]/_components/MarkReviewedButton.tsx — Mark-reviewed button
@@ -1551,7 +1555,8 @@ src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table tex
 src/app/(staff)/setup/audit/export/route.ts — CSV download of the filtered audit log
 
 ## src/app/(staff)/setup/backup
-src/app/(staff)/setup/backup/page.tsx — Restore from SharePoint fills the card width.
+src/app/(staff)/setup/backup/page.tsx — Backup and restore page; copying backups to SharePoint is shown as coming after launch.
+src/app/(staff)/setup/backup/page.test.tsx — Tests the SharePoint copy wording on the backup page
 
 ## src/app/(staff)/setup/backup/[id]/download
 src/app/(staff)/setup/backup/[id]/download/route.ts — downloads a completed backup
@@ -1670,15 +1675,17 @@ src/app/(staff)/setup/connectors/_components/ConnectorDefaultButton.tsx — make
 src/app/(staff)/setup/connectors/_components/ConnectorDrawer.tsx — configure and add drawer
 src/app/(staff)/setup/connectors/_components/ConnectorEnabledButton.tsx — switch on or off button
 src/app/(staff)/setup/connectors/_components/ConnectorFieldsByType.tsx — picks fields by type
-src/app/(staff)/setup/connectors/_components/ConnectorForm.tsx — configure form and test section
+src/app/(staff)/setup/connectors/_components/ConnectorForm.tsx — configure form and test section, with what the test does above Test
 src/app/(staff)/setup/connectors/_components/ConnectorGroupCard.tsx — card with the connector table
-src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row
+src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.tsx — one connector row, with a short line on what its Test does
 src/app/(staff)/setup/connectors/_components/ConnectorGroups.tsx — the grouped cards
 src/app/(staff)/setup/connectors/_components/ConnectorStatusPill.tsx — status and default pills
 src/app/(staff)/setup/connectors/_components/ConnectorTestButton.tsx — test button and result line; for email connectors a box to also send a test email to the signed-in person
 src/app/(staff)/setup/connectors/_components/ConnectorUsageCard.tsx — usage log table
 src/app/(staff)/setup/connectors/_components/AppRegistrationFields.tsx — tenant, client and client secret fields
 src/app/(staff)/setup/connectors/_components/CalendarFields.tsx — calendar switch and calendar name
+src/app/(staff)/setup/connectors/_components/ConnectorForm.test.tsx — Tests the test description above Test
+src/app/(staff)/setup/connectors/_components/ConnectorGroupRow.test.tsx — Tests the short test line on a connector row
 src/app/(staff)/setup/connectors/_components/Microsoft365Fields.tsx — Microsoft 365 fields in their five groups
 src/app/(staff)/setup/connectors/_components/SharedMailboxFields.tsx — shared mailbox address, send and read switches, look-back
 src/app/(staff)/setup/connectors/_components/SharePointSiteFields.tsx — optional SharePoint site and library
@@ -1696,6 +1703,8 @@ src/app/(staff)/setup/connectors/_components/connector-field-props.ts — props 
 src/app/(staff)/setup/connectors/_lib/build-connector-groups.ts — sorts connectors into the mockup's cards
 src/app/(staff)/setup/connectors/_lib/connector-field-keys.ts — the field keys of one connector type that show a message beside them
 src/app/(staff)/setup/connectors/_lib/connector-page-helpers.test.ts — URL state, form values, grouping tests
+src/app/(staff)/setup/connectors/_lib/describe-connector-test.test.ts — Tests what each connector test is said to do
+src/app/(staff)/setup/connectors/_lib/describe-connector-test.ts — Says before it runs where a connector test goes and whether it reads or writes
 src/app/(staff)/setup/connectors/_lib/field-value.ts — saved setting as input text
 src/app/(staff)/setup/connectors/_lib/planned-providers.ts — planned accounting providers
 src/app/(staff)/setup/connectors/_lib/purpose-model-text.ts — saved model for a purpose
@@ -2165,7 +2174,7 @@ src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps 
 
 ## SharePoint (Phase 9.3)
 src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, deferred control, linked folder with checked time, no link for a non-https address
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
 src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company

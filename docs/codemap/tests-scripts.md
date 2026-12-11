@@ -67,6 +67,7 @@ tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent dra
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
+tests/integration/has-acra-data.test.ts — Whether a workspace holds ACRA data: tenant scope and permission
 tests/integration/mailbox-connector-change.test.ts — saving the connector with another shared mailbox deletes the saved places of the old one
 tests/integration/mailbox-own-value-error.test.ts — the real database errors for a too-long message id and a NUL character are recognised as the message's own values
 tests/integration/mailbox-sent-copy.test.ts — the Sent Items copy of a client email sent from the app is linked to the row the send wrote: one Communication, with the Outlook link; one row for a send to two contacts; a separate Outlook mail with the same subject keeps its own row

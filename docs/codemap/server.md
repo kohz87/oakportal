@@ -5,6 +5,7 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 ## src/server/acra
 src/server/acra/find-client-company-ids.ts — Service: maps UENs that already belong to live companies to their ids (needs companies:read)
 src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA sync state
+src/server/acra/has-acra-data.ts — Service: whether the workspace holds any ACRA data (needs acra:read)
 src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
 src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix
@@ -99,11 +100,11 @@ src/server/companies/create-company.ts — Service: creates a company with optio
 src/server/companies/end-officer.ts — Service: ends an officer's appointment
 src/server/companies/find-company-clash.ts — The reason a new company cannot use this UEN or name (live, recycle bin, same name), or null
 src/server/companies/get-company.ts — Service: one company with related records and owner name; linked contacts (names, primary email and phone) only with contacts:read, else a count
-src/server/companies/get-screening-summary.ts — possible-match companies and high-risk count for the Screening and KYC card
+src/server/companies/get-screening-summary.ts — possible-match companies, high-risk count and whether any screening has run, for the Screening and KYC card
 src/server/companies/id-number-fields.ts — Turns a plain ID number into the stored encrypted, hash, prefix and last-four columns
 src/server/companies/list-companies.ts — Service: lists companies with filters, paging and stage counts
 src/server/companies/load-acra-prefill.ts — Reads the local ACRA mirror (no network) to prefill a new company, only for a caller with acra:read
-src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; a source the person may not read is marked not checked
+src/server/companies/load-company-verification.ts — Whether an ACRA record (with ACRA's own status) or a saved BizFile backs a company, with dates; marks an unreadable source not checked and an empty ACRA copy
 src/server/companies/merge-company-proposal.ts — Merges the agent values over the ACRA prefill and lists which keys came from ACRA
 src/server/companies/pick-fields.ts — Picks named fields from a row for audit snapshots
 src/server/companies/pick-primary-details.test.ts — Tests for pick-primary-details

@@ -47,6 +47,21 @@ describe("client list services used by the mockup layout", () => {
     expect(summary.highRiskCount).toBe(1);
   });
 
+  it("says screening has run only once a live company of this workspace has a screening date", async () => {
+    const { ctx } = await tenant("co-screened");
+    const other = await tenant("co-screened-other");
+    const live = await createCompany(ctx, { uen: "202699103K", name: "Meranti Bio Labs" });
+    const gone = await createCompany(ctx, { uen: "202699104K", name: "Kopi Lane Holdings" });
+    const theirs = await createCompany(other.ctx, { uen: "202699105K", name: "Teh Tarik Trading" });
+    const screenedAt = new Date("2026-12-01T00:00:00Z");
+    await db.company.update({ where: { id: live.id }, data: { screeningStatus: "Clear" } });
+    await db.company.update({ where: { id: gone.id }, data: { screenedAt, deletedAt: screenedAt } });
+    await db.company.update({ where: { id: theirs.id }, data: { screenedAt } });
+    expect((await getScreeningSummary(ctx)).screened).toBe(false);
+    await db.company.update({ where: { id: live.id }, data: { screenedAt } });
+    expect((await getScreeningSummary(ctx)).screened).toBe(true);
+  });
+
   it("refuses the screening summary without companies:read", async () => {
     const { ctx } = await tenant("co-screen-deny", [["contacts", "READ"]]);
     await expect(getScreeningSummary(ctx)).rejects.toBeInstanceOf(PermissionError);

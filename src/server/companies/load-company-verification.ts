@@ -1,6 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { hasPermission } from "@/lib/permissions/has-permission";
+import { hasAcraData } from "@/server/acra/has-acra-data";
 
 export type CompanyVerification = {
   /** The ACRA record with the company's UEN: ACRA's own status and the date its data is from. Null when there is none. */
@@ -9,6 +10,8 @@ export type CompanyVerification = {
   bizfile: { at: Date } | null;
   /** False when the person may not read that source, so "no match" would be a guess. */
   checked: { acra: boolean; bizfile: boolean };
+  /** True only when the person may read ACRA and Oakportal holds no ACRA data. */
+  acraEmpty?: boolean;
 };
 
 // Where a company's details are backed by data: an ACRA record with the same UEN, or a BizFile import saved to the company.
@@ -27,9 +30,11 @@ export async function loadCompanyVerification(ctx: Ctx, company: { id: string; u
         })
       : null,
   ]);
+  const acraEmpty = canAcra && !acra && !(await hasAcraData(ctx));
   return {
     acra: acra ? { entityStatus: acra.entityStatus, dataAsOf: acra.dataAsOf } : null,
     bizfile: bizfile ? { at: bizfile.decidedAt ?? bizfile.createdAt } : null,
     checked: { acra: canAcra, bizfile: canIntake },
+    ...(acraEmpty ? { acraEmpty: true } : {}),
   };
 }
