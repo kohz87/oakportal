@@ -16,6 +16,8 @@ export interface AnswerField {
   mapTo: MappingTarget | null;
   isIdNumber: boolean;
   condition: FieldCondition | null;
+  /** The person filling in cannot change it, so it never blocks them. */
+  isReadOnly?: boolean;
 }
 
 // A text answer, a list of choices or uploaded file ids, or null when nothing was answered.

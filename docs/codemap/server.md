@@ -733,7 +733,7 @@ src/server/forms/save-option-preset.ts — Creates a reusable option list, or re
 src/server/forms/schemas.ts — Zod schemas for the forms services
 src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
 src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
-src/server/forms/set-form-status.ts — Moves a form between draft, published and archived
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish unsupported conditions
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
 src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
 src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
@@ -751,7 +751,7 @@ src/server/forms/update-form-settings.ts — Changes the name, description and t
 src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
 src/server/forms/validate-field-answer.ts — Checks one answer against its field
 src/server/forms/validate-form-answers.test.ts — Tests for answer validation
-src/server/forms/validate-form-answers.ts — Checks every visible answer against its field
+src/server/forms/validate-form-answers.ts — Checks every visible answer against its field; a read-only question never blocks
 src/server/forms/validate-list-answer.ts — Checks an answer that is a list of strings (check boxes, file ids): blanks dropped, choices must be on the list
 src/server/forms/verify-upload-answers.ts — Checks that a file answer names only files this form stored for that question and not yet used
 src/server/forms/write-field-positions.ts — Type of the scoped transaction client that sets question positions
@@ -1127,7 +1127,7 @@ src/server/recycle-bin/purge-generated-documents.ts — hard-deletes old unrefer
 src/server/recycle-bin/purge-template-partials.ts — hard-deletes old unused partials
 src/server/recycle-bin/restore-contact.ts — restores a deleted, non-merged contact
 src/server/recycle-bin/restore-deleted-item.ts — restore dispatcher for the bin
-src/server/recycle-bin/restore-form.ts — restores a deleted form
+src/server/recycle-bin/restore-form.ts — restores a deleted form, refusing a name another form has
 src/server/recycle-bin/restore-generated-document.ts — restores a deleted generated document
 src/server/recycle-bin/restore-partial.ts — restores an archived partial
 src/server/recycle-bin/restore-template.ts — restores an archived template, active again
@@ -2027,6 +2027,9 @@ src/server/forms/attachment-names.test.ts — test for the attachment names
 src/server/forms/attachment-names.ts — Names a response's attached files after their question, numbering look-alikes
 src/server/forms/given-company-name.test.ts — test for the typed company name
 src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
+src/server/forms/has-unsupported-condition.test.ts — Test: imported condition shapes are flagged; empty and supported ones are not
+src/server/forms/has-unsupported-condition.ts — True when a stored condition is one Oakportal cannot apply
+src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one)
 src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
 src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
@@ -2065,6 +2068,7 @@ src/server/updates/update-permissions.test.ts — Tests: Check now needs the per
 src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Property tests for the same-origin rule with and without Sec-Fetch-Site (fixed bug)
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
+src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker
 src/server/esigning/effective-envelope-status.bugs.test.ts — Property test that only live overdue envelopes read Expired (fixed bugs)
 src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
 src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)

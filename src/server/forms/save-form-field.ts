@@ -18,7 +18,8 @@ import type { MappingTarget } from "./mapping-targets";
 
 // Saves the whole question panel as one change: wording, requirement, choices, condition, record mapping and option list.
 // Every rule is checked before anything is written and the write is one update, so a refused save leaves the question as it
-// was. A chosen option list replaces the typed choices.
+// was. A chosen option list replaces the typed choices. The stored options are written only when the person changed the
+// choices, mapping or list, so options this panel cannot show (an imported list) survive every other edit.
 export async function saveFormField(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(saveFormFieldSchema, input);
   await requirePermission(ctx, "forms", "update");
@@ -32,6 +33,16 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
     assertConditionOrder(rows.map((row) => ({ key: row.key, position: row.position, condition: row.id === field.id ? data.condition ?? null : parseFieldCondition(row.condition) })));
   }
 
+  const choicesChanged = data.choices !== undefined && JSON.stringify(data.choices) !== JSON.stringify(current.choices);
+  const listChanged = data.presetId !== undefined && (data.presetId !== null || current.presetId !== null);
+  const mappingChanged = data.mapTo !== undefined && data.mapTo !== current.mapTo;
+  const optionsChanged = choicesChanged || listChanged || mappingChanged;
+  // An imported list is a bare array; a mapping has nowhere to go beside it, so saving one alone would drop the list.
+  if (mappingChanged && !choicesChanged && !data.presetId && Array.isArray(field.options) && field.options.length > 0) {
+    const message = "This question has imported choices that a record mapping would erase, so it cannot be mapped yet.";
+    throw new ValidationError(message, { mapTo: [message] });
+  }
+
   let choices = data.choices ?? current.choices;
   let presetId = data.presetId === undefined ? current.presetId : data.presetId;
   if (data.presetId) {
@@ -40,7 +51,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
     choices = readPresetOptions(preset.options);
     presetId = preset.id;
   }
-  const choiceProblem = data.choices === undefined && !data.presetId ? null : choiceCountMessage(field.type, choices);
+  const choiceProblem = !choicesChanged && !data.presetId ? null : choiceCountMessage(field.type, choices);
   if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
 
   const mapTo = (data.mapTo === undefined ? current.mapTo : data.mapTo) as MappingTarget | null;
@@ -58,7 +69,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
       data: {
         label: data.label,
         isRequired: data.isRequired,
-        options: toFieldOptionsJson({ choices, mapTo, presetId }),
+        options: optionsChanged ? toFieldOptionsJson({ choices, mapTo, presetId }) : undefined,
         condition: data.condition === undefined ? undefined : toJsonOrDbNull(data.condition),
       },
     });

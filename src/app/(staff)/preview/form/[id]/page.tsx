@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PreviewBanner } from "@/components/public/PreviewBanner";
-import { PageHead } from "@/components/ui";
+import { FieldWarning, PageHead } from "@/components/ui";
+import { unsupportedConditionsText } from "@/app/(staff)/documents/forms/_lib/unsupported-conditions-text";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { PreviewFormPages } from "../../_components/PreviewFormPages";
@@ -38,6 +39,7 @@ export default async function Page({
           Clients cannot open this form yet because it is not published.
         </p>
       ) : null}
+      <FieldWarning>{unsupportedConditionsText(preview.unsupportedConditionCount)}</FieldWarning>
       <div className="pv-stage">
         <PreviewFormPages form={preview.form} />
       </div>

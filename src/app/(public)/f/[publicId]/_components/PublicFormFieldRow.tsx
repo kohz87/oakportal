@@ -1,3 +1,4 @@
+import { FieldWarning } from "@/components/ui";
 import type { PublicFormField } from "@/server/forms/public/public-form-view";
 import { isStaticField } from "@/server/forms/public/static-field-types";
 import { PublicFormControl } from "./PublicFormControl";
@@ -16,12 +17,21 @@ export interface PublicFormFieldRowProps {
   error?: string | null;
   /** True for the first wrong question: it takes focus when the page opens. */
   focusFirst?: boolean;
+  /** A note for staff shown under the question (the staff preview only). */
+  warning?: string | null;
 }
 
 // One question: its label and help text, then the control for its type.
-export function PublicFormFieldRow({ field, value, storedName, uploadUrl, hasStoredId = false, error = null, focusFirst = false }: PublicFormFieldRowProps) {
+export function PublicFormFieldRow({ field, value, storedName, uploadUrl, hasStoredId = false, error = null, focusFirst = false, warning = null }: PublicFormFieldRowProps) {
   if (field.type === "HIDDEN") return null;
-  if (isStaticField(field.type)) return <PublicFormStaticBlock field={field} />;
+  if (isStaticField(field.type)) {
+    return (
+      <>
+        <PublicFormStaticBlock field={field} />
+        <FieldWarning>{warning}</FieldWarning>
+      </>
+    );
+  }
   const id = publicFieldId(field.key);
   const aria = publicFieldAria(id, error, focusFirst);
   const choice = field.type === "SINGLE_CHOICE" || field.type === "MULTIPLE_CHOICE";
@@ -59,6 +69,7 @@ export function PublicFormFieldRow({ field, value, storedName, uploadUrl, hasSto
           {error}
         </p>
       ) : null}
+      <FieldWarning>{warning}</FieldWarning>
     </div>
   );
 }

@@ -1,0 +1,18 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { EditableField } from "../_lib/editable-field";
+import { BuilderFieldRow } from "./BuilderFieldRow";
+
+vi.mock("./FieldEditDrawer", () => ({ FieldEditDrawer: () => null }));
+
+const base: EditableField = { id: "f1", key: "dormant_details", label: "Dormant details", type: "SHORT_TEXT", isRequired: false, choices: [], mapTo: null, presetId: null, condition: null };
+
+describe("BuilderFieldRow", () => {
+  it("marks a question whose imported condition is not applied", () => {
+    const html = renderToStaticMarkup(<BuilderFieldRow formId="form" field={{ ...base, conditionUnsupported: true }} isFirst isLast earlierFields={[]} presets={[]} />);
+    expect(html).toContain("Condition not applied");
+  });
+  it("has no such mark on an ordinary question", () => {
+    expect(renderToStaticMarkup(<BuilderFieldRow formId="form" field={base} isFirst isLast earlierFields={[]} presets={[]} />)).not.toContain("Condition not applied");
+  });
+});

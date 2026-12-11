@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHead, Pill } from "@/components/ui";
+import { FieldWarning, PageHead, Pill } from "@/components/ui";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { loadDefaultConnector } from "@/server/connectors/load-default-connector";
 import { parseFormSettings } from "@/server/forms/public/form-settings";
@@ -18,6 +18,7 @@ import { FormTabNav } from "../../_components/FormTabNav";
 import { fieldCountText } from "../../_lib/field-count-text";
 import { FORM_STATUS_LABEL, formStatusTone } from "../../_lib/form-status-tone";
 import { readTab } from "../../_lib/read-tab";
+import { unsupportedConditionsText } from "../../_lib/unsupported-conditions-text";
 import { BuilderFieldList } from "./_components/BuilderFieldList";
 import { BuilderResponsesPanel } from "./_components/BuilderResponsesPanel";
 import { AddFieldButton } from "./_components/AddFieldButton";
@@ -67,6 +68,7 @@ export default async function Page(props: { params: Promise<{ id: string }>; sea
         }
       />
       <FormTabNav items={tabs} active={tab} />
+      <FieldWarning>{unsupportedConditionsText(fields.filter((field) => field.conditionUnsupported).length)}</FieldWarning>
       {tab === "builder" ? (
         <div className="row">
           <section className="card grow">

@@ -1,5 +1,6 @@
 import type { FormField } from "@/generated/prisma/client";
 import { readFieldOptions } from "@/server/forms/field-options";
+import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-condition";
 import { parseFieldCondition } from "@/server/forms/parse-field-condition";
 import type { EditableField } from "./editable-field";
 
@@ -16,5 +17,7 @@ export function toEditableField(field: FormField): EditableField {
     mapTo: options.mapTo,
     presetId: options.presetId,
     condition: parseFieldCondition(field.condition),
+    inputType: field.inputType,
+    conditionUnsupported: hasUnsupportedCondition(field.condition),
   };
 }
