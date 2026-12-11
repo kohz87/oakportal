@@ -385,8 +385,9 @@ src/app/(staff)/setup/calendar/_components/HolidayRow.tsx — One holiday: its n
 src/app/(staff)/setup/calendar/_components/ImportHolidaysButton.tsx — Loads the built-in Singapore public holiday list into the calendar and reports the result
 src/app/(staff)/setup/calendar/_components/PublicHolidayCard.tsx — Where the public holidays come from, and how many this calendar holds from that list
 src/app/(staff)/setup/calendar/_components/RemoveHolidayButton.tsx — Button that removes a manual holiday, after a confirmation dialog
-src/app/(staff)/setup/calendar/_components/WeekendDaysCard.tsx — Card to choose the weekend days of a calendar
+src/app/(staff)/setup/calendar/_components/WeekendDaysCard.tsx — Weekend-day chips with an explicit Save that confirms how many open deadlines will move
 src/app/(staff)/setup/calendar/_components/YearChips.tsx — "Other years" links under the holiday list
+src/app/(staff)/setup/calendar/_components/WeekendDaysCard.test.tsx — Test: chips save nothing until the confirmed Save
 
 ## src/app/(staff)/setup/calendar/_lib
 src/app/(staff)/setup/calendar/_lib/calendar-href.test.ts — Tests for calendarHref
@@ -400,6 +401,8 @@ src/app/(staff)/setup/calendar/_lib/parse-weekend-days.ts — Chip values back t
 src/app/(staff)/setup/calendar/_lib/pick-holiday-year.test.ts — Tests for pickHolidayYear
 src/app/(staff)/setup/calendar/_lib/pick-holiday-year.ts — The year to show
 src/app/(staff)/setup/calendar/_lib/weekend-day-options.ts — Weekday chips, Monday first
+src/app/(staff)/setup/calendar/_lib/weekend-move-text.ts — The confirmation sentence for how many open deadlines will move
+src/app/(staff)/setup/calendar/_lib/weekend-move-text.test.ts — Test: the confirmation sentence for none, one and many
 
 ## src/app/(staff)/setup/calendar/actions
 src/app/(staff)/setup/calendar/actions/add-holiday-action.ts — Adds a manual holiday to a calendar
@@ -408,6 +411,7 @@ src/app/(staff)/setup/calendar/actions/create-calendar-action.ts — Creates a S
 src/app/(staff)/setup/calendar/actions/import-public-holidays-action.ts — Loads the Singapore public holidays into a calendar
 src/app/(staff)/setup/calendar/actions/remove-holiday-action.ts — Removes a holiday from a calendar
 src/app/(staff)/setup/calendar/actions/update-weekend-days-action.ts — Saves the weekend days of a calendar
+src/app/(staff)/setup/calendar/actions/preview-weekend-days-action.ts — Server action: how many open deadlines a weekend-day change would move
 
 ## src/app/(staff)/setup/catalog
 src/app/(staff)/setup/catalog/page.tsx — Service catalog: families with their variants, scope of work and default fees, with a search over families and variants
@@ -424,8 +428,9 @@ src/app/(staff)/setup/catalog/_components/FeeTemplateForm.tsx — add or change 
 src/app/(staff)/setup/catalog/_components/ParameterField.tsx — One parameter default input, shaped by the parameter type
 src/app/(staff)/setup/catalog/_components/VariantForm.tsx — Form to create or edit a service variant
 src/app/(staff)/setup/catalog/_components/VariantFormDialog.tsx — Variant form dialog; an Edit dialog also holds extras (rules, fee, archive)
-src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording and Edit; rules, fee and archive sit inside Edit
+src/app/(staff)/setup/catalog/_components/VariantRow.tsx — Variant row with Edit wording (its scope partial, else the list) and Edit; rules, fee and archive sit inside Edit
 src/app/(staff)/setup/catalog/_components/VariantRulesDialog.tsx — Dialog listing and managing the rules attached to a variant
+src/app/(staff)/setup/catalog/_components/VariantRow.test.tsx — Test: Edit wording opens the scope partial
 
 ## src/app/(staff)/setup/catalog/_lib
 src/app/(staff)/setup/catalog/_lib/cadence-label.test.ts — Tests for cadenceLabel
@@ -484,8 +489,8 @@ src/app/(staff)/setup/rules/_components/PreviewDatesCard.tsx — Card that previ
 src/app/(staff)/setup/rules/_components/PreviewResults.tsx — The dates the preview produced, one block per cycle
 src/app/(staff)/setup/rules/_components/PublishRuleButton.tsx — Button that publishes a rule draft
 src/app/(staff)/setup/rules/_components/RecurrenceFields.tsx — How often the rule repeats
-src/app/(staff)/setup/rules/_components/RuleDetail.tsx — right-hand rule detail card: authority, due date, recurrence, applies to, with Edit and Preview impact
-src/app/(staff)/setup/rules/_components/RuleList.tsx — left rule list
+src/app/(staff)/setup/rules/_components/RuleDetail.tsx — right-hand rule detail card: authority, due date, how often, applies to, with Edit and Preview impact
+src/app/(staff)/setup/rules/_components/RuleList.tsx — left rule list with published and draft pills
 src/app/(staff)/setup/rules/_components/RulePageBody.tsx — Body of the rule page: published version, draft and history
 src/app/(staff)/setup/rules/_components/RuleSummaryCard.tsx — The facts about a rule that do not change with each draft
 src/app/(staff)/setup/rules/_components/StartDraftButton.tsx — Opens a draft of the published version so it can be edited
@@ -689,6 +694,7 @@ src/app/(staff)/pipelines/_lib/stage-chart-line.test.ts — Tests for the chart 
 src/app/(staff)/pipelines/actions/add-stage-chip-action.ts — Adds a stage from a chip, opening a draft first when none exists
 src/app/(staff)/setup/rules/_components/PreviewImpactButton.tsx — Preview impact modal listing open deadlines a rule change would recalculate
 src/app/(staff)/setup/rules/_components/ImpactRow.tsx — One impact row
+src/app/(staff)/setup/rules/_components/rule-wording.test.tsx — Test: no rule codes on screen, "How often", and the draft pill
 src/app/(staff)/setup/rules/_lib/to-impact-rows.ts — Text for the rule impact rows
 src/app/(staff)/setup/rules/_lib/to-impact-rows.test.ts — Tests for the impact rows
 src/app/(staff)/tasks/[id]/_lib/can-mark-failed.ts — Whether a task can be marked failed

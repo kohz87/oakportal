@@ -29,7 +29,13 @@ export type ServicePlan = {
 
 // Builds one service's cycle and deadline plan from the current company facts, calendar and rule rows. Reads only.
 // Pass `draftRules` to plan with rule rows that are not saved yet (a dry run for a service that has none).
-export async function planServiceDeadlines(ctx: Ctx, clientServiceId: string, draftRules?: (PlanRuleRow & { enabled: boolean })[]): Promise<ServicePlan> {
+// Pass `weekendOverride` to see the dates if that calendar had other weekend days; it only matters when that calendar drives the plan.
+export async function planServiceDeadlines(
+  ctx: Ctx,
+  clientServiceId: string,
+  draftRules?: (PlanRuleRow & { enabled: boolean })[],
+  weekendOverride?: { calendarId: string; weekendDays: number[] },
+): Promise<ServicePlan> {
   const scoped = getScopedDb(ctx);
   const service = await scoped.clientService.findFirst({ where: { id: clientServiceId, deletedAt: null } });
   if (!service) throw new NotFoundError("Service not found.");
@@ -66,7 +72,7 @@ export async function planServiceDeadlines(ctx: Ctx, clientServiceId: string, dr
   }
   const planned = buildCyclePlan({
     periodsByRule,
-    weekendDays: calendar.weekendDays,
+    weekendDays: weekendOverride && calendar.calendarId === weekendOverride.calendarId ? weekendOverride.weekendDays : calendar.weekendDays,
     calendarRevision: calendar.revision,
     window: { start: service.startDate, end: horizonEnd },
     rules: rules.map((r) => ({ ruleId: r.ruleId, parameterValues: asRecord(r.parameterValues) })),

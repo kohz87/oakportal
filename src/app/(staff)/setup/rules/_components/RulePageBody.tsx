@@ -39,14 +39,13 @@ export function RulePageBody({ view, presets }: RulePageBodyProps) {
         subtitle={codeLabel(rule.code) + " · " + authority}
         actions={
           draft ? (
-            <PublishRuleButton ruleId={rule.id} code={rule.code} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
+            <PublishRuleButton ruleId={rule.id} ruleName={rule.name} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
           ) : null
         }
       />
       <div className="row">
         <div className="side-col rule-side">
           <RuleSummaryCard
-            code={rule.code}
             authority={authority}
             recurrenceLabel={describeRecurrence(recurrenceDraftOf(shown?.recurrence))}
             appliesTo={describeApplicability(shown?.applicability)}

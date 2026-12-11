@@ -50,7 +50,7 @@ export function RuleDetail({ row, view, impact }: RuleDetailProps) {
         pairs={[
           ["Authority", row.authority],
           ["Due date", row.plainRule],
-          ["Recurrence", describeRecurrence(recurrenceDraftOf(shown?.recurrence))],
+          ["How often", describeRecurrence(recurrenceDraftOf(shown?.recurrence))],
           ["Applies to", describeApplicability(shown?.applicability)],
           ["Business-day adjustment", describeBusinessDay(shown?.milestones ?? [])],
         ]}
@@ -71,7 +71,7 @@ export function RuleDetail({ row, view, impact }: RuleDetailProps) {
       </div>
       {draft ? (
         <div className="acts">
-          <PublishRuleButton ruleId={rule.id} code={rule.code} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
+          <PublishRuleButton ruleId={rule.id} ruleName={rule.name} draftRevision={draft.draftRevision} nextVersion={nextVersion} />
         </div>
       ) : null}
     </section>

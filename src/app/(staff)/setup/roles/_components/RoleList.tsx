@@ -24,7 +24,7 @@ export function RoleList({ roles, selectedId }: RoleListProps) {
               {role.isSystem ? <span className="role-s">System</span> : null}
             </span>
             <span>
-              {role.permissionCount} permissions · {role.resourceCount} {role.resourceCount === 1 ? "resource" : "resources"}
+              {role.permissionCount} permissions · {role.resourceCount} {role.resourceCount === 1 ? "module" : "modules"}
             </span>
           </Link>
         );

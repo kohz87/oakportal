@@ -71,4 +71,10 @@ describe("audit page", () => {
     expect(html).not.toContain("No audit entries match");
     expect(html).toMatch(/href="\/setup\/audit\?actor=Mei"[^>]*>Back to page 1</);
   });
+
+  it("leaves the CSV limit note to the Export menu, even past the limit", async () => {
+    vi.mocked(listAuditLog).mockResolvedValueOnce({ rows: [], total: 5848, page: 1, pageSize: 50, pageCount: 117 });
+    const html = await render({});
+    expect(html).not.toContain("CSV export holds");
+  });
 });

@@ -30,8 +30,9 @@ src/app/(auth)/change-password/actions/blank-password-errors.ts — A message fo
 src/app/(auth)/change-password/actions/blank-password-errors.test.ts — Tests for blankPasswordErrors
 
 ## src/app/(auth)/forgot-password
-src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; always shows "sent"
+src/app/(auth)/forgot-password/ForgotPasswordForm.tsx — Email form; says what happened, and that an admin has the link when email is off
 src/app/(auth)/forgot-password/page.tsx — Forgot-password page
+src/app/(auth)/forgot-password/ForgotPasswordForm.test.tsx — Test: email-off wording appears once
 
 ## src/app/(auth)/forgot-password/actions
 src/app/(auth)/forgot-password/actions/request-reset-action.ts — Server action: requests reset email without revealing accounts
@@ -1565,14 +1566,15 @@ src/app/(staff)/score/questions/export/markdown/route.ts — GET download of the
 
 ## src/app/(staff)/setup/audit
 src/app/(staff)/setup/audit/page.tsx — KPI tiles that link from a clean filter, the Filtered by chips and the audit table.
-src/app/(staff)/setup/audit/page.test.tsx — Tests for the tile links, filter chips and empty words
+src/app/(staff)/setup/audit/page.test.tsx — Tests for the tile links, filter chips, empty words and no CSV note on the page
 
 ## src/app/(staff)/setup/audit/_components
 src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
-src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV and the extra filters.
+src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV, its row limit note and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
 src/app/(staff)/setup/audit/_components/AuditSourceChips.tsx — source chips as links
 src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; its empty words name the active filters
+src/app/(staff)/setup/audit/_components/AuditFilterBar.test.tsx — Test: the CSV limit note and the channel names
 
 ## src/app/(staff)/setup/audit/_lib
 src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
@@ -1650,7 +1652,7 @@ src/app/(staff)/setup/backup/import/_components/ImportNowForm.tsx — password, 
 src/app/(staff)/setup/backup/import/_components/ImportNowForm.test.tsx — Tests: each import error lands under its own box or on a line of its own
 src/app/(staff)/setup/backup/import/_components/ImportProgressPanel.tsx — running progress.
 src/app/(staff)/setup/backup/import/_components/ImportRecordCard.tsx — the latest import's card.
-src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill.
+src/app/(staff)/setup/backup/import/_components/ImportStatusPill.tsx — status pill; "File removed" for a waiting import whose file is gone.
 src/app/(staff)/setup/backup/import/_components/ImportUploadForm.tsx — upload form.
 src/app/(staff)/setup/backup/import/_components/PickStagedFileButton.tsx — "Use this file" button.
 src/app/(staff)/setup/backup/import/_components/PreviewForm.tsx — password and preview form.
@@ -1757,6 +1759,7 @@ src/app/(staff)/setup/connectors/actions/test-connector-action.ts — run a test
 
 ## src/app/(staff)/setup/mcp
 src/app/(staff)/setup/mcp/page.tsx — MCP tools, agent tokens, Score connection and Score triggers
+src/app/(staff)/setup/mcp/page.test.tsx — Test: the tools subtitle and the tool calls tile
 
 ## src/app/(staff)/setup/mcp/_components
 src/app/(staff)/setup/mcp/_components/AgentTile.tsx — connected agent tile with Revoke
@@ -1806,9 +1809,10 @@ src/app/(staff)/setup/partials/page.tsx — extra foot line removed
 
 ## src/app/(staff)/setup/partials/[id]
 src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children
+src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open
 
 ## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor; its details "…" sits at the end of the format toolbar
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
 
 ## src/app/(staff)/setup/partials/[id]/actions
@@ -1836,6 +1840,7 @@ src/app/(staff)/setup/roles/_components/RenameRoleForm.tsx — rename form
 src/app/(staff)/setup/roles/_components/RoleCardHeader.tsx — role title, rename and delete
 src/app/(staff)/setup/roles/_components/RoleList.tsx — role list links
 src/app/(staff)/setup/roles/_components/RolePermissionEditor.tsx — permission matrix form with Save
+src/app/(staff)/setup/roles/_components/RoleList.test.tsx — Test: module counts
 
 ## src/app/(staff)/setup/roles/_lib
 src/app/(staff)/setup/roles/_lib/matrix-columns.ts — the five action columns
@@ -1853,11 +1858,13 @@ src/app/(staff)/setup/templates/page.tsx — Templates list: search, category an
 src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count and empty words
 
 ## src/app/(staff)/setup/templates/[id]
-src/app/(staff)/setup/templates/[id]/page.tsx — template editor page (replaces nothing; new route)
+src/app/(staff)/setup/templates/[id]/page.tsx — template editor page; Preview PDF and Save sit in the page head
+src/app/(staff)/setup/templates/[id]/page.test.tsx — Test: Save sits in the page head and submits the form
 
 ## src/app/(staff)/setup/templates/[id]/_components
-src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor and Save
+src/app/(staff)/setup/templates/[id]/_components/TemplateEditor.tsx — template form with the editor; its Save is in the page head
 src/app/(staff)/setup/templates/[id]/_components/WordTemplateCard.tsx — A Word template's file: what it is, a Download Word file link, and (for people who may change templates) Replace Word file. Word templates are never edited in the app.
+src/app/(staff)/setup/templates/[id]/_components/TemplateSaveButton.tsx — Page-head Save button that submits the template form
 
 ## src/app/(staff)/setup/templates/[id]/actions
 src/app/(staff)/setup/templates/[id]/actions/replace-word-file-action.ts — Replaces a Word template's Word file with the uploaded .docx. The result says how many fields the new file has, and what in it Oakportal cannot fill yet.
@@ -1870,7 +1877,7 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
 src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right
-src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the "Click a row to: Use template | Edit template" switch and the empty words
+src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the row-click switch, the empty words and the category pill
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
@@ -1979,6 +1986,7 @@ src/app/(staff)/documents/vault/_lib/vault-update-input.test.ts — Tests for va
 src/app/(staff)/documents/vault/_lib/vault-update-input.ts — Builds the partial update from only the fields a vault form posted
 src/app/(staff)/setup/audit/_lib/audit-action-label.test.ts — Tests for the short audit action labels (whole-word matching)
 src/app/(staff)/setup/audit/_lib/audit-action-tone.test.ts — Tests for it
+src/app/(staff)/setup/audit/_lib/to-audit-row-view.test.ts — Test: the standard date-time format
 src/app/(public)/f/[publicId]/seen/route.ts — GET route the public form page loads as a one-pixel image; counts one view per browser session.
 src/app/(staff)/communication/_lib/communication-from.ts — Who a logged communication shows as From (staff name for outbound, address for inbound)
 src/app/(staff)/communication/_lib/channel-slug.test.ts — Tests for channelSlug
@@ -2044,6 +2052,7 @@ src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run an
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard
 src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
 src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
 src/app/(public)/not-found.tsx — Public "link not valid" page.
@@ -2167,6 +2176,7 @@ src/app/(staff)/contacts/_lib/contact-purposes.ts — The purposes the Finance a
 ## template files restore
 src/app/(staff)/setup/backup/import/actions/restore-template-files-action.ts — Restore template files server action.
 src/app/(staff)/setup/backup/import/_components/RestoreTemplateFilesForm.tsx — Password form to restore missing template files.
+src/app/(staff)/setup/backup/import/_components/ImportRecordCard.test.tsx — Test: the pill when the file has been removed
 src/app/(staff)/money/billing/_lib/billing-sort-keys.ts — The billing columns that sort the list, and the page size
 src/app/(staff)/money/billing/_lib/billing-sort-value.ts — What a billing row sorts on under a column key (words shown, day keys, cents)
 src/app/(staff)/money/billing/_lib/billing-totals-text.test.ts — Tests the billing amount totals
@@ -2210,7 +2220,9 @@ src/app/(staff)/setup/about/_lib/check-toast-text.ts — what the Check now toas
 src/app/(staff)/setup/about/actions/check-updates-action.test.ts — Tests: the Check now action refuses without the permission
 src/app/(staff)/setup/about/actions/check-updates-action.ts — Check now server action
 src/app/(staff)/_shared/form-summary-lines.bugs.test.ts — Property tests that form summary lines never repeat or lose a message (fixed bugs)
+src/app/(staff)/_shared/SystemNoticeStrip.test.tsx — Test: notice structure and the styles that stop its text being squeezed
 src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps an email typed before the page finished loading
+src/app/(auth)/login/page.test.tsx — Test: email-off wording on sign-in
 
 ## SharePoint (Phase 9.3)
 src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address

@@ -31,6 +31,13 @@
 .home-score-head b{display:block;font-size:15px}
 .home-score-head span{font-size:13.5px;color:var(--muted)}
 .home-score-head a{font-size:13.5px}
+/* A notice with a button: wide enough to stack two notices on a tablet, and on a phone the button drops below the text. */
+.home-score-head:has(>.btn){flex-basis:380px}
+@media(max-width:600px){
+  .home-score-head:has(>.btn){flex-wrap:wrap}
+  .home-score-head:has(>.btn)>.flex-fill{flex:1 1 calc(100% - 42px)}
+  .home-score-head>.btn{margin-left:42px}
+}
 .smk.home-strip-mark{width:32px;height:32px;border-radius:10px;flex:0 0 auto;font-size:15px}
 .home-sbox-mark{width:30px;height:30px;flex:0 0 auto}
 .home-sbox-acts{align-items:flex-start}

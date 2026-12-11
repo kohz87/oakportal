@@ -3,6 +3,7 @@
 import { useActionState, useState, type ReactNode } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { RichEditor } from "@/components/editor/RichEditor";
+import { isTiptapNode } from "@/lib/templates/is-tiptap-node";
 import type { PartialOption } from "@/components/editor/PartialMenu";
 import type { TemplateActionState } from "../../../_lib/template-action-state";
 import { savePartialAction } from "../actions/save-partial-action";
@@ -23,21 +24,37 @@ export interface PartialEditorProps {
     category: string;
     contentJson: unknown;
   };
+  // Whether the editor is showing an unpublished draft.
+  hasDraft: boolean;
 }
 
 const INITIAL: TemplateActionState = {};
 
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
-export function PartialEditor({ partial, partials, children }: PartialEditorProps) {
+export function PartialEditor({ partial, partials, hasDraft, children }: PartialEditorProps) {
   const [state, formAction] = useActionState(savePartialAction, INITIAL);
-  const [json, setJson] = useState<JSONContent | null>(null);
-  const [details, setDetails] = useState<PartialDetails>({
-    name: state.values?.name ?? partial.name,
-    displayName: state.values?.displayName ?? partial.displayName ?? "",
-    category: state.values?.category ?? partial.category,
-    description: state.values?.description ?? partial.description ?? "",
+  const docOf = (value: unknown): JSONContent | null => (isTiptapNode(value) ? value : null);
+  const detailsFrom = (source: PartialEditorProps["partial"]): PartialDetails => ({
+    name: source.name,
+    displayName: source.displayName ?? "",
+    category: source.category,
+    description: source.description ?? "",
   });
+  // Starts from what the editor shows, so a save before any typing does not send empty wording.
+  const [json, setJson] = useState<JSONContent | null>(() => docOf(partial.contentJson));
+  const [details, setDetails] = useState<PartialDetails>(() => ({ ...detailsFrom(partial), ...state.values }) as PartialDetails);
+  const [seenDraft, setSeenDraft] = useState(hasDraft);
+  const [resets, setResets] = useState(0);
+  // A discarded (or published) draft is gone: show the published partial again, so the discarded text cannot be sent.
+  if (seenDraft !== hasDraft) {
+    setSeenDraft(hasDraft);
+    if (!hasDraft) {
+      setJson(docOf(partial.contentJson));
+      setDetails(detailsFrom(partial));
+      setResets(resets + 1);
+    }
+  }
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <>
@@ -50,7 +67,7 @@ export function PartialEditor({ partial, partials, children }: PartialEditorProp
           <input type="hidden" name="category" value={details.category} />
           <input type="hidden" name="description" value={details.description} />
           <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
-          <RichEditor initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
+          <RichEditor key={resets} initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
           <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
           <div className="tpl-save-row">
             <span className="tpl-status" role="status">

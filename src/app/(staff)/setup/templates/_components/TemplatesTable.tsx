@@ -16,7 +16,7 @@ const COLUMNS: DataColumn<TemplateListRow>[] = [
     render: (row) => <b>{row.name}</b>,
     sub: (row) => (row.wordTemplate ? WORD_TEMPLATE_LABEL + ". " + (row.wordFileMissing ? (row.wordFileState === "mismatch" ? WORD_TEMPLATE_MISMATCH_HINT : WORD_TEMPLATE_HINT) : wordTemplateNeedsText(row.wordNeeds)) : null),
   },
-  { key: "category", label: "Category", render: (row) => <Pill tone="blue">{TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
+  { key: "category", label: "Category", render: (row) => <Pill tone="grey">{TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category}</Pill> },
   { key: "isActive", label: "Status", render: (row) => (row.isActive ? <Pill tone="green">Active</Pill> : <Pill tone="grey">Inactive</Pill>) },
   { key: "version", label: "Version", render: (row) => "v" + row.version },
   { key: "documents", label: "Documents", numeric: true },
