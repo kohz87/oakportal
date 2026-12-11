@@ -16,12 +16,13 @@ export interface TerminateAgreementFormProps {
   liveServiceNames: readonly string[];
 }
 
-// Terminating asks for a reason in a dialog and says what it does: which services end today, and what happens to their charges.
+// Terminating (or cancelling a draft) asks for a reason in a dialog and says what it does: which services end today, and what happens to their charges.
 // A refused attempt keeps the reason that was typed.
 export function TerminateAgreementForm({ agreementId, effective, liveServiceNames }: TerminateAgreementFormProps) {
   const [open, setOpen] = useState(false);
   const { state, pending, blocked, formProps } = useKeptForm<ActionState>(terminateAgreementAction, null);
   const errors = state && !state.ok ? state.fieldErrors : {};
+  const actionLabel = effective ? "Terminate agreement" : "Cancel draft";
   useEffect(() => {
     if (state?.ok) setOpen(false);
   }, [state]);
@@ -29,13 +30,14 @@ export function TerminateAgreementForm({ agreementId, effective, liveServiceName
     <>
       <div>
         <Button variant="danger" onClick={() => setOpen(true)}>
-          Terminate agreement
+          {actionLabel}
         </Button>
       </div>
       <ConfirmDialog
         open={open}
-        title="Terminate agreement"
-        confirmLabel={pending ? "Terminating…" : "Terminate agreement"}
+        title={actionLabel}
+        confirmLabel={pending ? (effective ? "Terminating…" : "Cancelling…") : actionLabel}
+        cancelLabel={effective ? "Cancel" : "Keep draft"}
         danger
         pending={pending}
         confirmDisabled={blocked}
@@ -70,7 +72,7 @@ export function TerminateAgreementForm({ agreementId, effective, liveServiceName
         <form {...formProps} className="money-form-sm">
           <FormSummary state={state} shownKeys={["reason"]} />
           <input type="hidden" name="agreementId" value={agreementId} />
-          <Field label="Reason for terminating (kept in the audit log)">
+          <Field label={effective ? "Reason for terminating (kept in the audit log)" : "Reason for cancelling (kept in the audit log)"}>
             <TextArea name="reason" rows={3} aria-invalid={errors.reason ? true : undefined} />
             <FieldMessages name="reason" messages={errors.reason} />
           </Field>

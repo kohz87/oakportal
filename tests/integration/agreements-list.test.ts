@@ -95,6 +95,50 @@ describe("Money > Agreements list", () => {
   });
 });
 
+describe("Money > Agreements list dates and company", () => {
+  type Setup = Awaited<ReturnType<typeof setup>>;
+  const draftInput = (t: Setup, templateId: string, effectiveDate: string | null = null) => ({
+    primaryCompanyId: t.primary.id, relatedCompanyIds: [] as string[], templateId, agreementDate: "2026-11-25", effectiveDate, termMonths: 12,
+    representativeOfficerIds: [t.officer.id], signerOfficerIds: [t.officer.id],
+    items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [t.primary.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+  });
+
+  it("falls back to the activation day and shows a renewal only while effective", async () => {
+    const t = await setup("agreements-list-dates");
+    const letter = await t.template("Engagement letter", "LETTER");
+    const { agreementId } = await createAgreementDraft(t.ctx, draftInput(t, letter.id, "2027-01-05"));
+    const row = async () => (await listAgreements(t.ctx))[0];
+    expect(await row()).toMatchObject({ effectiveDate: "2027-01-05", renewalDate: null, activatedAt: null });
+
+    // 16:30 UTC is already the next day in Singapore.
+    await db.serviceAgreement.update({ where: { id: agreementId }, data: { status: "EFFECTIVE", effectiveDate: null, activatedAt: new Date("2026-11-17T16:30:00.000Z") } });
+    expect(await row()).toMatchObject({ effectiveDate: "2026-11-18", renewalDate: "2027-11-18", activatedAt: "2026-11-17T16:30:00.000Z" });
+
+    await db.serviceAgreement.update({ where: { id: agreementId }, data: { status: "CANCELLED" } });
+    expect(await row()).toMatchObject({ effectiveDate: "2026-11-18", renewalDate: null });
+  });
+
+  it("narrows to the picked company, as primary or covered, together with the search", async () => {
+    const t = await setup("agreements-list-company");
+    const letter = await t.template("Engagement letter", "LETTER");
+    const harbour = await createCompany(t.ctx, { uen: "2027" + uniqueSuffix().slice(0, 5).toLowerCase() + "K", name: "Harbourline Logistics Pte Ltd" });
+    const officer = await db.companyOfficer.create({ data: { workspaceId: t.ws.id, companyId: harbour.id, role: "DIRECTOR", name: "Aiden Lim", isCurrent: true } });
+    const covering = await createAgreementDraft(t.ctx, { ...draftInput(t, letter.id), relatedCompanyIds: [harbour.id] });
+    const harbourOwn = await createAgreementDraft(t.ctx, {
+      ...draftInput(t, letter.id),
+      primaryCompanyId: harbour.id, representativeOfficerIds: [officer.id], signerOfficerIds: [officer.id],
+      items: [{ serviceVariantId: t.catalog.variant.id, entityCompanyIds: [harbour.id], startDate: "2026-12-01", endDate: null, fieldValues: {} }],
+    });
+    const kopiOnly = await createAgreementDraft(t.ctx, draftInput(t, letter.id));
+    const ids = async (input: { q?: string; companyId?: string }) => (await listAgreements(t.ctx, input)).map((row) => row.id).sort();
+
+    expect(await ids({ companyId: harbour.id })).toEqual([covering.agreementId, harbourOwn.agreementId].sort());
+    expect(await ids({ companyId: t.primary.id })).toEqual([covering.agreementId, kopiOnly.agreementId].sort());
+    expect(await ids({ companyId: harbour.id, q: "kopi" })).toEqual([covering.agreementId]);
+    expect(await ids({})).toHaveLength(3);
+  });
+});
+
 describe("New agreement template choices", () => {
   it("refuses a template that is not an engagement letter, however the form was sent", async () => {
     const t = await setup("agreements-wrong-template");

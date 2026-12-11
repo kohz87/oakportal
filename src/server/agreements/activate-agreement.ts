@@ -11,6 +11,7 @@ import { triggerDeadlineReconcile } from "@/server/client-services/trigger-deadl
 import { assertAgreementDraft } from "./assert-agreement-draft";
 import { assertNoSigningInProgress } from "./assert-no-signing-in-progress";
 import { createAgreementService } from "./create-agreement-service";
+import { findCompletedSigning } from "./find-completed-signing";
 import { planLetterFilingOnActivation } from "./plan-letter-filing-on-activation";
 import { rulesForVariants } from "./rules-for-variants";
 import { loadAgreementRow } from "./load-agreement-row";
@@ -24,7 +25,8 @@ export type ActivationSource = "MANUAL" | "ESIGNING";
 // fee lines copied and the variant's deadline rules started. All in one transaction, so a failure leaves the draft
 // as it was. Deadlines are re-planned afterwards. Activating an effective agreement again does nothing.
 // By hand (MANUAL) it needs a signed-in person, is refused while the letter is out for signing, and finalises a rendered
-// draft letter. The e-signing hook (a system ctx) skips those three.
+// draft letter. The e-signing hook (a system ctx) skips those three. A hand activation after an envelope holding the letter
+// was completed (the retry when activation after signing failed) counts as signed in signedAt and the audit.
 export async function activateAgreement(
   ctx: Ctx,
   input: unknown,
@@ -46,6 +48,7 @@ export async function activateAgreement(
     throw new ValidationError("Finish the agreement before activating it.", { agreement: problems });
   }
 
+  const signing = source === "MANUAL" ? await findCompletedSigning(ctx, agreement.generatedDocumentId) : null;
   let letterFiling: Awaited<ReturnType<typeof planLetterFilingOnActivation>> = null;
   if (source === "MANUAL") {
     await assertNoSigningInProgress(ctx, agreement.generatedDocumentId);
@@ -103,14 +106,15 @@ export async function activateAgreement(
         activationStatus: "COMPLETED",
         activationLastError: null,
         activatedAt: now,
-        signedAt: source === "ESIGNING" ? now : agreement.signedAt,
+        signedAt: source === "ESIGNING" ? now : signing ? (signing.completedAt ?? now) : agreement.signedAt,
       },
     });
+    const how = source === "ESIGNING" ? "esigning" : signing ? "after signing" : "manual";
     await writeAudit(tx, ctx, {
       action: "SERVICE_AGREEMENT_ACTIVATED",
       resource: "billing",
       resourceId: agreement.id,
-      summary: "Activated the service agreement (" + countNoun(clientServiceIds.length, "service") + ", " + source.toLowerCase() + ")",
+      summary: "Activated the service agreement (" + countNoun(clientServiceIds.length, "service") + ", " + how + ")",
       after: { status: "EFFECTIVE", clientServices: clientServiceIds.length },
     });
   });
