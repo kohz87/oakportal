@@ -113,7 +113,7 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint)
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -217,6 +217,7 @@ src/styles/overlays.css — Scrim, modal, drawer, toast
 src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901px, bottom sheet below), round button, not-connected block, chips, bubbles, question box, hand-to-Score button and working strip
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
+src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
 src/styles/esigning.css — `.esg-signer-end`, plain-colour document links
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
@@ -406,7 +407,9 @@ src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty 
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
-src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
+src/styles/touch-targets.test.ts — Tests that each control class has its 44px touch rule and mouse sizes stay
+src/components/shell/SearchTrigger.test.tsx — Tests that the search button's name matches its visible text
+src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box, hover titles and the tap-size tick-box label
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable
 src/components/ui/cell-title.test.ts — Tests the cell hover title
