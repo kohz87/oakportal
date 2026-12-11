@@ -238,7 +238,7 @@ src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item 
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
-src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed.
+src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed. A hand activation with no completed envelope needs a reason, recorded with the person.
 src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, the letter already has a filing for this version, or anything fails; never throws)
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
@@ -261,7 +261,7 @@ src/server/agreements/list-agreement-form-options.ts — List agreement form opt
 src/server/agreements/list-company-agreements.ts — List company agreements (service agreements).
 src/server/agreements/load-agreement-envelope.ts — Load agreement envelope (service agreements).
 src/server/agreements/load-agreement-row.ts — Load agreement row (service agreements).
-src/server/agreements/load-agreement.ts — Load agreement (service agreements).
+src/server/agreements/load-agreement.ts — Load agreement (service agreements), with whether a draft's letter has been signed
 src/server/agreements/load-variant-choices.ts — Load variant choices (service agreements).
 src/server/agreements/load-variant-snapshot.ts — Load variant snapshot (service agreements).
 src/server/agreements/on-envelope-completed.ts — On envelope completed (service agreements).
@@ -293,7 +293,12 @@ src/server/agreements/assert-engagement-letter-template.ts — Refuses a new agr
 src/server/agreements/default-engagement-template-id.ts — The template the new-agreement form starts on (master services agreement first)
 src/server/agreements/engagement-templates.test.ts — Test: which templates are engagement letters, and the default one
 src/server/agreements/is-engagement-letter-template.ts — Whether a template can be the letter of a service agreement
-src/server/agreements/list-agreements.ts — List service agreements (Money > Agreements), narrowed to a company when asked; the effective date falls back to the activation day
+src/server/agreements/list-agreements.ts — List service agreements (Money > Agreements), narrowed by company, search, status or renewing soon before the row cap
+src/server/agreements/agreement-effective-day.ts — The day an agreement took effect: the date entered, else the Singapore day it was activated
+src/server/agreements/agreement-status-where.ts — The query condition for one choice of the agreements Status filter
+src/server/agreements/find-renewing-agreement-ids.ts — Ids of the effective agreements renewing within 60 days, found before the list's row cap
+src/server/agreements/is-renewing-soon.ts — Whether a renewal day falls from today to 60 days ahead
+src/server/agreements/is-renewing-soon.test.ts — Tests for the renewing-soon window
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).

@@ -1663,7 +1663,7 @@ tests/integration/verify-lookup-route.test.ts — Integration tests for the cert
 tests/integration/word-template-backfill.test.ts — Tests for saving what a Word template needs
 tests/integration/word-template-features.test.ts — Tests for Word templates: resolutions, address, contacts and officers
 tests/integration/word-template-real-pdf.test.ts — Tests for a Word document with a real PDF
-tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, dates, company filter, permissions, template rule and choices
+tests/integration/agreements-list.test.ts — Test: Money > Agreements list, search, dates, company, status and renewing filters before the row cap, permissions, template rule and choices
 tests/integration/fx-rates-list.test.ts — Test: exchange rate search and the latest-per-currency view in the database
 tests/integration/contacts-communication-phase2.test.ts — Integration tests: main email and phone, last-four search, role links, call log edit and remove
 tests/no-hex-in-components.test.ts — Scan test for hex colours in components

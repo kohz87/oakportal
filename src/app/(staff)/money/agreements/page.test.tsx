@@ -54,4 +54,24 @@ describe("agreements list page", () => {
     expect(html).toContain("Terminated");
     expect(html).toContain("Cancelled draft");
   });
+
+  it("passes the status and renewing filters to the list and keeps them in its links", async () => {
+    mocks.readCompanyScope.mockResolvedValue(undefined);
+    mocks.listAgreements.mockResolvedValue([]);
+    const html = await render({ q: "kopi", status: "draft", renewing: "soon" });
+    expect(mocks.listAgreements).toHaveBeenCalledWith(expect.anything(), { q: "kopi", companyId: undefined, status: "draft", renewing: true });
+    expect(html).toContain("No agreements match “kopi”, Status: Draft and Renewing soon");
+    expect(html).toContain("Clear search and filters");
+    expect(html).toContain("/money/agreements?q=kopi&amp;status=draft&amp;renewing=soon&amp;");
+    expect(html).toContain('href="/money/agreements?q=kopi&amp;renewing=soon"');
+    expect(html).toContain('href="/money/agreements?q=kopi"');
+    expect(html).toContain('href="/money/agreements"');
+  });
+
+  it("keeps the status filter when the header company is cleared", async () => {
+    mocks.readCompanyScope.mockResolvedValue("c1");
+    mocks.listAgreements.mockResolvedValue([]);
+    const html = await render({ status: "draft" });
+    expect(html).toContain("/company-scope/clear?next=%2Fmoney%2Fagreements%3Fstatus%3Ddraft");
+  });
 });
