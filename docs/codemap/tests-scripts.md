@@ -31,6 +31,7 @@ scripts/screen-paths.json — Paths visited by check-screens
 
 ## tests/integration
 tests/integration/advisory-lock.test.ts — Tests for the advisory lock helper
+tests/integration/assign-client-owner.test.ts — Assigning a client owner from Services: scope across services, audit, permission, and which panel the page opens
 tests/integration/audit.test.ts — Audit writing tests
 tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt upgrade, change-password
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
@@ -53,6 +54,7 @@ tests/integration/mcp-generate-document.test.ts — integration: generate_docume
 tests/integration/mcp-prepare-envelope.test.ts — integration: prepare_envelope builds a draft with server-resolved signers and never sends
 tests/integration/mcp-send-envelope-proposal.test.ts — integration: send_envelope_proposal and the send-envelope applier, including stale drafts
 tests/integration/onboarding-approval-flow.test.ts — integration: the real applyProposal for new company, add service and send envelope, with a weak and a full approver
+tests/integration/pipeline-choices.test.ts — Both Create task entry points get the same pipeline choices; none without pipeline permission
 tests/integration/task-company-required.test.ts — a task needs a company or an explicit internal choice (schema, service, agent tool, form action)
 tests/integration/task-cancel-reopen.test.ts — integration tests for cancelling a task with a reason and reopening it
 tests/integration/word-template-agreement.test.ts — Tests for a Word template in agreements, MCP and agent generation
@@ -643,7 +645,7 @@ scripts/backup/read-password.ts — TTY or stdin password reader
 scripts/e2e/flows/f01-add-company.mjs — E2E: add company, opening the More menu first.
 scripts/e2e/flows/f02-assign-service.mjs — flow 2: assign a service
 scripts/e2e/flows/f03-deadline-listed.mjs — flow 3: the deadline appears on Deadlines
-scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create task through Company/Pipeline only, find it by the generated title
+scripts/e2e/flows/f04-task-pipeline.mjs — E2E: create a task for the company from the Client Onboarding pipeline, find it by its title
 scripts/e2e/flows/f05-document-request.mjs — flow 5: document request and Preview as client
 scripts/e2e/flows/f06-generate-document.mjs — finalised and vault copy checks use the status and "…" menu
 scripts/e2e/flows/f07-esign.mjs — opens the Issued documents menu to check the signed copy

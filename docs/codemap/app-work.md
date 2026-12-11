@@ -287,14 +287,17 @@ src/app/(staff)/pipelines/actions/save-stage-action.ts — Adds a stage to the d
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 
 ## src/app/(staff)/services
-src/app/(staff)/services/page.tsx — Services page; a column sort orders every matching service across pages and loads the full rows of just that page
+src/app/(staff)/services/page.tsx — Services page; ?assign=owner opens the client owner dialog; a column sort orders every matching service across pages and loads the full rows of just that page
 
 ## src/app/(staff)/services/_components
+src/app/(staff)/services/_components/AssignClientOwnerDialog.test.tsx — Tests that the owner dialog states the client-wide scope before the field
+src/app/(staff)/services/_components/AssignClientOwnerDialog.tsx — The Assign client owner dialog on the Services list; closing returns to the same list
+src/app/(staff)/services/_components/AssignClientOwnerForm.tsx — Owner picker for a service's client, with its client-wide scope stated above the field
 src/app/(staff)/services/_components/AssignServiceDialog.tsx — The "Add service" button and its dialog; with fixedCompany the company is filled in
 src/app/(staff)/services/_components/AssignServiceForm.tsx — Picks a client (or shows the fixed one) and a service variant, then starts the service
 src/app/(staff)/services/_components/EndServiceForm.tsx — Form that ends a client service
 src/app/(staff)/services/_components/RosterBillingCell.tsx — Billing cell as plain ink text
-src/app/(staff)/services/_components/RosterWarningsCell.test.tsx — Tests for the Assign owner link beside No owner
+src/app/(staff)/services/_components/RosterWarningsCell.test.tsx — Tests for the Assign client owner link beside No owner
 src/app/(staff)/services/_components/RosterWarningsCell.tsx — Warnings cell of the services roster
 src/app/(staff)/services/_components/ServiceCycles.tsx — One line per cycle period: how many deadlines it holds and how many are still open
 src/app/(staff)/services/_components/ServiceDetail.tsx — Detail of one client service: parameters, cycles and rules
@@ -304,6 +307,7 @@ src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open 
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
 src/app/(staff)/services/_components/ServicesFamilyChips.tsx — family filter chips
 src/app/(staff)/services/_components/ServicesSwitches.tsx — Status tabs with counts (Active, Paused, Ended, All); Archived moved to the "…" menu
+src/app/(staff)/services/_components/ServicesTable.test.tsx — Tests that No owner links to the owner dialog, not the service drawer
 src/app/(staff)/services/_components/ServicesTable.tsx — Services table; the "…" Archived menu sits beside Columns
 
 ## src/app/(staff)/services/_lib
@@ -324,9 +328,10 @@ src/app/(staff)/services/_lib/status-view.ts — Type for a status label and pil
 src/app/(staff)/services/_lib/to-field-definitions.test.ts — Tests for toFieldDefinitions
 src/app/(staff)/services/_lib/to-field-definitions.ts — The parameter fields a form needs, from the rule's definitions
 src/app/(staff)/services/_lib/to-service-table-row.test.ts — test
-src/app/(staff)/services/_lib/to-service-table-row.ts — formats a service row (short company name, cadence, next deadline)
+src/app/(staff)/services/_lib/to-service-table-row.ts — formats a service row (short company name, cadence, next deadline) and the owner dialog link
 
 ## src/app/(staff)/services/actions
+src/app/(staff)/services/actions/assign-client-owner-action.ts — Saves the Assign client owner dialog: sets the owner of the service's client
 src/app/(staff)/services/actions/assign-service-action.ts — Starts a service from a variant, then generates its cycles and deadlines
 src/app/(staff)/services/actions/convert-parameter-value.ts — Reads one trimmed form value as its parameter type; undefined when it cannot be read
 src/app/(staff)/services/actions/end-service-action.ts — Ends a service on a date
@@ -575,7 +580,9 @@ src/app/(staff)/tasks/[id]/_lib/with-current-option.ts — Adds the current valu
 
 ## src/app/(staff)/tasks/_components
 src/app/(staff)/tasks/_components/NewTaskButton.tsx — Create task button and dialog; passes the top-bar company as default, or a fixed company when opened from a company page
-src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Company (or the fixed one), Pipeline, Owner, Due; title and priority are defaulted
+src/app/(staff)/tasks/_components/NewTaskForm.test.tsx — Tests that Create task preselects by id and describes the chosen pipeline
+src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Company (or the fixed one), Pipeline with a summary of what starts, Owner, Due; title and priority are defaulted
+src/app/(staff)/tasks/_components/PipelineSummary.tsx — Under the Pipeline field: its stages in order, what starts now and when anything is sent
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for active filters, now including Overdue and Waiting on client
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
 src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
@@ -591,15 +598,22 @@ src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the ta
 src/app/(staff)/tasks/_components/TaskDrawerActions.test.tsx — Test: Open task page is a labelled button; Cancel and Mark failed sit below a divider; no empty More menu
 
 ## src/app/(staff)/tasks/_lib
+src/app/(staff)/tasks/_lib/build-pipeline-choices.test.ts — Tests for the Create task pipeline choices and the preselected id
+src/app/(staff)/tasks/_lib/build-pipeline-choices.ts — Builds the Create task pipeline choices: version, stages, and the created date for same-named copies
 src/app/(staff)/tasks/_lib/build-stage-outcome.test.ts — Tests for buildStageOutcome
 src/app/(staff)/tasks/_lib/build-stage-outcome.ts — Turns the outcome type and the linked record id from the form into the outcome the service takes
 src/app/(staff)/tasks/_lib/clean-id.ts — A trimmed id from the URL, or undefined when it is blank
 src/app/(staff)/tasks/_lib/board-column-index.ts — The board column an open task sits in: by its stage name, then by position
+src/app/(staff)/tasks/_lib/describe-pipeline-start.test.ts — Tests for describePipelineStart
+src/app/(staff)/tasks/_lib/describe-pipeline-start.ts — What Create task starts now and when anything is sent, in plain words
 src/app/(staff)/tasks/_lib/group-tasks-for-board.test.ts — Tests for groupTasksForBoard
 src/app/(staff)/tasks/_lib/group-tasks-for-board.ts — Open tasks sit in columns named after their current stage, in pipeline order
 src/app/(staff)/tasks/_lib/latest-note.test.ts — Tests for latest-note
 src/app/(staff)/tasks/_lib/latest-note.ts — The one-line note under a task: failure reason, stage or created text
+src/app/(staff)/tasks/_lib/load-pipeline-choices.ts — Loads the pipeline choices both Create task entry points use; none without permission to read pipelines
 src/app/(staff)/tasks/_lib/one-of.ts — The value when it is one of the allowed values, otherwise undefined
+src/app/(staff)/tasks/_lib/pick-default-pipeline-id.ts — The pipeline version Create task starts on, picked by id
+src/app/(staff)/tasks/_lib/pipeline-choice.ts — Types for the pipeline choices of Create task
 src/app/(staff)/tasks/_lib/read-task-list-filters.test.ts — Tests for readTaskListFilters
 src/app/(staff)/tasks/_lib/read-task-list-filters.ts — Reads task list filters from URL search params
 src/app/(staff)/tasks/_lib/stage-status-view.test.ts — Tests for stageStatusView
@@ -667,7 +681,7 @@ src/app/(staff)/services/actions/owner-changed.ts — True when the Edit service
 src/app/(staff)/services/_lib/next-deadline-label.ts — Next deadline cell text: "AGM, 31 Dec 2026", "AR overdue" or "None"
 src/app/(staff)/services/_lib/count-phrase.ts — "1 deadline" or "3 deadlines"
 src/app/(staff)/services/_lib/service-owner-options.test.ts — Tests for service-owner-options
-src/app/(staff)/services/_lib/service-owner-options.ts — The Owner choices on Edit service: "No owner" (the word the warning uses) then every workspace member
+src/app/(staff)/services/_lib/service-owner-options.ts — The Owner choices on Edit service and the Assign client owner dialog: "No owner" (the word the warning uses) then every workspace member
 src/app/(staff)/services/_lib/page-sorted-service-ids.ts — One page of a column-sorted Services list: sort keys of every match, sorted, cut to the page's ids
 src/app/(staff)/services/_lib/service-sort-value.test.ts — Tests for service-sort-value
 src/app/(staff)/services/_lib/service-sort-value.ts — What a service row sorts on under a column key: the words the table shows (status, cadence), days for the two date columns, and

@@ -89,7 +89,7 @@ export function ServicesTable({ rows, search, showBilling, archived, archivedHre
         columns={columns}
         columnWidths={COLUMN_WIDTHS}
         sort={sort}
-        rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.editHref })) : rows}
+        rows={canAssignOwner && !archived ? rows.map((row) => ({ ...row, ownerHref: row.assignOwnerHref })) : rows}
         rowKey={(row) => row.id}
         rowHref={(row) => row.companyHref}
         rowActions={(row) => <EditRowLink href={row.editHref} label={"Edit " + row.service} />}

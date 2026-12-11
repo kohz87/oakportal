@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { Button, Dialog, type SelectOption } from "@/components/ui";
 import type { FixedCompany } from "../../_shared/fixed-company";
+import type { PipelineChoice } from "../_lib/pipeline-choice";
 import { NewTaskForm } from "./NewTaskForm";
 
 export interface NewTaskButtonProps {
   companies: SelectOption[] | null;
   owners: SelectOption[];
-  pipelines: SelectOption[];
+  pipelines: PipelineChoice[];
+  /** The version id the Pipeline field starts on ("" for none). */
+  defaultPipelineId: string;
   defaultCompanyId?: string;
   /** The signed-in person, when they can own tasks. */
   defaultOwnerId?: string;
@@ -19,7 +22,7 @@ export interface NewTaskButtonProps {
 }
 
 // The New task button and its dialog.
-export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId, defaultOwnerId, fixedCompany, label = "Create task" }: NewTaskButtonProps) {
+export function NewTaskButton({ companies, owners, pipelines, defaultPipelineId, defaultCompanyId, defaultOwnerId, fixedCompany, label = "Create task" }: NewTaskButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -32,6 +35,7 @@ export function NewTaskButton({ companies, owners, pipelines, defaultCompanyId, 
           companies={companies}
           owners={owners}
           pipelines={pipelines}
+          defaultPipelineId={defaultPipelineId}
           defaultCompanyId={defaultCompanyId}
           defaultOwnerId={defaultOwnerId}
           fixedCompany={fixedCompany}
