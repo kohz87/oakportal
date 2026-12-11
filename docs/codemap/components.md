@@ -19,7 +19,8 @@ src/components/shell/AskScore.tsx — Ask Score window owner (Ctrl J or the open
 src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); the choice is kept in the op_company cookie and filters the Companies, Tasks, Deadlines, Billing, E-signing, Services, Contacts and Generated documents lists; listed A to Z, type to search every company, arrow keys move, Enter or a click picks, and emptying the box does not change the choice
 src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
-src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing)
+src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing); a badge may give its own link
+src/components/shell/Dock.test.tsx — Tests that the dock follows a badge's link
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none
 src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
@@ -260,8 +261,9 @@ src/components/score/home/ScoreOfferBox.tsx — Start here box offering Let Scor
 src/components/score/home/ScorePlainBox.tsx — Start here plain box with the Open link (the strip under it says once when Score is off).
 src/components/score/home/ScoreWorkingBox.tsx — Start here box while Score is preparing, with Do it myself instead.
 src/components/score/home/StartHereScoreBox.tsx — picks the Start here box from the Score state.
-src/components/score/home/plain-box-label.ts — Action label for the plain box by item source
-src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source
+src/components/score/home/plain-box-label.ts — Action label for the plain box by item source and the deadline's next step
+src/components/score/home/plain-box-hint.ts — the "next step" sentence under the plain box heading, by item source and the deadline's next step
+src/components/score/home/plain-box-hint.test.ts — Tests the plain box hint and label for each kind of next step
 src/components/score/home/ScoreJobsList.tsx — the home strip jobs: a ring, bold job name and status
 ## src/components/shell/ask-score
 src/components/shell/ask-score/AskScoreAnswer.tsx — Score's answer under a question, drawn as Markdown (ScoreMarkdown), with "Answered by Score · time"

@@ -39,7 +39,8 @@ src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip 
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
 src/app/(staff)/_shared/form-text.ts — The trimmed text of one form field, or undefined when the field is missing or blank
-src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts
+src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts; the Work badge opens the late tasks or the late filings when only one kind is late
+src/app/(staff)/_shared/load-dock-badges.test.ts — Tests where the Work badge points for late tasks, late filings and both
 src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
 src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
 src/app/(staff)/_shared/map-action-error.test.ts — Tests for mapActionError
@@ -109,12 +110,15 @@ src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreem
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NoOfficersNotice.tsx — Shown instead of the new-agreement form when the client has no current officers, with a link to add one
-src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue; Add service opens in place with this company filled in.
+src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue, plus the next step when it is not filing; Add service opens in place with this company filled in.
+src/app/(staff)/companies/[id]/_components/ServicesTab.test.tsx — Tests that the Services tab names the next step of an overdue deadline
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
 src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
-src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing.
+src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing and its next step.
+src/app/(staff)/companies/[id]/_components/next-deadline-text.ts — One service's next deadline in a line, with the next step when it is not the filing
+src/app/(staff)/companies/[id]/_components/next-deadline-text.test.tsx — Tests the next-deadline line and the Overview Services card
 src/app/(staff)/companies/[id]/_components/SummaryTasksCard.tsx — Overview Tasks card: the company's open tasks, each opening its task page
 src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the overview data; now includes fee lines for the cadence.
 
@@ -136,7 +140,8 @@ src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredDialog.tsx — B
 src/app/(staff)/companies/[id]/_components/fee-lines/NotRequiredForm.tsx — Reason form for Billing not required
 src/app/(staff)/companies/[id]/_components/fee-lines/ReviewAgainButton.tsx — Review again button
 src/app/(staff)/companies/[id]/_components/ConfirmPeriodRowButton.tsx — One-click confirm of a shown period
-src/app/(staff)/companies/[id]/_components/FinancialPeriodsCard.tsx — Financial periods card on the Services tab
+src/app/(staff)/companies/[id]/_components/FinancialPeriodsCard.tsx — Financial periods card on the Services tab; anchor `#financial-periods`
+src/app/(staff)/companies/[id]/_components/financial-periods-return.test.tsx — Tests the financial periods anchor and the Back to deadlines link on the client page
 src/app/(staff)/companies/[id]/_components/RemovePeriodButton.tsx — Remove button for a stored period
 src/app/(staff)/companies/[id]/_components/SetPeriodButton.tsx — Opens the "Set a period" dialog
 src/app/(staff)/companies/[id]/_components/SetPeriodForm.tsx — Form to set a period by hand
@@ -151,6 +156,7 @@ src/app/(staff)/company-scope/clear/route.ts — Clears the top-bar company choi
 ## src/app/(staff)/deadlines
 src/app/(staff)/deadlines/page.test.tsx — Tests for the Deadlines page filter chips
 src/app/(staff)/deadlines/page.tsx — Deadlines page; filter chips on the left, view switch and Filters menu on the right
+src/app/(staff)/deadlines/drawer-back-link.test.ts — Tests that the drawer's way back is the list with the drawer closed
 
 ## src/app/(staff)/deadlines/_components
 src/app/(staff)/deadlines/_components/CalendarChip.tsx — one filing chip in a calendar day
@@ -160,7 +166,9 @@ src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to chec
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — One removable chip per active deadline filter, and Clear filters
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
-src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions
+src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions, with a note on the next step when it is not a plain filing
+src/app/(staff)/deadlines/_components/DeadlineDetail.test.tsx — Tests the drawer's next-step notes and the link to the financial periods
+src/app/(staff)/deadlines/_components/DeadlineNextActionNote.tsx — Drawer note: the period to check, the status to record, or the firm that files
 src/app/(staff)/deadlines/_components/DeadlineDrawerBody.tsx — Loads one deadline for the drawer
 src/app/(staff)/deadlines/_components/DeadlineDrawerFrame.tsx — The deadline drawer
 src/app/(staff)/deadlines/_components/DeadlineEmptyViews.test.tsx — Tests that the table, matrix and workload empty states name the filters and offer Clear
@@ -174,7 +182,9 @@ src/app/(staff)/deadlines/_components/DeadlinePager.tsx — Previous and next li
 src/app/(staff)/deadlines/_components/DeadlineProof.tsx — The record of a closed or waived deadline: the note and file for a filing, or the reason for a waiver
 src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.tsx — Form that sets who files a deadline (firm, client or provider)
 src/app/(staff)/deadlines/_components/DeadlineStatRow.tsx — Four counts across all deadlines
-src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; its empty state names the active filters
+src/app/(staff)/deadlines/_components/DeadlineStatRow.test.tsx — Tests the Overdue tile wording
+src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; the Action follows the next step, and its empty state names the active filters
+src/app/(staff)/deadlines/_components/DeadlineTable.test.tsx — Tests the Action column for each kind of next step
 src/app/(staff)/deadlines/_components/DeadlineTableView.tsx — The table view: one page of deadlines, each row linking to its drawer
 src/app/(staff)/deadlines/_components/DeadlineViewBody.tsx — Picks the matrix, table, calendar or workload body for the chosen view, with its empty-state words
 src/app/(staff)/deadlines/_components/DeadlineViewSwitch.tsx — Segmented control that switches between the deadline views

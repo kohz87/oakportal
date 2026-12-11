@@ -17,4 +17,13 @@ describe("computeServiceWarnings", () => {
   it("uses the singular for one overdue deadline", () => {
     expect(computeServiceWarnings({ ...OK, overdueDeadlines: 1 })).toEqual(["1 overdue deadline: Annual Return"]);
   });
+  it("counts the other next steps without a colon or semicolon, and drops the number when it is all of them", () => {
+    const steps = [{ tally: "filed by the client", count: 1 }, { tally: "to record or waive", count: 2 }];
+    expect(computeServiceWarnings({ ...OK, overdueDeadlines: 4, overdueSteps: steps, bare: true })).toEqual([
+      "4 overdue deadlines (1 filed by the client, 2 to record or waive)",
+    ]);
+    expect(computeServiceWarnings({ ...OK, overdueDeadlines: 2, overdueSteps: [{ tally: "to record or waive", count: 2 }] })).toEqual([
+      "2 overdue deadlines: Annual Return (to record or waive)",
+    ]);
+  });
 });

@@ -260,7 +260,7 @@ src/app/(staff)/communication/actions/sync-mailbox-action.ts — Sync now action
 src/app/(staff)/companies/page.tsx — Companies list page with the sticky Relationships side card
 
 ## src/app/(staff)/companies/[id]
-src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras.
+src/app/(staff)/companies/[id]/page.tsx — Client page; reads `?more=1` for the Profile and Billing extras, and `?back=` for a Back to deadlines link.
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/ActivityTab.tsx — Activity tab: call log card, latest envelope and audit rows; one empty wording.
@@ -1495,8 +1495,6 @@ src/app/(staff)/preview/_lib/load-client-link-greeting.ts — The first name the
 src/app/(staff)/preview/_lib/load-client-link-items.ts — Open envelopes and requests for one company
 src/app/(staff)/preview/_lib/load-form-preview.ts — Loads a form as the public page shows it, for staff preview, marking and counting conditions it cannot apply; writes nothing
 src/app/(staff)/preview/_lib/or-empty.ts — Empty list when read permission is missing
-src/app/(staff)/preview/_lib/safe-back-href.test.ts — Tests that the preview Back link stays inside the portal
-src/app/(staff)/preview/_lib/safe-back-href.ts — Accepts only an in-portal path as the preview's Back link
 src/app/(staff)/preview/_lib/split-form-pages.test.ts — test for splitting a form into pages
 src/app/(staff)/preview/_lib/split-form-pages.ts — Splits a form's questions into pages at its page breaks (not repeat-group markers)
 

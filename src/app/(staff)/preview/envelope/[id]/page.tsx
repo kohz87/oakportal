@@ -11,7 +11,7 @@ import { getEnvelope } from "@/server/esigning/get-envelope";
 import { loadSigningSession } from "@/server/esigning/public/load-signing-session";
 import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { SigningPageView } from "@/app/(public)/s/[token]/_components/SigningPageView";
-import { safeBackHref } from "../../_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 
 export const metadata: Metadata = { title: "Preview as client · Oakportal" };
 

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
-import { safeBackHref } from "../../../preview/_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 import { NewEnvelopeWizard } from "./_components/NewEnvelopeWizard";
 import { loadDocumentPickers } from "./_data/load-document-pickers";
 import { loadPrefillCompany } from "./_data/load-prefill-company";

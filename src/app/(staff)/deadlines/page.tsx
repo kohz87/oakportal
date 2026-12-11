@@ -82,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Raw
       <DeadlineViewBody search={search} companies={companyOptions} owners={ownerOptions} />
       {search.deadline ? (
         <DeadlineDrawerFrame closeHref={deadlineHref(search, { deadline: undefined })}>
-          <DeadlineDrawerBody deadlineId={search.deadline} />
+          <DeadlineDrawerBody deadlineId={search.deadline} backHref={deadlineHref(search, { deadline: undefined })} />
         </DeadlineDrawerFrame>
       ) : null}
     </>

@@ -15,7 +15,7 @@ export function plainBoxHint(item: HomeItem): string {
       return "Finish the task, or move its due date.";
     case "overdue-deadline":
     case "week-deadline":
-      return "File it, then mark the deadline done so it drops off this page.";
+      return item.nextAction?.hint ?? "File it, then mark the deadline done so it drops off this page.";
     default:
       return "Open it and take the next step.";
   }

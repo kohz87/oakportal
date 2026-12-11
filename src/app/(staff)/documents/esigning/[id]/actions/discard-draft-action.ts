@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { discardEnvelopeDraft } from "@/server/esigning/discard-envelope-draft";
-import { safeBackHref } from "../../../../preview/_lib/safe-back-href";
+import { safeBackHref } from "@/lib/surface/safe-back-href";
 import { ESIGNING_LIST_HREF } from "../../new/_lib/esigning-list-href";
 import { revalidateEnvelope } from "../_lib/revalidate-envelope";
 import { toEsigningActionState, type EsigningActionState } from "../_lib/esigning-action-state";
