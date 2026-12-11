@@ -189,12 +189,13 @@ src/server/tasks/assert-task-accepts-stage-change.ts — Stages can only move wh
 src/server/tasks/audit-snapshot.ts — Plain values for audit before/after: dates become ISO strings, undefined keys are dropped
 src/server/tasks/build-task-stage-seeds.test.ts — Tests for buildTaskStageSeeds
 src/server/tasks/build-task-stage-seeds.ts — Builds a new task's stage rows from a pipeline version
+src/server/tasks/build-task-title.ts — the "Pipeline - Company" title of a task created without one
 src/server/tasks/build-task-where.ts — Builds the Prisma where clause for the task list filters
 src/server/tasks/cancel-task.ts — Cancels a task that is not already completed or cancelled; the reason is required and kept in the audit history
 src/server/tasks/change-task-status.ts — Shared by pause, resume, cancel and complete
 src/server/tasks/complete-task-stage.ts — Service: completes a task stage and moves the task on by its outcome
 src/server/tasks/complete-task.ts — Completes a task whose required stages are all done or skipped
-src/server/tasks/create-task.ts — Service: creates a task from a published pipeline version
+src/server/tasks/create-task.ts — Service: creates a task from a published pipeline version, naming it when no title is given
 src/server/tasks/due-this-week-range.ts — Today through the Sunday of this week
 src/server/tasks/due-windows.test.ts — Tests for due windows
 src/server/tasks/end-of-week.ts — Weeks run Monday to Sunday

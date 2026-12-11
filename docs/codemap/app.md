@@ -1573,7 +1573,7 @@ src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
 src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters; a patch replaces or drops any of them
 src/app/(staff)/setup/audit/_lib/audit-filter-items.ts — One "Filtered by" chip per active audit filter, in plain words
 src/app/(staff)/setup/audit/_lib/audit-filter-items.test.ts — Tests for it
-src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built from a clean filter and the day it counts from
+src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built from a clean filter and the days it counts
 src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
 src/app/(staff)/setup/audit/_lib/audit-source-chips.ts — The mockup source chips (All, MCP, E-signing, Forms, Manual) and the channel or area each one filters on

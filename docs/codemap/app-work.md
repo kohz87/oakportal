@@ -609,8 +609,8 @@ src/app/(staff)/tasks/[id]/_lib/with-current-option.ts — Adds the current valu
 
 ## src/app/(staff)/tasks/_components
 src/app/(staff)/tasks/_components/NewTaskButton.tsx — Create task button and dialog; passes the top-bar company as default, or a fixed company when opened from a company page
-src/app/(staff)/tasks/_components/NewTaskForm.test.tsx — Tests that Create task preselects by id and describes the chosen pipeline
-src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with Company (or the fixed one), Pipeline with a summary of what starts, Owner, Due; title and priority are defaulted
+src/app/(staff)/tasks/_components/NewTaskForm.test.tsx — Tests that Create task leaves the title optional from both entry points, preselects by id and describes the chosen pipeline
+src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with an optional Title, Company (or the fixed one), Pipeline with a summary of what starts, Owner, Due; priority is defaulted
 src/app/(staff)/tasks/_components/PipelineSummary.tsx — Under the Pipeline field: its stages in order, what starts now and when anything is sent
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for active filters, now including Overdue and Waiting on client
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
@@ -660,7 +660,7 @@ src/app/(staff)/tasks/_lib/to-task-view.ts — What the task table and board sho
 ## src/app/(staff)/tasks/actions
 src/app/(staff)/tasks/actions/cancel-task-action.ts — Cancels a task with the typed reason
 src/app/(staff)/tasks/actions/complete-task-stage-action.ts — Completes one stage with its outcome (when the stage type has one) and any notes
-src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the Create task dialog, with the typed title and a company or an explicit no-company choice
+src/app/(staff)/tasks/actions/create-task-action.ts — Creates a task from the Create task dialog, with a company or an explicit no-company choice; the title may be empty
 src/app/(staff)/tasks/actions/is-status-change.ts — Type guard for a valid task status change name
 src/app/(staff)/tasks/actions/mark-task-failed-action.ts — Server action that marks a task failed with a reason
 src/app/(staff)/tasks/actions/set-task-status-action.ts — Pauses, resumes, completes, marks waiting on the client, retries or reopens a task (cancel has its own action because it needs a reason)
@@ -759,7 +759,7 @@ src/app/(staff)/tasks/actions/send-stage-form-action.ts — server action: Form 
 src/app/(staff)/tasks/actions/send-stage-request-action.ts — server action: Document request stage sends the request
 src/app/(staff)/tasks/actions/confirm-agent-stage-report-action.ts — Server action behind "Confirm and complete" on an Agent step stage
 src/app/(staff)/tasks/actions/new-task-errors.test.ts — Test for the Create task form checks
-src/app/(staff)/tasks/actions/new-task-errors.ts — Checks the Create task form: a title, and a company or an explicit no-company choice
+src/app/(staff)/tasks/actions/new-task-errors.ts — Checks the Create task form: a company or an explicit no-company choice
 src/app/(staff)/tasks/[id]/_lib/stage-run-status-text.test.ts — Tests the stage card status lines (no due date, approved but not completed)
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.ts — Edit task company options; archived company shown with "(archived)"

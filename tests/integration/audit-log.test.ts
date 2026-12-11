@@ -7,12 +7,14 @@ import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { db } from "@/lib/db/client";
 import { getScopedDb } from "@/lib/db/scoped";
 import { PermissionError } from "@/lib/errors";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { buildAuditCsv } from "@/server/audit-log/build-audit-csv";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
 import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
 import { exportAuditLog } from "@/server/audit-log/export-audit-log";
 import { getAuditEntry } from "@/server/audit-log/get-audit-entry";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
+import { singaporeDayStart } from "@/server/audit-log/singapore-day-start";
 import { loadAuditDetail } from "@/app/(staff)/setup/audit/_lib/load-audit-detail";
 import { makeMembership } from "./helpers/make-membership";
 import { makeRole } from "./helpers/make-role";
@@ -109,6 +111,19 @@ describe("audit log", () => {
     await record(ctx, "NOTE_ADDED", "companies", "A note");
     expect(await countFailedSignIns(ctx, new Date(Date.now() - 86_400_000))).toBe(2);
     expect(await countFailedSignIns(ctx, new Date(Date.now() + 60_000))).toBe(0);
+  });
+
+  it("lists, for today's Singapore day, exactly the failed sign-ins the tile counts", async () => {
+    const { ctx } = await tenant("audit-failed-today", AUDIT_READ);
+    const today = singaporeDayKey(new Date());
+    const start = singaporeDayStart(today);
+    for (const at of [new Date(start.getTime() - 1), start]) {
+      await db.auditLog.create({
+        data: { workspaceId: ctx.workspaceId, actorType: "SYSTEM", actorName: "System", channel: "PORTAL", action: "SIGN_IN_FAILED", resource: "users", summary: "Failed sign-in attempt", at },
+      });
+    }
+    expect(await countFailedSignIns(ctx, start)).toBe(1);
+    expect((await listAuditLog(ctx, { action: "SIGN_IN_FAILED", from: today, to: today })).total).toBe(1);
   });
 
   it("pages the list with the filters kept", async () => {

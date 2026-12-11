@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { jsonObject } from "@/server/pipelines/json-object";
 import { buildTaskStageSeeds } from "./build-task-stage-seeds";
+import { buildTaskTitle } from "./build-task-title";
 import { ensureAdHocVersion } from "./ensure-ad-hoc-version";
 import { ensureCompanyInWorkspace } from "./ensure-company-in-workspace";
 import { ensureDeadlineForTask } from "./ensure-deadline-for-task";
@@ -19,8 +20,9 @@ export async function createTask(ctx: Ctx, input: unknown) {
   const data = parseOrThrow(createTaskSchema, input);
   await requirePermission(ctx, "tasks", "create");
   await ensureTaskOwnerMember(ctx, data.ownerId);
+  const title = data.title || (await buildTaskTitle(ctx, data));
   if (ctx.actor === "agent") {
-    return proposeTaskChange(ctx, { op: "createTask", ...data }, "Proposed task " + data.title);
+    return proposeTaskChange(ctx, { op: "createTask", ...data, title }, "Proposed task " + title);
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const versionId = data.pipelineVersionId ?? (await ensureAdHocVersion(ctx, tx));
@@ -41,7 +43,7 @@ export async function createTask(ctx: Ctx, input: unknown) {
         companyId: data.companyId ?? null,
         ownerId: data.ownerId ?? null,
         deadlineOccurrenceId: data.deadlineOccurrenceId ?? null,
-        title: data.title,
+        title,
         description: data.description ?? null,
         priority: data.priority ?? "MEDIUM",
         dueDate: data.dueDate ?? null,

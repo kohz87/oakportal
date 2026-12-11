@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ActiveFilterChips, describeEmpty, PageHead, Stat, StatRow } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
+import { singaporeDayKey } from "@/lib/deadlines/singapore-day-key";
 import { AUDIT_EXPORT_LIMIT } from "@/server/audit-log/export-audit-log";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
 import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
+import { singaporeDayStart } from "@/server/audit-log/singapore-day-start";
 import { singaporeMonthStart } from "@/server/audit-log/singapore-month-start";
 import { AuditDetailDrawer } from "./_components/AuditDetailDrawer";
 import { AuditFilterBar } from "./_components/AuditFilterBar";
@@ -32,11 +34,12 @@ export default async function Page({ searchParams }: PageProps) {
   const ctx = await requireCtx();
   const now = new Date();
   const monthStart = singaporeMonthStart(now);
-  const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const today = singaporeDayKey(now);
+  const todayStart = singaporeDayStart(today);
   const [list, stats, failedSignIns, detail] = await Promise.all([
     listAuditLog(ctx, filter),
     countAuditStats(ctx, monthStart),
-    countFailedSignIns(ctx, dayAgo),
+    countFailedSignIns(ctx, todayStart),
     entry ? loadAuditDetail(ctx, entry) : Promise.resolve(null),
   ]);
   const rows = list.rows.map((row) => toAuditRowView(row, filter));
@@ -66,7 +69,7 @@ export default async function Page({ searchParams }: PageProps) {
         <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditTileHref({}, monthStart)} />
         <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditTileHref({ channel: "MCP" }, monthStart)} />
         <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditTileHref({ channel: "CLIENT_LINK" }, monthStart)} />
-        <Stat label="Failed logins" value={failedSignIns} sub="Last 24 hours" tone="red" href={auditTileHref({ action: "SIGN_IN_FAILED" }, dayAgo)} />
+        <Stat label="Failed logins" value={failedSignIns} sub="Today, Singapore time" tone="red" href={auditTileHref({ action: "SIGN_IN_FAILED", to: today }, todayStart)} />
       </StatRow>
       <section className="card">
         <ActiveFilterChips items={filterItems} clearHref="/setup/audit" />
