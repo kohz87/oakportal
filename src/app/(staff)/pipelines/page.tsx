@@ -34,7 +34,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <PageHead
         title="Pipelines"
-        subtitle="Reusable stage templates. Published versions never change; edits apply to new tasks only."
+        subtitle={
+          archived
+            ? "Archived pipelines are not offered for new tasks; tasks already on them keep working."
+            : "Reusable stage templates. Published versions never change; edits apply to new tasks only."
+        }
         actions={
           <>
             {canCreate && selectedId && !archived ? (
@@ -50,8 +54,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     return (
       <>
         {header}
-        <ArchivedPipelineList pipelines={pipelines} canUpdate={canUpdate} />
         <PipelinesViewSwitch archived />
+        <ArchivedPipelineList pipelines={pipelines} canUpdate={canUpdate} />
       </>
     );
   }

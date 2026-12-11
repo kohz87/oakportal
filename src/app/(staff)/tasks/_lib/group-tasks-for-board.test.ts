@@ -18,6 +18,9 @@ function row(id: string, status: string, stageName: string | null, stagePosition
     dueDate: null,
     dueLabel: "No date",
     latest: "",
+    overdue: false,
+    stageCount: 4,
+    cardTitle: null,
   };
 }
 

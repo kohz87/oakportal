@@ -169,7 +169,7 @@ src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to chec
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed); the button can read "Confirm filed"
 src/app/(staff)/deadlines/_components/CloseDeadlineForm.test.tsx — Tests the filed button label
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — One removable chip per active deadline filter, and Clear filters
-src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
+src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines; the card leaves out the month when the month links already show it
 src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions (Confirm filed when the client or an outside firm files it), with a note on the next step when it is not a plain filing
 src/app/(staff)/deadlines/_components/DeadlineDetail.test.tsx — Tests the drawer's next-step notes, the filing card for each filer and the link to the financial periods
 src/app/(staff)/deadlines/_components/DeadlineNextActionNote.tsx — Drawer note: the period to check, the status to record, or the firm that files
@@ -198,8 +198,9 @@ src/app/(staff)/deadlines/_components/DeadlineWorkloadView.tsx — Open deadline
 src/app/(staff)/deadlines/_components/ReopenDeadlineForm.tsx — Form that reopens a closed deadline
 src/app/(staff)/deadlines/_components/ViewError.tsx — Shown in place of a view when its data cannot be loaded, such as a date range that is too long
 src/app/(staff)/deadlines/_components/WaiveDeadlineForm.tsx — Form that waives a deadline with a reason
-src/app/(staff)/deadlines/_components/DeadlineCalendarView.test.tsx — Test for the count
+src/app/(staff)/deadlines/_components/DeadlineCalendarView.test.tsx — Tests the phone day count, today and holidays, and that the month is not printed twice
 src/app/(staff)/deadlines/_components/DeadlineCalendarNav.tsx — Previous month, the month on show, next month, and a way back to this month
+src/app/(staff)/deadlines/_components/DeadlineCalendarSection.test.tsx — Tests that the month is named once: by the month links, or by each card for a date range
 src/app/(staff)/deadlines/_components/DeadlineCalendarSection.tsx — The calendar view: one month at a time (the month in the address, the current month by default), with month links and an
 src/app/(staff)/deadlines/_components/DeadlineOverdueStrip.tsx — Late filings are due on days before today, so they may sit outside the month on show
 
@@ -261,7 +262,7 @@ src/app/(staff)/deadlines/proof/[id]/_lib/text-response.ts — Plain-text error 
 
 ## src/app/(staff)/pipelines
 src/app/(staff)/pipelines/loading.tsx — Loading note while the pipelines list loads
-src/app/(staff)/pipelines/page.tsx — Pipelines page without the Live/Archived switch row
+src/app/(staff)/pipelines/page.tsx — Pipelines page; the archived view says so and links back from the top
 
 ## src/app/(staff)/pipelines/[id]
 src/app/(staff)/pipelines/[id]/loading.tsx — Loading note while one pipeline loads
@@ -281,7 +282,7 @@ src/app/(staff)/pipelines/[id]/_lib/to-draft-rows.test.ts — Tests for toDraftR
 src/app/(staff)/pipelines/[id]/_lib/to-draft-rows.ts — Maps stored stages to the rows the draft builder shows
 
 ## src/app/(staff)/pipelines/_components
-src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines list with an Unarchive button
+src/app/(staff)/pipelines/_components/ArchivedPipelineList.tsx — Archived pipelines, each with an Archived pill and an Unarchive button
 src/app/(staff)/pipelines/_components/NewPipelineButton.tsx — The Create pipeline button and its dialog
 src/app/(staff)/pipelines/_components/NewPipelineForm.tsx — Creates a pipeline, then opens its builder
 src/app/(staff)/pipelines/_components/PipelineActionButton.tsx — Small form button for Unarchive (Duplicate and Archive ask first, in their own buttons) with its error line
@@ -322,6 +323,7 @@ src/app/(staff)/pipelines/actions/save-stage-action.ts — Adds a stage to the d
 src/app/(staff)/pipelines/actions/unarchive-pipeline-action.ts — Server action that unarchives a pipeline
 
 ## src/app/(staff)/services
+src/app/(staff)/services/page.test.tsx — Tests that Clear stays in the Archived view
 src/app/(staff)/services/page.tsx — Services page, limited to the header company; ?assign=owner opens the client owner dialog; a column sort orders every matching service across pages and loads the full rows of just that page
 
 ## src/app/(staff)/services/_components
@@ -341,8 +343,8 @@ src/app/(staff)/services/_components/ServiceDrawerFrame.tsx — The service draw
 src/app/(staff)/services/_components/ServiceNextDeadlines.tsx — The next open deadlines of the service
 src/app/(staff)/services/_components/ServiceParameterForm.tsx — A parameter field with its label, required flag and the value saved for this service ("" when none)
 src/app/(staff)/services/_components/ServicesFamilyChips.tsx — family filter chips
-src/app/(staff)/services/_components/ServicesSwitches.tsx — Status tabs with counts (Active, Paused, Ended, All); Archived moved to the "…" menu
-src/app/(staff)/services/_components/ServicesTable.test.tsx — Tests that No owner links to the owner dialog, not the service drawer
+src/app/(staff)/services/_components/ServicesSwitches.tsx — Status tabs with counts (Active, Paused, Ended, All); in the Archived view, a chip that names it and leads back
+src/app/(staff)/services/_components/ServicesTable.test.tsx — Tests the No owner link, the archived empty words and the column widths
 src/app/(staff)/services/_components/ServicesTable.tsx — Services table; the "…" Archived menu sits beside Columns
 
 ## src/app/(staff)/services/_lib
@@ -353,7 +355,7 @@ src/app/(staff)/services/_lib/first-search-text.ts — The first value of a sear
 src/app/(staff)/services/_lib/group-service-cycles.test.ts — Tests for groupServiceCycles
 src/app/(staff)/services/_lib/group-service-cycles.ts — Groups a service's deadlines by cycle period, earliest period first
 src/app/(staff)/services/_lib/service-filter-labels.test.ts — Tests for serviceFilterLabels
-src/app/(staff)/services/_lib/service-filter-labels.ts — The status view and family that narrow the services list, in plain words, for the empty list
+src/app/(staff)/services/_lib/service-filter-labels.ts — The paused, ended or all status and the family that narrow the services list, in plain words, for the empty list
 src/app/(staff)/services/_lib/service-status-view.test.ts — Tests for service status view
 src/app/(staff)/services/_lib/service-status.ts — The word and colour for a service's status
 src/app/(staff)/services/_lib/services-href.ts — The /services address with some values changed
@@ -625,15 +627,16 @@ src/app/(staff)/tasks/_components/NewTaskForm.tsx — Create task form with an o
 src/app/(staff)/tasks/_components/PipelineSummary.tsx — Under the Pipeline field: its stages in order, what starts now and when anything is sent
 src/app/(staff)/tasks/_components/TaskActiveFilters.tsx — Removable chips for active filters, now including Overdue and Waiting on client
 src/app/(staff)/tasks/_components/TaskBoard.tsx — Board view: one column per stage, with a card per task
-src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board
-src/app/(staff)/tasks/_components/TaskDrawerBody.test.tsx — Tests that a long company name in the drawer header is cut with a hover title
+src/app/(staff)/tasks/_components/TaskBoardCard.test.tsx — Tests that a board card is headed by the company, without a repeated title, and marks late work
+src/app/(staff)/tasks/_components/TaskBoardCard.tsx — One task on the board, headed by its company
+src/app/(staff)/tasks/_components/TaskDrawerBody.test.tsx — Tests the drawer header: a long company name is cut with a hover title, and a late task says Overdue
 src/app/(staff)/tasks/_components/TaskDrawerBody.tsx — loads a task into the drawer: header with Close, stage list, one action row, failure note
 src/app/(staff)/tasks/_components/TaskDrawerFrame.tsx — task drawer shell (Escape or the scrim closes it)
 src/app/(staff)/tasks/_components/TaskFilterBar.tsx — "…" filters menu for the task list (Show, Status, Company, Owner; plus search on the board), with a no-JS form
 src/app/(staff)/tasks/_components/TaskFilterFields.tsx — Selects inside the filters menu, now including a Show (quick filter) select
 src/app/(staff)/tasks/_components/TaskQuickChips.tsx — The four mockup quick chips (All, Owned by me, Due this week, In progress)
-src/app/(staff)/tasks/_components/TaskStageSegs.tsx — four-segment stage progress bar
-src/app/(staff)/tasks/_components/TaskTable.tsx — Task list card (search left, "…" filters and Columns right); key warning fixed
+src/app/(staff)/tasks/_components/TaskStageSegs.tsx — Stage progress bar, one segment per stage (at most eight)
+src/app/(staff)/tasks/_components/TaskTable.tsx — Task list card (search left, "…" filters and Columns right); late tasks show an Overdue pill
 src/app/(staff)/tasks/_components/TaskViewToggle.tsx — Switches between the table and the board, keeping every other filter in the URL
 src/app/(staff)/tasks/_components/TaskDrawerActions.test.tsx — Test: Open task page is a labelled button; Cancel and Mark failed sit below a divider; no empty More menu
 
@@ -666,7 +669,7 @@ src/app/(staff)/tasks/_lib/task-filter-labels.ts — Every task filter that is o
 src/app/(staff)/tasks/_lib/task-status-view.test.ts — Tests for taskStatusView
 src/app/(staff)/tasks/_lib/task-status-view.ts — Label and pill tone for a task status (NOT_STARTED, IN_PROGRESS, ...)
 src/app/(staff)/tasks/_lib/to-task-view.test.ts — Tests for toTaskView
-src/app/(staff)/tasks/_lib/to-task-view.ts — What the task table and board show for one task
+src/app/(staff)/tasks/_lib/to-task-view.ts — What the task table and board show for one task, including whether it is late and its stage count
 
 ## src/app/(staff)/tasks/actions
 src/app/(staff)/tasks/actions/cancel-task-action.ts — Cancels a task with the typed reason
@@ -688,8 +691,10 @@ src/app/(staff)/pipelines/_components/PublishVersionButton.test.tsx — Tests fo
 src/app/(staff)/pipelines/_components/PublishVersionButton.tsx — Publish on a draft: confirms first, and is off with no stages
 src/app/(staff)/pipelines/_components/ArchivePipelineButton.test.tsx — Tests for ArchivePipelineButton
 src/app/(staff)/pipelines/_components/ArchivePipelineButton.tsx — Archive for one named pipeline: asks first, then a "Pipeline archived" toast
+src/app/(staff)/pipelines/_components/ArchivedPipelineList.test.tsx — Tests the Archived pill on each archived pipeline
 src/app/(staff)/pipelines/_components/DuplicatePipelineButton.test.tsx — Tests for DuplicatePipelineButton
 src/app/(staff)/pipelines/_components/DuplicatePipelineButton.tsx — Duplicate for one named pipeline: asks first, then a "Copy created" toast
+src/app/(staff)/pipelines/_components/PipelineCard.test.tsx — Tests the task count wording on a pipeline card
 src/app/(staff)/pipelines/_lib/parse-limit-days.ts — Reads and validates a stage's time limit in days
 src/app/(staff)/pipelines/_lib/parse-limit-days.test.ts — Tests for the stage time limit parser
 src/app/(staff)/pipelines/_lib/stage-chart-line.ts — Chart line text: average days and the stage limit
@@ -702,6 +707,8 @@ src/app/(staff)/setup/rules/_lib/to-impact-rows.ts — Text for the rule impact 
 src/app/(staff)/setup/rules/_lib/to-impact-rows.test.ts — Tests for the impact rows
 src/app/(staff)/tasks/[id]/_lib/can-mark-failed.ts — Whether a task can be marked failed
 src/app/(staff)/tasks/_lib/board-column-label.ts — Label of a task board column (stage name when shared, else "Stage n")
+src/app/(staff)/tasks/_lib/custom-task-title.test.ts — Tests which task titles are the filled-in ones
+src/app/(staff)/tasks/_lib/custom-task-title.ts — A task's own title, or nothing when it was filled in from the pipeline and company
 src/app/(staff)/tasks/_lib/pick-board-pipeline.test.ts — Tests for it
 src/app/(staff)/tasks/_lib/pick-board-pipeline.ts — Picks the pipeline the board shows and lists the options
 src/app/(staff)/tasks/_lib/task-board-pipeline-href.test.ts — Link and filter tests
@@ -713,6 +720,7 @@ src/app/(staff)/tasks/_lib/task-quick-chips.ts — The quick filter chips above 
 src/app/(staff)/services/_components/EditServiceDialog.tsx — Edit service button and its dialog
 src/app/(staff)/services/_components/EditServiceForm.tsx — Edit service form: status change and the hint
 src/app/(staff)/services/_components/ServicesArchivedMenu.tsx — "…" menu in the services card toolbar holding the Archived view link
+src/app/(staff)/services/_components/ServicesSwitches.test.tsx — Tests that the Archived view is named and leads back
 src/app/(staff)/services/_components/SetupDeadlinesButton.tsx — "Set up deadlines for this service": opens a dialog that first shows what would be added and linked (a dry run, nothing is saved)
 src/app/(staff)/services/actions/change-service-status-action.ts — saves the Edit service dialog: resume, pause or end a service
 src/app/(staff)/services/actions/preview-service-deadlines-action.ts — What setting up a service's deadlines would do, for the confirm dialog
@@ -745,6 +753,9 @@ src/app/(staff)/tasks/_components/TaskMoreMenu.tsx — More menu of the task dra
 src/app/(staff)/tasks/_components/TaskBoardPipelinePicker.tsx — Pipeline chips above the board
 src/app/(staff)/tasks/_components/TaskCapNote.test.tsx — Tests for TaskCapNote
 src/app/(staff)/tasks/_components/TaskCapNote.tsx — Shown when sorting by a column the database cannot order cut the list at the cap
+src/app/(staff)/tasks/_components/TaskDueValue.tsx — A task's due date, as a red Overdue pill when late
+src/app/(staff)/tasks/_components/TaskStageSegs.test.tsx — Tests that the stage bar follows the number of stages
+src/app/(staff)/tasks/_components/TaskTable.test.tsx — Tests the Overdue pill, the stage bar and the column widths
 src/app/(staff)/deadlines/_lib/stat-tile-view.ts — the view a stat tile opens in: the current one when it applies the tile's filters, else the table
 src/app/(staff)/deadlines/_lib/stat-tile-view.test.ts — tests which views each stat tile keeps
 src/app/(staff)/deadlines/_lib/check-deadline-hint.ts — What the "Check this deadline" badge means, shown as its hover text
@@ -777,7 +788,9 @@ src/app/(staff)/tasks/[id]/_lib/archived-company-option.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/archived-company-option.ts — Edit task company options; archived company shown with "(archived)"
 src/app/(staff)/tasks/[id]/_lib/task-action-done-text.test.ts — Tests that every task status button has a plain toast message
 src/app/(staff)/tasks/[id]/_lib/task-action-done-text.ts — Toast message shown once each task status change has worked
+src/app/(staff)/tasks/[id]/page.test.tsx — Tests the task page's Overdue pill and stage count wording
 src/app/(staff)/pipelines/[id]/_components/RemoveStageButton.tsx — Remove button with confirm dialog for a draft stage.
+src/app/(staff)/pipelines/page.test.tsx — Tests that the archived pipelines view is labelled and leads back from the top
 src/app/(staff)/setup/catalog/_lib/load-scope-partials.ts — Cached once-per-request partial load
 src/app/(staff)/setup/catalog/_lib/read-scope-field.test.ts — Tests for the above
 src/app/(staff)/setup/catalog/_lib/read-scope-field.ts — Reads the scope field (undefined, null or id)

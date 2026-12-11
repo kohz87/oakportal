@@ -16,7 +16,7 @@ export interface DeadlineCalendarNavProps {
 export function DeadlineCalendarNav({ search, month, todayMonth }: DeadlineCalendarNavProps) {
   const to = (key: string) => deadlineHref(search, { view: "calendar", month: key === todayMonth ? undefined : key, page: 1, deadline: undefined });
   return (
-    <nav className="tools" aria-label="Calendar month">
+    <nav className="tools cal-nav" aria-label="Calendar month">
       <Link className="btn sm" href={to(shiftMonth(month, -1))} scroll={false}>Previous month</Link>
       <b aria-live="polite">{monthLabel(month)}</b>
       <Link className="btn sm" href={to(shiftMonth(month, 1))} scroll={false}>Next month</Link>

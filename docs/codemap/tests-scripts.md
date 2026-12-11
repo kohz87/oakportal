@@ -1046,3 +1046,4 @@ tests/integration/partial-draft-wording.test.ts — Partial saves with no wordin
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path
 tests/helpers/fake-graph/event-in-calendar.ts — eventInCalendar(): whether a held event is in the calendar a request names
+tests/work-screen-assets.test.ts — Tests the work screens' style rules and screen paths that a render test cannot see

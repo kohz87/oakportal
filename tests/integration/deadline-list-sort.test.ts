@@ -84,6 +84,31 @@ describe("deadline table sorting", () => {
     expect(timings.at(-1)).toMatch(/\+check$/);
   });
 
+  it("opens on open deadlines, not on older filed ones, without a sort", async () => {
+    const ws = await makeWorkspace("dl-default");
+    const role = await makeRole(ws.id, GRANTS);
+    const user = await makeUser({ name: "Mei Ling Tan" });
+    await makeMembership(user.id, ws.id, role.id);
+    const ctx = personCtx(user.id, ws.id, role.id);
+    const company = await createCompany(ctx, { uen: "202699005M", name: "Harbourline Logistics" });
+    const catalog = await makeServiceCatalog(ws.id);
+    const assigned = await assignServiceVariant(ctx, { companyId: company.id, serviceVariantId: catalog.variant.id, startDate: "2026-01-01", parameterValues: { ya: 2026 } });
+    const service = (assigned as { service: { id: string } }).service;
+    await generateServiceCycles(ctx, { clientServiceId: service.id });
+    const first = await db.deadlineOccurrence.findFirstOrThrow({ where: { workspaceId: ws.id, clientServiceId: service.id } });
+    await db.deadlineOccurrence.deleteMany({ where: { workspaceId: ws.id, id: { not: first.id } } });
+    const filedDay = new Date("2025-02-01T00:00:00Z");
+    await db.deadlineOccurrence.update({ where: { id: first.id }, data: { status: "COMPLETED", operativeDueDate: filedDay, calculatedDueDate: filedDay } });
+    const open = await db.deadlineOccurrence.create({
+      data: {
+        workspaceId: ws.id, companyId: company.id, clientServiceId: service.id, cycleId: first.cycleId, ruleVersionId: first.ruleVersionId,
+        milestoneKey: "open", deadlineType: first.deadlineType, operativeDueDate: dayOffset(30), calculatedDueDate: dayOffset(30),
+      },
+    });
+    const listed = await listDeadlines(ctx, {});
+    expect(listed.rows.map((row) => row.id)).toEqual([open.id, first.id]);
+  });
+
   it("rejects a sort column it does not know", async () => {
     const ws = await makeWorkspace("dl-sort-bad");
     const role = await makeRole(ws.id, GRANTS);

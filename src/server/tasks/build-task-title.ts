@@ -1,8 +1,7 @@
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { NotFoundError } from "@/lib/errors";
-
-const AD_HOC_TASK_TITLE = "Ad hoc task";
+import { AD_HOC_TASK_TITLE, defaultTaskTitle } from "./default-task-title";
 
 // The title of a task created without one: "<Pipeline> - <Company>". The names are read here, in the caller's workspace.
 export async function buildTaskTitle(
@@ -18,8 +17,8 @@ export async function buildTaskTitle(
     if (!pipeline) throw new NotFoundError("Pipeline not found.");
     base = pipeline.name;
   }
-  if (!input.companyId) return base.slice(0, 300);
+  if (!input.companyId) return defaultTaskTitle(base, null);
   const company = await db.company.findFirst({ where: { id: input.companyId, deletedAt: null }, select: { name: true } });
   if (!company) throw new NotFoundError("Company not found.");
-  return (base + " - " + company.name).slice(0, 300);
+  return defaultTaskTitle(base, company.name);
 }

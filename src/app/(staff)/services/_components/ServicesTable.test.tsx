@@ -44,4 +44,20 @@ describe("ServicesTable", () => {
     expect(html).not.toContain("assign=owner");
     expect(html).not.toContain("Assign client owner");
   });
+
+  it("gives the Archived view its own empty words, with no Clear filter", () => {
+    const html = renderToStaticMarkup(
+      <ServicesTable rows={[]} search={null} showBilling={false} searchText="" filterLabels={[]} clearHref="/services?status=archived" archived archivedHref="/services" />,
+    );
+    expect(html).toContain("No archived services");
+    expect(html).toContain("Archived services appear here.");
+    expect(html).not.toContain("Clear filter");
+  });
+
+  it("gives the company the widest share of the default columns", () => {
+    const html = renderToStaticMarkup(
+      <ServicesTable rows={[row]} search={null} showBilling searchText="" filterLabels={[]} clearHref="/services" archived={false} archivedHref="/services?status=archived" />,
+    );
+    expect(html).toContain("--col-w:40.816%");
+  });
 });

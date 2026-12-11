@@ -18,6 +18,13 @@ describe("listDeadlines paging", () => {
     mocks.count.mockReset();
   });
 
+  it("loads open deadlines first, then earliest due, when no column is chosen", async () => {
+    mocks.findMany.mockResolvedValue([]);
+    mocks.count.mockResolvedValue(0);
+    await listDeadlines(ctx, {});
+    expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ orderBy: [{ status: "asc" }, { operativeDueDate: "asc" }, { id: "asc" }] }));
+  });
+
   it("lets the database sort and page for a due date sort", async () => {
     mocks.findMany.mockResolvedValue([]);
     mocks.count.mockResolvedValue(120);

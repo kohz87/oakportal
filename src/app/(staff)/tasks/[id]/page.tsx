@@ -15,6 +15,8 @@ import { humanizeEnum } from "@/lib/labels/humanize-enum";
 import { getTask } from "@/server/tasks/get-task";
 import { approvalDecisionMode } from "@/server/tasks/stages/approval-decision-mode";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
+import { isTaskOverdue } from "@/server/tasks/is-task-overdue";
+import { stageCountText } from "../../pipelines/_lib/stage-count-text";
 import { taskStatusView } from "../_lib/task-status-view";
 import { CurrentStageCard } from "./_components/CurrentStageCard";
 import { EditTaskForm } from "./_components/EditTaskForm";
@@ -88,7 +90,7 @@ export default async function Page({ params }: PageProps) {
       />
       <ScoreWorkingSlot resource="tasks" resourceId={task.id} />
       <div className="row">
-        <Card title="Stages" subtitle={stages.length + " stages"} className="grow">
+        <Card title="Stages" subtitle={stageCountText(stages.length)} className="grow">
           <TaskFailureNote taskId={task.id} status={task.status} reason={task.failureReason} />
           <StageList stages={stages} currentId={current?.id ?? null} ownerName={task.owner?.name ?? "Unassigned"} taskStatus={status} />
         </Card>
@@ -100,7 +102,13 @@ export default async function Page({ params }: PageProps) {
           <Card title="Task details">
             <KeyValue
               pairs={[
-                ["Status", <Pill key="status" tone={status.tone}>{status.label}</Pill>],
+                [
+                  "Status",
+                  <span key="status" className="acts">
+                    <Pill tone={status.tone}>{status.label}</Pill>
+                    {isTaskOverdue(task.status, task.dueDate, new Date()) ? <Pill tone="red">Overdue</Pill> : null}
+                  </span>,
+                ],
                 ["Created", formatDate(task.createdAt)],
               ]}
             />
