@@ -3,13 +3,13 @@ import { Pill } from "@/components/ui";
 
 export interface RosterWarningsCellProps {
   warnings: readonly string[];
-  /** Where a person who may set the owner goes to do it (the service drawer, Edit service); without it "No owner" is only a warning. */
+  /** Where a person who may set the owner goes to do it (the owner dialog); without it "No owner" is only a warning. */
   ownerHref?: string;
 }
 
 // The Warnings cell (mockup: one short amber pill, a dash when clear). The pill names the first warning without its service
 // ("2 overdue deadlines"), adds "+n" when there are more, and the full wording sits in the tooltip. "No owner" may be hidden behind
-// the first warning, so when the person can set the owner it also has its own "Assign owner" link (the owner belongs to the client).
+// the first warning, so when the person can set the owner it also has its own "Assign client owner" link (the owner belongs to the client).
 export function RosterWarningsCell({ warnings, ownerHref }: RosterWarningsCellProps) {
   const first = warnings[0];
   if (first === undefined) return <span className="mut">—</span>;
@@ -22,8 +22,8 @@ export function RosterWarningsCell({ warnings, ownerHref }: RosterWarningsCellPr
       {noOwner && ownerHref ? (
         <>
           {" "}
-          <Link href={ownerHref} scroll={false} title="Opens the service; Edit service sets the client's owner, for all of its services">
-            Assign owner
+          <Link href={ownerHref} scroll={false} title="Sets the owner of the client, for all of its services">
+            Assign client owner
           </Link>
         </>
       ) : null}

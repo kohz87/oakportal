@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EmptyState, InlineSearch, PageHead, Pager } from "@/components/ui";
+import { firstParam } from "@/lib/url/first-param";
 import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { AppError, PermissionError } from "@/lib/errors";
+import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
 import { loadServiceVariantOptions } from "../_shared/load-service-variant-options";
 import { getServiceOwner } from "@/server/client-services/get-service-owner";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
+import { serviceOwnerOptions } from "./_lib/service-owner-options";
 import { servicesHref } from "./_lib/services-href";
 import { parseServicesSearch } from "./_lib/services-search";
+import { AssignClientOwnerDialog } from "./_components/AssignClientOwnerDialog";
 import { AssignServiceDialog } from "./_components/AssignServiceDialog";
 import { ServiceDrawerBody } from "./_components/ServiceDrawerBody";
 import { ServiceDrawerFrame } from "./_components/ServiceDrawerFrame";
@@ -68,6 +72,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   // The drawer finds its service by id, whatever the status switch or search shows; read-only only when it was removed.
   const canAssignOwner = (await hasPermission(ctx, "services", "update")) && (await hasPermission(ctx, "companies", "update"));
   const owner = search.service ? await getServiceOwner(ctx, search.service) : null;
+  // ?assign=owner opens only the client-owner dialog (instead of the drawer), for a person who may set it.
+  const assigning = firstParam(rawSearch.assign) === "owner" && canAssignOwner && owner && !owner.archived ? owner : null;
+  const ownerOptions = assigning ? serviceOwnerOptions(await listWorkspaceMembers(ctx), ctx.userId) : [];
   return (
     <>
       <PageHead
@@ -107,7 +114,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         noun={sortedPage ? ["service", "services"] : ["company", "companies"]}
         label={sortedPage ? "Service pages" : "Company pages"}
       />
-      {search.service ? (
+      {search.service && assigning ? (
+        <AssignClientOwnerDialog
+          key={search.service}
+          clientServiceId={search.service}
+          companyName={assigning.companyName}
+          ownerUserId={assigning.ownerUserId}
+          ownerOptions={ownerOptions}
+          closeHref={servicesHref(search, { service: undefined })}
+        />
+      ) : search.service ? (
         <ServiceDrawerFrame closeHref={servicesHref(search, { service: undefined })}>
           {owner ? (
             <ServiceDrawerBody serviceId={search.service} companyId={owner.companyId} companyName={owner.companyName} archived={owner.archived} ownerUserId={owner.ownerUserId} />
