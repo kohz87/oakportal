@@ -2,12 +2,13 @@ import { Card, Pill } from "@/components/ui";
 import { dateText } from "@/lib/labels/date-text";
 import { agreementEffectiveSentence } from "../../_lib/agreement-effective-sentence";
 import { agreementStatusView } from "../../_lib/agreement-status-view";
-import type { AgreementView } from "@/server/agreements/to-agreement-view";
+import type { LoadedAgreementView } from "@/server/agreements/load-agreement";
 import { ActivateAgreementButton } from "./ActivateAgreementButton";
+import { ActivateWithoutSigningForm } from "./ActivateWithoutSigningForm";
 import { TerminateAgreementForm } from "./TerminateAgreementForm";
 
 // Activation turns the draft into live services. Termination cancels a draft, or ends an effective agreement's services.
-export function AgreementActivationCard({ view }: { view: AgreementView }) {
+export function AgreementActivationCard({ view }: { view: LoadedAgreementView }) {
   if (view.status === "CANCELLED") {
     const status = agreementStatusView(view.status, view.activatedAt);
     return (
@@ -37,7 +38,7 @@ export function AgreementActivationCard({ view }: { view: AgreementView }) {
         </p>
       ) : null}
       <div className="money-row money-row-gap">
-        <ActivateAgreementButton agreementId={view.id} />
+        {view.letterSigned ? <ActivateAgreementButton agreementId={view.id} /> : <ActivateWithoutSigningForm agreementId={view.id} />}
       </div>
       <TerminateAgreementForm agreementId={view.id} effective={false} liveServiceNames={[]} />
     </Card>

@@ -131,8 +131,11 @@ describe("agreement fixes", () => {
       await expect(onEnvelopeCompleted(t.ctx, envelopeId)).rejects.toThrow();
       await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(220000) } });
 
-      await activateAgreement(t.ctx, { agreementId });
+      expect((await loadAgreement(t.ctx, agreementId)).letterSigned).toBe(true);
+      // A reason sent with a signed retry is not kept.
+      await activateAgreement(t.ctx, { agreementId, reason: "ignored" });
       const row = await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } });
+      expect(row).toMatchObject({ activationReason: null, activationRequestedById: null });
       expect(row.signedAt).toEqual(completedAt);
       expect(row.activationSource).toBe("MANUAL");
       expect((await activationAudit(t.ws.id, agreementId)).summary).toBe("Activated the service agreement (1 service, after signing)");
@@ -162,13 +165,46 @@ describe("agreement fixes", () => {
     }
   });
 
+  it("refuses a hand activation of an unsigned letter without a reason", async () => {
+    const t = await setup("agreements-fix-no-reason");
+    try {
+      const { agreementId, generatedDocumentId } = t.draft;
+      await generateEngagementLetter(t.ctx, { agreementId });
+      for (const reason of [undefined, "", "  ", "ok"]) {
+        await expect(activateAgreement(t.ctx, { agreementId, reason })).rejects.toMatchObject({ fieldErrors: { reason: [expect.any(String)] } });
+      }
+      expect(await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } })).toMatchObject({ status: "DRAFT", activationStatus: "NOT_READY" });
+      expect((await db.generatedDocument.findFirstOrThrow({ where: { id: generatedDocumentId } })).status).toBe("DRAFT");
+      expect(await db.clientService.count({ where: { agreementId } })).toBe(0);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("records the reason and the person of an activation without signing", async () => {
+    const t = await setup("agreements-fix-reason");
+    try {
+      const { agreementId } = t.draft;
+      expect((await loadAgreement(t.ctx, agreementId)).letterSigned).toBe(false);
+      await activateAgreement(t.ctx, { agreementId, reason: "  Client signed on paper  " });
+      const recorded = { activationReason: "Client signed on paper", activationRequestedById: t.user.id };
+      expect(await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } })).toMatchObject(recorded);
+      const audit = await activationAudit(t.ws.id, agreementId);
+      expect(audit.summary).toBe("Activated the service agreement (1 service, manual): Client signed on paper");
+      expect(audit.actorId).toBe(t.user.id);
+      expect(audit.after).toMatchObject(recorded);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
   it("leaves an agreement activated by hand with no envelope unsigned", async () => {
     const t = await setup("agreements-fix-retry-unsigned");
     try {
       const { agreementId } = t.draft;
-      await activateAgreement(t.ctx, { agreementId });
+      await activateAgreement(t.ctx, { agreementId, reason: "Client signed on paper" });
       expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } })).signedAt).toBeNull();
-      expect((await activationAudit(t.ws.id, agreementId)).summary).toBe("Activated the service agreement (1 service, manual)");
+      expect((await activationAudit(t.ws.id, agreementId)).summary).toBe("Activated the service agreement (1 service, manual): Client signed on paper");
     } finally {
       await deleteTestWorkspace(db, t.ws.id);
     }
@@ -283,14 +319,14 @@ describe("agreement fixes", () => {
         data: { workspaceId: t.ws.id, clientServiceId: manual.id, description: "Existing fee", amountCents: BigInt(100000), currency: "SGD", billingFrequency: "ANNUALLY", billingTiming: "PREPAID" },
       });
       await generateEngagementLetter(t.ctx, { agreementId: t.draft.agreementId });
-      await activateAgreement(t.ctx, { agreementId: t.draft.agreementId });
+      await activateAgreement(t.ctx, { agreementId: t.draft.agreementId, reason: "Client signed on paper" });
       const linked = await db.clientService.findFirstOrThrow({ where: { id: manual.id }, include: { feeLines: true } });
       expect(linked.agreementId).toBe(t.draft.agreementId);
       expect(linked.feeLines.map((fee) => fee.description)).toEqual(["Existing fee"]);
 
       const t2 = await setup("agreements-fix-new");
       try {
-        await activateAgreement(t2.ctx, { agreementId: t2.draft.agreementId });
+        await activateAgreement(t2.ctx, { agreementId: t2.draft.agreementId, reason: "Client signed on paper" });
         const created = await db.clientService.findMany({ where: { agreementId: t2.draft.agreementId } });
         expect(created.map((service) => service.billingDisposition)).toEqual(["CONFIGURED"]);
       } finally {
@@ -305,7 +341,7 @@ describe("agreement fixes", () => {
     const t = await setup("agreements-fix-race");
     try {
       await Promise.allSettled([
-        activateAgreement(t.ctx, { agreementId: t.draft.agreementId }),
+        activateAgreement(t.ctx, { agreementId: t.draft.agreementId, reason: "Client signed on paper" }),
         terminateAgreement(t.ctx, { agreementId: t.draft.agreementId, reason: "Client withdrew" }),
       ]);
       const agreement = await db.serviceAgreement.findFirstOrThrow({ where: { id: t.draft.agreementId } });

@@ -192,7 +192,7 @@ scripts/lib/screens/resolve-form-children.mjs — Finds a real form response id 
 scripts/lib/screens/skip-unresolved-path.mjs — Skips agreement screen paths when no agreement exists to open.
 scripts/lib/screens/error-page-text.mjs — Finds Next.js and app error-page text in a screen, so an error page fails the screen check
 tests/integration/admin-identity.test.ts — last-Admin, self-removal, matrix, invite and reset link, suspension tests
-tests/integration/agreements-fixes.test.ts — integration tests for the fixes above, and a hand retry after signing being recorded as signed.
+tests/integration/agreements-fixes.test.ts — integration tests for the fixes above, and a hand retry after signing being recorded as signed, and the reason needed to activate without signing.
 tests/integration/audit-log.test.ts — audit list, filters, paging, redacted detail and export
 tests/integration/billing-fixes.test.ts — integration tests for the blockers and should-fix items above
 tests/integration/connectors.test.ts — connector services against the database, host check mocked

@@ -257,7 +257,7 @@ describe("service agreements", () => {
   it("queues the letter's filing when the agreement is activated by hand, also after a voided envelope", async () => {
     const direct = await withSharePoint("agreements-sp-manual");
     try {
-      await activateAgreement(direct.t.ctx, { agreementId: direct.draft.agreementId });
+      await activateAgreement(direct.t.ctx, { agreementId: direct.draft.agreementId, reason: "Client signed on paper" });
       expect(await letterRows(direct.t.ws.id, direct.draft.generatedDocumentId)).toHaveLength(1);
     } finally {
       await deleteTestWorkspace(db, direct.t.ws.id);
@@ -267,7 +267,7 @@ describe("service agreements", () => {
       const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId: draft.agreementId });
       await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
-      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client signed on paper" });
       const rows = await letterRows(t.ws.id, draft.generatedDocumentId);
       expect(rows).toHaveLength(1);
       // Queued after the activation committed, with an audit entry of its own.
@@ -307,7 +307,7 @@ describe("service agreements", () => {
     try {
       await voidedWithBrokenPdf(t, draft);
       vi.mocked(logUnexpectedError).mockClear();
-      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client signed on paper" });
       expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
       expect(logUnexpectedError).toHaveBeenCalledTimes(1);
@@ -325,7 +325,7 @@ describe("service agreements", () => {
       await generateEngagementLetter(t.ctx, { agreementId: draft.agreementId });
       await voidedWithBrokenPdf(t, draft);
       vi.mocked(logUnexpectedError).mockClear();
-      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client signed on paper" });
       expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
       expect(logUnexpectedError).not.toHaveBeenCalled();
@@ -341,7 +341,7 @@ describe("service agreements", () => {
       await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "VOIDED" } });
       planned.connectorGone = true;
       vi.mocked(logUnexpectedError).mockClear();
-      await activateAgreement(t.ctx, { agreementId: draft.agreementId });
+      await activateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client signed on paper" });
       expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("EFFECTIVE");
       expect(await letterRows(t.ws.id, draft.generatedDocumentId)).toHaveLength(0);
       expect(logUnexpectedError).toHaveBeenCalledTimes(1);

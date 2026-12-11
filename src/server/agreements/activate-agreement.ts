@@ -17,7 +17,7 @@ import { rulesForVariants } from "./rules-for-variants";
 import { loadAgreementRow } from "./load-agreement-row";
 import { viewProblems } from "./agreement-problems";
 import { toAgreementView } from "./to-agreement-view";
-import { agreementRefSchema } from "./schemas";
+import { activateAgreementSchema } from "./schemas";
 
 export type ActivationSource = "MANUAL" | "ESIGNING";
 
@@ -27,12 +27,13 @@ export type ActivationSource = "MANUAL" | "ESIGNING";
 // By hand (MANUAL) it needs a signed-in person, is refused while the letter is out for signing, and finalises a rendered
 // draft letter. The e-signing hook (a system ctx) skips those three. A hand activation after an envelope holding the letter
 // was completed (the retry when activation after signing failed) counts as signed in signedAt and the audit.
+// A hand activation with no completed signing needs a reason, recorded with the person on the agreement and in the audit.
 export async function activateAgreement(
   ctx: Ctx,
   input: unknown,
   source: ActivationSource = "MANUAL",
 ): Promise<{ agreementId: string; clientServiceIds: string[]; alreadyActive: boolean }> {
-  const data = parseOrThrow(agreementRefSchema, input);
+  const data = parseOrThrow(activateAgreementSchema, input);
   if (ctx.actor === "agent") throw new PermissionError("Only a signed-in person can activate an agreement.");
   await requirePermission(ctx, "billing", "update");
   await requirePermission(ctx, "services", "create");
@@ -52,6 +53,9 @@ export async function activateAgreement(
   let letterFiling: Awaited<ReturnType<typeof planLetterFilingOnActivation>> = null;
   if (source === "MANUAL") {
     await assertNoSigningInProgress(ctx, agreement.generatedDocumentId);
+    if (!signing && (data.reason?.length ?? 0) < 3) {
+      throw new ValidationError("Give a reason for activating without signing.", { reason: ["Give a reason (at least 3 characters)."] });
+    }
     if (agreement.generatedDocument.status === "DRAFT" && agreement.generatedDocument.pdfFileId) {
       await finaliseGeneratedDocument(ctx, { documentId: agreement.generatedDocumentId });
     } else if (agreement.generatedDocument.status === "FINALIZED") {
@@ -59,6 +63,9 @@ export async function activateAgreement(
       letterFiling = await planLetterFilingOnActivation(ctx, agreement.generatedDocumentId);
     }
   }
+
+  // Kept only for an unsigned hand activation; a reason sent with a signed one is ignored.
+  const reason = source === "MANUAL" && !signing ? data.reason : undefined;
 
   const rulesByVariant = await rulesForVariants(ctx, agreement.items.map((item) => item.serviceVariantId));
   const clientServiceIds: string[] = [];
@@ -107,6 +114,7 @@ export async function activateAgreement(
         activationLastError: null,
         activatedAt: now,
         signedAt: source === "ESIGNING" ? now : signing ? (signing.completedAt ?? now) : agreement.signedAt,
+        ...(reason ? { activationReason: reason, activationRequestedById: ctx.userId } : {}),
       },
     });
     const how = source === "ESIGNING" ? "esigning" : signing ? "after signing" : "manual";
@@ -114,8 +122,12 @@ export async function activateAgreement(
       action: "SERVICE_AGREEMENT_ACTIVATED",
       resource: "billing",
       resourceId: agreement.id,
-      summary: "Activated the service agreement (" + countNoun(clientServiceIds.length, "service") + ", " + how + ")",
-      after: { status: "EFFECTIVE", clientServices: clientServiceIds.length },
+      summary: "Activated the service agreement (" + countNoun(clientServiceIds.length, "service") + ", " + how + ")" + (reason ? ": " + reason : ""),
+      after: {
+        status: "EFFECTIVE",
+        clientServices: clientServiceIds.length,
+        ...(reason ? { activationReason: reason, activationRequestedById: ctx.userId } : {}),
+      },
     });
   });
   // Queued only after the activation has committed, so a failure here (the connector or company gone since it was planned) can never undo the activation.
