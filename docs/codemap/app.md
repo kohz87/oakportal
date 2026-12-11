@@ -682,7 +682,8 @@ src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Com
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — Component: copy to card
 src/app/(staff)/documents/esigning/new/_components/DeliveryMethodCard.tsx — Component: delivery method card
 src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx — Who signs which document: a tick per signer and document, and who gets a copy of each
-src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all; the SharePoint tab shows the picker
+src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all; a search with no hits says so and offers Clear search; the SharePoint tab shows the picker
+src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.test.tsx — Tests for the empty-list words of the document picker
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
 src/app/(staff)/documents/esigning/new/_components/FieldActionBar.tsx — phone-only bottom bar for the selected field: summary, change signer, Delete, Done
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
@@ -696,7 +697,7 @@ src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — cru
 src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — Component: officer sources card
 src/app/(staff)/documents/esigning/new/_components/PageThumbs.tsx — Component: page thumbs
 src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.tsx — Component: pdf page canvas
-src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — Documents to add, first page or all (the parent's "…" switches)
+src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — Documents to add, first page or all (the parent's "…" switches), with the parent's empty-list words
 src/app/(staff)/documents/esigning/new/_components/ProblemsList.tsx — Component: problems list
 src/app/(staff)/documents/esigning/new/_components/RemindersCard.tsx — Component: reminders card
 src/app/(staff)/documents/esigning/new/_components/ReviewPreviews.tsx — Component: review previews
@@ -1521,20 +1522,25 @@ src/app/(staff)/score/questions/export/csv/route.ts — GET download of the pers
 src/app/(staff)/score/questions/export/markdown/route.ts — GET download of the person's own Ask Score questions as Markdown
 
 ## src/app/(staff)/setup/audit
-src/app/(staff)/setup/audit/page.tsx — no head button, comma-formatted events count.
+src/app/(staff)/setup/audit/page.tsx — KPI tiles that link from a clean filter, the Filtered by chips and the audit table.
+src/app/(staff)/setup/audit/page.test.tsx — Tests for the tile links, filter chips and empty words
 
 ## src/app/(staff)/setup/audit/_components
 src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
 src/app/(staff)/setup/audit/_components/AuditSourceChips.tsx — source chips as links
-src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title
+src/app/(staff)/setup/audit/_components/AuditTable.tsx — audit table with a short action label in the pill, raw key as its title; its empty words name the active filters
 
 ## src/app/(staff)/setup/audit/_lib
 src/app/(staff)/setup/audit/_lib/audit-action-tone.ts — pill colour per action
 src/app/(staff)/setup/audit/_lib/audit-action-label.ts — Short Action pill label for an audit action key: a mapping table, then suffix patterns, then the last word
 src/app/(staff)/setup/audit/_lib/audit-columns.ts — Columns chooser options
-src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters
+src/app/(staff)/setup/audit/_lib/audit-href.ts — builds audit links that keep the filters; a patch replaces or drops any of them
+src/app/(staff)/setup/audit/_lib/audit-filter-items.ts — One "Filtered by" chip per active audit filter, in plain words
+src/app/(staff)/setup/audit/_lib/audit-filter-items.test.ts — Tests for it
+src/app/(staff)/setup/audit/_lib/audit-tile-href.ts — A KPI tile's link, built from a clean filter and the day it counts from
+src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
 src/app/(staff)/setup/audit/_lib/audit-source-chips.ts — The mockup source chips (All, MCP, E-signing, Forms, Manual) and the channel or area each one filters on
 src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer
@@ -1637,7 +1643,8 @@ src/app/(staff)/setup/backup/import/actions/start-oakcloud-import-action.ts — 
 src/app/(staff)/setup/backup/import/upload/route.ts — POST upload route.
 
 ## src/app/(staff)/setup/bin
-src/app/(staff)/setup/bin/page.tsx — empty-table hint.
+src/app/(staff)/setup/bin/page.tsx — Recycle bin: counts per kind and the deleted records with a detail line, who deleted them, and Restore
+src/app/(staff)/setup/bin/page.test.tsx — Tests for the empty words and the row detail line
 
 ## src/app/(staff)/setup/bin/_components
 src/app/(staff)/setup/bin/_components/PurgeAllButton.tsx — Purge all button and confirm dialog
@@ -1646,7 +1653,8 @@ src/app/(staff)/setup/bin/_components/RestoreItemButton.tsx — restore button (
 ## src/app/(staff)/setup/bin/_lib
 src/app/(staff)/setup/bin/_lib/bin-stat-order.test.ts — Tests for bin-stat-order
 src/app/(staff)/setup/bin/_lib/bin-stat-order.ts — Recycle bin stat tiles in the mockup order, with their plural labels
-src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text
+src/app/(staff)/setup/bin/_lib/to-bin-row-view.ts — bin row as table text, with the detail line and deletion reason (ID numbers masked)
+src/app/(staff)/setup/bin/_lib/to-bin-row-view.test.ts — Tests for it
 
 ## src/app/(staff)/setup/bin/actions
 src/app/(staff)/setup/bin/actions/purge-all-action.ts — runs the purge service
@@ -1794,7 +1802,8 @@ src/app/(staff)/setup/roles/actions/revalidate-roles.ts — refreshes roles and 
 src/app/(staff)/setup/roles/actions/set-role-permissions-action.ts — save matrix server action
 
 ## src/app/(staff)/setup/templates
-src/app/(staff)/setup/templates/page.tsx — foot note reworded
+src/app/(staff)/setup/templates/page.tsx — Templates list: search, category and the count of all templates
+src/app/(staff)/setup/templates/page.test.tsx — Tests for the subtitle count and empty words
 
 ## src/app/(staff)/setup/templates/[id]
 src/app/(staff)/setup/templates/[id]/page.tsx — template editor page (replaces nothing; new route)
@@ -1813,12 +1822,12 @@ src/app/(staff)/setup/templates/[id]/word-file/route.ts — The Word file of a W
 
 ## src/app/(staff)/setup/templates/_components
 src/app/(staff)/setup/templates/_components/NewTemplateButton.tsx — creates a template and opens its editor
-src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the "Click a row to: Generate | Edit" switch on the right
-src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the templates table "Click a row to: Generate | Edit" switch
+src/app/(staff)/setup/templates/_components/TemplatesTable.tsx — templates table: search left, Columns and the "Click a row to: Use template | Edit template" switch on the right
+src/app/(staff)/setup/templates/_components/TemplatesTable.test.tsx — Tests for the "Click a row to: Use template | Edit template" switch and the empty words
 
 ## src/app/(staff)/setup/templates/_lib
 src/app/(staff)/setup/templates/_lib/template-rows.ts — list rows with field counts
-src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Generate | Edit switch
+src/app/(staff)/setup/templates/_lib/template-row-href.ts — Where a template row opens, by the Use template | Edit template switch
 src/app/(staff)/setup/templates/_lib/template-row-href.test.ts — Tests for it
 
 ## src/app/(staff)/setup/templates/actions
@@ -1838,7 +1847,8 @@ src/app/(staff)/setup/users/_lib/email-parts.tsx — emailParts(): an email with
 src/app/(staff)/setup/users/_components/MemberIdentity.test.tsx — Tests that the email wraps only after the @ and keeps its hover title
 src/app/(staff)/setup/users/_components/MemberRowActions.tsx — row buttons for role, suspend and remove
 src/app/(staff)/setup/users/_components/RemoveMemberDialog.tsx — confirm removal
-src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with row actions
+src/app/(staff)/setup/users/_components/UsersTable.tsx — people table with search and row actions; a search with no hits says so and offers Clear search
+src/app/(staff)/setup/users/_components/UsersTable.test.tsx — Tests for the empty-list words
 
 ## src/app/(staff)/setup/users/_lib
 src/app/(staff)/setup/users/_lib/to-member-rows.ts — row view model with labels and tones

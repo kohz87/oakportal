@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DataTable, Pill, SearchBox, useColumnVisibility, useTableSort, type DataColumn, type SelectOption } from "@/components/ui";
+import { Button, DataTable, describeEmpty, Pill, SearchBox, useColumnVisibility, useTableSort, type DataColumn, type SelectOption } from "@/components/ui";
 import { TableTools } from "../../_components/TableTools";
 import type { MemberRow } from "../_lib/to-member-rows";
 import { USER_COLUMN_OPTIONS, USER_TABLE_ID } from "../_lib/user-columns";
@@ -30,6 +30,7 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
   const [q, setQ] = useState("");
   const [visible, setVisible] = useColumnVisibility(USER_TABLE_ID, USER_COLUMN_OPTIONS);
   const needle = q.trim().toLowerCase();
+  const empty = describeEmpty({ noun: "users", search: q, firstRun: { title: "No users yet", hint: "Invite a user to give them access." } });
   const found = needle ? rows.filter((row) => (row.name + " " + row.email).toLowerCase().includes(needle)) : rows;
   const { rows: shown, sort } = useTableSort(found, SORT_KEYS);
   const showActions = canUpdate || canRemove;
@@ -48,7 +49,9 @@ export function UsersTable({ rows, roles, canUpdate, canRemove }: UsersTableProp
         sort={sort}
         rowKey={(row) => row.userId}
         visibleKeys={visible}
-        emptyText="No users yet"
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={empty.filtered ? <Button size="sm" className="empty-clear" onClick={() => setQ("")}>{empty.clearLabel}</Button> : undefined}
         rowActions={
           showActions
             ? (row) => <MemberRowActions member={row} roles={roles} canUpdate={canUpdate} canRemove={canRemove} />

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHead, Stat, StatRow } from "@/components/ui";
+import { ActiveFilterChips, describeEmpty, PageHead, Stat, StatRow } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AUDIT_EXPORT_LIMIT } from "@/server/audit-log/export-audit-log";
 import { countAuditStats } from "@/server/audit-log/count-audit-stats";
@@ -10,7 +10,9 @@ import { AuditDetailDrawer } from "./_components/AuditDetailDrawer";
 import { AuditFilterBar } from "./_components/AuditFilterBar";
 import { AuditPager } from "./_components/AuditPager";
 import { AuditTable } from "./_components/AuditTable";
+import { auditFilterItems } from "./_lib/audit-filter-items";
 import { auditHref } from "./_lib/audit-href";
+import { auditTileHref } from "./_lib/audit-tile-href";
 import { AuditSourceChips } from "./_components/AuditSourceChips";
 import { loadAuditDetail } from "./_lib/load-audit-detail";
 import { readAuditSearch } from "./_lib/read-audit-search";
@@ -28,13 +30,26 @@ export default async function Page({ searchParams }: PageProps) {
   const filter = readAuditSearch(params);
   const entry = typeof params.entry === "string" ? params.entry : undefined;
   const ctx = await requireCtx();
+  const now = new Date();
+  const monthStart = singaporeMonthStart(now);
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const [list, stats, failedSignIns, detail] = await Promise.all([
     listAuditLog(ctx, filter),
-    countAuditStats(ctx, singaporeMonthStart(new Date())),
-    countFailedSignIns(ctx, new Date(Date.now() - 24 * 60 * 60 * 1000)),
+    countAuditStats(ctx, monthStart),
+    countFailedSignIns(ctx, dayAgo),
     entry ? loadAuditDetail(ctx, entry) : Promise.resolve(null),
   ]);
   const rows = list.rows.map((row) => toAuditRowView(row, filter));
+  const filterItems = auditFilterItems(filter);
+  // An empty page of a list that has entries is a page past the end, so it points back to page 1 with the filters kept.
+  const pastEnd = list.total > 0;
+  const empty = pastEnd
+    ? { title: "No entries on this page", hint: "This page is past the last entry.", filtered: true, clearLabel: "Back to page 1" }
+    : describeEmpty({
+        noun: "audit entries",
+        filters: filterItems.map((item) => item.label),
+        firstRun: { title: "No audit entries yet", hint: "Changes made in the workspace show here." },
+      });
   return (
     <>
       <PageHead
@@ -48,14 +63,17 @@ export default async function Page({ searchParams }: PageProps) {
         </p>
       ) : null}
       <StatRow min={150}>
-        <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditHref("/setup/audit", filter, { channel: null })} />
-        <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditHref("/setup/audit", filter, { channel: "MCP" })} />
-        <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditHref("/setup/audit", filter, { channel: "CLIENT_LINK" })} />
-        <Stat label="Failed logins" value={failedSignIns} sub="Last 24 hours" tone="red" href={auditHref("/setup/audit", filter, { channel: null, action: "SIGN_IN_FAILED" })} />
+        <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditTileHref({}, monthStart)} />
+        <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditTileHref({ channel: "MCP" }, monthStart)} />
+        <Stat label="From client links" value={stats.clientLink} sub="Signing and forms" href={auditTileHref({ channel: "CLIENT_LINK" }, monthStart)} />
+        <Stat label="Failed logins" value={failedSignIns} sub="Last 24 hours" tone="red" href={auditTileHref({ action: "SIGN_IN_FAILED" }, dayAgo)} />
       </StatRow>
       <section className="card">
+        <ActiveFilterChips items={filterItems} clearHref="/setup/audit" />
         <AuditTable
           rows={rows}
+          empty={empty}
+          emptyHref={pastEnd ? auditHref("/setup/audit", filter, { page: null, entry: null }) : "/setup/audit"}
           sort={{ current: filter.sort, baseHref: auditHref("/setup/audit", filter, { page: null, entry: null, sort: null, dir: null }), presorted: true }}
           toolbarLeft={
             <>

@@ -296,6 +296,7 @@ src/server/templates/archive-partial.ts — soft-deletes a partial with audit
 src/server/templates/archive-template.ts — soft-deletes a template with audit
 src/server/templates/check-word-template-file.ts — "ready", "missing" or "mismatch" for a Word template's file, for lists. The checksum is checked, but a good result is remembered for ten minutes. Generation always re-reads and re-checks the file itself.
 src/server/templates/check-word-template-needs.ts — What a Word template needs that Oakportal cannot fill yet, read from the file itself when it is in storage (so partials and agreement slots show), else from the template's field list. Empty when it is ready.
+src/server/templates/count-templates.ts — counts all live templates (needs templates read)
 src/server/templates/create-partial.ts — creates a partial with a unique reference name
 src/server/templates/create-template.ts — Creates a Word template in the caller's workspace. Without content the template starts empty
 src/server/templates/ensure-unsupported-tags.ts — The control tags of a Word template that Oakportal cannot fill yet. They are kept in the template's Word-file record when the file is imported or replaced; a template imported before that is read from its file once and the answer saved. Without the file, the field
@@ -1102,15 +1103,18 @@ src/server/mcp/schemas.ts — zod schemas for MCP input
 src/server/mcp/score-token-name.ts — name of the Score token
 src/server/mcp/set-tool-enabled.ts — turns a tool on or off
 src/server/mcp/insert-agent-token-in.ts — inserts an agent token and its audit entry inside the caller transaction
-src/server/recycle-bin/deleted-item.ts — DeletedItem type
+src/server/recycle-bin/deleted-item.ts — DeletedItem type, with an optional detail line
 src/server/recycle-bin/deleted-kinds.ts — bin kinds, labels and permission resource per kind
 src/server/recycle-bin/deleted-loaders.ts — loader for each kind
+src/server/recycle-bin/generated-bin-detail.ts — company, template and version, status and created date of a deleted generated document
+src/server/recycle-bin/generated-bin-detail.test.ts — Tests for it
 src/server/recycle-bin/is-foreign-key-error.ts — detects a P2003 foreign-key failure
-src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts
+src/server/recycle-bin/list-deleted-items.ts — bin list the person may see, with counts and who deleted each record
+src/server/recycle-bin/load-deleted-by.ts — who deleted each record, from the newest audit entry that says so
 src/server/recycle-bin/load-deleted-companies.ts — deleted companies for the bin
 src/server/recycle-bin/load-deleted-contacts.ts — deleted contacts for the bin, merged ones excluded
 src/server/recycle-bin/load-deleted-forms.ts — deleted forms for the bin
-src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin
+src/server/recycle-bin/load-deleted-generated.ts — deleted generated documents for the bin, with their detail line
 src/server/recycle-bin/load-deleted-partials.ts — deleted partials for the bin
 src/server/recycle-bin/load-deleted-templates.ts — deleted or archived templates for the bin
 src/server/recycle-bin/load-deleted-vault.ts — deleted vault documents for the bin

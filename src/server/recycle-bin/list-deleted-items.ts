@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import type { DeletedItem } from "./deleted-item";
 import { DELETED_KIND_RESOURCE, DELETED_KINDS, type DeletedKind } from "./deleted-kinds";
 import { DELETED_LOADERS } from "./deleted-loaders";
+import { loadDeletedBy } from "./load-deleted-by";
 
 export interface DeletedListItem extends DeletedItem {
   deletedByName: string | null;
@@ -27,8 +28,10 @@ export async function listDeletedItems(ctx: Ctx): Promise<DeletedList> {
   const groups = await Promise.all(visible.map((kind) => DELETED_LOADERS[kind](ctx)));
   const found = groups.flat();
   const names = await loadUserNames(ctx, found.flatMap((item) => (item.deletedById ? [item.deletedById] : [])));
+  // Only vault rows record who deleted them; the other kinds are named from the audit trail.
+  const deletedBy = await loadDeletedBy(ctx, found.filter((item) => item.kind !== "vault"));
   const items = found
-    .map((item) => ({ ...item, deletedByName: item.deletedById ? (names.get(item.deletedById) ?? null) : null }))
+    .map((item) => ({ ...item, deletedByName: item.deletedById ? (names.get(item.deletedById) ?? null) : (deletedBy.get(item.kind + ":" + item.id) ?? null) }))
     .sort((a, b) => b.deletedAt.getTime() - a.deletedAt.getTime());
   const counts = Object.fromEntries(DELETED_KINDS.map((kind) => [kind, 0])) as Record<DeletedKind, number>;
   for (const item of found) counts[item.kind] += 1;

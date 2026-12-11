@@ -11,7 +11,7 @@ import { toBinRowView, type BinRowView } from "./_lib/to-bin-row-view";
 export const metadata: Metadata = { title: "Recycle bin · Oakportal" };
 
 const COLUMNS: readonly DataColumn<BinRowView>[] = [
-  { key: "label", label: "Record", render: (row) => <b>{row.label}</b> },
+  { key: "label", label: "Record", render: (row) => <b>{row.label}</b>, sub: (row) => row.detail },
   { key: "typeLabel", label: "Type" },
   { key: "deletedBy", label: "Deleted by" },
   { key: "deleted", label: "Deleted", width: "nowrap", sortValue: (row) => row.deletedAtMs },
@@ -45,7 +45,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           rowKey={(row) => row.key}
           rowActions={(row) => <RestoreItemButton kind={row.kind} id={row.id} />}
           emptyText="The recycle bin is empty"
-          emptyHint="Change the filters or the company selector to see more."
         />
       </section>
     </>

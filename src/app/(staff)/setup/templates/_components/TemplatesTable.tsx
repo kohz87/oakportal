@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ColumnsChooser, DataTable, Pill, SegmentedControl, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
+import { ColumnsChooser, DataTable, describeEmpty, EmptyClear, Pill, SegmentedControl, useColumnVisibility, useTableSort, type DataColumn } from "@/components/ui";
 import { wordTemplateNeedsText } from "@/lib/templates/oak-doc/word-template-needs-text";
 import { WORD_TEMPLATE_MISMATCH_HINT, WORD_TEMPLATE_HINT, WORD_TEMPLATE_LABEL } from "@/lib/templates/word-template-notes";
 import { formatRelativeDate } from "@/lib/time/format";
@@ -29,16 +29,22 @@ const TABLE_ID = "templates";
 const OPTIONS = COLUMNS.map((column) => ({ key: column.key, label: column.label, required: column.key === "name" }));
 const DEFAULT_KEYS = ["name", "category", "isActive", "version", "documents"];
 
-// The templates table: search on the left, Columns and a "Click a row to: Generate | Edit" switch on the right. A row opens Generate with
-// that template, or the editor (to change the wording and preview the PDF) when Edit is chosen. A Word template
+// The templates table: search on the left, Columns and a "Click a row to: Use template | Edit template" switch on the right. A row opens Generate with
+// that template, or the editor (to change the wording and preview the PDF) when Edit template is chosen. A Word template
 // always opens its own page (download or replace its Word file); without its file it cannot be generated from.
-export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; toolbar: ReactNode }) {
+export function TemplatesTable({ rows, toolbar, search = "", category = "" }: { rows: TemplateListRow[]; toolbar: ReactNode; search?: string; category?: string }) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const [editing, setEditing] = useState(false);
   // Category and status sort by the words shown, not the stored codes.
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) =>
     key === "category" ? (TEMPLATE_CATEGORY_LABELS[row.category] ?? row.category) : key === "isActive" ? (row.isActive ? "Active" : "Inactive") : (row as Record<string, unknown>)[key],
   );
+  const empty = describeEmpty({
+    noun: "templates",
+    search,
+    filters: category ? ["Category: " + (TEMPLATE_CATEGORY_LABELS[category] ?? category)] : [],
+    firstRun: { title: "No templates yet", hint: "Create a template to generate documents from it." },
+  });
   return (
     <>
       <div className="tools">
@@ -50,15 +56,15 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
             label="What clicking a template row does"
             compact
             items={[
-              { value: "generate", label: "Generate" },
-              { value: "edit", label: "Edit" },
+              { value: "generate", label: "Use template" },
+              { value: "edit", label: "Edit template" },
             ]}
             value={editing ? "edit" : "generate"}
             onChange={(next) => setEditing(next === "edit")}
           />
         </div>
       </div>
-      {editing ? <span className="foot-note">Rows open the editor. Choose Generate to go back to generating documents.</span> : null}
+      {editing ? <span className="foot-note">Rows open the editor. Choose Use template to go back to generating documents.</span> : null}
       <DataTable
         columns={COLUMNS}
         visibleKeys={visible}
@@ -66,8 +72,9 @@ export function TemplatesTable({ rows, toolbar }: { rows: TemplateListRow[]; too
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => templateRowHref(row, editing)}
-        emptyText="No templates yet"
-        emptyHint="Create a template to generate documents from it."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href="/setup/templates" />}
       />
     </>
   );
