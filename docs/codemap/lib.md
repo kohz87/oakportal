@@ -529,8 +529,10 @@ src/lib/deadlines/days-between.ts — Whole calendar days from one date to anoth
 src/lib/deadlines/days-in-month.ts — month is 1-based (1 = January)
 src/lib/deadlines/deadline-needs-check.ts — whether a deadline's date still needs checking (unconfirmed filing status or provisional period)
 src/lib/deadlines/deadline-needs-check.test.ts — unit tests for deadlineNeedsCheck
-src/lib/deadlines/deadline-next-action.ts — The next step on a deadline: check the period, record or waive, filed by others, or file it
+src/lib/deadlines/deadline-next-action.ts — The next step on a deadline: check the period, record or waive, confirm that the client or an outside firm filed it, or file it
 src/lib/deadlines/deadline-next-action.test.ts — Tests the next step for each flag and filer, and their precedence
+src/lib/deadlines/filed-by-note.ts — The stored proof note of a filing, led by "Filed by the client" or "an outside firm" when we did not file it
+src/lib/deadlines/filed-by-note.test.ts — Tests the proof note for each filer, with and without a note
 src/lib/deadlines/earliest-date.ts — The earliest of one or more dates
 src/lib/deadlines/evaluate-coalesce.ts — COALESCE returns the first candidate that has every input it needs, and reports the last missing input when none does
 src/lib/deadlines/evaluate-date-expression.ts — Evaluates one stored expression for the current cycle

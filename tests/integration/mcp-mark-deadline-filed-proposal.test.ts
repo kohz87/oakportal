@@ -87,6 +87,16 @@ describe("mark deadline filed proposal", () => {
     expect(row.completedById).toBe(s.approverId);
   });
 
+  it("records a deadline the client files as filed by the client once approved", async () => {
+    const deadline = await openDeadline();
+    await db.deadlineOccurrence.update({ where: { id: deadline.id }, data: { filingResponsibility: "CLIENT" } });
+    const { proposalId } = (await markDeadlineFiledProposalTool.run(s.agent, { deadlineId: deadline.id, proofNote: "BizFile receipt 123" })) as { proposalId: string };
+    await acceptAllFields(s.approver, { proposalId });
+    await applyProposal(s.approver, { proposalId });
+    const row = await db.deadlineOccurrence.findUniqueOrThrow({ where: { id: deadline.id } });
+    expect(row.closedProofNote).toBe("Filed by the client. BizFile receipt 123");
+  });
+
   it("changes nothing when the proposal is rejected", async () => {
     const deadline = await openDeadline();
     const { proposalId } = (await markDeadlineFiledProposalTool.run(s.agent, { deadlineId: deadline.id, proofNote: "Receipt" })) as { proposalId: string };

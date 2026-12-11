@@ -2,6 +2,7 @@ import { Card, KeyValue, Pill, type SelectOption } from "@/components/ui";
 import type { getDeadline } from "@/server/deadlines/get-deadline";
 import { formatDate } from "@/lib/time/format";
 import { deadlineNeedsCheck } from "@/lib/deadlines/deadline-needs-check";
+import { deadlineNextAction } from "@/lib/deadlines/deadline-next-action";
 import { deadlineStatusView } from "../_lib/deadline-status-view";
 import { periodLabel } from "../_lib/period-label";
 import { responsibilityLabel } from "../_lib/responsibility-label";
@@ -22,6 +23,9 @@ export function DeadlineDetail({ detail, owners, backHref }: { detail: DeadlineD
   const isOpen = detail.status === "OPEN";
   const isClosed = detail.status === "COMPLETED" || detail.status === "WAIVED";
   const responsibility = responsibilityLabel(detail.filingResponsibility);
+  // By the filer alone, as the note above does: a period or status still to check does not change who files.
+  const confirm = deadlineNextAction({ filingResponsibility: detail.filingResponsibility }).kind === "monitor_external";
+  const confirmedFiler = detail.filingResponsibility === "CLIENT" ? "the client" : "the outside firm";
   return (
     <>
       <div className="stack drawer-title">
@@ -50,9 +54,12 @@ export function DeadlineDetail({ detail, owners, backHref }: { detail: DeadlineD
       />
       {isClosed ? <DeadlineProof detail={detail} /> : null}
       {isOpen ? (
-        <Card title="Record filing" subtitle="Marking as filed needs a note, a file, or both">
-          <FoldPanel label="Mark as filed">
-            <CloseDeadlineForm deadlineId={detail.id} />
+        <Card
+          title={confirm ? "Confirm filed" : "Record filing"}
+          subtitle={confirm ? "Add a note, a file, or both. It is recorded as filed by " + confirmedFiler + "." : "Marking as filed needs a note, a file, or both"}
+        >
+          <FoldPanel label={confirm ? "Confirm filed" : "Mark as filed"}>
+            <CloseDeadlineForm deadlineId={detail.id} submitLabel={confirm ? "Confirm filed" : undefined} />
           </FoldPanel>
           <FoldPanel label="Waive with reason">
             <WaiveDeadlineForm deadlineId={detail.id} />

@@ -4,8 +4,8 @@ import { deadlineNextAction, type DeadlineNextActionInput } from "./deadline-nex
 const CASES: { name: string; input: DeadlineNextActionInput; kind: string; label: string }[] = [
   { name: "a provisional financial period", input: { periodProvisional: true }, kind: "check_period", label: "Check the financial period" },
   { name: "an unknown filing status", input: { filingStatusUnconfirmed: true }, kind: "record_status", label: "Record or waive" },
-  { name: "the client files", input: { filingResponsibility: "CLIENT" }, kind: "monitor_external", label: "The client files this" },
-  { name: "an outside firm files", input: { filingResponsibility: "EXTERNAL_PROVIDER" }, kind: "monitor_external", label: "An outside firm files this" },
+  { name: "the client files", input: { filingResponsibility: "CLIENT" }, kind: "monitor_external", label: "Confirm filed" },
+  { name: "an outside firm files", input: { filingResponsibility: "EXTERNAL_PROVIDER" }, kind: "monitor_external", label: "Confirm filed" },
   { name: "our firm files", input: { filingResponsibility: "OAKCLOUD" }, kind: "file", label: "Record filing" },
   { name: "an unconfirmed responsibility", input: { filingResponsibility: "UNCONFIRMED" }, kind: "file", label: "Record filing" },
   { name: "a null responsibility", input: { filingResponsibility: null }, kind: "file", label: "Record filing" },
@@ -29,6 +29,12 @@ describe("deadlineNextAction", () => {
 
   it("counts a flag only when it is true", () => {
     expect(deadlineNextAction({ periodProvisional: null, filingStatusUnconfirmed: false }).kind).toBe("file");
+  });
+
+  it.each(["CLIENT", "EXTERNAL_PROVIDER"])("asks to confirm a filing by %s, and counts it that way", (filingResponsibility) => {
+    const action = deadlineNextAction({ filingResponsibility });
+    expect(action.hint).toContain("confirm");
+    expect(action.tally).toBe("to confirm filed");
   });
 
   it("never says 'file it' for a deadline that is not ours to file", () => {

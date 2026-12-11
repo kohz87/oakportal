@@ -39,7 +39,7 @@ src/app/(staff)/_shared/clear-company-scope-href.ts — The link a company chip 
 src/app/(staff)/_shared/field-error-messages.ts — Every message a failed form result carries: the summary line first, then one line per field error
 src/app/(staff)/_shared/form-text.test.ts — Tests for formText
 src/app/(staff)/_shared/form-text.ts — The trimmed text of one form field, or undefined when the field is missing or blank
-src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts; the Work badge opens the late tasks or the late filings when only one kind is late
+src/app/(staff)/_shared/load-dock-badges.ts — Badge counts for the dock (Work red from overdue filings and tasks, Documents = the intake count) and the section tabs, from loadTabCounts and the task counts; the Work badge opens the overdue filings when any are late, else the late tasks
 src/app/(staff)/_shared/load-dock-badges.test.ts — Tests where the Work badge points for late tasks, late filings and both
 src/app/(staff)/_shared/load-shell-companies.ts — loads the sidebar picker's recent companies, failure-safe
 src/app/(staff)/_shared/load-tab-counts.ts — Counts behind the section tabs (overdue, envelopes, forms, intake, agents), cached per request and shared by the dock and any page
@@ -163,11 +163,12 @@ src/app/(staff)/deadlines/_components/CalendarChip.tsx — one filing chip in a 
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.test.tsx — Tests for the filter chips: each clears only its own filter; no date chips in matrix or workload
 src/app/(staff)/deadlines/_components/DeadlineCheckChip.test.tsx — Tests that Date to check drops the Pending filing filter
 src/app/(staff)/deadlines/_components/DeadlineCheckChip.tsx — the Date to check chip: every open deadline whose date needs checking, late or not; turning it on drops Pending filing
-src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed)
+src/app/(staff)/deadlines/_components/CloseDeadlineForm.tsx — Form that marks a deadline filed (completed); the button can read "Confirm filed"
+src/app/(staff)/deadlines/_components/CloseDeadlineForm.test.tsx — Tests the filed button label
 src/app/(staff)/deadlines/_components/DeadlineActiveFilters.tsx — One removable chip per active deadline filter, and Clear filters
 src/app/(staff)/deadlines/_components/DeadlineCalendarView.tsx — Month calendar view of deadlines
-src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions, with a note on the next step when it is not a plain filing
-src/app/(staff)/deadlines/_components/DeadlineDetail.test.tsx — Tests the drawer's next-step notes and the link to the financial periods
+src/app/(staff)/deadlines/_components/DeadlineDetail.tsx — Drawer detail of one deadline: dates, owner, milestones and actions (Confirm filed when the client or an outside firm files it), with a note on the next step when it is not a plain filing
+src/app/(staff)/deadlines/_components/DeadlineDetail.test.tsx — Tests the drawer's next-step notes, the filing card for each filer and the link to the financial periods
 src/app/(staff)/deadlines/_components/DeadlineNextActionNote.tsx — Drawer note: the period to check, the status to record, or the firm that files
 src/app/(staff)/deadlines/_components/DeadlineDrawerBody.tsx — Loads one deadline for the drawer
 src/app/(staff)/deadlines/_components/DeadlineDrawerFrame.tsx — The deadline drawer
@@ -180,7 +181,8 @@ src/app/(staff)/deadlines/_components/DeadlineMatrixView.tsx — Matrix view: on
 src/app/(staff)/deadlines/_components/DeadlineOwnerForm.tsx — Form that sets the staff owner of a deadline
 src/app/(staff)/deadlines/_components/DeadlinePager.tsx — Previous and next links for the table
 src/app/(staff)/deadlines/_components/DeadlineProof.tsx — The record of a closed or waived deadline: the note and file for a filing, or the reason for a waiver
-src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.tsx — Form that sets who files a deadline (firm, client or provider)
+src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.tsx — Form that sets who files a deadline (firm, client or provider); no filer set shows our firm
+src/app/(staff)/deadlines/_components/DeadlineResponsibilityForm.test.tsx — Tests that no filer set shows our firm
 src/app/(staff)/deadlines/_components/DeadlineStatRow.tsx — Four counts across all deadlines
 src/app/(staff)/deadlines/_components/DeadlineStatRow.test.tsx — Tests the Overdue tile wording
 src/app/(staff)/deadlines/_components/DeadlineTable.tsx — Table view of deadlines; the Action follows the next step, and its empty state names the active filters
@@ -231,7 +233,8 @@ src/app/(staff)/deadlines/_lib/period-label.ts — "YA 2026" and "FY 2026" perio
 src/app/(staff)/deadlines/_lib/read-day-key.ts — A "YYYY-MM-DD" search param, or undefined when it is missing or malformed
 src/app/(staff)/deadlines/_lib/read-rules.test.ts — Tests for readRules and the readable rules address
 src/app/(staff)/deadlines/_lib/read-rules.ts — reads the filing codes in the URL
-src/app/(staff)/deadlines/_lib/responsibility-label.ts — The label for who files a deadline
+src/app/(staff)/deadlines/_lib/responsibility-label.ts — The label for who files a deadline; no filer set is our firm
+src/app/(staff)/deadlines/_lib/responsibility-label.test.ts — Tests the filer labels, including no filer set
 src/app/(staff)/deadlines/_lib/short-filing-label.test.ts — test
 src/app/(staff)/deadlines/_lib/short-filing-label.ts — rule code to short name
 src/app/(staff)/deadlines/_lib/split-month.ts — "2026-11" to [2026, 11]

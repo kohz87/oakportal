@@ -691,7 +691,7 @@ tests/integration/backup-lock.test.ts — set, change, remove, download, restore
 tests/integration/generated-document-edit.test.ts — tests for editing: sanitise, PDF, revision, audit, stale, empty, finalised and agent refusals
 tests/integration/mcp-assign-task-proposal.test.ts — approved, rejected and stale cases for owner
 tests/integration/mcp-company-officer-proposal.test.ts — approved, rejected and stale cases for officers; checks no ID number is written
-tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing
+tests/integration/mcp-mark-deadline-filed-proposal.test.ts — approved, rejected and stale cases for deadline filing; a client-filed deadline says so in its proof note
 tests/integration/mcp-merge-contacts-proposal.test.ts — approved, rejected and stale cases for contact merge
 tests/integration/mcp-task-status-proposal.test.ts — approved, rejected and stale cases for task status
 

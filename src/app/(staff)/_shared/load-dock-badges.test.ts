@@ -32,10 +32,10 @@ describe("loadDockBadges work badge", () => {
     expect(work?.href).toBe("/deadlines?overdue=1");
   });
 
-  it("keeps the Work section's own target when both are late", async () => {
+  it("opens the overdue deadlines when both are late", async () => {
     const work = await workBadge(3, 2);
     expect(work?.count).toBe(5);
-    expect(work?.href).toBeUndefined();
+    expect(work?.href).toBe("/deadlines?overdue=1");
   });
 
   it("has no Work badge when nothing is late", async () => {

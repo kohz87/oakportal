@@ -30,12 +30,9 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
       row.status === "COMPLETED" ? (
         <span className="mut">Proof attached</span>
       ) : row.status === "OPEN" ? (
-        <>
-          {row.next.kind === "monitor_external" ? <span className="mut">{row.next.label} </span> : null}
-          <ButtonLink size="sm" href={row.href}>
-            {row.next.kind === "monitor_external" ? "Open" : row.next.label}
-          </ButtonLink>
-        </>
+        <ButtonLink size="sm" href={row.href}>
+          {row.next.label}
+        </ButtonLink>
       ) : (
         <span className="mut">—</span>
       ),

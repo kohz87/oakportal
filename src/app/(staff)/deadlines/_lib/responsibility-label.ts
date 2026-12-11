@@ -7,7 +7,7 @@ export const RESPONSIBILITY_OPTIONS = [
 
 const LABELS = new Map<string, string>(RESPONSIBILITY_OPTIONS.map((option) => [option.value, option.label]));
 
-// The label for who files a deadline. A missing value reads as "Not set".
+// The label for who files a deadline. A deadline with no filer set is filed by our firm.
 export function responsibilityLabel(value: string | null | undefined): string {
-  return (value ? LABELS.get(value) : undefined) ?? "Not set";
+  return LABELS.get(value || "OAKCLOUD") ?? "Our firm";
 }

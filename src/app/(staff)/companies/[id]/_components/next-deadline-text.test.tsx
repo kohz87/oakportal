@@ -28,6 +28,6 @@ describe("service next deadline text", () => {
 
   it("ends a deadline the client files with that step, when it is not late", () => {
     const text = nextDeadlineText({ ruleCode: null, ruleName: "Annual return", timing: "PENDING", dueDay: "2026-12-31", filingResponsibility: "CLIENT" });
-    expect(text.endsWith(" · The client files this")).toBe(true);
+    expect(text.endsWith(" · Confirm filed")).toBe(true);
   });
 });

@@ -96,7 +96,7 @@ src/server/client-services/end-service-in-tx.ts — Ends a service and cancels i
 src/server/deadlines/assemble-deadline-rows.ts — Adds company, service, cycle and owner names to occurrence rows
 src/server/deadlines/assign-deadline-owner.ts — Sets the monitoring owner of an occurrence
 src/server/deadlines/build-deadline-where.ts — Owner means monitoringOwnerId, or the company owner when none is set; ownerId=none means neither
-src/server/deadlines/close-deadline.ts — Closes an open deadline
+src/server/deadlines/close-deadline.ts — Closes an open deadline; records a client or outside-firm filer in the proof note
 src/server/deadlines/count-overdue-deadlines.ts — Open deadlines due before today (Singapore)
 src/server/deadlines/deadline-timing.test.ts — Tests for deadlineTiming
 src/server/deadlines/deadline-timing.ts — Timing of an open deadline against today's Singapore day key

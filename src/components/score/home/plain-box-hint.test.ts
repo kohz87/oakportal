@@ -20,10 +20,10 @@ describe("plain Start here box for a deadline", () => {
     expect(plainBoxLabel(overdueItem({ filingStatusUnconfirmed: true }))).toBe("Record or waive");
   });
 
-  it("says the client files a deadline the client files, and keeps the button to open it", () => {
+  it("asks to confirm the filing of a deadline the client files", () => {
     const item = overdueItem({ filingResponsibility: "CLIENT" });
-    expect(plainBoxHint(item)).toBe("The client files this deadline.");
-    expect(plainBoxLabel(item)).toBe("Open the deadline");
+    expect(plainBoxHint(item)).toBe("The client files this deadline. Once it is filed, confirm it with a note or a file.");
+    expect(plainBoxLabel(item)).toBe("Confirm filed");
   });
 
   it("still tells the person to file a clean deadline", () => {

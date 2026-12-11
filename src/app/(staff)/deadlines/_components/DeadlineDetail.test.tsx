@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { DeadlineDetail, type DeadlineDetailRow } from "./DeadlineDetail";
 
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("./CloseDeadlineForm", () => ({ CloseDeadlineForm: () => null }));
+vi.mock("./CloseDeadlineForm", () => ({ CloseDeadlineForm: ({ submitLabel }: { submitLabel?: string }) => <i>{submitLabel ?? "default-submit"}</i> }));
 vi.mock("./DeadlineOwnerForm", () => ({ DeadlineOwnerForm: () => null }));
 vi.mock("./DeadlineProof", () => ({ DeadlineProof: () => null }));
 vi.mock("./DeadlineResponsibilityForm", () => ({ DeadlineResponsibilityForm: () => null }));
 vi.mock("./ReopenDeadlineForm", () => ({ ReopenDeadlineForm: () => null }));
 vi.mock("./WaiveDeadlineForm", () => ({ WaiveDeadlineForm: () => null }));
-vi.mock("../../_shared/FoldPanel", () => ({ FoldPanel: () => null }));
+vi.mock("../../_shared/FoldPanel", () => ({ FoldPanel: ({ label, children }: { label: string; children?: React.ReactNode }) => <div><b>{label}</b>{children}</div> }));
 
 const BASE: Record<string, unknown> = {
   id: "d1",
@@ -64,5 +64,35 @@ describe("DeadlineDetail next-action note", () => {
     const html = render({ status: "COMPLETED", periodProvisional: true, filingStatusUnconfirmed: true });
     expect(html).not.toContain("financial-periods");
     expect(html).not.toContain("Nobody has recorded");
+  });
+});
+
+describe("DeadlineDetail filing card", () => {
+  it.each(["CLIENT", "EXTERNAL_PROVIDER"])("offers Confirm filed when the filer is %s", (filingResponsibility) => {
+    const html = render({ filingResponsibility });
+    expect(html).toContain("<b>Confirm filed</b>");
+    expect(html).toContain("<i>Confirm filed</i>");
+    expect(html).not.toContain("Mark as filed");
+  });
+
+  it.each([{ periodProvisional: true }, { filingStatusUnconfirmed: true }])("still offers Confirm filed for a client filer with %o", (flags) => {
+    const html = render({ filingResponsibility: "CLIENT", ...flags });
+    expect(html).toContain("<b>Confirm filed</b>");
+    expect(html).toContain("<i>Confirm filed</i>");
+    expect(html).not.toContain("Mark as filed");
+  });
+
+  it.each([
+    ["CLIENT", "the client"],
+    ["EXTERNAL_PROVIDER", "the outside firm"],
+  ])("says who a %s filing is recorded as", (filingResponsibility, filer) => {
+    expect(render({ filingResponsibility })).toContain("Add a note, a file, or both. It is recorded as filed by " + filer + ".");
+  });
+
+  it("keeps Record filing for a deadline our firm files", () => {
+    const html = render({});
+    expect(html).toContain("Record filing");
+    expect(html).toContain("<b>Mark as filed</b>");
+    expect(html).toContain("<i>default-submit</i>");
   });
 });

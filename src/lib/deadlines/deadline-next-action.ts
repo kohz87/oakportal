@@ -1,5 +1,5 @@
-// The next step on a deadline, in plain words: check its financial period, record whether it was filed, note that the client or an
-// outside firm files it, or file it. The flags count only when they are true; the checks run in this order.
+// The next step on a deadline, in plain words: check its financial period, record whether it was filed, confirm that the client or an
+// outside firm filed it, or file it. The flags count only when they are true; the checks run in this order.
 export type DeadlineNextActionKind = "check_period" | "record_status" | "monitor_external" | "file";
 
 export interface DeadlineNextAction {
@@ -24,10 +24,10 @@ export function deadlineNextAction(row: DeadlineNextActionInput): DeadlineNextAc
     return { kind: "record_status", label: "Record or waive", tally: "to record or waive", hint: "Nobody has recorded whether this was filed. Record the filing, or waive the deadline." };
   }
   if (row.filingResponsibility === "CLIENT") {
-    return { kind: "monitor_external", label: "The client files this", tally: "filed by the client", hint: "The client files this deadline." };
+    return { kind: "monitor_external", label: "Confirm filed", tally: "to confirm filed", hint: "The client files this deadline. Once it is filed, confirm it with a note or a file." };
   }
   if (row.filingResponsibility === "EXTERNAL_PROVIDER") {
-    return { kind: "monitor_external", label: "An outside firm files this", tally: "filed by an outside firm", hint: "An outside firm files this deadline." };
+    return { kind: "monitor_external", label: "Confirm filed", tally: "to confirm filed", hint: "An outside firm files this deadline. Once it is filed, confirm it with a note or a file." };
   }
   return { kind: "file", label: "Record filing", tally: "to file", hint: "File it, then mark the deadline done so it drops off this page." };
 }
