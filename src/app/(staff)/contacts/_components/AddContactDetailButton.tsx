@@ -18,12 +18,14 @@ export function AddContactDetailButton({ contactId, children }: AddContactDetail
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
-        Add detail
-      </Button>
-      {Children.toArray(children).length > 0 ? (
-        <ConfirmMenu label="Remove a detail" text="Remove…">{children}</ConfirmMenu>
-      ) : null}
+      <div className="acts">
+        <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+          Add detail
+        </Button>
+        {Children.toArray(children).length > 0 ? (
+          <ConfirmMenu label="Remove a detail" text="Remove…">{children}</ConfirmMenu>
+        ) : null}
+      </div>
       <Dialog open={open} onClose={close} label="Add detail">
         <h2>Add detail</h2>
         <AddContactDetailForm contactId={contactId} onDone={close} />

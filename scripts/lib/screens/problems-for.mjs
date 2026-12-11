@@ -12,6 +12,7 @@ export function problemsFor(info, expectSignedIn = false) {
   }
   if (info.h1Count === 0) problems.push("no h1");
   for (const s of info.squashed) problems.push("squashed: " + s);
+  for (const s of info.crushed) problems.push("crushed duplicate row: " + s);
   for (const s of info.scrollers) problems.push("element scrolls on its own: " + s);
   for (const s of info.narrowNotices ?? []) problems.push("narrow notice text: " + s);
   return problems;

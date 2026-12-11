@@ -20,14 +20,16 @@ export function LinkCompanyButton({ contactId, companies, children }: LinkCompan
   const close = useCallback(() => setOpen(false), []);
   return (
     <>
-      {companies ? (
-        <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
-          Link company
-        </Button>
-      ) : null}
-      {Children.toArray(children).length > 0 ? (
-        <ConfirmMenu label="Unlink a company" text="Unlink…">{children}</ConfirmMenu>
-      ) : null}
+      <div className="acts">
+        {companies ? (
+          <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+            Link company
+          </Button>
+        ) : null}
+        {Children.toArray(children).length > 0 ? (
+          <ConfirmMenu label="Unlink a company" text="Unlink…">{children}</ConfirmMenu>
+        ) : null}
+      </div>
       <Dialog open={open} onClose={close} label="Link company">
         <h2>Link company</h2>
         {companies === null || companies.length === 0 ? (

@@ -6,7 +6,7 @@ import { recordDuplicateDecision } from "@/server/contacts/record-duplicate-deci
 import { mapActionError } from "../../_shared/map-action-error";
 import type { ActionResult, ActionState } from "../../_shared/action-result";
 
-// Records "Not the same person" for the pair. The decision keeps the fingerprints of both records,
+// Records "Not a duplicate" for the pair. The decision keeps the fingerprints of both records,
 // so the pair comes back on the duplicates list if either record changes later.
 export async function recordDuplicateDecisionAction(_state: ActionState, formData: FormData): Promise<ActionResult> {
   const contactId = String(formData.get("contactId") ?? "");

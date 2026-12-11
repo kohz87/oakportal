@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, EmptyState, ListRow } from "@/components/ui";
+import { shortCompanyName } from "@/lib/labels/short-company-name";
 import { LinkCompanyButton } from "./LinkCompanyButton";
 import { UnlinkCompanyButton } from "./UnlinkCompanyButton";
 
@@ -42,8 +43,8 @@ export function CompanyLinksCard({ contactId, links, companyOptions, roles }: Co
             <ListRow
               key={link.linkId}
               title={
-                <Link href={"/companies/" + link.companyId} className="contact-link-ink">
-                  {link.name}
+                <Link href={"/companies/" + link.companyId} className="contact-link-ink" title={link.name}>
+                  {shortCompanyName(link.name)}
                 </Link>
               }
               subtitle={[roles?.get(link.companyId)?.join(" · ") || link.relationship, link.isPrimary ? "Primary" : "", link.isPoc ? "Point of contact" : ""]

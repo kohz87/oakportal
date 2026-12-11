@@ -204,7 +204,7 @@ src/components/ui/ActiveFilterChips.tsx — The "Filtered by" line: removable ch
 src/styles/auth.css — Sign-in and public page styles
 src/styles/base.css — Reset, typography, focus, reduced motion
 src/styles/companies.css — Companies CSS; card-head rule for card More menus.
-src/styles/contacts.css — Contact page layout helpers
+src/styles/contacts.css — Contact page layout helpers, the duplicate pair row and the country note
 src/styles/controls.css — Buttons, inputs, pills, segments (buttons and links), chips, tabs (buttons and links), toggles, and the shared form-error and deferred-control classes
 src/styles/table-cards.css — A table in a ScrollBox that is narrower than its columns need becomes one card per row (with a Sort by row) on a desktop screen
 src/styles/data.css — Tables (whole-row link, one 900px phone layout with a Sort by row, compact two-column cells at 640px and below, table empty state), lists (boxed rows), stats, bars, empty states, company mark

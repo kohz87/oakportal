@@ -202,7 +202,8 @@ src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case;
 src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data
 
 ## src/app/(staff)/acra/_components
-src/app/(staff)/acra/_components/AcraTable.tsx — ACRA table; row action sits in a row More menu.
+src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths; a row opens the client or the Add as prospect dialog.
+src/app/(staff)/acra/_components/AcraTable.test.tsx — Tests that the ACRA table keeps its column widths across searches.
 src/app/(staff)/acra/_components/AddAsProspectButton.tsx — Button that adds an ACRA entity as a prospect company
 
 ## src/app/(staff)/acra/_lib
@@ -234,7 +235,8 @@ src/app/(staff)/communication/_components/CommunicationSubLine.tsx — The lines
 src/app/(staff)/communication/_components/EditCommunicationForm.tsx — form to change a logged call, meeting or note
 src/app/(staff)/communication/_components/LoggedCommunicationTable.tsx — calls, meetings and notes table with Logged by, When and row actions
 src/app/(staff)/communication/_components/OutlookMark.tsx — the "From mailbox" mark and the Open in Outlook link under an email's subject (https links only)
-src/app/(staff)/communication/_components/SyncMailboxButton.tsx — Sync now: reads the shared mailbox and shows the outcome; disabled with a reason when the mailbox is not set up
+src/app/(staff)/communication/_components/SyncMailboxButton.tsx — Sync now (no icon, like ACRA's): reads the shared mailbox and shows the outcome; disabled with a reason when the mailbox is not set up
+src/app/(staff)/communication/_components/SyncMailboxButton.test.tsx — Tests that Sync now carries no icon.
 
 ## src/app/(staff)/communication/_lib
 src/app/(staff)/communication/_lib/communication-columns.tsx — Table columns: emails (From, Received) and the log (Logged by, When)
@@ -526,16 +528,20 @@ src/app/(staff)/contacts/[id]/edit/page.tsx — Edit contact page
 ## src/app/(staff)/contacts/_components
 src/app/(staff)/contacts/_components/AddContactDetailButton.tsx — Details card: an Add detail button (dialog) plus a Remove… menu.
 src/app/(staff)/contacts/_components/AddContactDetailForm.tsx — Form (inside a dialog) to add a contact detail
-src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Contact Companies card; Primary and Point of contact in the subtitle.
+src/app/(staff)/contacts/_components/CompanyLinksCard.tsx — Contact Companies card with short company names (full name on hover); Primary and Point of contact in the subtitle.
 src/app/(staff)/contacts/_components/ContactAuditTable.tsx — Audit history table for a contact
-src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email and phone (and, when adding, purposes) fields of the contact form
-src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details as plain rows; add and remove in the card More menu.
+src/app/(staff)/contacts/_components/ContactCards.test.tsx — Tests the contact page cards' header actions and short company names.
+src/app/(staff)/contacts/_components/ContactContactFields.tsx — Email and phone fields of the contact form, then the labelled ticks for what the main email and phone are used for
+src/app/(staff)/contacts/_components/ContactDetailsCard.tsx — Contact details as plain rows; Add detail and the Remove… menu sit together in the card header.
 src/app/(staff)/contacts/_components/ContactForm.tsx — Shared create and edit contact form
+src/app/(staff)/contacts/_components/ContactForm.test.tsx — Tests the contact type hint wording.
 src/app/(staff)/contacts/_components/ContactIdentityFields.tsx — ID type, ID number and nationality fields of the contact form
-src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card
+src/app/(staff)/contacts/_components/ContactKycCard.tsx — KYC/CDD forms card, with the shared empty state
+src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/CDD forms card, empty and with a form.
 src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
 src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
-src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair as duplicate or not
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair out as not a duplicate
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.test.tsx — Tests the wording of the duplicate decision button.
 src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
 src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
 src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card: a Link company button (dialog) plus an Unlink… menu.
@@ -585,12 +591,14 @@ src/app/(staff)/contacts/actions/unlink-contact-action.ts — Server action: unl
 src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: update a contact
 
 ## src/app/(staff)/contacts/duplicates
-src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page
+src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page, with a Contacts breadcrumb
+src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb.
 
 ## src/app/(staff)/contacts/duplicates/_components
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not the same and Merge
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not a duplicate and Merge
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.test.tsx — Tests the duplicate pair row's wrapping layout and the Not a duplicate button.
 src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button on the duplicates list; opens the side-by-side comparison
-src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not the same person
+src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not a duplicate
 
 ## src/app/(staff)/contacts/duplicates/_lib
 src/app/(staff)/contacts/duplicates/_lib/describe-duplicate-reasons.ts — Readable text for why two contacts look alike
@@ -1972,7 +1980,7 @@ src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.test.ts — Tests
 src/app/(staff)/contacts/_components/PossibleMatchWarning.tsx — Warning on Add contact listing existing contacts that look the same, with Create anyway
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.test.ts — Its test
 src/app/(staff)/contacts/_components/duplicate-pairs-preview.ts — Caps the duplicates dialog at 50 pairs
-src/app/(staff)/contacts/_components/ContactContactFields.test.tsx — Tests that the Finance and HR boxes stay off, with a note, until the contact has an email or phone.
+src/app/(staff)/contacts/_components/ContactContactFields.test.tsx — Tests that the Finance and HR boxes have a visible group label and stay off, with a note, until the contact has an email or phone.
 src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.test.ts — Its test
 src/app/(staff)/documents/vault/upload/_lib/should-auto-start-upload.ts — Decides when vault files start on their own
 src/app/(staff)/setup/backup/_lib/read-schedule-frequency.test.ts — Its test
@@ -2164,7 +2172,7 @@ src/app/(staff)/_shared/use-saved-toast.ts — The one "it worked" toast for a f
 src/app/(staff)/_shared/ContactValueLink.test.tsx — Tests for ContactValueLink
 src/app/(staff)/_shared/ContactValueLink.tsx — an email or phone as a mailto or tel link, phone in the one house format
 src/app/(staff)/_shared/CountrySelect.test.tsx — Tests for CountrySelect
-src/app/(staff)/_shared/CountrySelect.tsx — drop-down of countries for nationality or country of incorporation
+src/app/(staff)/_shared/CountrySelect.tsx — Drop-down of countries for nationality or country of incorporation; an old free-text value stays as an option with a note
 src/app/(staff)/_shared/RoleSelectField.tsx — Role field for linking a contact to a company: usual roles, or Other with a box
 src/app/(staff)/_shared/FieldMessages.test.tsx — Tests that field messages carry the key they came from, so typing in the field can clear them.
 src/app/(staff)/_shared/field-error-key.ts — Writes the key (or keys) a server message came from, for the mark that lets typing in the field clear it.
