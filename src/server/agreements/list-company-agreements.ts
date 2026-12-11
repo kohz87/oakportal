@@ -10,6 +10,7 @@ export type CompanyAgreementRow = {
   termMonths: number;
   title: string;
   itemCount: number;
+  activatedAt: string | null;
 };
 
 // Agreements where the company is the primary one or one of the companies covered, newest first.
@@ -37,5 +38,6 @@ export async function listCompanyAgreements(ctx: Ctx, companyId: string): Promis
     termMonths: agreement.termMonths,
     title: titles.get(agreement.generatedDocumentId) ?? "Engagement letter",
     itemCount: items.filter((item) => item.agreementId === agreement.id).length,
+    activatedAt: agreement.activatedAt?.toISOString() ?? null,
   }));
 }

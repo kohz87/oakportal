@@ -11,6 +11,7 @@ import { assertNoSigningInProgress } from "@/server/agreements/assert-no-signing
 import { createAgreementDraft } from "@/server/agreements/create-agreement-draft";
 import { finaliseGeneratedDocument } from "@/server/generation/finalise-generated-document";
 import { generateEngagementLetter } from "@/server/agreements/generate-engagement-letter";
+import { unlockGeneratedDocument } from "@/server/generation/unlock-generated-document";
 import { loadAgreement } from "@/server/agreements/load-agreement";
 import { loadAgreementEnvelope } from "@/server/agreements/load-agreement-envelope";
 import { onEnvelopeCompleted } from "@/server/agreements/on-envelope-completed";
@@ -114,7 +115,65 @@ async function setup(label: string) {
 
 const agent = (ctx: Awaited<ReturnType<typeof setup>>["ctx"]) => ({ ...ctx, actor: "agent" as const });
 
+const activationAudit = (workspaceId: string, agreementId: string) =>
+  db.auditLog.findFirstOrThrow({ where: { workspaceId, action: "SERVICE_AGREEMENT_ACTIVATED", resourceId: agreementId } });
+
 describe("agreement fixes", () => {
+  it("records a retry by hand after signing as signed", async () => {
+    const t = await setup("agreements-fix-retry-signed");
+    try {
+      const { agreementId } = t.draft;
+      await generateEngagementLetter(t.ctx, { agreementId });
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId });
+      await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(0) } });
+      const completedAt = new Date("2026-11-30T03:00:00.000Z");
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED", completedAt } });
+      await expect(onEnvelopeCompleted(t.ctx, envelopeId)).rejects.toThrow();
+      await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(220000) } });
+
+      await activateAgreement(t.ctx, { agreementId });
+      const row = await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } });
+      expect(row.signedAt).toEqual(completedAt);
+      expect(row.activationSource).toBe("MANUAL");
+      expect((await activationAudit(t.ws.id, agreementId)).summary).toBe("Activated the service agreement (1 service, after signing)");
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("finalises a letter unlocked after signing again when the retry by hand activates", async () => {
+    const t = await setup("agreements-fix-retry-unlocked");
+    try {
+      const { agreementId, generatedDocumentId } = t.draft;
+      await generateEngagementLetter(t.ctx, { agreementId });
+      const { envelopeId } = await sendAgreementForSigning(t.ctx, { agreementId });
+      await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(0) } });
+      const completedAt = new Date("2026-11-30T03:00:00.000Z");
+      await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { status: "COMPLETED", completedAt } });
+      await expect(onEnvelopeCompleted(t.ctx, envelopeId)).rejects.toThrow();
+      await unlockGeneratedDocument(t.ctx, { documentId: generatedDocumentId, reason: "Fix a typo in the letter" });
+      await db.serviceAgreementFeeLine.updateMany({ where: { workspaceId: t.ws.id }, data: { amountCents: BigInt(220000) } });
+
+      await activateAgreement(t.ctx, { agreementId });
+      expect((await db.generatedDocument.findFirstOrThrow({ where: { id: generatedDocumentId } })).status).toBe("FINALIZED");
+      expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } })).signedAt).toEqual(completedAt);
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
+  it("leaves an agreement activated by hand with no envelope unsigned", async () => {
+    const t = await setup("agreements-fix-retry-unsigned");
+    try {
+      const { agreementId } = t.draft;
+      await activateAgreement(t.ctx, { agreementId });
+      expect((await db.serviceAgreement.findFirstOrThrow({ where: { id: agreementId } })).signedAt).toBeNull();
+      expect((await activationAudit(t.ws.id, agreementId)).summary).toBe("Activated the service agreement (1 service, manual)");
+    } finally {
+      await deleteTestWorkspace(db, t.ws.id);
+    }
+  });
+
   it("activates only through the envelope send-for-signing created, records a failed activation, then clears it", async () => {
     const t = await setup("agreements-fix-envelope");
     try {

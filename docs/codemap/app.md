@@ -1279,14 +1279,17 @@ src/app/(staff)/money/agreements/_components/no-client-chosen.ts — The message
 src/app/(staff)/money/agreements/new/page.tsx — New agreement page: choose the client, then the agreement form
 
 ## src/app/(staff)/money/agreements
-src/app/(staff)/money/agreements/page.tsx — Money > Agreements: every service agreement, with search, sortable columns and New agreement
+src/app/(staff)/money/agreements/page.tsx — Money > Agreements: every service agreement, or those of the company picked in the header, with search, sortable columns and New agreement
+src/app/(staff)/money/agreements/page.test.tsx — Checks the agreements list follows the header company and labels cancelled agreements
 
 ## src/app/(staff)/money/agreements/[id]
-src/app/(staff)/money/agreements/[id]/page.tsx — grids use classes.
+src/app/(staff)/money/agreements/[id]/page.tsx — One service agreement: terms, services and fees, letter, signing and activation; breadcrumb to the company's agreements on its Billing tab
+src/app/(staff)/money/agreements/[id]/page.test.tsx — Checks the breadcrumb goes to the company's agreements on its Billing tab
 
 ## src/app/(staff)/money/agreements/[id]/_components
 src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — Activation card: creates the services once the letter is signed or when activated by hand, and shows the live service count
+src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.test.tsx — Checks a cancelled agreement reads Terminated or Cancelled draft
 src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
 src/app/(staff)/money/agreements/[id]/_components/AgreementItemsCard.tsx — Services card of an agreement: the service items and their fees
 src/app/(staff)/money/agreements/[id]/_components/AgreementLetterCard.tsx — Card for the agreement letter: generate it and see the missing details
@@ -1294,7 +1297,8 @@ src/app/(staff)/money/agreements/[id]/_components/AgreementSigningCard.tsx — C
 src/app/(staff)/money/agreements/[id]/_components/AgreementSummaryCard.tsx — Agreement card: the primary company and the agreement's key facts
 src/app/(staff)/money/agreements/[id]/_components/GenerateLetterButton.tsx — Generate letter button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/SendForSigningButton.tsx — Send for signing button component of the agreements screen.
-src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Terminate dialog: says which services end and that billing stops; the reason is kept in the audit log
+src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.tsx — Cancel draft or Terminate dialog: says which services end and that billing stops; the reason is kept in the audit log
+src/app/(staff)/money/agreements/[id]/_components/TerminateAgreementForm.test.tsx — Checks the wording for cancelling a draft against terminating an effective agreement
 
 ## src/app/(staff)/money/agreements/[id]/_lib
 src/app/(staff)/money/agreements/[id]/_lib/draft-state-from-view.ts — Draft state from view helper for the agreements screen.
@@ -1312,7 +1316,7 @@ src/app/(staff)/money/agreements/_lib/agreement-effective-sentence.test.ts — u
 src/app/(staff)/money/agreements/_lib/agreement-effective-sentence.ts — the Activation card's effective-date sentence (since, takes effect on, or from signing)
 src/app/(staff)/money/agreements/_lib/agreement-effective-text.test.ts — unit tests for the agreement effective date text
 src/app/(staff)/money/agreements/_lib/agreement-status-view.test.ts — Tests for agreement status view (agreements).
-src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Agreement status view helper for the agreements screen.
+src/app/(staff)/money/agreements/_lib/agreement-status-view.ts — Label and tone of an agreement's status (a cancelled one reads Terminated or Cancelled draft)
 src/app/(staff)/money/agreements/_lib/build-draft-payload.ts — Build draft payload helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/form-list.ts — Form list helper for the agreements screen.
 src/app/(staff)/money/agreements/_lib/revalidate-agreement.ts — Revalidate agreement helper for the agreements screen.

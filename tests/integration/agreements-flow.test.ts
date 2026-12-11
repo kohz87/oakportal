@@ -219,6 +219,9 @@ describe("service agreements", () => {
       const cancelled = await terminateAgreement(t.ctx, { agreementId: draft.agreementId, reason: "Client withdrew the proposal" });
       expect(cancelled.endedServiceCount).toBe(0);
       expect((await loadAgreement(t.ctx, draft.agreementId)).status).toBe("CANCELLED");
+      const audit = await db.auditLog.findFirstOrThrow({ where: { workspaceId: t.ws.id, action: "SERVICE_AGREEMENT_TERMINATED", resourceId: draft.agreementId } });
+      expect(audit.summary).toBe("Cancelled the draft agreement: Client withdrew the proposal");
+      expect((await listCompanyAgreements(t.ctx, t.primary.id)).find((row) => row.id === draft.agreementId)?.activatedAt).toBeNull();
       await expect(activateAgreement(t.ctx, { agreementId: draft.agreementId })).rejects.toThrow(/cancelled/);
     } finally {
       await deleteTestWorkspace(db, t.ws.id);

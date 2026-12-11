@@ -56,7 +56,7 @@ export async function terminateAgreement(
       action: "SERVICE_AGREEMENT_TERMINATED",
       resource: "billing",
       resourceId: agreement.id,
-      summary: "Terminated the service agreement: " + data.reason,
+      summary: (agreement.status === "DRAFT" ? "Cancelled the draft agreement: " : "Terminated the service agreement: ") + data.reason,
       before: { status: agreement.status },
       after: { status: "CANCELLED", endedServices: services.length },
     });

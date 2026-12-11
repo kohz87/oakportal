@@ -237,7 +237,7 @@ src/server/tasks/tick-checklist-item.ts — Ticks or unticks one checklist item 
 src/server/tasks/update-task.ts — Changes task details: title, description, company, owner, due date, priority and the linked deadline
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
-src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails).
+src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed.
 src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, the letter already has a filing for this version, or anything fails; never throws)
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
@@ -249,6 +249,7 @@ src/server/agreements/create-agreement-draft.ts — Create agreement draft (refu
 src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
 src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
 src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
+src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed
 src/server/agreements/find-agreement-problems.test.ts — Tests for find agreement problems (service agreements).
 src/server/agreements/find-agreement-problems.ts — Find agreement problems (service agreements).
 src/server/agreements/find-letter-batch-item.ts — Find letter batch item (service agreements).
@@ -273,7 +274,7 @@ src/server/agreements/rules-for-variants.ts — Rules for variants (service agre
 src/server/agreements/schemas.ts — Zod input schemas for service agreements.
 src/server/agreements/send-agreement-for-signing.ts — Send agreement for signing (service agreements); the letter is finalised for signing without a SharePoint filing (its signed copy is filed instead).
 src/server/agreements/snapshot-columns.ts — Snapshot columns (service agreements).
-src/server/agreements/terminate-agreement.ts — Terminate agreement (service agreements).
+src/server/agreements/terminate-agreement.ts — Terminate an effective agreement or cancel a draft (service agreements), each with its own audit wording.
 src/server/agreements/to-agreement-view.ts — To agreement view (service agreements).
 src/server/agreements/update-agreement-draft.ts — Update agreement draft (service agreements).
 src/server/agreements/variant-snapshot-types.ts — Variant snapshot types (service agreements).
@@ -291,7 +292,7 @@ src/server/agreements/assert-engagement-letter-template.ts — Refuses a new agr
 src/server/agreements/default-engagement-template-id.ts — The template the new-agreement form starts on (master services agreement first)
 src/server/agreements/engagement-templates.test.ts — Test: which templates are engagement letters, and the default one
 src/server/agreements/is-engagement-letter-template.ts — Whether a template can be the letter of a service agreement
-src/server/agreements/list-agreements.ts — List every service agreement in the workspace (Money > Agreements)
+src/server/agreements/list-agreements.ts — List service agreements (Money > Agreements), narrowed to a company when asked; the effective date falls back to the activation day
 src/server/billing/apply-default-fee-lines-in-tx.ts — Applies a variant's default fee lines inside a transaction with no permission check (used when assigning a service).
 src/server/billing/apply-default-fee-lines.ts — Applies a variant's default fee lines to a service; needs billing:create.
 src/server/billing/assert-person-ctx.ts — Assert person ctx (billing).

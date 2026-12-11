@@ -9,6 +9,11 @@ import { firstParam } from "@/lib/url/first-param";
 import { AGREEMENTS_LIST_LIMIT, listAgreements } from "@/server/agreements/list-agreements";
 import type { AgreementListRow } from "@/server/agreements/agreement-list-row";
 import { agreementStatusView } from "./_lib/agreement-status-view";
+import { clearCompanyScopeHref } from "../../_shared/clear-company-scope-href";
+import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
+import { loadCompanyChoices } from "../../_shared/load-company-choices";
+import { optionLabel } from "../../_shared/option-label";
+import { readCompanyScope } from "../../_shared/read-company-scope";
 
 export const metadata: Metadata = { title: "Agreements · Oakportal" };
 
@@ -21,10 +26,10 @@ const COLUMNS: DataColumn<AgreementListRow>[] = [
     key: "status",
     label: "Status",
     render: (row) => {
-      const view = agreementStatusView(row.status);
+      const view = agreementStatusView(row.status, row.activatedAt);
       return <Pill tone={view.tone}>{view.label}</Pill>;
     },
-    sortValue: (row) => agreementStatusView(row.status).label,
+    sortValue: (row) => agreementStatusView(row.status, row.activatedAt).label,
   },
   { key: "agreementDate", label: "Dated", width: "nowrap", render: (row) => dateText(row.agreementDate) },
   { key: "effectiveDate", label: "Effective", width: "nowrap", render: (row) => (row.effectiveDate ? dateText(row.effectiveDate) : "Not yet") },
@@ -32,7 +37,8 @@ const COLUMNS: DataColumn<AgreementListRow>[] = [
   { key: "itemCount", label: "Services", numeric: true, width: "nowrap" },
 ];
 
-// Every service agreement in the workspace: search by company or letter, sort by any column, open one, or start a new one.
+// Every service agreement in the workspace, or those of the company picked in the header: search by company or letter, sort by any
+// column, open one, or start a new one.
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const q = firstParam(params.q)?.trim().slice(0, 200) || undefined;
@@ -40,12 +46,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   if (!(await hasPermission(ctx, "billing", "read"))) {
     return <EmptyState title="You cannot see agreements" description="Ask an administrator for billing access." />;
   }
-  const [rows, canCreate] = await Promise.all([listAgreements(ctx, { q }), hasPermission(ctx, "billing", "create")]);
+  const companyId = await readCompanyScope(ctx);
+  const [rows, canCreate] = await Promise.all([listAgreements(ctx, { q, companyId }), hasPermission(ctx, "billing", "create")]);
+  const companies = companyId ? await loadCompanyChoices(ctx, [companyId]) : null;
+  const companyLabel = companyId ? optionLabel(companies, companyId) : null;
   const sort = readSort(params, SORT_KEYS);
   const empty = describeEmpty({
     noun: "agreements",
     search: q,
-    filters: [],
+    filters: companyLabel ? [companyLabel] : [],
     firstRun: { title: "No service agreements yet", hint: "Start one with New agreement. It sets up the engagement letter, the services and their fees." },
   });
   return (
@@ -55,6 +64,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         subtitle="Service agreements and engagement letters for your clients"
         actions={canCreate ? <ButtonLink href="/money/agreements/new" variant="primary" icon="plus">New agreement</ButtonLink> : null}
       />
+      {companyLabel ? <CompanyScopeChip label={companyLabel} next={"/money/agreements" + (q ? "?q=" + encodeURIComponent(q) : "")} /> : null}
       <section className="card">
         <div className="stack">
           <TableToolbar
@@ -72,7 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             sort={{ current: sort, baseHref: "/money/agreements" + (q ? "?q=" + encodeURIComponent(q) : "") }}
             emptyText={empty.title}
             emptyHint={empty.hint}
-            emptyAction={<EmptyClear empty={empty} href="/money/agreements" />}
+            emptyAction={<EmptyClear empty={empty} href={companyId ? clearCompanyScopeHref("/money/agreements") : "/money/agreements"} />}
           />
           {rows.length >= AGREEMENTS_LIST_LIMIT ? <p className="foot-note">Showing the newest {AGREEMENTS_LIST_LIMIT} agreements. Search to find an older one.</p> : null}
         </div>

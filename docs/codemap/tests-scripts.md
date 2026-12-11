@@ -170,7 +170,7 @@ tests/integration/forms-public.test.ts — Integration: save, resume, submit, ra
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
-tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, and a draft edit closing it.
+tests/integration/agreements-flow.test.ts — Tests for agreements flow, including the letter's SharePoint filing at activation (its audit entry, planning fails, SharePoint off, insert fails after the commit), the finalise entry naming SharePoint, a draft edit closing it, and the audit wording for a cancelled draft.
 tests/integration/billing-engine.test.ts — engine integration tests (9)
 tests/integration/billing-seed.test.ts — seed integration test
 tests/integration/forms-public-fixes.test.ts — Tests for forms public fixes (this area).
@@ -184,7 +184,7 @@ scripts/lib/screens/resolve-form-children.mjs — Finds a real form response id 
 scripts/lib/screens/skip-unresolved-path.mjs — Skips agreement screen paths when no agreement exists to open.
 scripts/lib/screens/error-page-text.mjs — Finds Next.js and app error-page text in a screen, so an error page fails the screen check
 tests/integration/admin-identity.test.ts — last-Admin, self-removal, matrix, invite and reset link, suspension tests
-tests/integration/agreements-fixes.test.ts — integration tests for the fixes above.
+tests/integration/agreements-fixes.test.ts — integration tests for the fixes above, and a hand retry after signing being recorded as signed.
 tests/integration/audit-log.test.ts — audit list, filters, paging, redacted detail and export
 tests/integration/billing-fixes.test.ts — integration tests for the blockers and should-fix items above
 tests/integration/connectors.test.ts — connector services against the database, host check mocked
