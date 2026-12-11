@@ -28,6 +28,7 @@ export function pageFieldErrors(
     mapTo: null,
     isIdNumber: field.isIdNumber,
     condition: field.condition,
+    isReadOnly: field.isReadOnly,
   }));
   const stand: Record<string, unknown> = { ...answers };
   for (const key of fileKeys) stand[key] = ["kept-file"];

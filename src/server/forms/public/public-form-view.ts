@@ -19,4 +19,8 @@ export interface PublicFormField {
   // Shown only when the named earlier question has this answer; such a question never renders as required.
   condition: { fieldKey: string; equals: string } | null;
   options: FieldOption[];
+  /** Tells a repeat-group marker from a page break. */
+  inputType?: string | null;
+  /** Set by the staff preview only: the question has a condition Oakportal cannot apply. */
+  conditionUnsupported?: boolean;
 }

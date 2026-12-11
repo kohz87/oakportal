@@ -87,6 +87,8 @@ export default async function Page(props: { searchParams: Promise<Record<string,
               fieldCount={form.fieldCount}
               submissionsCount={form.submissionsCount}
               updatedAt={form.updatedAt}
+              description={form.description}
+              createdAt={form.createdAt}
               completion={completion.get(form.id) ?? null}
               warning={isWarning(form)}
               newResponses={newByForm.get(form.id) ?? 0}

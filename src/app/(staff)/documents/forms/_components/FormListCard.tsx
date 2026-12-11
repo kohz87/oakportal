@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Pill } from "@/components/ui";
+import { ClipText, Pill } from "@/components/ui";
 import type { FormStatus } from "@/generated/prisma/enums";
 import { newFormResponsesLabel } from "@/lib/labels/new-form-responses-label";
-import { formatRelativeDate } from "@/lib/time/format";
+import { formatDate, formatRelativeDate } from "@/lib/time/format";
 import { completionText } from "../_lib/completion-text";
 import { fieldCountText } from "../_lib/field-count-text";
 import { FORM_STATUS_LABEL, formStatusTone } from "../_lib/form-status-tone";
@@ -15,13 +15,15 @@ export interface FormListCardProps {
   fieldCount: number;
   submissionsCount: number;
   updatedAt: Date;
+  description: string | null;
+  createdAt: Date;
   completion: number | null;
   warning: boolean;
   /** Responses waiting for review: the numbers behind the Forms tab badge. */
   newResponses?: number;
 }
 
-// One form in the forms list: status, counts, completion and when it last changed. The whole card opens the form.
+// One form in the forms list: status, counts, completion, description, and when it was made and last changed. The whole card opens the form.
 export function FormListCard(props: FormListCardProps) {
   return (
     <Link href={"/documents/forms/" + props.id} className="card frm-card">
@@ -39,8 +41,9 @@ export function FormListCard(props: FormListCardProps) {
         {props.warning ? <Pill tone="amber">Warning</Pill> : null}
       </span>
       <b className="frm-title" title={props.title}>{props.title}</b>
+      {props.description ? <ClipText className="frm-meta" text={props.description} /> : null}
       <span className="frm-meta">
-        {"Updated " + formatRelativeDate(props.updatedAt) + (props.tags.length > 0 ? " · tags " + props.tags.join(", ") : "")}
+        {"Created " + formatDate(props.createdAt) + " · Updated " + formatRelativeDate(props.updatedAt) + (props.tags.length > 0 ? " · tags " + props.tags.join(", ") : "")}
       </span>
     </Link>
   );

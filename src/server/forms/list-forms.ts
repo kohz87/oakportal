@@ -25,6 +25,7 @@ export async function listForms(ctx: Ctx, filter: ListFormsFilter = {}) {
       tags: true,
       submissionsCount: true,
       updatedAt: true,
+      createdAt: true,
     },
   });
   if (forms.length === 0) return [];

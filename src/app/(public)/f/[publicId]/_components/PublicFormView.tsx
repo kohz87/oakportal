@@ -45,6 +45,7 @@ export function PublicFormView({ form, preview = false }: PublicFormViewProps) {
             hasStoredId={form.storedIdKeys.includes(field.key)}
             error={form.fieldErrors[field.key] ?? null}
             focusFirst={field.key === firstWrong}
+            warning={preview && field.conditionUnsupported ? "Staff note: this question has a condition that Oakportal cannot apply, so it shows to everyone." : null}
           />
         ))}
         <PublicFormActions submitUrl={submitUrl} saveUrl={saveUrl} canSave={form.canSave} formKey={form.publicId} />

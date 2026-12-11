@@ -238,6 +238,8 @@ src/app/(staff)/pipelines/[id]/page.tsx — Pipeline detail page: live version, 
 ## src/app/(staff)/pipelines/[id]/_components
 src/app/(staff)/pipelines/[id]/_components/DraftStageList.tsx — The stages of the draft in order, each with its own controls
 src/app/(staff)/pipelines/[id]/_components/DraftStageRow.tsx — One stage row in the draft builder, with move and remove controls
+src/app/(staff)/pipelines/[id]/_components/FormChoiceField.test.tsx — Test: the stage form picker labels and keeps the saved choice
+src/app/(staff)/pipelines/[id]/_components/FormChoiceField.tsx — The stage's form picker, keeping the saved choice while the list loads
 src/app/(staff)/pipelines/[id]/_components/StageDialog.tsx — A button that opens the stage form in a dialog
 src/app/(staff)/pipelines/[id]/_components/StageForm.tsx — Form to add or edit a draft stage
 src/app/(staff)/pipelines/[id]/_components/VersionHistory.tsx — Published versions, newest first
@@ -263,6 +265,7 @@ src/app/(staff)/pipelines/_lib/branch-label.test.ts — Tests for branchLabel
 src/app/(staff)/pipelines/_lib/branch-label.ts — A short description of a stage's branches, for the builder
 src/app/(staff)/pipelines/_lib/build-stage-input.test.ts — Tests for buildStageInput
 src/app/(staff)/pipelines/_lib/build-stage-input.ts — Builds the stage input for a server action from stage form values
+src/app/(staff)/pipelines/_lib/form-choice-label.ts — A form's name, status and last change in the stage picker
 src/app/(staff)/pipelines/_lib/kept-settings-for.test.ts — Tests for keptSettingsFor
 src/app/(staff)/pipelines/_lib/kept-settings-for.ts — The settings a saved stage keeps
 src/app/(staff)/pipelines/_lib/kept-settings-of.ts — The settings of a stage that are not its checklist or branches

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pill } from "@/components/ui";
 import { FieldEditDrawer } from "./FieldEditDrawer";
 import type { EditableField } from "../_lib/editable-field";
+import { repeatMarkerLabel } from "../_lib/repeat-marker-label";
 import type { FormPresetOption } from "./preset-option";
 import { FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
 import { mappingTargetLabel } from "@/server/forms/mapping-target-label";
@@ -28,13 +29,14 @@ export function BuilderFieldRow({ formId, field, isFirst, isLast, earlierFields,
         <span className="a">
           <b>{field.label ?? "Untitled question"}</b>
           <span>
-            {FIELD_TYPE_LABEL[field.type]}
+            {repeatMarkerLabel(field) ?? FIELD_TYPE_LABEL[field.type]}
             {field.isRequired ? " · Required" : ""}
           </span>
         </span>
-        {field.condition || mapped ? (
+        {field.condition || field.conditionUnsupported || mapped ? (
           <span className="acts">
             {field.condition ? <Pill tone="blue">Condition</Pill> : null}
+            {field.conditionUnsupported ? <Pill tone="amber">Condition not applied</Pill> : null}
             {mapped ? <Pill tone="violet">{mapped}</Pill> : null}
           </span>
         ) : null}

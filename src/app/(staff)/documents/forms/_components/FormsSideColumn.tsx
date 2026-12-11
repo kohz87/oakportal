@@ -11,7 +11,7 @@ export interface FormsSideColumnProps {
 export function FormsSideColumn({ warnings, recent }: FormsSideColumnProps) {
   return (
     <aside className="side-col">
-      <Card title="Forms with warnings">
+      <Card title="Forms with warnings" subtitle="Across all forms">
         <div className="list">
           {warnings.length === 0 ? <p className="mut">None yet</p> : null}
           {warnings.map((form) => (
@@ -25,7 +25,7 @@ export function FormsSideColumn({ warnings, recent }: FormsSideColumnProps) {
           ))}
         </div>
       </Card>
-      <Card title="Most recently completed">
+      <Card title="Most recently completed" subtitle="Across all forms">
         <div className="list">
           {recent.length === 0 ? <p className="mut">None yet</p> : null}
           {recent.map((row) => (

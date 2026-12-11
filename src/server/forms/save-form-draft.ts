@@ -50,6 +50,11 @@ export async function saveFormDraft(ctx: Ctx, input: unknown) {
       if (cleared.has(field.key)) continue;
       if (field.isIdNumber && stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key];
     }
+    // The post never carries a read-only answer, so a prefilled one already saved is carried over.
+    for (const field of form.fields) {
+      if (cleared.has(field.key) || !field.isReadOnly) continue;
+      if (stored[field.key] === undefined && before[field.key] !== undefined) stored[field.key] = before[field.key] as (typeof stored)[string];
+    }
   }
   const { clearByTarget } = collectMappedAnswers(form.fields, values);
   const respondent = pickRespondent(clearByTarget, findRespondentEmail(fields, values));

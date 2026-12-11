@@ -10,6 +10,10 @@ function field(key: string, over: Partial<PublicFormField> = {}): PublicFormFiel
 }
 
 describe("pageFieldErrors", () => {
+  it("never marks a read-only question the person cannot correct", () => {
+    const fixed = field("r", { type: "DROPDOWN", isRequired: false, isReadOnly: true, options: [{ value: "Yes", label: "Yes" }] });
+    expect(pageFieldErrors([fixed], { r: "Maybe" }, [])).toEqual({});
+  });
   it("flags an unanswered required question", () => {
     expect(pageFieldErrors([field("a"), field("b")], { a: "x" }, [])).toEqual({ b: "This question is required." });
   });

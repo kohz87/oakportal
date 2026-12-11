@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Field, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Field, FieldWarning, SelectInput, TextArea, TextInput } from "@/components/ui";
 import type { EditableField } from "../_lib/editable-field";
+import { repeatMarkerLabel } from "../_lib/repeat-marker-label";
 import { CHOICE_TYPES, FIELD_TYPE_LABEL } from "../../../_lib/field-type-label";
 
 export interface FieldGeneralFieldsProps {
@@ -19,9 +20,12 @@ export function FieldGeneralFields({ field, earlierFields, labelError }: FieldGe
   const [conditionKey, setConditionKey] = useState(field.condition?.fieldKey ?? "");
   const isChoice = CHOICE_TYPES.includes(field.type);
   const conditionOptions = [{ value: "", label: "Always shown" }, ...earlierFields.map((f) => ({ value: f.key, label: f.label }))];
+  // A condition on a question that has since moved or gone stays an option, or the box would read "Always shown" and a save would erase it.
+  const savedKey = field.condition?.fieldKey;
+  if (savedKey && !earlierFields.some((f) => f.key === savedKey)) conditionOptions.push({ value: savedKey, label: "A question that is no longer above this one" });
   return (
     <div className="stack">
-      <p className="foot-note">{FIELD_TYPE_LABEL[field.type]}</p>
+      <p className="foot-note">{repeatMarkerLabel(field) ?? FIELD_TYPE_LABEL[field.type]}</p>
       <Field label="Label">
         <TextInput name="label" required maxLength={200} defaultValue={field.label ?? ""} aria-invalid={labelError ? true : undefined} aria-describedby={labelError ? labelErrorId : undefined} />
         {labelError ? (
@@ -37,6 +41,9 @@ export function FieldGeneralFields({ field, earlierFields, labelError }: FieldGe
         <Field label="Choices, one per line">
           <TextArea name="choices" rows={5} defaultValue={field.choices.join("\n")} />
         </Field>
+      ) : null}
+      {field.conditionUnsupported ? (
+        <FieldWarning>This question has an imported condition that Oakportal cannot apply, so it shows to everyone.</FieldWarning>
       ) : null}
       {earlierFields.length > 0 ? (
         <>

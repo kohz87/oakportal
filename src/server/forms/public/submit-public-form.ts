@@ -56,6 +56,12 @@ export async function submitPublicForm(ctx: Ctx, input: SubmitPublicFormInput): 
     }
   }
   const merged = mergeStoredIdAnswers(fields, input.answers, stored);
+  // The post never carries a read-only answer, so a prefilled one comes from the draft.
+  for (const field of fields) {
+    if (!field.isReadOnly || field.type === "FILE_UPLOAD" || merged[field.key] !== undefined) continue;
+    const value = stored?.[field.key];
+    if (typeof value === "string" || Array.isArray(value)) merged[field.key] = value;
+  }
   const answerFields = toAnswerFields((await loadPublishedForm(ctx, input.formId)).fields);
   const stand: Record<string, unknown> = { ...merged };
   for (const [fieldKey, ids] of fileIds) stand[fieldKey] = ids;
