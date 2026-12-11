@@ -25,7 +25,7 @@ export function ImportRecordCard({ view, switchTo = [] }: { view: OakcloudImport
     <Card
       title={view.fileName}
       subtitle={view.sizeText + " · uploaded " + formatDateTime(new Date(view.createdAt)) + " · sha256 " + view.sha256Short + "…"}
-      actions={<ImportStatusPill status={view.status} />}
+      actions={<ImportStatusPill status={view.status} hasFile={view.hasFile} />}
     >
       <div className="stack form-gap">
         <RefreshWhileRunning active={running} />

@@ -17,6 +17,7 @@ import { ScoreTemplatesCard } from "./_components/ScoreTemplatesCard";
 import { ScoreTriggersCard } from "./_components/ScoreTriggersCard";
 import { ToolToggleList } from "./_components/ToolToggleList";
 import { tokenRows } from "./_lib/token-rows";
+import { auditTileHref } from "../audit/_lib/audit-tile-href";
 
 export const metadata: Metadata = { title: "MCP and agents · Oakportal" };
 
@@ -71,8 +72,8 @@ export default async function Page() {
         <Stat
           label="Tool calls today"
           value={stats.mcp}
-          sub={"Across " + activeAgents + (activeAgents === 1 ? " agent" : " agents")}
-          href="/setup/audit?channel=MCP"
+          sub={activeAgents + (activeAgents === 1 ? " agent connected" : " agents connected")}
+          href={auditTileHref({ channel: "MCP", to: singaporeDayKey(now) }, todayStart)}
         />
         <Stat
           label="Waiting for approval"
@@ -84,7 +85,7 @@ export default async function Page() {
       </div>
       <ConnectedAgentsCard rows={rows} />
       <div className="grid min-420">
-        <Card title="Tools agents can use" subtitle="Write tools always wait for a person to approve">
+        <Card title="Tools agents can use" subtitle="Proposals wait for a person to approve. Tools under Acts directly run without approval and start switched off">
           <ToolToggleList tools={tools} />
         </Card>
         <div className="stack">

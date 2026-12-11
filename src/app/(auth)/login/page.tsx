@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       foot={
         mailOn
           ? "Forgot your password? Use the link above. If that does not work, ask an admin to reset it."
-          : "Email is not switched on here, so a reset link is not sent. Ask an admin to reset your password."
+          : "Email is switched off here, so a reset link is not sent. Ask an admin to reset your password."
       }
     >
       {params.reset === "done" ? (

@@ -30,6 +30,8 @@ export const updateCalendarSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const previewWeekendDaysSchema = z.object({ calendarId, weekendDays });
+
 export const addHolidaySchema = z.object({
   calendarId,
   date: dayKey,

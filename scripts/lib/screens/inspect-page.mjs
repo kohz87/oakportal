@@ -18,7 +18,15 @@ export function inspectPage() {
     const scrolls = overflowY === "auto" || overflowY === "scroll";
     if (scrolls && el.scrollHeight > el.clientHeight + 2 && !el.closest(skip)) scrollers.push(describe(el));
   }
+  // On a phone, a notice whose text is squeezed beside its button.
+  const narrowNotices = [];
+  if (root.clientWidth <= 400) {
+    for (const el of document.querySelectorAll(".home-score-head > .flex-fill")) {
+      if (el.clientWidth < 200) narrowNotices.push(describe(el));
+    }
+  }
   return {
+    narrowNotices: narrowNotices.slice(0, 20),
     scrollWidth: root.scrollWidth,
     clientWidth: root.clientWidth,
     h1Count: document.querySelectorAll("h1").length,

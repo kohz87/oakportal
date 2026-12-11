@@ -15,7 +15,7 @@ import { requestResetAction, type RequestResetState } from "./actions/request-re
 const INITIAL: RequestResetState = {};
 
 // With email off, the link is kept on the server, not sent. Nobody is told, so the person has to ask an admin.
-const MAIL_OFF_NOTE = "Email is switched off here, so a reset link is kept on the server instead of being sent to you. Ask an admin to pass it on, or to reset your password for you.";
+const MAIL_OFF_NOTE = "Email is switched off here, so the reset link stays on the server. Ask an admin to pass it on or reset your password for you.";
 
 export function ForgotPasswordForm({ mailOn }: { mailOn: boolean }) {
   const { state, blocked, formProps } = useKeptForm(requestResetAction, INITIAL);
@@ -39,11 +39,11 @@ export function ForgotPasswordForm({ mailOn }: { mailOn: boolean }) {
   }
 
   return (
-    <AuthCard title="Reset your password" subtitle={mailOn ? "We will email you a link to choose a new one" : "Email is switched off here, so a link cannot be emailed to you"}>
+    <AuthCard title="Reset your password" subtitle={mailOn ? "We will email you a link to choose a new one" : "Ask an admin for your reset link"}>
       <form {...formProps} className="auth-f">
         {mailOn ? null : (
           <p className="foot-note" role="note">
-            <b>Email is switched off.</b> {MAIL_OFF_NOTE}
+            {MAIL_OFF_NOTE}
           </p>
         )}
         <Field label="Work email">

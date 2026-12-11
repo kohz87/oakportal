@@ -59,12 +59,6 @@ export default async function Page({ searchParams }: PageProps) {
         title="Audit logs"
         subtitle="Every change, with who made it and through which channel"
       />
-      {list.total > AUDIT_EXPORT_LIMIT ? (
-        <p className="sub" role="note">
-          The CSV export holds the newest {AUDIT_EXPORT_LIMIT.toLocaleString("en-SG")} of {list.total.toLocaleString("en-SG")} matching
-          entries. Narrow the dates or filters to export the rest.
-        </p>
-      ) : null}
       <StatRow min={150}>
         <Stat label="Events this month" value={stats.total.toLocaleString("en-SG")} sub="All sources" href={auditTileHref({}, monthStart)} />
         <Stat label="Through MCP" value={stats.mcp} tone="violet" sub="Agent proposals and calls" href={auditTileHref({ channel: "MCP" }, monthStart)} />
@@ -81,7 +75,12 @@ export default async function Page({ searchParams }: PageProps) {
           toolbarLeft={
             <>
               <AuditSourceChips filter={filter} />
-              <AuditFilterBar filter={filter} exportHref={auditHref("/setup/audit/export", filter, { page: null, entry: null })} />
+              <AuditFilterBar
+                filter={filter}
+                exportHref={auditHref("/setup/audit/export", filter, { page: null, entry: null })}
+                total={list.total}
+                exportLimit={AUDIT_EXPORT_LIMIT}
+              />
             </>
           }
         />

@@ -36,7 +36,8 @@ export async function VariantRow({ variant, rules }: VariantRowProps) {
         <span>{cadence + " · " + defaultFeeText(templates) + " · " + (scope ? "scope: " + scopeLabel(scope) : "no scope of work yet")}</span>
       </span>
       <span className="svc-inline">
-        <ButtonLink href="/setup/partials" size="sm">
+        {/* An archived partial has no page, so it falls back to the list. */}
+        <ButtonLink href={scope && !scope.archived ? "/setup/partials/" + scope.id : "/setup/partials"} size="sm">
           Edit wording
         </ButtonLink>
         <VariantFormDialog

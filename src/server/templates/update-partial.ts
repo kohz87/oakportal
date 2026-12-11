@@ -33,7 +33,9 @@ export async function updatePartial(ctx: Ctx, id: string, input: unknown) {
     const row = await getScopedDb(ctx).$transaction(async (tx) => {
       const existing = await tx.templatePartial.findFirst({ where: { id, deletedAt: null } });
       if (!existing) throw new NotFoundError("Partial not found.");
-      const doc = data.contentJson ?? (isTiptapNode(existing.contentJson) ? existing.contentJson : EMPTY_TEMPLATE_DOC);
+      // A publish that sends no wording publishes the draft the editor showed, else keeps the published wording.
+      const draft = await tx.templatePartialDraft.findFirst({ where: { partialId: id }, select: { contentJson: true } });
+      const doc = data.contentJson ?? ([draft?.contentJson, existing.contentJson] as unknown[]).find(isTiptapNode) ?? EMPTY_TEMPLATE_DOC;
       const prepared = prepareTemplateWrite(doc);
       const updated = await tx.templatePartial.update({
         where: { id },

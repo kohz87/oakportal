@@ -15,6 +15,8 @@ src/server/calendar/schemas.ts — Zod input schemas for the calendar services
 src/server/calendar/to-calendar-dto.ts — Maps a business calendar row to its DTO
 src/server/calendar/to-calendar-holiday-dto.ts — Holiday as the calendar screens show it: the date is the Singapore calendar day
 src/server/calendar/update-calendar.ts — Changes name, weekend days or active flag
+src/server/calendar/count-moved-deadlines.ts — Counts the open deadlines of a service whose due date would change under a new plan (read only)
+src/server/calendar/preview-weekend-days.ts — How many open deadlines would move if a calendar's weekend days changed (read only)
 
 ## src/server/catalog
 src/server/catalog/archive-service-family.ts — Archives a family
@@ -81,7 +83,7 @@ src/server/client-services/exclude-matched-from-plan.ts — Removes deadlines th
 src/server/client-services/exclude-matched-from-plan.test.ts — Plan filtering for deadlines held elsewhere
 src/server/client-services/find-company-deadline-matches.ts — Finds service-less company deadlines that are the same filing as planned ones
 src/server/client-services/link-company-deadlines-to-service.ts — Names a service as the deliverer of open service-less deadlines (audited)
-src/server/client-services/plan-service-deadlines.ts — Builds one service's cycle and deadline plan from company facts, calendar and rule rows (read only)
+src/server/client-services/plan-service-deadlines.ts — Builds one service's cycle and deadline plan from company facts, calendar (or trial weekend days) and rule rows (read only)
 src/server/client-services/plan-period.ts — Type of a period handed to the cycle plan builder
 src/server/client-services/obligation-period-from-cycle.ts — Maps a planned period to the obligation period input of the date engine
 src/server/client-services/load-company-period-facts.ts — Loads the company facts the period planner needs (year end, incorporation date, confirmed periods)

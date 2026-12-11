@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { Pill } from "@/components/ui";
+import type { TemplateListRow } from "../_lib/template-rows";
 import { TemplatesTable } from "./TemplatesTable";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/setup/templates", useSearchParams: () => new URLSearchParams() }));
@@ -18,5 +20,12 @@ describe("TemplatesTable", () => {
     const html = renderToStaticMarkup(<TemplatesTable rows={[]} toolbar={null} category="RESOLUTION" />);
     expect(html).toContain("No templates match Category: Resolution");
     expect(html).toContain("Clear filter");
+  });
+
+  it("shows the category pill grey, as on the partials list", () => {
+    const row = { id: "t1", name: "Kopi Lane engagement letter", category: "LETTER", isActive: true, version: 1, documents: 0, updatedAt: new Date("2026-12-01T00:00:00Z"), wordTemplate: false, wordNeeds: [] } as unknown as TemplateListRow;
+    const html = renderToStaticMarkup(<TemplatesTable rows={[row]} toolbar={null} />);
+    expect(html).toContain(renderToStaticMarkup(<Pill tone="grey">Letter</Pill>));
+    expect(html).not.toContain(renderToStaticMarkup(<Pill tone="blue">Letter</Pill>));
   });
 });

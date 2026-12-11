@@ -60,6 +60,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
       />
       <div className="row">
         <PartialEditor
+          hasDraft={draft !== null}
           partials={insertable}
           partial={{
             id: partial.id,
@@ -70,7 +71,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             contentJson: editing.contentJson,
           }}
         >
-          <Card title="Preview" subtitle="Filled in with the first company in the workspace">
+          <Card title="Preview" subtitle={draft ? "Published version " + partial.version + ", filled in with the first company" : "Filled in with the first company in the workspace"}>
             {previewHtml === null ? (
               <EmptyState title="No company yet" description="Add a company to see the wording filled in." />
             ) : (
