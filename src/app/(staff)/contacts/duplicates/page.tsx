@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ButtonLink, EmptyState, PageHead } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
@@ -13,7 +14,7 @@ export default async function Page() {
   return (
     <>
       <PageHead
-        breadcrumb="Contacts"
+        breadcrumb={<Link href="/contacts">Contacts</Link>}
         title="Review duplicates"
         subtitle={subtitle}
         actions={<ButtonLink href="/contacts">Back to contacts</ButtonLink>}

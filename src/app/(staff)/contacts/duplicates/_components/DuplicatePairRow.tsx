@@ -15,7 +15,7 @@ export function DuplicatePairRow({ pair }: DuplicatePairRowProps) {
     .map((mask) => mask ?? "No ID number")
     .join(" / ");
   return (
-    <div className="li">
+    <div className="li dup-row">
       <span className="a">
         <b>
           <Link href={"/contacts/" + pair.leftContactId}>{pair.leftName}</Link> and{" "}

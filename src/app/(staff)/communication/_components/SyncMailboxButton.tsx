@@ -18,7 +18,7 @@ export function SyncMailboxButton({ reason }: { reason?: string }) {
     });
   return (
     <>
-      <Button icon="link" disabled={pending} reason={reason} onClick={run}>
+      <Button disabled={pending} reason={reason} onClick={run}>
         {pending ? "Syncing" : "Sync now"}
       </Button>
       {note ? (

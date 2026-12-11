@@ -18,7 +18,7 @@ scripts/lib/screens/check-width.mjs — Visits one screen at one viewport width,
 scripts/lib/screens/concrete-path.mjs — Replaces dynamic route segments with resolved ids ([rid] and [did] use the form that holds them)
 scripts/lib/screens/constants.mjs — Shared settings for the screen check (URLs, widths, timeouts, output folder)
 scripts/lib/screens/first-line.mjs — First line of an error message
-scripts/lib/screens/inspect-page.mjs — Browser-side layout facts for the current page
+scripts/lib/screens/inspect-page.mjs — Browser-side layout facts for the current page, including crushed duplicate rows
 scripts/lib/screens/normalize-entry.mjs — Normalizes a screen-paths entry into an object
 scripts/lib/screens/problems-for.mjs — Turns page layout facts into a list of problems
 scripts/lib/screens/screenshot-file.mjs — Builds the screenshot file path for a width and path
@@ -125,6 +125,7 @@ tests/integration/store-file.test.ts — File storage tests
 
 ## tests
 tests/setup.ts — Sets TZ to Asia/Singapore
+tests/contacts-screens-css.test.ts — Checks the layout rules for the duplicate pair row, the purpose ticks and the contact type label.
 
 ## tests/integration
 tests/integration/forms-field-errors.test.ts — Server messages that land beside their own field (account code, rate, service)

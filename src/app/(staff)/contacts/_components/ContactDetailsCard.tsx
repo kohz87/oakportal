@@ -31,7 +31,7 @@ const DETAIL_TYPE_LABEL: Record<string, string> = {
   OTHER: "Other",
 };
 
-// Profile of one contact: masked ID with reveal, nationality and contact details; add and remove are in the card's More menu.
+// Profile of one contact: masked ID with reveal, nationality and contact details; Add detail and the Remove… menu are in the card header.
 export function ContactDetailsCard({ contactId, corporate = false, idNumberMasked, identificationType, nationality, details }: ContactDetailsCardProps) {
   const pairs: KeyValuePair[] = [
     [

@@ -11,6 +11,14 @@ export function inspectPage() {
   for (const el of document.querySelectorAll(".pill, .btn")) {
     if (el.scrollWidth > el.clientWidth + 1) squashed.push(describe(el));
   }
+  // A possible-duplicate row keeps its names readable and its buttons inside the row.
+  const crushed = [];
+  for (const row of document.querySelectorAll(".li.dup-row")) {
+    const names = row.querySelector(":scope > .a");
+    const acts = row.querySelector(":scope > .acts");
+    if (names && names.getBoundingClientRect().width < 80) crushed.push(describe(names));
+    if (acts && acts.getBoundingClientRect().right > row.getBoundingClientRect().right + 1) crushed.push(describe(acts));
+  }
   const scope = document.querySelector("main") || document.body;
   const scrollers = [];
   for (const el of scope.querySelectorAll("*")) {
@@ -25,6 +33,7 @@ export function inspectPage() {
     pathname: location.pathname,
     bodyText: ((document.body && document.body.innerText) || "").slice(0, 4000),
     squashed: squashed.slice(0, 20),
+    crushed: crushed.slice(0, 20),
     scrollers: scrollers.slice(0, 20),
   };
 }
