@@ -17,13 +17,16 @@ function render(deadlines: Record<string, unknown>[]): string {
 
 describe("service next deadline text", () => {
   it("names the next step after an overdue deadline whose period is not confirmed", () => {
-    expect(render([{ periodProvisional: true }])).toContain("overdue · Check the financial period");
+    expect(render([{ periodProvisional: true }])).toContain("was due 1 Oct 2026 · Check the financial period");
   });
 
-  it("shows a clean overdue deadline with nothing after the word overdue", () => {
-    const html = render([{ periodProvisional: false }]);
-    expect(html).toContain("overdue");
-    expect(html).not.toMatch(/overdue\s*·/);
+  it("gives an overdue deadline its date, in red", () => {
+    const html = render([{ periodProvisional: false, dueDay: "2026-11-30" }]);
+    expect(html).toMatch(/<span class="due-late"> · next [^<]*was due 30 Nov 2026<\/span>/);
+  });
+
+  it("does not colour a deadline that is not late", () => {
+    expect(render([{ timing: "PENDING", dueDay: "2026-12-31" }])).not.toContain("due-late");
   });
 
   it("ends a deadline the client files with that step, when it is not late", () => {

@@ -6,12 +6,13 @@ export interface HomeItemRowProps {
   item: HomeItem;
   connected: boolean;
   actionLabel?: string;
-  // The second line when it should differ from item.context (for example "3 days late").
+  // The two lines when they should differ from item.title and item.context (a deadline names the filing first).
+  title?: string;
   context?: string;
 }
 
 // One card row: a company mark, the title, the context line with its Score tag, and one action.
-export function HomeItemRow({ item, connected, actionLabel = "Open", context }: HomeItemRowProps) {
+export function HomeItemRow({ item, connected, actionLabel = "Open", title, context }: HomeItemRowProps) {
   return (
     <div className="irow">
       {item.companyId ? (
@@ -22,7 +23,7 @@ export function HomeItemRow({ item, connected, actionLabel = "Open", context }: 
         </span>
       )}
       <div className="tx">
-        <b title={item.title}>{item.title}</b>
+        <b title={title ?? item.title}>{title ?? item.title}</b>
         <span title={context ?? item.context}>
           {item.scoreDrafted && connected ? <HomeScoreTag /> : null}
           <span className="home-row-context">{context ?? item.context}</span>

@@ -26,9 +26,10 @@ export function NeedAFixCard({ section, connected, hasTop }: NeedAFixCardProps) 
         </>
       }
     >
-      {section.items.map((item) => (
-        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel={needAFixRow(item).action} context={needAFixRow(item).context} />
-      ))}
+      {section.items.map((item) => {
+        const row = needAFixRow(item);
+        return <HomeItemRow key={item.id} item={item} connected={connected} actionLabel={row.action} title={row.title} context={row.context} />;
+      })}
     </HomeSummaryCard>
   );
 }

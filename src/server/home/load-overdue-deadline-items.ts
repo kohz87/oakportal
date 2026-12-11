@@ -43,6 +43,7 @@ export async function loadOverdueDeadlineItems(ctx: Ctx, clock: HomeClock, compa
         pill: "Start here · " + lateText(days),
         scoreDrafted: false,
         nextAction: deadlineNextAction(row),
+        filing: { rule: row.ruleName ?? "Deadline", periodKey: row.periodKey, ruleCode: row.ruleCode },
       };
     }),
   };

@@ -1059,6 +1059,7 @@ src/server/home/load-overdue-request-items.ts — overdue document requests as H
 src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
 src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
+src/server/home/deadline-item-filing.test.ts — Tests that Home deadline rows carry their filing and keep the company-first title
 src/server/home/load-week-task-items.ts — my open tasks due this week
 src/server/home/my-company-ids.ts — companies assigned to the user, or null for no limit
 src/server/home/pick-start-here.ts — The single most urgent candidate, or null when there is none

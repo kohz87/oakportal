@@ -45,6 +45,7 @@ export async function loadWeekDeadlineItems(
       dayKey: row.dueDay,
       pill: null,
       scoreDrafted: false,
+      filing: { rule: row.ruleName ?? "Deadline", periodKey: row.periodKey, ruleCode: row.ruleCode },
     })),
   };
 }

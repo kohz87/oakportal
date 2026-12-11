@@ -52,12 +52,12 @@ export function TypedSignatureForm({ initialName, onDirtyChange }: TypedSignatur
   return (
     <form ref={formRef} action={save} className="spec-form">
       <input type="hidden" name="kind" value="signature" />
+      <p className="foot-note">{"Preview" + (edited ? ": not saved yet" : "")}</p>
       <div className="li spec-preview">
         <span ref={previewRef} className="sig spec-sig">
           {text}
         </span>
       </div>
-      <p className="foot-note">{"Preview" + (edited ? ": not saved yet" : "")}</p>
       <Field label="Type your signature">
         <CountedTextInput
           limit={NAME_LIMIT}

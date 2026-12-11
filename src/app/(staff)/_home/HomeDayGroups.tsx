@@ -1,4 +1,5 @@
 import type { DayGroup } from "@/server/home/group-items-by-day";
+import { deadlineRowText } from "./deadline-row-text";
 import { HomeItemRow } from "./HomeItemRow";
 
 export interface HomeDayGroupsProps {
@@ -12,7 +13,7 @@ export function HomeDayGroups({ groups, connected }: HomeDayGroupsProps) {
   return (
     <>
       {items.map((item) => (
-        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Open" />
+        <HomeItemRow key={item.id} item={item} connected={connected} actionLabel="Open" {...deadlineRowText(item)} />
       ))}
     </>
   );

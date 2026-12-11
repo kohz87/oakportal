@@ -12,12 +12,13 @@ export interface NextDeadlineTextInput {
   filingResponsibility?: string | null;
 }
 
-// One service's next deadline in a line: its short name, then "overdue" or its due date, then the next step when that is not the filing itself.
+// One service's next deadline in a line: its short name, then its due date ("was due" when overdue), then the next step when that is not the filing itself.
 export function nextDeadlineText(next: NextDeadlineTextInput): string {
   const action = deadlineNextAction(next);
   return (
     shortFilingLabel(next.ruleCode ?? null, next.ruleName ?? null) +
-    (next.timing === "OVERDUE" ? " overdue" : ", " + dateText(next.dueDay)) +
+    (next.timing === "OVERDUE" ? ", was due " : ", ") +
+    dateText(next.dueDay) +
     (action.kind === "file" ? "" : " · " + action.label)
   );
 }

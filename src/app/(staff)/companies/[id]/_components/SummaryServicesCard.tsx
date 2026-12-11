@@ -24,7 +24,12 @@ export function SummaryServicesCard({ data }: SummaryServicesCardProps) {
               key={s.id}
               href={"/services?service=" + s.id}
               title={s.serviceName}
-              subtitle={(first ? cadenceLabel(first.billingFrequency) : s.familyName) + (nextText ? " · next " + nextText : "")}
+              subtitle={
+                <>
+                  {first ? cadenceLabel(first.billingFrequency) : s.familyName}
+                  {nextText ? <span className={next?.timing === "OVERDUE" ? "due-late" : undefined}>{" · next " + nextText}</span> : null}
+                </>
+              }
               right={<Pill tone={view.tone}>{view.label}</Pill>}
             />
           );

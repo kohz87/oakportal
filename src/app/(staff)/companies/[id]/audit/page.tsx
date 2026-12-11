@@ -8,7 +8,6 @@ import { loadCompany } from "../_components/load-company";
 import { NO_HISTORY_TEXT } from "@/lib/labels/no-history-text";
 import { readSort } from "@/lib/sort/read-sort";
 import { firstParam } from "@/lib/url/first-param";
-import { KindFilterChips } from "../_components/KindFilterChips";
 
 const PAGE_SIZE = 50;
 // The columns that sort the history (all pages, in the database): When, Action, What happened, Who, Through.
@@ -74,7 +73,7 @@ export default async function Page(props: {
         subtitle={name + " · every change, document and signing event, with who made it and how"}
       />
       <section className="card">
-        <AuditRowsTable sort={{ current: sort, baseHref: "/companies/" + id + "/audit" + (kind === "all" ? "" : "?kind=" + kind), presorted: true }} rows={rows} emptyText={kind === "all" ? "No history recorded" : "Nothing in this filter"} emptyHint={kind === "all" ? NO_HISTORY_TEXT : "Pick another kind of change to see more."} filters={<KindFilterChips kind={kind} />} />
+        <AuditRowsTable sort={{ current: sort, baseHref: "/companies/" + id + "/audit" + (kind === "all" ? "" : "?kind=" + kind), presorted: true }} rows={rows} emptyText={kind === "all" ? "No history recorded" : "Nothing in this filter"} emptyHint={kind === "all" ? NO_HISTORY_TEXT : "Pick another kind of change to see more."} kind={kind} />
         {page > 1 || hasMore ? (
           <div className="acts end">
             {page > 1 ? <ButtonLink href={pageHref(page - 1)} size="sm">Newer</ButtonLink> : null}
