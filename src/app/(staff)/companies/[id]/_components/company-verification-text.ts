@@ -33,7 +33,7 @@ export function companyVerificationText(status: string, verification: CompanyVer
   if (!acra && !bizfile) {
     return unchecked
       ? { badge: "Not checked", tooltip: "Not checked: you cannot read ACRA records or imported BizFiles.", profileSubtitle: "Not checked" }
-      : { badge: "Not verified", tooltip: "Not verified: there is no ACRA record or BizFile import for this company yet.", profileSubtitle: "Not verified" };
+      : { badge: "Not verified", tooltip: verification.acraEmpty ? "Oakportal holds no ACRA data yet" : "Not verified: there is no ACRA record or BizFile import for this company yet.", profileSubtitle: "Not verified" };
   }
   const badge = acra ? acraStatus + " on ACRA, data as of " + acraDate : ours + " per BizFile, " + bizfileDate;
   const profileSubtitle = bizfile ? "From BizFile, " + bizfileDate : "From ACRA, data as of " + acraDate;

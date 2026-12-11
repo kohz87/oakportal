@@ -8,6 +8,7 @@ import type { ConnectorType } from "@/generated/prisma/client";
 import type { ConnectorDto } from "@/server/connectors/connector-dto";
 import { CONNECTOR_TYPE_LABELS } from "@/server/connectors/provider-labels";
 import { connectorFieldKeys } from "../_lib/connector-field-keys";
+import { describeConnectorTest } from "../_lib/describe-connector-test";
 import { saveConnectorAction } from "../actions/save-connector-action";
 import { ConnectorDefaultButton } from "./ConnectorDefaultButton";
 import { ConnectorEnabledButton } from "./ConnectorEnabledButton";
@@ -68,6 +69,7 @@ export function ConnectorForm({ connector, initialType, onDone, onCancel, redire
           </div>
           <h3>Test connection</h3>
           <p className="foot-note">Tests use the saved settings, so save changes first.</p>
+          <p className="foot-note">{describeConnectorTest(connector.type, connector.values).full}</p>
           <ConnectorTestButton
             connectorId={connector.id}
             disabled={connector.status !== "ENABLED"}

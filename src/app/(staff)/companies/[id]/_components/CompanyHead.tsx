@@ -53,7 +53,7 @@ export function CompanyHead({ companyId, view, tab, ownerOptions, sharePointOn =
         </div>
         <div className="acts">
           <HandToScoreSlot kind="HAND_COMPANY" resource="companies" resourceId={companyId} />
-          <DeferredControl label="Sentroweb check" connector="Sentroweb" />
+          <DeferredControl label="Sentroweb check" />
           <OwnerChangeButton companyId={companyId} ownerUserId={c.ownerUserId} ownerOptions={ownerOptions} />
           <ButtonLink href={"/companies/" + companyId + "/edit"} icon="pen">
             Edit

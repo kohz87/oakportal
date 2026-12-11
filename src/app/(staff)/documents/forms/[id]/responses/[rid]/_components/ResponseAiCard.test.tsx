@@ -13,7 +13,7 @@ describe("ResponseAiCard", () => {
     expect(html).not.toContain("No issues found");
   });
 
-  it("offers the Setup link only to someone who may read connectors", () => {
+  it("offers the Setup link only to someone who may change connectors", () => {
     expect(renderToStaticMarkup(<ResponseAiCard flags={[]} hasAiConnector={false} canSetUpConnector />)).toContain("/setup/connectors");
     const plain = renderToStaticMarkup(<ResponseAiCard flags={[]} hasAiConnector={false} />);
     expect(plain).not.toContain("/setup/connectors");

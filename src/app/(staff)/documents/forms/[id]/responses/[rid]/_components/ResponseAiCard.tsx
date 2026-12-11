@@ -5,7 +5,7 @@ export interface ResponseAiCardProps {
   flags: string[];
   /** Whether an AI connector is set up in Setup. Without one, "No issues found" would claim a check that never ran. */
   hasAiConnector?: boolean;
-  /** The person may read connectors (Setup): only then is "Set one up" offered. */
+  /** The person may change connectors (Setup): only then is "Set one up" offered. */
   canSetUpConnector?: boolean;
 }
 

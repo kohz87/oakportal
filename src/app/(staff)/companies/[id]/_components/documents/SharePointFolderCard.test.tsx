@@ -16,11 +16,19 @@ describe("SharePointFolderCard", () => {
     expect(html).not.toContain("disabled");
   });
 
-  it("keeps the deferred control when SharePoint is not set up, or the person may not edit", () => {
-    for (const props of [{ ready: false, canEdit: true }, { ready: true, canEdit: false }]) {
-      const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} {...props} />);
-      expect(html).toContain("Link a folder");
+  it("gives SharePoint being off as the reason Link a folder is disabled", () => {
+    const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready={false} canEdit />);
+    expect(html).toContain("aria-disabled");
+    expect(html).toContain("SharePoint is switched off");
+    expect(html).not.toContain("Needs the");
+  });
+
+  it("gives the missing permission as the reason, even when SharePoint is also off", () => {
+    for (const ready of [true, false]) {
+      const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready={ready} canEdit={false} />);
       expect(html).toContain("aria-disabled");
+      expect(html).toContain("You can&#x27;t change this company");
+      expect(html).not.toContain("SharePoint is switched off");
     }
   });
 

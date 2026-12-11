@@ -65,9 +65,9 @@ export default async function Page() {
         >
           <ScheduleForm initial={scheduleFormValues(schedule)} />
         </Card>
-        <Card title="SharePoint copy" subtitle="Each backup is copied to SharePoint once the connector is set up">
+        <Card title="SharePoint copy" subtitle="Copying backups to SharePoint comes after launch">
           <div className="deferred-block">
-            <DeferredControl label="Restore from SharePoint" size="sm" connector="SharePoint" />
+            <DeferredControl label="Restore from SharePoint" size="sm" />
           </div>
         </Card>
       </div>

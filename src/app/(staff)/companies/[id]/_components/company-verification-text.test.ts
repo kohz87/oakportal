@@ -10,6 +10,11 @@ describe("companyVerificationText", () => {
     expect(text.profileSubtitle).toBe("Not verified");
     expect(text.tooltip).toContain("no ACRA record or BizFile import");
   });
+  it("says Oakportal holds no ACRA data, rather than that there is no record, while the ACRA copy is empty", () => {
+    const text = companyVerificationText("LIVE", { acra: null, bizfile: null, checked: both, acraEmpty: true });
+    expect(text.badge).toBe("Not verified");
+    expect(text.tooltip).toBe("Oakportal holds no ACRA data yet");
+  });
   it("says Not checked, not Not verified, when a source could not be read", () => {
     const text = companyVerificationText("LIVE", { acra: null, bizfile: null, checked: { acra: false, bizfile: true } });
     expect(text.badge).toBe("Not checked");

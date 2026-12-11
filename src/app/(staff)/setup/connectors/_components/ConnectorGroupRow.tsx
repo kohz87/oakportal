@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pill } from "@/components/ui";
 import { formatRelativeDate } from "@/lib/time/format";
 import type { ConnectorDto } from "@/server/connectors/connector-dto";
+import { describeConnectorTest } from "../_lib/describe-connector-test";
 import { ConnectorStatusPill } from "./ConnectorStatusPill";
 import { ConnectorTestButton } from "./ConnectorTestButton";
 
@@ -10,7 +11,7 @@ export interface ConnectorGroupRowProps {
 }
 
 // One saved connector as a clickable row (it opens the configure drawer): provider, scope, status, calls (a link to
-// the usage log), last used and a Test button.
+// the usage log), last used and a Test button with a line saying what the test does.
 export function ConnectorGroupRow({ connector }: ConnectorGroupRowProps) {
   const enabled = connector.status === "ENABLED";
   return (
@@ -32,12 +33,15 @@ export function ConnectorGroupRow({ connector }: ConnectorGroupRowProps) {
       <td data-l="Last used">{connector.lastUsedAt ? formatRelativeDate(new Date(connector.lastUsedAt)) : "Never"}</td>
       <td data-l="Test">
         {enabled ? (
-          <ConnectorTestButton
-            connectorId={connector.id}
-            disabled={false}
-            lastStatus={connector.lastTestStatus}
-            lastMessage={connector.lastTestMessage}
-          />
+          <div className="stack">
+            <span className="mut">{describeConnectorTest(connector.type, connector.values).short}</span>
+            <ConnectorTestButton
+              connectorId={connector.id}
+              disabled={false}
+              lastStatus={connector.lastTestStatus}
+              lastMessage={connector.lastTestMessage}
+            />
+          </div>
         ) : (
           "—"
         )}

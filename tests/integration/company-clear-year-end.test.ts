@@ -87,7 +87,7 @@ describe("company verification and scope filter", () => {
   it("a hand-typed company is not verified; an ACRA record and an applied BizFile each back it", async () => {
     const { ctx, ws } = await tenant("verify", [["acra", "READ"], ["intake", "READ"]]);
     const byHand = await company(ws.id, "202699310K", "Kopi Lane Holdings");
-    expect((await getCompany(ctx, { companyId: byHand.id })).verification).toEqual({ acra: null, bizfile: null, checked: { acra: true, bizfile: true } });
+    expect((await getCompany(ctx, { companyId: byHand.id })).verification).toEqual({ acra: null, bizfile: null, checked: { acra: true, bizfile: true }, acraEmpty: true });
     await db.acraEntity.create({ data: { workspaceId: ws.id, uen: "202699310K", entityName: "Kopi Lane Holdings", entityStatus: "Struck Off", entityType: "LC", dataAsOf: "2026-11-27" } });
     await db.proposal.create({
       data: { workspaceId: ws.id, source: "BIZFILE", sourceName: "BizFile", resource: "companies", changes: {}, status: "APPLIED", sourceKind: "BIZFILE", companyId: byHand.id, decidedAt: new Date("2026-11-20T04:00:00Z") },
@@ -97,6 +97,7 @@ describe("company verification and scope filter", () => {
     });
     const view = (await getCompany(ctx, { companyId: byHand.id })).verification;
     expect(view.acra).toEqual({ entityStatus: "Struck Off", dataAsOf: "2026-11-27" });
+    expect(view.acraEmpty).toBeUndefined();
     expect(new Date(view.bizfile?.at as unknown as string).toISOString()).toBe("2026-11-20T04:00:00.000Z");
   });
 
@@ -106,7 +107,9 @@ describe("company verification and scope filter", () => {
     workspaces.push(other.id);
     const mine = await company(ws.id, "202699311K", "Kopi Lane Holdings");
     await db.acraEntity.create({ data: { workspaceId: other.id, uen: "202699311K", entityName: "Kopi Lane Holdings", entityStatus: "Live", entityType: "LC", dataAsOf: "2026-11-27" } });
-    expect((await getCompany(ctx, { companyId: mine.id })).verification.acra).toBeNull();
+    const verification = (await getCompany(ctx, { companyId: mine.id })).verification;
+    expect(verification.acra).toBeNull();
+    expect(verification.acraEmpty).toBe(true);
   });
 
   it("marks a source as not checked when the person may not read it", async () => {
