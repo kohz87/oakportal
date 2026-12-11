@@ -217,7 +217,7 @@ src/styles/esigning.css — `.esg-signer-end`, plain-colour document links
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
 ## src/styles (work and filters)
-src/styles/work.css — Workload rows gap 0, pipeline card header on one line, `.title-btn`
+src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`
 src/styles/filters.css — Styles for the Filters popover, inline search and active filter chips
 
 ## Phase 3: documents (vault, requests, templates, generation)

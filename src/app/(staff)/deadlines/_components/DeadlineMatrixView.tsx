@@ -1,7 +1,8 @@
 import { shortCompanyName } from "@/lib/labels/short-company-name";
 import Link from "next/link";
 import { Fragment } from "react";
-import { EmptyState } from "@/components/ui";
+import { EmptyClear, EmptyState } from "@/components/ui";
+import type { EmptyDescription } from "@/components/ui/describe-empty";
 import { formatDate } from "@/lib/time/format";
 import type { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
 import { deadlineHref } from "../_lib/deadline-href";
@@ -14,9 +15,9 @@ type MatrixData = Awaited<ReturnType<typeof getDeadlineMatrix>>;
 
 // Clients down, filing types (ECI, Form C, AGM, AR) across. Each cell shows its status, then the next open due date;
 // a cell opens that deadline's drawer without leaving the matrix.
-export function DeadlineMatrixView({ data, search }: { data: MatrixData; search: DeadlineSearch }) {
+export function DeadlineMatrixView({ data, search, empty, clearHref }: { data: MatrixData; search: DeadlineSearch; empty: EmptyDescription; clearHref: string }) {
   if (data.companies.length === 0) {
-    return <EmptyState title="No deadlines yet" description="Deadlines appear here once a client has a service with deadline rules." />;
+    return <EmptyState title={empty.title} description={empty.hint} action={<EmptyClear empty={empty} href={clearHref} />} />;
   }
   const columns = [...data.columns].sort((a, b) => filingOrder(a.key) - filingOrder(b.key) || a.name.localeCompare(b.name));
   // A tile, the date check or an owner narrows which deadlines are loaded, so "more" then counts only those.

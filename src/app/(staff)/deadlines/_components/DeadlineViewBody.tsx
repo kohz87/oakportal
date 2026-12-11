@@ -1,5 +1,8 @@
+import type { SelectOption } from "@/components/ui";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { AppError } from "@/lib/errors";
+import { deadlineClearHref } from "../_lib/deadline-clear-href";
+import { deadlineEmpty } from "../_lib/deadline-empty";
 import type { DeadlineSearch } from "../_lib/parse-deadline-search";
 import { getDeadlineMatrix } from "@/server/deadlines/get-deadline-matrix";
 import { getDeadlineWorkload } from "@/server/deadlines/get-deadline-workload";
@@ -13,8 +16,10 @@ import { DeadlineWorkloadView } from "./DeadlineWorkloadView";
 import { ViewError } from "./ViewError";
 
 // Loads the data for the chosen view and renders it. The calendar shows one month (or the From and To range); the other views take no range.
-export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
+export async function DeadlineViewBody({ search, companies, owners }: { search: DeadlineSearch; companies: SelectOption[]; owners: SelectOption[] }) {
   const ctx = await requireCtx();
+  const empty = deadlineEmpty(search, companies, owners);
+  const clearHref = deadlineClearHref(search);
   const filters = {
     status: search.status ? [search.status] : undefined,
     companyId: search.companyId,
@@ -30,7 +35,7 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
   try {
     if (search.view === "table") {
       const data = await listDeadlines(ctx, { ...filters, ...overdueOnly, ...unconfirmedOnly, from: search.from, to: search.to, page: search.page, limit: 50, sort: search.sort });
-      return <DeadlineTableView data={data} search={search} />;
+      return <DeadlineTableView data={data} search={search} empty={empty} clearHref={clearHref} />;
     }
     if (search.view === "calendar") {
       return <DeadlineCalendarSection ctx={ctx} search={search} query={{ ...filters, ...overdueOnly, ...unconfirmedOnly }} todayKey={storedDayKey(sgToday())} />;
@@ -38,10 +43,10 @@ export async function DeadlineViewBody({ search }: { search: DeadlineSearch }) {
     if (search.view === "workload") {
       // Workload counts every open deadline by owner; it takes no date range.
       const data = await getDeadlineWorkload(ctx, { ...filters, ...unconfirmedOnly, ...(search.overdue ? { overdue: true } : {}), status: ["OPEN"] });
-      return <DeadlineWorkloadView data={data} search={search} />;
+      return <DeadlineWorkloadView data={data} search={search} empty={empty} clearHref={clearHref} />;
     }
     const data = await getDeadlineMatrix(ctx, { ...filters, ...unconfirmedOnly, ...(search.overdue ? { overdue: true } : {}) });
-    return <DeadlineMatrixView data={data} search={search} />;
+    return <DeadlineMatrixView data={data} search={search} empty={empty} clearHref={clearHref} />;
   } catch (err) {
     if (err instanceof AppError) return <ViewError message={err.message} />;
     throw err;

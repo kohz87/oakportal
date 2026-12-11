@@ -35,4 +35,11 @@ describe("parseDeadlineSearch", () => {
     expect(parseDeadlineSearch({ companyId: ["c1", "c2"], page: "0" })).toMatchObject({ companyId: "c1", page: 1 });
     expect(parseDeadlineSearch({ page: "3" }).page).toBe(3);
   });
+
+  it("drops Pending filing when Date to check is on, because the two never overlap", () => {
+    const both = parseDeadlineSearch({ pending: "1", check: "1" });
+    expect(both.pending).toBeUndefined();
+    expect(both.check).toBe(true);
+    expect(parseDeadlineSearch({ pending: "1" }).pending).toBe(true);
+  });
 });

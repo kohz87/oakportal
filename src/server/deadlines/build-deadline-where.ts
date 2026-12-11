@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { NO_OWNER } from "@/lib/deadlines/no-owner";
 import { sgToday } from "@/lib/deadlines/sg-today";
 
 export type DeadlineFilters = {
@@ -16,7 +17,7 @@ export type DeadlineFilters = {
 };
 
 // Owner is the owner shown on the row: the monitoring owner, or the company owner when no monitoring owner is set.
-// Deadlines of soft-deleted companies are left out. overdue means open and due before today (Singapore).
+// An ownerId of NO_OWNER means neither is set. Deadlines of soft-deleted companies are left out. overdue means open and due before today (Singapore).
 // Scoping to the workspace is added by getScopedDb.
 export function buildDeadlineWhere(filters: DeadlineFilters): Prisma.DeadlineOccurrenceWhereInput {
   const and: Prisma.DeadlineOccurrenceWhereInput[] = [{ company: { deletedAt: null } }];
@@ -27,7 +28,9 @@ export function buildDeadlineWhere(filters: DeadlineFilters): Prisma.DeadlineOcc
   }
   if (filters.from || filters.to) and.push({ operativeDueDate: { gte: filters.from, lte: filters.to } });
   if (filters.companyId) and.push({ companyId: filters.companyId });
-  if (filters.ownerId) {
+  if (filters.ownerId === NO_OWNER) {
+    and.push({ monitoringOwnerId: null, company: { ownerUserId: null } });
+  } else if (filters.ownerId) {
     and.push({
       OR: [
         { monitoringOwnerId: filters.ownerId },

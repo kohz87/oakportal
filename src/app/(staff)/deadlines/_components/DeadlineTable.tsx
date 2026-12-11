@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ButtonLink, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
+import { ButtonLink, DataTable, EmptyClear, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
+import type { EmptyDescription } from "@/components/ui/describe-empty";
 import type { DeadlineTableRow } from "../_lib/to-table-row";
 import { CHECK_DEADLINE_HINT } from "../_lib/check-deadline-hint";
 
@@ -39,7 +40,7 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
 ];
 
 // The deadline table (mockup tools:false: no tools row, no column chooser).
-export function DeadlineTable({ rows, sort }: { rows: DeadlineTableRow[]; sort: DataTableSort }) {
+export function DeadlineTable({ rows, sort, empty, clearHref }: { rows: DeadlineTableRow[]; sort: DataTableSort; empty: EmptyDescription; clearHref: string }) {
   return (
     <section className="card">
       <DataTable
@@ -48,8 +49,9 @@ export function DeadlineTable({ rows, sort }: { rows: DeadlineTableRow[]; sort: 
         sort={sort}
         rowKey={(row) => row.id}
         rowHref={(row) => row.href}
-        emptyText="No deadlines match these filters"
-        emptyHint="Change the filters, or clear the dates."
+        emptyText={empty.title}
+        emptyHint={empty.hint}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </section>
   );

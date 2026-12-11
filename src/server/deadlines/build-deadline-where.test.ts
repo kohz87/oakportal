@@ -29,4 +29,10 @@ describe("buildDeadlineWhere", () => {
   it("counts Overdue as open and due before today", () => {
     expect(clauses({ overdue: true }).find((entry) => entry.status === "OPEN")?.operativeDueDate).toHaveProperty("lt");
   });
+
+  it("matches No owner as neither a monitoring owner nor a client owner", () => {
+    const found = clauses({ ownerId: "none" });
+    expect(found).toContainEqual({ monitoringOwnerId: null, company: { ownerUserId: null } });
+    expect(found.some((entry) => "OR" in entry)).toBe(false);
+  });
 });
