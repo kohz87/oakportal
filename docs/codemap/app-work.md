@@ -6,10 +6,13 @@ One line per file: path — what it does. Part of [CODEMAP.md](../CODEMAP.md).
 src/app/(staff)/_home/DueThisWeekCard.tsx — "Due this week" card
 src/app/(staff)/_home/ForApprovalCard.tsx — "For approval" card
 src/app/(staff)/_home/HomeAskScoreButton.tsx — Button that opens the Ask Score window through openAskScore
-src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows under a heading per day
+src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows, earliest day first; a deadline row names the filing first
 src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
-src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title, context, Score tag, action link
-src/app/(staff)/_home/need-a-fix-row.ts — action label and second line for a More-that-need-a-fix row
+src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title and context (either can be overridden), Score tag, action link
+src/app/(staff)/_home/need-a-fix-row.ts — action label and the two lines of a More-that-need-a-fix row
+src/app/(staff)/_home/deadline-row-text.ts — the two lines of a deadline card row: the filing, then for whom and when it is due
+src/app/(staff)/_home/deadline-card-rows.test.tsx — Tests that the Home cards render a deadline row filing first
+src/app/(staff)/_home/deadline-row-text.test.ts — Tests the filing-first lines of Home deadline rows and the Need a fix row
 src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
 src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: the Score mark, a link to the audit log, the recent jobs (ScoreJobsList) and an Ask Score button
 src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
@@ -61,7 +64,7 @@ src/app/(staff)/_shared/read-shell-cookies.test.ts — Tests that an imported UU
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
 src/app/(staff)/_shared/use-menu-confirm.ts — Hook for menu items: ask() closes the menu and opens the confirmation
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure
-src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices, each with "Hide for now" that keeps it hidden in this workspace on every page for the browser session, until the notice changes
+src/app/(staff)/_shared/SystemNoticeStrip.tsx — Card showing the notices (stacked on narrow screens), each with "Hide for now" that keeps it hidden in this workspace on every page for the browser session, until the notice changes
 src/app/(staff)/_shared/dismiss-notice.ts — dismissNotice(): hides one system notice (as it reads now) in a workspace for the rest of the browser session
 src/app/(staff)/_shared/dismissed-notices-key.ts — The per-workspace session storage key and the window event for hidden system notices
 src/app/(staff)/_shared/notice-token.ts — noticeToken(): what is stored for a hidden notice (id and text)
@@ -110,14 +113,14 @@ src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreem
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.test.tsx — Checks the template message and the Create button when every template is a Word template
 src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreement form component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NoOfficersNotice.tsx — Shown instead of the new-agreement form when the client has no current officers, with a link to add one
-src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date or overdue, plus the next step when it is not filing; Add service opens in place with this company filled in.
+src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date ("was due", in red, when overdue), plus the next step when it is not filing; Add service opens in place with this company filled in.
 src/app/(staff)/companies/[id]/_components/ServicesTab.test.tsx — Tests that the Services tab names the next step of an overdue deadline
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
 src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
-src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing and its next step.
-src/app/(staff)/companies/[id]/_components/next-deadline-text.ts — One service's next deadline in a line, with the next step when it is not the filing
+src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing and its next step, the next filing in red when overdue.
+src/app/(staff)/companies/[id]/_components/next-deadline-text.ts — One service's next deadline in a line ("was due" when overdue), with the next step when it is not the filing
 src/app/(staff)/companies/[id]/_components/next-deadline-text.test.tsx — Tests the next-deadline line and the Overview Services card
 src/app/(staff)/companies/[id]/_components/SummaryTasksCard.tsx — Overview Tasks card: the company's open tasks, each opening its task page
 src/app/(staff)/companies/[id]/_components/load-overview-data.ts — Loads the overview data; now includes fee lines for the cadence.

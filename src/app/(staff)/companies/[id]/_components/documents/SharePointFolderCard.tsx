@@ -22,8 +22,10 @@ const SHAREPOINT_OFF = "SharePoint is switched off, so nothing is saved to this 
 // (search Clients, or create Clients › <company>); without a SharePoint site (or with SharePoint switched off), or without the right to change the company, the button is off and says why, and a
 // linked folder is only shown (no link, no Check), with a note: only Unlink, which never calls SharePoint, stays.
 export function SharePointFolderCard({ companyId, folder, ready, canEdit, statements, corporateSecretarial, signed }: SharePointFolderCardProps) {
+  // With SharePoint on, a signed copy of a company with no folder still goes there, under Ad hoc signing.
+  const unlinked = "No folder linked yet. " + (ready ? "Signed copies are saved under Ad hoc signing." : "Files are kept in Oakportal only.");
   return (
-    <Card title="SharePoint folder" subtitle="Files here are also saved to">
+    <Card title="SharePoint folder" subtitle={folder ? "Files here are also saved to" : unlinked}>
       {folder ? (
         <>
           <div className="mono co-path">

@@ -51,6 +51,15 @@ describe("SharePointFolderCard", () => {
     expect(html).not.toContain("manage");
   });
 
+  it("says in a whole sentence that no folder is linked, and where files go", () => {
+    const on = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready canEdit />);
+    expect(on).toContain("No folder linked yet. Signed copies are saved under Ad hoc signing.");
+    const off = renderToStaticMarkup(<SharePointFolderCard {...base} folder={null} ready={false} canEdit />);
+    expect(off).toContain("No folder linked yet. Files are kept in Oakportal only.");
+    expect(on + off).not.toContain("also saved to");
+    expect(renderToStaticMarkup(<SharePointFolderCard {...base} folder={folder} ready canEdit />)).toContain("Files here are also saved to");
+  });
+
   it("shows the name without a link when the stored address is not https", () => {
     const html = renderToStaticMarkup(<SharePointFolderCard {...base} folder={{ ...folder, url: null }} ready canEdit={false} />);
     expect(html).toContain("Clients › ZZ Test");

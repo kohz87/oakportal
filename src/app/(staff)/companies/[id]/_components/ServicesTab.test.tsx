@@ -18,6 +18,6 @@ vi.mock("./FinancialPeriodsCard", () => ({ FinancialPeriodsCard: () => null }));
 describe("ServicesTab next deadline", () => {
   it("names the next step after an overdue deadline whose filing status is unknown", async () => {
     const html = renderToStaticMarkup(await ServicesTab({ companyId: "c1", companyName: "Kopi Lane", ctx: {} as never }));
-    expect(html).toContain("overdue · Record or waive");
+    expect(html).toMatch(/<span class="due-late">[^<]*, was due 1 Oct 2026 · Record or waive<\/span>/);
   });
 });

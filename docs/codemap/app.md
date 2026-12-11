@@ -269,14 +269,16 @@ src/app/(staff)/companies/[id]/_components/AddOfficerForm.tsx — Form to add an
 src/app/(staff)/companies/[id]/_components/AddShareholderButton.tsx — Button that opens the add-shareholder form
 src/app/(staff)/companies/[id]/_components/AddShareholderForm.tsx — Form to add a shareholder
 src/app/(staff)/companies/[id]/_components/AddressesCard.tsx — Card listing company addresses
-src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit table; absolute When and Through by kind.
+src/app/(staff)/companies/[id]/_components/AuditRowsTable.tsx — Company audit table with its kind chips; absolute When and Through by kind.
+src/app/(staff)/companies/[id]/_components/AuditRowsTable.test.tsx — Tests that the audit table draws its own kind chips
 src/app/(staff)/companies/[id]/_components/AuditorCard.tsx — Card showing the company auditor
 src/app/(staff)/companies/[id]/_components/ChargesCard.tsx — Card listing registered charges
 src/app/(staff)/companies/[id]/_components/CompanyHead.test.tsx — Tests the Not yet incorporated pill, the deferred Sentroweb check and the SharePoint pill in the client head
 src/app/(staff)/companies/[id]/_components/CompanyHead.tsx — Client head; crumb uses the short company name; a "Not yet incorporated" pill when the incorporation date is in the future; the SharePoint pill opens the linked folder.
 src/app/(staff)/companies/[id]/_components/CompanyTabs.tsx — the mockup's .tabs row of links for the client page; it wraps on a narrow screen
 src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with financial year end and compliance dates
-src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person with Role, mailto and tel links, and an Unlink on each row.
+src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person (the row opens the contact) with Role, mailto and tel links, and an Unlink on each row.
+src/app/(staff)/companies/[id]/_components/ContactsTab.test.tsx — Tests that a contact row opens the contact
 src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
@@ -289,7 +291,8 @@ src/app/(staff)/companies/[id]/_components/KindFilterChips.tsx — Filter chips 
 src/app/(staff)/companies/[id]/_components/LinkContactButton.tsx — Contacts card: the Link contact button (dialog).
 src/app/(staff)/companies/[id]/_components/LinkContactForm.tsx — Form to search and link a contact to the company
 src/app/(staff)/companies/[id]/_components/OfficersCard.tsx — Card listing officers
-src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; Next filing sub uses the short filing label and period.
+src/app/(staff)/companies/[id]/_components/OverviewStats.tsx — Overview figures; the first tile is the next filing, or the overdue one in red, with the short filing label and period.
+src/app/(staff)/companies/[id]/_components/OverviewStats.test.tsx — Tests the overdue filing tile and the envelope label
 src/app/(staff)/companies/[id]/_components/OverviewTab.tsx — Overview tab
 src/app/(staff)/companies/[id]/_components/OwnerChangeButton.tsx — Small Change button beside the owner name that opens the owner dialog
 src/app/(staff)/companies/[id]/_components/OwnerForm.tsx — Owner picker in the dialog: any workspace member or unassigned
@@ -341,7 +344,7 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx 
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; "Link a folder" when none (off, with the reason, when SharePoint is off or the person may not edit)
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; with no folder, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
@@ -406,6 +409,7 @@ src/app/(staff)/companies/_components/CompanyOwnerChip.tsx — Chip that toggles
 src/app/(staff)/companies/_components/CompanySavedViews.tsx — per-person saved views of the list filters
 src/app/(staff)/companies/_components/CompanyStageChips.tsx — Stage filter chips with counts
 src/app/(staff)/companies/_components/CompanyTable.tsx — Companies list; Company column shows the full legal name.
+src/app/(staff)/companies/_components/CompanyTable.test.tsx — Tests that the Companies list gives the legal name room and lets it wrap
 src/app/(staff)/companies/_components/FieldError.tsx — Error message under a form field
 src/app/(staff)/companies/_components/OfficerRow.tsx — One officer row of the add-company form
 src/app/(staff)/companies/_components/RelationshipsCard.tsx — Side card: people and addresses shared across clients
@@ -432,6 +436,7 @@ src/app/(staff)/companies/_lib/cents-to-dollars-input.test.ts — Tests for cent
 src/app/(staff)/companies/_lib/cents-to-dollars-input.ts — Shows integer cents as dollars for a text input
 src/app/(staff)/companies/_lib/compact-party-values.ts — Closes up skipped party rows so form values and error keys line up after an error
 src/app/(staff)/companies/_lib/company-action-state.ts — Form action state type and its initial value
+src/app/(staff)/companies/_lib/company-column-widths.ts — Column widths of the Companies list
 src/app/(staff)/companies/_lib/company-filter-labels.test.ts — Tests for companyFilterLabels
 src/app/(staff)/companies/_lib/company-filter-labels.ts — The stage and owner filters that are on, in plain words, for the empty list
 src/app/(staff)/companies/_lib/company-form-card-props.ts — Props type for company form cards
@@ -1523,16 +1528,20 @@ src/app/(staff)/preview/_components/ClientLinkPhone.tsx — Phone frame with hea
 src/app/(staff)/preview/_components/PreviewFormPages.tsx — Staff form preview, one page at a time with Previous and Next
 
 ## src/app/(staff)/profile/signature
-src/app/(staff)/profile/signature/page.tsx — Signature specimen page: a Saved signature card with a typed-signature preview, Save and Remove; draw, upload and initials sit under a fold
+src/app/(staff)/profile/signature/page.tsx — Signature specimen page: a Signature card and an Initials card, with a "last updated" subtitle only when one is saved
+src/app/(staff)/profile/signature/page.test.tsx — Tests that an unsaved signature and initials each say so once
 
 ## src/app/(staff)/profile/signature/_components
 src/app/(staff)/profile/signature/_components/RemoveSpecimenButton.tsx — Remove the saved signature or initials, after asking
 src/app/(staff)/profile/signature/_components/SpecimenEditor.tsx — client drawing pad with PNG upload; posts the pad as a PNG data URL
 src/app/(staff)/profile/signature/_components/SpecimenPanel.tsx — One card for a signature or initials: saved image, Remove, and Type / Draw / Upload tabs
-src/app/(staff)/profile/signature/_components/TypedSignatureForm.tsx — Live script preview, Save and red Remove
+src/app/(staff)/profile/signature/_components/TypedSignatureForm.tsx — Preview label over the live script preview, then the name field and Save signature
+src/app/(staff)/profile/signature/_components/TypedSignatureForm.test.tsx — Tests that the Preview label sits above the typed preview
 
 ## src/app/(staff)/profile/signature/_lib
 src/app/(staff)/profile/signature/_lib/draw-image-on-pad.ts — draws an uploaded PNG onto the pad and returns plain 8-bit RGBA PNG data
+src/app/(staff)/profile/signature/_lib/specimen-subtitle.ts — Card subtitle of a saved signature or initials
+src/app/(staff)/profile/signature/_lib/specimen-subtitle.test.ts — Tests that an unsaved signature has no subtitle
 src/app/(staff)/profile/signature/_lib/render-typed-signature.ts — Draws a typed name onto a PNG data URL
 
 ## src/app/(staff)/profile/signature/actions
@@ -2214,7 +2223,7 @@ src/app/(auth)/login/LoginForm.regressions.test.tsx — Test that sign-in keeps 
 
 ## SharePoint (Phase 9.3)
 src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, and the whole sentence when none is linked
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
 src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company

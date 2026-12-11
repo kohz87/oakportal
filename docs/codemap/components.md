@@ -405,6 +405,7 @@ src/components/ui/ClipText.tsx — One line of text that ends in an ellipsis, wi
 src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty characters with the full name as its hover title
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
+src/styles/home-companies-layout.test.ts — Pins the notice wrap, hint weight, wrapping company name and overdue colour rules
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow

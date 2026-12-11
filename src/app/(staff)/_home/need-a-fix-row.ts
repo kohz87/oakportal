@@ -1,7 +1,8 @@
 import type { HomeItem } from "@/server/home/home-item";
+import { deadlineRowText } from "./deadline-row-text";
 
-// A late filing opens the deadline and says how late ("3 days late"); anything else that is stuck gets "Fix".
-export function needAFixRow(item: HomeItem): { action: string; context: string } {
-  if (item.source !== "overdue-deadline") return { action: "Fix", context: item.context };
-  return { action: "Open", context: item.pill === null ? item.context : item.pill.replace(/^Start here · /, "") };
+// A late filing opens the deadline and names the filing first; anything else that is stuck gets "Fix".
+export function needAFixRow(item: HomeItem): { action: string; title: string; context: string } {
+  const text = (item.source === "overdue-deadline" ? deadlineRowText(item) : null) ?? { title: item.title, context: item.context };
+  return { action: item.source === "overdue-deadline" ? "Open" : "Fix", ...text };
 }

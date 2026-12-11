@@ -41,6 +41,8 @@ export interface HomeItem {
   folded?: boolean;
   // Set on overdue deadline rows: the next step, which is not always filing it.
   nextAction?: DeadlineNextAction;
+  // Set on deadline rows: what is due, so a row can name the filing first.
+  filing?: { rule: string; periodKey: string | null; ruleCode: string | null };
 }
 
 export interface SectionResult {

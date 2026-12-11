@@ -18,7 +18,7 @@ export interface ServicesTabProps {
   ctx: Ctx;
 }
 
-type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number] & { cadence: string; next: string; billing: string };
+type ServiceRow = Awaited<ReturnType<typeof listClientServices>>[number] & { cadence: string; next: string; late: boolean; billing: string };
 
 const COLUMNS: DataColumn<ServiceRow>[] = [
   { key: "serviceName", label: "Service", render: (row) => <b>{row.serviceName}</b> },
@@ -31,7 +31,7 @@ const COLUMNS: DataColumn<ServiceRow>[] = [
     },
   },
   { key: "cadence", label: "Cadence" },
-  { key: "next", label: "Next deadline" },
+  { key: "next", label: "Next deadline", render: (row) => (row.late ? <span className="due-late">{row.next}</span> : row.next) },
   { key: "billing", label: "Billing" },
 ];
 
@@ -65,6 +65,7 @@ export async function ServicesTab({ companyId, companyName, ctx }: ServicesTabPr
       ...service,
       cadence: first ? cadenceLabel(first.billingFrequency) : "—",
       next: next ? nextDeadlineText(next) : "—",
+      late: next?.timing === "OVERDUE",
       billing: lines.length > 0 ? "Scheduled" : "No schedule",
     };
   });
