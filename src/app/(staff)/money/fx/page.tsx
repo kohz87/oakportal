@@ -90,11 +90,11 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <>
             <SyncButtons />
             <AddRateButton />
-            <RateFilters filters={filters} />
           </>
         }
       />
-      <p className="foot-note">{SYNC_UNAVAILABLE_REASON}</p>
+      {/* With no MAS rates the banner below says this itself. */}
+      {freshness.latestMasDayKey ? <p className="foot-note">{SYNC_UNAVAILABLE_REASON}</p> : null}
       <RateFreshnessBanner freshness={freshness} todayDayKey={singaporeDayKey(new Date())} />
       <DefaultSourceCard />
       {filters.rangeMessage ? <p className="form-error" role="alert">{filters.rangeMessage} The dates were not applied.</p> : null}
@@ -107,6 +107,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
             </Suspense>
           }
           filters={<RateViewSwitch filters={filters} allCount={counts.all} latestCount={counts.latest} />}
+          more={<RateFilters filters={filters} />}
         />
         <ActiveFilterChips items={filterItems} clearHref="/money/fx" />
         <DataTable

@@ -17,12 +17,16 @@ export function OutsideEngagementCard({ rows }: OutsideEngagementCardProps) {
         <div className="list">
           {rows.map((row) => {
             const adding = row.action === "Add fee";
+            const done = [
+              row.documents > 0 ? row.documents + " document" + (row.documents === 1 ? "" : "s") : null,
+              row.tasks > 0 ? row.tasks + " completed task" + (row.tasks === 1 ? "" : "s") : null,
+            ].filter(Boolean).join(" and ");
             return (
               <ListRow
                 key={row.companyId}
                 title={shortCompanyName(row.companyName)}
                 subtitle={
-                  row.documents + " document" + (row.documents === 1 ? "" : "s") + " and " + row.tasks + " completed task" + (row.tasks === 1 ? "" : "s") + " in the last 12 months. " +
+                  done + " in the last 12 months. " +
                   (adding ? "It has an active service with no fee line." : "It has no active service to bill.")
                 }
                 right={

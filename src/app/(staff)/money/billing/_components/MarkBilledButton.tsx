@@ -31,7 +31,7 @@ export function MarkBilledButton({ defaultBilledDate, rows }: MarkBilledButtonPr
   const label = listed.length > 0 ? "Mark " + listed.length + " as billed" : "Mark as billed";
   return (
     <>
-      <Button variant="primary" icon="receipt" reason={listed.length === 0 ? "Tick one or more open rows below first" : undefined} onClick={() => setOpen(true)}>
+      <Button variant="primary" icon="receipt" reason={listed.length === 0 ? "Tick one or more open lines below first" : undefined} onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog open={open} onClose={close} label="Mark as billed">

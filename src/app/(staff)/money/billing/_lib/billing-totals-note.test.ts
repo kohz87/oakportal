@@ -21,4 +21,9 @@ describe("billingTotalsLabel", () => {
     expect(billingTotalsLabel(200, 200, 340)).toBe("Total of the first 200 lines");
     expect(billingTotalsLabel(50, 2000, 2600)).toBe("Total on this page");
   });
+  it("says when waived and cancelled lines are left out", () => {
+    expect(billingTotalsLabel(30, 30, 30, true)).toBe("Total, without waived and cancelled");
+    expect(billingTotalsLabel(50, 120, 120, true)).toBe("Total on this page, without waived and cancelled");
+    expect(billingTotalsLabel(200, 200, 340, true)).toBe("Total of the first 200 lines, without waived and cancelled");
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { ClipText, ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
+import { ColumnsChooser, TableToolbar, DataTable, Pill, type DataColumn, type DataTableSort } from "@/components/ui";
 import { useColumnVisibility } from "@/components/ui/use-column-visibility";
 import type { OccurrenceDto } from "@/server/billing/billing-types";
 import { BILLING_BULK_LIMIT } from "@/server/billing/billing-limits";
@@ -34,12 +34,13 @@ export interface BillingTableProps {
   totalsLabel?: string;
 }
 
-// The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row, one status
-// pill and Waive per row (other actions open from the company name).
+// The billing table card body: a toolbar (search and filters, Columns chooser), a checkbox per open row (no select column
+// when none is open), one status pill and Waive per row (other actions open from the company name).
 export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersLine, search, more, sort, totals, totalsLabel }: BillingTableProps) {
   const views = useMemo(() => rows.map(toBillingRowView), [rows]);
   const [visible, setVisible] = useColumnVisibility(BILLING_TABLE_ID, BILLING_COLUMN_OPTIONS, BILLING_DEFAULT_COLUMNS);
   const { selected, toggle } = useBillingSelection();
+  const anyOpen = views.some((row) => row.status === "OPEN");
 
   const columns: DataColumn<BillingRowView>[] = [
     {
@@ -47,21 +48,22 @@ export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersL
       label: "Select",
       width: "nowrap",
       sortable: false,
-      render: (row) => (
-        <input
-          type="checkbox"
-          aria-label={"Select " + row.companyName + " " + row.feeDescription}
-          checked={selected.includes(row.id)}
-          disabled={row.status !== "OPEN" || (!selected.includes(row.id) && selected.length >= BILLING_BULK_LIMIT)}
-          onChange={() => toggle(row.id)}
-        />
-      ),
+      render: (row) =>
+        row.status !== "OPEN" ? null : (
+          <input
+            type="checkbox"
+            aria-label={"Select " + row.companyName + " " + row.feeDescription}
+            checked={selected.includes(row.id)}
+            disabled={!selected.includes(row.id) && selected.length >= BILLING_BULK_LIMIT}
+            onChange={() => toggle(row.id)}
+          />
+        ),
     },
     { key: "timingLabel", label: "Timing", width: "nowrap" },
     { key: "companyName", label: "Company", render: (row) => <BillingRowCell row={row} />, title: (row) => row.companyName },
     { key: "familyName", label: "Family" },
     { key: "serviceName", label: "Service" },
-    { key: "feeDescription", label: "Fee line", render: (row) => <ClipText text={row.feeDescription} />, title: (row) => row.feeDescription, sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
+    { key: "feeDescription", label: "Fee line", render: (row) => <span>{row.feeDescription}</span>, title: (row) => row.feeDescription, sub: (row) => (row.isTiered ? "Tiered by quantity" : null) },
     { key: "periodLabel", label: "Period", width: "nowrap" },
     { key: "expectedLabel", label: "Expected", width: "nowrap" },
     { key: "amountLabel", label: "Amount", numeric: true, width: "nowrap" },
@@ -78,7 +80,7 @@ export function BillingTable({ rows, emptyText, emptyHint, emptyAction, filtersL
         columns={columns}
         rows={views}
         rowKey={(row) => row.id}
-        visibleKeys={["select", ...visible]}
+        visibleKeys={anyOpen ? ["select", ...visible] : visible}
         columnWidths={COLUMN_WIDTHS}
         reservePx={360}
         sort={sort}

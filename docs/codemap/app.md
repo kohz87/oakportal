@@ -1387,7 +1387,7 @@ src/app/(staff)/money/agreements/_lib/parse-agreement-fee-cents.ts — Forgiving
 
 ## src/app/(staff)/money/billing
 src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs, search, bulk actions, the coverage banner and the accounting cards; All companies clears the top-bar company
-src/app/(staff)/money/billing/page.test.tsx — Tests that All companies clears the top-bar company
+src/app/(staff)/money/billing/page.test.tsx — Tests the All companies redirect, the empty-tab wording, the totals row per tab and the subtitle
 
 ## src/app/(staff)/money/billing/_components
 src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
@@ -1398,10 +1398,13 @@ src/app/(staff)/money/billing/_components/BillingRowCell.tsx — company cell wh
 src/app/(staff)/money/billing/_components/BillingSearchForm.tsx — search box plus a "…" menu holding the company, family and date filters.
 src/app/(staff)/money/billing/_components/BillingSelectionProvider.tsx — holds ticked rows for head button and table (toggle, set all, clear)
 src/app/(staff)/money/billing/_components/BillingStatusTabs.tsx — status tabs with counts, in two groups: outcomes (Open, Billed, Waived, Cancelled, All) and open timings (Upcoming, Due, Overdue)
-src/app/(staff)/money/billing/_components/BillingTable.tsx — every row gets a checkbox (disabled unless open), "Select" label, company cell uses `BillingRowCell`.
+src/app/(staff)/money/billing/_components/BillingStatusTabs.test.tsx — Test: the five status tabs span the line on phone; the timing tabs stay compact
+src/app/(staff)/money/billing/_components/BillingTable.tsx — billing table: a checkbox on open lines only (no select column when none is open); company cell uses `BillingRowCell`.
+src/app/(staff)/money/billing/_components/BillingTable.test.tsx — Test: tick boxes only for open lines; the fee line is not cut to one line
 src/app/(staff)/money/billing/_components/DeferDialog.tsx — defer dialog naming the fee line, period and amount, with its form
 src/app/(staff)/money/billing/_components/DeferForm.tsx — Defer form component of the billing screen.
 src/app/(staff)/money/billing/_components/MarkBilledButton.tsx — head "Mark N as billed" button; marks only ticked rows that are on the page and open, and drops other ticks
+src/app/(staff)/money/billing/_components/MarkBilledButton.test.tsx — Test: the disabled Mark as billed button says to tick open lines
 src/app/(staff)/money/billing/_components/OutsideEngagementCard.tsx — outside-the-engagement card with an Add fee or Review button per company
 src/app/(staff)/money/billing/_components/QuantityDialog.tsx — Enter quantity button and dialog for one tiered occurrence.
 src/app/(staff)/money/billing/_components/QuantityForm.tsx — quantity entry form.
@@ -1413,7 +1416,7 @@ src/app/(staff)/money/billing/_components/BillingBulkBar.test.tsx — Test: Mark
 src/app/(staff)/money/billing/_components/BillingBulkList.tsx — The lines about to be marked as billed, with their total
 src/app/(staff)/money/billing/_components/BillingSelectAll.tsx — The box that ticks every open billing line on the page
 src/app/(staff)/money/billing/_components/OccurrenceSummary.tsx — Company, service, fee line, period, date and amount of one billing line, shown in its dialogs
-src/app/(staff)/money/billing/_components/billing-pieces.test.tsx — Test: select-all counts open lines only; the line summary shows fee line, period and amount
+src/app/(staff)/money/billing/_components/billing-pieces.test.tsx — Test: select-all counts open lines only; the line summary shows fee line, period and amount; outside-the-engagement counts skip zeroes
 
 ## src/app/(staff)/money/billing/_lib
 src/app/(staff)/money/billing/_lib/billing-all-companies-href.test.ts — Tests for billingAllCompaniesHref
@@ -1487,7 +1490,8 @@ src/app/(staff)/money/coa/actions/update-account-action.ts — Update account se
 src/app/(staff)/money/coa/actions/update-mapping-action.ts — Update mapping server action for the chart of accounts screen.
 
 ## src/app/(staff)/money/fx
-src/app/(staff)/money/fx/page.tsx — Exchange rates: freshness banner, source card, search, all/latest view, sortable table, filters
+src/app/(staff)/money/fx/page.tsx — Exchange rates: freshness banner, source card, search, all/latest view and filters in the table toolbar, sortable table
+src/app/(staff)/money/fx/page.test.tsx — Test: Filters sits on the table toolbar; the sync note is not repeated above the no-MAS banner
 
 ## src/app/(staff)/money/fx/_components
 src/app/(staff)/money/fx/_components/AddRateButton.tsx — Add rate button component of the exchange rates screen.
@@ -1497,7 +1501,8 @@ src/app/(staff)/money/fx/_components/RateFilters.tsx — labelled Filters popove
 src/app/(staff)/money/fx/_components/RateRowActions.tsx — currency cell that opens the manual-rate edit dialog.
 src/app/(staff)/money/fx/_components/SyncButtons.tsx — The two MAS sync buttons, shown unavailable until the MAS import is switched on
 src/app/(staff)/money/fx/_components/SyncButtons.test.tsx — Test: both sync buttons are off and say why
-src/app/(staff)/money/fx/_components/RateFreshnessBanner.tsx — Warning when the MAS rates are out of date, with the last import time
+src/app/(staff)/money/fx/_components/RateFreshnessBanner.tsx — How current the MAS rates are and when last imported; with none, says they can't be fetched
+src/app/(staff)/money/fx/_components/RateFreshnessBanner.test.tsx — Test: with no MAS rates the banner says once that they can't be fetched
 src/app/(staff)/money/fx/_components/RateViewSwitch.tsx — Switch between all rates and the latest rate per currency
 
 ## src/app/(staff)/money/fx/_lib
@@ -2205,7 +2210,9 @@ src/app/(staff)/money/billing/_lib/billing-sort-keys.ts — The billing columns 
 src/app/(staff)/money/billing/_lib/billing-sort-value.ts — What a billing row sorts on under a column key (words shown, day keys, cents)
 src/app/(staff)/money/billing/_lib/billing-totals-text.test.ts — Tests the billing amount totals
 src/app/(staff)/money/billing/_lib/billing-totals-text.ts — Total of billing amounts as money text, one figure per currency, leaving out waived and cancelled rows
-src/app/(staff)/money/billing/_lib/billing-totals-label.ts — The label of the billing foot row (Total, on this page, of the first N lines)
+src/app/(staff)/money/billing/_lib/billing-totals-label.ts — The label of the billing foot row (Total, on this page, of the first N lines; says when waived and cancelled lines are left out)
+src/app/(staff)/money/billing/_lib/billing-empty-copy.ts — The words for a billing tab with no lines (per tab; the fee-line hint only when there is no billing at all)
+src/app/(staff)/money/billing/_lib/billing-empty-copy.test.ts — Test: an empty tab is not described as having no billing at all
 src/app/(staff)/money/billing/_lib/billing-totals-note.test.ts — Tests the billing totals note and foot-row label
 src/app/(staff)/money/billing/_lib/billing-totals-note.ts — The line under a billing table about the total of all lines, saying when the list is capped
 src/app/(staff)/money/billing/_lib/billing-view-key.test.ts — Tests the billing view key

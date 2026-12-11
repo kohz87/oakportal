@@ -920,6 +920,7 @@ tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" direct
 tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
 
 ## tests/helpers
+tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop
 tests/helpers/fake-graph/create-fake-graph.ts — createFakeGraph(): fetch stand-in answering token and Graph requests from scripted routes (on(method, path, handler)), recording every request, following redirects like fetch, listing unscripted requests (unscripted, expectAllScripted()) and the hosts that got a client_secret (secretHosts())
 tests/helpers/fake-graph/expect-all-scripted.ts — expectAllScripted(): for afterEach; undoes the fetch stub and fails the test on a request nobody scripted
 tests/helpers/fake-graph/fake-graph-types.ts — types: RecordedRequest, FakeReply, FakeHandler, FakeRoute
