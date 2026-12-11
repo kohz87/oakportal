@@ -27,6 +27,7 @@ import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
 import { billingAllCompaniesHref } from "./_lib/billing-all-companies-href";
 import { billingClearHref } from "./_lib/billing-clear-href";
+import { billingEmptyCopy } from "./_lib/billing-empty-copy";
 import { billingFilterItems } from "./_lib/billing-filter-items";
 import { billingParams } from "./_lib/billing-href";
 import { BILLING_PAGE_SIZE, BILLING_SORT_KEYS } from "./_lib/billing-sort-keys";
@@ -44,7 +45,7 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-// Billing occurrences from active services and their fee lines: the coverage banner, status tabs, the table, and the
+// Fees to bill from active services and their fee lines: the coverage banner, status tabs, the table, and the
 // side cards for work outside the engagement and the accounting export.
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -74,7 +75,7 @@ export default async function Page({ searchParams }: PageProps) {
     noun: "billing lines",
     search: filter.q,
     filters: [...(filter.companyId ? [optionLabel(companyOptions, filter.companyId)] : []), ...filterItems.map((item) => item.label)],
-    firstRun: { title: "No billing to show", hint: "Billing comes from the fee lines on client services. If you have some, try another tab or the company selector." },
+    firstRun: billingEmptyCopy(filter.tab ?? "open", list.counts),
   });
   const exportHref = "/money/billing/export?" + billingParams(filter).toString();
   // The sort covers the whole list; the table shows one page of it, with the total of the amounts under it.
@@ -85,13 +86,16 @@ export default async function Page({ searchParams }: PageProps) {
   const pageRows = paginateRows(sorted, page, BILLING_PAGE_SIZE);
   // The list is capped when more lines match than were loaded; the totals and the pager then say so.
   const matching = Math.max(list.counts[filter.tab ?? "open"] ?? 0, sorted.length);
-  const totalsNote = billingTotalsNote(sorted.length, matching, BILLING_PAGE_SIZE, billingTotalsText(sorted));
+  // Nothing on the Waived or Cancelled tab is ever owed, so they have no totals row or note.
+  const neverOwed = filter.tab === "waived" || filter.tab === "cancelled";
+  const leftOut = pageRows.some((row) => row.status === "WAIVED" || row.status === "CANCELLED");
+  const totalsNote = neverOwed ? null : billingTotalsNote(sorted.length, matching, BILLING_PAGE_SIZE, billingTotalsText(sorted));
   // The provider is keyed on the tab, filters (company scope included), sort and page, so ticked rows never carry over to a view where they are not on screen.
   return (
     <BillingSelectionProvider key={billingViewKey(listHref, sort, page)}>
       <PageHead
         title="Billing"
-        subtitle="Billing occurrences from active services and their fee lines"
+        subtitle="Fees to bill from active services and their fee lines"
         actions={
           <>
             <ButtonLink href={exportHref} prefetch={false}>Export CSV</ButtonLink>
@@ -115,8 +119,8 @@ export default async function Page({ searchParams }: PageProps) {
           <BillingTable
             rows={pageRows}
             sort={{ current: sort, baseHref: listHref, presorted: true }}
-            totals={{ amountLabel: billingTotalsText(pageRows) }}
-            totalsLabel={billingTotalsLabel(pageRows.length, sorted.length, matching)}
+            totals={neverOwed ? undefined : { amountLabel: billingTotalsText(pageRows) }}
+            totalsLabel={neverOwed ? undefined : billingTotalsLabel(pageRows.length, sorted.length, matching, leftOut)}
             emptyText={empty.title}
             emptyHint={empty.hint}
             emptyAction={<EmptyClear empty={empty} href={clearHref} />}

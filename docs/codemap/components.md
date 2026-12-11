@@ -241,7 +241,7 @@ src/styles/vault.css — folders note style; the 390 rule that hid the page canv
 
 ## Forms and intake (added with the forms and intake build)
 src/styles/intake.css — Intake inbox and BizFile upload
-src/styles/billing.css — Billing coverage banner tints and the row actions
+src/styles/billing.css — Billing coverage banner tints, row actions, the wrapping totals label and hidden empty cells on cards
 src/styles/money.css — Styles for the money screens (agreements, exchange rates, chart of accounts); imported in src/styles/index.css.
 src/styles/home.css — Home page classes: hero, summary card, rows, day groups and the Score strip
 src/styles/about.css — Setup › About page and the profile menu's version line
@@ -406,6 +406,7 @@ src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty 
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
+src/styles/billing-table.test.ts — Tests the billing table's style rules (Timing header kept, totals label wraps, no empty Select cell on cards)
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable

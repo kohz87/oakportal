@@ -13,7 +13,7 @@ export interface BillingStatusTabsProps {
   filter: OccurrenceFilter;
 }
 
-// Status tabs with counts, in two groups: the outcome of a row, and (for open rows) how soon it is due. Choosing one keeps the search, company, family and date filters.
+// Status tabs with counts, in two groups: the outcome of a row, and (for open rows) how soon it is due. On a phone the five outcome tabs share the line. Choosing one keeps the search, company, family and date filters.
 export function BillingStatusTabs({ tab, counts, filter }: BillingStatusTabsProps) {
   const router = useRouter();
   const go = (next: string) => router.push("/money/billing?" + billingParams({ ...filter, tab: next as BillingStatusTab }).toString());
@@ -21,8 +21,8 @@ export function BillingStatusTabs({ tab, counts, filter }: BillingStatusTabsProp
   const timing = (BILLING_TIMING_TABS as readonly string[]).includes(tab);
   return (
     <div className="tools-l">
-      <SegmentedControl label="Billing status" compact items={BILLING_MAIN_TABS.map(item)} value={timing ? "open" : tab} onChange={go} />
-      <SegmentedControl label="Open rows by timing" compact items={BILLING_TIMING_TABS.map(item)} value={timing ? tab : ""} onChange={go} />
+      <SegmentedControl label="Billing status" items={BILLING_MAIN_TABS.map(item)} value={timing ? "open" : tab} onChange={go} />
+      <SegmentedControl label="Open lines by timing" compact items={BILLING_TIMING_TABS.map(item)} value={timing ? tab : ""} onChange={go} />
     </div>
   );
 }
