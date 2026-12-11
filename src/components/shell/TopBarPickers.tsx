@@ -40,7 +40,7 @@ export function TopBarPickers({ summary, filtered, hasWorkspaces, children }: To
         data-on={filtered ? "" : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <Icon name="clients" size={18} />
+        <Icon name="filter" size={18} />
       </button>
       <div
         className="top-pickers"

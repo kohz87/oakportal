@@ -20,7 +20,8 @@ src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); 
 src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing)
-src/components/shell/NewMenu.tsx — "New" dropdown in the top bar
+src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none
+src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace
 src/components/shell/ProfileMenu.test.tsx — Tests that the profile menu always lists Saved conversations
 src/components/shell/ProfileMenu.tsx — Profile popover: name and role, signature specimen, Saved conversations, client-link preview, dark-mode toggle, change password and a red Log out
@@ -32,6 +33,7 @@ src/components/shell/ScorePanel.tsx — Ask Score window: header with Settings, 
 src/components/shell/SearchPalette.tsx — Ctrl K jump palette over pages, plus clients and people found on the server as you type
 src/components/shell/SearchTrigger.tsx — Search pill that opens the palette
 src/components/shell/TopBarPickers.tsx — Workspace and company pickers: inline on wide screens, one icon button that opens them as a row under the bar on phones and at high zoom (closes on Escape, outside click, page change and after a pick)
+src/components/shell/TopBarPickers.test.tsx — Tests the narrow-screen company button icon
 src/components/shell/company-scope-cookie.test.ts — Tests for the company choice cookie text
 src/components/shell/company-scope-cookie.ts — Cookie text that keeps the top-bar company choice, or removes it for all companies
 src/components/shell/open-ask-score.ts — openAskScore(): opens the Ask Score window from any client component through a window event
@@ -44,7 +46,7 @@ src/components/shell/TabBadge.test.tsx — tests for TabBadge
 src/components/shell/ThemeScript.tsx — Inline script that applies the saved theme before first paint
 src/components/shell/ThemeToggle.tsx — Sun/moon button in the top bar (hidden on phones, where the profile menu toggle is used), in step with the profile menu toggle
 
-src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New, theme, bell, profile
+src/components/shell/TopBar.tsx — Top bar: brand, pickers (inside TopBarPickers; workspace picker only with 2+ workspaces), search icon on phones, New (only what the person may create), theme, bell, profile
 src/components/shell/TopBarHeight.tsx — Publishes the sticky top bar's height as --top-h so the Ask Score sheet and sticky side cards start below it
 src/components/shell/sticky-bar-height.ts — stickyBarHeight(): the height a sticky bar takes from the top (0 once it scrolls away)
 src/components/shell/sticky-bar-height.test.ts — Tests for stickyBarHeight
@@ -55,7 +57,8 @@ src/components/shell/WorkspaceSwitcher.tsx — Workspace picker (the narrow .cos
 src/components/shell/apply-theme.ts — Sets the theme on the document
 src/components/shell/read-theme.ts — The page theme: the data-theme attribute, else the system preference
 src/components/shell/save-theme.ts — Applies and remembers a theme choice and tells every toggle
-src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map
+src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map, each with the permissions it needs
+src/components/shell/new-menu-items.test.ts — Tests the New menu targets and permissions
 src/components/shell/page-badge.ts — Live badge count for a nav page
 src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip
 src/components/shell/priority-scroll-left.test.ts — Test: sideways tab scrolling moves the least needed

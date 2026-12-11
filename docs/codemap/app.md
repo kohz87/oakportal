@@ -187,7 +187,7 @@ src/app/(public)/verify/[id]/download/_lib/plain-text.ts — Short no-store plai
 src/app/(public)/verify/lookup/route.ts — GET redirect from the lookup form
 
 ## src/app/(staff)
-src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, builds AppShell
+src/app/(staff)/layout.tsx — Staff layout: loads session, workspaces, Score connection and address, the New menu entries, builds AppShell
 src/app/(staff)/page.tsx — Home: greeting, the Start here card and the three cards (need a fix, for approval, due this week) with the Score strip
 
 ## src/app/(staff)/_score/actions
@@ -301,7 +301,8 @@ src/app/(staff)/companies/[id]/_components/ScreeningTab.tsx — Screening tab: S
 src/app/(staff)/companies/[id]/_components/SetRiskForm.tsx — Risk rating form hosted in the screening card More menu.
 src/app/(staff)/companies/[id]/_components/ShareCapitalCard.tsx — Card showing share capital
 src/app/(staff)/companies/[id]/_components/ShareholdersCard.tsx — Card listing shareholders
-src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; New envelope is a button on the card.
+src/app/(staff)/companies/[id]/_components/SigningTab.tsx — Signing tab; New envelope is a button on the card and brings the person back to this tab
+src/app/(staff)/companies/[id]/_components/SigningTab.test.tsx — Tests that New envelope carries the company and the way back
 src/app/(staff)/companies/[id]/_components/StageChips.test.tsx — Tests for the stage chips
 src/app/(staff)/companies/[id]/_components/StageChips.tsx — Stage chips; each move is confirmed, shows the current stage, and offers Undo in a toast
 src/app/(staff)/companies/[id]/_components/SummaryProfileCard.tsx — Overview card of the company profile
@@ -488,7 +489,8 @@ src/app/(staff)/companies/actions/create-company-action.ts — Server action: cr
 src/app/(staff)/companies/actions/update-company-action.ts — Server action: saves profile, owner, address and capital in one service call
 
 ## src/app/(staff)/companies/bizfile
-src/app/(staff)/companies/bizfile/page.tsx — BizFile page; the Company select sits in Extraction settings.
+src/app/(staff)/companies/bizfile/page.tsx — BizFile page; for the top-bar company, or the Company select in Extraction settings when none is set
+src/app/(staff)/companies/bizfile/page.test.tsx — Tests that the screen starts fresh when the top-bar company changes
 
 ## src/app/(staff)/companies/bizfile/_components
 src/app/(staff)/companies/bizfile/_components/BizfileUploadForm.tsx — BizFile drop zone; picking a file uploads and reads it.
@@ -633,7 +635,8 @@ src/app/(staff)/documents/esigning/[id]/_lib/save-to-text.test.ts — before com
 src/app/(staff)/documents/esigning/[id]/_lib/issued-menu-items.ts — builds the menu entries from the envelope's artifacts
 
 ## src/app/(staff)/documents/esigning/[id]/actions
-src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Discards a never-sent draft, then returns to the e-signing list
+src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Discards a never-sent draft, then returns to the `next` address in the portal or the e-signing list
+src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.test.ts — Tests where discarding a draft returns to
 src/app/(staff)/documents/esigning/[id]/actions/fix-recipient-email-action.ts — Corrects a signer's email and sends them a fresh link to the new address
 src/app/(staff)/documents/esigning/[id]/actions/get-recipient-link-action.ts — The signing link of one signer, for the Copy button
 src/app/(staff)/documents/esigning/[id]/actions/remind-signers-action.ts — sends a new link to every waiting signer
@@ -676,12 +679,16 @@ src/app/(staff)/documents/esigning/_lib/saved-views-key.ts — Browser storage k
 src/app/(staff)/documents/esigning/_lib/write-saved-views.ts — Writes the saved envelope-list views to browser storage
 
 ## src/app/(staff)/documents/esigning/new
-src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft
+src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft; ?back= is where Cancel returns
+src/app/(staff)/documents/esigning/new/page.test.tsx — Tests the wizard's ?back= check
 
 ## src/app/(staff)/documents/esigning/new/_components
 src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.tsx — Component: access expiry card
-src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.tsx — Cancel: leaves at once, or once a draft exists asks to keep or discard it
-src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; the company can be changed until the envelope is sent
+src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.tsx — Cancel: leaves at once, or once a draft exists asks to keep or discard it; returns to where the person came from
+src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.test.tsx — Tests that the breadcrumb and Cancel return where the person came from
+src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.test.tsx — Tests for the wizard's CancelWizardButton
+src/app/(staff)/documents/esigning/new/_components/CompanyPicker.tsx — Company picker for the new-envelope wizard; emptying the box does not make the envelope ad hoc
+src/app/(staff)/documents/esigning/new/_components/CompanyPicker.test.tsx — Tests for the wizard's CompanyPicker
 src/app/(staff)/documents/esigning/new/_components/CompletionCard.tsx — Component: completion card; SharePoint filing is shown as always on (when set up)
 src/app/(staff)/documents/esigning/new/_components/ContactSearchCard.tsx — Component: contact search card
 src/app/(staff)/documents/esigning/new/_components/CopyToCard.tsx — Component: copy to card
@@ -698,7 +705,7 @@ src/app/(staff)/documents/esigning/new/_components/FullScreenTools.tsx — field
 src/app/(staff)/documents/esigning/new/_components/FieldToolbar.tsx — small bar attached to the selected field: summary and Delete, placed above or below inside the page
 src/app/(staff)/documents/esigning/new/_components/FieldToolsCard.tsx — Component: field tools card
 src/app/(staff)/documents/esigning/new/_components/ManualSignerForm.tsx — Component: manual signer form
-src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — crumb "E-signing / New envelope"
+src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.tsx — five-step wizard; the breadcrumb and Cancel return to the page the person came from (?back=), else E-signing
 src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — Component: officer sources card
 src/app/(staff)/documents/esigning/new/_components/PageThumbs.tsx — Component: page thumbs
 src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.tsx — Component: pdf page canvas
@@ -729,7 +736,8 @@ src/app/(staff)/documents/esigning/new/_components/save-signers-step.ts — Save
 src/app/(staff)/documents/esigning/new/_components/use-delete-field.ts — deletes the selected field with an Undo toast
 src/app/(staff)/documents/esigning/new/_components/use-field-keys.ts — Delete/Backspace removes and Escape deselects the selected field
 src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — locks body scroll and hides Ask Score while the full screen page is open
-src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed; addFromSharePoint copies picked SharePoint PDFs in
+src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed; addFromSharePoint copies picked SharePoint PDFs in; the resume address keeps ?back=
+src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.test.tsx — Tests that ?back= survives the first save
 src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany, setVisibility and addFromSharePoint
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch: vault, generated, SharePoint (disabled with its reason while SharePoint is off), upload
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.test.tsx — the SharePoint tab is disabled with a reason when off, usable when on
@@ -739,7 +747,7 @@ src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — t
 ## src/app/(staff)/documents/esigning/new/_data
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
-src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live) so the wizard opens with it filled in
+src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
 
 ## src/app/(staff)/documents/esigning/new/_lib
 src/app/(staff)/documents/esigning/new/_lib/access-code.ts — whether signers need a one-time code
@@ -777,6 +785,9 @@ src/app/(staff)/documents/esigning/new/_lib/first-open-step.ts — first step ne
 src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.test.ts — Tests for prefill blocked reason
 src/app/(staff)/documents/esigning/new/_lib/prefill-blocked-reason.ts — Why the document named in the link cannot start an envelope yet
 src/app/(staff)/documents/esigning/new/_lib/initial-wizard-state.ts — blank wizard with mockup defaults
+src/app/(staff)/documents/esigning/new/_lib/wizard-resume-href.test.ts — Tests for wizardResumeHref
+src/app/(staff)/documents/esigning/new/_lib/wizard-resume-href.ts — the address that reopens a draft, keeping ?back=
+src/app/(staff)/documents/esigning/new/_lib/esigning-list-href.ts — where the wizard returns when it was not opened from another page
 src/app/(staff)/documents/esigning/new/_lib/initials-of.test.ts — Tests for initials of
 src/app/(staff)/documents/esigning/new/_lib/initials-of.ts — initials, skipping honorifics
 src/app/(staff)/documents/esigning/new/_lib/local-id.ts — temporary id for unsaved signers
@@ -1258,13 +1269,15 @@ src/app/(staff)/documents/vault/actions/upload-vault-file-action.ts — Uploads 
 src/app/(staff)/documents/vault/actions/save-extracted-action.ts — Server action for Save corrections on the Extracted tab (reading, then type and company)
 
 ## src/app/(staff)/documents/vault/upload
-src/app/(staff)/documents/vault/upload/page.tsx — upload screen
+src/app/(staff)/documents/vault/upload/page.tsx — upload screen; the top-bar company starts chosen
+src/app/(staff)/documents/vault/upload/page.test.tsx — Tests that the top-bar company starts chosen
 
 ## src/app/(staff)/documents/vault/upload/_components
 src/app/(staff)/documents/vault/upload/_components/UploadChoiceChips.tsx — merge and no-AI chips under the drop zone
 src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
 src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
-src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — files send on pick; Reading menu on the Extraction card
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — files send on pick; opens on the given company; Reading menu on the Extraction card
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.test.tsx — Tests that the panel opens on the given company
 src/app/(staff)/documents/vault/upload/_components/UploadReadingMenu.tsx — "…" menu on the Extraction card with the Reading select
 
 ## src/app/(staff)/documents/vault/upload/_lib
@@ -1331,7 +1344,8 @@ src/app/(staff)/money/agreements/_lib/parse-agreement-fee-cents.test.ts — Its 
 src/app/(staff)/money/agreements/_lib/parse-agreement-fee-cents.ts — Forgiving agreement fee parser (renamed from parse-amount-cents.ts)
 
 ## src/app/(staff)/money/billing
-src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs, search, bulk actions, the coverage banner and the accounting cards
+src/app/(staff)/money/billing/page.tsx — Billing: occurrences with status tabs, search, bulk actions, the coverage banner and the accounting cards; All companies clears the top-bar company
+src/app/(staff)/money/billing/page.test.tsx — Tests that All companies clears the top-bar company
 
 ## src/app/(staff)/money/billing/_components
 src/app/(staff)/money/billing/_components/AccountingSystemCard.tsx — connectors and CSV export card
@@ -1360,6 +1374,8 @@ src/app/(staff)/money/billing/_components/OccurrenceSummary.tsx — Company, ser
 src/app/(staff)/money/billing/_components/billing-pieces.test.tsx — Test: select-all counts open lines only; the line summary shows fee line, period and amount
 
 ## src/app/(staff)/money/billing/_lib
+src/app/(staff)/money/billing/_lib/billing-all-companies-href.test.ts — Tests for billingAllCompaniesHref
+src/app/(staff)/money/billing/_lib/billing-all-companies-href.ts — the clear-scope link when the filter says All companies and a top-bar company is set
 src/app/(staff)/money/billing/_lib/billing-tab-groups.ts — the billing status tabs in two groups: outcomes, and the open timings
 src/app/(staff)/money/billing/_lib/billing-tab-groups.test.ts — Test: the two tab groups cover every status once
 src/app/(staff)/money/billing/_lib/billing-clear-href.ts — The billing view for this tab with no search and no filters
@@ -1911,7 +1927,7 @@ src/app/(staff)/_shared/toast-on-failure.test.ts — Its test
 src/app/(staff)/_shared/toast-on-failure.ts — Runs a form action and toasts a failure
 src/app/(staff)/_shared/use-toasted-action.ts — Hook wrapping a form action with a failure toast
 src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.test.tsx — Tests for BizfileUploadScreen
-src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Settings card first, then the upload card; the AI model choice only for connector admins
+src/app/(staff)/companies/bizfile/_components/BizfileUploadScreen.tsx — Settings card first (naming the top-bar company, or asking for one), then the upload card; the AI model choice only for connector admins
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.test.ts — Its test
 src/app/(staff)/companies/bizfile/_lib/should-submit-bizfile.ts — Decides when a BizFile is sent
 src/app/(staff)/companies/bizfile/_lib/effective-bizfile-model.ts — the BizFile model really used: Auto unless the person can update connectors

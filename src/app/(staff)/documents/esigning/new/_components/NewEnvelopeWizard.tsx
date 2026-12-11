@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
+import { ESIGNING_LIST_HREF } from "../_lib/esigning-list-href";
 import type { DocumentPickers, PrefillSource } from "../_lib/picker-types";
 import type { WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { CancelWizardButton } from "./CancelWizardButton";
@@ -24,11 +26,14 @@ export interface NewEnvelopeWizardProps {
   prefill: PrefillSource | null;
   /** A message to show on opening, for example why the document named in the link could not be added. */
   notice?: string | null;
+  /** Where the breadcrumb and Cancel go: the page the person came from. */
+  backHref?: string;
 }
 
 // The five-step New envelope wizard. Each step saves as it goes, so a refresh resumes through ?envelope=.
-export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null }: NewEnvelopeWizardProps) {
-  const ctl = useWizardControls({ initial, pickers, prefill, notice });
+export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, backHref = ESIGNING_LIST_HREF }: NewEnvelopeWizardProps) {
+  const ctl = useWizardControls({ initial, pickers, prefill, notice, backHref });
+  const backLabel = pageForPath(backHref.split("?")[0])?.label ?? "Back";
   const started = useRef(false);
   useEffect(() => {
     // Always take (and so clear) a held drop on mount, even when it will not be used: a file must never wait for a later wizard.
@@ -64,7 +69,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null }: 
       <PageHead
         breadcrumb={
           <>
-            <Link href="/documents/esigning">E-signing</Link> / New envelope
+            <Link href={backHref}>{backLabel}</Link> / New envelope
           </>
         }
         title="New envelope"
@@ -77,7 +82,7 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null }: 
               error={ctl.error}
               snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
             />
-            <CancelWizardButton envelopeId={state.envelopeId} />
+            <CancelWizardButton envelopeId={state.envelopeId} backHref={backHref} />
           </>
         }
       />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CompanySelect } from "./CompanySelect";
 import { NewMenu } from "./NewMenu";
+import type { NewMenuItem } from "./new-menu-items";
 import { Notifications } from "./Notifications";
 import { ProfileMenu } from "./ProfileMenu";
 import { ScoreTopButton } from "./ScoreTopButton";
@@ -21,6 +22,8 @@ export interface TopBarProps {
   notifications: readonly NotificationItem[];
   notificationScope: string;
   signOut: () => Promise<void>;
+  /** The New menu entries this person may finish. */
+  newItems: readonly NewMenuItem[];
   /** Shows the Ask Score button on narrow screens (where the round button is not drawn); left out when the person has no Ask Score. */
   askScore?: { connected: boolean };
 }
@@ -37,6 +40,7 @@ export function TopBar({
   notificationScope,
   signOut,
   askScore,
+  newItems,
 }: TopBarProps) {
   return (
     <header className="top">
@@ -54,7 +58,7 @@ export function TopBar({
       <SearchTrigger />
       <span className="sp">
         {askScore ? <ScoreTopButton connected={askScore.connected} /> : null}
-        <NewMenu />
+        <NewMenu items={newItems} />
         <ThemeToggle />
         <Notifications items={notifications} scope={notificationScope} workspaceName={workspaces.find((w) => w.id === currentWorkspaceId)?.name} />
         <ProfileMenu user={user} signOut={signOut} />

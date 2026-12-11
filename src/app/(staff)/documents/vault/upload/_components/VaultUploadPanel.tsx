@@ -19,12 +19,14 @@ export interface VaultUploadPanelProps {
   companies: { id: string; name: string }[];
   categories: { value: string; label: string }[];
   models: FinancialModelOptions;
+  /** The company chosen in the top bar, or "". */
+  initialCompanyId?: string;
 }
 
 // Choose files, pick the company and category and the reading options, and send them.
-export function VaultUploadPanel({ companies, categories, models }: VaultUploadPanelProps) {
+export function VaultUploadPanel({ companies, categories, models, initialCompanyId = "" }: VaultUploadPanelProps) {
   const [files, setFiles] = useState<PickedFile[]>([]);
-  const [companyId, setCompanyId] = useState("");
+  const [companyId, setCompanyId] = useState(initialCompanyId);
   const [category, setCategory] = useState("");
   const [options, setOptions] = useState<UploadOptionsValue>({
     // Automatic: the server reads with AI only for accounts payable and receivable uploads.

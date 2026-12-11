@@ -414,6 +414,7 @@ src/lib/validation/day-key-of.ts — A day field for rates, billing and the cale
 
 ## src/lib/validation
 src/lib/validation/parse-or-throw.ts — Zod parse that throws ValidationError
+src/lib/validation/company-id-pattern.ts — COMPANY_ID_PATTERN: default ids and imported UUID ids
 
 ## src/lib/verify
 

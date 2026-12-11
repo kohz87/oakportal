@@ -4,6 +4,7 @@ import { AskScore } from "./AskScore";
 import { askScoreAvailable } from "./ask-score/ask-score-available";
 import { Dock } from "./Dock";
 import { FlashToast } from "./FlashToast";
+import type { NewMenuItem } from "./new-menu-items";
 import { PopClamp } from "./PopClamp";
 import { SearchPalette } from "./SearchPalette";
 import { SectionTabs } from "./SectionTabs";
@@ -30,6 +31,8 @@ export interface AppShellProps {
   /** "<userId>:<workspaceId>": whose bell read marks are kept. */
   notificationScope: string;
   signOut: () => Promise<void>;
+  /** The New menu entries this person may finish. */
+  newItems: readonly NewMenuItem[];
   connectedScore?: boolean;
   /** The person may open Setup, MCP and agents (to connect Score or change its settings). */
   canSetUpScore?: boolean;
@@ -53,6 +56,7 @@ export function AppShell({
   notifications,
   notificationScope,
   signOut,
+  newItems,
   connectedScore = false,
   canSetUpScore = false,
   canConnectScore = false,
@@ -78,6 +82,7 @@ export function AppShell({
             notifications={notifications}
             notificationScope={notificationScope}
             signOut={signOut}
+            newItems={newItems}
             askScore={askScoreAvailable(connectedScore, canConnectScore) ? { connected: connectedScore } : undefined}
           />
           <SectionTabs badges={badges} />
