@@ -5,6 +5,7 @@ import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { loadUserNames } from "@/lib/workspace/load-user-names";
+import { loadSignedDates } from "./load-signed-dates";
 import { listGeneratedDocumentsSchema } from "./schemas";
 
 const LIST_LIMIT = 200;
@@ -44,15 +45,18 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
       templateId: true,
       createdById: true,
       finalizedAt: true,
+      signedAt: true,
+      unfinalizedAt: true,
       updatedAt: true,
     },
   });
   const companyIds = rows.flatMap((row) => (row.companyId ? [row.companyId] : []));
   const templateIds = rows.flatMap((row) => (row.templateId ? [row.templateId] : []));
-  const [companyRows, templateRows, names] = await Promise.all([
+  const [companyRows, templateRows, names, signedDates] = await Promise.all([
     db.company.findMany({ where: { id: { in: companyIds } }, select: { id: true, name: true } }),
     db.documentTemplate.findMany({ where: { id: { in: templateIds } }, select: { id: true, name: true } }),
     loadUserNames(ctx, rows.map((row) => row.createdById)),
+    loadSignedDates(ctx, rows),
   ]);
   const companyNames = new Map(companyRows.map((row) => [row.id, row.name]));
   const templateNames = new Map(templateRows.map((row) => [row.id, row.name]));
@@ -64,6 +68,7 @@ export async function listGeneratedDocuments(ctx: Ctx, input: unknown) {
     templateName: row.templateId ? (templateNames.get(row.templateId) ?? "") : "",
     createdByName: names.get(row.createdById) ?? "",
     finalizedAt: row.finalizedAt,
+    signedAt: signedDates.get(row.id) ?? null,
     updatedAt: row.updatedAt,
   }));
 }

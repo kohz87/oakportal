@@ -15,6 +15,7 @@ describe("buildVaultWhere", () => {
     // Such a document is listed (and opens) as pending review, so the filter must include it too.
     expect(buildVaultWhere({ status: "review" }).AND).toEqual([
       { OR: [{ processingDocument: { is: { pipelineStatus: { in: ["EXTRACTION_DONE"] } } } }, { processingDocument: { is: null } }] },
+      { OR: [{ financialExtraction: { is: null } }, { financialExtraction: { is: { reviewStatus: { not: "APPROVED" } } } }] },
     ]);
     expect(JSON.stringify(buildVaultWhere({ status: "queued" }).AND)).not.toContain('"is":null');
   });

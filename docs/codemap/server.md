@@ -200,7 +200,9 @@ src/server/generation/find-signed-at.ts — When a document was signed, as the p
 src/server/generation/find-signed-envelope.ts — When a generated document was signed and its current signed PDF, for people who can read e-signing; none after an unlock
 src/server/generation/generate-batch-item.ts — Validates then renders one item, then refreshes the batch status. The UI calls this once per item, in order
 src/server/generation/get-generated-document.ts — One generated document with its company, template, author names and comments
-src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name
+src/server/generation/load-signed-dates.test.ts — Tests the signed dates of a list of generated documents
+src/server/generation/load-signed-dates.ts — Signed dates for a list of generated documents, by the rules of find-signed-at, without a query per document
+src/server/generation/list-generated-documents.ts — Generated documents, newest first; one batch's documents when a batch is given. Search matches the title, the company name or the template name; each with its signed date
 src/server/generation/find-generation-company.ts — One live company in the Generate wizard's company shape, or null; for the ?companyId= link
 src/server/generation/list-generation-sources.ts — What the Generate wizard offers: active templates with their placeholder keys, presets and companies
 src/server/generation/load-active-templates.ts — The chosen templates in the order given. Any that are deleted, inactive or an Oakcloud Word template stop the batch, naming the template
@@ -377,7 +379,7 @@ src/server/vault/load-vault-tags.ts — Tags on one document, oldest first
 src/server/vault/png-size.test.ts — tests for png size
 src/server/vault/png-size.ts — Reads width and height from the IHDR chunk. Returns null when the bytes are not a PNG
 src/server/vault/queue-status-label.test.ts — tests for queue status label
-src/server/vault/queue-status-label.ts — The queue wording for a pipeline state, as the mockup shows it
+src/server/vault/queue-status-label.ts — The queue wording for a pipeline state, as the mockup shows it; Approved once the reading is approved
 src/server/vault/read-pdf-page.ts — Size, rotation and text of one PDF page
 src/server/vault/read-pdf-pages.ts — Reads page count and per-page text with pdf.js (legacy build, runs without a worker on the server)
 src/server/vault/read-pdf-text.test.ts — tests for read pdf text
@@ -1653,6 +1655,7 @@ tests/integration/esigning-signer-file-route.test.ts — Integration tests for t
 tests/integration/intake-resume-precheck.test.ts — Integration tests for the resume pre-check
 tests/integration/oakcloud-upload-route-refusals.test.ts — Route-level refusal and happy-path tests for the staff Oakcloud upload route
 tests/integration/vault-move-back-to-review.test.ts — Tests for the undo and the status after a later reading
+tests/integration/vault-approved-leaves-review.test.ts — An approved reading leaves the review count, filter and label
 tests/integration/vault-status-agree.test.ts — vault cards, filter, row label and file page agree for a document with no processing record
 tests/integration/deadline-tiles-agree.test.ts — Overdue, To be confirmed and Pending filing counts equal their filtered lists and add up to Open; Date to check finds every deadline needing a check
 tests/integration/deadline-no-owner.test.ts — The No owner filter lists, totals and groups only deadlines with neither a monitoring owner nor a client owner

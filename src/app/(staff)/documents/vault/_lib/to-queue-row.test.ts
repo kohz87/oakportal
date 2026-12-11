@@ -48,6 +48,7 @@ describe("toQueueRow", () => {
   it("carries the financial review state for the list pill", () => {
     expect(toQueueRow(base).financialStatus).toBeNull();
     expect(toQueueRow({ ...base, financialStatus: "APPROVED" }).financialStatus).toBe("APPROVED");
+    expect(toQueueRow({ ...base, financialStatus: "APPROVED" })).toMatchObject({ statusLabel: "Approved", statusTone: "green" });
   });
 
   it("shows the extracted vendor, number, date and amount, or a dash", () => {

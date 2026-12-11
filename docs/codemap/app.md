@@ -56,7 +56,8 @@ src/app/(auth)/reset-password/actions/reset-password-action.ts — Server action
 src/app/(auth)/reset-password/actions/reset-password-action.test.ts — Tests: a mismatch and a rule refusal are keyed to their boxes, an expired link is form-level
 
 ## src/app/(public)
-src/app/(public)/layout.tsx — Public frame for client links and certificate checks
+src/app/(public)/layout.tsx — Public frame for client links and certificate checks (each page renders its own footer)
+src/app/(public)/public-footer-pages.test.tsx — Tests that each client page names its own workspace, and dead links name none
 
 ## src/app/(public)/f/[publicId]
 src/app/(public)/f/[publicId]/page.tsx — Public form page: state switch (404, closed, thank-you, link invalid, form)
@@ -611,6 +612,7 @@ src/app/(staff)/documents/esigning/[id]/_components/FixRecipientEmailForm.tsx �
 src/app/(staff)/documents/esigning/[id]/_components/SendEnvelopeButton.tsx — Sends a draft: checks it and gives the first signers their links
 src/app/(staff)/documents/esigning/[id]/_components/SendReminderButton.tsx — header Send reminder button
 src/app/(staff)/documents/esigning/[id]/_components/SignerPreviewCard.tsx — no eye icon; only the envelope name is bold
+src/app/(staff)/documents/esigning/[id]/_components/SignerRow.test.tsx — Tests that a signed signer's full name shows on hover
 src/app/(staff)/documents/esigning/[id]/_components/SignerRow.tsx — one signer: signature line, name, role and detail (actions are in the header "…")
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.tsx — no subtitle
 src/app/(staff)/documents/esigning/[id]/_components/SigningLinksCard.tsx — One Copy button per signer with a live link
@@ -745,6 +747,7 @@ src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quie
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.test.tsx — tests for DraftSavedNote
 
 ## src/app/(staff)/documents/esigning/new/_data
+src/app/(staff)/documents/esigning/new/_data/load-document-pickers.test.ts — Tests that a file with no category shows only its date
 src/app/(staff)/documents/esigning/new/_data/load-document-pickers.ts — The documents and companies the step 1 pickers offer
 src/app/(staff)/documents/esigning/new/_data/load-envelope-view.ts — fills sourceId, address, contactId and officerId from getEnvelope
 src/app/(staff)/documents/esigning/new/_data/load-prefill-company.ts — the company named in ?company= (readable, live; default or UUID id) so the wizard opens with it filled in
@@ -1083,6 +1086,7 @@ src/app/(staff)/documents/generated/[id]/_components/AddCommentForm.tsx — add-
 src/app/(staff)/documents/generated/[id]/_components/ArchiveToggleForm.tsx — Archive or Unarchive button
 src/app/(staff)/documents/generated/[id]/_components/CommentList.tsx — comments with status
 src/app/(staff)/documents/generated/[id]/_components/DocumentEditor.tsx — template editor in document mode with Save
+src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.test.tsx — Tests the spelling of the empty envelopes card
 src/app/(staff)/documents/generated/[id]/_components/DocumentEnvelopesCard.tsx — card renamed "E-signing envelopes"
 src/app/(staff)/documents/generated/[id]/_components/FinaliseForm.tsx — finalise button form
 src/app/(staff)/documents/generated/[id]/_components/GeneratedPdfPreview.tsx — client preview of PDF pages
@@ -1121,6 +1125,7 @@ src/app/(staff)/documents/generated/[id]/file/route.ts — PDF route (inline pre
 
 ## src/app/(staff)/documents/generated/_components
 src/app/(staff)/documents/generated/_components/GeneratedStatusChips.tsx — Component: generated status chips
+src/app/(staff)/documents/generated/_components/GeneratedTable.test.tsx — Tests that Signed on shows the signing date, not the finalized date
 src/app/(staff)/documents/generated/_components/GeneratedTable.tsx — The generated documents table. Each row opens the document; the list uses the page scroll
 
 ## src/app/(staff)/documents/generated/_lib
@@ -1160,6 +1165,7 @@ src/app/(staff)/documents/intake/actions/reject-proposal-action.ts — Reject al
 src/app/(staff)/documents/vault/page.tsx — passes the "…" filters menu to the queue table
 
 ## src/app/(staff)/documents/vault/[id]
+src/app/(staff)/documents/vault/[id]/page.test.tsx — Tests that an approved file's page reads Approved, also in the bin
 src/app/(staff)/documents/vault/[id]/page.tsx — "…" menu for bin, file facts in the History tab
 
 ## src/app/(staff)/documents/vault/[id]/_components
@@ -1205,6 +1211,7 @@ src/app/(staff)/documents/vault/[id]/file/_lib/build-vault-file-headers.test.ts 
 ## src/app/(staff)/documents/vault/_components
 src/app/(staff)/documents/vault/_components/VaultFilterFields.tsx — client category and company selects inside the popover
 src/app/(staff)/documents/vault/_components/VaultFilterForm.tsx — search and filter chips only
+src/app/(staff)/documents/vault/_components/VaultFoldersView.test.tsx — Tests the approved and pending labels in the client folders view
 src/app/(staff)/documents/vault/_components/VaultFoldersView.tsx — client folders view; the folders heading carries a "SharePoint mirroring comes after launch" tooltip
 src/app/(staff)/documents/vault/_components/VaultQueueTable.tsx — takes a `more` slot after Columns
 src/app/(staff)/documents/vault/_components/VaultRequestButton.tsx — drawer that picks a client and opens its Documents tab

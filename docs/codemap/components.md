@@ -12,6 +12,8 @@ src/components/auth/PasswordRules.tsx — Live password rule checklist
 
 ## src/components/public
 src/components/public/NotActiveCard.tsx — Plain card shown on a signing link that is not active (unknown, voided or expired)
+src/components/public/PublicFooter.test.tsx — Tests that the client page footer names the firm only when given one
+src/components/public/PublicFooter.tsx — Footer of client pages: Oakportal, then the workspace's firm name when the page knows it
 
 ## src/components/shell
 src/components/shell/AppShell.tsx — Staff frame: dock, top bar, tabs, content, Ask Score, search
@@ -406,6 +408,7 @@ src/components/ui/ClipName.tsx — A name inside a sentence, cut at about forty 
 src/components/ui/ClipName.test.tsx — Tests for ClipName (class, hover title, whole name kept)
 src/styles/names-records.test.ts — Tests the style rules for two-line company suggestions, the Preview hint, the drop-zone icon and the edit note line
 src/styles/narrow-layout.test.ts — Tests that the narrow-width and zoom rules are in the style sheets (cards, pinned dialog footers, bottom bar names, bell panel)
+src/styles/signline.test.ts — Tests that a script signature stays on one line inside its signature line
 src/components/ui/DataTable.test.tsx — Tests DataTable sorting, totals row, row link, sideways-scroll box and hover titles
 src/components/ui/SortHeader.tsx — A sortable column header: a link that opens the list in that column order, with an arrow
 src/components/ui/TotalsRow.tsx — The foot row of totals under a DataTable

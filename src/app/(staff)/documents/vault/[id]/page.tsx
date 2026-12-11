@@ -16,6 +16,7 @@ import { vaultFileKind } from "@/server/vault/vault-file-kind";
 import { VAULT_CONTACT_OPTION_CAP } from "@/server/vault/option-cap";
 import { listVaultContactOptions } from "@/server/vault/list-vault-contact-options";
 import { listVaultDocuments } from "@/server/vault/list-vault-documents";
+import { loadFinancialSummaries } from "@/server/vault/load-financial-summaries";
 import { queueStatusLabel } from "@/server/vault/queue-status-label";
 import type { PipelineStatus } from "@/generated/prisma/enums";
 import { VaultBinButton } from "./_components/VaultBinButton";
@@ -79,7 +80,9 @@ export default async function Page({ params, searchParams }: PageProps) {
     deleted: Boolean(doc.deletedAt),
     byHand: firstParam(query.financial) === "1",
   });
-  const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus);
+  // A binned file has no reading view, so its review state is read on its own.
+  const financialStatus = view?.reviewStatus ?? (doc.deletedAt ? (await loadFinancialSummaries(ctx, [doc.id])).get(doc.id)?.status : null);
+  const statusLabel = queueStatusLabel(processing.pipelineStatus as PipelineStatus, financialStatus);
   const headAction = pendingHeadAction({
     documentId: doc.id,
     pending: statusLabel === "Pending review",
