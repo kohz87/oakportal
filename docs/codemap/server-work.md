@@ -47,14 +47,14 @@ src/server/client-services/build-client-rule-row.ts — Builds the client rule r
 src/server/client-services/build-cycle-periods.test.ts — Tests for buildCyclePeriods
 src/server/client-services/build-cycle-periods.ts — Periods of a cadence from the service start, up to horizonEnd
 src/server/client-services/build-cycle-plan.ts — Plans the cycles and deadline occurrences a service should have
-src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts
+src/server/client-services/count-services-by-status.ts — Active, Paused and Ended counts, narrowed by search, family and company
 src/server/client-services/describe-variant-for-agent.ts — The active variant an agent proposes a service for, with its fee lines and a fingerprint of them
 src/server/client-services/end-service.ts — Ends a service on an end date
 src/server/client-services/generate-service-cycles.ts — Service: generates the cycles and deadlines of a client service
-src/server/client-services/get-services-roster.ts — Services page: one row per live company, one column per active service family, each cell the company's service in that family
+src/server/client-services/get-services-roster.ts — Services page: one row per live company (or the one picked), one column per active service family, each cell the company's service in that family
 src/server/client-services/hash-json.ts — SHA-256 of a JSON value, for evaluation and configuration hashes
 src/server/client-services/is-blank.ts — True for undefined, null and blank strings: a parameter with no usable value
-src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search and family match, for a column sort across pages
+src/server/client-services/list-service-sort-keys.ts — The sort keys of every service a status, search, family and company match, for a column sort across pages
 src/server/client-services/list-client-services.ts — Every live service of one company, newest start first, each with its rule summaries
 src/server/client-services/list-company-level-deadlines.ts — The service drawer's fallback: the client's unlinked open deadlines for an enabled rule of the service, matched like the table
 src/server/client-services/find-company-level-occurrences.ts — The open deadlines no service holds, for given companies and rules, earliest first; the one place the fallback is matched
@@ -519,7 +519,7 @@ src/server/tasks/build-task-status-proposal.ts — the one agent task-status pro
 src/server/client-services/billing-schedule.test.ts — Its test
 src/server/client-services/billing-schedule.ts — Whether a service has a billing schedule (Scheduled, none, not required) for the roster Billing cell
 src/server/client-services/roster-service-where.test.ts — Test for the roster where clause
-src/server/client-services/roster-service-where.ts — Where clause for roster status and search
+src/server/client-services/roster-service-where.ts — Where clause for roster status, search and company
 src/server/pipelines/assert-stage-settings-ready.ts — publish check: new stage types have their settings and the named form, service, member and role exist
 src/server/pipelines/find-missing-stage-settings.test.ts — tests findMissingStageSettings
 src/server/pipelines/find-missing-stage-settings.ts — what a form, request, approval, service or wait stage still needs before publishing

@@ -14,6 +14,11 @@ import { countContacts } from "@/server/contacts/count-contacts";
 import { listDuplicatePairs } from "@/server/contacts/list-duplicate-pairs";
 import { countListedContacts } from "@/server/contacts/count-listed-contacts";
 import { listContacts } from "@/server/contacts/list-contacts";
+import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
+import { clearCompanyScopeHref } from "../_shared/clear-company-scope-href";
+import { loadCompanyChoices } from "../_shared/load-company-choices";
+import { optionLabel } from "../_shared/option-label";
+import { readCompanyScope } from "../_shared/read-company-scope";
 import { loadIfPermitted } from "../companies/_lib/load-if-permitted";
 import { DuplicatePairRow } from "./duplicates/_components/DuplicatePairRow";
 import { duplicatePairsPreview } from "./_components/duplicate-pairs-preview";
@@ -35,13 +40,16 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   const contactType = typeParsed.success ? typeParsed.data : undefined;
   const page = readPage(params.page);
   const sort = readSort(params, CONTACT_SORT_KEYS);
-  const filter = { search: search || undefined, contactType };
-  const [found, matching, total, duplicates] = await Promise.all([
+  const companyId = await readCompanyScope(ctx);
+  const filter = { search: search || undefined, contactType, companyId };
+  const [found, matching, total, duplicates, companyChoices] = await Promise.all([
     listContacts(ctx, { ...filter, limit: LIST_LIMIT, page, sort }, { matchIdNumber: true }),
     countListedContacts(ctx, filter, { matchIdNumber: true }),
     countContacts(ctx),
     loadIfPermitted(() => listDuplicatePairs(ctx)),
+    companyId ? loadCompanyChoices(ctx, [companyId]) : null,
   ]);
+  const companyLabel = companyId ? optionLabel(companyChoices, companyId) : null;
   const rows: ContactListRow[] = found.map((row) => ({
     id: row.id,
     fullName: row.fullName,
@@ -56,7 +64,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
   if (search) query.set("q", search);
   if (contactType) query.set("type", contactType);
   const contactsHref = query.size ? "/contacts?" + query.toString() : "/contacts";
-  const subtitle = contactSubtitle(total, matching, Boolean(search || contactType));
+  const subtitle = contactSubtitle(total, matching, Boolean(search || contactType || companyId));
   const dupCount = duplicates?.length ?? 0;
   const preview = duplicatePairsPreview(duplicates ?? []);
 
@@ -78,6 +86,7 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           </>
         }
       />
+      {companyId && companyLabel ? <CompanyScopeChip label={companyLabel} next={withSort(contactsHref, sort)} /> : null}
       <section className="card">
         <ContactsTable
           rows={rows}
@@ -89,7 +98,8 @@ export default async function Page(props: { searchParams: Promise<{ q?: string |
           typeFilter={<ContactTypeChips search={search} contactType={contactType} />}
           sort={{ current: sort, baseHref: contactsHref, presorted: true }}
           searchText={search}
-          filterLabels={contactFilterLabels(contactType)}
+          filterLabels={[...(companyLabel ? [companyLabel] : []), ...contactFilterLabels(contactType)]}
+          clearHref={companyId ? clearCompanyScopeHref("/contacts") : "/contacts"}
         />
         <Pager page={page} pageSize={LIST_LIMIT} total={matching} baseHref={withSort(contactsHref, sort)} noun={["contact", "contacts"]} />
       </section>

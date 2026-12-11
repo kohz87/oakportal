@@ -6,7 +6,11 @@ import { readPage } from "@/lib/url/read-page";
 import { requireCtx } from "@/lib/auth/require-ctx";
 import { hasPermission } from "@/lib/permissions/has-permission";
 import { AppError, PermissionError } from "@/lib/errors";
+import { CompanyScopeChip } from "../_shared/CompanyScopeChip";
+import { clearCompanyScopeHref } from "../_shared/clear-company-scope-href";
 import { loadCompanyChoices } from "../_shared/load-company-choices";
+import { optionLabel } from "../_shared/option-label";
+import { readCompanyScope } from "../_shared/read-company-scope";
 import { loadServiceVariantOptions } from "../_shared/load-service-variant-options";
 import { getServiceOwner } from "@/server/client-services/get-service-owner";
 import { getServicesRoster } from "@/server/client-services/get-services-roster";
@@ -43,12 +47,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       subtitle="What each client has engaged the firm for; services create deadlines and billing"
     />
   );
+  const companyId = await readCompanyScope(ctx);
   // A column sort orders every matching service (not one page of companies), then pages the sorted services; only that page's rows are loaded in full.
   let sortedPage: { ids: string[]; total: number } | null = null;
   let roster: Awaited<ReturnType<typeof getServicesRoster>>;
   try {
-    sortedPage = search.sort ? await pageSortedServiceIds(ctx, search, search.sort, page, ROSTER_PAGE_SIZE) : null;
-    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page: sortedPage ? 1 : page, status: search.status ?? "active", q: search.q, family: search.family, serviceIds: sortedPage?.ids });
+    sortedPage = search.sort ? await pageSortedServiceIds(ctx, search, search.sort, page, ROSTER_PAGE_SIZE, companyId) : null;
+    roster = await getServicesRoster(ctx, { limit: ROSTER_PAGE_SIZE, page: sortedPage ? 1 : page, status: search.status ?? "active", q: search.q, family: search.family, serviceIds: sortedPage?.ids, companyId });
   } catch (err) {
     if (err instanceof AppError) {
       return (
@@ -60,7 +65,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     }
     throw err;
   }
-  const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx), loadServiceVariantOptions(ctx)]);
+  const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx, [companyId]), loadServiceVariantOptions(ctx)]);
+  const companyLabel = companyId ? optionLabel(companyOptions, companyId) : null;
   // Without a sort the rows are in company order; with one they follow the sorted page's ids.
   const byId = new Map(roster.serviceRows.map((row) => [row.id, row]));
   const ordered = sortedPage ? sortedPage.ids.flatMap((id) => byId.get(id) ?? []) : roster.serviceRows.filter((row) => !search.family || row.familyName === search.family);
@@ -75,6 +81,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         subtitle="What each client has engaged the firm for; services create deadlines and billing"
         actions={<AssignServiceDialog companies={companyOptions} variants={variantOptions} />}
       />
+      {companyId && companyLabel ? <CompanyScopeChip label={companyLabel} next={servicesHref(search, { service: undefined, page: undefined })} /> : null}
       <div className="tools">
         <div className="tools-l">
           <ServicesSwitches search={search} counts={roster.statusCounts} />
@@ -86,8 +93,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           rows={rows}
           showBilling={roster.showBilling}
           searchText={search.q ?? ""}
-          filterLabels={serviceFilterLabels(search)}
-          clearHref="/services"
+          filterLabels={[...(companyLabel ? [companyLabel] : []), ...serviceFilterLabels(search)]}
+          clearHref={companyId ? clearCompanyScopeHref("/services") : "/services"}
           canAssignOwner={canAssignOwner}
           sort={{ current: search.sort, baseHref: servicesHref(search, { service: undefined, page: undefined }), presorted: true }}
           archived={search.status === "archived"}

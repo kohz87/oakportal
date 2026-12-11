@@ -16,7 +16,7 @@ import { signedText, type EnvelopeListRow } from "./envelope-list-row";
 
 const COLUMNS: DataColumn<EnvelopeListRow>[] = [
   { key: "status", label: "Status", render: (row) => <StatusPill status={row.status} /> },
-  { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b> },
+  { key: "title", label: "Envelope", render: (row) => <b>{row.title}</b>, sub: (row) => row.matched },
   { key: "companyName", label: "Company", render: (row) => (row.companyName ? shortCompanyName(row.companyName) : <span className="mut">Ad hoc</span>) },
   { key: "signedCount", sortable: false, label: "Details", render: (row) => signedText(row) },
   { key: "sentAt", label: "Sent", render: (row) => row.sentText },

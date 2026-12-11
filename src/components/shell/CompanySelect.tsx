@@ -12,7 +12,7 @@ export interface CompanySelectProps {
   value: string;
 }
 
-/** Shows one company's records, or all of them. Type to search every company; arrow keys move, Enter or a click picks, Escape puts the current choice back. Only a pick changes anything: emptying the box to search does not. The choice is kept in a cookie and the Companies, Tasks, Deadlines and Billing lists show only that company. Names are shown in full, as the search results show them. */
+/** Shows one company's records, or all of them. Type to search every company; arrow keys move, Enter or a click picks, Escape puts the current choice back. Only a pick changes anything: emptying the box to search does not. The choice is kept in a cookie and the Companies, Tasks, Deadlines, Billing, E-signing, Services, Contacts and Generated documents lists show only that company. Names are shown in full, as the search results show them. */
 export function CompanySelect({ companies, value }: CompanySelectProps) {
   const router = useRouter();
 

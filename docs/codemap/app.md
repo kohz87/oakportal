@@ -501,7 +501,7 @@ src/app/(staff)/companies/bizfile/actions/upload-bizfile-action.ts — Stores th
 src/app/(staff)/companies/new/page.tsx — Add company page, with optional officers, shareholders and charges
 
 ## src/app/(staff)/contacts
-src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button
+src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button; limited to the header company, with its chip
 
 ## src/app/(staff)/contacts/[id]
 src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
@@ -590,7 +590,7 @@ src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence 
 src/app/(staff)/contacts/new/page.tsx — Add contact page
 
 ## src/app/(staff)/documents/esigning
-src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging; the SharePoint filing list above the tabs when copies are waiting or stuck
+src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck
 
 ## src/app/(staff)/documents/esigning/[id]
 src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; expiry as "Wed 9 Dec", Download signed PDF has no icon
@@ -646,9 +646,11 @@ src/app/(staff)/documents/esigning/[id]/artifacts/[artifactId]/file/route.ts —
 src/app/(staff)/documents/esigning/[id]/documents/[docId]/file/route.ts — Route handler for /documents/esigning/[id]/documents/[docId]/file
 
 ## src/app/(staff)/documents/esigning/_components
-src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes with a progress bar (width set through --w)
+src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes with a progress bar (width set through --w) and the search match line
+src/app/(staff)/documents/esigning/_components/EnvelopeMatchLine.tsx — The line under a card's title saying what the search matched
+src/app/(staff)/documents/esigning/_components/EnvelopeMatchLine.test.tsx — Tests the match line shows in the cards and table views
 src/app/(staff)/documents/esigning/_components/EsigningDropStrip.tsx — drop strip above the tabs; a dropped or chosen PDF opens New envelope with that file added
-src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — Component: esigning queue table
+src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — The envelope table; what a search matched shows under the title
 src/app/(staff)/documents/esigning/_components/EsigningMoreMenu.tsx — the list toolbar's "…": the saved views
 src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
 src/app/(staff)/documents/esigning/_components/EsigningTabs.tsx — Component: esigning tabs
@@ -1042,7 +1044,7 @@ src/app/(staff)/documents/generate/actions/load-request-contacts-action.ts — S
 src/app/(staff)/documents/generate/actions/start-generation-batch-action.ts — start-batch server action
 
 ## src/app/(staff)/documents/generated
-src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table
+src/app/(staff)/documents/generated/page.tsx — Generated documents list: search, status chips and the table, limited to the header company (not on a batch link)
 
 ## src/app/(staff)/documents/generated/[id]
 src/app/(staff)/documents/generated/[id]/page.tsx — Comments behind `?comments=1`, Rename/Archive in the "…" menu, Signed on and SharePoint filing state in Details

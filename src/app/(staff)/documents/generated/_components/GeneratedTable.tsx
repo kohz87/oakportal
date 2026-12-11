@@ -41,16 +41,20 @@ export interface GeneratedTableProps {
   statusFilter: string;
   /** The search text, so an empty result names it. */
   searchText: string;
+  /** The company the list is limited to, so an empty result names it. */
+  companyLabel?: string | null;
+  /** Where the empty result's Clear button leads; by default the plain list. */
+  clearHref?: string;
 }
 
 // The generated documents table. Each row opens the document; the Columns button chooses which columns show.
-export function GeneratedTable({ rows, toolbar, statusFilter, searchText }: GeneratedTableProps) {
+export function GeneratedTable({ rows, toolbar, statusFilter, searchText, companyLabel, clearHref = "/documents/generated" }: GeneratedTableProps) {
   const [visible, setVisible] = useColumnVisibility(TABLE_ID, OPTIONS, DEFAULT_KEYS);
   const { rows: sorted, sort } = useTableSort(rows, SORT_KEYS, (row, key) => (key === "status" ? humanizeEnum(row.status) : (row as unknown as Record<string, unknown>)[key]));
   const empty = describeEmpty({
     noun: "documents",
     search: searchText,
-    filters: statusFilter === "all" ? [] : ["Status: " + humanizeEnum(statusFilter)],
+    filters: [...(companyLabel ? [companyLabel] : []), ...(statusFilter === "all" ? [] : ["Status: " + humanizeEnum(statusFilter)])],
     firstRun: { title: "No generated documents yet", hint: "Generate documents from a template to see them here." },
   });
   return (
@@ -68,7 +72,7 @@ export function GeneratedTable({ rows, toolbar, statusFilter, searchText }: Gene
         rowHref={(row) => "/documents/generated/" + row.id}
         emptyText={empty.title}
         emptyHint={empty.hint}
-        emptyAction={<EmptyClear empty={empty} href="/documents/generated" />}
+        emptyAction={<EmptyClear empty={empty} href={clearHref} />}
       />
     </>
   );

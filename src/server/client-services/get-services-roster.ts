@@ -16,17 +16,18 @@ import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 // Paused, Ended, Archived) and the search, which matches company name, UEN or service name. When a status other than
 // Active or a search is on, only companies with a matching service are listed. Companies come a page at a time (limit per
 // page, from page 1); totalCompanies counts them all so the page can show a pager. With serviceIds, only those services and their
-// companies are read (the page of a column-sorted list).
+// companies are read (the page of a column-sorted list). With companyId, only that company and its services.
 export async function getServicesRoster(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(rosterSchema, input);
   await requirePermission(ctx, "services", "read");
   const scoped = getScopedDb(ctx);
   const byIds = args.serviceIds !== undefined;
   const filtered = byIds || args.status !== "active" || Boolean(args.q);
-  const serviceWhere = byIds ? { ...rosterServiceWhere(args.status, args.q), id: { in: args.serviceIds } } : rosterServiceWhere(args.status, args.q);
+  const serviceWhere = byIds ? { ...rosterServiceWhere(args.status, args.q, args.companyId), id: { in: args.serviceIds } } : rosterServiceWhere(args.status, args.q, args.companyId);
   // Only the companies of the page asked for are read, and only their services: when a status other than Active or a
   // search is on, the companies are those with a matching service (the database decides), a page at a time.
-  const companyWhere = filtered ? { deletedAt: null, clientServices: { some: serviceWhere } } : { deletedAt: null };
+  const oneCompany = args.companyId ? { id: args.companyId } : {};
+  const companyWhere = filtered ? { deletedAt: null, ...oneCompany, clientServices: { some: serviceWhere } } : { deletedAt: null, ...oneCompany };
   const [companies, totalCompanies, families] = await Promise.all([
     scoped.company.findMany({
       where: companyWhere,
@@ -74,7 +75,7 @@ export async function getServicesRoster(ctx: Ctx, input: unknown) {
       .map((s) => ({ id: s.id, companyId: s.companyId, companyName: company.get(s.companyId)!.name, uen: company.get(s.companyId)!.uen, serviceName: s.serviceName, familyName: s.familyName, status: s.status })),
   );
   const shownServices = services;
-  const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx, { q: args.q, family: args.family })]);
+  const [nextDays, statusCounts] = await Promise.all([loadNextDeadlineDays(ctx, shownServices.map((s) => s.id)), countServicesByStatus(ctx, { q: args.q, family: args.family, companyId: args.companyId })]);
   // One row per service for the Services table; warnings are the service's own, billing is the company's next.
   const serviceRows = shownServices
     .map((s) => {

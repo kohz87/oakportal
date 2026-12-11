@@ -36,6 +36,9 @@ tests/integration/auth.test.ts — sign-in, sessions, Argon2 sign-in and bcrypt 
 tests/integration/companies-crud.test.ts — Tests for the company services (contacts gate, owner membership, one-transaction update, deleted-company edits, BigInt cap, date round trip)
 tests/integration/company-stage-conflict.test.ts — integration tests for the stage change refusing a stale expected stage
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search
+tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
+tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope
+tests/integration/list-company-scope-pages.test.ts — Integration: those four pages read the header company and show its chip
 tests/integration/generated-document-filing.test.ts — generated documents filed to SharePoint: queueing on finalise, routes, nothing queued, no double queue, reopen, upload and large files, clashes, review, list, retry (and its relink audit), one-source rule
 tests/integration/generated-document-filing-review.test.ts — a stale filing that changed under the closing is lost, and Retry refuses then
 tests/integration/sharepoint-filing-review-fixes.test.ts — a company linked in another library, Retry of a closed filing (also when it is closed between Retry's read and write), Retry with SharePoint off, Retry moving a copy to another library, a worn-out filing, the list order and count, migrated filed copies, the envelope page rows
@@ -153,6 +156,7 @@ tests/integration/generation.test.ts — integration tests: batch, validation, c
 tests/integration/helpers/make-pdf-bytes.ts — builds a made-up PDF for tests
 tests/integration/helpers/make-png-bytes.ts — builds a PNG header for tests
 tests/integration/helpers/make-vault-user.ts — workspace, member and company fixture
+tests/integration/helpers/seed-two-company-lists.ts — one record per list for each of two companies, plus unlinked ones
 tests/integration/helpers/add-ai-connector.ts — An enabled default AI connector with one enabled model, for the workspace
 tests/integration/helpers/make-real-png.ts — A small, fully valid RGB PNG (solid colour) built in memory, so the image can be embedded in a PDF
 tests/integration/helpers/make-zip-bytes.ts — builds a zip for DOCX/XLSX test files
