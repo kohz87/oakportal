@@ -183,7 +183,7 @@ These are fixed. Every module follows them. Change them only by a decision recor
 - Filters live in the URL: tab, q, companyId, family (service family name), from and to (inclusive expected-date range, YYYY-MM-DD).
   They combine with AND with the tab's date rule, apply to the counts on every tab, and carry through to the CSV export.
   Malformed dates are dropped.
-- Services roster: status switch Active, Paused, Ended, Archived (URL param status) and a Families view (view=families); search covers company name, UEN and service name.
+- Services roster: status switch Active, Paused, Ended, All, with Archived in the "..." menu (URL param status), and family chips (URL param family); search covers company name, UEN and service name.
   Pipelines: Duplicate and Archive/Unarchive need tasks:create / tasks:update, each writes an audit row; archived pipelines leave pickers but keep serving existing tasks.
 
 ## 8c. Setup, bin, backups, connectors

@@ -1,6 +1,7 @@
 import type { Prisma, TaskStatus } from "@/generated/prisma/client";
 import { dueThisWeekRange } from "./due-this-week-range";
 import { overdueBefore } from "./overdue-before";
+import { OPEN_TASK_STATUSES } from "./open-task-statuses";
 import { escapeLike } from "@/lib/db/escape-like";
 
 export type QuickFilter = "mine" | "dueThisWeek" | "waitingOnClient" | "overdue";
@@ -19,8 +20,6 @@ export type TaskListFilters = {
   /** Only tasks still to do, unless a status is asked for. */
   open?: boolean;
 };
-
-const OPEN_TASK_STATUSES: TaskStatus[] = ["NOT_STARTED", "IN_PROGRESS", "PAUSED", "WAITING_ON_CLIENT", "FAILED"];
 
 // Builds the where clause for task lists and counts. Live tasks only. The scoped client adds workspaceId.
 export function buildTaskWhere(filters: TaskListFilters, now: Date, userId: string | null): Prisma.TaskWhereInput {

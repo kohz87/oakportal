@@ -6,6 +6,7 @@ import { resolveVisibleColumns, type ColumnOption } from "@/components/ui/resolv
 import { taskDrawerHref } from "../_lib/task-drawer-href";
 import type { TaskRowView } from "../_lib/to-task-view";
 import { TaskStageSegs } from "./TaskStageSegs";
+import { TaskDueValue } from "./TaskDueValue";
 
 const OPTIONS: ColumnOption[] = [
   { key: "companyName", label: "Company", required: true },
@@ -26,18 +27,18 @@ const ALL_COLUMNS: DataColumn<TaskRowView>[] = [
     label: "Stage",
     render: (row) => (
       <>
-        <TaskStageSegs position={row.stagePosition} completed={row.status === "COMPLETED"} status={row.status} />
+        <TaskStageSegs position={row.stagePosition} total={row.stageCount} completed={row.status === "COMPLETED"} status={row.status} />
         <span className="mut">{row.stageLabel}</span>
       </>
     ),
   },
   { key: "ownerName", label: "Owner" },
-  { key: "dueLabel", label: "Due", width: "nowrap" },
+  { key: "dueLabel", label: "Due", width: "nowrap", render: (row) => <TaskDueValue dueLabel={row.dueLabel} overdue={row.overdue} /> },
   { key: "latest", label: "Latest", sortable: false },
 ];
 
 // Relative column widths: they keep their place when a filter leaves no rows.
-const COLUMN_WIDTHS = { companyName: 20, title: 24, statusLabel: "10.5rem", stageLabel: 18, ownerName: 14, dueLabel: "8.5rem", latest: 20 };
+const COLUMN_WIDTHS = { companyName: 20, title: 20, statusLabel: "10.5rem", stageLabel: 24, ownerName: 14, dueLabel: "11.5rem", latest: 20 };
 
 export interface TaskTableProps {
   rows: TaskRowView[];

@@ -1,7 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/components/ui", () => ({ Card: ({ children }: { children: React.ReactNode }) => <section>{children}</section> }));
+vi.mock("@/components/ui", () => ({
+  Card: ({ title, subtitle, children }: { title: React.ReactNode; subtitle?: React.ReactNode; children: React.ReactNode }) => (
+    <section>
+      <h2>{title}</h2>
+      <span>{subtitle}</span>
+      {children}
+    </section>
+  ),
+}));
 import { parseDeadlineSearch } from "../_lib/parse-deadline-search";
 import { DeadlineCalendarView } from "./DeadlineCalendarView";
 
@@ -35,5 +43,15 @@ describe("DeadlineCalendarView on a phone", () => {
     expect(html).toContain('class="cal-day today" title="Today" aria-current="date"');
     expect(html).toContain('class="cal-day hol" title="Christmas Day"');
     expect(html.match(/aria-current="date"/g)).toHaveLength(1);
+  });
+
+  it("does not repeat the month when the month links already show it", () => {
+    const card = (monthInNav: boolean) =>
+      renderToStaticMarkup(
+        <DeadlineCalendarView data={{ days: [], truncated: false }} months={["2026-12"]} search={parseDeadlineSearch({})} holidays={new Map()} todayKey="2026-12-01" monthInNav={monthInNav} />,
+      );
+    expect(card(true)).not.toContain("December 2026");
+    expect(card(true)).toContain("<h2>Singapore business calendar</h2>");
+    expect(card(false)).toContain("<h2>December 2026</h2>");
   });
 });

@@ -12,11 +12,11 @@ import { listDeadlinesSchema } from "./schemas";
 import { sgToday } from "@/lib/deadlines/sg-today";
 import { storedDayKey } from "@/lib/deadlines/stored-day-key";
 
-// A sort on a company or status (not real columns) needs the whole list in order, so up to this many matches (earliest due first)
+// A sort on a company or status (not real columns) needs the whole list in order, so up to this many matches (open first, then earliest due)
 // are loaded and sorted in memory. Due date, period and filing sort in the database and page there.
 export const DEADLINE_SORT_LOAD_CAP = 5000;
 
-// Table view: one page of occurrences, earliest due first unless args.sort names a column. matched is the real number of matches;
+// Table view: one page of occurrences, open ones first and then earliest due, unless args.sort names a column. matched is the real number of matches;
 // total is what the pager pages over (the same, unless an in-memory sort cut the list at the cap, then capped is true).
 export async function listDeadlines(ctx: Ctx, input: unknown) {
   const args = parseOrThrow(listDeadlinesSchema, input);
@@ -28,7 +28,8 @@ export async function listDeadlines(ctx: Ctx, input: unknown) {
   const [found, matched] = await Promise.all([
     scoped.deadlineOccurrence.findMany({
       where,
-      orderBy: dbOrder ?? [{ operativeDueDate: "asc" }, { id: "asc" }],
+      // Status sorts in the enum's declared order, so OPEN comes before filed, waived and cancelled.
+      orderBy: dbOrder ?? [{ status: "asc" }, { operativeDueDate: "asc" }, { id: "asc" }],
       ...(inMemory ? { take: DEADLINE_SORT_LOAD_CAP } : { skip: (args.page - 1) * args.limit, take: args.limit }),
     }),
     scoped.deadlineOccurrence.count({ where }),

@@ -44,7 +44,7 @@ export async function DeadlineCalendarSection({ ctx, search, query, todayKey }: 
     <>
       {ranged ? null : <DeadlineCalendarNav search={search} month={month} todayMonth={todayMonth} />}
       <DeadlineOverdueStrip count={overdue?.total ?? 0} search={search} />
-      <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} holidays={holidays} todayKey={todayKey} />
+      <DeadlineCalendarView data={data} months={monthKeysIn(range)} search={search} holidays={holidays} todayKey={todayKey} monthInNav={!ranged} />
     </>
   );
 }

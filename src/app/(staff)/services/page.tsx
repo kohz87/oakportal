@@ -70,6 +70,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     throw err;
   }
   const [companyOptions, variantOptions] = await Promise.all([loadCompanyChoices(ctx, [companyId]), loadServiceVariantOptions(ctx)]);
+  // Clearing a search or filter in the Archived view stays in it.
+  const listBase = search.status === "archived" ? "/services?status=archived" : "/services";
   const companyLabel = companyId ? optionLabel(companyOptions, companyId) : null;
   // Without a sort the rows are in company order; with one they follow the sorted page's ids.
   const byId = new Map(roster.serviceRows.map((row) => [row.id, row]));
@@ -101,7 +103,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           showBilling={roster.showBilling}
           searchText={search.q ?? ""}
           filterLabels={[...(companyLabel ? [companyLabel] : []), ...serviceFilterLabels(search)]}
-          clearHref={companyId ? clearCompanyScopeHref("/services") : "/services"}
+          clearHref={companyId ? clearCompanyScopeHref(listBase) : listBase}
           canAssignOwner={canAssignOwner}
           sort={{ current: search.sort, baseHref: servicesHref(search, { service: undefined, page: undefined }), presorted: true }}
           archived={search.status === "archived"}

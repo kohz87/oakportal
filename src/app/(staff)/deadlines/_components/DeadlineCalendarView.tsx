@@ -17,17 +17,19 @@ export interface DeadlineCalendarViewProps {
   /** Public holidays of the business calendar, by day key. */
   holidays: ReadonlyMap<string, string>;
   todayKey: string;
+  /** The month links above already name the one month on show, so its card does not repeat it. */
+  monthInNav?: boolean;
 }
 
 // One month card per month. A day shows up to two filing chips and "+N more"; a day with one deadline opens its drawer,
 // a day with more opens the table for that day. Holidays are shaded and named (the name wraps, and is also the day's hover text); today is outlined.
-export function DeadlineCalendarView({ data, months, search, holidays, todayKey }: DeadlineCalendarViewProps) {
+export function DeadlineCalendarView({ data, months, search, holidays, todayKey, monthInNav = false }: DeadlineCalendarViewProps) {
   const byDay = new Map(data.days.map((entry) => [entry.day, entry]));
   return (
     <div className="grid min-420">
       {data.truncated ? <p className="foot-note">Only the first 5,000 deadlines in this range are counted.</p> : null}
       {months.map((month) => (
-        <Card key={month} title={monthLabel(month)} subtitle="Singapore business calendar">
+        <Card key={month} title={monthInNav ? "Singapore business calendar" : monthLabel(month)} subtitle={monthInNav ? undefined : "Singapore business calendar"}>
           <div className="cal-grid">
             {WEEKDAYS.map((weekday) => (
               <span key={weekday} className="cal-wd">{weekday}</span>

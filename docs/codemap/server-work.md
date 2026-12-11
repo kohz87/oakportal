@@ -108,7 +108,7 @@ src/server/deadlines/get-deadline.ts — One occurrence with its names, timing a
 src/server/deadlines/group-deadline-calendar.ts — One entry per due day, earliest first
 src/server/deadlines/group-deadline-matrix.ts — Groups deadlines into matrix rows and cells
 src/server/deadlines/group-deadline-workload.ts — Open deadlines per owner per week
-src/server/deadlines/list-deadlines.ts — Table view: one page of occurrences, earliest due first
+src/server/deadlines/list-deadlines.ts — Table view: one page of occurrences, open ones first, then earliest due
 src/server/deadlines/load-deadline-rows-in-range.ts — Rows for the matrix, calendar and workload views
 src/server/deadlines/load-linked-tasks.ts — The open task (not completed or cancelled) linked to each deadline, with its current stage, so a list can show progress
 src/server/deadlines/matrix-cell-status.ts — Overdue, due soon or upcoming status of a matrix cell
@@ -554,6 +554,10 @@ src/server/tasks/stages/sync-linked-stages.ts — job catch-up for form and docu
 src/server/tasks/stages/record-agent-stage-report.ts — Records Score's DONE report on the current Agent step stage ("Score reported done"); never completes it
 src/server/tasks/stages/confirm-agent-stage-report.ts — A person confirms Score's done report and completes the Agent step stage through the normal path, audited
 src/server/tasks/count-tasks-by-pipeline.ts — Grouped open and total task counts per pipeline over all matching tasks, for the board chips
+src/server/tasks/default-task-title.ts — The format of the title given to a task created without one
+src/server/tasks/is-task-overdue.test.ts — Tests which tasks count as overdue
+src/server/tasks/is-task-overdue.ts — Says whether a task is overdue, by the same rule as the Overdue filter
+src/server/tasks/open-task-statuses.ts — The statuses of a task that is still to do
 src/server/fx/fx-rates.invariants.test.ts — Rate arithmetic invariants: rounding, scaled text, inverse rate, manual rate form
 src/server/tasks/state-machines.invariants.test.ts — State machine invariants for tasks and document requests, deadline timing, request expiry and rate age
 

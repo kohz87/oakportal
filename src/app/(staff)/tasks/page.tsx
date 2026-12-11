@@ -76,7 +76,8 @@ export default async function Page({ searchParams }: PageProps) {
     loadPipelineChoices(ctx),
     boardPick.pipelineId ? listBoardStages(ctx, { pipelineId: boardPick.pipelineId }) : Promise.resolve([]),
   ]);
-  const rows = list.rows.map((row) => toTaskView(row));
+  const now = new Date();
+  const rows = list.rows.map((row) => toTaskView(row, now));
   const companyOptions: SelectOption[] | null = companies;
   const ownerOptions: SelectOption[] = members.map((member) => ({ value: member.id, label: member.name }));
   // Only a company that is in the dropdown can be preselected (a stale or unreadable one would show no option).
