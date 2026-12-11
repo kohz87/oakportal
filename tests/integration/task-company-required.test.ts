@@ -5,7 +5,7 @@ import { createTask } from "@/server/tasks/create-task";
 import { createTaskProposalTool } from "@/server/mcp/tools/create-task-proposal";
 import { createTaskSchema } from "@/server/tasks/schemas";
 
-// A task needs a title and a company, unless the person (or agent) says on purpose that it is an internal task.
+// A task needs a company, unless the person (or agent) says on purpose that it is an internal task.
 describe("a task needs a company or an explicit internal choice", () => {
   it("refuses a task with neither a company nor internal, with the message on the company field", () => {
     const result = createTaskSchema.safeParse({ title: "Tidy the drive" });
@@ -19,8 +19,8 @@ describe("a task needs a company or an explicit internal choice", () => {
     expect(createTaskSchema.safeParse({ title: "C", internal: false }).success).toBe(false);
   });
 
-  it("still needs a title", () => {
-    expect(createTaskSchema.safeParse({ title: "  ", internal: true }).success).toBe(false);
+  it("does not need a title (the service names the task)", () => {
+    expect(createTaskSchema.safeParse({ title: "  ", internal: true }).success).toBe(true);
   });
 
   it("is enforced in the service and in the agent tool, not only in the form", async () => {

@@ -17,9 +17,9 @@ describe("auditTileHref", () => {
     expect(auditTileHref({ channel: "CLIENT_LINK" }, since)).toBe("/setup/audit?channel=CLIENT_LINK&from=2026-12-01");
   });
 
-  it("uses the Singapore day of the 24-hour cut-off for the failed-logins tile", () => {
-    expect(auditTileHref({ action: "SIGN_IN_FAILED" }, new Date("2026-11-30T09:00:00+08:00"))).toBe(
-      "/setup/audit?action=SIGN_IN_FAILED&from=2026-11-30",
+  it("opens exactly one Singapore day for the failed-logins tile", () => {
+    expect(auditTileHref({ action: "SIGN_IN_FAILED", to: "2026-12-01" }, since)).toBe(
+      "/setup/audit?action=SIGN_IN_FAILED&from=2026-12-01&to=2026-12-01",
     );
   });
 });

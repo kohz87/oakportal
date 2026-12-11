@@ -32,7 +32,7 @@ export interface NewTaskFormProps {
 
 const SHOWN_KEYS = ["title", "companyId"];
 
-// Create task form: a title, a company (or the explicit choice of none), the pipeline, owner and due date. The priority
+// Create task form: an optional title, a company (or the explicit choice of none), the pipeline, owner and due date. The priority
 // starts at Medium and can be edited on the task's page. Without a pipeline the task is an ad hoc task. A failed save
 // keeps everything typed and shows each message under its field; a saved task shows a "Task created" toast.
 export function NewTaskForm({ companies, owners, pipelines, defaultPipelineId, defaultCompanyId, defaultOwnerId, fixedCompany, onDone, onCancel }: NewTaskFormProps) {
@@ -52,8 +52,8 @@ export function NewTaskForm({ companies, owners, pipelines, defaultPipelineId, d
   return (
     <form {...formProps} className="svc-form">
       <FormSummary state={state} shownKeys={fixedCompany ? SHOWN_KEYS.filter((key) => key !== "companyId") : SHOWN_KEYS} />
-      <Field label="Title">
-        <CountedTextInput name="title" limit={300} required autoComplete="off" />
+      <Field label="Title (optional)">
+        <CountedTextInput name="title" limit={300} placeholder="Filled in for you if left empty" autoComplete="off" />
         <FieldMessages name="title" messages={errors.title} />
       </Field>
       {fixedCompany ? (

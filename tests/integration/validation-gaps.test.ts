@@ -62,10 +62,10 @@ afterAll(async () => {
 });
 
 describe("Create task", () => {
-  it("needs a title and a company, and creates nothing without them", async () => {
+  it("needs a company, and creates nothing without one", async () => {
     const before = await db.task.count({ where: { workspaceId } });
     const result = await createTaskAction(null, form({ title: "", companyId: "" }));
-    expect(result).toMatchObject({ ok: false, fieldErrors: { title: expect.any(Array), companyId: expect.any(Array) } });
+    expect(result).toMatchObject({ ok: false, fieldErrors: { companyId: expect.any(Array) } });
     expect(await db.task.count({ where: { workspaceId } })).toBe(before);
   });
 

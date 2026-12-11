@@ -9,6 +9,22 @@ vi.mock("../actions/create-task-action", () => ({ createTaskAction: vi.fn() }));
 vi.mock("../../_shared/search-company-options-action", () => ({ searchCompanyOptionsAction: vi.fn() }));
 
 describe("NewTaskForm", () => {
+  // The two entry points: the Tasks list picks a company, a company's page has it filled in.
+  it.each([
+    ["the Tasks list", { companies: [{ value: "c1", label: "Kopi Lane Holdings" }] }],
+    ["a company's page", { companies: null, fixedCompany: { id: "c1", name: "Kopi Lane Holdings" } }],
+  ])("leaves the title optional when opened from %s", (_name, entry) => {
+    const html = renderToStaticMarkup(
+      <ToastProvider>
+        <NewTaskForm {...entry} owners={[]} pipelines={[]} defaultPipelineId="" onDone={() => {}} onCancel={() => {}} />
+      </ToastProvider>,
+    );
+    const title = html.match(/<input[^>]*name="title"[^>]*>/)?.[0] ?? "";
+    expect(html).toContain("Title (optional)");
+    expect(title).toContain("Filled in for you if left empty");
+    expect(title).not.toContain("required");
+  });
+
   it("preselects the pipeline version by id and describes the chosen pipeline", () => {
     const html = renderToStaticMarkup(
       <ToastProvider>

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countFailedSignIns } from "@/server/audit-log/count-failed-sign-ins";
 import { listAuditLog } from "@/server/audit-log/list-audit-log";
 import Page from "./page";
 
@@ -22,7 +23,7 @@ async function render(params: Record<string, string>): Promise<string> {
 }
 
 beforeEach(() => {
-  // Wednesday 11 Dec 2026, 10:00 in Singapore: the month starts on 1 Dec and the last 24 hours start on 10 Dec.
+  // Wednesday 11 Dec 2026, 10:00 in Singapore: the month starts on 1 Dec.
   vi.useFakeTimers({ now: new Date("2026-12-11T10:00:00+08:00") });
 });
 
@@ -36,10 +37,18 @@ describe("audit page", () => {
     expect(html).toContain('href="/setup/audit?from=2026-12-01"');
     expect(html).toContain('href="/setup/audit?channel=MCP&amp;from=2026-12-01"');
     expect(html).toContain('href="/setup/audit?channel=CLIENT_LINK&amp;from=2026-12-01"');
-    expect(html).toContain('href="/setup/audit?action=SIGN_IN_FAILED&amp;from=2026-12-10"');
+    expect(html).toContain('href="/setup/audit?action=SIGN_IN_FAILED&amp;from=2026-12-11&amp;to=2026-12-11"');
     expect(html).toContain("Filtered by");
     expect(html).toContain("Person: Mei");
-    expect(html).toContain("Last 24 hours");
+    expect(html).toContain("Today, Singapore time");
+  });
+
+  it("counts failed logins from the start of today in Singapore, not the last 24 hours", async () => {
+    // 00:30 in Singapore is still the day before in UTC.
+    vi.setSystemTime(new Date("2026-12-11T00:30:00+08:00"));
+    const html = await render({});
+    expect(countFailedSignIns).toHaveBeenLastCalledWith(expect.anything(), new Date("2026-12-11T00:00:00+08:00"));
+    expect(html).toContain('href="/setup/audit?action=SIGN_IN_FAILED&amp;from=2026-12-11&amp;to=2026-12-11"');
   });
 
   it("names the active filters when a search matches no entries", async () => {

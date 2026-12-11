@@ -23,7 +23,8 @@ export const failTaskSchema = z
   .strict();
 
 export const createTaskSchema = z.object({
-  title: z.string().trim().min(1).max(300),
+  // Left out or empty, the service names the task "Pipeline - Company".
+  title: z.string().trim().max(300).optional(),
   description: descriptionSchema.nullable().optional(),
   companyId: idSchema.nullable().optional(),
   ownerId: idSchema.nullable().optional(),
