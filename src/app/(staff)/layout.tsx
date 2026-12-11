@@ -13,6 +13,7 @@ import { isScoreConnected } from "@/server/home/is-score-connected";
 import { listNotifications } from "@/server/shell/list-notifications";
 import { loadScoreBaseUrl } from "@/server/score/load-score-base-url";
 import { loadDockBadges } from "./_shared/load-dock-badges";
+import { loadNewMenuItems } from "./_shared/load-new-menu-items";
 import { loadShellCompanies } from "./_shared/load-shell-companies";
 import { readShellCookies } from "./_shared/read-shell-cookies";
 import { searchPaletteAction } from "./actions/search-palette-action";
@@ -39,7 +40,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
   if (!loaded) redirect("/login?expired=1");
   const { user } = loaded;
   const shellCookies = await readShellCookies();
-  const [memberships, badges, connectedScore, canSetUpScore, canConnectScore, scoreBaseUrl, shellCompanies, notifications, savedConversations] = await Promise.all([
+  const [memberships, badges, connectedScore, canSetUpScore, canConnectScore, scoreBaseUrl, shellCompanies, notifications, savedConversations, newItems] = await Promise.all([
     listWorkspacesForUser(user.id),
     loadDockBadges(ctx),
     isScoreConnected(ctx),
@@ -49,6 +50,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
     loadShellCompanies(ctx, shellCookies.companyId),
     listNotifications(ctx),
     hasSavedConversations(ctx),
+    loadNewMenuItems(ctx),
   ]);
   const appVersion = getBuildInfo().version;
   const current = memberships.find((m) => m.workspaceId === workspaceId);
@@ -64,6 +66,7 @@ export default async function StaffLayout({ children }: Readonly<{ children: Rea
       notifications={notifications}
       notificationScope={user.id + ":" + workspaceId}
       signOut={signOutAction}
+      newItems={newItems}
       searchAction={searchPaletteAction}
       connectedScore={connectedScore}
       canSetUpScore={canSetUpScore}

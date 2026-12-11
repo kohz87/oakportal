@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ActiveFilterChips, ButtonLink, describeEmpty, EmptyClear, EmptyState, InlineSearch, PageHead, Pager, withSort, type SelectOption } from "@/components/ui";
 import { readSort } from "@/lib/sort/read-sort";
@@ -24,6 +25,7 @@ import { OutsideEngagementCard } from "./_components/OutsideEngagementCard";
 import { CompanyScopeChip } from "../../_shared/CompanyScopeChip";
 import { optionLabel } from "../../_shared/option-label";
 import { readCompanyScope } from "../../_shared/read-company-scope";
+import { billingAllCompaniesHref } from "./_lib/billing-all-companies-href";
 import { billingClearHref } from "./_lib/billing-clear-href";
 import { billingFilterItems } from "./_lib/billing-filter-items";
 import { billingParams } from "./_lib/billing-href";
@@ -49,7 +51,11 @@ export default async function Page({ searchParams }: PageProps) {
   const parsed = readBillingFilter(params);
   const rangeMessage = billingRangeMessage(params);
   const ctx = await requireCtx();
-  const filter = { ...parsed, companyId: parsed.companyId ?? (await readCompanyScope(ctx)) };
+  const scopeId = await readCompanyScope(ctx);
+  // "All companies" in the filter also clears the top-bar company, or the page would fall back to it.
+  const clearScope = billingAllCompaniesHref(params, scopeId);
+  if (clearScope) redirect(clearScope);
+  const filter = { ...parsed, companyId: parsed.companyId ?? scopeId };
   if (!(await hasPermission(ctx, "billing", "read"))) {
     return <EmptyState title="You cannot see billing" description="Ask an administrator for billing access." />;
   }

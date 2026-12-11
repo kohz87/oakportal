@@ -24,3 +24,17 @@ describe("BizfileUploadScreen", () => {
     expect(html).toContain("Claude");
   });
 });
+describe("BizfileUploadScreen with a top-bar company", () => {
+  it("names the company the file is for", () => {
+    const html = renderToStaticMarkup(<BizfileUploadScreen companies={companies} scopeCompanyId="c1" canChooseModel={false} />);
+    expect(html).toContain("For Kopi Lane Holdings Pte. Ltd. · change it in the top bar");
+    expect(html).toContain('form="bizfile-form" name="companyId" value="c1"');
+  });
+  it("asks for the company when the top-bar one is not among the choices", () => {
+    const html = renderToStaticMarkup(<BizfileUploadScreen companies={companies} scopeCompanyId="gone" canChooseModel={false} />);
+    expect(html).not.toContain("undefined ·");
+    expect(html).not.toContain("change it in the top bar");
+    expect(html).not.toContain('value="gone"');
+    expect(html).toContain("Choose a company");
+  });
+});

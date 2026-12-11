@@ -51,7 +51,12 @@ src/app/(staff)/_shared/read-form-text.test.ts — Tests for readFormText
 src/app/(staff)/_shared/read-form-text.ts — The trimmed text of one form field; "" when the field is missing or is not text
 src/app/(staff)/_shared/read-optional-text.test.ts — Tests for readOptionalText
 src/app/(staff)/_shared/read-optional-text.ts — The trimmed text of an optional field, or null when it is blank
-src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company) for the staff layout
+src/app/(staff)/_shared/read-shell-cookies.ts — reads the picked-company cookie (op_company), imported UUID ids included, for the staff layout and pages
+src/app/(staff)/_shared/load-new-menu-items.test.ts — Tests for loadNewMenuItems
+src/app/(staff)/_shared/load-new-menu-items.ts — the New menu entries this person has the create permissions for
+src/app/(staff)/_shared/parse-company-cookie.test.ts — Tests for parseCompanyCookie
+src/app/(staff)/_shared/parse-company-cookie.ts — the company id the op_company cookie names, or null
+src/app/(staff)/_shared/read-shell-cookies.test.ts — Tests that an imported UUID company stays picked
 src/app/(staff)/_shared/revalidate-work.ts — Refreshes both work screens after any write, because a deadline change can touch a service and the reverse
 src/app/(staff)/_shared/use-menu-confirm.ts — Hook for menu items: ask() closes the menu and opens the confirmation
 src/app/(staff)/_shared/zero-on-error.ts — runs a count loader and returns 0 on failure

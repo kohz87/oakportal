@@ -19,12 +19,14 @@ import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { applySavedRecipientIds } from "../_lib/apply-saved-recipient-ids";
 import { defaultEnvelopeTitle } from "../_lib/default-title";
 import { defaultWording } from "../_lib/default-wording";
+import { ESIGNING_LIST_HREF } from "../_lib/esigning-list-href";
 import { fieldInputs } from "../_lib/field-inputs";
 import { recipientInputs } from "../_lib/payload-inputs";
 import { restoreDeletedField } from "../_lib/restore-deleted-field";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
 import { stripExtension } from "../_lib/strip-extension";
+import { wizardResumeHref } from "../_lib/wizard-resume-href";
 import type { CopyVisibility, WizardDocument, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { saveSignersStep } from "./save-signers-step";
 import type { WizardControls } from "./wizard-controls";
@@ -34,10 +36,11 @@ export interface WizardControlsInput {
   pickers: DocumentPickers;
   prefill: PrefillSource | null;
   notice?: string | null;
+  backHref?: string;
 }
 
 // Holds the wizard state and runs each step's saves. Every forward step saves through a server action first.
-export function useWizardControls({ initial, pickers, prefill, notice = null }: WizardControlsInput): WizardControls {
+export function useWizardControls({ initial, pickers, prefill, notice = null, backHref = ESIGNING_LIST_HREF }: WizardControlsInput): WizardControls {
   const router = useRouter();
   const [state, setState] = useState<WizardState>(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -55,7 +58,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null }: 
 
   // Resume through the URL once a draft exists, so a refresh reopens it.
   function resumeWith(envelopeId: string) {
-    if (!state.envelopeId) router.replace("/documents/esigning/new?envelope=" + envelopeId, { scroll: false });
+    if (!state.envelopeId) router.replace(wizardResumeHref(envelopeId, backHref), { scroll: false });
   }
 
   function adopt(envelopeId: string, document: WizardDocument, companyId: string | null, companyName: string | null, name: string) {
