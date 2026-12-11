@@ -20,7 +20,7 @@ src/components/shell/CompanySelect.tsx — Top-bar company picker (full names); 
 src/components/shell/sort-company-options.ts — sortCompanyOptions(): companies A to Z by name for the company selector
 src/components/shell/sort-company-options.test.ts — Tests for sortCompanyOptions (A to Z, capitals ignored, steady order)
 src/components/shell/Dock.tsx — Left section dock (icon and label, no collapse control, as in the mockup) / mobile bottom bar; lit by dockSection (profile pages light nothing); a badge may give its own link
-src/components/shell/Dock.test.tsx — Tests that the dock follows a badge's link
+src/components/shell/Dock.test.tsx — Tests that the dock follows a badge's link, and where the Work badge goes for late tasks, filings and both
 src/components/shell/NewMenu.tsx — "New" dropdown in the top bar with the entries this person may create; hidden when there are none
 src/components/shell/NewMenu.test.tsx — Tests that the New button hides with nothing to create
 src/components/shell/Notifications.tsx — bell with an unread count badge and a popover; items and "Mark all as read" are remembered as read in this browser, per person and workspace

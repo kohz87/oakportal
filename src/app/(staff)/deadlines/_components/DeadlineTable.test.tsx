@@ -51,10 +51,10 @@ describe("DeadlineTable action", () => {
     expect(html).not.toContain("Record filing");
   });
 
-  it("says the client files it, not to record a filing", () => {
-    const html = renderRow({ filingResponsibility: "CLIENT" });
-    expect(html).toContain("The client files this");
-    expect(html).toMatch(/<a href="[^"]*deadline=d1"[^>]*>Open<\/a>/);
+  it.each(["CLIENT", "EXTERNAL_PROVIDER"])("offers Confirm filed for a deadline whose filer is %s", (filingResponsibility) => {
+    const html = renderRow({ filingResponsibility });
+    expect(html).toMatch(/<a href="[^"]*deadline=d1"[^>]*>Confirm filed<\/a>/);
+    expect(html).not.toContain(">Open<");
     expect(html).not.toContain("Record filing");
   });
 

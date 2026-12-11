@@ -1466,7 +1466,7 @@ src/server/generation/wrap-document-html.ts — wraps a body in the printable HT
 src/server/intake/appliers/agent-write-field-keys.ts — field keys for the five new proposal types
 src/server/intake/appliers/apply-company-officer.ts — applies accepted officer role and cessation as the approver; refuses if the officer changed
 src/server/intake/appliers/apply-contact-merge.ts — merges as the approver (idempotency key = proposal id); refuses on a changed contact
-src/server/intake/appliers/apply-deadline-filed.ts — closes the deadline as the approver; needs status and proof accepted; refuses if not open or the due day moved
+src/server/intake/appliers/apply-deadline-filed.ts — closes the deadline as the approver; needs status and proof accepted; refuses if not open or the due day moved; records a client or outside-firm filer in the proof note
 src/server/intake/appliers/apply-task-owner.ts — applies an accepted owner as the approver; refuses if the owner changed
 src/server/intake/appliers/apply-task-status.ts — applies an accepted status change as the approver; refuses on a stale status or stages
 src/server/intake/appliers/assert-contacts-unchanged.ts — refuses if a contact was removed or changed since the proposal

@@ -1,5 +1,6 @@
 import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
+import { filedByNote } from "@/lib/deadlines/filed-by-note";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
@@ -39,7 +40,7 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
         status: "COMPLETED",
         completedAt: now,
         completedById: ctx.userId,
-        closedProofNote: data.proofNote ?? null,
+        closedProofNote: filedByNote(before.filingResponsibility, before.filingProviderName, data.proofNote),
         closedProofFileId: data.proofFileId ?? null,
       },
     });
@@ -51,7 +52,7 @@ export async function closeDeadline(ctx: Ctx, input: unknown) {
       resourceId: row.id,
       summary: "Marked " + row.milestoneKey + " deadline as filed with proof",
       before: { status: before.status },
-      after: { status: row.status, closedProofFileId: row.closedProofFileId, hasProofNote: Boolean(row.closedProofNote) },
+      after: { status: row.status, closedProofFileId: row.closedProofFileId, hasProofNote: Boolean(data.proofNote) },
     });
     return row;
   });

@@ -152,7 +152,7 @@ describe("overdue deadlines say the next step, not 'file it'", () => {
     const lines = signals.warningsByService.get(serviceId) ?? [];
     const line = lines.find((text) => text.startsWith("4 overdue deadlines"));
     expect(line).toBeDefined();
-    expect(line).toBe("4 overdue deadlines (1 filed by the client, 1 to check the financial period, 1 to record or waive)");
+    expect(line).toBe("4 overdue deadlines (1 to check the financial period, 1 to confirm filed, 1 to record or waive)");
     expect(await countOverdueDeadlines(ctx)).toBe(4);
   });
 });
