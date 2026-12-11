@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixes from an outside QA report: picking a company in the top bar now works for companies imported from Oakcloud, and E-signing, Services, Contacts, Generated documents and Agreements follow it; starting signing from a company keeps the company and Cancel returns there; the New menu opens the real create and upload pages.
+- Deadlines: an overdue deadline whose financial period is unconfirmed says "Check the financial period" (with a link to it) instead of "File it"; unknown filing status and client-filed deadlines say so; the Work badge opens the late list; filters clear one at a time, empty lists say why, and there is a No owner filter.
+- Forms: Oakcloud show/hide rules Oakportal can't apply yet are kept, flagged in the builder and preview, and block publishing; editing a question no longer erases its imported rule or choices; a question a client can't fill in no longer blocks submitting; preview headings and the form picker are clearer.
+- Features not built yet (Sentroweb screening, ACRA sync, SharePoint backups) say so instead of pointing at setup; each connector test says what it checks and whether it sends anything.
+- Users and other lists say "No … match" when a search finds nothing; audit tiles filter properly; the recycle bin shows which document is which and who deleted it; templates read "Use template" and "Edit template".
+- Assign client owner states that it applies to every service of that client; Create task shows the pipeline's version and stages and that creating it sends nothing.
+- Agreements: activating by hand after the letter was signed records the signature; drafts say "Cancel draft"; the list shows the right effective and renewal dates.
 - Microsoft 365 connector (one Entra app registration, set up with docs/MICROSOFT-365-SETUP.md). Every part starts switched off.
 - Send email: with "Send email" on, every Oakportal email goes out from the shared mailbox through Microsoft Graph (MAIL_MODE=outbox still keeps mail local). A mail that may have gone out after a timeout is never sent again automatically; staff are told to check Sent Items. "Send a test email to me" on the connector proves real mail will use it.
 - Read the mailbox: with "Read the mailbox into Communication" on, Inbox and Sent Items are read every 15 minutes (or with Sync now), and each email to or from a known client address becomes a Communication entry on that company: subject, people, time and an Open in Outlook link. No bodies or attachments are read, and other mail is not kept.
