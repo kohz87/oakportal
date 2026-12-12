@@ -941,6 +941,8 @@ tests/lint/count-noun-helper.ts — Rule 9: counted nouns (3 documents) are buil
 tests/lint/count-noun-helper.test.ts — Tests rule 9 on examples and on all source
 tests/lint/directive-first.ts — Rule 10: a "use server" or "use client" directive is the first statement of the file
 tests/lint/directive-first.test.ts — Tests rule 10 on examples and on all source
+tests/lint/function-child-in-client.ts — Rule: a file that gives a component a function as its child starts with "use client"
+tests/lint/function-child-in-client.test.ts — Tests that rule on examples and on all source (the envelope page once failed to open)
 
 ## tests/helpers
 tests/helpers/find-element.ts — findElement(node, type): the first element of a component in an unrendered React tree, searching every prop

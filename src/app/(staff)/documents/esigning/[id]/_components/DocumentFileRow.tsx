@@ -1,3 +1,5 @@
+"use client";
+
 import { ButtonLink, Icon, ListRow, MoreMenu } from "@/components/ui";
 
 // One document or finished file: its full name, detail, and Preview, Download and (for a combined file) the original. The name
