@@ -27,7 +27,9 @@ export async function removeOakcloudImportFile(ctx: Ctx, importId: string): Prom
         action: IMPORT_AUDIT.fileRemoved,
         resource: "backup",
         resourceId: record.id,
-        summary: "Removed the stored Oakcloud backup file. The import record and its report are kept.",
+        summary: record.dryRunReport || record.finalReport
+          ? "Removed the stored Oakcloud backup file. The import record and its report are kept."
+          : "Removed the stored Oakcloud backup file. The import record is kept.",
       });
       return updated;
     });

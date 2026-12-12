@@ -67,9 +67,7 @@ export function PartialEditor({ partial, partials, hasDraft, children }: Partial
           <input type="hidden" name="category" value={details.category} />
           <input type="hidden" name="description" value={details.description} />
           <input type="hidden" name="contentJson" value={json ? JSON.stringify(json) : ""} />
-          <RichEditor key={resets} initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
-          <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
-          <div className="tpl-save-row">
+          <div className={state.savedAt ? "tpl-save-row" : "sr-only"}>
             <span className="tpl-status" role="status">
               {state.savedAt ? (state.saved === "draft" ? "Draft saved " : "Published ") + state.savedAt : ""}
             </span>
@@ -78,6 +76,8 @@ export function PartialEditor({ partial, partials, hasDraft, children }: Partial
           {messages.map((message, index) => (
             <p key={index} role="alert" className="notice">{message}</p>
           ))}
+          <RichEditor key={resets} initialJson={partial.contentJson} onChange={setJson} partials={partials} compact toolbarEnd={<PartialDetailsMenu value={details} onChange={setDetails} />} />
+          <p className="foot-note">Fields in purple are filled in from the company record when a document is generated.</p>
         </form>
       </section>
       <div className="side-col">

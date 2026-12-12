@@ -25,7 +25,7 @@ const COLUMNS: readonly DataColumn<AuditRowView>[] = [
     key: "source",
     label: "Source",
     width: "nowrap",
-    render: (row) => (row.viaMcp ? <Pill tone="violet">via MCP</Pill> : row.source),
+    render: (row) => (row.viaMcp ? <Pill tone="violet">{row.source}</Pill> : row.source),
   },
 ];
 
