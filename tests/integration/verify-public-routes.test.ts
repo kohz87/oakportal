@@ -168,22 +168,27 @@ describe("POST /verify/[id]/check", () => {
   });
 });
 
+function expectLinkNotWorking(res: Response) {
+  expect(res.status).toBe(303);
+  expect(res.headers.get("location")).toBe("/verify/link-not-working");
+}
+
 describe("GET /verify/[id]/download", () => {
-  it("answers 403 to a server action call and 404 for a malformed id", async () => {
+  it("answers 403 to a server action call and redirects a malformed id to the explaining page", async () => {
     const res = await downloadRequest(fx.certificateId, fx.downloadUrl, { "next-action": "abc123" });
     expect(res.status).toBe(403);
     const malformed = await downloadRequest("not-a-certificate", fx.downloadUrl);
-    expect(malformed.status).toBe(404);
+    expectLinkNotWorking(malformed);
   });
 
-  it("answers 404 for a link with no signed query and for a tampered signature", async () => {
+  it("redirects a link with no signed query or a tampered signature, serving no PDF", async () => {
     const bare = new URL(ORIGIN + "/verify/" + fx.certificateId + "/download");
-    expect((await downloadRequest(fx.certificateId, bare)).status).toBe(404);
+    expectLinkNotWorking(await downloadRequest(fx.certificateId, bare));
 
     const tampered = new URL(fx.downloadUrl.toString());
     tampered.searchParams.set("s", "x".repeat(43));
     const res = await downloadRequest(fx.certificateId, tampered);
-    expect(res.status).toBe(404);
+    expectLinkNotWorking(res);
     expect(await res.text()).not.toContain("%PDF");
   });
 

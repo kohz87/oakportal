@@ -7,11 +7,23 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 const KEEPALIVE_MS = 5 * 60 * 1000;
 
 // The one form of the signing screen. The server redirects back with a notice when a sign attempt fails, which reloads the
-// page, so the typed answers and the signature are kept in this browser tab (sessionStorage) and put back on load. The form
-// refuses to post without a signature when the document needs one, and pings the link now and then so a signer who reads
+// page, so the typed answers, signature and initials are kept in this browser tab (sessionStorage) and put back on load. The
+// form refuses to post without a signature or initials when the document needs them, and pings the link now and then so a signer who reads
 // for a long time keeps the code session. After a refused attempt the first wrong field is focused and scrolled to.
 // noValidate: the browser's own bubbles do not name the field, the server's messages do.
-export function SignForm({ token, needsSignature, focusId = null, children }: { token: string; needsSignature: boolean; focusId?: string | null; children: ReactNode }) {
+export function SignForm({
+  token,
+  needsSignature,
+  needsInitials = false,
+  focusId = null,
+  children,
+}: {
+  token: string;
+  needsSignature: boolean;
+  needsInitials?: boolean;
+  focusId?: string | null;
+  children: ReactNode;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState("");
 
@@ -29,7 +41,9 @@ export function SignForm({ token, needsSignature, focusId = null, children }: { 
           el.dispatchEvent(new Event("input", { bubbles: true }));
         }
       }
-      if (saved.signature) window.dispatchEvent(new CustomEvent("oak-sign-restore", { detail: saved.signature }));
+      for (const name of ["signature", "initials"]) {
+        if (saved[name]) window.dispatchEvent(new CustomEvent("oak-sign-restore", { detail: { name, url: saved[name] } }));
+      }
     } catch {
       // Storage unavailable or damaged: start blank.
     }
@@ -51,7 +65,7 @@ export function SignForm({ token, needsSignature, focusId = null, children }: { 
     for (const el of Array.from(form.elements)) {
       if (!(el instanceof HTMLInputElement) || !el.name) continue;
       if (el.type === "checkbox") saved[el.name] = el.checked ? "on" : "";
-      else if (el.name.startsWith("field-") || el.name === "signature") saved[el.name] = el.value;
+      else if (el.name.startsWith("field-") || el.name === "signature" || el.name === "initials") saved[el.name] = el.value;
     }
     try {
       sessionStorage.setItem(savedAnswersKey(token), JSON.stringify(saved));
@@ -65,6 +79,12 @@ export function SignForm({ token, needsSignature, focusId = null, children }: { 
     if (needsSignature && signature instanceof HTMLInputElement && signature.value === "") {
       event.preventDefault();
       setError("Draw or type your signature before you press Sign.");
+      return;
+    }
+    const initials = event.currentTarget.elements.namedItem("initials");
+    if (needsInitials && initials instanceof HTMLInputElement && initials.value === "") {
+      event.preventDefault();
+      setError("Draw or type your initials before you press Sign.");
       return;
     }
     setError("");

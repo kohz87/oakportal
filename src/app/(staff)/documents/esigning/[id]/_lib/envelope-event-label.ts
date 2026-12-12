@@ -1,3 +1,5 @@
+import type { MailKind } from "@/server/esigning/event-mail-outcome";
+
 // Wording for the audit trail, as the mockup shows it.
 const EVENT_LABELS: Record<string, string> = {
   CREATED: "Envelope started",
@@ -36,10 +38,27 @@ const MAYBE_LABELS: Record<string, string> = {
   EXPIRY_REMINDER_SENT: "Reminder before expiry may have been sent",
 };
 
+// The decline notice and the completion mail that had no links are worded by the mail, never as an invitation.
+const NOTICE_LABELS = {
+  decline: {
+    sent: "Decline notice sent to the sender",
+    maybe: "Decline notice may have been sent",
+    failed: "Decline notice to the sender could not be sent",
+  },
+  "completion-no-links": {
+    sent: "Completion email sent without download links: no public address is set up",
+    maybe: "Completion email may have been sent, without download links: no public address is set up",
+    failed: "A completion email could not be sent, and no download links could be made: no public address is set up",
+  },
+};
+
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: "invite" | "reminder" | "resend" | null, maybeSent = false): string {
-  if (action === "EMAIL_FAILED" && mail) return FAILED_LABELS[mail];
+export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false): string {
+  if ((action === "EMAIL_SENT" || action === "EMAIL_FAILED") && (mail === "decline" || mail === "completion-no-links")) {
+    return NOTICE_LABELS[mail][action === "EMAIL_FAILED" ? "failed" : maybeSent ? "maybe" : "sent"];
+  }
+  if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";

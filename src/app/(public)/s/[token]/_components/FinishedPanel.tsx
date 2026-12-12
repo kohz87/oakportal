@@ -1,19 +1,30 @@
 import type { SigningPageState } from "@/server/esigning/public/signing-page-state";
-import { DEAD_LINK_TEXT, DEAD_LINK_TITLE } from "@/lib/labels/dead-link-text";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { finishedText } from "../_lib/finished-text";
 
-const TEXT: Partial<Record<SigningPageState, [string, string]>> = {
-  signed: ["You have signed", "We will email a copy when everyone has signed."],
-  waiting: ["It is not your turn yet", "We will email your link when it is your turn."],
-  completed: ["All signatures are in", "This document is complete."],
-  "declined-by-you": ["You declined to sign", "The sender has been told."],
-  declined: ["This document was declined", "The sender has been told."],
-  voided: ["This document was cancelled", "Ask the sender if you still need to sign."],
-  expired: ["This link has expired", "Ask the sender for a new link."],
-};
+export interface FinishedPanelProps {
+  state: SigningPageState;
+  certificateId: string;
+  showCertificate?: boolean;
+  /** This signer has already signed. */
+  signed?: boolean;
+  senderName?: string | null;
+  copyByEmail?: boolean;
+  linkByEmail?: boolean;
+  senderToldOfDecline?: boolean;
+}
 
-export function FinishedPanel({ state, certificateId, showCertificate = true }: { state: SigningPageState; certificateId: string; showCertificate?: boolean }) {
-  const [title, text] = TEXT[state] ?? [DEAD_LINK_TITLE, DEAD_LINK_TEXT];
+export function FinishedPanel({
+  state,
+  certificateId,
+  showCertificate = true,
+  signed = false,
+  senderName = null,
+  copyByEmail = false,
+  linkByEmail = false,
+  senderToldOfDecline = false,
+}: FinishedPanelProps) {
+  const [title, text] = finishedText({ state, signed, senderName, copyByEmail, linkByEmail, senderToldOfDecline });
   return (
     <section className="card">
       <h2>{title}</h2>

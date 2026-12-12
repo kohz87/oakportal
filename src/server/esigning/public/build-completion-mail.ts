@@ -7,6 +7,10 @@ export interface CompletionMailInput {
   links: { label: string; url: string }[];
   checkUrl: string | null;
   linksExpireAt: Date | null;
+  /** Who sent the envelope, for wording that tells the reader whom to ask. */
+  senderName?: string | null;
+  /** True when no download links could be made because no public address is set up. */
+  linksUnavailable?: boolean;
 }
 
 // The completion notice. Small on purpose: links to time-limited downloads instead of attached PDFs.

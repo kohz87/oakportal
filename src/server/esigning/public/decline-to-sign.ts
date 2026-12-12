@@ -1,4 +1,7 @@
 import { writeAudit } from "@/lib/audit/write-audit";
+import { makeSystemCtx } from "@/lib/ctx/system-ctx";
+import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
+import { recordMailOutcome } from "../record-mail-outcome";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { ConflictError, ValidationError } from "@/lib/errors";
@@ -9,6 +12,7 @@ import { writeSigningEvent } from "./write-signing-event";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 
 // A signer declines with a reason. The whole envelope stops: its status becomes DECLINED, and the sender is told by email.
+// Whether that mail went is recorded on the envelope, so the signer's page and staff never claim more than happened.
 export async function declineToSign(
   ctx: Ctx,
   input: { envelopeId: string; recipientId: string; reason: string; accessVerified: boolean; ip: string | null; userAgent: string | null; now: Date },
@@ -52,9 +56,13 @@ export async function declineToSign(
       summary: "Declined by a signer on envelope " + session.envelope.title,
     });
   });
+  let result: "sent" | "failed" | "maybe";
   try {
-    await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
+    const sent = await notifySenderOfDecline(ctx.workspaceId, input.envelopeId, { signerName: session.recipient.name, reason });
+    result = sent ? "sent" : "failed";
   } catch (error) {
     logUnexpectedError("E-signing decline notice failed", error);
+    result = isMailMaybeSent(error) ? "maybe" : "failed";
   }
+  await recordMailOutcome(makeSystemCtx(ctx.workspaceId, "E-signing", []), { envelopeId: input.envelopeId, mail: "decline", result });
 }

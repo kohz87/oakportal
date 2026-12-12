@@ -4,6 +4,7 @@ import { NotActiveCard } from "@/components/public/NotActiveCard";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
+import { loadSignerNextSteps } from "@/server/esigning/public/load-signer-next-steps";
 import { loadLinkContext } from "./_lib/load-link-context";
 import { SIGNING_NOTICE_TEXT, type SigningNoticeCode } from "./_lib/signing-notice";
 import { parseFieldProblems } from "./_lib/parse-field-problems";
@@ -31,9 +32,15 @@ export default async function SignLinkPage(props: {
   const firm = await getWorkspaceFirm(link.ctx.workspaceId);
   const raw = firstParam(search.msg);
   const notice = raw && raw in SIGNING_NOTICE_TEXT ? (raw as SigningNoticeCode) : null;
+  // Only a finished page says what happens next, so the other pages do not read it.
+  const { state } = link.session;
+  const next =
+    state === "consent" || state === "code" || state === "sign"
+      ? undefined
+      : await loadSignerNextSteps(link.ctx, { envelopeId: link.envelopeId, recipientId: link.recipientId, accessVerified: link.accessVerified });
   return (
     <>
-      <SigningPageView token={token} link={link} notice={notice} problems={parseFieldProblems(search.f)} />
+      <SigningPageView token={token} link={link} notice={notice} problems={parseFieldProblems(search.f)} next={next} />
       <PublicFooter firmName={firm.name} />
     </>
   );

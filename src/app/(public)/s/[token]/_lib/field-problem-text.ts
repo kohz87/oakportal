@@ -15,5 +15,7 @@ export function fieldProblemText(why: FieldProblemWhy, entry: { name: string; wh
       return "Tick " + name + " on " + place + " to sign.";
     case "signature":
       return "Draw or type your signature.";
+    case "initials":
+      return "Draw or type your initials. They are given separately from your signature.";
   }
 }

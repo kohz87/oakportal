@@ -1,6 +1,6 @@
 import type { FieldProblem, FieldProblemWhy } from "@/server/esigning/public/plan-field-values";
 
-const REASONS = ["required", "long", "tick", "signature", "fit"] as const satisfies readonly FieldProblemWhy[];
+const REASONS = ["required", "long", "tick", "signature", "initials", "fit"] as const satisfies readonly FieldProblemWhy[];
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 export const MAX_PROBLEMS = 50;
 

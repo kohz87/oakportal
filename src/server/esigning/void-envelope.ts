@@ -11,7 +11,9 @@ import { personUserId } from "./person-user-id";
 import { voidEnvelopeSchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
-// Voids a sent or in-progress envelope. Every link stops working at once; signatures already given stay in the trail.
+// Voids a sent or in-progress envelope. No link can be used to sign or read documents any more; signatures already given
+// stay in the trail. A signer who had already signed keeps their link, so it can say their signature was recorded and the
+// document was cancelled; every other link stops working at once.
 export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true }> {
   const data = parseOrThrow(voidEnvelopeSchema, input);
   personUserId(ctx, "void envelopes");
@@ -27,7 +29,11 @@ export async function voidEnvelope(ctx: Ctx, input: unknown): Promise<{ ok: true
     if (claimed.count !== 1) throw new ConflictError("This envelope changed while it was being voided. Reload and try again.");
     await tx.esigningEnvelopeRecipient.updateMany({
       where: { envelopeId: envelope.id },
-      data: { accessTokenHash: null, accessTokenEncrypted: null, sessionVersion: { increment: 1 } },
+      data: { accessTokenEncrypted: null, sessionVersion: { increment: 1 } },
+    });
+    await tx.esigningEnvelopeRecipient.updateMany({
+      where: { envelopeId: envelope.id, status: { not: "SIGNED" } },
+      data: { accessTokenHash: null },
     });
     await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "VOIDED", metadata: { reason: data.reason } });
     await writeAudit(tx, ctx, {

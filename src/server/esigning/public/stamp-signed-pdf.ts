@@ -1,6 +1,7 @@
 import { PDFDocument, degrees, rgb } from "pdf-lib";
 import { fitTextBox } from "@/lib/esigning-fields/fit-text-box";
 import { createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
+import { directionMark } from "./direction-mark";
 import { mapViewToPage } from "./map-view-to-page";
 import { sanitizePdfText } from "./sanitize-pdf-text";
 
@@ -44,10 +45,15 @@ export async function stampSignedPdf(original: Uint8Array, placements: StampPlac
       continue;
     }
     // Wrapped and shrunk to the box. Text that cannot fit (saved before the signing check) still prints in full.
-    const layout = fitTextBox({ text: sanitizePdfText(p.text), width: boxW, height: boxH, measure: (t, s) => fonts.measure(t, s) });
+    const answer = sanitizePdfText(p.text);
+    const layout = fitTextBox({ text: answer, width: boxW, height: boxH, measure: (t, s) => fonts.measure(t, s) });
     for (const line of layout.lines) {
       const at = view.toPage(left + line.x, top + line.baseline);
-      fonts.draw(page, line.text, { x: at.x, y: at.y, size: layout.size, color: rgb(0.05, 0.05, 0.2), rotate: turn });
+      // A wrapped answer keeps its own direction on every row, as the certificate does: each row is isolated and opened
+      // with the answer's mark, or a right-to-left answer is laid out as English from a row that starts with a Latin word.
+      const wrapped = layout.lines.length > 1;
+      const text = wrapped ? "\u2068" + directionMark(answer) + line.text + "\u2069" : line.text;
+      fonts.draw(page, text, { x: at.x, y: at.y, size: layout.size, color: rgb(0.05, 0.05, 0.2), rotate: turn, baseDirection: wrapped ? "ltr" : "auto" });
     }
   }
   return pdf.save();

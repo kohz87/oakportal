@@ -1,6 +1,24 @@
 import { PDFDocument, degrees } from "pdf-lib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { visualSegments } from "@/lib/pdf-fonts/visual-segments";
 import { stampSignedPdf, type StampPlacement } from "./stamp-signed-pdf";
+
+// Records every line the stamp draws, with the direction it was laid out in; drawing itself is the real one.
+const drawn = vi.hoisted(() => [] as { text: string; base: string | undefined }[]);
+vi.mock("@/lib/pdf-fonts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/pdf-fonts")>();
+  return {
+    ...real,
+    createPdfFontSet: async (...args: Parameters<typeof real.createPdfFontSet>) => {
+      const set = await real.createPdfFontSet(...args);
+      const draw: typeof set.draw = (page, text, options) => {
+        drawn.push({ text, base: options.baseDirection });
+        set.draw(page, text, options);
+      };
+      return { ...set, draw };
+    },
+  };
+});
 
 const A4: [number, number] = [595.28, 841.89];
 const TOLERANCE = 1;
@@ -124,5 +142,21 @@ describe("stampSignedPdf: text stays inside its box and the page", () => {
     const { viewport, items } = await readBack(await stampOnPage([box]));
     expect(items.map((i) => i.str).join("").replace(/\s/g, "")).toBe(text);
     expectInBounds(items, viewport, boxOn(viewport, box));
+  });
+});
+
+describe("stampSignedPdf: a wrapped right-to-left answer", () => {
+  it("keeps the answer's direction on every row, including one that starts with a Latin word", async () => {
+    const words = Array.from({ length: 4 }, () => "مرحبا").join(" ");
+    drawn.length = 0;
+    await stampOnPage([{ kind: "text", pageNumber: 1, xPercent: 0.1, yPercent: 0.3, widthPercent: 0.2, heightPercent: 0.12, text: words + " ABC Ltd شركة عقد" }]);
+    // The second row starts with the Latin words.
+    expect(drawn.map((row) => row.text.replace(/[\u200F\u2068\u2069]/g, ""))).toEqual([words, "ABC Ltd شركة عقد"]);
+    for (const row of drawn) expect(row.text.startsWith("\u2068\u200F")).toBe(true);
+    // The row reads right to left, so the Latin words it starts with sit to the right of the Arabic that follows them.
+    const second = drawn[1]!;
+    const seen = visualSegments(second.text, second.base === "ltr" ? "ltr" : "auto").map((s) => s.text).join("|");
+    expect(seen).toContain("ABC");
+    expect(seen.indexOf("شركة")).toBeLessThan(seen.indexOf("ABC"));
   });
 });

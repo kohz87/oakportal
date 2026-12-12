@@ -945,6 +945,7 @@ tests/helpers/fake-graph/record-fake-request.ts — turns one fetch call into a 
 tests/helpers/fake-graph/throttled-reply.ts — throttledReply(seconds|null, status): 429 (or 503/504) with Retry-After
 tests/helpers/with-fixture-lock.ts — holdFixtureLock(): Postgres session advisory lock so Oakcloud-fixture test files run one at a time
 tests/integration/workspace-restore-safety.test.ts — Credential, marker, cap and missing-file tests
+tests/integration/workspace-restore-signing-links.test.ts — A restore never reopens a signing link on an envelope voided or expired since the backup.
 tests/integration/catalog-scope-partial.test.ts — Integration tests for the scope-partial rules
 tests/integration/esigning-link-resent.test.ts — Integration tests for `LINK_RESENT` and expired status in the view, list and tabs.
 tests/integration/partial-from-name.test.ts — Integration tests for partial suffixes, archived collisions and the random fallback.

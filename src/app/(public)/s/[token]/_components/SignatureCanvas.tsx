@@ -1,14 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { readCssToken } from "@/lib/ui/read-css-token";
 import { fitFontSize } from "../_lib/fit-font-size";
 import { createRenderTickets } from "../_lib/render-ticket";
 import { signatureFontLoaded } from "@/app/(staff)/profile/signature/_lib/signature-font-loaded";
 
-// Draw a signature on a canvas, or type a name and render it in a script font. Either way the PNG goes into the hidden
-// "signature" field as a data URL. No network call: the form posts normally.
-export function SignatureCanvas() {
+// What differs between the signature pad and the initials pad.
+const COPY = {
+  signature: {
+    heading: "Your signature",
+    drawing: "Signature drawing area. Draw with your finger or mouse, or choose Type to enter your name instead.",
+    typing: "Type your full name",
+    preview: "Your signature will look like this",
+    fontError: "The signature font did not load; reload the page, or draw your signature instead.",
+    maxLength: 80,
+    autoComplete: "name",
+  },
+  initials: {
+    heading: "Your initials",
+    drawing: "Initials drawing area. Draw with your finger or mouse, or choose Type to type your initials instead.",
+    typing: "Type your initials",
+    preview: "Your initials will look like this",
+    fontError: "The signature font did not load; reload the page, or draw your initials instead.",
+    maxLength: 8,
+    autoComplete: "off",
+  },
+} as const;
+
+// Draw a signature or initials on a canvas, or type them and render them in a script font. Either way the PNG goes into
+// the hidden field named after the kind ("signature" or "initials") as a data URL. Switching the initials pad to Type
+// starts from the suggestion made from the signer's name. No network call: the form posts normally.
+export function SignatureCanvas({ kind, suggestion = "" }: { kind: "signature" | "initials"; suggestion?: string }) {
+  const copy = COPY[kind];
+  const headingId = useId();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"draw" | "type">("draw");
   const [typed, setTyped] = useState("");
@@ -19,11 +44,11 @@ export function SignatureCanvas() {
   const fontProbe = useRef<HTMLSpanElement>(null);
   const tickets = useRef(createRenderTickets());
 
-  // SignForm puts back the signature typed before a failed attempt reloaded the page.
+  // SignForm puts back the signature and initials typed before a failed attempt reloaded the page. Each pad takes its own.
   useEffect(() => {
     function restore(event: Event) {
-      const url = (event as CustomEvent<string>).detail;
-      if (typeof url !== "string" || !url.startsWith("data:image/png;base64,")) return;
+      const { name, url } = (event as CustomEvent<{ name?: string; url?: string }>).detail ?? {};
+      if (name !== kind || typeof url !== "string" || !url.startsWith("data:image/png;base64,")) return;
       setDataUrl(url);
       const image = new Image();
       image.onload = () => canvasRef.current?.getContext("2d")?.drawImage(image, 0, 0, 600, 180);
@@ -31,7 +56,7 @@ export function SignatureCanvas() {
     }
     window.addEventListener("oak-sign-restore", restore);
     return () => window.removeEventListener("oak-sign-restore", restore);
-  }, []);
+  }, [kind]);
 
   function point(event: ReactPointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -82,6 +107,7 @@ export function SignatureCanvas() {
     setTyped("");
     setDataUrl("");
     setFontError("");
+    if (next === "type" && kind === "initials" && suggestion) void renderTyped(suggestion);
   }
 
   function clear() {
@@ -107,7 +133,7 @@ export function SignatureCanvas() {
     if (!tickets.current.isCurrent(ticket)) return;
     if (!loaded) {
       setDataUrl("");
-      setFontError("The signature font did not load; reload the page, or draw your signature instead.");
+      setFontError(copy.fontError);
       return;
     }
     setFontError("");
@@ -130,9 +156,11 @@ export function SignatureCanvas() {
   }
 
   return (
-    <div className="signature-box">
+    <div className="signature-box" role="group" aria-labelledby={headingId}>
+      {/* Outside the mode switch, so the font is known the moment the pad is switched to Type. */}
+      <span ref={fontProbe} className="sig" hidden aria-hidden="true" />
       <div className="card-h">
-        <b>Your signature</b>
+        <b id={headingId}>{copy.heading}</b>
         <span className="s">
           <button type="button" className="btn sm" aria-pressed={mode === "draw"} onClick={() => switchMode("draw")}>Draw</button>{" "}
           <button type="button" className="btn sm" aria-pressed={mode === "type"} onClick={() => switchMode("type")}>Type</button>
@@ -145,7 +173,7 @@ export function SignatureCanvas() {
           height={180}
           className="esg-sig-canvas"
           role="img"
-          aria-label="Signature drawing area. Draw with your finger or mouse, or choose Type to enter your name instead."
+          aria-label={copy.drawing}
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={end}
@@ -158,12 +186,11 @@ export function SignatureCanvas() {
             className="input"
             value={typed}
             onChange={(event) => renderTyped(event.target.value)}
-            placeholder="Type your full name"
-            maxLength={80}
-            aria-label="Type your full name"
-            autoComplete="name"
+            placeholder={copy.typing}
+            maxLength={copy.maxLength}
+            aria-label={copy.typing}
+            autoComplete={copy.autoComplete}
           />
-          <span ref={fontProbe} className="sig" hidden aria-hidden="true" />
           {fontError ? <p className="form-error full" role="alert">{fontError}</p> : null}
           <span className="esg-sig-typed" aria-hidden="true">
             {/* The preview is the stored image itself, so what is shown is what is signed. */}
@@ -171,13 +198,13 @@ export function SignatureCanvas() {
               // eslint-disable-next-line @next/next/no-img-element -- a data URL made in the browser, nothing to optimise
               <img src={dataUrl} alt="" className="esg-canvas" />
             ) : (
-              "Your signature will look like this"
+              copy.preview
             )}
           </span>
         </>
       )}
       <button type="button" className="btn sm" onClick={clear}>Clear</button>
-      <input type="hidden" name="signature" value={dataUrl} />
+      <input type="hidden" name={kind} value={dataUrl} />
     </div>
   );
 }

@@ -20,6 +20,10 @@ describe("parseFieldProblems", () => {
     ]);
   });
 
+  it("reads a missing initials problem", () => {
+    expect(parseFieldProblems("abc.initials")).toEqual([{ fieldId: "abc", why: "initials" }]);
+  });
+
   it("keeps one entry per field id", () => {
     expect(parseFieldProblems(["abc.long", "abc.tick"])).toEqual([{ fieldId: "abc", why: "long" }]);
   });
