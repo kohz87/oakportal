@@ -31,3 +31,11 @@ describe("DeliveryRulesCard Save to", () => {
     expect(out).not.toContain("Vault only");
   });
 });
+
+describe("DeliveryRulesCard reminder wording", () => {
+  it("labels them automatic, and says exactly why none are sent", () => {
+    expect(html({})).toContain("Automatic reminders");
+    expect(html({ reminderFrequencyDays: null })).toContain("Off: none are sent automatically");
+    expect(html({ deliveryMethod: "SHARE_LINK" })).toContain("None: links you share get no reminder emails");
+  });
+});

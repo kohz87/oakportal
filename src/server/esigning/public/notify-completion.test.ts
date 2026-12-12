@@ -4,9 +4,9 @@ import { AppError } from "@/lib/errors";
 
 const sendMail = vi.fn();
 const logError = vi.fn();
-const built = vi.hoisted(() => [] as { senderName?: string | null; linksUnavailable?: boolean }[]);
-vi.mock("./build-completion-mail", async (importOriginal) => {
-  const real = await importOriginal<typeof import("./build-completion-mail")>();
+const built = vi.hoisted(() => [] as { sender: { senderName: string | null }; linksUnavailable?: boolean }[]);
+vi.mock("../mail/build-completion-mail", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../mail/build-completion-mail")>();
   return {
     buildCompletionMail: (input: Parameters<typeof real.buildCompletionMail>[0]) => {
       built.push(input);
@@ -17,8 +17,8 @@ vi.mock("./build-completion-mail", async (importOriginal) => {
 const record = vi.fn();
 vi.mock("./record-completion-mail", () => ({ recordCompletionMail: (_ctx: unknown, input: unknown) => record(input) }));
 vi.mock("@/lib/mail/send-mail", () => ({ sendMail: (...a: unknown[]) => sendMail(...a) }));
+vi.mock("../mail/load-mail-sender", () => ({ loadMailSender: async () => ({ senderName: "Priya Nair", firmName: "Your firm" }) }));
 vi.mock("@/lib/log/logger", () => ({ logger: { error: (...a: unknown[]) => logError(...a) } }));
-vi.mock("@/lib/workspace/list-workspace-members", () => ({ listWorkspaceMembers: async () => [{ id: "u1", name: "Priya Nair" }] }));
 vi.mock("./plan-completion-copies", () => ({
   planCompletionCopies: () => [
     { name: "Mei Ling Tan", email: "bad@kopilane.example", recipientId: "r1", documentIds: [] },
@@ -60,7 +60,7 @@ describe("notifyCompletion", () => {
     const bundle = { envelope: { title: "Lease", certificateId: "C1", attachCertificate: false, createdById: "u1" }, recipients: [], documents: [], recipientDocuments: [] };
     const issued = { documents: [], certificate: { artifactId: "a", name: "cert.pdf" } };
     await notifyCompletion({} as Ctx, bundle as never, issued, null, new Date());
-    expect(built.map((b) => [b.senderName, b.linksUnavailable])).toEqual([["Priya Nair", true], ["Priya Nair", true]]);
+    expect(built.map((b) => [b.sender.senderName, b.linksUnavailable])).toEqual([["Priya Nair", true], ["Priya Nair", true]]);
   });
 
   it("records what became of each mail, with the way it left", async () => {

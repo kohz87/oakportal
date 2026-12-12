@@ -9,6 +9,10 @@ export interface MailProblem {
   mail: MailKind;
   // True: the mail may have gone out, so it is recorded as sent with the doubt. False: it did not go out.
   maybeSent?: boolean;
+  // True: email is not set up here, so the mail only reached the local outbox. It did not go out.
+  mailOff?: boolean;
+  // Set when the mail was in fact the invitation or "your turn", sent by a reminder or resend.
+  sentAs?: "invitation" | "your-turn";
   // The reminder slot to give back, for a mail that did not go out.
   slot?: ReminderSlot;
 }

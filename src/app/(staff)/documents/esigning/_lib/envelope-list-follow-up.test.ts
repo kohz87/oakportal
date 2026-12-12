@@ -10,6 +10,12 @@ import { listNotes } from "./list-notes";
 import { returnedRowId } from "./returned-row-id";
 
 describe("envelope reference and next signers", () => {
+  it("names the last activity as the invitation when a reminder was in fact one", () => {
+    const at = new Date("2026-12-12T01:00:00Z");
+    const followUp = { next: null, signerNames: [], lastActivity: { action: "MANUAL_REMINDER_SENT", change: null, name: "Mei Ling Tan", at, invitation: true } };
+    expect(followUpLines({ sentAt: null, followUp }, at)[0]).toContain("Invitation sent by staff to Mei Ling Tan");
+  });
+
   it("takes the last six characters of the envelope id, in upper case", () => {
     expect(envelopeReference("cmabc123xyz789")).toBe("XYZ789");
   });
@@ -84,6 +90,18 @@ describe("follow-up lines", () => {
     const lastActivity = { action: "REMINDER_SENT", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z") };
     const lines = followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"));
     expect(lines).toEqual(["Reminder sent to Ken Lim · 1 day ago"]);
+  });
+
+  it("says a shared link was created for someone, not sent to them", () => {
+    const lastActivity = { action: "SENT", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z"), shared: true };
+    const lines = followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"));
+    expect(lines).toEqual(["Signing link created for Ken Lim · 1 day ago"]);
+  });
+
+  it("says no email went where email is not set up", () => {
+    const lastActivity = { action: "REMINDER_SENT", change: null, name: "Ken Lim", at: new Date("2026-12-11T02:00:00Z"), notEmailed: true };
+    const lines = followUpLines({ sentAt: null, followUp: { ...followUp, next: null, lastActivity } }, new Date("2026-12-12T02:00:00Z"));
+    expect(lines).toEqual(["Reminder not emailed: email is not set up here (Ken Lim) · 1 day ago"]);
   });
 
   it("says whose access code was locked, not that the signer locked it", () => {

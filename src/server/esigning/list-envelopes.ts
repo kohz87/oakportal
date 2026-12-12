@@ -105,7 +105,7 @@ export async function listEnvelopes(ctx: Ctx, input: unknown, options: { matchLi
   const followUps = options.followUp
     ? await loadEnvelopeFollowUps(
         scoped,
-        listed.map((row, index) => ({ id: row.id, status: row.status, signingOrder: rows[index]!.signingOrder })),
+        listed.map((row, index) => ({ id: row.id, status: row.status, signingOrder: rows[index]!.signingOrder, deliveryMethod: rows[index]!.deliveryMethod })),
       )
     : null;
   return {

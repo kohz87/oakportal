@@ -52,19 +52,36 @@ const NOTICE_LABELS = {
     failed: "A completion email could not be sent, and no download links could be made: no public address is set up",
   },
 };
+// Mail that only reached the local outbox, because email is not set up here: nothing went to anyone.
+const NOT_EMAILED_LABELS = {
+  invite: "No invitation email: email is not set up here",
+  reminder: "Reminder not emailed: email is not set up here",
+  resend: "Signing link not emailed: email is not set up here",
+};
 
 // A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
 // sending; neither is a draft edit.
-export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, outbox = false): string {
+export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, outbox = false): string {
   if ((action === "EMAIL_SENT" || action === "EMAIL_FAILED") && (mail === "decline" || mail === "completion-no-links")) {
     return NOTICE_LABELS[mail][action === "EMAIL_FAILED" ? "failed" : maybeSent ? "maybe" : "sent"];
   }
-  if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
   // Before the lookup below, where "Email sent" that may have gone out reads as the invitation.
   if (action === "EMAIL_SENT" && mail === "completion") {
     if (outbox) return "Completion email kept in the local outbox";
     return maybeSent ? "Completion email may have been sent" : "Completion email sent";
   }
+  // A reminder or resend that was in fact the invitation is named as the invitation.
+  if (invitation) {
+    if (notEmailed) return NOT_EMAILED_LABELS.invite;
+    if (maybeSent) return MAYBE_LABELS.EMAIL_SENT!;
+    if (action === "EMAIL_FAILED") return FAILED_LABELS.invite;
+    if (action === "MANUAL_REMINDER_SENT" || action === "LINK_RESENT") return "Invitation sent by staff";
+    if (action === "REMINDER_SENT" || action === "EXPIRY_REMINDER_SENT") return "Invitation sent";
+  }
+  if (notEmailed && action === "EMAIL_FAILED") return NOT_EMAILED_LABELS[mail === "reminder" || mail === "resend" ? mail : "invite"];
+  if (notEmailed && (action === "REMINDER_SENT" || action === "EXPIRY_REMINDER_SENT")) return NOT_EMAILED_LABELS.reminder;
+  if (notEmailed && action === "LINK_RESENT") return NOT_EMAILED_LABELS.resend;
+  if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
   if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
   if (action === "CORRECTED" && change === "email") return "Signer email corrected";

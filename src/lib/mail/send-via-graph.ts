@@ -3,6 +3,7 @@ import { getGraphToken } from "@/lib/graph/get-graph-token";
 import { graphRequest } from "@/lib/graph/graph-request";
 import type { RetryTiming } from "@/lib/graph/fetch-with-retry";
 import { buildGraphMessage } from "./build-graph-message";
+import { buildGraphMime } from "./build-graph-mime";
 import { graphMailFailureText } from "./graph-mail-failure-text";
 import { graphMailMaybeSent } from "./graph-mail-maybe-sent";
 import { MAIL_MAYBE_SENT_CODE } from "./is-mail-maybe-sent";
@@ -24,7 +25,8 @@ export async function sendViaGraph(setup: GraphSendTarget, outboxId: string, msg
     await graphRequest(token, "/users/" + encodeURIComponent(setup.mailbox) + "/sendMail", {
       ...timing,
       method: "POST",
-      body: buildGraphMessage(outboxId, msg),
+      // HTML goes with its plain text as MIME; every other mail keeps the JSON message.
+      ...(msg.html ? { body: await buildGraphMime(setup.mailbox, outboxId, msg), contentType: "text/plain" } : { body: buildGraphMessage(outboxId, msg) }),
     });
   } catch (err) {
     throw new AppError(graphMailFailureText(err), graphMailMaybeSent(err) ? MAIL_MAYBE_SENT_CODE : "MAIL_GRAPH_FAILED", 502);

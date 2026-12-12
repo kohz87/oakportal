@@ -11,6 +11,10 @@ export interface MailOutcome {
   recipientId?: string | null;
   mail: MailKind;
   result: "sent" | "failed" | "maybe";
+  /** True when email is not set up here, so the mail only reached the local outbox. */
+  mailOff?: boolean;
+  /** Set when a reminder or resend in fact sent the invitation or "your turn". */
+  sentAs?: "invitation" | "your-turn";
   /** The reminder slot to give back, for a mail that did not go out. */
   slot?: ReminderSlot;
 }
@@ -26,7 +30,12 @@ export async function recordMailOutcome(ctx: Ctx, outcome: MailOutcome): Promise
         envelopeId: outcome.envelopeId,
         recipientId: outcome.recipientId ?? null,
         action: outcome.result === "failed" ? "EMAIL_FAILED" : "EMAIL_SENT",
-        metadata: outcome.result === "maybe" ? { mail: outcome.mail, maybeSent: true } : { mail: outcome.mail },
+        metadata: {
+          mail: outcome.mail,
+          ...(outcome.result === "maybe" ? { maybeSent: true } : {}),
+          ...(outcome.mailOff ? { mailOff: true } : {}),
+          ...(outcome.sentAs ? { sentAs: outcome.sentAs } : {}),
+        },
       });
     });
   } catch (err) {

@@ -41,13 +41,14 @@ vi.mock("@/server/esigning/public/write-signing-event", async (importOriginal) =
 });
 vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/mail/send-mail")>();
+  const { leaving } = await import("./helpers/mail-leaves");
   return {
     ...original,
     sendMail: (ctx: Ctx, msg: { to: string[] }) => {
       const to = msg.to[0] ?? "";
       if (state.maybe.has(to)) return Promise.reject(new AppError("The mail may have been sent.", "MAIL_GRAPH_MAYBE_SENT", 502));
       if (state.fail.has(to)) return Promise.reject(new AppError("The mail could not be sent.", "MAIL_FAILED", 502));
-      return original.sendMail(ctx, msg as never);
+      return leaving(original.sendMail)(ctx, msg as never);
     },
   };
 });
@@ -260,7 +261,8 @@ describe("the expiry reminder (SIGN-02)", () => {
     expect(await sendDueSigningReminders(staff.ctx, envelopeId, new Date())).toEqual({ sent: 2, failed: 0 });
     expect(await countEvents(envelopeId, "EXPIRY_REMINDER_SENT")).toBe(2);
     const mail = await db.outboxEmail.findFirstOrThrow({ where: { workspaceId: staff.workspaceId, to: { has: MEI.email }, createdAt: { gte: new Date(Date.now() - 60_000) } }, orderBy: { createdAt: "desc" } });
-    expect(mail.textBody).toContain("This link expires on " + formatDateTimeSgt(expiresAt));
+    // A boolean, so a failure never prints the signing link in the body.
+    expect(mail.textBody.includes("Sign by " + formatDateTimeSgt(expiresAt))).toBe(true);
     const nextDay = new Date(Date.now() + DAY_MS);
     expect(await sendDueSigningReminders(staff.ctx, envelopeId, nextDay)).toEqual({ sent: 0, failed: 0 });
     expect(await countEvents(envelopeId, "EXPIRY_REMINDER_SENT")).toBe(2);

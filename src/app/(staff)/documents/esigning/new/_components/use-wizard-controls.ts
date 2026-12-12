@@ -16,6 +16,7 @@ import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import type { SendProblem } from "../actions/send-problem";
 import { uploadDocumentAction } from "../actions/upload-document-action";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
+import { currentProblems } from "../_lib/current-problems";
 import { applySavedRecipientIds } from "../_lib/apply-saved-recipient-ids";
 import { defaultEnvelopeTitle } from "../_lib/default-title";
 import { defaultWording } from "../_lib/default-wording";
@@ -384,7 +385,8 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     busy,
     savingTitle,
     error,
-    problems,
+    // The email rules follow the settings on screen, not the last save.
+    problems: currentProblems(problems, state),
     warnings,
     checked,
     prefill,

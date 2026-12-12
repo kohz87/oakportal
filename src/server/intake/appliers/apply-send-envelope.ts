@@ -52,9 +52,9 @@ export async function applySendEnvelope(ctx: Ctx, proposal: ProposalForApply, fi
       action: ENVELOPE_SENT_ACTION,
       resource: "esigning",
       resourceId: envelope.id,
-      summary: "Sent " + envelope.title + " from an approved proposal",
+      summary: "Sent " + envelope.title + " from an approved proposal" + (result.emailOff ? "; no email was sent (email is not set up here)" : ""),
       proposalId: proposal.id,
-      after: { emailFailed: result.emailFailed.length },
+      after: { emailFailed: result.emailFailed.length, notEmailed: result.emailOff?.length ?? 0 },
     }),
   );
 }

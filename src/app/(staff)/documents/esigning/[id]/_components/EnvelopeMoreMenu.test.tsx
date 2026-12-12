@@ -29,3 +29,13 @@ describe("the fix-email item in the envelope menu", () => {
     }
   });
 });
+
+describe("the reminder item in the envelope menu", () => {
+  it("sends only on email delivery; a shared link gets a named way to copy it", () => {
+    expect(render("EMAIL", true)).toContain("Send reminder to Mei Ling Tan");
+    const shared = render("SHARE_LINK", true);
+    expect(shared).not.toContain("Send reminder to");
+    expect(shared).toContain('href="#signing-links"');
+    expect(shared).toContain("Copy link for Mei Ling Tan (in Signing links)");
+  });
+});

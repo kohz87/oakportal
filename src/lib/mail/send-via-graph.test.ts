@@ -33,7 +33,7 @@ async function failure(promise: Promise<unknown>): Promise<AppError> {
 describe("sendViaGraph", () => {
   it("posts the message once from the shared mailbox, with the outbox id in an x- header", async () => {
     const fake = installFakeGraph().on("POST", PATH, { status: 202 });
-    await sendViaGraph(setup, "outbox-id-1", msg, timing);
+    await sendViaGraph(setup, "outbox-id-1", { to: msg.to, cc: msg.cc, subject: msg.subject, text: msg.text }, timing);
     const posts = fake.calls("POST", PATH);
     expect(posts).toHaveLength(1);
     expect(posts[0]?.path).toBe("/users/Office@Firm.example/sendMail");
@@ -41,7 +41,7 @@ describe("sendViaGraph", () => {
     expect(posts[0]?.body).toEqual({
       message: {
         subject: "Your ZZ Test Pte. Ltd. documents",
-        body: { contentType: "HTML", content: "<p>Rich words</p>" },
+        body: { contentType: "Text", content: "Plain words" },
         toRecipients: [{ emailAddress: { address: "alice@firm.example" } }],
         ccRecipients: [{ emailAddress: { address: "bob@firm.example" } }],
         internetMessageHeaders: [{ name: "X-Oakportal-Outbox-Id", value: "outbox-id-1" }],
@@ -49,6 +49,21 @@ describe("sendViaGraph", () => {
       saveToSentItems: true,
     });
     expect(JSON.stringify(posts[0]?.body)).not.toMatch(/"from"|"sender"/i);
+  });
+
+  it("posts a mail with html as MIME, so the plain text goes with it, still once and with the outbox id", async () => {
+    const fake = installFakeGraph().on("POST", PATH, { status: 202 });
+    await sendViaGraph(setup, "outbox-id-3", msg, timing);
+    const posts = fake.calls("POST", PATH);
+    expect(posts).toHaveLength(1);
+    expect(posts[0]?.headers["content-type"]).toBe("text/plain");
+    const mime = Buffer.from(Buffer.from(posts[0]?.bytes ?? []).toString("ascii"), "base64").toString("utf8");
+    expect(mime).toContain("Content-Type: multipart/alternative");
+    expect(mime.indexOf("Content-Type: text/plain")).toBeLessThan(mime.indexOf("Content-Type: text/html"));
+    expect(mime).toContain("Plain words");
+    expect(mime).toContain("<p>Rich words</p>");
+    expect(mime).toMatch(/^x-oakportal-outbox-id: outbox-id-3\r$/im);
+    expect(mime).toMatch(/^From: Office@[Ff]irm\.example\r$/m);
   });
 
   it("sends the text as Text when there is no html, and an empty Cc list", async () => {

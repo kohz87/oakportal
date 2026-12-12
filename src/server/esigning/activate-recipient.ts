@@ -23,6 +23,9 @@ export async function activateRecipient(
       sessionVersion: { increment: 1 },
     },
   });
-  await writeEnvelopeEvent(tx, ctx, { envelopeId, action: "SENT", recipientId: recipient.id, metadata: mail ? { mail } : undefined });
+  // { shared: true }: staff pass the link on themselves, so the certificate must not say it was sent.
+  const envelope = await tx.esigningEnvelope.findFirst({ where: { id: envelopeId }, select: { deliveryMethod: true } });
+  const metadata = { ...(mail ? { mail } : {}), ...(envelope?.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}) };
+  await writeEnvelopeEvent(tx, ctx, { envelopeId, action: "SENT", recipientId: recipient.id, metadata: Object.keys(metadata).length > 0 ? metadata : undefined });
   return minted.token;
 }

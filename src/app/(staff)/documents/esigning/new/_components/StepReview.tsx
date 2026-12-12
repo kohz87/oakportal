@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Card } from "@/components/ui";
+import { OutboundCard } from "./OutboundCard";
 import { ProblemsList } from "./ProblemsList";
 import { ReviewPreviews } from "./ReviewPreviews";
 import { ReviewSignersCard } from "./ReviewSignersCard";
@@ -21,6 +22,7 @@ export function StepReview({ ctl }: { ctl: WizardControls }) {
           <ReviewPreviews state={state} onEdit={(index) => ctl.update({ documentIndex: index, page: 1, step: 3, selectedFieldKey: null })} />
         </Card>
         <ReviewSignersCard state={state} />
+        {state.envelopeId ? <OutboundCard envelopeId={state.envelopeId} /> : null}
       </div>
       <aside className="side-col wiz-side">
         <ReviewSummaryCard state={state} sharePointOn={ctl.pickers.sharePointOn} />

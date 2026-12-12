@@ -44,6 +44,7 @@ import { draftSendBlock } from "./_lib/draft-send-block";
 import { envelopeLinkView } from "./_lib/envelope-link-view";
 import { expirySubtitle } from "./_lib/expiry-subtitle";
 import { issuedFiles } from "./_lib/issued-files";
+import { notEmailedIds } from "./_lib/not-emailed-ids";
 import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
@@ -90,6 +91,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   const state = completionState(envelope, new Date());
   const mailLines = completionMailLines(envelope);
   const showsWhoGetsWhat = ["DRAFT", "SENT", "IN_PROGRESS", "COMPLETED"].includes(envelope.status);
+  const notEmailed = live ? notEmailedIds(envelope.events) : new Set<string>();
   // Cancel in the wizard returns here.
   const wizardBack = "back=" + encodeURIComponent("/documents/esigning/" + envelope.id);
   const subtitle = [
@@ -118,7 +120,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                 <DiscardDraftForm envelopeId={envelope.id} />
               </>
             ) : null}
-            {live ? <SendReminderButton envelopeId={envelope.id} /> : null}
+            {live && sendsBy === "EMAIL" ? <SendReminderButton envelopeId={envelope.id} /> : null}
             {headerSigner ? (
               <CopyLinkButton
                 key={headerSigner.id + ":" + headerSigner.sessionVersion}
@@ -173,6 +175,9 @@ export default async function Page({ params, searchParams }: PageProps) {
       <EmailFailedNotice
         names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)}
         maybeSentNames={envelope.recipients.filter((recipient) => maybeSentIds.includes(recipient.id)).map((recipient) => recipient.name)}
+        notEmailedNames={envelope.recipients
+          .filter((recipient) => notEmailed.has(recipient.id) && (recipient.status === "NOTIFIED" || recipient.status === "VIEWED"))
+          .map((recipient) => recipient.name)}
       />
       <SendWarningsCard warnings={warnings} />
       <div className="row">

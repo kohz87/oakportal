@@ -186,6 +186,8 @@ describe("e-signing flow, from send to certificate check", () => {
       const meiMail = await mailTo(staff.workspaceId, "mei.ling@kopi.example");
       const raviMail = await mailTo(staff.workspaceId, "ravi.kumar@kopi.example");
       const ccMail = await mailTo(staff.workspaceId, "accounts@kopi.example");
+      expect(meiMail).toContain("is complete: the 2 documents are fully signed");
+      expect(raviMail).toContain("is complete: the document is fully signed");
       expect(meiMail).toContain("Side letter (signed).pdf");
       expect(meiMail).toContain("Engagement letter (signed).pdf");
       expect(raviMail).toContain("Engagement letter (signed).pdf");
@@ -195,8 +197,7 @@ describe("e-signing flow, from send to certificate check", () => {
       expect(meiMail).toContain("Certificate " + envelope.certificateId + ".pdf");
 
       const urlFor = (text: string, label: string) => {
-        const row = text.split("\n").find((l) => l.includes(label + ": https://"))!;
-        return new URL(row.slice(row.indexOf("https://")).trim());
+        return new URL(/https:\/\/\S+/.exec(text.slice(text.indexOf(label + ":")))![0]);
       };
       const q = urlFor(meiMail, "Engagement letter (signed).pdf");
       expect(q.pathname).toBe("/verify/" + envelope.certificateId + "/download");

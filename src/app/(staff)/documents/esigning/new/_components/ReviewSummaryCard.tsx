@@ -17,7 +17,8 @@ export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState;
       ? formatDateTimeSgt(fixed) + (fixed.getTime() <= now.getTime() ? ". This date has passed: choose a new expiry before sending" : "")
       : "Never";
   const beforeExpiry = d.method === "email" && d.remindBeforeExpiry && d.expiryDays !== 0 ? ", and once 2 days before expiry" : "";
-  const reminders = d.remindersOn ? "Every " + d.everyDays + (d.everyDays === 1 ? " day" : " days") + ", up to " + d.maxReminders + beforeExpiry : "Off";
+  const every = "Every " + d.everyDays + (d.everyDays === 1 ? " day" : " days") + ", up to " + d.maxReminders + beforeExpiry;
+  const reminders = !d.remindersOn ? "Off: none are sent automatically" : d.method === "link" ? "None: links you share get no reminder emails" : every;
   const cc = d.copyCcOnCompletion ? state.copyTo.map((copy) => copy.name).join(", ") || "No one" : "Off";
   return (
     <Card title="Summary">
@@ -27,7 +28,7 @@ export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState;
           ["Delivery", d.method === "link" ? "Links you share yourself" : "Email to signers"],
           ["Access", d.access === "code" ? "Signing link with a one-time code" : "Signing link only"],
           ["Expires", <span key="expires" suppressHydrationWarning>{expires}</span>],
-          ["Reminders", reminders],
+          ["Automatic reminders", reminders],
           ["CC when done", cc],
           ["Save to", sharePointOn ? "Vault, and SharePoint" : "Vault only (SharePoint is switched off)"],
         ]}

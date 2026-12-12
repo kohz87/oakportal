@@ -6,7 +6,7 @@ import { stoppedSignerText } from "../_lib/stopped-signer-text";
 
 // One signer: a signature line with the status pill, then the name, role and detail. The actions that still apply are in
 // the header "…", labelled with the signer's name.
-export function SignerRow({ recipient, envelopeStatus }: { recipient: EnvelopeRecipientView; envelopeStatus: string }) {
+export function SignerRow({ recipient, envelopeStatus, linkOnly = false }: { recipient: EnvelopeRecipientView; envelopeStatus: string; linkOnly?: boolean }) {
   const declined = recipient.status === "DECLINED";
   // A stopped envelope: a signer who had not finished shows the envelope's end state. envelopeStatus is the effective status, so
   // an envelope past its expiry already reads EXPIRED here.
@@ -23,7 +23,7 @@ export function SignerRow({ recipient, envelopeStatus }: { recipient: EnvelopeRe
           {recipient.name} <span className="esg-role">· {recipient.role ?? "Signer"}</span>
         </b>
         <span className="esg-signer-end">
-          <span className={declined ? "esg-declined" : "esg-muted"}>{stoppedText ?? recipientDetailText(recipient)}</span>
+          <span className={declined ? "esg-declined" : "esg-muted"}>{stoppedText ?? recipientDetailText(recipient, linkOnly)}</span>
         </span>
       </span>
     </div>

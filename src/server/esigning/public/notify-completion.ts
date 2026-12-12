@@ -2,9 +2,10 @@ import type { Ctx } from "@/lib/ctx/types";
 import { logger } from "@/lib/log/logger";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendMail } from "@/lib/mail/send-mail";
-import { listWorkspaceMembers } from "@/lib/workspace/list-workspace-members";
-import { buildCompletionMail } from "./build-completion-mail";
-import { buildDownloadUrl, DOWNLOAD_TTL_MS } from "./build-download-url";
+import { buildCompletionMail } from "../mail/build-completion-mail";
+import { loadMailSender } from "../mail/load-mail-sender";
+import { buildDownloadUrl } from "./build-download-url";
+import { DOWNLOAD_TTL_MS } from "./download-ttl";
 import type { CompletionBundle } from "./load-completion-bundle";
 import { planCompletionCopies } from "./plan-completion-copies";
 import { recordCompletionMail } from "./record-completion-mail";
@@ -37,9 +38,8 @@ export async function notifyCompletion(
     assignments: bundle.recipientDocuments,
   });
   const link = (artifactId: string) => (base ? buildDownloadUrl(base, env.certificateId, artifactId, now.getTime()) : null);
-  // The sender's name is extra: a failed lookup never holds the mails back.
-  const members = await listWorkspaceMembers(ctx).catch(() => []);
-  const senderName = members.find((member) => member.id === env.createdById)?.name ?? null;
+  // One sender for the whole mail family and the review step's preview. It never throws, so a lookup cannot hold the mails back.
+  const sender = await loadMailSender(ctx, env);
   let sent = 0;
   let maybe = 0;
   for (const copy of plan) {
@@ -55,15 +55,16 @@ export async function notifyCompletion(
       title: env.title,
       certificateId: env.certificateId,
       recipientName: copy.name,
+      documentCount: copy.documentIds.length > 0 ? copy.documentIds.length : bundle.documents.length,
       links,
+      sender,
       checkUrl: base ? base.replace(/\/+$/, "") + "/verify/" + env.certificateId : null,
       linksExpireAt: links.length > 0 ? new Date(now.getTime() + DOWNLOAD_TTL_MS) : null,
-      senderName,
       linksUnavailable: base === null,
     });
     const outcome = { envelopeId: env.id, recipientId: copy.recipientId, email: copy.email };
     try {
-      const result = await sendMail(ctx, { to: [copy.email], subject: mail.subject, text: mail.text });
+      const result = await sendMail(ctx, { to: [copy.email], ...mail });
       if (result.mode !== "outbox") sent++;
       await recordCompletionMail(ctx, { ...outcome, mode: result.mode });
     } catch (err) {

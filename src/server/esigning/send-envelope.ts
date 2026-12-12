@@ -32,10 +32,11 @@ interface Activated {
 // Sends a draft: checks it, gives the first group (or everyone, in parallel) a link, and moves it to Sent.
 // Each link is a fresh token, stored as a hash plus an encrypted copy. Email goes out after the commit.
 // Returns the links for staff to copy. emailFailed lists signers whose email could not be sent (their link still works); emailMaybeSent those whose email may have gone out (check Sent Items).
+// emailOff names the signers whose email only reached the local outbox, because email is not set up here: nothing went to them.
 export async function sendEnvelope(
   ctx: Ctx,
   input: unknown,
-): Promise<{ links: { recipientId: string; name: string; url: string }[]; emailFailed: string[]; emailMaybeSent: string[] }> {
+): Promise<{ links: { recipientId: string; name: string; url: string }[]; emailFailed: string[]; emailMaybeSent: string[]; emailOff?: string[] }> {
   const data = parseOrThrow(envelopeOnlySchema, input);
   personUserId(ctx, "send envelopes");
   await requirePermission(ctx, "esigning", "update");
@@ -71,7 +72,7 @@ export async function sendEnvelope(
       const token = await activateRecipient(tx, ctx, envelope.id, recipient);
       out.push({ recipientId: recipient.id, name: recipient.name, email: recipient.email, token });
     }
-    await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "SENT", metadata: { activated: out.length } });
+    await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "SENT", metadata: { activated: out.length, ...(envelope.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}) } });
     await writeAudit(tx, ctx, {
       action: "ESIGNING_ENVELOPE_SENT",
       resource: "esigning",
@@ -83,12 +84,17 @@ export async function sendEnvelope(
 
   const emailFailed: string[] = [];
   const emailMaybeSent: string[] = [];
+  const emailOff: string[] = [];
   if (envelope.deliveryMethod === "EMAIL") {
     for (const signer of activated) {
       if (!signer.email) continue;
       const link = buildSigningLink(base, signer.token);
       try {
-        await sendSigningEmail(ctx, { ...envelope, expiresAt }, { name: signer.name, email: signer.email }, link);
+        const mail = await sendSigningEmail(ctx, "invitation", { ...envelope, expiresAt }, { name: signer.name, email: signer.email }, link);
+        if (mail.mode === "outbox") {
+          emailOff.push(signer.name);
+          await recordMailProblem(ctx, { envelopeId: envelope.id, recipientId: signer.recipientId, mail: "invite", mailOff: true });
+        }
       } catch (err) {
         // A send that may have gone out is not reported as failed (the page would invite a resend); it is listed apart, and the signer's link works either way.
         if (isMailMaybeSent(err)) {
@@ -115,6 +121,18 @@ export async function sendEnvelope(
       )
       .catch((auditErr: unknown) => void logUnexpectedError("Could not record a maybe-sent signing email", auditErr));
   }
+  if (emailOff.length > 0) {
+    await scoped
+      .$transaction((tx) =>
+        writeAudit(tx, ctx, {
+          action: "ESIGNING_ENVELOPE_EMAIL_SKIPPED",
+          resource: "esigning",
+          resourceId: envelope.id,
+          summary: "For " + envelope.title + " no signing email was sent: email is not set up here. " + emailOff.length + " signer(s) have a link to share",
+        }),
+      )
+      .catch((auditErr: unknown) => void logUnexpectedError("Could not record that no signing email was sent", auditErr));
+  }
   return {
     links: activated.map((signer) => ({
       recipientId: signer.recipientId,
@@ -123,5 +141,6 @@ export async function sendEnvelope(
     })),
     emailFailed,
     emailMaybeSent,
+    ...(emailOff.length > 0 ? { emailOff } : {}),
   };
 }

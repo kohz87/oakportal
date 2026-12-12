@@ -12,11 +12,15 @@ export interface RemindersCardProps {
 // Optional reminders, off by default. They go by email to signers who have not signed yet.
 export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
   return (
-    <Card title="Reminders" subtitle="Optional">
+    <Card title="Automatic reminders" subtitle="Optional">
       <ToggleRow
         checked={delivery.remindersOn}
         label="Send reminders automatically"
-        detail="By email to signers who have not signed yet. Stops when they sign or decline"
+        detail={
+          delivery.method === "link"
+            ? "Links you share yourself get no reminder emails."
+            : "By email to signers who have not signed yet. Stops when they sign or decline"
+        }
         onChange={(remindersOn) => onChange({ remindersOn })}
       />
       {delivery.remindersOn ? (
@@ -61,7 +65,11 @@ export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
           <p className="foot-note">A signer is emailed at most once an hour. Reminders you send yourself do not count towards the limit, and put off the next automatic one.</p>
         </>
       ) : (
-        <p className="foot-note">Off. You can still send a reminder from the envelope, at most once an hour to each signer.</p>
+        <p className="foot-note">
+          {delivery.method === "link"
+            ? "Off. Links you share get no reminder emails."
+            : "Off: none are sent automatically. You can send one from the envelope, at most once an hour to each signer."}
+        </p>
       )}
     </Card>
   );

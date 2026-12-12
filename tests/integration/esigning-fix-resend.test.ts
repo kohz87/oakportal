@@ -5,19 +5,22 @@ import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { db } from "@/lib/db/client";
+import { getScopedDb } from "@/lib/db/scoped";
 import { PermissionError } from "@/lib/errors";
 
 // The outcome of fixing a signer's email and resending. The mail transport and the sender are faked: "ok" sends, "maybe" throws the
 // may-have-been-sent error, "fail" throws a plain error. The transport is "outbox" when the local outbox would take the mail.
-const state = vi.hoisted(() => ({ mail: "ok" as "ok" | "maybe" | "fail", transport: "smtp" as "smtp" | "outbox", attempts: 0 }));
+const state = vi.hoisted(() => ({ mail: "ok" as "ok" | "maybe" | "fail", transport: "smtp" as "smtp" | "outbox", attempts: 0, subject: "", text: "" }));
 vi.mock("@/lib/mail/send-mail", async () => {
   const { AppError: Fake } = await import("@/lib/errors");
   return {
-    sendMail: () => {
+    sendMail: (_ctx: unknown, msg: { subject: string; text: string }) => {
       state.attempts++;
+      state.subject = msg.subject;
+      state.text = msg.text;
       if (state.mail === "maybe") return Promise.reject(new Fake("The mail may have been sent.", "MAIL_GRAPH_MAYBE_SENT", 502));
       if (state.mail === "fail") return Promise.reject(new Error("smtp down"));
-      return Promise.resolve({ id: "m", mode: "smtp" });
+      return Promise.resolve({ id: "m", mode: state.transport });
     },
   };
 });
@@ -25,11 +28,13 @@ vi.mock("@/lib/mail/resolve-mail-transport", () => ({
   resolveMailTransport: async () => ({ kind: state.transport }),
 }));
 
+import { activateRecipient } from "@/server/esigning/activate-recipient";
 import { createEnvelopeDraft } from "@/server/esigning/create-envelope-draft";
 import { addEnvelopeDocument } from "@/server/esigning/add-envelope-document";
 import { deliverSignerLink } from "@/server/esigning/deliver-signer-link";
 import { fixEmailAndResend } from "@/server/esigning/fix-email-and-resend";
 import { getRecipientLink } from "@/server/esigning/get-recipient-link";
+import { notifyActivatedSigners } from "@/server/esigning/public/notify-activated-signers";
 import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeFields } from "@/server/esigning/set-envelope-fields";
@@ -75,7 +80,7 @@ const MEI_NEW_EMAIL = "mei.ling.tan@kopi.example";
 const AHMAD_EMAIL = "ahmad.faiz@kopi.example";
 
 // A sent envelope. One signer (Mei) by default; with two, Mei signs first and Ahmad is queued behind her.
-async function sentEnvelope(deliveryMethod: "EMAIL" | "SHARE_LINK", twoSigners = false) {
+async function sentEnvelope(deliveryMethod: "EMAIL" | "SHARE_LINK", twoSigners = false, own: { emailSubject?: string; emailMessage?: string } = {}) {
   const pdf = await PDFDocument.create();
   pdf.addPage([595, 842]);
   const bytes = await pdf.save();
@@ -109,6 +114,7 @@ async function sentEnvelope(deliveryMethod: "EMAIL" | "SHARE_LINK", twoSigners =
     })),
   });
   await setEnvelopeDelivery(staff.ctx, {
+    ...own,
     envelopeId, deliveryMethod, expiresAt: null, remindersEnabled: false, notifySignersOnCompletion: true, copyCcOnCompletion: false, attachCertificate: true, saveToSharePoint: false,
   } as Parameters<typeof setEnvelopeDelivery>[1]);
   await sendEnvelope(staff.ctx, { envelopeId });
@@ -236,8 +242,6 @@ describe("fixing a signer's email and resending their link", () => {
     expect(text.message).not.toContain("emailed");
   });
 
-  // What the trail records here is resendToRecipient's (it still counts an outbox mail as sent): that file is es1-policy's to change,
-  // so only the outcome is pinned.
   it("offers the new link of a migrated signer as a copy when mail goes to the local outbox", async () => {
     const { envelopeId, meiId } = await sentEnvelope("EMAIL");
     await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { accessTokenHash: null, accessTokenEncrypted: null } });
@@ -245,6 +249,7 @@ describe("fixing a signer's email and resending their link", () => {
     const result = await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_NEW_EMAIL });
     expect(result).toMatchObject({ kind: "share", mailOff: true, newLink: true });
     expect(signerLinkOutcomeText(result).copy?.label).toBe("Copy link for " + MEI);
+    expect(await linkEvents(envelopeId)).toBe(0);
   });
 
   it("audits a copy of the link as shown to staff, not as copied", async () => {
@@ -271,6 +276,47 @@ describe("fixing a signer's email and resending their link", () => {
     const result = await deliverSignerLink(staff.ctx, { envelopeId, recipientId: meiId });
     expect(result).toMatchObject({ kind: "failed", newLink: false });
     expect(signerLinkOutcomeText({ ...result, changed: false }).message).not.toContain("no longer works");
+  });
+
+  const OWN = { emailSubject: "Please sign: share transfer", emailMessage: "Thanks for looking at this today." };
+  // Whether the last mail carried staff's own subject and message. A boolean, so a failure never prints the link.
+  const isOwnInvitation = () => state.subject === OWN.emailSubject && state.text.includes(OWN.emailMessage) && !state.text.includes("this is a reminder");
+
+  it("sends the invitation, with its own subject and message, to a corrected address", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("EMAIL", false, OWN);
+    await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_NEW_EMAIL });
+    expect(isOwnInvitation()).toBe(true);
+  });
+
+  it("sends the invitation again when it never went, and a reminder once it has", async () => {
+    state.mail = "fail";
+    const { envelopeId, meiId } = await sentEnvelope("EMAIL", false, OWN);
+    state.mail = "ok";
+    await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_EMAIL });
+    expect(isOwnInvitation()).toBe(true);
+    await db.esigningEnvelopeRecipient.update({ where: { id: meiId }, data: { lastReminderAt: null } });
+    await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_EMAIL });
+    expect(state.subject).toBe("Reminder: please sign Share transfer 2026");
+  });
+
+  it("sends a reminder when the invitation went", async () => {
+    const { envelopeId, meiId } = await sentEnvelope("EMAIL", false, OWN);
+    await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: meiId, email: MEI_EMAIL });
+    expect(state.subject).toBe("Reminder: please sign Share transfer 2026");
+  });
+
+  it("tells a later signer whose first mail failed that it is their turn", async () => {
+    const { envelopeId, ahmadId } = await sentEnvelope("EMAIL", true);
+    await getScopedDb(staff.ctx).$transaction((tx) => activateRecipient(tx, staff.ctx, envelopeId, { id: ahmadId }));
+    state.mail = "fail";
+    await notifyActivatedSigners(staff.workspaceId, envelopeId, [ahmadId]);
+    state.mail = "ok";
+    await fixEmailAndResend(staff.ctx, { envelopeId, recipientId: ahmadId, email: AHMAD_EMAIL });
+    expect(state.subject).toBe("Your turn to sign: Share transfer 2026");
+    const resent = await db.esigningEnvelopeEvent.findFirstOrThrow({ where: { envelopeId, action: "LINK_RESENT", recipientId: ahmadId } });
+    expect(resent.metadata).toEqual({ emailed: true, sentAs: "your-turn" });
+    const audit = await db.auditLog.findFirstOrThrow({ where: { resourceId: envelopeId, action: "ESIGNING_LINK_RESENT" } });
+    expect(audit.summary).toBe("Sent the invitation to " + AHMAD);
   });
 
   it("refuses a read-only person before anything is read or sent", async () => {

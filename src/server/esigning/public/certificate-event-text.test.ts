@@ -34,6 +34,22 @@ describe("certificate lines for staff events", () => {
     expect(events.map((e) => e.staff)).toEqual([true, true, true]);
     expect(events.map((e) => certificateEventText(e).includes("IP"))).toEqual([false, false, false]);
   });
+  it("says a link that was not emailed was created for the signer, not sent to them", () => {
+    const { events } = input([event("SENT", 1), event("EMAIL_FAILED", 2, { metadata: { mail: "invite", mailOff: true } })]);
+    expect(events).toHaveLength(1);
+    expect(certificateEventText(events[0]!)).toMatch(/Signing link created · for Mei Ling Tan$/);
+  });
+  it("says a shared link was created when the event says so, and keeps the old wording for an older event", () => {
+    const line = (metadata: unknown) => certificateEventText(input([event("SENT", 1, { metadata })], { deliveryMethod: "SHARE_LINK" }).events[0]!);
+    expect(line({ shared: true })).toMatch(/Signing link created · for Mei Ling Tan$/);
+    expect(line(null)).toMatch(/Sent for signature · to Mei Ling Tan$/);
+  });
+  it("names a reminder that was in fact the invitation as the invitation", () => {
+    for (const action of ["MANUAL_REMINDER_SENT", "REMINDER_SENT", "LINK_RESENT"]) {
+      const { events } = input([event(action, 1, { metadata: { emailed: true, sentAs: "your-turn" } })]);
+      expect(events[0]!.label).toBe("Invitation sent");
+    }
+  });
   it("leaves out a resend that sent no mail", () => {
     const { events } = input([event("LINK_RESENT", 1, { metadata: { emailed: false } }), event("LINK_RESENT", 2, { metadata: { emailed: true } })]);
     expect(events).toHaveLength(1);

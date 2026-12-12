@@ -139,7 +139,9 @@ describe("send_envelope_proposal", () => {
     const sentEvents = await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "SENT" } });
     expect(sentEvents).toBeGreaterThan(0);
     const marker = await db.auditLog.findFirstOrThrow({ where: { proposalId: proposal.id, action: ENVELOPE_SENT_ACTION } });
-    expect(marker.after).toEqual({ emailFailed: 0 });
+    // Mail is off in this test: the approved send says that no email left, not only that none failed.
+    expect(marker.after).toEqual({ emailFailed: 0, notEmailed: 1 });
+    expect(marker.summary).toContain("no email was sent");
     await applySendEnvelope(staff.ctx, proposal, fields);
     expect(await db.auditLog.count({ where: { proposalId: proposal.id, action: ENVELOPE_SENT_ACTION } })).toBe(1);
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId, action: "SENT" } })).toBe(sentEvents);

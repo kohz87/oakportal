@@ -32,4 +32,26 @@ describe("AuditTrailCard", () => {
     const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
     expect(out).toContain("office@example.test");
   });
+
+  it("says a shared link was created, never sent", () => {
+    const events = [event("SENT", "r1"), event("SENT", "r2")];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, deliveryMethod: "SHARE_LINK", events } as unknown as EnvelopeView} />);
+    expect(out.split("Signing link created")).toHaveLength(3);
+    expect(out).not.toContain("Link sent");
+  });
+
+  it("names a reminder that was in fact the invitation as the invitation", () => {
+    const events = [{ ...event("MANUAL_REMINDER_SENT", "r1"), invitation: true }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("Invitation sent by staff");
+    expect(out).not.toContain("Reminder");
+  });
+
+  it("says no invitation email went where email is not set up", () => {
+    const events = [event("SENT", "r1"), { ...event("EMAIL_FAILED", "r1", "invite"), notEmailed: true }];
+    const out = renderToStaticMarkup(<AuditTrailCard envelope={{ ...envelope, events } as unknown as EnvelopeView} />);
+    expect(out).toContain("Signing link created");
+    expect(out).toContain("No invitation email: email is not set up here");
+    expect(out).not.toContain("could not be sent");
+  });
 });

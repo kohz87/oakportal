@@ -1,8 +1,8 @@
 import { getEncryptionKey } from "@/lib/crypto/encryption-key";
 import { downloadMac } from "./download-mac";
+import { DOWNLOAD_TTL_MS } from "./download-ttl";
 
-// Completion mail links to the signed PDF stay valid for a week.
-export const DOWNLOAD_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export { DOWNLOAD_TTL_MS };
 
 // A time-limited link to one issued PDF: <base>/verify/<certificate id>/download?a=<artifact>&x=<expiry>&s=<signature>.
 // The signature binds the artifact and the expiry, so the link cannot be changed to another file or extended.

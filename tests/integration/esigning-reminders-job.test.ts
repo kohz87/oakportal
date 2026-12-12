@@ -23,10 +23,11 @@ const mocks = vi.hoisted(() => ({ ids: [] as string[], failFor: "" }));
 vi.mock("@/lib/workspace/list-active-workspace-ids", () => ({ listActiveWorkspaceIds: async () => mocks.ids }));
 vi.mock("@/lib/mail/send-mail", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/mail/send-mail")>();
+  const { leaving } = await import("./helpers/mail-leaves");
   return {
     ...actual,
     sendMail: (ctx: Ctx, msg: Parameters<typeof actual.sendMail>[1]) =>
-      msg.to[0] === mocks.failFor ? Promise.reject(new AppError("The mail could not be sent.", "MAIL_FAILED", 502)) : actual.sendMail(ctx, msg),
+      msg.to[0] === mocks.failFor ? Promise.reject(new AppError("The mail could not be sent.", "MAIL_FAILED", 502)) : leaving(actual.sendMail)(ctx, msg),
   };
 });
 

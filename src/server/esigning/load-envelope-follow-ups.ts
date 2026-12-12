@@ -1,12 +1,14 @@
 import { maskIdText } from "@/lib/crypto/id-number/mask-id-text";
 import type { getScopedDb } from "@/lib/db/scoped";
 import { eventChange } from "./event-change";
+import { eventMailOutcome, type MailKind } from "./event-mail-outcome";
 import { nextSigners, type NextSigners } from "./next-signers";
 
 export interface EnvelopeFollowUp {
   signerNames: string[];
   next: NextSigners | null;
-  lastActivity: { action: string; change: string | null; name: string | null; at: Date } | null;
+  // shared: staff share the links. mail and notEmailed are set for an event whose mail did not leave this computer.
+  lastActivity: { action: string; change: string | null; name: string | null; at: Date; shared?: boolean; mail?: MailKind | null; notEmailed?: boolean; invitation?: boolean } | null;
 }
 
 // Statuses an envelope is open in: its signers can still act, so it has a next signer and a latest event worth showing.
@@ -16,7 +18,7 @@ const OPEN_STATUSES = ["SENT", "IN_PROGRESS"];
 // next signers and activity; every envelope gets its signer names. Names are masked for display.
 export async function loadEnvelopeFollowUps(
   scoped: ReturnType<typeof getScopedDb>,
-  envelopes: readonly { id: string; status: string; signingOrder: string }[],
+  envelopes: readonly { id: string; status: string; signingOrder: string; deliveryMethod?: string }[],
 ): Promise<Map<string, EnvelopeFollowUp>> {
   const ids = envelopes.map((envelope) => envelope.id);
   const result = new Map<string, EnvelopeFollowUp>();
@@ -53,6 +55,9 @@ export async function loadEnvelopeFollowUps(
             change: eventChange(latest.metadata),
             name: latest.recipientId ? (nameById.get(latest.recipientId) ?? null) : null,
             at: latest.createdAt,
+            ...(envelope.deliveryMethod === "SHARE_LINK" ? { shared: true } : {}),
+            ...(eventMailOutcome(latest.metadata).notEmailed ? { mail: eventMailOutcome(latest.metadata).mail, notEmailed: true } : {}),
+            ...(eventMailOutcome(latest.metadata).invitation ? { invitation: true } : {}),
           }
         : null,
     });

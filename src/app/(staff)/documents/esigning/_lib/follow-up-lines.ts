@@ -17,7 +17,15 @@ export function followUpLines(row: { sentAt: Date | null; followUp?: EnvelopeFol
     const activity = followUp.lastActivity;
     const aboutSigner = activity.action === "CORRECTED" || activity.action === "ACCESS_CODE_LOCKED";
     const linkWord = TO_RECIPIENT.has(activity.action) ? " to " : aboutSigner ? " for " : " by ";
-    lines.push(eventLabel(activity.action, activity.change) + (activity.name ? linkWord + activity.name : "") + " · " + agoText(activity.at, now));
+    let what: string;
+    if (activity.notEmailed) {
+      what = eventLabel(activity.action, activity.change, activity.mail, false, true, activity.invitation) + (activity.name ? " (" + activity.name + ")" : "");
+    } else {
+      const label = activity.action === "SENT" && activity.shared ? "Signing link created" : eventLabel(activity.action, activity.change, null, false, false, activity.invitation);
+      const word = activity.action === "SENT" && activity.shared ? " for " : linkWord;
+      what = label + (activity.name ? word + activity.name : "");
+    }
+    lines.push(what + " · " + agoText(activity.at, now));
   }
   if (row.sentAt) lines.push("Sent " + agoText(row.sentAt, now));
   return lines;
