@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
 const state = vi.hoisted(() => ({ canUpdate: false }));
+const logButton = vi.hoisted(() => vi.fn((p: { size?: string }) => (p ? null : null)));
 
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/permissions/has-permission", () => ({
@@ -20,7 +21,7 @@ vi.mock("./_lib/load-logged-communications", () => ({
 }));
 vi.mock("./_lib/mailbox-status-text", () => ({ mailboxStatusText: () => null }));
 vi.mock("./_components/CommunicationFilters", () => ({ CommunicationFilters: () => null }));
-vi.mock("./_components/LogCommunicationButton", () => ({ LogCommunicationButton: () => null }));
+vi.mock("./_components/LogCommunicationButton", () => ({ LogCommunicationButton: (p: { size?: string }) => logButton(p) }));
 vi.mock("./_components/LoggedCommunicationTable", () => ({ LoggedCommunicationTable: () => null }));
 vi.mock("./_components/SyncMailboxButton", () => ({ SyncMailboxButton: () => null }));
 vi.mock("@/components/ui", async (importOriginal) => ({
@@ -42,5 +43,11 @@ describe("communication page setup link", () => {
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
     expect(html).toContain("Open connectors");
     expect(html).toContain('href="/setup/connectors"');
+  });
+
+  it("shows Log a call or note at the normal size beside Sync now", async () => {
+    logButton.mockClear();
+    renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    expect(logButton.mock.calls[0][0].size).toBe("md");
   });
 });

@@ -24,7 +24,8 @@ const pair: DuplicatePairRowProps["pair"] = {
 };
 
 describe("DuplicatePairRow", () => {
-  const html = renderToStaticMarkup(<DuplicatePairRow pair={pair} />);
+  const html = renderToStaticMarkup(<DuplicatePairRow pair={pair} canMerge />);
+  const without = renderToStaticMarkup(<DuplicatePairRow pair={pair} canMerge={false} />);
 
   it("is its own wrapping row", () => {
     expect(html).toContain('<div class="li dup-row">');
@@ -35,5 +36,16 @@ describe("DuplicatePairRow", () => {
     const button = html.match(/<button[^>]*>Not a duplicate<\/button>/)?.[0] ?? "";
     expect(button).toContain('class="btn sm"');
     expect(html).not.toContain("Not the same person");
+  });
+
+  it("shows Merge only to someone who may merge, and Not a duplicate to everyone", () => {
+    expect(html).toContain(">Merge<");
+    expect(without).not.toContain(">Merge<");
+    expect(without).toContain(">Not a duplicate</button>");
+  });
+
+  it("labels the reason box with a short hint that fits", () => {
+    expect(html).toContain('placeholder="Reason"');
+    expect(html).not.toContain("Why they are different");
   });
 });

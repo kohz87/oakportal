@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Dialog } from "@/components/ui";
+import type { ButtonSize } from "@/components/ui/buttonClasses";
 import { LogCommunicationForm, type LogCompanyOption } from "./LogCommunicationForm";
 
 export interface LogCommunicationButtonProps {
@@ -10,15 +11,17 @@ export interface LogCommunicationButtonProps {
   /** Set on a company's own page: the entry is logged against this company and the company box is not shown. */
   companyId?: string;
   label?: string;
+  /** Small in card headers (the default); normal size in a page head beside other buttons. */
+  size?: ButtonSize;
 }
 
 // A visible Log a call or note button; its form opens in a dialog.
-export function LogCommunicationButton({ companies, companyId, label = "Log a call or note" }: LogCommunicationButtonProps) {
+export function LogCommunicationButton({ companies, companyId, label = "Log a call or note", size = "sm" }: LogCommunicationButtonProps) {
   const [open, setOpen] = useState(false);
   if (!companies && !companyId) return null;
   return (
     <>
-      <Button size="sm" icon="plus" onClick={() => setOpen(true)}>
+      <Button size={size} icon="plus" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} label="Log a communication">

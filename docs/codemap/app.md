@@ -203,8 +203,8 @@ src/app/(staff)/_score/actions/list-ask-score-action.ts — Server action that l
 src/app/(staff)/_score/actions/hand-to-score-action.ts — Server action for the hand-to-Score button.
 
 ## src/app/(staff)/acra
-src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data.
-src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data
+src/app/(staff)/acra/page.tsx — ACRA page; entity type shown in sentence case; says so when Oakportal holds no ACRA data; notes when more than 50 match.
+src/app/(staff)/acra/page.test.tsx — Tests the ACRA page wording with and without ACRA data, and the note when a 51st match exists
 
 ## src/app/(staff)/acra/_components
 src/app/(staff)/acra/_components/AcraTable.tsx — ACRA entity table with fixed column widths; a row opens the client or the Add as prospect dialog.
@@ -231,7 +231,8 @@ src/app/(staff)/communication/page.test.tsx — Tests that the Communication set
 
 ## src/app/(staff)/communication/_components
 src/app/(staff)/communication/_components/CommunicationFilters.tsx — GET form with channel and direction filters, and a company filter when allowed
-src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog.
+src/app/(staff)/communication/_components/LogCommunicationButton.tsx — Visible Log a call or note button with its dialog; small by default, normal size in a page head.
+src/app/(staff)/communication/_components/LogCommunicationButton.test.tsx — Tests the button's default small size, the normal size, and that it hides with no company.
 src/app/(staff)/communication/_components/LogCommunicationForm.tsx — Form to log a call, meeting, note or email
 src/app/(staff)/communication/_components/CommunicationLogCard.tsx — Calls, meetings and notes card for a company or contact page
 src/app/(staff)/communication/_components/CommunicationRowActions.tsx — Open, Edit and Remove for one logged call, meeting or note; Remove shows an "Entry removed" toast
@@ -521,6 +522,7 @@ src/app/(staff)/companies/new/page.tsx — Add company page, with optional offic
 
 ## src/app/(staff)/contacts
 src/app/(staff)/contacts/page.tsx — Contacts list page with Review duplicates button; limited to the header company, with its chip
+src/app/(staff)/contacts/page.test.tsx — Tests the contacts page passes the merge permission to the pairs in its Review duplicates dialog.
 
 ## src/app/(staff)/contacts/[id]
 src/app/(staff)/contacts/[id]/page.tsx — Contact detail page with details, company links and open duplicates (merge gated on contacts:delete)
@@ -547,7 +549,7 @@ src/app/(staff)/contacts/_components/ContactKycCard.test.tsx — Tests the KYC/C
 src/app/(staff)/contacts/_components/ContactTypeChips.tsx — Individual/Corporate filter chips
 src/app/(staff)/contacts/_components/ContactsTable.tsx — Contacts list table with Columns chooser and row Edit
 src/app/(staff)/contacts/_components/DuplicateDecisionForm.tsx — Form to rule a pair out as not a duplicate
-src/app/(staff)/contacts/_components/DuplicateDecisionForm.test.tsx — Tests the wording of the duplicate decision button.
+src/app/(staff)/contacts/_components/DuplicateDecisionForm.test.tsx — Tests the wording, layout and short reason hint of the duplicate decision form.
 src/app/(staff)/contacts/_components/DuplicatesCard.tsx — Card listing possible duplicates; merge button only with contacts:delete
 src/app/(staff)/contacts/_components/FieldErrors.tsx — Shows field errors under an input
 src/app/(staff)/contacts/_components/LinkCompanyButton.tsx — Companies card: a Link company button (dialog) plus an Unlink… menu.
@@ -598,11 +600,11 @@ src/app/(staff)/contacts/actions/update-contact-action.ts — Server action: upd
 
 ## src/app/(staff)/contacts/duplicates
 src/app/(staff)/contacts/duplicates/page.tsx — Review duplicates page, with a Contacts breadcrumb
-src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb.
+src/app/(staff)/contacts/duplicates/page.test.tsx — Tests the Review duplicates breadcrumb and that the merge permission reaches each pair.
 
 ## src/app/(staff)/contacts/duplicates/_components
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not a duplicate and Merge
-src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.test.tsx — Tests the duplicate pair row's wrapping layout and the Not a duplicate button.
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.tsx — One possible duplicate pair with Not a duplicate, and Merge only when the person may merge
+src/app/(staff)/contacts/duplicates/_components/DuplicatePairRow.test.tsx — Tests the duplicate pair row's wrapping layout, the Not a duplicate button, the short reason hint and Merge shown only when allowed.
 src/app/(staff)/contacts/duplicates/_components/MergePairButton.tsx — Merge button on the duplicates list; opens the side-by-side comparison
 src/app/(staff)/contacts/duplicates/_components/NotSamePersonForm.tsx — Form that rules a pair out as not a duplicate
 
