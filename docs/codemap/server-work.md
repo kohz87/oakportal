@@ -252,7 +252,7 @@ src/server/agreements/create-agreement-draft.ts — Create agreement draft (refu
 src/server/agreements/create-agreement-service.ts — Create agreement service (service agreements).
 src/server/agreements/default-fee-lines.test.ts — Tests for default fee lines (service agreements).
 src/server/agreements/default-fee-lines.ts — Default fee lines (service agreements).
-src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed
+src/server/agreements/find-completed-signing.ts — The completed envelope holding an agreement's letter, if any, with when it was signed; ignores envelopes the letter joined before its last unlock
 src/server/agreements/find-agreement-problems.test.ts — Tests for find agreement problems (service agreements).
 src/server/agreements/find-agreement-problems.ts — Find agreement problems (service agreements).
 src/server/agreements/find-letter-batch-item.ts — Find letter batch item (service agreements).

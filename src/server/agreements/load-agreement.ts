@@ -5,7 +5,7 @@ import { findCompletedSigning } from "./find-completed-signing";
 import { loadAgreementRow } from "./load-agreement-row";
 import { toAgreementView, type AgreementView } from "./to-agreement-view";
 
-// letterSigned: a completed envelope holds the draft's letter, the same test activation makes. False once no longer a draft.
+// letterSigned: a completed envelope holds the draft's letter (joined after its last unlock), the same test activation makes. False once no longer a draft.
 export type LoadedAgreementView = AgreementView & { letterSigned: boolean };
 
 // The agreement as the detail screen and the company card read it.
