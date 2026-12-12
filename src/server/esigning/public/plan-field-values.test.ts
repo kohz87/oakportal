@@ -33,4 +33,20 @@ describe("planFieldValues", () => {
       expect(plan.fieldErrors.n).toEqual(["Name is required."]);
     }
   });
+  it("refuses an unticked required box by name, and lets an optional one through", () => {
+    const fields = [
+      { id: "a", type: "CHECKBOX", required: true, label: "I agree" },
+      { id: "o", type: "CHECKBOX", required: false, label: "Newsletter" },
+    ];
+    const refused = planFieldValues(fields, {}, "25 Nov 2026", false);
+    expect(refused).toEqual({ ok: false, fieldErrors: { a: ["Tick I agree to sign."] }, problems: [{ fieldId: "a", why: "tick" }] });
+    const signed = planFieldValues(fields, { a: "on" }, "25 Nov 2026", false);
+    expect(signed.ok && signed.writes.map((w) => w.value)).toEqual(["on", ""]);
+  });
+  it("takes 500 characters and calls 501 too long, not missing", () => {
+    const fields = [{ id: "t", type: "TEXT", required: true, label: "Job title" }];
+    expect(planFieldValues(fields, { t: "a".repeat(500) }, "25 Nov 2026", false).ok).toBe(true);
+    const over = planFieldValues(fields, { t: "a".repeat(501) }, "25 Nov 2026", false);
+    expect(!over.ok && over.problems).toEqual([{ fieldId: "t", why: "long" }]);
+  });
 });

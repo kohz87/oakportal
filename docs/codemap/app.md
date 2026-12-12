@@ -118,15 +118,19 @@ src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask fo
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — Component: consent panel
 src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Component: decline panel
 src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card; certificate link only when completed.
-src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — Component: sign document fields
-src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes and an Open PDF link.
+src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — one document's answers, each with name, page, jump link, limit and any problem.
+src/app/(public)/s/[token]/_components/SignDocumentFields.test.tsx — Tests each field's name, page, jump link, required mark, limit and error message.
+src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes, typed answers shown inside them, and an Open PDF link.
+src/app/(public)/s/[token]/_components/FieldPreviewText.tsx — The typed answer drawn inside its box, laid out as the signed PDF will be.
 src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature and Sign.
 src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type signature, with pointer scaling to bitmap pixels.
 src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
 src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
 src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
-src/app/(public)/s/[token]/_components/SignForm.tsx — Client form: blocks empty signature, keeps and restores answers, keepalive
+src/app/(public)/s/[token]/_components/SignForm.tsx — Client form: blocks empty signature, keeps and restores answers, focuses the first wrong field, keepalive
+src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests that the panel asks for focus on the first wrong field and names its box link.
+src/app/(public)/s/[token]/_components/use-typed-answers.ts — The typed answers on the sign page, kept in step with the inputs.
 
 ## src/app/(public)/s/[token]/_lib
 src/app/(public)/s/[token]/_lib/access-cookie-header.ts — Set-Cookie header for that cookie
@@ -136,9 +140,23 @@ src/app/(public)/s/[token]/_lib/allow-link-post.ts — per-token and per-IP POST
 src/app/(public)/s/[token]/_lib/client-info.ts — evidence IP and browser via `clientIp`.
 src/app/(public)/s/[token]/_lib/load-link-context.ts — Load link context
 src/app/(public)/s/[token]/_lib/read-cookie.ts — reads one cookie from a header
-src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code only
+src/app/(public)/s/[token]/_lib/redirect-to-link.ts — Plain 303 back to the signing page, with a notice code and any wrong field ids and reasons
+src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the address carries at most as many wrong fields as the page reads.
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
 src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
+src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
+src/app/(public)/s/[token]/_lib/order-signer-fields.ts — The signer's fields in reading order, with name, document and page.
+src/app/(public)/s/[token]/_lib/order-signer-fields.test.ts — Tests the reading order and the numbering of same-named fields.
+src/app/(public)/s/[token]/_lib/parse-field-problems.ts — Reads the wrong-field ids and reason codes from the sign page's address.
+src/app/(public)/s/[token]/_lib/parse-field-problems.test.ts — Tests that only well-formed ids and known reasons are kept.
+src/app/(public)/s/[token]/_lib/problem-focus-id.ts — The element to focus after a refused sign attempt.
+src/app/(public)/s/[token]/_lib/problem-focus-id.test.ts — Tests which field gets the focus.
+src/app/(public)/s/[token]/_lib/show-problem-field.ts — Focuses the wrong field and keeps it in view while the pages are drawn.
+src/app/(public)/s/[token]/_lib/show-problem-field.test.ts — Tests the focus, scrolling and when it stops.
+src/app/(public)/s/[token]/_lib/preview-lines.ts — The typed answer as lines placed inside its box.
+src/app/(public)/s/[token]/_lib/preview-lines.test.ts — Tests the preview lines.
+src/app/(public)/s/[token]/_lib/typed-answer.ts — The field id and text of a typed text answer.
+src/app/(public)/s/[token]/_lib/typed-answer.test.ts — Tests which inputs count as typed answers.
 src/app/(public)/s/[token]/_lib/too-large.ts — The 413 response for a signing request body over the limit
 
 ## src/app/(public)/s/[token]/code
@@ -726,9 +744,11 @@ src/app/(staff)/documents/esigning/new/_components/DocumentSignersMatrix.tsx —
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.tsx — uses SourceSeg; a long list gets one "…" with Search documents and Show all; a search with no hits says so and offers Clear search; the SharePoint tab shows the picker
 src/app/(staff)/documents/esigning/new/_components/DocumentSourcePanel.test.tsx — Tests for the empty-list words of the document picker
 src/app/(staff)/documents/esigning/new/_components/EnvelopeDocsCard.tsx — Component: envelope docs card
-src/app/(staff)/documents/esigning/new/_components/FieldActionBar.tsx — phone-only bottom bar for the selected field: summary, change signer, Delete, Done
+src/app/(staff)/documents/esigning/new/_components/FieldActionBar.tsx — phone-only bottom bar for the selected field: summary, change signer, Must be ticked, Delete, Done
 src/app/(staff)/documents/esigning/new/_components/FieldBox.tsx — Component: field box
 src/app/(staff)/documents/esigning/new/_components/FieldCanvas.tsx — tap-only placement with a 6 px slop; shows the selected field's toolbar
+src/app/(staff)/documents/esigning/new/_components/FieldNameInput.tsx — The name box of a placed field; saves on leaving it or Enter.
+src/app/(staff)/documents/esigning/new/_components/must-tick-toggle.test.tsx — Tests that Must be ticked shows for a checkbox only.
 src/app/(staff)/documents/esigning/new/_components/FullScreenFields.tsx — the page filling the screen for placing fields: zoom, page buttons, tools and selected-field actions
 src/app/(staff)/documents/esigning/new/_components/FullScreenTools.tsx — field type and signer lists for the full screen page
 src/app/(staff)/documents/esigning/new/_components/FieldToolbar.tsx — small bar attached to the selected field: summary and Delete, placed above or below inside the page
@@ -746,7 +766,7 @@ src/app/(staff)/documents/esigning/new/_components/ReviewPreviews.tsx — Compon
 src/app/(staff)/documents/esigning/new/_components/ReviewSignersCard.tsx — Component: review signers card
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.tsx — The settings the envelope will be sent with, in one place for a last check
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.test.tsx — Tests the expiry line on the review step
-src/app/(staff)/documents/esigning/new/_components/SelectedFieldCard.tsx — Component: selected field card
+src/app/(staff)/documents/esigning/new/_components/SelectedFieldCard.tsx — the selected field: signer, type, name and, for a checkbox, Must be ticked.
 src/app/(staff)/documents/esigning/new/_components/SignerChip.tsx — Component: signer chip
 src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — Component: signer list
 src/app/(staff)/documents/esigning/new/_components/SignerOrderControl.tsx — Component: signer order control
@@ -860,6 +880,9 @@ src/app/(staff)/documents/esigning/new/_lib/step-zoom.ts — one step of full sc
 src/app/(staff)/documents/esigning/new/_lib/to-fraction.test.ts — Tests for to fraction
 src/app/(staff)/documents/esigning/new/_lib/to-fraction.ts — pixels to a page fraction
 src/app/(staff)/documents/esigning/new/_lib/to-wizard-fields.ts — stored fields to wizard fields
+src/app/(staff)/documents/esigning/new/_lib/to-wizard-fields.test.ts — Tests that a field's name and required choice survive resume and new placement.
+src/app/(staff)/documents/esigning/new/_lib/change-field-kind.ts — What changes when a placed field gets another type.
+src/app/(staff)/documents/esigning/new/_lib/change-field-kind.test.ts — Tests that a new type is required and drops the old default name.
 src/app/(staff)/documents/esigning/new/_lib/to-wizard-state.ts — resumes a saved envelope into wizard state
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.test.ts — Tests for toggle signer document
 src/app/(staff)/documents/esigning/new/_lib/toggle-signer-document.ts — ticks a signer onto a document

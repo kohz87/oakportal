@@ -1,6 +1,7 @@
 "use client";
 
 import { savedAnswersKey } from "../_lib/saved-answers-key";
+import { showProblemField } from "../_lib/show-problem-field";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 const KEEPALIVE_MS = 5 * 60 * 1000;
@@ -8,8 +9,9 @@ const KEEPALIVE_MS = 5 * 60 * 1000;
 // The one form of the signing screen. The server redirects back with a notice when a sign attempt fails, which reloads the
 // page, so the typed answers and the signature are kept in this browser tab (sessionStorage) and put back on load. The form
 // refuses to post without a signature when the document needs one, and pings the link now and then so a signer who reads
-// for a long time keeps the code session.
-export function SignForm({ token, needsSignature, children }: { token: string; needsSignature: boolean; children: ReactNode }) {
+// for a long time keeps the code session. After a refused attempt the first wrong field is focused and scrolled to.
+// noValidate: the browser's own bubbles do not name the field, the server's messages do.
+export function SignForm({ token, needsSignature, focusId = null, children }: { token: string; needsSignature: boolean; focusId?: string | null; children: ReactNode }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState("");
 
@@ -23,6 +25,8 @@ export function SignForm({ token, needsSignature, children }: { token: string; n
         if (el instanceof HTMLInputElement) {
           if (el.type === "checkbox") el.checked = value === "on";
           else if (el.type !== "hidden") el.value = value;
+          // Tells the page preview above the form about the restored answer.
+          el.dispatchEvent(new Event("input", { bubbles: true }));
         }
       }
       if (saved.signature) window.dispatchEvent(new CustomEvent("oak-sign-restore", { detail: saved.signature }));
@@ -34,6 +38,11 @@ export function SignForm({ token, needsSignature, children }: { token: string; n
     }, KEEPALIVE_MS);
     return () => clearInterval(timer);
   }, [token]);
+
+  useEffect(() => {
+    const target = focusId ? document.getElementById(focusId) : null;
+    if (target && formRef.current) return showProblemField(target, formRef.current);
+  }, [focusId]);
 
   function remember() {
     const form = formRef.current;
@@ -63,7 +72,7 @@ export function SignForm({ token, needsSignature, children }: { token: string; n
   }
 
   return (
-    <form ref={formRef} method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} className="card" onSubmit={onSubmit} onChange={remember}>
+    <form ref={formRef} method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} className="card" onSubmit={onSubmit} onChange={remember} noValidate>
       {children}
       {error ? (
         <p className="form-error full" role="alert">

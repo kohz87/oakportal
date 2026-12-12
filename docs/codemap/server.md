@@ -530,6 +530,8 @@ src/server/esigning/public/draw-line.ts — Draws one line of text (wrapped at W
 src/server/esigning/public/ensure-room.ts — Starts a new page when the next block would run into the bottom margin
 src/server/esigning/public/file-vault-copies.ts — files signed copies in the vault, one transaction per document plus its processing record
 src/server/esigning/public/finish-envelope-completion.ts — marks the run done before mailing, tolerates mail errors, and uses the next version; queues the SharePoint filings in the same transaction as the vault copies.
+src/server/esigning/public/field-problems-error.ts — A refused sign attempt: which fields are wrong and why.
+src/server/esigning/public/find-unfit-answers.ts — Typed answers the stamp could not fit in their boxes, checked at signing.
 src/server/esigning/public/generate-access-code.ts — A six-digit one-time code, zero-padded
 src/server/esigning/public/hash-access-code.ts — Salted with the recipient id, so the six digits cannot be looked up from a hash table
 src/server/esigning/public/hash-access-token.ts — Lookup key for a signing link
@@ -539,6 +541,7 @@ src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
 src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, read through the system ctx of the envelope's workspace
 src/server/esigning/public/load-signing-session.ts — documents filtered to the signer's assignments.
+src/server/esigning/public/load-field-boxes.ts — Each placed field's box size in PDF points, with rotation and crop applied.
 src/server/esigning/public/make-access-session-value.ts — E-signing: make access session value
 src/server/esigning/public/mark-completion-failed.ts — Records a failed completion run so the expiry job can retry it
 src/server/esigning/public/mask-email.ts — Public pages show a signer's email only in masked form: first letter, then asterisks, then the domain
@@ -549,7 +552,7 @@ src/server/esigning/public/notify-sender-of-decline.ts — Tells the person who 
 src/server/esigning/public/plan-completion-copies.test.ts — Tests for plan completion copies
 src/server/esigning/public/plan-completion-copies.ts — E-signing: plan completion copies
 src/server/esigning/public/plan-field-values.test.ts — Tests for plan field values
-src/server/esigning/public/plan-field-values.ts — E-signing: plan field values
+src/server/esigning/public/plan-field-values.ts — one write per field, or each wrong field with its reason (required, too long, unticked, no signature).
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
 src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
@@ -568,9 +571,10 @@ src/server/esigning/public/signing-link-url.ts — The full signing link for a r
 src/server/esigning/public/signing-page-state.test.ts — Tests for signing page state
 src/server/esigning/public/signing-page-state.ts — E-signing: signing page state
 src/server/esigning/public/stamp-envelope-document.ts — verifies the source sha256 against `originalHash` before stamping.
-src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping.
+src/server/esigning/public/stamp-signed-pdf.ts — stamps field values using the rotation- and CropBox-aware mapping; text wraps and shrinks to its box.
+src/server/esigning/public/stamp-signed-pdf.test.ts — Tests that stamped text stays inside its box and page, and that nothing is dropped.
 src/server/esigning/public/store-issued-artifact.ts — E-signing: store issued artifact
-src/server/esigning/public/submit-signature.ts — normalises the signature PNG before storing.
+src/server/esigning/public/submit-signature.ts — checks the answers and their fit before storing the normalised signature PNG, then signs.
 src/server/esigning/public/verify-access-code.ts — atomic attempt counting before comparing the code.
 src/server/esigning/public/write-signing-event.ts — E-signing: write signing event
 src/server/esigning/public/build-clean-png.ts — rebuilds a PNG from IHDR, IDAT and IEND only.

@@ -69,7 +69,12 @@ export function FieldCanvas(props: FieldCanvasProps) {
           key={field.key}
           field={field}
           colour={signerColour(signerIndex(field.signerId))}
-          label={fieldPresetFor(field.kind).label + " · " + nameOf(field.signerId).split(" ")[0]}
+          label={
+            (field.label.trim() || fieldPresetFor(field.kind).label) +
+            " · " +
+            nameOf(field.signerId).split(" ")[0] +
+            (field.kind === "CHECKBOX" && field.required ? " · must tick" : "")
+          }
           selected={selectedKey === field.key}
           readOnly={readOnly}
           onSelect={(key) => props.onSelect(key)}

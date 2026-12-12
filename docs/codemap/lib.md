@@ -169,6 +169,9 @@ src/lib/env/validate-env-flags.test.ts — Tests for the TRUST_PROXY, MCP_ALLOW_
 ## src/lib
 src/lib/errors.test.ts — Tests for error classes
 src/lib/errors.ts — AppError and its four typed errors (not found, permission, validation, conflict), each with a code and HTTP status
+src/lib/esigning-fields/fit-text-box.ts — Pure layout of text in a field box: wrap, shrink to a minimum, or say it does not fit.
+src/lib/esigning-fields/fit-text-box.test.ts — Tests the text box layout.
+src/lib/esigning-fields/sort-signer-fields.ts — The order a signer reads fields in: page, top to bottom, left to right.
 src/lib/http-status-of.test.ts — Tests for httpStatusOf
 src/lib/http-status-of.ts — HTTP status for any thrown value: the AppError status, else 500
 

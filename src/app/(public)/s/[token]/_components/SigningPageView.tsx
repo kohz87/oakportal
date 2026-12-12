@@ -1,3 +1,4 @@
+import type { FieldProblem } from "@/server/esigning/public/plan-field-values";
 import { PreviewFreeze } from "@/components/public/PreviewFreeze";
 import type { LinkContext } from "../_lib/load-link-context";
 import type { SigningNoticeCode } from "../_lib/signing-notice";
@@ -13,18 +14,20 @@ export interface SigningPageViewProps {
   token: string;
   link: LinkContext;
   notice: SigningNoticeCode | null;
+  /** Fields a refused sign attempt named. */
+  problems?: FieldProblem[];
   /** Staff preview: the controls are switched off and the PDFs come from the staff file route. */
   preview?: { envelopeId: string };
 }
 
 // Chooses the one panel the signer needs right now.
-export function SigningPageView({ token, link, notice, preview }: SigningPageViewProps) {
+export function SigningPageView({ token, link, notice, problems = [], preview }: SigningPageViewProps) {
   const { session } = link;
   const panels = (
     <>
       {session.state === "consent" ? <ConsentPanel token={token} /> : null}
       {session.state === "code" ? <CodePanel token={token} email={session.recipient.email} /> : null}
-      {session.state === "sign" ? <SignPanel token={token} session={session} previewEnvelopeId={preview?.envelopeId} /> : null}
+      {session.state === "sign" ? <SignPanel token={token} session={session} previewEnvelopeId={preview?.envelopeId} problems={problems} /> : null}
     </>
   );
   return (

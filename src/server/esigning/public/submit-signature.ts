@@ -1,12 +1,15 @@
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { formatDate } from "@/lib/time/format";
 import type { Ctx } from "@/lib/ctx/types";
-import { ConflictError, ValidationError } from "@/lib/errors";
+import { ConflictError } from "@/lib/errors";
+import { sortSignerFields } from "@/lib/esigning-fields/sort-signer-fields";
 import { storeFile } from "@/lib/storage/store-file";
 import { decodeSignaturePng } from "./decode-signature-png";
 import { logger } from "@/lib/log/logger";
 import { normaliseSignaturePng } from "./normalise-signature-png";
 import { rejectBlankSignature } from "./reject-blank-signature";
+import { FieldProblemsError } from "./field-problems-error";
+import { findUnfitAnswers } from "./find-unfit-answers";
 import { finishEnvelopeCompletion } from "./finish-envelope-completion";
 import { loadSigningSession } from "./load-signing-session";
 import { notifyActivatedSigners } from "./notify-activated-signers";
@@ -47,15 +50,26 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     d.fields.map((f) => ({ id: f.id, type: f.type, required: f.required, label: f.label })),
   );
   const needsSignature = fields.some((f) => f.type === "SIGNATURE" || f.type === "INITIALS");
-  let signatureFileId: string | null = null;
+  let signatureBytes: Uint8Array | null = null;
   if (needsSignature && input.signatureDataUrl) {
-    const bytes = normaliseSignaturePng(decodeSignaturePng(input.signatureDataUrl));
-    rejectBlankSignature(bytes);
-    const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes });
+    signatureBytes = normaliseSignaturePng(decodeSignaturePng(input.signatureDataUrl));
+    rejectBlankSignature(signatureBytes);
+  }
+  const plan = planFieldValues(fields, input.inputs, formatDate(input.now), signatureBytes !== null);
+  const unfit = await findUnfitAnswers(sctx, session.documents, input.inputs);
+  if (!plan.ok || unfit.length > 0) {
+    // Listed in the order the signer reads the fields. Nothing is stored or recorded for a refused attempt.
+    const order = session.documents.flatMap((d) => sortSignerFields(d.fields)).map((f) => f.id);
+    const problems = [...(plan.ok ? [] : plan.problems), ...unfit].sort((x, y) => order.indexOf(x.fieldId) - order.indexOf(y.fieldId));
+    const fieldErrors = plan.ok ? {} : { ...plan.fieldErrors };
+    for (const problem of unfit) fieldErrors[problem.fieldId] = ["This answer does not fit its box."];
+    throw new FieldProblemsError(problems, fieldErrors);
+  }
+  let signatureFileId: string | null = null;
+  if (signatureBytes) {
+    const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes: signatureBytes });
     signatureFileId = stored.id;
   }
-  const plan = planFieldValues(fields, input.inputs, formatDate(input.now), signatureFileId !== null);
-  if (!plan.ok) throw new ValidationError("Some fields need attention.", plan.fieldErrors);
   const outcome = await signUnderLock(sctx, {
     envelopeId: input.envelopeId,
     recipientId: input.recipientId,

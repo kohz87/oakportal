@@ -20,5 +20,7 @@ export function placeField(input: {
     signerId: input.signerId,
     kind: input.kind,
     rect: placeRect(input.pointX, input.pointY, { width: preset.width, height: preset.height }),
+    required: true,
+    label: "",
   };
 }

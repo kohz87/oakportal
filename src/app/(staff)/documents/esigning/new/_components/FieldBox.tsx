@@ -50,6 +50,8 @@ export function FieldBox({ field, colour, label, selected, readOnly, onSelect, o
         if (readOnly) return;
         event.stopPropagation();
         event.preventDefault();
+        // preventDefault keeps focus where it is, so leave a name box here, which saves what was typed in it.
+        if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
         onSelect(field.key);
         const page = event.currentTarget.closest(".fpage");
         if (!page) return;

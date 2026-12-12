@@ -57,6 +57,8 @@ export const fieldSchema = z.object({
   y: z.number().min(0).max(1),
   width: z.number().min(0).max(1),
   height: z.number().min(0).max(1),
+  required: z.boolean(),
+  label: z.string().max(100),
 });
 
 export const fieldsPayloadSchema = z.object({

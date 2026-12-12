@@ -71,6 +71,8 @@ tests/integration/esigning-core.test.ts — covers the email-fix rotation and th
 tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent draft, and refusing to send an empty envelope
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-flow.test.ts — added route-level sign test, decline-before-code, and parallel-guess lockout.
+tests/integration/esigning-field-answers.test.ts — Refused and accepted signing answers: too long, unticked, does not fit.
+tests/integration/esigning-wizard-field-save.test.ts — The wizard's save keeps field names and required choices.
 tests/integration/esigning-signer-file.test.ts — integration tests for the signer file access rules.
 tests/integration/generated-documents-batch-filter.test.ts — Test: the generated list can show only the documents of one batch
 tests/integration/has-acra-data.test.ts — Whether a workspace holds ACRA data: tenant scope and permission

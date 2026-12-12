@@ -27,12 +27,26 @@
   border-radius: 8px;
   background: rgba(24, 24, 27, 0.08);
   pointer-events: none;
+  container-type: size; /* The typed preview sizes its text from the box height. */
+  scroll-margin: 80px 0;
 }
+.sgn-box:target { border-style: solid; border-width: 3px; background: rgba(24, 24, 27, 0.18); }
+.sgn-type { position: absolute; font-family: Helvetica, Arial, sans-serif; line-height: 1; white-space: pre; color: #0D0D33; }
+.sgn-type.over { color: #B91C1C; }
+/* Shown, and in the tab order, only on the box reached from "Show on page"; visibility keeps the others out of both. */
+.sgn-back { position: absolute; left: 0; top: 100%; padding: 2px 6px; font: 600 11px Geist, sans-serif; white-space: nowrap; background: #18181B; color: #FFFFFF; border-radius: 0 0 6px 6px; visibility: hidden; }
+.sgn-back.end { left: auto; right: 0; } /* A box on the right half opens its link leftwards, so it stays on the page. */
+.sgn-box:target, .sgn-box:focus-within { overflow: visible; z-index: 1; } /* The link stays readable under a small box. */
+.sgn-box:target .sgn-back { visibility: visible; pointer-events: auto; }
+/* One answer: its input, where it sits, the limit and any problem. */
+.sgn-field { display: flex; flex-direction: column; gap: 4px; }
+.sgn-where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+.sgn-where a { color: inherit; font-weight: 600; }
 .sgn-box-label { padding: 0 6px; font: 600 12px Geist, sans-serif; color: #18181B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
 /* Staff preview of the signing page: a frame with a 390px inside width (a phone), so the page is checked at the width a signer has. It is a size
    container, so rules written for a narrow screen (the container rule below) apply to what is inside it, whatever the staff window's width. */
-.pv-phone{container-type:inline-size;box-sizing:content-box;width:min(390px,calc(100% - 44px));border:10px solid var(--ink);border-radius:34px;padding:12px;background:var(--bg);overflow:hidden}
+.pv-phone{container:pv-phone/inline-size;box-sizing:content-box;width:min(390px,calc(100% - 44px));border:10px solid var(--ink);border-radius:34px;padding:12px;background:var(--bg);overflow:hidden}
 .pv-phone .phone-page{width:100%}
-@container (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
+@container pv-phone (max-width: 560px) { .sgn-box-label { font-size: 10px; padding: 0 3px; } }
 .pv-note{text-align:center}

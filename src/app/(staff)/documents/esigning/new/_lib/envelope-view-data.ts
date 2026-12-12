@@ -35,6 +35,8 @@ export interface EnvelopeViewField {
   width: number;
   height: number;
   type: string;
+  required: boolean;
+  label: string | null;
 }
 
 export interface EnvelopeViewDelivery {

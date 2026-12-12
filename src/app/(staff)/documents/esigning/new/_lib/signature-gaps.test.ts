@@ -21,6 +21,8 @@ const signature: WizardField = {
   documentId: "d1",
   page: 3,
   signerId: "r1",
+  required: true,
+  label: "",
   kind: "SIGNATURE",
   rect: { x: 0.1, y: 0.8, width: 0.3, height: 0.07 },
 };
