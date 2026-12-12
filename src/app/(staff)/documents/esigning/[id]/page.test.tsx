@@ -1,31 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const h = vi.hoisted(() => ({ name: "" }));
+const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "" }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1" }) }));
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
 vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "Sample Firm" }) }));
+vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => ({ kind: world.transport }) }));
 vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => [] }));
 vi.mock("@/server/sharepoint/load-sharepoint-connector", () => ({ loadSharePointConnector: async () => null }));
-vi.mock("@/server/esigning/get-envelope", () => ({
-  getEnvelope: async () => ({
-    id: "11111111-1111-4111-8111-111111111111",
-    status: "DRAFT",
-    displayTitle: "Sample",
-    signingOrder: "PARALLEL",
-    deliveryMethod: "EMAIL",
-    companyName: null,
-    sentAt: null,
-    expiresAt: null,
-    recipients: [{ id: "r1", name: h.name, type: "SIGNER", status: "QUEUED" }],
-    documents: [{ id: "d1" }],
-    artifacts: [],
-  }),
-}));
+vi.mock("@/server/esigning/get-envelope", () => ({ getEnvelope: async () => world.envelope }));
 vi.mock("@/server/esigning/load-envelope", () => ({
   loadEnvelope: async () => ({ id: "e1", status: "DRAFT", signingOrder: "PARALLEL", deliveryMethod: "EMAIL", title: "Sample", companyId: null }),
 }));
@@ -34,7 +21,7 @@ vi.mock("@/lib/db/scoped", () => {
   return {
     getScopedDb: () => ({
       esigningEnvelopeDocument: many(() => [{ id: "d1", fileName: "Agreement.pdf" }]),
-      esigningEnvelopeRecipient: many(() => [{ id: "r1", name: h.name, type: "SIGNER", email: "a@example.test", role: null, signingOrder: null, signingGroup: null }]),
+      esigningEnvelopeRecipient: many(() => [{ id: "r1", name: world.name, type: "SIGNER", email: "a@example.test", role: null, signingOrder: null, signingGroup: null }]),
       esigningRecipientDocument: many(() => [{ recipientId: "r1", documentId: "d1" }]),
       esigningDocumentFieldDefinition: many(() => [{ recipientId: "r1", documentId: "d1", type: "SIGNATURE" }]),
     }),
@@ -44,24 +31,83 @@ vi.mock("./actions/send-envelope-action", () => ({ sendEnvelopeAction: vi.fn() }
 vi.mock("../../../_shared/use-toasted-action", () => ({ useToastedAction: (action: unknown) => action }));
 vi.mock("./_lib/draft-send-block", () => ({ draftSendBlock: () => null }));
 vi.mock("./_lib/issued-menu-items", () => ({ issuedMenuItems: () => [] }));
-vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => null }));
-vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => null }));
-vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: () => null }));
-vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: () => null }));
-vi.mock("./_components/DiscardDraftForm", () => ({ DiscardDraftForm: () => null }));
-vi.mock("./_components/SignerPreviewCard", () => ({ SignerPreviewCard: () => null }));
-vi.mock("./_components/SignersCard", () => ({ SignersCard: () => null }));
 vi.mock("@/components/score/HandToScoreSlot", () => ({ HandToScoreSlot: () => null }));
 vi.mock("@/components/score/ScoreWorkingSlot", () => ({ ScoreWorkingSlot: () => null }));
+vi.mock("./_components/AuditTrailCard", () => ({ AuditTrailCard: () => null }));
+vi.mock("./_components/DeliveryRulesCard", () => ({ DeliveryRulesCard: () => null }));
+vi.mock("./_components/SignerPreviewCard", () => ({ SignerPreviewCard: () => null }));
+vi.mock("./_components/SignersCard", () => ({ SignersCard: () => null }));
+vi.mock("./_components/SendReminderButton", () => ({ SendReminderButton: () => null }));
+vi.mock("./_components/VoidEnvelopeForm", () => ({ VoidEnvelopeForm: () => null }));
+vi.mock("./_components/DiscardDraftForm", () => ({ DiscardDraftForm: () => null }));
+vi.mock("./_components/CopyLinkButton", () => ({ CopyLinkButton: ({ name }: { name: string }) => <i>header copy for {name}</i> }));
+vi.mock("./_components/SigningLinksCard", () => ({ SigningLinksCard: ({ deliveryMethod }: { deliveryMethod: string }) => <i>links card by {deliveryMethod}</i> }));
+vi.mock("./_components/EnvelopeMoreMenu", () => ({ EnvelopeMoreMenu: ({ deliveryMethod }: { deliveryMethod: string }) => <i>menu by {deliveryMethod}</i> }));
+vi.mock("./_components/EmailFailedNotice", () => ({ EmailFailedNotice: () => null }));
 
-const render = async (name: string) => {
-  h.name = name;
-  return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+const MEI = { id: "a", name: "Mei Ling Tan", type: "SIGNER", status: "NOTIFIED", linkAvailable: true, sessionVersion: 0, email: "a@kopi.example", accessCodeLocked: false };
+const AHMAD = { ...MEI, id: "b", name: "Ahmad Faiz" };
+const AHMAD_QUEUED = { ...AHMAD, status: "QUEUED", linkAvailable: false };
+const SENT = {
+  id: "e1", status: "SENT", deliveryMethod: "EMAIL", signingOrder: "PARALLEL", displayTitle: "Share transfer", companyName: null,
+  sentAt: null, expiresAt: null, recipients: [MEI, AHMAD_QUEUED], artifacts: [],
 };
+const renderSent = async () => renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+
+describe("the envelope page's signing links", () => {
+  beforeEach(() => {
+    world.transport = "smtp";
+    world.envelope = SENT;
+  });
+
+  it("shows the card on a live email envelope and names the one waiting signer in the header", async () => {
+    const html = await renderSent();
+    expect(html).toContain("links card by EMAIL");
+    expect(html).toContain("header copy for Mei Ling Tan");
+    expect(html).toContain("menu by EMAIL");
+  });
+
+  it("drops the header button when two signers are waiting", async () => {
+    world.envelope = { ...SENT, recipients: [MEI, AHMAD] };
+    expect(await renderSent()).not.toContain("header copy for");
+  });
+
+  it("words the card and menu as hand-over when mail only goes to the local outbox", async () => {
+    world.transport = "outbox";
+    const html = await renderSent();
+    expect(html).toContain("links card by SHARE_LINK");
+    expect(html).toContain("menu by SHARE_LINK");
+  });
+
+  it("shows neither card nor header button on a completed envelope", async () => {
+    world.envelope = { ...SENT, status: "COMPLETED", recipients: [{ ...MEI, status: "SIGNED" }] };
+    const html = await renderSent();
+    expect(html).not.toContain("links card");
+    expect(html).not.toContain("header copy for");
+  });
+});
 
 describe("a draft envelope's page", () => {
+  const renderDraft = async (name: string) => {
+    world.name = name;
+    world.envelope = {
+      id: "11111111-1111-4111-8111-111111111111",
+      status: "DRAFT",
+      displayTitle: "Sample",
+      signingOrder: "PARALLEL",
+      deliveryMethod: "EMAIL",
+      companyName: null,
+      sentAt: null,
+      expiresAt: null,
+      recipients: [{ id: "r1", name, type: "SIGNER", status: "QUEUED" }],
+      documents: [{ id: "d1" }],
+      artifacts: [],
+    };
+    return renderToStaticMarkup(await Page({ params: Promise.resolve({ id: "e1" }), searchParams: Promise.resolve({}) }));
+  };
+
   it("warns about a name that cannot be printed and keeps Send enabled", async () => {
-    const html = await render("김민준");
+    const html = await renderDraft("김민준");
     expect(html).toContain("Check before sending");
     expect(html).toContain("김민준");
     expect(html).toContain("Send for signing");
@@ -69,6 +115,6 @@ describe("a draft envelope's page", () => {
   });
 
   it("shows no warning for a supported name", async () => {
-    expect(await render("محمد علي")).not.toContain("Check before sending");
+    expect(await renderDraft("محمد علي")).not.toContain("Check before sending");
   });
 });

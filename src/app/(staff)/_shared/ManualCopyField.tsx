@@ -8,6 +8,8 @@ export function ManualCopyField({ text, label }: { text: string; label: string }
   useEffect(() => {
     ref.current?.focus();
     ref.current?.select();
+    // iOS ignores select() on a read-only box; the range selects it there.
+    ref.current?.setSelectionRange(0, text.length);
   }, [text]);
-  return <input ref={ref} className="input" readOnly aria-label={label} value={text} onFocus={(e) => e.currentTarget.select()} />;
+  return <input ref={ref} className="input" readOnly aria-label={label} value={text} onFocus={(e) => e.currentTarget.setSelectionRange(0, text.length)} />;
 }

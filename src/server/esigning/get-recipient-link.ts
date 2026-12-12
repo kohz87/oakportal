@@ -15,7 +15,7 @@ import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 
 // The signing link of one signer, decrypted so staff can copy it. The link lets its holder sign, so it needs a person
-// with update access, not read access. Every copy is audited.
+// with update access, not read access. Every time it is shown is audited: whether it was then copied or sent is not known here.
 export async function getRecipientLink(ctx: Ctx, input: unknown): Promise<{ url: string }> {
   const data = parseOrThrow(recipientRefSchema, input);
   personUserId(ctx, "copy signing links");
@@ -40,7 +40,7 @@ export async function getRecipientLink(ctx: Ctx, input: unknown): Promise<{ url:
       action: "ESIGNING_LINK_COPIED",
       resource: "esigning",
       resourceId: envelope.id,
-      summary: "Copied the signing link for " + recipient.name,
+      summary: "Showed the signing link for " + recipient.name + " to staff",
     });
   });
   return { url };

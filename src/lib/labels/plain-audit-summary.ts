@@ -41,6 +41,8 @@ export function plainAuditSummary(summary: string): string {
   // Entries written before the services used a plural helper: each phrase is matched in the full wording a service wrote, so a file or
   // company name that happens to contain "1 documents" is never touched.
   for (const [phrase, singular] of FIXED_PLURALS) text = text.replace(phrase, singular);
+  // Older entries said the link was copied; all that was recorded is that it was shown to staff.
+  text = text.replace(/^Copied the signing link for (.+)$/, "Showed the signing link for $1 to staff");
   text = text.replace(/(\d+) ([A-Za-z ]*?)([A-Za-z]+)\((s|es)\)/g, (_all, count: string, lead: string, word: string, ending: string) => {
     const n = Number(count);
     const noun = n === 1 ? word : word + ending;
