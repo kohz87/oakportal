@@ -15,6 +15,8 @@ export interface MenuSigner {
   email: string | null;
   canRemind: boolean;
   locked: boolean;
+  /** When the signer can next be reminded, as text; null means now. */
+  remindAfter: string | null;
 }
 
 export interface EnvelopeMoreMenuProps {
@@ -51,8 +53,9 @@ export function EnvelopeMoreMenu({ envelopeId, items, signers }: EnvelopeMoreMen
             {signers.map((signer) => (
               <span key={signer.id} className="stack">
                 {signer.canRemind ? (
-                  <button type="button" onClick={() => { close(); run(remind, signer.id); }}>
+                  <button type="button" disabled={signer.remindAfter !== null} onClick={() => { close(); run(remind, signer.id); }}>
                     Send reminder to {signer.name}
+                    {signer.remindAfter ? " (after " + signer.remindAfter + ")" : ""}
                   </button>
                 ) : null}
                 <button type="button" onClick={() => { close(); setFixing(signer); }}>

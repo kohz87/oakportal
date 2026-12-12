@@ -191,7 +191,7 @@ src/lib/jobs/job-store.ts — In-memory job registry map
 src/lib/jobs/jobs/cleanup-auth.ts — Job: deletes expired sessions, reset tokens and old attempt rows
 src/lib/jobs/jobs/deadlines-reconcile.ts — Daily job that reconciles deadlines of every active service in every active workspace
 src/lib/jobs/jobs/esigning-expiry.ts — also retries PENDING and stale PROCESSING completions.
-src/lib/jobs/jobs/esigning-reminders.ts — reminder job (not registered)
+src/lib/jobs/jobs/esigning-reminders.ts — daily job: sends the signing reminders due and counts the mails that failed
 src/lib/jobs/jobs/mailbox-sync.ts — job mailbox-sync (every 15 minutes): reads each workspace's shared mailbox into Communication
 
 ## src/lib/jobs
@@ -381,6 +381,7 @@ src/lib/surface/safe-next-path.test.ts — Tests moved here, plus a backslash ca
 src/lib/time/days-between.ts — Whole Singapore calendar days between two dates
 src/lib/time/format-constants.ts — Time zone, month names and shared date formatter
 src/lib/time/format-date-time.ts — Formats a date and time like "25 Nov 2026, 11:24"
+src/lib/time/format-date-time-sgt.ts — A date and time in Singapore time with the zone named: "15 Dec 2026, 14:00 SGT"
 src/lib/time/format-date.ts — Formats a date like "25 Nov 2026"
 src/lib/time/format-money-cents.ts — Formats integer cents as money, e.g. S$1,200.00
 src/lib/time/format-relative-date-time.ts — List and audit date and time, always absolute: "25 Nov 2026, 11:24"

@@ -15,10 +15,9 @@ export async function ensureDraft(
 ): Promise<string> {
   if (input.envelopeId) return input.envelopeId;
   await requirePermission(ctx, "esigning", "update");
-  const now = new Date();
   const created = await createEnvelopeDraft(ctx, { title: input.title.slice(0, 200), companyId: input.companyId });
   try {
-    await setEnvelopeDelivery(ctx, { envelopeId: created.envelopeId, ...deliveryInput(initialWizardState(null, null).delivery, now) });
+    await setEnvelopeDelivery(ctx, { envelopeId: created.envelopeId, ...deliveryInput(initialWizardState(null, null).delivery) });
   } catch (err) {
     await discardFreshDraft(ctx, created.envelopeId, true);
     throw err;

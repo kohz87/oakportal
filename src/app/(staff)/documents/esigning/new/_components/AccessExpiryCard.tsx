@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, Field, SelectInput } from "@/components/ui";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import type { AccessChoice, WizardDelivery } from "../_lib/wizard-types";
 
 export interface AccessExpiryCardProps {
@@ -10,6 +11,11 @@ export interface AccessExpiryCardProps {
 
 // How signers open the envelope, and when the links stop working.
 export function AccessExpiryCard({ delivery, onChange }: AccessExpiryCardProps) {
+  const fixed = delivery.fixedExpiresAt ? new Date(delivery.fixedExpiresAt) : null;
+  const days = [7, 14, 30];
+  // A saved number of days outside the usual choices is still shown as it is.
+  if (delivery.expiryDays > 0 && !days.includes(delivery.expiryDays)) days.push(delivery.expiryDays);
+  const lapsed = delivery.expiryDays === -1 && fixed !== null && fixed.getTime() <= Date.now();
   return (
     <Card title="Security and expiry">
       <div className="grid esg-gap-12">
@@ -28,13 +34,17 @@ export function AccessExpiryCard({ delivery, onChange }: AccessExpiryCardProps) 
             value={String(delivery.expiryDays)}
             onChange={(event) => onChange({ expiryDays: Number(event.currentTarget.value) })}
             options={[
-              { value: "7", label: "7 days" },
-              { value: "14", label: "14 days" },
-              { value: "30", label: "30 days" },
+              ...(fixed ? [{ value: "-1", label: "Fixed date: " + formatDateTimeSgt(fixed) }] : []),
+              ...days.map((count) => ({ value: String(count), label: count + " days" })),
               { value: "0", label: "Never" },
             ]}
           />
         </Field>
+        {lapsed ? (
+          <p className="foot-note" role="alert" suppressHydrationWarning>
+            This date has passed. Choose a new expiry before sending.
+          </p>
+        ) : null}
       </div>
     </Card>
   );

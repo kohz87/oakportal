@@ -41,7 +41,9 @@ export interface EnvelopeViewDelivery {
   deliveryMethod: "SHARE_LINK" | "EMAIL";
   emailSubject: string | null;
   emailMessage: string | null;
+  expiryDays: number | null;
   expiresAt: Date | null;
+  remindBeforeExpiry: boolean;
   remindersEnabled: boolean;
   reminderEveryDays: number | null;
   reminderMaxCount: number | null;

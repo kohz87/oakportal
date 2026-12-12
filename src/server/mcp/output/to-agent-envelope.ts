@@ -10,6 +10,8 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
     companyId: envelope.companyId,
     companyName: envelope.companyName,
     signingOrder: envelope.signingOrder,
+    // A draft holds the number of days; the date is set when it is sent.
+    expiryDays: envelope.expiryDays,
     expiresAt: envelope.expiresAt,
     createdAt: envelope.createdAt,
     sentAt: envelope.sentAt,
@@ -29,6 +31,7 @@ export function toAgentEnvelope(envelope: EnvelopeView) {
       declinedAt: recipient.declinedAt,
       declineReason: recipient.declineReason,
     })),
-    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId })),
+    // mail and maybeSent keep a mail that failed, or only may have gone out, from reading as a confirmed send.
+    events: envelope.events.map((event) => ({ action: event.action, createdAt: event.createdAt, recipientId: event.recipientId, mail: event.mail, maybeSent: event.maybeSent })),
   };
 }

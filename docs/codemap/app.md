@@ -621,12 +621,14 @@ src/app/(staff)/contacts/new/page.tsx — Add contact page
 src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; expiry as "Wed 9 Dec", Download signed PDF has no icon
+src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; exact expiry in SGT, Download signed PDF has no icon
 
 ## src/app/(staff)/documents/esigning/[id]/_components
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
+src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.test.tsx — Tests the trail for a failed invitation
 src/app/(staff)/documents/esigning/[id]/_components/CopyLinkButton.tsx — Fetches one signer's link and copies it
-src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row; Save to reads where the signed copy is filed when SharePoint is set up
+src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.tsx — documents as links, no Expires row; reminders including the one before expiry; Save to reads where the signed copy is filed when SharePoint is set up
+src/app/(staff)/documents/esigning/[id]/_components/DeliveryRulesCard.test.tsx — Tests the reminders line with the reminder before expiry
 src/app/(staff)/documents/esigning/[id]/_components/DiscardDraftForm.tsx — Discard draft: a confirmation dialog for a never-sent draft
 src/app/(staff)/documents/esigning/[id]/_components/EmailFailedNotice.tsx — lists signers whose email failed
 src/app/(staff)/documents/esigning/[id]/_components/EsigningMessage.tsx — The outcome line under a form: a short success note or the error
@@ -639,16 +641,18 @@ src/app/(staff)/documents/esigning/[id]/_components/SignerRow.tsx — one signer
 src/app/(staff)/documents/esigning/[id]/_components/SignersCard.tsx — no subtitle
 src/app/(staff)/documents/esigning/[id]/_components/SigningLinksCard.tsx — One Copy button per signer with a live link
 src/app/(staff)/documents/esigning/[id]/_components/VoidEnvelopeForm.tsx — reason is optional, behind a toggle
-src/app/(staff)/documents/esigning/[id]/_components/EnvelopeMoreMenu.tsx — the one header "…": issued files plus, per signer still to sign, Send reminder / Fix email and resend / Unlock, labelled with the signer's name
+src/app/(staff)/documents/esigning/[id]/_components/EnvelopeMoreMenu.tsx — the one header "…": issued files plus, per signer still to sign, Send reminder (disabled inside their hour) / Fix email and resend / Unlock, labelled with the signer's name
 src/app/(staff)/documents/esigning/[id]/_components/issued-menu-item.ts — Type of one issued-file entry in the header "…"
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailPanel.tsx — Audit trail card; draft edits are behind its "…" (Show draft changes)
 
 ## src/app/(staff)/documents/esigning/[id]/_lib
 src/app/(staff)/documents/esigning/[id]/_lib/artifact-kind-label.ts — Wording for an issued artifact kind
 src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.test.ts — Tests for draft send block
-src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.ts — Why a draft cannot be sent yet: needs a document and a signer
+src/app/(staff)/documents/esigning/[id]/_lib/draft-send-block.ts — Why a draft cannot be sent yet: needs a document and a signer, and no lapsed expiry date
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.test.ts — Tests for envelope event label
-src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, as the mockup shows it
+src/app/(staff)/documents/esigning/[id]/_lib/envelope-event-label.ts — Wording for the audit trail, with mail sent, failed and possibly sent told apart
+src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.ts — The expiry part of the envelope page subtitle: exact cutoff in SGT, or days after sending for a draft
+src/app/(staff)/documents/esigning/[id]/_lib/expiry-subtitle.test.ts — Tests the envelope page expiry wording
 src/app/(staff)/documents/esigning/[id]/_lib/envelope-types.ts — Envelope types
 src/app/(staff)/documents/esigning/[id]/_lib/esigning-action-state.ts — What an e-signing form or button gets back from its server action
 src/app/(staff)/documents/esigning/[id]/_lib/recipient-detail-text.ts — locked-out wording
@@ -663,7 +667,7 @@ src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.ts — Disc
 src/app/(staff)/documents/esigning/[id]/actions/discard-draft-action.test.ts — Tests where discarding a draft returns to
 src/app/(staff)/documents/esigning/[id]/actions/fix-recipient-email-action.ts — Corrects a signer's email and sends them a fresh link to the new address
 src/app/(staff)/documents/esigning/[id]/actions/get-recipient-link-action.ts — The signing link of one signer, for the Copy button
-src/app/(staff)/documents/esigning/[id]/actions/remind-signers-action.ts — sends a new link to every waiting signer
+src/app/(staff)/documents/esigning/[id]/actions/remind-signers-action.ts — emails every waiting signer their link again; names those skipped inside their hour or whose email failed
 src/app/(staff)/documents/esigning/[id]/actions/resend-recipient-action.ts — Gives a waiting signer a new link
 src/app/(staff)/documents/esigning/[id]/actions/send-envelope-action.ts — Sends a draft envelope for signing
 src/app/(staff)/documents/esigning/[id]/actions/void-envelope-action.ts — empty reason becomes "Voided by staff"
@@ -708,6 +712,7 @@ src/app/(staff)/documents/esigning/new/page.test.tsx — Tests the wizard's ?bac
 
 ## src/app/(staff)/documents/esigning/new/_components
 src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.tsx — Component: access expiry card
+src/app/(staff)/documents/esigning/new/_components/AccessExpiryCard.test.tsx — Tests the expiry choices, including a fixed date from an older draft
 src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.tsx — Cancel: leaves at once, or once a draft exists asks to keep or discard it; returns to where the person came from
 src/app/(staff)/documents/esigning/new/_components/NewEnvelopeWizard.test.tsx — Tests that the breadcrumb and Cancel return where the person came from
 src/app/(staff)/documents/esigning/new/_components/CancelWizardButton.test.tsx — Tests for the wizard's CancelWizardButton
@@ -736,9 +741,11 @@ src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.tsx — Compone
 src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — Documents to add, first page or all (the parent's "…" switches), with the parent's empty-list words
 src/app/(staff)/documents/esigning/new/_components/ProblemsList.tsx — Component: problems list
 src/app/(staff)/documents/esigning/new/_components/RemindersCard.tsx — Component: reminders card
+src/app/(staff)/documents/esigning/new/_components/RemindersCard.test.tsx — Tests the note beside the expiry reminder switch
 src/app/(staff)/documents/esigning/new/_components/ReviewPreviews.tsx — Component: review previews
 src/app/(staff)/documents/esigning/new/_components/ReviewSignersCard.tsx — Component: review signers card
 src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.tsx — The settings the envelope will be sent with, in one place for a last check
+src/app/(staff)/documents/esigning/new/_components/ReviewSummaryCard.test.tsx — Tests the expiry line on the review step
 src/app/(staff)/documents/esigning/new/_components/SelectedFieldCard.tsx — Component: selected field card
 src/app/(staff)/documents/esigning/new/_components/SignerChip.tsx — Component: signer chip
 src/app/(staff)/documents/esigning/new/_components/SignerList.tsx — Component: signer list
@@ -786,12 +793,10 @@ src/app/(staff)/documents/esigning/new/_lib/default-title.test.ts — Tests for 
 src/app/(staff)/documents/esigning/new/_lib/default-title.ts — envelope title from the first document
 src/app/(staff)/documents/esigning/new/_lib/default-wording.ts — default email subject and message
 src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.test.ts — regression test that the delivery payload passes the service schema
-src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.ts — delivery as the service takes it
+src/app/(staff)/documents/esigning/new/_lib/delivery-inputs.ts — delivery as the service takes it: expiry as days, or the fixed date of an older draft
 src/app/(staff)/documents/esigning/new/_lib/documents-covered.ts — every document has a signer
 src/app/(staff)/documents/esigning/new/_lib/envelope-file-url.ts — URL of a document's original PDF
 src/app/(staff)/documents/esigning/new/_lib/envelope-view-data.ts — envelope view types the wizard reads
-src/app/(staff)/documents/esigning/new/_lib/expires-at.test.ts — Tests for expires at
-src/app/(staff)/documents/esigning/new/_lib/expires-at.ts — expiry time from days
 src/app/(staff)/documents/esigning/new/_lib/field-inputs.ts — fields as the save takes them
 src/app/(staff)/documents/esigning/new/_lib/field-kind-of.ts — stored field type to the four wizard kinds
 src/app/(staff)/documents/esigning/new/_lib/field-key-action.test.ts — Tests for field key action
@@ -820,8 +825,6 @@ src/app/(staff)/documents/esigning/new/_lib/move-rect.test.ts — Tests for move
 src/app/(staff)/documents/esigning/new/_lib/move-rect.ts — moves a box, keeps it on the page
 src/app/(staff)/documents/esigning/new/_lib/move-signer-up.ts — moves a signer one place up
 src/app/(staff)/documents/esigning/new/_lib/name-from-email.ts — display name from an email address
-src/app/(staff)/documents/esigning/new/_lib/nearest-expiry.test.ts — Tests for nearest expiry
-src/app/(staff)/documents/esigning/new/_lib/nearest-expiry.ts — snaps a stored expiry to an option
 src/app/(staff)/documents/esigning/new/_lib/order-choice.ts — stored signing order to the wizard word
 src/app/(staff)/documents/esigning/new/_lib/payload-inputs.ts — recipients as the saves take them
 src/app/(staff)/documents/esigning/new/_lib/picked-document.ts — a document picked on step 1

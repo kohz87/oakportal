@@ -428,20 +428,29 @@ src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer a
 src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
+src/server/esigning/record-mail-problem.ts — Records a failed or possibly sent signing mail on the envelope trail, giving back the reminder hour when it failed
+src/server/esigning/event-mail-outcome.test.ts — Tests reading mail outcomes from events
+src/server/esigning/event-mail-outcome.ts — Reads the mail kind and "may have been sent" from a signing event
+src/server/esigning/expires-at-from-days.test.ts — Tests expiry from days
+src/server/esigning/expires-at-from-days.ts — The expiry moment, counted in days from sending
+src/server/esigning/next-reminder-at.test.ts — Tests the one-hour reminder rule
+src/server/esigning/next-reminder-at.ts — When a signer can next be reminded (at most once an hour)
+src/server/esigning/release-reminder-slot.ts — Gives a signer's hour back after a mail that did not go out
+src/server/esigning/claim-reminder-slot.ts — Takes one signer's hour before a reminder or resend is mailed (bulk, single and daily job share it)
 src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
 src/server/esigning/envelope-tabs.test.ts — Tests for envelope tabs
 src/server/esigning/envelope-tabs.ts — E-signing: envelope tabs
 src/server/esigning/find-links-to-clear.ts — The recipients of a draft whose contact or officer link does not belong to the company the draft is moving to
 src/server/esigning/find-recipients-with-history.ts — Which of these recipients already have a trail: audit events, email deliveries or filled field values
-src/server/esigning/find-send-problems.test.ts — test for the new problem.
-src/server/esigning/find-send-problems.ts — adds the ACCESS_CODE_EMAIL_REQUIRED problem.
+src/server/esigning/find-send-problems.test.ts — tests the send problems, including a lapsed expiry date
+src/server/esigning/find-send-problems.ts — what stops a draft being sent, including an access code without an email and a lapsed expiry date
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
 src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and bumps the session version.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — each recipient carries accessCodeLocked
+src/server/esigning/get-envelope.ts — one envelope for its page and the wizard; each recipient carries accessCodeLocked and nextReminderAt
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
 src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
@@ -471,7 +480,8 @@ src/server/esigning/resolve-vault-source.ts — Reads the PDF of a live vault do
 src/server/esigning/resolved-source.ts — E-signing: resolved source
 src/server/esigning/retire-recipients.ts — Takes every active recipient that is not in keepIds off the envelope
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
-src/server/esigning/send-envelope.ts — E-signing: send envelope
+src/server/esigning/send-envelope.ts — Sends a draft: sets the expiry date from its days, links the first signers, mails them and records failed or doubtful mail
+src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
 src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
@@ -549,7 +559,9 @@ src/server/esigning/public/request-access-code.ts — refuses new codes while lo
 src/server/esigning/public/resolve-certificate-by-id.ts — CONTRACTS.md section 2: the public certificate check looks an envelope up by its certificate id with the raw client
 src/server/esigning/public/resolve-signing-token.ts — CONTRACTS.md section 2: the one sanctioned raw read for a signing link
 src/server/esigning/public/sanitize-pdf-text.ts — pdf-lib's standard fonts only encode WinAnsi characters
-src/server/esigning/public/send-due-signing-reminders.ts — E-signing: send due signing reminders
+src/server/esigning/public/send-due-signing-reminders.ts — Daily job step: the regular or before-expiry reminder each waiting signer is due
+src/server/esigning/public/due-reminder-kind.test.ts — Tests which reminder is due
+src/server/esigning/public/due-reminder-kind.ts — Which mail the daily job owes a signer: the one before expiry, a regular one, or none
 src/server/esigning/public/sign-under-lock.ts — E-signing: sign under lock
 src/server/esigning/public/signer-ctx.ts — The same client-link ctx with the signer's name as actorName, for audit rows
 src/server/esigning/public/signing-link-url.ts — The full signing link for a recipient, rebuilt from the encrypted token
@@ -1618,7 +1630,7 @@ src/server/migration-import/upload/upload-refusal-message.ts — refusal sentenc
 src/server/migration-import/upload/upload-refused-error.ts — error for a refused body (wrong file, Oakportal backup, too large, empty, stream).
 src/server/migration-import/upload/wrong-magic-reason.ts — why a file without the Oakcloud magic is refused (Oakportal backup or not Oakcloud)
 src/server/auth/burn-reset-token.ts — uses up a password reset link so it can no longer be tried
-src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, once per envelope per hour, in one transaction
+src/server/esigning/remind-signers.ts — emails waiting signers their existing link again, each at most once an hour; returns who was skipped
 src/server/esigning/unlock-recipient.ts — lifts a signer's access-code lock (tries reset, sessions ended, audited, event written; esigning:update)
 src/server/forms/assert-forms-person.ts — refuses agents and Score for mail sent to the public from forms
 src/server/forms/draft-reminder-limits.ts — limits for draft reminders: one per draft per 24 hours, five per form per hour
@@ -1630,7 +1642,10 @@ src/server/intake/is-agent-write-field.ts — true for agent write fields (task,
 src/server/intake/run-appliers.ts — runs accepted fields through their appliers and collects applied keys and failures
 src/server/intake/settle-proposal.ts — settles a claimed item as APPLIED or PARTIAL and writes the audit row in a transaction
 src/server/recycle-bin/purge-limit.ts — the most rows one purge run takes per kind
-tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once per hour
+tests/integration/esigning-remind-signers.test.ts — tests reminders keep links and lockouts, and run once an hour per signer
+tests/integration/esigning-reminders-job.test.ts — The daily reminder job counts failed mails in its summary
+tests/integration/esigning-reminder-rules.test.ts — One hour per signer on every path, the reminder before expiry, and saved mail outcomes
+tests/integration/esigning-expiry-policy.test.ts — Expiry counted from sending for fresh, old and lapsed drafts, by direct and resumed send; digest unchanged without days
 tests/integration/forms-remind-draft.test.ts — tests draft reminder throttles, expiry, archived forms, neutral greeting and audit
 tests/integration/intake-accept-and-apply.test.ts — tests accept-and-apply in one step, agent changes needing their own Accept, and the failure reason field
 tests/integration/password-reset-limits.test.ts — tests reset attempt limits, link burn-out and refusing the pre-history password

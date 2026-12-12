@@ -66,7 +66,7 @@ describe("remind signers", () => {
     await db.esigningEnvelopeRecipient.update({ where: { id: recipientId }, data: { accessCodeAttempts: 5, accessCodeHash: "pending-hash" } });
     const before = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } });
     const result = await remindSigners(staff.ctx, { envelopeId });
-    expect(result).toEqual({ reminded: 1, emailFailed: [], maybeSent: [] });
+    expect(result).toEqual({ reminded: 1, emailFailed: [], maybeSent: [], skipped: [] });
     const after = await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } });
     expect(after.accessTokenHash).toBe(before.accessTokenHash);
     expect(after.accessTokenEncrypted).toBe(before.accessTokenEncrypted);
@@ -91,13 +91,13 @@ describe("remind signers", () => {
     const { envelopeId, recipientId } = await sentEnvelope();
     process.env.MAIL_MODE = "smtp";
     try {
-      expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 0, emailFailed: ["Mei Ling Tan"], maybeSent: [] });
+      expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 0, emailFailed: ["Mei Ling Tan"], maybeSent: [], skipped: [] });
     } finally {
       process.env.MAIL_MODE = "outbox";
     }
     expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_REMINDERS_SENT", resourceId: envelopeId } })).toBe(0);
     expect((await db.esigningEnvelopeRecipient.findFirstOrThrow({ where: { id: recipientId } })).lastReminderAt).toBeNull();
-    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [] });
+    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [], skipped: [] });
   });
 
   it("refuses an agent", async () => {

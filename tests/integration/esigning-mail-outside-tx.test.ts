@@ -80,7 +80,7 @@ describe("signing mail is sent outside the database transaction", () => {
     const { envelopeId } = await sentEnvelope();
     held.lockKey = "remind-signers:" + envelopeId;
     held.locksDuringMail = [];
-    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [] });
+    expect(await remindSigners(staff.ctx, { envelopeId })).toEqual({ reminded: 1, emailFailed: [], maybeSent: [], skipped: [] });
     expect(held.locksDuringMail).toEqual([0]);
     expect(await db.auditLog.count({ where: { workspaceId: staff.workspaceId, action: "ESIGNING_REMINDERS_SENT", resourceId: envelopeId } })).toBe(1);
   });

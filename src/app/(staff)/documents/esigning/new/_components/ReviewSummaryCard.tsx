@@ -1,13 +1,23 @@
 "use client";
 
 import { Card, KeyValue } from "@/components/ui";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
+import { expiresAtFromDays } from "@/server/esigning/expires-at-from-days";
 import type { WizardState } from "../_lib/wizard-types";
 
 // The settings the envelope will be sent with, in one place for a last check.
 export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState; sharePointOn: boolean }) {
   const d = state.delivery;
-  const expires = d.expiryDays === 0 ? "Never" : d.expiryDays + " days after sending";
-  const reminders = d.remindersOn ? "Every " + d.everyDays + (d.everyDays === 1 ? " day" : " days") + ", up to " + d.maxReminders : "Off";
+  const now = new Date();
+  const cutoff = expiresAtFromDays(d.expiryDays, now);
+  const fixed = d.expiryDays === -1 && d.fixedExpiresAt ? new Date(d.fixedExpiresAt) : null;
+  const expires = cutoff
+    ? d.expiryDays + " days after sending (" + formatDateTimeSgt(cutoff) + " if sent now)"
+    : fixed
+      ? formatDateTimeSgt(fixed) + (fixed.getTime() <= now.getTime() ? ". This date has passed: choose a new expiry before sending" : "")
+      : "Never";
+  const beforeExpiry = d.method === "email" && d.remindBeforeExpiry && d.expiryDays !== 0 ? ", and once 2 days before expiry" : "";
+  const reminders = d.remindersOn ? "Every " + d.everyDays + (d.everyDays === 1 ? " day" : " days") + ", up to " + d.maxReminders + beforeExpiry : "Off";
   const cc = d.copyCcOnCompletion ? state.copyTo.map((copy) => copy.name).join(", ") || "No one" : "Off";
   return (
     <Card title="Summary">
@@ -16,7 +26,7 @@ export function ReviewSummaryCard({ state, sharePointOn }: { state: WizardState;
           ["Company", state.companyName ?? "None (ad hoc)"],
           ["Delivery", d.method === "link" ? "Links you share yourself" : "Email to signers"],
           ["Access", d.access === "code" ? "Signing link with a one-time code" : "Signing link only"],
-          ["Expires", expires],
+          ["Expires", <span key="expires" suppressHydrationWarning>{expires}</span>],
           ["Reminders", reminders],
           ["CC when done", cc],
           ["Save to", sharePointOn ? "Vault, and SharePoint" : "Vault only (SharePoint is switched off)"],

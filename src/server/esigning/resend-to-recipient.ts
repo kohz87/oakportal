@@ -7,19 +7,20 @@ import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { activateRecipient } from "./activate-recipient";
 import { buildSigningLink } from "./build-signing-link";
+import { claimReminderSlot } from "./claim-reminder-slot";
 import { signingBaseUrl } from "./signing-base-url";
 import { assertEnvelopeState } from "./assert-envelope-state";
 import { assertNotLapsed } from "./assert-not-lapsed";
 import { LIVE_STATUSES } from "./live-statuses";
 import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
+import { recordMailProblem } from "./record-mail-problem";
 import { recipientRefSchema } from "./schemas";
+import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
 import { sendSigningEmail } from "./send-signing-email";
 import { withSendGuard } from "./with-send-guard";
 import { writeEnvelopeEvent } from "./write-envelope-event";
-
-const RESEND_WINDOW_MS = 60 * 60 * 1000;
 
 // Sends one waiting signer their signing link again, at most once an hour per signer (a reminder to that signer counts too). The
 // signer's existing link is kept while it is still valid; a link is minted only for a signer who has none. A resend never lifts
@@ -38,28 +39,30 @@ export async function resendToRecipient(
   assertNotLapsed(envelope);
   return withSendGuard("resend-signer:" + data.recipientId, async () => {
     const scoped = getScopedDb(ctx);
-    // Short transaction: check the hour, find or mint the link. The mail goes out after it has committed.
+    // Short transaction: claim the signer's hour, find or mint the link. The mail goes out after it has committed.
     const prepared = await scoped.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"resend-signer:" + data.recipientId}))`;
         const recipient = await tx.esigningEnvelopeRecipient.findFirst({
           where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
-          select: { id: true, name: true, email: true, type: true, status: true, accessTokenEncrypted: true, lastReminderAt: true },
+          select: { id: true, name: true, email: true, type: true, status: true, accessTokenEncrypted: true },
         });
         if (!recipient) throw new NotFoundError("Signer not found.");
         if (recipient.type !== "SIGNER") throw new ConflictError("Only signers get signing links.");
         if (recipient.status !== "NOTIFIED" && recipient.status !== "VIEWED") {
           throw new ConflictError("This signer is not waiting to sign, so no new link is needed.");
         }
-        if (recipient.lastReminderAt && recipient.lastReminderAt.getTime() > Date.now() - RESEND_WINDOW_MS) {
-          throw new ConflictError("This signer was already sent their link in the last hour.");
+        const claim = await claimReminderSlot(tx, ctx.workspaceId, recipient.id, new Date());
+        if (!claim.claimed) {
+          if (!claim.nextAt) throw new ConflictError("This signer is not waiting to sign, so no new link is needed.");
+          throw new ConflictError("This signer was already sent their link in the last hour. Try again after " + formatDateTimeSgt(claim.nextAt) + ".");
         }
-        const token = recipient.accessTokenEncrypted ? decryptText(recipient.accessTokenEncrypted) : await activateRecipient(tx, ctx, envelope.id, recipient);
-        return { recipient, link: buildSigningLink(base, token) };
+        const token = recipient.accessTokenEncrypted ? decryptText(recipient.accessTokenEncrypted) : await activateRecipient(tx, ctx, envelope.id, recipient, "resend");
+        return { recipient, link: buildSigningLink(base, token), slot: claim.slot };
       },
       { timeout: 30_000, maxWait: 10_000 },
     );
-    const { recipient, link } = prepared;
+    const { recipient, link, slot } = prepared;
     const emailed = envelope.deliveryMethod === "EMAIL" && recipient.email !== null;
     let maybeSent = false;
     if (emailed && recipient.email) {
@@ -67,13 +70,15 @@ export async function resendToRecipient(
         await sendSigningEmail(ctx, envelope, { name: recipient.name, email: recipient.email }, link);
       } catch (err) {
         // A send that may have gone out is recorded as sent, so the hour's wait applies and a retry does not mail the signer again.
-        if (!isMailMaybeSent(err)) throw err;
+        if (!isMailMaybeSent(err)) {
+          await recordMailProblem(ctx, { envelopeId: envelope.id, recipientId: recipient.id, mail: "resend", slot });
+          throw err;
+        }
         maybeSent = true;
       }
     }
     await scoped.$transaction(
       async (tx) => {
-        await tx.esigningEnvelopeRecipient.update({ where: { id: recipient.id }, data: { lastReminderAt: new Date() } });
         // Its own event, so the trail shows the resend while the automatic reminder cap (REMINDER_SENT only) is unchanged. Written
         // only when a mail went out: the certificate must never say a link was sent when staff only copied it.
         if (emailed) await writeEnvelopeEvent(tx, ctx, { envelopeId: envelope.id, action: "LINK_RESENT", recipientId: recipient.id, metadata: { emailed: true, ...(maybeSent ? { maybeSent: true } : {}) } });

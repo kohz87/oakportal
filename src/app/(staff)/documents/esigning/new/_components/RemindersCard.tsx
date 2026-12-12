@@ -49,11 +49,19 @@ export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
           <ToggleRow
             checked={delivery.remindBeforeExpiry}
             label="Also remind 2 days before the link expires"
+            detail={
+              delivery.method === "link"
+                ? "Links you share yourself get no reminder emails, so this sends nothing."
+                : delivery.expiryDays === 0
+                  ? "No expiry is set, so this sends nothing."
+                  : "Only with automatic reminders on and an expiry set. One per signer, even after the limit is reached."
+            }
             onChange={(remindBeforeExpiry) => onChange({ remindBeforeExpiry })}
           />
+          <p className="foot-note">A signer is emailed at most once an hour. Reminders you send yourself do not count towards the limit, and put off the next automatic one.</p>
         </>
       ) : (
-        <p className="foot-note">Off. You can still send a reminder from the envelope at any time.</p>
+        <p className="foot-note">Off. You can still send a reminder from the envelope, at most once an hour to each signer.</p>
       )}
     </Card>
   );

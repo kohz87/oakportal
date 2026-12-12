@@ -20,7 +20,9 @@ export async function esigningRemindersJob(jobCtx: JobContext): Promise<string> 
       });
       for (const envelope of envelopes) {
         try {
-          sent += await sendDueSigningReminders(ctx, envelope.id, now);
+          const result = await sendDueSigningReminders(ctx, envelope.id, now);
+          sent += result.sent;
+          failed += result.failed;
         } catch (err) {
           failed++;
           jobCtx.log.warn("e-signing reminder failed", { workspaceId, envelopeId: envelope.id, error: err instanceof Error ? err.message : String(err) });

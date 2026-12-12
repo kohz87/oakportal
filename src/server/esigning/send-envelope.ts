@@ -7,6 +7,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { activateRecipient } from "./activate-recipient";
 import { buildSigningLink } from "./build-signing-link";
 import { signingBaseUrl } from "./signing-base-url";
+import { expiresAtFromDays } from "./expires-at-from-days";
 import { findSendProblems } from "./find-send-problems";
 import { firstActiveSignerIds } from "./first-active-signers";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
@@ -16,6 +17,8 @@ import { personUserId } from "./person-user-id";
 import { envelopeOnlySchema } from "./schemas";
 import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
 import { isMailMaybeSent } from "@/lib/mail/is-mail-maybe-sent";
+import { recordMailProblem } from "./record-mail-problem";
+import { sendProblemsMessage } from "./send-problems-message";
 import { sendSigningEmail } from "./send-signing-email";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
@@ -45,17 +48,23 @@ export async function sendEnvelope(
   if (problems.length > 0) {
     const fieldErrors: Record<string, string[]> = {};
     for (const problem of problems) (fieldErrors[problem.code] ??= []).push(problem.message);
-    throw new ValidationError("This envelope is not ready to send.", fieldErrors);
+    throw new ValidationError(sendProblemsMessage(problems), fieldErrors);
   }
   const activeIds = new Set(firstActiveSignerIds(envelope.signingOrder, snapshot.recipients));
   const scoped = getScopedDb(ctx);
 
-  const activated: Activated[] = await scoped.$transaction(async (tx) => {
+  const { activated, expiresAt } = await scoped.$transaction(async (tx) => {
     const claimed = await tx.esigningEnvelope.updateMany({
       where: { id: envelope.id, status: "DRAFT", deletedAt: null },
       data: { status: "SENT" },
     });
     if (claimed.count !== 1) throw new ConflictError("This envelope was already sent.");
+    // A number of days counts from this moment; a fixed date from an older draft is kept, and refused once it has passed.
+    const now = new Date();
+    const policy = await tx.esigningEnvelope.findFirst({ where: { id: envelope.id }, select: { expiryDays: true, expiresAt: true } });
+    const cutoff = policy?.expiryDays ? expiresAtFromDays(policy.expiryDays, now) : (policy?.expiresAt ?? null);
+    if (cutoff && cutoff.getTime() <= now.getTime()) throw new ValidationError("The expiry date of this draft has passed. Choose a new expiry in the wizard before sending.");
+    if (policy?.expiryDays) await tx.esigningEnvelope.update({ where: { id: envelope.id }, data: { expiresAt: cutoff } });
     const out: Activated[] = [];
     for (const recipient of snapshot.recipients) {
       if (!activeIds.has(recipient.id)) continue;
@@ -69,7 +78,7 @@ export async function sendEnvelope(
       resourceId: envelope.id,
       summary: "Sent " + envelope.title + " to " + out.length + " signer(s)",
     });
-    return out;
+    return { activated: out, expiresAt: cutoff };
   });
 
   const emailFailed: string[] = [];
@@ -79,14 +88,16 @@ export async function sendEnvelope(
       if (!signer.email) continue;
       const link = buildSigningLink(base, signer.token);
       try {
-        await sendSigningEmail(ctx, envelope, { name: signer.name, email: signer.email }, link);
+        await sendSigningEmail(ctx, { ...envelope, expiresAt }, { name: signer.name, email: signer.email }, link);
       } catch (err) {
         // A send that may have gone out is not reported as failed (the page would invite a resend); it is listed apart, and the signer's link works either way.
         if (isMailMaybeSent(err)) {
           emailMaybeSent.push(signer.recipientId);
+          await recordMailProblem(ctx, { envelopeId: envelope.id, recipientId: signer.recipientId, mail: "invite", maybeSent: true });
           continue;
         }
         emailFailed.push(signer.recipientId);
+        await recordMailProblem(ctx, { envelopeId: envelope.id, recipientId: signer.recipientId, mail: "invite" });
       }
     }
   }
