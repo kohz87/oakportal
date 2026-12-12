@@ -289,6 +289,7 @@ src/app/(staff)/companies/[id]/_components/ComplianceCard.tsx — Card with fina
 src/app/(staff)/companies/[id]/_components/ContactsTab.tsx — Contacts tab: one row per person (the row opens the contact) with Role, mailto and tel links, and an Unlink on each row.
 src/app/(staff)/companies/[id]/_components/ContactsTab.test.tsx — Tests that a contact row opens the contact
 src/app/(staff)/companies/[id]/_components/DocumentsTab.tsx — Documents tab; subtitle reads "N documents · vault and generated", the drop hint says "this company's vault"; passes the folder, whether SharePoint is set up and whether the person may edit the company to the folder card.
+src/app/(staff)/companies/[id]/_components/DocumentsTab.test.tsx — Test: the SharePoint folder counts (Corporate secretarial counts only its category, Generated its own, the first row is Treasury)
 src/app/(staff)/companies/[id]/_components/EndOfficerButton.tsx — Button that opens the end-officer form
 src/app/(staff)/companies/[id]/_components/EndOfficerForm.tsx — Form to end an officer appointment
 src/app/(staff)/companies/[id]/_components/FieldErrorText.tsx — Inline text for a field error
@@ -353,7 +354,7 @@ src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsButton.tsx 
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.tsx — request form
 src/app/(staff)/companies/[id]/_components/documents/RequestItemRow.tsx — one checklist line
 src/app/(staff)/companies/[id]/_components/documents/RequestsCard.tsx — Component: requests card
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink; with no folder, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.tsx — SharePoint folder side card: Clients › folder link with checked time and Check again, Change, Unlink and a file count per category (Treasury, Corporate secretarial, Generated unless the person may not see generated documents, Signed documents); with no folder, no counts, a sentence saying where files go and "Link a folder" (off, with the reason, when SharePoint is off or the person may not edit)
 src/app/(staff)/companies/[id]/_components/documents/VaultDocumentsTable.tsx — vault table with category chips
 src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — tests for category label
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
@@ -1353,6 +1354,7 @@ src/app/(staff)/money/agreements/[id]/page.test.tsx — Checks the breadcrumb go
 ## src/app/(staff)/money/agreements/[id]/_components
 src/app/(staff)/money/agreements/[id]/_components/ActivateAgreementButton.tsx — Activate agreement button component of the agreements screen.
 src/app/(staff)/money/agreements/[id]/_components/ActivateWithoutSigningForm.tsx — Activate without signing: a dialog that asks for the reason before a draft with an unsigned letter becomes services
+src/app/(staff)/money/agreements/[id]/_components/ActivateWithoutSigningForm.test.tsx — Test: the dialog says this version of the letter has not been signed
 src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.tsx — Activation card: Activate services once the letter is signed, else Activate without signing; shows the live service count
 src/app/(staff)/money/agreements/[id]/_components/AgreementActivationCard.test.tsx — Checks a cancelled agreement reads Terminated or Cancelled draft, and which activation button a draft shows
 src/app/(staff)/money/agreements/[id]/_components/AgreementDraftEditor.tsx — Editor for a draft agreement: the letter fields and the fee lines
@@ -1608,6 +1610,7 @@ src/app/(staff)/setup/audit/page.tsx — KPI tiles that link from a clean filter
 src/app/(staff)/setup/audit/page.test.tsx — Tests for the tile links, filter chips, empty words and no CSV note on the page
 
 ## src/app/(staff)/setup/audit/_components
+src/app/(staff)/setup/audit/_components/AuditTable.test.tsx — Test: an agent entry's pill names the source
 src/app/(staff)/setup/audit/_components/AuditDetailDrawer.tsx — audit detail drawer with humanized heading and raw Action code row
 src/app/(staff)/setup/audit/_components/AuditFilterBar.tsx — "…" menu with Export CSV, its row limit note and the extra filters.
 src/app/(staff)/setup/audit/_components/AuditPager.tsx — previous and next links that keep the filters
@@ -1627,7 +1630,6 @@ src/app/(staff)/setup/audit/_lib/audit-tile-href.test.ts — Tests for it
 src/app/(staff)/setup/audit/_lib/audit-source-chips.test.ts — Tests for audit-source-chips
 src/app/(staff)/setup/audit/_lib/audit-source-chips.ts — The mockup source chips (All, MCP, E-signing, Forms, Manual) and the channel or area each one filters on
 src/app/(staff)/setup/audit/_lib/load-audit-detail.ts — loads one entry with its redacted diff for the drawer (source named as the list names it)
-src/app/(staff)/setup/audit/_components/AuditTable.test.tsx — Test: an agent entry's pill names the source
 src/app/(staff)/setup/audit/_lib/load-audit-detail.test.ts — Test: the drawer names the source as the list does
 src/app/(staff)/setup/audit/_lib/read-audit-search.ts — parses audit search params with safe defaults
 src/app/(staff)/setup/audit/_lib/to-audit-row-view.ts — audit row as table text
@@ -2272,7 +2274,7 @@ src/app/(auth)/login/page.test.tsx — Test: email-off wording on sign-in
 
 ## SharePoint (Phase 9.3)
 src/app/(staff)/companies/[id]/_components/SharePointPill.test.tsx — link only for an https address
-src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, and the whole sentence when none is linked
+src/app/(staff)/companies/[id]/_components/documents/SharePointFolderCard.test.tsx — link a folder, the reason it is off, linked folder with checked time, no link for a non-https address, the whole sentence when none is linked, and the file counts (Treasury, Corporate secretarial, Generated, Signed documents) shown only with a folder
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.test.tsx — statuses in words, buttons only on stuck rows for an editor, "and N more"
 src/app/(staff)/companies/[id]/_components/SharePointPill.tsx — header pill for a company with a SharePoint folder; opens the folder (new tab) when its address is https
 src/app/(staff)/companies/[id]/_components/documents/FolderChooser.tsx — inside the dialog: folders under Clients that look like the company (Link) or create Clients › company

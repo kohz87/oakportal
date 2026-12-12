@@ -34,7 +34,7 @@ export function ActivateWithoutSigningForm({ agreementId }: { agreementId: strin
         onCancel={() => setOpen(false)}
       >
         <p>
-          The letter has not been signed. Activating now starts the services with their fee lines and deadlines, and their fees start billing. A
+          This version of the letter has not been signed. Activating now starts the services with their fee lines and deadlines, and their fees start billing. A
           letter that has been generated is finalised, and filed to SharePoint when filing is on.
         </p>
         <form {...formProps} className="money-form-sm">
