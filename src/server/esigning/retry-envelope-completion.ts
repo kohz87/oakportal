@@ -5,6 +5,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import { ConflictError } from "@/lib/errors";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
+import { runAfterResponse } from "@/lib/http/run-after-response";
 import { completionFailureReason } from "./completion-failure-reason";
 import { completionState } from "./completion-state";
 import { loadEnvelope } from "./load-envelope";
@@ -33,7 +34,8 @@ export async function retryEnvelopeCompletion(ctx: Ctx, input: unknown): Promise
       summary: "Started to make the signed files of " + envelope.title + " again",
     });
   });
-  const outcome = await finishEnvelopeCompletion(makeSystemCtx(ctx.workspaceId, "E-signing", []), envelope.id);
+  // The completion mails carry large files, so they go after the response here too.
+  const outcome = await finishEnvelopeCompletion(makeSystemCtx(ctx.workspaceId, "E-signing", []), envelope.id, { defer: runAfterResponse });
   const tail = outcome === "done" ? ": made" : outcome === "failed" ? ": failed again" : ": already being made";
   await getScopedDb(ctx).$transaction(async (tx) => {
     await writeAudit(tx, ctx, {

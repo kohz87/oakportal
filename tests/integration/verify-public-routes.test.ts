@@ -14,6 +14,7 @@ import { sendEnvelope } from "@/server/esigning/send-envelope";
 import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { recordConsent } from "@/server/esigning/public/record-consent";
+import { buildDownloadUrl } from "@/server/esigning/public/build-download-url";
 import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-token";
 import { submitSignature } from "@/server/esigning/public/submit-signature";
@@ -102,14 +103,10 @@ async function completedEnvelope() {
   });
 
   const envelope = await db.esigningEnvelope.findFirstOrThrow({ where: { id: envelopeId } });
-  const artifact = await db.esigningIssuedArtifact.findFirstOrThrow({ where: { envelopeId, kind: { not: "CERTIFICATE" } } });
+  const artifact = await db.esigningIssuedArtifact.findFirstOrThrow({ where: { envelopeId, kind: "SIGNED_DOCUMENT" } });
   const signedBytes = (await readStoredFile(staff.ctx, artifact.storedFileId)).bytes;
-  const mail = await db.outboxEmail.findMany({
-    where: { workspaceId: staff.workspaceId, to: { has: "mei.ling@kopi.example" } },
-    orderBy: { createdAt: "desc" },
-  });
-  const body = mail[0]?.textBody ?? "";
-  const downloadUrl = new URL(/https:\/\/\S+/.exec(body.slice(body.indexOf("Engagement letter (signed).pdf:")))![0]);
+  // The link a mail carries when the files are too large to attach, and that mails already sent hold.
+  const downloadUrl = new URL(buildDownloadUrl(ORIGIN, envelope.certificateId as string, artifact.id, Date.now()));
   return {
     staff,
     certificateId: envelope.certificateId as string,
@@ -166,6 +163,14 @@ describe("POST /verify/[id]/check", () => {
     const nomatch = await checkRequest(fx.certificateId, altered);
     expect(nomatch.headers.get("location")).toContain("check=nomatch");
   });
+
+  it("checks a PDF larger than the upload limit, as a signed copy with its certificate can be", async () => {
+    const large = new Uint8Array(26 * 1024 * 1024);
+    large.set(new TextEncoder().encode("%PDF-1.7\n"));
+    const res = await checkRequest(fx.certificateId, asFile(large, "large.pdf", "application/pdf"));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toContain("check=nomatch");
+  });
 });
 
 function expectLinkNotWorking(res: Response) {
@@ -192,7 +197,7 @@ describe("GET /verify/[id]/download", () => {
     expect(await res.text()).not.toContain("%PDF");
   });
 
-  it("serves the signed copy from the mailed link, with the same hash as the stored copy", async () => {
+  it("serves the signed copy from a download link, with the same hash as the stored copy", async () => {
     const res = await downloadRequest(fx.certificateId, fx.downloadUrl);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-disposition")).toContain("attachment");

@@ -9,11 +9,13 @@ export interface DeliveryMethodCardProps {
   signers: { name: string; email: string }[];
   /** How many people are in CC. */
   copyCount: number;
+  /** You have an address the completion copy can be mailed to. */
+  senderMailed: boolean;
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
 // How signers get the envelope: links you share yourself (the default), or email from the system.
-export function DeliveryMethodCard({ delivery, signers, copyCount, onChange }: DeliveryMethodCardProps) {
+export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed, onChange }: DeliveryMethodCardProps) {
   const signersWithoutEmail = signers.filter((signer) => !signer.email.trim()).map((signer) => signer.name);
   const stillSent = linkModeEmails({
     access: delivery.access,
@@ -21,6 +23,7 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, onChange }: D
     copyCcOnCompletion: delivery.copyCcOnCompletion,
     signerEmails: signers.map((signer) => signer.email),
     ccCount: copyCount,
+    senderMailed,
   });
   return (
     <Card title="How signers get it">
@@ -39,7 +42,9 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, onChange }: D
             After you create the envelope, each signer gets their own link. Copy it into WhatsApp, Teams, SMS or any chat.
             No invitation email.
           </p>
-          {stillSent.length > 0 ? (
+          {stillSent.length === 0 ? (
+            <p className="foot-note">No email is sent to signers or people in CC.</p>
+          ) : (
             <div className="foot-note">
               Emails that still go out:
               <ul>
@@ -48,8 +53,6 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, onChange }: D
                 ))}
               </ul>
             </div>
-          ) : (
-            <p className="foot-note">No email is sent to signers or people in CC.</p>
           )}
         </>
       ) : (

@@ -21,6 +21,7 @@ vi.mock("./file-vault-copies", () => ({ fileVaultCopies: async () => undefined }
 vi.mock("./stamp-envelope-document", () => ({ stampEnvelopeDocument: vi.fn() }));
 vi.mock("./mark-completion-failed", () => ({ markCompletionFailed: vi.fn() }));
 vi.mock("./notify-completion", () => ({ notifyCompletion: h.mail }));
+vi.mock("./make-documents-with-certificate", () => ({ makeDocumentsWithCertificate: async () => [] }));
 vi.mock("@/server/sharepoint/filing/plan-signed-copy-filings", () => ({ planSignedCopyFilings: async () => [] }));
 vi.mock("@/server/agreements/on-envelope-completed", () => ({ onEnvelopeCompleted: vi.fn() }));
 
@@ -53,5 +54,21 @@ describe("finishEnvelopeCompletion verification address", () => {
     expect(await run()).toBe("done");
     expect(h.certificate.mock.calls[0][0]).toMatchObject({ verifyUrl: null });
     expect(h.mail.mock.calls[0][3]).toBe("http://staff.example.test:3100");
+  });
+});
+
+describe("finishEnvelopeCompletion and the completion mails", () => {
+  it("is done before any mail goes when the caller defers them, and mails when the deferred task runs", async () => {
+    const later: (() => Promise<void>)[] = [];
+    const outcome = await finishEnvelopeCompletion({ workspaceId: "w1" } as never, "e1", {
+      defer: async (task) => {
+        later.push(task);
+      },
+    });
+    expect(outcome).toBe("done");
+    expect(h.mail).not.toHaveBeenCalled();
+    expect(later).toHaveLength(1);
+    await later[0]!();
+    expect(h.mail).toHaveBeenCalledTimes(1);
   });
 });

@@ -129,7 +129,8 @@ export const setEnvelopeDeliverySchema = z.object({
   reminderMaxCount: z.number().int().min(1).max(50).nullish().transform((value) => value ?? null),
   notifySignersOnCompletion: z.boolean(),
   copyCcOnCompletion: z.boolean(),
-  attachCertificate: z.boolean(),
+  /** Not used: the certificate goes with the signed documents to everyone. Still accepted from older callers. */
+  attachCertificate: z.boolean().optional(),
   // Not used: signed copies are filed whenever SharePoint is switched on (the filing rows say what happened). Still accepted, and stored when given.
   saveToSharePoint: z.boolean().optional(),
 });

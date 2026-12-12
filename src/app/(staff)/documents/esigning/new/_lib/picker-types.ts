@@ -30,6 +30,8 @@ export interface DocumentPickers {
   alwaysCc: string[];
   /** SharePoint is switched on in the Microsoft 365 connector (a site is set and the filing switch is on). */
   sharePointOn: boolean;
+  /** The person using the wizard has an address a completion copy can be mailed to. */
+  senderMailed: boolean;
   /** The linked SharePoint folder name of each company that has one, by company ID (empty while SharePoint is off). */
   linkedFolders: Record<string, string>;
 }

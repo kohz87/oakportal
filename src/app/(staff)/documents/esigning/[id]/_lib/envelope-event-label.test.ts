@@ -42,6 +42,15 @@ describe("envelope wording", () => {
     expect(eventLabel("MANUAL_REMINDER_SENT", null, null, true)).toBe("Reminder by staff may have been sent");
     expect(eventLabel("EXPIRY_REMINDER_SENT", null, null, true)).toBe("Reminder before expiry may have been sent");
   });
+  it("says why no completion email went to the sender", () => {
+    expect(eventLabel("EMAIL_FAILED", null, "completion", false, false, false, false, { noSender: true })).toBe(
+      "No completion email to the sender: that person is no longer active or has no email address",
+    );
+    expect(eventLabel("EMAIL_FAILED", null, "completion", false, false, false, false, { senderUnknown: true })).toBe(
+      "Completion email to the sender was not sent: the sender could not be looked up",
+    );
+  });
+
   it("words the decline notice and the completion mail without links by their own mail, never as an invitation", () => {
     expect(eventLabel("EMAIL_SENT", null, "decline")).toBe("Decline notice sent to the sender");
     expect(eventLabel("EMAIL_SENT", null, "decline", true)).toBe("Decline notice may have been sent");

@@ -18,7 +18,7 @@ export function StepDelivery({ ctl }: { ctl: WizardControls }) {
   return (
     <div className="row">
       <div className="grow esg-col">
-        <DeliveryMethodCard delivery={delivery} signers={state.signers} copyCount={state.copyTo.length} onChange={change} />
+        <DeliveryMethodCard delivery={delivery} signers={state.signers} copyCount={state.copyTo.length} senderMailed={pickers.senderMailed} onChange={change} />
         <AccessExpiryCard delivery={delivery} onChange={change} />
         <RemindersCard delivery={delivery} onChange={change} />
         <DocumentCopiesCard documents={state.documents} busy={ctl.busy !== null} onVisibility={(documentId, visibility) => void ctl.setVisibility(documentId, visibility)} />

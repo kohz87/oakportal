@@ -66,8 +66,23 @@ describe("completionMailLines", () => {
 
   it("says nothing is planned when every switch is off", () => {
     expect(completionMailLines({ ...base, notifySignersOnCompletion: false, copyCcOnCompletion: false })).toEqual([
-      "No completion emails are planned for this envelope.",
+      "No completion emails are planned for signers or people in CC.",
     ]);
+  });
+
+  it("says in its own words that no mail went to a sender who is no longer active, not that it failed", () => {
+    const lines = completionMailLines({ ...base, events: [mailEvent({ recipientId: "r2" }), mailEvent({ action: "EMAIL_FAILED", noSender: true })] });
+    expect(lines).toEqual(["Completion emails sent to Ben Tan.", "No completion email went to the sender: that person is no longer active or has no email address."]);
+  });
+
+  it("names the sender for their own copy instead of showing the address", () => {
+    const lines = completionMailLines({ ...base, sender: { name: "Priya Nair", email: "Priya@kopi.example" }, events: [mailEvent({ to: "priya@kopi.example" })] });
+    expect(lines).toEqual(["Completion emails sent to Priya Nair."]);
+  });
+
+  it("says the sender's copy was not sent when the sender could not be looked up", () => {
+    const lines = completionMailLines({ ...base, events: [mailEvent({ action: "EMAIL_FAILED", senderUnknown: true })] });
+    expect(lines).toEqual(["The sender's own completion email was not sent: the sender could not be looked up."]);
   });
 
   it("shows nothing before the envelope is completed", () => {

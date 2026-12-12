@@ -52,7 +52,8 @@ export async function envelopeDraftDigest(ctx: Ctx, envelopeId: string): Promise
       reminderMaxCount: envelope.reminderMaxCount,
       notifySignersOnCompletion: envelope.notifySignersOnCompletion,
       copyCcOnCompletion: envelope.copyCcOnCompletion,
-      attachCertificate: envelope.attachCertificate,
+      // A constant: keeps the digests that pending agent proposals hold.
+      attachCertificate: true,
       saveToSharePoint: envelope.saveToSharePoint,
       completionCopyEmails: [...envelope.completionCopyEmails].sort(),
     },

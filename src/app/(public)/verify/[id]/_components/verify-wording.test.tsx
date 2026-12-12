@@ -31,7 +31,7 @@ describe("the verification page wording", () => {
   it("says exactly which PDF the file check accepts", () => {
     const html = renderToStaticMarkup(<CertificateCheckUpload certificateId="OAK-7F3K-29QD" />);
     expect(html).toContain("Check a signed PDF from this envelope");
-    expect(html).toContain("individual signed PDF of one document, latest version");
-    expect(renderToStaticMarkup(<CheckResultNotice check="nomatch" />)).toContain("latest individual signed PDF of a document in this envelope");
+    expect(html).toContain("signed PDF of one document, latest version, with or without the certificate at the end");
+    expect(renderToStaticMarkup(<CheckResultNotice check="nomatch" />)).toContain("latest signed PDF of a document in this envelope, with or without its certificate");
   });
 });

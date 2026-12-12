@@ -32,4 +32,22 @@ describe("toAgentEnvelope", () => {
     expect(out.map((e) => e.action)).toEqual(["REMINDER_NOT_EMAILED", "EXPIRY_REMINDER_NOT_EMAILED", "REMINDER_SENT"]);
     expect(out[0]).toMatchObject({ notEmailed: true });
   });
+
+  it("says there was no sender to mail, so it does not read as a failed completion email", () => {
+    const view = {
+      documents: [],
+      recipients: [],
+      events: [{ action: "EMAIL_FAILED", createdAt: new Date(), recipientId: null, mail: "completion", maybeSent: false, noSender: true }],
+    } as unknown as EnvelopeView;
+    expect(toAgentEnvelope(view).events[0]).toMatchObject({ noSender: true });
+  });
+
+  it("says when the sender could not be looked up, which is why their copy was not sent", () => {
+    const view = {
+      documents: [],
+      recipients: [],
+      events: [{ action: "EMAIL_FAILED", createdAt: new Date(), recipientId: null, mail: "completion", maybeSent: false, senderUnknown: true }],
+    } as unknown as EnvelopeView;
+    expect(toAgentEnvelope(view).events[0]).toMatchObject({ senderUnknown: true });
+  });
 });

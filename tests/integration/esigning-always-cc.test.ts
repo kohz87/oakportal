@@ -134,6 +134,7 @@ describe("always send a copy to", () => {
         { id: "signer-1", name: "Mei Ling Tan", email: "records@example.com", type: "SIGNER", removedAt: null },
         { id: "cc-1", name: "records", email: "records@example.com", type: "CC", removedAt: null },
       ],
+      sender: null,
       documents: [{ id: "doc-1", visibility: "EVERYONE" }],
       assignments: [{ recipientId: "signer-1", documentId: "doc-1" }],
     });

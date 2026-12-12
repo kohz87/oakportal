@@ -98,7 +98,6 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                 reminderMaxCount: source.reminderMaxCount,
                 notifySignersOnCompletion: source.notifySignersOnCompletion,
                 copyCcOnCompletion: source.copyCcOnCompletion,
-                attachCertificate: source.attachCertificate,
                 saveToSharePoint: source.saveToSharePoint,
                 status: "DRAFT",
                 certificateId: generateCertificateId(),

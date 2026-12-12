@@ -18,7 +18,7 @@ describe("signature rule callers", () => {
   it("the documents step shows the rule", () => {
     const ctl = {
       state: initialWizardState(null, null),
-      pickers: { companies: [], vault: [], generated: [], sharePointOn: false },
+      pickers: { companies: [], vault: [], generated: [], sharePointOn: false, senderMailed: true },
       busy: null,
       uploadFailures: [],
       changeCompany: async () => undefined,

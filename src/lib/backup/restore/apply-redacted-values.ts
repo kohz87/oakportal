@@ -22,7 +22,7 @@ export function applyRedactedValues(rows: Record<string, BackupRow[]>, capture: 
         if (sameLink && !blank) {
           row[column] = value;
           kept += 1;
-        } else if (row[column] === columns[column] && (hash === null || (row[hash] !== null && row[hash] !== undefined))) {
+        } else if (row[column] === columns[column] && (hash === null ? current === undefined : row[hash] !== null && row[hash] !== undefined)) {
           rowEmpty = true;
         }
       }

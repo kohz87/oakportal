@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildOutboundPlan, type OutboundPlanInput } from "./build-outbound-plan";
+import { MAIL_ATTACHMENT_TOTAL_BYTES } from "@/lib/mail/mail-attachments-fit";
+import { buildOutboundPlan, CERTIFICATE_PAGES_ALLOWANCE_BYTES, type OutboundPlanInput } from "./build-outbound-plan";
+import { buildCertificatePdf } from "./public/build-certificate-pdf";
 
 const sender = { senderName: "Priya Nair", firmName: "Kopi & Co" };
 const now = new Date("2026-12-12T02:00:00Z");
@@ -34,14 +36,13 @@ function makeInput(
       notifySignersOnCompletion: true,
       copyCcOnCompletion: true,
       completionCopyEmails: [],
-      attachCertificate: true,
       expiresAt: null,
       ...envelope,
     },
     recipients,
     documents: [
-      { id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE" },
-      { id: "d2", fileName: "Signers only.pdf", visibility: "SIGNERS_ONLY" },
+      { id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE", fileSize: 10 },
+      { id: "d2", fileName: "Signers only.pdf", visibility: "SIGNERS_ONLY", fileSize: 10 },
     ],
     assignments: [
       { recipientId: "r1", documentId: "d1" },
@@ -49,7 +50,9 @@ function makeInput(
       { recipientId: "r2", documentId: "d1" },
     ],
     sender,
+    senderPerson: null,
     linksUnavailable: false,
+    transport: "smtp",
     now,
   };
 }
@@ -90,13 +93,41 @@ describe("buildOutboundPlan", () => {
     expect(code("").some((line) => line.startsWith("One-time code"))).toBe(false);
   });
 
-  it("removes the certificate download line when attachCertificate is off, and CC never gets one", () => {
+  it("tells everyone, CC included, that the certificate is attached, worded for one document or several", () => {
     const cc = recipient("c1", "Ng CC", { type: "CC", email: "cc@kopi.example" });
-    const on = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), cc]));
-    expect(byKey(on, "r1").receives.some((line) => line.startsWith("Certificate download link"))).toBe(true);
-    expect(byKey(on, "c1").receives).toContain("Certificate check page only");
-    const off = buildOutboundPlan(makeInput({ attachCertificate: false }, [recipient("r1", "Mei Ling", { signingOrder: 1 })]));
-    expect(byKey(off, "r1").receives.some((line) => line.startsWith("Certificate download link"))).toBe(false);
+    const people = buildOutboundPlan(makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), cc]));
+    expect(byKey(people, "r1").receives).toContain("Certificate of completion as the last pages of each, attached");
+    expect(byKey(people, "c1").receives).toContain("Certificate of completion as the last pages, attached");
+    expect(people.flatMap((person) => person.receives).some((line) => /too large/i.test(line))).toBe(false);
+    const completion = byKey(people, "c1").previews.find((preview) => preview.label === "Completion");
+    expect(completion?.text).toContain("Attached, with the certificate of completion as its last pages:\n- Share transfer (signed).pdf");
+  });
+
+  it("says who will get links instead, when their originals are already too large to attach", () => {
+    const input = makeInput({}, [recipient("r1", "Mei Ling", { signingOrder: 1 }), recipient("c1", "Ng CC", { type: "CC", email: "cc@kopi.example" })]);
+    const documents = input.documents.map((doc) => (doc.id === "d2" ? { ...doc, fileSize: 30 * 1024 * 1024 } : doc));
+    const people = buildOutboundPlan({ ...input, documents });
+    expect(byKey(people, "r1").receives).toContain("Too large to attach: sent as download links");
+    expect(byKey(people, "r1").receives).toContain("Certificate of completion as the last pages of each");
+    expect(byKey(people, "c1").receives).toContain("Certificate of completion as the last pages, attached");
+    const unlinked = buildOutboundPlan({ ...input, documents, linksUnavailable: true });
+    expect(byKey(unlinked, "r1").receives).toContain("Too large to attach, and no links can be made: no public address is set up");
+  });
+
+  it("gives a sender who is not on the envelope a row of their own with every document", () => {
+    const people = buildOutboundPlan({ ...makeInput(), senderPerson: { name: "Priya Nair", email: "priya@kopi.example" } });
+    const row = byKey(people, "sender");
+    expect([row.name, row.address]).toEqual(["Priya Nair", "priya@kopi.example"]);
+    expect(row.receives).toContain("On completion: Share transfer.pdf, Signers only.pdf");
+    expect(row.receives).toContain("As the sender: every document");
+    expect(row.previews.map((preview) => preview.label)).toEqual(["Completion"]);
+  });
+
+  it("merges a sender who also signs into their own row", () => {
+    const people = buildOutboundPlan({ ...makeInput(), senderPerson: { name: "Priya Nair", email: "R2@kopi.example" } });
+    expect(people.map((person) => person.key)).toEqual(["r1", "r2"]);
+    expect(byKey(people, "r2").receives).toContain("As the sender: every document");
+    expect(byKey(people, "r2").receives).toContain("On completion: Share transfer.pdf, Signers only.pdf");
   });
 
   it("says nothing on completion when signers are not told", () => {
@@ -127,5 +158,35 @@ describe("buildOutboundPlan", () => {
     expect(invite?.subject).toBe("Please read: Share");
     expect(invite?.text).toContain("Thanks for your time.");
     expect(JSON.stringify(people)).not.toContain("/s/");
+  });
+});
+
+describe("the preview's size allowance for the certificate", () => {
+  it("does not promise attachments for a file that only fits before the certificate is added", () => {
+    const receives = (fileSize: number) => {
+      const input = makeInput();
+      input.documents = [{ id: "d1", fileName: "Share transfer.pdf", visibility: "EVERYONE", fileSize }];
+      input.assignments = [{ recipientId: "r1", documentId: "d1" }];
+      return byKey(buildOutboundPlan(input), "r1").receives;
+    };
+    expect(receives(MAIL_ATTACHMENT_TOTAL_BYTES - 1000)).toContain("Too large to attach: sent as download links");
+    expect(receives(MAIL_ATTACHMENT_TOTAL_BYTES - CERTIFICATE_PAGES_ALLOWANCE_BYTES)).toContain("Certificate of completion as the last pages, attached");
+  });
+
+  it("is well above the size of a long certificate", async () => {
+    const at = new Date("2026-12-12T02:00:00Z");
+    const pdf = await buildCertificatePdf({
+      title: "Share transfer 2026",
+      certificateId: "CERT1",
+      completedAt: at,
+      companyName: "Kopi & Co",
+      documents: Array.from({ length: 5 }, (_, i) => ({ fileName: "Document " + i + ".pdf", pageCount: 3, originalSha256: "a".repeat(64), signedSha256: "b".repeat(64) })),
+      signers: Array.from({ length: 30 }, (_, i) => ({
+        name: "Signer " + i, role: "Director", email: "p" + i + "@kopi.example", type: "SIGNER", accessLabel: "Personal link",
+        viewedAt: at, consentedAt: at, signedAt: at, ip: "203.0.113.9", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      })),
+      events: Array.from({ length: 400 }, () => ({ action: "SIGNED", createdAt: at, who: "Signer", count: 1 })) as never,
+    });
+    expect(pdf.byteLength * 3).toBeLessThan(CERTIFICATE_PAGES_ALLOWANCE_BYTES);
   });
 });

@@ -41,7 +41,6 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
         reminderMaxCount: data.remindersEnabled ? data.reminderMaxCount : null,
         notifySignersOnCompletion: data.notifySignersOnCompletion,
         copyCcOnCompletion: data.copyCcOnCompletion,
-        attachCertificate: data.attachCertificate,
         ...(data.saveToSharePoint === undefined ? {} : { saveToSharePoint: data.saveToSharePoint }),
       },
     });

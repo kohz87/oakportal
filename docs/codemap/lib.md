@@ -255,10 +255,10 @@ src/lib/markdown/markdown-to-plain-text.test.ts — Tests for markdownToPlainTex
 src/lib/markdown/markdown-to-plain-text.ts — Score's Markdown answer as plain text for a spreadsheet cell
 
 ## src/lib/mail
-src/lib/mail/build-graph-message.ts — the JSON body of Graph sendMail: subject, text or html body, To, Cc, the X-Oakportal-Outbox-Id header, saved to Sent Items, no From
+src/lib/mail/build-graph-message.ts — the JSON body of Graph sendMail: subject, text or html body, To, Cc, files as fileAttachment, the X-Oakportal-Outbox-Id header, saved to Sent Items, no From
 src/lib/mail/choose-mail-transport.ts — the one rule: MAIL_MODE=outbox wins, else Microsoft 365 with Send email on gives Graph, else SMTP or the outbox as before
 src/lib/mail/choose-mail-transport.test.ts — transport choice for every combination of MAIL_MODE and the Microsoft 365 setup
-src/lib/mail/deliver-mail.ts — hands one outbox mail to the chosen transport (file, SMTP or Graph)
+src/lib/mail/deliver-mail.ts — reads a mail's files and hands it to the chosen transport (file, SMTP or Graph)
 src/lib/mail/graph-mail-failure-text.ts — plain note stored on a failed Graph send (status only, never Microsoft's error code); says "may have been sent" after a timeout, a drop or a 5xx other than 503
 src/lib/mail/load-graph-mail-setup.ts — the default (else the only) enabled Microsoft 365 connector as a mail setup, or null unless Send email is on and a mailbox is set
 src/lib/mail/graph-mail-maybe-sent.ts — true when a failed Graph send leaves it unknown whether Microsoft took the mail (timeout, dropped connection, 5xx other than 503)
@@ -268,19 +268,24 @@ src/lib/mail/sign-in-mail-cache.ts — the process's remembered sign-in mail ans
 src/lib/mail/clear-sign-in-mail-cache.ts — forgets that answer (connector saved, enabled or made default)
 src/lib/mail/cause-code-of.ts — the code on an error's cause, as Node's fetch reports a network failure
 src/lib/mail/resolve-mail-transport.ts — the transport for the next mail of a workspace (used by sendMail and sendQueuedMail)
-src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox; never sent twice; failures become an AppError safe to store
+src/lib/mail/send-via-graph.ts — one POST of a mail from the shared mailbox (JSON when it has files); never sent twice; failures become an AppError safe to store
 src/lib/mail/build-graph-mime.ts — Composes a mail with HTML as base64 MIME for Graph, so its plain text goes with it
-src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, MIME for html, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
+src/lib/mail/send-via-graph.test.ts — Graph send against the fake Graph: body, MIME for html, JSON with files, header, 202, 400, 403, 429 then 202, 504, timeout, dropped connection, failed sign-in
 src/lib/mail/transport-types.ts — MailTransport and GraphMailSetup types
-src/lib/mail/build-eml.ts — Builds .eml text for outbox
+src/lib/mail/build-eml.ts — Builds .eml text for outbox, multipart/mixed when there are files
 src/lib/mail/load-smtp-settings.ts — Loads and decrypts SMTP connector
-src/lib/mail/mail-schema.ts — Zod schema for a mail message
-src/lib/mail/record-outbox.ts — Inserts OutboxEmail row; the transport column says how the mail was or will be sent (outbox, smtp or graph)
+src/lib/mail/mail-schema.ts — Zod schema for a mail message and its attachment references
+src/lib/mail/mail-attachments-fit.ts — Whether one mail's files fit the transport: the Graph request limit, or 20 MB in total
+src/lib/mail/mail-attachments-fit.test.ts — Tests the attachment size limits
+src/lib/mail/load-mail-attachments.ts — Reads a mail's stored files at send time and refuses ones too large for the transport
+src/lib/mail/load-mail-attachments.test.ts — Tests loading mail attachments
+src/lib/mail/build-eml.test.ts — Tests the outbox text file, with and without files
+src/lib/mail/record-outbox.ts — Inserts OutboxEmail row (attachments as name, file id and size, never bytes); the transport column says how the mail was or will be sent (outbox, smtp or graph)
 src/lib/mail/send-mail-smtp.ts — SMTP path: send then record outcome
 src/lib/mail/send-mail.ts — Single entry point for sending email: outbox, SMTP or Microsoft Graph (the transport comes from resolveMailTransport)
-src/lib/mail/send-via-smtp.ts — Sends through nodemailer
+src/lib/mail/send-via-smtp.ts — Sends through nodemailer, with any attachments
 src/lib/mail/smtp-config-schema.ts — Zod schema for SMTP connector config
-src/lib/mail/types.ts — MailMessage type
+src/lib/mail/types.ts — MailMessage type, with an optional list of stored files to attach, and the loaded attachment type
 src/lib/mail/write-outbox.ts — Outbox path: row plus storage/outbox file
 
 ## src/lib/links
@@ -940,7 +945,7 @@ src/lib/auth/read-remember-choice.ts — reads whether the person ticked "Keep m
 src/lib/auth/remember-cookie-name.ts — name of the marker cookie that records "Keep me signed in"
 src/lib/mail/queue-mail.ts — validates a mail and writes its QUEUED outbox row inside the caller's transaction
 src/lib/mail/send-queued-mail.ts — delivers a queued mail after commit through the same transport choice and marks its outbox row SENT or FAILED with the transport used
-src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts
+src/lib/mail/send-via-smtp.test.ts — Checks the SMTP transport timeouts and attachments
 src/lib/mail/mail-status.ts — Non-throwing read of MAIL_MODE for notices
 src/lib/score/assert-no-sensitive-text.test.ts — tests that ID numbers in file-name forms and secrets are refused before Score
 src/lib/score/ask-score-status-labels.ts — The words for an Ask Score question's state, shared by the page and the downloads
@@ -1015,6 +1020,7 @@ src/lib/docx/text-of.ts — Plain text of an element.
 src/lib/docx/types.ts — Shared types for the HTML-to-Word builder (run style, block context, list registry).
 src/lib/backup/restore/apply-cycle-fixups.ts — Writes the circular links back after all inserts.
 src/lib/backup/restore/apply-redacted-values.ts — Keeps a live copy when its hash matches, otherwise leaves it empty.
+src/lib/backup/restore/apply-redacted-values.test.ts — Tests which blanked values a restore keeps or counts as lost
 src/lib/backup/restore/build-restore-report.ts — Builds the report and notices.
 src/lib/backup/restore/capture-redacted-values.ts — Reads live link copies and message bodies before deletion.
 src/lib/backup/restore/detach-cycle-columns.ts — Nulls circular links before insert and keeps the real values.
@@ -1259,6 +1265,8 @@ src/lib/http/content-disposition.bugs.test.ts — Property tests that any file n
 src/lib/http/redirect-hosts.bugs.test.ts — Property tests for redirect hosts, IPv6 rate-limit buckets and the secure rule (fixed bugs)
 src/lib/db/escape-like.bugs.test.ts — Property test that an escaped search matches only the typed text (fixed bug)
 src/lib/http/client-ip.bugs.test.ts — Property tests that only a signed socket address or a trusted proxy header gives the client IP (fixed bug)
+src/lib/http/run-after-response.ts — Runs a task after the response is sent, or at once outside a request
+src/lib/http/run-after-response.test.ts — Tests both ways of running it
 src/lib/validation/plain-issue-message.bugs.test.ts — Property tests for plain zod messages: bounds and no echoed keys (fixed bugs)
 src/lib/backup/restore/safe-migrations.bugs.test.ts — Tests that the restore safe list names real migrations and finds the first unsafe one (fixed bug)
 src/lib/error-to-form.bugs.test.ts — Property tests that unexpected errors never show their text in a form (fixed bug)

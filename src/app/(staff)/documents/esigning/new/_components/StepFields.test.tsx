@@ -22,7 +22,7 @@ const controls = (envelopeId: string | null, names: string[] = NAMES) =>
       title: "Lease pack",
       documents: names.map((name, index) => ({ envelopeDocumentId: "d" + index, name, pageCount: 1 })),
     },
-    pickers: { companies: [], vault: [], generated: [], sharePointOn: false },
+    pickers: { companies: [], vault: [], generated: [], sharePointOn: false, senderMailed: true },
     busy: null,
     uploadFailures: [],
     problems: [],

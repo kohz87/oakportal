@@ -16,5 +16,7 @@ export function completionMailPending(envelope: PendingInput, now: Date): boolea
       .filter((event) => event.mail === "completion")
       .map((event) => (event.recipientId ? emailOf.get(event.recipientId) : event.to)?.trim().toLowerCase()),
   );
-  return plannedCompletionCopies(envelope).some((copy) => !recorded.has(copy.email.toLowerCase()));
+  // A run that had no sender to mail records no address for them, so theirs is not waited for.
+  const noSender = envelope.events.some((event) => event.mail === "completion" && (event.noSender || event.senderUnknown));
+  return plannedCompletionCopies(noSender ? { ...envelope, sender: null } : envelope).some((copy) => !recorded.has(copy.email.toLowerCase()));
 }

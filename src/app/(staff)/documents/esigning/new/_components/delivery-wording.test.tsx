@@ -12,8 +12,10 @@ import { ReviewSummaryCard } from "./ReviewSummaryCard";
 const state = initialWizardState(null, null);
 const delivery: WizardDelivery = { ...state.delivery, method: "link", access: "link", notifySignersOnCompletion: true, copyCcOnCompletion: true };
 const signers = [{ name: "Mei Ling", email: "" }, { name: "Arun Nair", email: "arun@kopi.example" }];
-const method = (patch: Partial<WizardDelivery>) =>
-  renderToStaticMarkup(<DeliveryMethodCard delivery={{ ...delivery, ...patch }} signers={signers} copyCount={0} onChange={() => {}} />);
+const method = (patch: Partial<WizardDelivery>, senderMailed = true) =>
+  renderToStaticMarkup(
+    <DeliveryMethodCard delivery={{ ...delivery, ...patch }} signers={signers} copyCount={0} senderMailed={senderMailed} onChange={() => {}} />,
+  );
 
 describe("delivery wording", () => {
   it("says every signer needs an address for email delivery and promises no link instead", () => {
@@ -30,15 +32,21 @@ describe("delivery wording", () => {
     expect(html).toContain("One-time codes, when a signer opens their link.");
     expect(html).toContain("Signed copies to signers with an email address");
     expect(html).not.toContain("A copy to people in CC");
-    expect(method({ notifySignersOnCompletion: false })).toContain("No email is sent to signers or people in CC.");
+    expect(method({ notifySignersOnCompletion: false })).toContain("A copy to you, when everyone has signed.");
+    expect(method({ notifySignersOnCompletion: false })).not.toContain("Signed copies to signers");
   });
 
-  it("names the certificate switch for what it sends, with its life and who gets it", () => {
-    const card = (notifySignersOnCompletion: boolean) =>
-      renderToStaticMarkup(<CompletionCard delivery={{ ...delivery, notifySignersOnCompletion }} copyTo={[]} folder="" sharePointOn={false} onChange={() => {}} />);
-    expect(card(true)).toContain("Include certificate download link for signers");
-    expect(card(true)).toContain("works for 7 days. Signers only: people in CC get the public check page.");
-    expect(card(false)).toContain("Not sent while signer copies are off.");
+  it("says no email goes out when there is none to list, and no copy to a sender with no usable address", () => {
+    const html = method({ notifySignersOnCompletion: false }, false);
+    expect(html).toContain("No email is sent to signers or people in CC.");
+    expect(html).not.toContain("A copy to you");
+    expect(html).not.toContain("Emails that still go out");
+  });
+
+  it("has no certificate switch: the certificate always goes with the documents", () => {
+    const html = renderToStaticMarkup(<CompletionCard delivery={delivery} copyTo={[]} folder="" sharePointOn={false} onChange={() => {}} />);
+    expect(html).not.toContain("certificate");
+    expect(html).toContain("Send each signer their signed copies");
   });
 
   it("words automatic reminders exactly when they are off or cannot be sent", () => {
