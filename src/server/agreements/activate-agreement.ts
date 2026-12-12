@@ -26,7 +26,7 @@ export type ActivationSource = "MANUAL" | "ESIGNING";
 // as it was. Deadlines are re-planned afterwards. Activating an effective agreement again does nothing.
 // By hand (MANUAL) it needs a signed-in person, is refused while the letter is out for signing, and finalises a rendered
 // draft letter. The e-signing hook (a system ctx) skips those three. A hand activation after an envelope holding the letter
-// was completed (the retry when activation after signing failed) counts as signed in signedAt and the audit.
+// was completed after the letter's last unlock (the retry when activation after signing failed) counts as signed in signedAt and the audit.
 // A hand activation with no completed signing needs a reason, recorded with the person on the agreement and in the audit.
 export async function activateAgreement(
   ctx: Ctx,
