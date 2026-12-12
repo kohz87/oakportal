@@ -94,6 +94,8 @@ The work template above covers all six kinds. It shows the first four details li
 - Template: `A signer declined an e-signing envelope for {{ref}}. Read it with get_envelope (id {{recordId}}), then suggest a next step to the client. Do not contact the client.`
 - Report-back: Off.
 
+**Envelope history since 12 Dec 2026:** get_envelope no longer calls an email sent when it was not. No email left Oakportal for EMAIL_NOT_SENT, REMINDER_NOT_EMAILED, EXPIRY_REMINDER_NOT_EMAILED or any entry with `notEmailed`; `maybeSent` means it may have gone out; LINK_GIVEN_TO_STAFF means staff got the link to share; `noLinks` means a completion email had no download links. The triggers and templates do not change. Click Reload under Team > agent > Tools > MCP access in Score so each agent reads the new description.
+
 ### INTAKE_ITEM (an item in the intake inbox)
 
 - Mapping: ref = `recordId` (the intake item id), title = `title` (company: item title), link = `link`, details = `details`.
