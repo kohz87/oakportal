@@ -138,4 +138,19 @@ describe("WeekendDaysCard", () => {
     expect(dialog.props.error).toBe("Not allowed.");
     expect(findByRole(after, "status").props.children).not.toBe("Saved");
   });
+
+  it("saves exactly the days the count was worked out for, even if a chip changed while it loaded", async () => {
+    let release: (value: { ok: true; moving: number }) => void = () => undefined;
+    vi.mocked(previewWeekendDaysAction).mockReturnValue(new Promise((resolve) => (release = resolve)));
+    vi.mocked(updateWeekendDaysAction).mockResolvedValue({ ok: true });
+    changeChips(["0", "5", "6"]);
+    (find(render(), Button).props.onClick as () => void)();
+    changeChips(["0", "4", "5", "6"]);
+    release({ ok: true, moving: 2 });
+    await flush();
+    expect(find(render(), ChipGroup).props.value).toEqual(["0", "5", "6"]);
+    (find(render(), ConfirmDialog).props.onConfirm as () => void)();
+    await flush();
+    expect(updateWeekendDaysAction).toHaveBeenCalledWith("cal-1", [0, 5, 6]);
+  });
 });

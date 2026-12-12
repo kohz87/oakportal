@@ -26,14 +26,17 @@ export interface PartialEditorProps {
   };
   // Whether the editor is showing an unpublished draft.
   hasDraft: boolean;
+  // The published version and the draft's save time the page loaded with; the save is refused if either has changed since.
+  version: number;
+  draftSavedAt: string | null;
 }
 
 const INITIAL: TemplateActionState = {};
 
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
-export function PartialEditor({ partial, partials, hasDraft, children }: PartialEditorProps) {
-  const [state, formAction] = useActionState(savePartialAction, INITIAL);
+export function PartialEditor({ partial, partials, hasDraft, version, draftSavedAt, children }: PartialEditorProps) {
+  const [state, formAction, pending] = useActionState(savePartialAction, INITIAL);
   const docOf = (value: unknown): JSONContent | null => (isTiptapNode(value) ? value : null);
   const detailsFrom = (source: PartialEditorProps["partial"]): PartialDetails => ({
     name: source.name,
@@ -45,7 +48,15 @@ export function PartialEditor({ partial, partials, hasDraft, children }: Partial
   const [json, setJson] = useState<JSONContent | null>(() => docOf(partial.contentJson));
   const [details, setDetails] = useState<PartialDetails>(() => ({ ...detailsFrom(partial), ...state.values }) as PartialDetails);
   const [seenDraft, setSeenDraft] = useState(hasDraft);
+  // The version and draft time the next save carries: from the page when the editor opens or is reset with it, and from this form's own save.
+  // A page refresh for another reason (a company picked in the top bar) must not give old wording a newer token.
+  const [token, setToken] = useState(() => ({ version, draftSavedAt }));
+  const [appliedSeen, setAppliedSeen] = useState(state.seen);
   const [resets, setResets] = useState(0);
+  if (state.seen !== appliedSeen) {
+    setAppliedSeen(state.seen);
+    if (state.seen) setToken(state.seen);
+  }
   // A discarded (or published) draft is gone: show the published partial again, so the discarded text cannot be sent.
   if (seenDraft !== hasDraft) {
     setSeenDraft(hasDraft);
@@ -53,15 +64,19 @@ export function PartialEditor({ partial, partials, hasDraft, children }: Partial
       setJson(docOf(partial.contentJson));
       setDetails(detailsFrom(partial));
       setResets(resets + 1);
+      setToken({ version, draftSavedAt });
     }
   }
   const messages = Object.values(state.fieldErrors ?? {}).flat();
   return (
     <>
       <section className="card grow tpl-partial-card">
-        <form id="partial-form" action={formAction} className="stack tpl-partial">
+        {/* A second save while one is running would carry the old token and be refused, so it is skipped. */}
+        <form id="partial-form" action={formAction} onSubmit={(event) => { if (pending) event.preventDefault(); }} className="stack tpl-partial">
           <input type="hidden" name="id" value={partial.id} />
           <input type="hidden" id="partial-intent" name="intent" defaultValue="publish" />
+          <input type="hidden" name="seenVersion" value={token.version} />
+          <input type="hidden" name="seenDraftAt" value={token.draftSavedAt ?? ""} />
           <input type="hidden" name="name" value={details.name} />
           <input type="hidden" name="displayName" value={details.displayName} />
           <input type="hidden" name="category" value={details.category} />

@@ -1854,15 +1854,16 @@ src/app/(staff)/setup/mcp/actions/share-work-trigger-action.ts — server action
 src/app/(staff)/setup/partials/page.tsx — extra foot line removed
 
 ## src/app/(staff)/setup/partials/[id]
-src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children
-src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open
+src/app/(staff)/setup/partials/[id]/page.tsx — side cards (Preview, Used in, Versions) passed to `PartialEditor` as children; gives it the version and the draft's save time
+src/app/(staff)/setup/partials/[id]/page.test.tsx — Test: the preview says it shows the published version when a draft is open; the editor gets the version and draft time
 
 ## src/app/(staff)/setup/partials/[id]/_components
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.tsx — the partial editor, starting from the wording shown and reset when a draft is discarded; its details "…" sits at the end of the format toolbar; the save status and errors sit above the editor; it posts the version and draft time of the wording it holds (moved on only by its own save or a reset)
 src/app/(staff)/setup/partials/[id]/_components/PartialDetailsMenu.tsx — the editor card's "…": Edit details dialog (reference name, display name, category, description)
 
 ## src/app/(staff)/setup/partials/[id]/actions
-src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial
+src/app/(staff)/setup/partials/[id]/actions/save-partial-action.ts — server action: save a partial (refuses a save with no page token; passes it to the service and returns the next one)
+src/app/(staff)/setup/partials/[id]/actions/save-partial-action.test.ts — Test: the page token goes to the service, an empty draft time is null, a missing or bad token is refused
 
 ## src/app/(staff)/setup/partials/_components
 src/app/(staff)/setup/partials/_components/NewPartialButton.tsx — creates a partial and opens its editor
@@ -2098,7 +2099,7 @@ src/app/(staff)/setup/backup/_components/JobsCard.tsx — Jobs card (last run an
 src/app/(staff)/setup/backup/actions/restore-backup-action.ts — Server action that restores a workspace backup over live data
 src/app/(staff)/setup/backup/actions/last-restore-action.ts — Action returning the last restore outcome
 src/app/(staff)/setup/partials/[id]/_components/PartialSaveButton.tsx — Header Save draft / Publish button that sets the editor form's hidden intent field before submitting
-src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the status line before the editor
+src/app/(staff)/setup/partials/[id]/_components/PartialEditor.test.tsx — Test: the hidden wording field before any edit and after a discard; the version and draft time fields, which a page refresh does not move; the status line before the editor
 src/app/(public)/f/[publicId]/_components/public-field-id.test.ts — Tests for the above.
 src/app/(public)/f/[publicId]/_components/public-field-id.ts — Id used to tie a question's label to its control.
 src/app/(public)/not-found.tsx — Public "link not valid" page.

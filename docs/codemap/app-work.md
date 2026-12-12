@@ -396,9 +396,9 @@ src/app/(staff)/setup/calendar/_components/HolidayRow.tsx — One holiday: its n
 src/app/(staff)/setup/calendar/_components/ImportHolidaysButton.tsx — Loads the built-in Singapore public holiday list into the calendar and reports the result
 src/app/(staff)/setup/calendar/_components/PublicHolidayCard.tsx — Where the public holidays come from, and how many this calendar holds from that list
 src/app/(staff)/setup/calendar/_components/RemoveHolidayButton.tsx — Button that removes a manual holiday, after a confirmation dialog
-src/app/(staff)/setup/calendar/_components/WeekendDaysCard.tsx — Weekend-day chips with an explicit Save that confirms how many open deadlines will move
+src/app/(staff)/setup/calendar/_components/WeekendDaysCard.tsx — Weekend-day chips with an explicit Save that confirms how many open deadlines will move, and saves exactly the days counted
 src/app/(staff)/setup/calendar/_components/YearChips.tsx — "Other years" links under the holiday list
-src/app/(staff)/setup/calendar/_components/WeekendDaysCard.test.tsx — Test: chips save nothing until the confirmed Save
+src/app/(staff)/setup/calendar/_components/WeekendDaysCard.test.tsx — Test: chips save nothing until the confirmed Save; a chip changed during the count is not saved
 
 ## src/app/(staff)/setup/calendar/_lib
 src/app/(staff)/setup/calendar/_lib/calendar-href.test.ts — Tests for calendarHref
