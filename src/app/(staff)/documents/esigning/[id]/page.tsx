@@ -12,8 +12,10 @@ import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
+import { validateEnvelopeForSend } from "@/server/esigning/validate-envelope-for-send";
 import { listEnvelopeFilings } from "@/server/sharepoint/filing/list-envelope-filings";
 import { loadSharePointConnector } from "@/server/sharepoint/load-sharepoint-connector";
+import { SendWarningsCard } from "../_components/SendWarningsCard";
 import { AuditTrailCard } from "./_components/AuditTrailCard";
 import { DeliveryRulesCard } from "./_components/DeliveryRulesCard";
 import { EmailFailedNotice } from "./_components/EmailFailedNotice";
@@ -53,6 +55,8 @@ export default async function Page({ params, searchParams }: PageProps) {
     throw err;
   }
   const [firm, filings, sharePoint] = await Promise.all([getWorkspaceFirm(ctx.workspaceId), listEnvelopeFilings(ctx, envelope.id), loadSharePointConnector(ctx)]);
+  // A draft can be sent from here, so it carries the same warnings as the wizard's review step.
+  const warnings = envelope.status === "DRAFT" ? (await validateEnvelopeForSend(ctx, { envelopeId: envelope.id })).warnings : [];
   const live = LIVE_STATUSES.includes(envelope.status);
   const firstWaiting = envelope.recipients.find(
     (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
@@ -136,6 +140,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)}
         maybeSentNames={envelope.recipients.filter((recipient) => maybeSentIds.includes(recipient.id)).map((recipient) => recipient.name)}
       />
+      <SendWarningsCard warnings={warnings} />
       <div className="row">
         <div className="grow esg-col esg-col-top">
           <div id="signers" className="esg-col">

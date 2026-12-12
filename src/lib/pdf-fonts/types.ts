@@ -5,7 +5,7 @@ export interface FontReport {
   unsupported: Set<string>;
 }
 
-export type RunFont = "helv" | "sans" | "tamil" | "sc";
+export type RunFont = "helv" | "sans" | "tamil" | "sc" | "arabic" | "devanagari";
 
 export interface TextRun {
   font: RunFont;
@@ -19,6 +19,8 @@ export interface DrawOptions {
   bold?: boolean;
   color: Color;
   rotate?: Degrees;
+  // "auto" (default) takes the line's direction from its first letter; "ltr" keeps an English line left to right.
+  baseDirection?: "auto" | "ltr";
 }
 
 export interface PdfFontSet {

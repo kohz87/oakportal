@@ -32,4 +32,10 @@ describe("buildCertificateInput", () => {
     expect(lines.map((line) => line.label)).toEqual(["Reminder sent"]);
     expect(lines[0]).toMatchObject({ who: "Mei Ling Tan", to: true });
   });
+
+  it("passes the verification address through, and has none unless given one", () => {
+    const bundle = { envelope: { title: "Loan", certificateId: "C1", deliveryMethod: "EMAIL" }, companyName: null, recipients: [], events: [], documents: [] };
+    expect(buildCertificateInput(bundle as never, [], new Date()).verifyUrl).toBeNull();
+    expect(buildCertificateInput(bundle as never, [], new Date(), "https://sign.example.test/verify/C1").verifyUrl).toBe("https://sign.example.test/verify/C1");
+  });
 });

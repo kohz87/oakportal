@@ -1100,19 +1100,32 @@ src/lib/pdf/strip-external-links.ts — A copy of the Word file with its outside
 src/lib/error-to-form.test.ts — Tests the shared mapper and that the wrappers log once without leaking values
 src/lib/error-to-form.ts — The one shared mapper from a thrown value to form error text (known errors as-is, unexpected ones logged with a reference id)
 src/lib/pdf-fonts/collect-strings.ts — Collects every string in a value to decide which fonts to embed
-src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded, subsetted Noto fonts, with measure and draw
-src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts
+src/lib/pdf-fonts/create-font-set.ts — Per-document font set: Helvetica plus lazily embedded Noto fonts; measure and draw lay lines out both ways and shape Arabic, Devanagari and Tamil
+src/lib/pdf-fonts/font-files.ts — Locates and caches the Noto font files in assets/fonts (Latin, Arabic, Devanagari, Tamil, Chinese and Japanese)
 src/lib/pdf-fonts/index.ts — Public exports of the PDF font module
-src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point
+src/lib/pdf-fonts/noto-covers.ts — Checks whether a Noto font has a glyph for a code point (the Devanagari font for its own script only)
 src/lib/pdf-fonts/pdf-fonts.test.ts — Tests for Chinese, curly quotes and Tamil stamping, the "?" fallback, and the certificate
 src/lib/pdf-fonts/regenerator-shim.ts — Minimal regeneratorRuntime so fontkit's Tamil shaper runs
 src/lib/pdf-fonts/split-runs.ts — Splits text into runs by font and records characters no font covers
-src/lib/pdf-fonts/types.ts — Types for the font set, runs, draw options and the unsupported-character report
+src/lib/pdf-fonts/types.ts — Shared types of the font set: fonts of a run, draw options and the report of unprintable characters
 src/lib/pdf-fonts/font-dir-candidates.ts — Font folder search order (`OAK_FONTS_DIR`, `cwd`, module-relative)
 src/lib/pdf-fonts/pad-subset-glyphs.ts — Installs the odd-length glyph padding once per process
 src/lib/pdf-fonts/patch-subset-prototype.ts — Idempotent `_addGlyph` wrapper that pads glyph records
 src/lib/pdf-fonts/pdf-fonts-subset.test.ts — Tests for glyph integrity of the embedded subsets and for missing-font fallback
 src/lib/pdf-fonts/pdf-fonts-bold.test.ts — Tests for faux bold in Noto runs and Helvetica-Bold for Latin-1
+src/lib/pdf-fonts/bidi-class.ts — Bidi class of one character for the line layout (the UAX #9 table, simplified)
+src/lib/pdf-fonts/draw-shaped-run.ts — Draws shaped glyphs at their fontkit positions, with TJ numbers and text rises
+src/lib/pdf-fonts/layout-runs.test.ts — Tests run order and mirroring in mixed Arabic, Devanagari and Latin lines
+src/lib/pdf-fonts/layout-runs.ts — Font runs of a line in visual order: right-to-left runs reversed, Helvetica runs mirrored
+src/lib/pdf-fonts/layout-fallback.test.ts — Tests that a line that cannot be laid out is still drawn
+src/lib/pdf-fonts/shape-fallback.test.ts — Tests that a run that cannot be shaped is still drawn
+src/lib/pdf-fonts/shape-run.ts — Shapes one run with fontkit (joining, marks, reordering), values in 1/1000 em, no PDF change
+src/lib/pdf-fonts/shaped-runs.test.ts — Tests shaped Arabic, Devanagari and Tamil: outlines, positions, width, rotation, stamping, ActualText and pdf.js extraction
+src/lib/pdf-fonts/unprintable-characters.test.ts — Tests which characters no bundled font can print
+src/lib/pdf-fonts/unprintable-characters.ts — Characters of a text that no bundled font can print (for send warnings, server only)
+src/lib/pdf-fonts/visual-segments.test.ts — Tests visual spans: Latin, Arabic, numbers, brackets, isolates and a mixed-input property check
+src/lib/pdf-fonts/visual-segments.ts — Simplified UAX #9 for one line: logical text to visual spans with bidi levels
+src/lib/pdf-fonts/write-samples.test.ts — Writes the sample PDFs for review (only with SAMPLES_DIR set to a folder)
 src/lib/ui/flash-cookie.test.ts — Tests the contact flash wording ("Contact added", "Contact saved")
 src/lib/ui/flash-cookie.ts — Name and lifetime of the flash cookie that carries a saved message across a redirect
 src/lib/ui/read-css-token.ts — Reads a CSS token for canvas drawing

@@ -5,6 +5,7 @@ import { ENVELOPE_SEND_KEY } from "@/server/intake/appliers/onboarding-field-key
 import { assertDraftEnvelope } from "@/server/esigning/assert-draft-envelope";
 import { envelopeDraftDigest } from "@/server/esigning/envelope-draft-digest";
 import { findSendProblems } from "@/server/esigning/find-send-problems";
+import { findSendWarnings } from "@/server/esigning/find-send-warnings";
 import { loadEnvelope } from "@/server/esigning/load-envelope";
 import { loadSendSnapshot } from "@/server/esigning/load-send-snapshot";
 import { sendProblemsMessage } from "@/server/esigning/send-problems-message";
@@ -44,10 +45,13 @@ export const sendEnvelopeProposalTool = defineMcpTool({
     const label =
       "Send " + envelope.title + " by email to " + signers.length + " signer" + (signers.length === 1 ? "" : "s") +
       (copies > 0 ? ", copy to " + copies + " other" + (copies === 1 ? "" : "s") : "");
+    // Email addresses are left out of the warnings, as they are out of the rest of the proposal.
+    const warnings = findSendWarnings({ ...snapshot, recipients: snapshot.recipients.map((r) => ({ ...r, email: null })) });
     // Names only: the proposal fields are visible to reviewers who may not read contacts, so addresses stay out of them.
     const who =
       "Send to " + signers.length + " signer" + (signers.length === 1 ? "" : "s") + ": " + signers.map((s) => s.name).join(", ") +
-      (copies > 0 ? ". Copy to: " + snapshot.recipients.filter((r) => r.type !== "SIGNER").map((r) => r.name).join(", ") : "");
+      (copies > 0 ? ". Copy to: " + snapshot.recipients.filter((r) => r.type !== "SIGNER").map((r) => r.name).join(", ") : "") +
+      (warnings.length > 0 ? ". Check before sending: " + warnings.join("; ") : "");
     return createAgentProposal(ctx, {
       resource: "esigning",
       companyId: envelope.companyId,

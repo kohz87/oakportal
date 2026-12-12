@@ -98,7 +98,7 @@ describe("e-signing core, from draft to void", () => {
       });
 
       const check = await validateEnvelopeForSend(ctx, { envelopeId });
-      expect(check).toEqual({ ok: true, problems: [] });
+      expect(check).toEqual({ ok: true, problems: [], warnings: [] });
 
       await expect(sendEnvelope(agent, { envelopeId })).rejects.toBeInstanceOf(PermissionError);
 

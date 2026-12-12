@@ -178,15 +178,16 @@ src/app/(public)/s/[token]/sign/route.ts — Route handler for /s/[token]/sign
 src/app/(public)/s/[token]/verify-code/route.ts — Route handler for /s/[token]/verify-code
 
 ## src/app/(public)/verify/[id]
-src/app/(public)/verify/[id]/page.tsx — rate-limited, shows not-found for non-completed envelopes.
+src/app/(public)/verify/[id]/page.tsx — Public certificate check by ID, rate-limited; shows not-found for envelopes that are not completed
 
 ## src/app/(public)/verify/[id]/_components
 src/app/(public)/verify/[id]/_components/CertificateCheckMenu.tsx — the certificate's single "…" menu that holds the PDF check
-src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload a PDF to compare its fingerprint with the signed copies (shown inside the "…" menu)
+src/app/(public)/verify/[id]/_components/CertificateCheckUpload.tsx — Upload an individual signed PDF to compare its fingerprint (shown inside the "…" menu), saying which file is accepted
 src/app/(public)/verify/[id]/_components/CertificateDownloadButton.tsx — Disabled "Download certificate (PDF)" with a note
 src/app/(public)/verify/[id]/_components/CertificateLookupForm.tsx — A plain GET form
 src/app/(public)/verify/[id]/_components/CertificateSummary.tsx — What the certificate states: title, completion time, masked signers and the SHA-256 fingerprint of each signed copy
-src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Component: check result notice
+src/app/(public)/verify/[id]/_components/CheckResultNotice.tsx — Says whether the uploaded PDF is the latest individual signed PDF of the envelope
+src/app/(public)/verify/[id]/_components/verify-wording.test.tsx — Tests where the page says the ID is and which PDF the check accepts
 
 ## src/app/(public)/verify/[id]/_lib
 src/app/(public)/verify/[id]/_lib/allow-verify-view.ts — Per-IP and per-certificate rate limit for certificate page views.
@@ -639,7 +640,8 @@ src/app/(staff)/contacts/new/page.tsx — Add contact page
 src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck
 
 ## src/app/(staff)/documents/esigning/[id]
-src/app/(staff)/documents/esigning/[id]/page.tsx — one envelope: signers, links, delivery rules, audit trail; exact expiry in SGT, Download signed PDF has no icon
+src/app/(staff)/documents/esigning/[id]/page.tsx — One envelope: signers, links, delivery rules, documents, audit trail and issued files; exact expiry in SGT, Download signed PDF has no icon, a draft shows its send warnings
+src/app/(staff)/documents/esigning/[id]/page.test.tsx — Tests the send warnings on a draft envelope page
 
 ## src/app/(staff)/documents/esigning/[id]/_components
 src/app/(staff)/documents/esigning/[id]/_components/AuditTrailCard.tsx — Every change to the envelope, oldest first, with the signer it concerns (relative dates)
@@ -759,7 +761,9 @@ src/app/(staff)/documents/esigning/new/_components/OfficerSourcesCard.tsx — Co
 src/app/(staff)/documents/esigning/new/_components/PageThumbs.tsx — Component: page thumbs
 src/app/(staff)/documents/esigning/new/_components/PdfPageCanvas.tsx — Component: pdf page canvas
 src/app/(staff)/documents/esigning/new/_components/PickerDocumentList.tsx — Documents to add, first page or all (the parent's "…" switches), with the parent's empty-list words
-src/app/(staff)/documents/esigning/new/_components/ProblemsList.tsx — Component: problems list
+src/app/(staff)/documents/esigning/new/_components/ProblemsList.tsx — What stops an envelope being sent, then what to check that does not
+src/app/(staff)/documents/esigning/new/_components/ProblemsList.test.tsx — Tests the warnings card beside "Ready to send"
+src/app/(staff)/documents/esigning/new/_components/StepReview.test.tsx — Tests that the review step shows the send warnings
 src/app/(staff)/documents/esigning/new/_components/RemindersCard.tsx — Component: reminders card
 src/app/(staff)/documents/esigning/new/_components/RemindersCard.test.tsx — Tests the note beside the expiry reminder switch
 src/app/(staff)/documents/esigning/new/_components/ReviewPreviews.tsx — Component: review previews
@@ -774,7 +778,7 @@ src/app/(staff)/documents/esigning/new/_components/SignerRow.tsx — Component: 
 src/app/(staff)/documents/esigning/new/_components/StepDelivery.tsx — Step 4: how signers get the envelope, access and expiry, reminders, and completion options
 src/app/(staff)/documents/esigning/new/_components/StepDocuments.tsx — company can change on a draft; passes the company and the SharePoint add to the source panel
 src/app/(staff)/documents/esigning/new/_components/StepFields.tsx — Step 3: place signature and other fields on each document, for each signer; toolbar, phone bar, keys, Undo and the full screen page
-src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews with the placed fields, the signers, the problems list, and the actions
+src/app/(staff)/documents/esigning/new/_components/StepReview.tsx — Step 5: page previews with the placed fields, the signers, the problems and warnings, and the actions
 src/app/(staff)/documents/esigning/new/_components/StepSigners.tsx — passes busy and onVisibility to the matrix
 src/app/(staff)/documents/esigning/new/_components/ToggleRow.tsx — Component: toggle row
 src/app/(staff)/documents/esigning/new/_components/UploadDropZone.tsx — choose or drop a PDF to add to the envelope
@@ -787,9 +791,9 @@ src/app/(staff)/documents/esigning/new/_components/save-signers-step.ts — Save
 src/app/(staff)/documents/esigning/new/_components/use-delete-field.ts — deletes the selected field with an Undo toast
 src/app/(staff)/documents/esigning/new/_components/use-field-keys.ts — Delete/Backspace removes and Escape deselects the selected field
 src/app/(staff)/documents/esigning/new/_components/use-full-screen-lock.ts — locks body scroll and hides Ask Score while the full screen page is open
-src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — adds changeCompany and setVisibility; send redirects with emailFailed; addFromSharePoint copies picked SharePoint PDFs in; the resume address keeps ?back=
+src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.ts — Holds the wizard state and runs each step save, keeping send problems and warnings; the resume address keeps ?back=
 src/app/(staff)/documents/esigning/new/_components/use-wizard-controls.test.tsx — Tests that ?back= survives the first save
-src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type gains changeCompany, setVisibility and addFromSharePoint
+src/app/(staff)/documents/esigning/new/_components/wizard-controls.ts — controls type: state, problems, warnings and the step actions
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.tsx — source switch: vault, generated, SharePoint (disabled with its reason while SharePoint is off), upload
 src/app/(staff)/documents/esigning/new/_components/SourceSeg.test.tsx — the SharePoint tab is disabled with a reason when off, usable when on
 src/app/(staff)/documents/esigning/new/_components/DraftSavedNote.tsx — a quiet Saving or Draft saved line in the new envelope wizard
@@ -911,7 +915,7 @@ src/app/(staff)/documents/esigning/new/actions/primary-email.ts — primary emai
 src/app/(staff)/documents/esigning/new/actions/read-upload-file.ts — reads and checks an uploaded PDF
 src/app/(staff)/documents/esigning/new/actions/remove-document-action.ts — Takes a document out of a draft envelope
 src/app/(staff)/documents/esigning/new/actions/save-delivery-action.ts — saves step 4 delivery and recipients
-src/app/(staff)/documents/esigning/new/actions/save-fields-action.ts — saves fields, returns validation problems
+src/app/(staff)/documents/esigning/new/actions/save-fields-action.ts — saves fields, returns validation problems and warnings
 src/app/(staff)/documents/esigning/new/actions/save-recipients-core.ts — writes signers and CC to the service
 src/app/(staff)/documents/esigning/new/actions/save-signers-action.ts — saves step 2 signers and CC
 src/app/(staff)/documents/esigning/new/actions/send-envelope-action.ts — save as draft, or check and send
@@ -920,7 +924,8 @@ src/app/(staff)/documents/esigning/new/actions/set-document-visibility-action.ts
 src/app/(staff)/documents/esigning/new/actions/update-draft-company-action.ts — server action changing a draft's company
 src/app/(staff)/documents/esigning/new/actions/upload-document-action.ts — Upload document action
 src/app/(staff)/documents/esigning/new/actions/upload-limits.ts — 25 MB limit and allowed upload types
-src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.ts — Server action that lists the problems that would stop the envelope from being sent
+src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.ts — Server action that lists the problems that would stop the envelope from being sent, and the warnings that would not
+src/app/(staff)/documents/esigning/new/actions/validate-envelope-action.test.ts — Tests that the send check actions pass the warnings through
 
 ## src/app/(staff)/documents/forms
 src/app/(staff)/documents/forms/page.tsx — Forms list: status tabs, a card per form and the new-form panel
@@ -2319,6 +2324,7 @@ src/app/(staff)/companies/[id]/actions/link-sharepoint-folder-action.ts — serv
 src/app/(staff)/companies/[id]/actions/unlink-sharepoint-folder-action.ts — server action: unlinks the company's folder
 src/app/(staff)/companies/[id]/actions/verify-sharepoint-folder-action.ts — server action: checks the linked folder is still there
 src/app/(staff)/documents/esigning/_components/FilingRowButtons.tsx — Retry and Mark as done (with a note) for one SharePoint filing
+src/app/(staff)/documents/esigning/_components/SendWarningsCard.tsx — The "Check before sending" card: warnings that do not block a send
 src/app/(staff)/documents/esigning/_components/SharePointFilingCard.tsx — "SharePoint filing" list on the e-signing page: signed copies and finalised generated documents waiting, failed or needing a person, and how many more are not shown
 src/app/(staff)/documents/esigning/_lib/filing-status-text.ts — words and colour for a SharePoint filing status
 src/app/(staff)/documents/esigning/actions/resolve-filing-action.ts — server action: closes a filing with a note

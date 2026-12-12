@@ -14,12 +14,16 @@ export interface SendSnapshot {
   // The draft's expiry: a number of days counted from sending, or else a fixed date.
   expiryDays?: number | null;
   expiresAt?: Date | null;
+  // The printed title and company name: read by the warnings before sending, not by the blocking rules.
+  title?: string;
+  companyName?: string | null;
   documents: { id: string; fileName: string }[];
   recipients: {
     id: string;
     name: string;
     type: string;
     email: string | null;
+    role?: string | null;
     requiresAccessCode?: boolean;
     signingOrder: number | null;
     signingGroup: string | null;

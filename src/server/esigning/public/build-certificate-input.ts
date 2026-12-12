@@ -26,6 +26,7 @@ export function buildCertificateInput(
   bundle: CompletionBundle,
   fingerprints: DocumentFingerprint[],
   completedAt: Date,
+  verifyUrl: string | null = null,
 ): CertificateInput {
   const env = bundle.envelope;
   // A resend row from before metadata was written: not emailed when the envelope is share-link or the signer has no email.
@@ -41,6 +42,7 @@ export function buildCertificateInput(
     title: env.title,
     certificateId: env.certificateId,
     completedAt,
+    verifyUrl,
     companyName: bundle.companyName,
     // The one certificate goes to every signer, so a signers-only document is listed by a neutral label and its hashes; the
     // signers of that document can match it by hash and page count, and staff see the real name in the portal.
