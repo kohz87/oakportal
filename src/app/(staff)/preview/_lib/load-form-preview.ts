@@ -1,5 +1,6 @@
 import type { Ctx } from "@/lib/ctx/types";
 import type { PublicFormPageForm } from "@/app/(public)/f/[publicId]/_lib/form-page-state";
+import { formatFormOptionProblems } from "@/server/forms/format-form-option-problems";
 import { getForm } from "@/server/forms/get-form";
 import { defaultChoiceAnswers } from "@/server/forms/public/default-choice-answers";
 import { hasUnsupportedCondition } from "@/server/forms/has-unsupported-condition";
@@ -12,8 +13,8 @@ import { describeFieldRule } from "@/server/forms/rules/describe-field-rule";
 // The form as the public page would show it with no draft and no personal link, for any status (a draft or
 // unpublished form is previewable by staff). It needs forms read, reads nothing but the form and its questions, and
 // writes nothing. Every question is shown, each with its rule in plain words, because nothing is answered here for the rules to
-// act on. Questions with a rule Oakportal cannot check are marked and counted.
-export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form: PublicFormPageForm; status: string; unsupportedConditionCount: number }> {
+// act on. Questions with a rule Oakportal cannot check are marked and counted, and choice problems are listed in plain words.
+export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form: PublicFormPageForm; status: string; unsupportedConditionCount: number; optionProblemLines: string[] }> {
   const row = await getForm(ctx, formId);
   const allFields = await loadFormFields(makeFormPublicCtx(ctx.workspaceId, row.id), row.id);
   const keys = new Set(row.fields.map((field) => field.key));
@@ -22,6 +23,7 @@ export async function loadFormPreview(ctx: Ctx, formId: string): Promise<{ form:
   return {
     status: row.status,
     unsupportedConditionCount: unsupported.size,
+    optionProblemLines: formatFormOptionProblems(row.fields),
     form: {
       publicId: row.publicId,
       title: row.title,

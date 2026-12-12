@@ -47,7 +47,7 @@ export const updateFormFieldSchema = z.object({
   hideLabel: z.boolean().optional(),
   layoutWidth: z.union([z.literal(50), z.literal(100)]).optional(),
   choices: choiceList.optional(),
-  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(2000) }).nullable().optional(),
   // Set when the person chose to replace an imported rule with the condition above.
   replaceRule: z.boolean().optional(),
 });
@@ -59,7 +59,7 @@ export const saveFormFieldSchema = z.object({
   label: z.string().trim().min(1, "Give the question a label.").max(200),
   isRequired: z.boolean(),
   choices: choiceList.optional(),
-  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(200) }).nullable().optional(),
+  condition: z.object({ fieldKey: idField, equals: z.string().trim().min(1).max(2000) }).nullable().optional(),
   // Set when the person chose to replace an imported rule with the condition above.
   replaceRule: z.boolean().optional(),
   mapTo: z.enum(MAPPING_KEYS).nullable().optional(),

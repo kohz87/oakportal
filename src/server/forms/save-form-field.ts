@@ -6,6 +6,7 @@ import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { requirePermission } from "@/lib/permissions/require-permission";
 import { assertChoicesMappable } from "./assert-choices-mappable";
 import { assertConditionOrder } from "./assert-condition-order";
+import { resolveConditionValue } from "./rules/resolve-condition-value";
 import { assertImportedRuleKept } from "./rules/assert-imported-rule-kept";
 import { isImportedRule } from "./rules/is-imported-rule";
 import { choiceCountMessage } from "./choice-count-message";
@@ -38,9 +39,13 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
   assertImportedRuleKept(field.condition, data.condition, data.replaceRule);
   const replacesRule = data.condition !== undefined && isImportedRule(field.condition);
 
-  if (data.condition !== undefined) {
-    const rows = await scoped.formField.findMany({ where: { formId: form.id }, select: { id: true, key: true, position: true, condition: true } });
-    assertConditionOrder(rows.map((row) => ({ key: row.key, position: row.position, condition: row.id === field.id ? data.condition ?? null : parseFieldCondition(row.condition) })));
+  let condition = data.condition;
+  if (condition !== undefined) {
+    const rows = await scoped.formField.findMany({ where: { formId: form.id }, select: { id: true, key: true, position: true, condition: true, options: true, type: true } });
+    // The rule keeps the choice's stored value, which is what a client's answer is compared with, not its wording.
+    const controller = condition ? rows.find((row) => row.key === condition?.fieldKey) : undefined;
+    if (condition && controller) condition = { ...condition, equals: resolveConditionValue(controller, condition.equals) };
+    assertConditionOrder(rows.map((row) => ({ key: row.key, position: row.position, condition: row.id === field.id ? condition ?? null : parseFieldCondition(row.condition) })));
   }
 
   const shownChoices = current.entries.map((entry) => choiceEditorLabel(entry.label));
@@ -62,7 +67,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
   if (choiceProblem) throw new ValidationError(choiceProblem, { choices: [choiceProblem] });
 
   const mapTo = (data.mapTo === undefined ? current.mapTo : data.mapTo) as MappingTarget | null;
-  if (mappingChanged && mapTo) assertChoicesMappable(readStoredChoices(stored));
+  if (optionsChanged && mapTo) assertChoicesMappable(readStoredChoices(stored));
   if (data.mapTo !== undefined && mapTo) {
     if (mapTo === "contact.idNumber" && field.type !== "SHORT_TEXT") {
       throw new ValidationError("Only a short text question can hold an ID number.", { mapTo: ["Choose a short text question."] });
@@ -78,7 +83,7 @@ export async function saveFormField(ctx: Ctx, input: unknown) {
         label: data.label,
         isRequired: data.isRequired,
         options: !optionsChanged ? undefined : Array.isArray(field.options) && !mapTo && !presetId ? toInputJson(stored) : toFieldOptionsJson({ stored, mapTo, presetId }),
-        condition: data.condition === undefined ? undefined : toJsonOrDbNull(data.condition),
+        condition: condition === undefined ? undefined : toJsonOrDbNull(condition),
       },
     });
     await writeAudit(tx, ctx, { action: "FORM_FIELD_UPDATED", resource: "forms", resourceId: form.id, summary: (replacesRule ? "Replaced the imported show or hide rule on a question on " : "Updated a question on ") + form.title });

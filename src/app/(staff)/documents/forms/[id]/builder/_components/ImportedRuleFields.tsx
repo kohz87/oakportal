@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, ConfirmDialog, Field, FieldWarning, SelectInput, TextInput } from "@/components/ui";
+import { Button, ConfirmDialog, Field, FieldWarning, SelectInput } from "@/components/ui";
 import { removeFieldRuleAction } from "../actions/remove-field-rule-action";
-import type { EditableField } from "../_lib/editable-field";
+import { RuleAnswerField } from "./RuleAnswerField";
+import type { EditableField, RuleSourceField } from "../_lib/editable-field";
 
 export interface ImportedRuleFieldsProps {
   formId: string;
   field: EditableField;
-  earlierFields: { key: string; label: string }[];
+  earlierFields: RuleSourceField[];
 }
 
 // The imported show or hide rule of one question, in plain words, with the two deliberate changes: replace it with a
@@ -47,9 +48,7 @@ export function ImportedRuleFields({ formId, field, earlierFields }: ImportedRul
             <SelectInput name="conditionFieldKey" options={replaceOptions} value={conditionKey} onChange={(event) => setConditionKey(event.target.value)} />
           </Field>
           {conditionKey ? (
-            <Field label="Answer is">
-              <TextInput name="conditionEquals" required maxLength={200} />
-            </Field>
+            <RuleAnswerField key={conditionKey} choices={earlierFields.find((f) => f.key === conditionKey)?.choices} />
           ) : null}
         </>
       ) : null}

@@ -1,5 +1,18 @@
 import type { FormFieldType } from "@/generated/prisma/enums";
 
+/** One choice a show or hide rule can wait for: the stored value and the wording the client reads. */
+export interface RuleChoice {
+  value: string;
+  label: string;
+}
+
+/** An earlier question a rule can read. */
+export interface RuleSourceField {
+  key: string;
+  label: string;
+  choices?: RuleChoice[];
+}
+
 // One question as the builder edits it: its options and condition already read out of their Json columns.
 export interface EditableField {
   id: string;
@@ -12,6 +25,10 @@ export interface EditableField {
   preselectedChoices?: string[];
   /** Choices always ticked, which the client cannot untick. */
   lockedChoices?: string[];
+  /** The choices a rule on a later question can wait for; undefined when there are none. */
+  ruleChoices?: RuleChoice[];
+  /** Plain sentences for the choice problems of this question (shown in the builder, never blocking). */
+  optionProblems?: string[];
   /** A choice question with no choice a client could pick. */
   noChoices?: boolean;
   /** Imported choices: one line changed in place keeps the stored value. */

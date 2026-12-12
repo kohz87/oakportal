@@ -14,7 +14,9 @@ vi.mock("@/server/forms/get-form", () => ({
     status: "DRAFT",
     tags: [],
     settings: null,
-    fields: [{ id: "f1", key: "a", label: "Dormant details", type: "SHORT_TEXT", isRequired: false, options: null, inputType: null, condition: { fieldKey: "b", operator: "equals", value: "x" } }],
+    fields: [{ id: "f1", key: "a", label: "Dormant details", type: "SHORT_TEXT", isRequired: false, options: null, inputType: null, condition: { fieldKey: "b", operator: "equals", value: "x" } },
+      { id: "f2", key: "c", label: "Colour", type: "DROPDOWN", isRequired: false, options: [{ label: "Red", value: "x" }, { label: "Blue", value: "x" }], inputType: null, condition: null },
+    ],
   }),
 }));
 vi.mock("@/server/forms/list-submissions", () => ({ listSubmissions: async () => [] }));
@@ -30,5 +32,10 @@ describe("form builder page", () => {
   it("warns on the form when a question has a condition Oakportal cannot check", async () => {
     const page = await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) });
     expect(renderToStaticMarkup(page)).toContain("1 question on this form has a show or hide rule");
+  });
+
+  it("lists a question whose choices save the same answer, in plain words", async () => {
+    const page = await Page({ params: Promise.resolve({ id: "form" }), searchParams: Promise.resolve({}) });
+    expect(renderToStaticMarkup(page)).toContain("Colour: Two choices save the same answer");
   });
 });

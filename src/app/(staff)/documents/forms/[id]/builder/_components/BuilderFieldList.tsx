@@ -30,7 +30,7 @@ export function BuilderFieldList({ formId, fields, presets }: BuilderFieldListPr
                 field={field}
                 isFirst={index === 0}
                 isLast={index === fields.length - 1}
-                earlierFields={fields.slice(0, index).map((earlier) => ({ key: earlier.key, label: earlier.label ?? earlier.key }))}
+                earlierFields={fields.slice(0, index).map((earlier) => ({ key: earlier.key, label: earlier.label ?? earlier.key, choices: earlier.ruleChoices }))}
                 presets={presets}
               />
             );
