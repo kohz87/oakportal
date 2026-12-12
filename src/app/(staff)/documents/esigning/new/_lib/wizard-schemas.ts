@@ -99,4 +99,9 @@ export const draftCompanySchema = z.object({
   companyId: idSchema.nullable(),
 });
 
+export const draftTitleSchema = z.object({
+  envelopeId: idSchema,
+  title: z.string().trim().min(1, "Give the envelope a title.").max(200),
+});
+
 export const envelopeIdSchema = z.object({ envelopeId: idSchema });

@@ -8,7 +8,6 @@ export function SignersCard({ envelope }: { envelope: EnvelopeView }) {
   const copies = envelope.recipients.filter((recipient) => recipient.type === "CC");
   return (
     <Card className="esg-signers" title="Signers">
-      {envelope.voidedAt ? <ListRow title="Voided" subtitle={envelope.voidReason ?? "No reason given"} /> : null}
       {signers.length === 0 ? (
         <>
           <EmptyState title="No signers yet" description="Add signers in the envelope wizard before sending." />

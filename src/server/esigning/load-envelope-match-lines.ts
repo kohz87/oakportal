@@ -33,12 +33,12 @@ export async function loadEnvelopeMatchLines(
   ]);
   // Results arrive in sort order, so the first row per envelope is the first document and the first recipient.
   const firstDocument = new Map<string, string>();
-  for (const doc of documents) if (!firstDocument.has(doc.envelopeId)) firstDocument.set(doc.envelopeId, "document " + maskIdText(doc.fileName));
+  for (const doc of documents) if (!firstDocument.has(doc.envelopeId)) firstDocument.set(doc.envelopeId, "Matched document: " + maskIdText(doc.fileName));
   const firstRecipient = new Map<string, string>();
-  for (const rec of recipients) if (!firstRecipient.has(rec.envelopeId)) firstRecipient.set(rec.envelopeId, "recipient " + maskIdText(rec.name));
+  for (const rec of recipients) if (!firstRecipient.has(rec.envelopeId)) firstRecipient.set(rec.envelopeId, "Matched recipient: " + maskIdText(rec.name));
   for (const envelopeId of ids) {
     const parts = [firstDocument.get(envelopeId), firstRecipient.get(envelopeId)].filter((part): part is string => Boolean(part));
-    if (parts.length > 0) lines.set(envelopeId, "Matched: " + parts.join(" / "));
+    if (parts.length > 0) lines.set(envelopeId, parts.join(" · "));
   }
   return lines;
 }

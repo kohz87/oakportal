@@ -448,6 +448,7 @@ src/lib/labels/direction-label.test.ts — Tests for direction-label
 src/lib/labels/direction-label.ts — Readable label for a communication direction key
 src/lib/labels/date-text.test.ts — Tests for date-text
 src/lib/labels/date-text.ts — Date as "25 Nov 2026", or "Not set" when missing
+src/lib/labels/envelope-reference.ts — short staff reference from the envelope id
 src/lib/labels/fye-label.test.ts — Tests for fye-label
 src/lib/labels/fye-label.ts — Financial year end as "31 Dec", or null when not set
 src/lib/labels/humanize-enum.test.ts — Tests for humanize-enum

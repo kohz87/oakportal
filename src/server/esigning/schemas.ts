@@ -18,7 +18,7 @@ export const RECIPIENT_TYPES = ["SIGNER", "CC"] as const;
 export const DELIVERY_METHODS = ["SHARE_LINK", "EMAIL"] as const;
 export const FIELD_TYPES = ["SIGNATURE", "INITIALS", "DATE_SIGNED", "NAME", "TEXT", "CHECKBOX", "COMPANY", "TITLE"] as const;
 export const ENVELOPE_STATUSES = ["DRAFT", "SENT", "IN_PROGRESS", "COMPLETED", "VOIDED", "DECLINED", "EXPIRED"] as const;
-export const ENVELOPE_TABS = ["all", "attn", "wait", "done", "void"] as const;
+export const ENVELOPE_TABS = ["all", "draft", "attn", "wait", "done", "void"] as const;
 
 export const createEnvelopeDraftSchema = z.object({
   title: z.string().trim().min(1, "Give the envelope a title.").max(200),

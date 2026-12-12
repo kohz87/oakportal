@@ -7,6 +7,7 @@ import { addSharePointDocumentsAction } from "../actions/add-sharepoint-document
 import { addDocumentAction } from "../actions/add-document-action";
 import { autoPlaceAction } from "../actions/auto-place-action";
 import { removeDocumentAction } from "../actions/remove-document-action";
+import { renameDraftAction } from "../actions/rename-draft-action";
 import { saveDeliveryAction } from "../actions/save-delivery-action";
 import { setDocumentVisibilityAction } from "../actions/set-document-visibility-action";
 import { updateDraftCompanyAction } from "../actions/update-draft-company-action";
@@ -26,6 +27,7 @@ import { restoreDeletedField } from "../_lib/restore-deleted-field";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
 import { stripExtension } from "../_lib/strip-extension";
+import { titleSaver } from "../_lib/title-saver";
 import { wizardResumeHref } from "../_lib/wizard-resume-href";
 import type { CopyVisibility, WizardDocument, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { saveSignersStep } from "./save-signers-step";
@@ -44,6 +46,8 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   const router = useRouter();
   const [state, setState] = useState<WizardState>(initial);
   const [busy, setBusy] = useState<string | null>(null);
+  // Kept apart from busy: a title saves as its field is left, and must not disable the control being clicked at that moment.
+  const [savingTitle, setSavingTitle] = useState(false);
   const [error, setError] = useState<string | null>(notice);
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [checked, setChecked] = useState(false);
@@ -55,6 +59,20 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   });
 
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
+
+  // Made once, so overlapping title edits share one queue. It only touches the state setters, which never change.
+  const [saveTitle] = useState(() =>
+    titleSaver({
+      save: renameDraftAction,
+      busy: setSavingTitle,
+      fail: setError,
+      saved: (title) => setState((previous) => ({ ...previous, title })),
+    }),
+  );
+
+  async function renameTitle(title: string): Promise<void> {
+    if (state.envelopeId) await saveTitle(state.envelopeId, title, state.title);
+  }
 
   // Resume through the URL once a draft exists, so a refresh reopens it.
   function resumeWith(envelopeId: string) {
@@ -356,6 +374,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     state,
     pickers,
     busy,
+    savingTitle,
     error,
     problems,
     checked,
@@ -367,6 +386,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     addFromSharePoint,
     removeDocument,
     changeCompany,
+    renameTitle,
     setVisibility,
     goTo,
     stepTo,

@@ -9,6 +9,7 @@ import { clampRect } from "../_lib/clamp-rect";
 import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
 import { signersForDocument } from "../_lib/signers-for-document";
+import { tabDocumentNames } from "../_lib/tab-document-names";
 import { signatureGaps } from "../_lib/signature-gaps";
 import type { FieldRect } from "../_lib/field-rect";
 import type { FieldKind, WizardField } from "../_lib/wizard-types";
@@ -49,6 +50,10 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
   const tool = fieldPresetFor(state.tool);
   const marked = [...new Set(state.fields.filter((field) => field.documentId === documentId).map((field) => field.page))];
   const busy = ctl.busy !== null;
+  const names = state.documents.map((item) => item.name);
+  const tabNames = tabDocumentNames(names);
+  // Whole names, numbered when two are the same, so screen readers can tell those tabs apart too.
+  const fullNames = tabDocumentNames(names, Infinity);
 
   const setFields = (fields: WizardField[], save: boolean) => ctl.setFields(fields, save);
   const placeAt = (rect: FieldRect) => {
@@ -114,14 +119,18 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
                   size="sm"
                   variant={index === state.documentIndex ? "primary" : "default"}
                   onClick={() => ctl.update({ documentIndex: index, page: 1, selectedFieldKey: null })}
+                  title={fullNames[index]}
+                  aria-label={fullNames[index]}
+                  aria-pressed={index === state.documentIndex}
                 >
-                  {item.name.slice(0, 22)}
+                  {tabNames[index]}
                 </Button>
               ))
             ) : (
               <b className="esg-doc-name">{doc.name}</b>
             )}
           </span>
+          {state.documents.length > 1 ? <b className="esg-doc-name">{doc.name}</b> : null}
           <span className="acts">
             <Button size="sm" icon="spark" disabled={busy} onClick={() => void ctl.autoPlace()}>
               Auto-place signature blocks

@@ -25,6 +25,8 @@ export function readEnvelopeListParams(raw: RawSearchParams): EnvelopeListParams
   const view: EnvelopeListView = firstSearchValue(raw, "view") === "cards" ? "cards" : "table";
   const q = firstSearchValue(raw, "q").trim().slice(0, 200);
   const page = Math.max(1, Number.parseInt(firstSearchValue(raw, "page"), 10) || 1);
-  const sort = readSort(raw, ENVELOPE_SORT_KEYS);
+  const requested = readSort(raw, ENVELOPE_SORT_KEYS);
+  // "Completed on" is a column of the Completed tab only.
+  const sort = requested?.key === "completedAt" && tab !== "done" ? undefined : requested;
   return sort ? { tab, q, view, page, sort } : { tab, q, view, page };
 }

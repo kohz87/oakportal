@@ -4,6 +4,7 @@ import { addPickedFromPanel } from "./add-picked-from-panel";
 import { CompanyPicker } from "./CompanyPicker";
 import { DocumentSourcePanel } from "./DocumentSourcePanel";
 import { EnvelopeDocsCard } from "./EnvelopeDocsCard";
+import { EnvelopeTitleField } from "./EnvelopeTitleField";
 import { WizardNav } from "./WizardNav";
 import type { WizardControls } from "./wizard-controls";
 
@@ -16,6 +17,13 @@ export function StepDocuments({ ctl }: { ctl: WizardControls }) {
   return (
     <div className="row">
       <section className="card grow">
+        {state.envelopeId ? (
+          <EnvelopeTitleField
+            key={state.envelopeId}
+            title={state.title}
+            onSave={(title) => void ctl.renameTitle(title)}
+          />
+        ) : null}
         <CompanyPicker
           companies={pickers.companies}
           companyId={state.companyId}

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { renameDraftAction } from "../actions/rename-draft-action";
 import { initialWizardState } from "../_lib/initial-wizard-state";
 import { useWizardControls } from "./use-wizard-controls";
 import type { WizardControls } from "./wizard-controls";
@@ -13,6 +14,7 @@ vi.mock("../actions/add-document-action", () => ({
   addDocumentAction: vi.fn(async () => ({ ok: true, envelopeId: "e1", envelopeDocumentId: "d1", pageCount: 1 })),
 }));
 vi.mock("../actions/auto-place-action", () => ({ autoPlaceAction: vi.fn() }));
+vi.mock("../actions/rename-draft-action", () => ({ renameDraftAction: vi.fn(async () => ({ ok: true })) }));
 vi.mock("../actions/remove-document-action", () => ({ removeDocumentAction: vi.fn() }));
 vi.mock("../actions/save-delivery-action", () => ({ saveDeliveryAction: vi.fn() }));
 vi.mock("../actions/set-document-visibility-action", () => ({ setDocumentVisibilityAction: vi.fn() }));
@@ -34,6 +36,17 @@ function Probe({ out }: { out: { ctl?: WizardControls } }) {
 }
 
 describe("useWizardControls", () => {
+  it("saves a new title on a saved draft", async () => {
+    const out: { ctl?: WizardControls } = {};
+    function Saved() {
+      out.ctl = useWizardControls({ initial: { ...initialWizardState(null, null), envelopeId: "e9", title: "Old" }, pickers: {} as never, prefill: null });
+      return null;
+    }
+    renderToStaticMarkup(<Saved />);
+    await out.ctl!.renameTitle(" New ");
+    expect(renameDraftAction).toHaveBeenCalledWith({ envelopeId: "e9", title: "New" });
+  });
+
   it("keeps ?back= in the wizard address after the first save", async () => {
     const out: { ctl?: WizardControls } = {};
     renderToStaticMarkup(<Probe out={out} />);

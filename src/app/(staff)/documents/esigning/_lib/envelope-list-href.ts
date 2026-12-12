@@ -8,7 +8,8 @@ export function buildEnvelopeListHref(params: EnvelopeListParams, changes: Parti
   if (next.tab !== "all") query.set("tab", next.tab);
   if (next.q) query.set("q", next.q);
   if (next.view !== "table") query.set("view", next.view);
-  if (next.sort) {
+  // "Completed on" is a column of the Completed tab only, so another tab drops that sort.
+  if (next.sort && (next.sort.key !== "completedAt" || next.tab === "done")) {
     query.set("sort", next.sort.key);
     if (next.sort.dir === "desc") query.set("dir", "desc");
   }

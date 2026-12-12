@@ -10,7 +10,7 @@ export interface EsigningTabsProps {
   counts: Record<EnvelopeTabKey, number>;
 }
 
-// The five tabs of the list. Their counts follow the search text, so they agree with the list.
+// The six tabs of the list. Their counts follow the search text, so they agree with the list.
 export function EsigningTabs({ params, counts }: EsigningTabsProps) {
   return (
     <nav className="seg seg-compact" aria-label="Envelope filter">

@@ -423,8 +423,8 @@ src/server/esigning/auto-place-signature-fields.ts — Puts a signature and a da
 src/server/esigning/build-signing-link.test.ts — Tests for build signing link
 src/server/esigning/build-signing-link.ts — E-signing: build signing link
 src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
-src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
-src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and envelopes needing attention, for the tab and dock badges
+src/server/esigning/count-by-tab.ts — Counts for the six tabs from counts by status
+src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and declined envelopes (the Needs attention tab), for the tab and dock badges
 src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
@@ -447,8 +447,13 @@ src/server/esigning/get-recipient-link.ts — requires a person and `esigning:up
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
-src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched when asked for
-src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient and file names (file names left out when the search holds an ID number)
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and who is next when asked for
+src/server/esigning/load-envelope-follow-ups.ts — signer names, next signers and latest activity of listed envelopes, masked
+src/server/esigning/next-signers.ts — who an open envelope is waiting for
+src/server/esigning/get-envelope-closure.ts — who closed a voided, declined or expired envelope, when and why
+src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft (create permission, audited); no links, signatures or events
+src/server/esigning/copy-envelope-source.ts — reads and verifies one source document for the copy, or says why not
+src/server/esigning/build-envelope-search-where.ts — The envelope list search: title, company, current recipient, file names (left out when the search holds an ID number) and the short reference
 src/server/esigning/load-envelope-match-lines.ts — The masked document and recipient names a search matched, for envelopes whose title does not hold the text
 src/server/esigning/build-envelope-search-where.test.ts — Tests for it
 src/server/esigning/list-company-envelope-choices.ts — One company's newest envelopes (id, readable title, status) for the task E-signing stage picker
@@ -473,7 +478,7 @@ src/server/esigning/retire-recipients.ts — Takes every active recipient that i
 src/server/esigning/schemas.ts — E-signing: schemas (an envelope document source may be SHAREPOINT, read by the server)
 src/server/esigning/send-envelope.ts — E-signing: send envelope
 src/server/esigning/send-signing-email.ts — Emails one signer their link through the mail module
-src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery; a person or the prepare_envelope act
+src/server/esigning/set-envelope-delivery.ts — E-signing: set envelope delivery, with the number of days kept in step with the expiry date; a person or the prepare_envelope act
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
 src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft
 src/server/esigning/set-envelope-recipients.ts — Replaces the signers and CC of a draft; a person or the prepare_envelope act

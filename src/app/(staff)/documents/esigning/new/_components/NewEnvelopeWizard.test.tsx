@@ -7,13 +7,15 @@ const seen = vi.hoisted(() => ({
   state: null as unknown,
   input: null as { backHref?: string } | null,
   cancel: undefined as string | null | undefined,
+  savingTitle: false,
+  noteBusy: undefined as string | null | undefined,
 }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./use-wizard-controls", () => ({
   useWizardControls: (input: { backHref?: string }) => {
     seen.input = input;
-    return { state: seen.state, busy: null, error: null };
+    return { state: seen.state, busy: null, savingTitle: seen.savingTitle, error: null };
   },
 }));
 vi.mock("./CancelWizardButton", () => ({
@@ -22,7 +24,12 @@ vi.mock("./CancelWizardButton", () => ({
     return null;
   },
 }));
-vi.mock("./DraftSavedNote", () => ({ DraftSavedNote: () => null }));
+vi.mock("./DraftSavedNote", () => ({
+  DraftSavedNote: (props: { busy: string | null }) => {
+    seen.noteBusy = props.busy;
+    return null;
+  },
+}));
 vi.mock("./StepDocuments", () => ({ StepDocuments: () => null }));
 vi.mock("./StepSigners", () => ({ StepSigners: () => null }));
 vi.mock("./StepFields", () => ({ StepFields: () => null }));
@@ -40,6 +47,17 @@ describe("NewEnvelopeWizard", () => {
     expect(html).toContain(">Company</a>");
     expect(seen.cancel).toBe("/companies/c1?tab=signing");
     expect(seen.input?.backHref).toBe("/companies/c1?tab=signing");
+  });
+
+  it("counts a title save in the header note", () => {
+    const initial = initialWizardState(null, null);
+    seen.state = initial;
+    seen.savingTitle = true;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.noteBusy).toBe("title");
+    seen.savingTitle = false;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.noteBusy).toBeNull();
   });
 
   it("says Back when the back address is no known page", () => {

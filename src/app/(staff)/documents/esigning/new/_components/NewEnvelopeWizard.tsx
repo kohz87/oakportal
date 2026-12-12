@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PageHead, Stepper, type StepperStep } from "@/components/ui";
+import { envelopeReference } from "@/lib/labels/envelope-reference";
 import { pageForPath } from "@/lib/nav/page-for-path";
 import { exchangePendingUpload } from "../../_lib/pending-upload";
 import { canOpenStep } from "../_lib/can-open-step";
@@ -73,12 +74,12 @@ export function NewEnvelopeWizard({ initial, pickers, prefill, notice = null, ba
           </>
         }
         title="New envelope"
-        subtitle={(state.companyName ?? "Ad hoc signing, no company") + " · step " + state.step + " of 5"}
+        subtitle={(state.companyName ?? "Ad hoc signing, no company") + (state.envelopeId ? " · Ref " + envelopeReference(state.envelopeId) : "") + " · step " + state.step + " of 5"}
         actions={
           <>
             <DraftSavedNote
               envelopeId={state.envelopeId}
-              busy={ctl.busy}
+              busy={ctl.busy ?? (ctl.savingTitle ? "title" : null)}
               error={ctl.error}
               snapshot={JSON.stringify([state.title, state.order, state.signers, state.copyTo, state.delivery])}
             />

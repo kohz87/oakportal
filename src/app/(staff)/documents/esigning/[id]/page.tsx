@@ -9,6 +9,11 @@ import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { formatRelativeDate } from "@/lib/time/format";
 import { formatExpiryDate } from "@/app/(staff)/documents/forms/_lib/format-expiry-date";
 import { NotFoundError } from "@/lib/errors";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { getEnvelopeClosure } from "@/server/esigning/get-envelope-closure";
+import { envelopeListBackHref } from "../_lib/envelope-list-back-href";
+import { ClosedNotice } from "./_components/ClosedNotice";
+import { CopyAsDraftButton } from "./_components/CopyAsDraftButton";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
@@ -53,6 +58,9 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
   const [firm, filings, sharePoint] = await Promise.all([getWorkspaceFirm(ctx.workspaceId), listEnvelopeFilings(ctx, envelope.id), loadSharePointConnector(ctx)]);
   const live = LIVE_STATUSES.includes(envelope.status);
+  // Back to the list as it was left, at this envelope's row; any address but our list falls back to the plain list.
+  const backHref = query.back ? envelopeListBackHref(query.back) + "#row-" + envelope.id : "/documents/esigning";
+  const [closure, canCreate] = await Promise.all([getEnvelopeClosure(ctx, { envelopeId: envelope.id }), hasPermission(ctx, "esigning", "create")]);
   const firstWaiting = envelope.recipients.find(
     (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
   );
@@ -70,7 +78,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
+        breadcrumb={<Link href={backHref}>E-signing</Link>}
         title={envelope.displayTitle}
         subtitle={subtitle}
         actions={
@@ -90,11 +98,9 @@ export default async function Page({ params, searchParams }: PageProps) {
               <CopyLinkButton envelopeId={envelope.id} recipientId={firstWaiting.id} label="Copy signer link" size="md" />
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
-            {envelope.status === "DECLINED" || envelope.status === "EXPIRED" ? (
-              // A declined or expired envelope is closed for good (its links no longer work), so the way on is a new envelope.
-              <ButtonLink href="/documents/esigning/new" variant="primary">
-                Start a new envelope
-              </ButtonLink>
+            {closure && canCreate ? (
+              // A closed envelope is closed for good (its links no longer work), so the way on is a copy to review and send.
+              <CopyAsDraftButton envelopeId={envelope.id} />
             ) : null}
             {envelope.status === "COMPLETED" && signedPdf ? (
               <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary">
@@ -129,6 +135,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           </>
         }
       />
+      {closure ? <ClosedNotice closure={closure} /> : null}
       <ScoreWorkingSlot resource="esigning" resourceId={envelope.id} />
       <EmailFailedNotice
         names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)}

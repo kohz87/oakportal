@@ -2,6 +2,7 @@ import { writeAudit } from "@/lib/audit/write-audit";
 import type { Ctx } from "@/lib/ctx/types";
 import { getScopedDb } from "@/lib/db/scoped";
 import { requirePermission } from "@/lib/permissions/require-permission";
+import { DAY_MS } from "@/lib/time/ms-constants";
 import { parseOrThrow } from "@/lib/validation/parse-or-throw";
 import { accessModeFor } from "./access-mode-for";
 import { assertDraftEnvelope } from "./assert-draft-envelope";
@@ -33,6 +34,8 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
         emailSubject: data.emailSubject,
         message: data.emailMessage,
         expiresAt: data.expiresAt,
+        // Kept in step with the date, so "never" clears an earlier number of days (a copied draft carries one).
+        expiryDays: data.expiresAt ? Math.max(1, Math.round((data.expiresAt.getTime() - Date.now()) / DAY_MS)) : null,
         reminderFrequencyDays: data.remindersEnabled ? (data.reminderEveryDays ?? DEFAULT_REMINDER_DAYS) : null,
         reminderMaxCount: data.remindersEnabled ? data.reminderMaxCount : null,
         notifySignersOnCompletion: data.notifySignersOnCompletion,

@@ -8,6 +8,8 @@ export interface WizardControls {
   state: WizardState;
   pickers: DocumentPickers;
   busy: string | null;
+  /** A title save is running. The header note counts it; the controls do not wait for it. */
+  savingTitle: boolean;
   error: string | null;
   problems: SendProblem[];
   checked: boolean;
@@ -20,6 +22,8 @@ export interface WizardControls {
   addFromSharePoint: (items: { id: string; name: string }[]) => Promise<void>;
   removeDocument: (envelopeDocumentId: string) => Promise<void>;
   changeCompany: (company: PickerCompany | null) => Promise<void>;
+  /** Saves a new title on a saved draft. */
+  renameTitle: (title: string) => Promise<void>;
   setVisibility: (envelopeDocumentId: string, visibility: CopyVisibility) => Promise<void>;
   goTo: (step: WizardStepNumber) => void;
   stepTo: (step: WizardStepNumber) => Promise<void>;

@@ -16,7 +16,16 @@
 .esg-gap-12 { gap: 12px; }
 .esg-form-end { gap: 10px; align-items: end; }
 .esg-muted-small { font-size: 13px; color: var(--muted); }
-.esg-card-link { color: inherit; }
+.esg-card-link { color: inherit; position: relative; }
+.esg-card-title { color: inherit; }
+.esg-card-title::after { content: ""; position: absolute; inset: 0; }
+.esg-card-title:focus-visible { outline: 0; }
+.esg-card-title:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: inherit; }
+.esg-card-action { position: relative; z-index: 1; align-self: flex-start; }
+.esg-row-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Where the table draws as cards there is room to wrap, and no hover to read a cut line. */
+.t-scroll[data-cards] .esg-row-line { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .esg-row-line { white-space: normal; overflow-wrap: anywhere; } }
 .esg-amber { color: var(--amber); }
 .esg-green { color: var(--green); }
 .esg-plain { font-weight: 400; }
