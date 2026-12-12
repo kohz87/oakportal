@@ -106,7 +106,8 @@ src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: via MCP pill, E-signing, Documents or Manual.
-src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them.
+src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them; the total says when it leaves out waived and cancelled lines.
+src/app/(staff)/companies/[id]/_components/BillingTab.test.tsx — Test: the total's label and the card's plain wording
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers.
 src/app/(staff)/companies/[id]/_components/CheckGroup.tsx — Check group component of the agreements screen.
 src/app/(staff)/companies/[id]/_components/NewAgreementButton.tsx — New agreement button component of the agreements screen.

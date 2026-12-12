@@ -10,8 +10,8 @@ const counts = { open: 14, billed: 9, waived: 1, upcoming: 0, due: 0, overdue: 1
 describe("BillingStatusTabs", () => {
   const markup = renderToStaticMarkup(<BillingStatusTabs tab="open" counts={counts} filter={{ tab: "open" }} />);
 
-  it("lets the five status tabs span the line", () => {
-    expect(markup).toContain('class="seg" role="tablist" aria-label="Billing status"');
+  it("wraps the five status tabs three to a line on a phone", () => {
+    expect(markup).toContain('class="seg seg-thirds" role="tablist" aria-label="Billing status"');
   });
 
   it("keeps the timing tabs compact", () => {

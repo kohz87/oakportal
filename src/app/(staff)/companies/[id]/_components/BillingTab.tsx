@@ -16,7 +16,7 @@ export interface BillingTabProps {
   companyId: string;
   /** Show the fee lines and the service agreements under the Billing card. */
   showMore?: boolean;
-  /** The column the occurrences are ordered by (?sort= on the company page). */
+  /** The column the billing lines are ordered by (?sort= on the company page). */
   sort?: SortState;
 }
 
@@ -39,7 +39,7 @@ export async function BillingTab({ companyId, showMore = false, sort }: BillingT
     <div className="co-stack">
       <Card
         title="Billing"
-        subtitle="Occurrences for this company"
+        subtitle="Billing lines for this company"
         actions={
           <ButtonLink href={"/companies/" + companyId + "?tab=billing" + (showMore ? "" : "&more=1#billing-fees")} size="sm">
             {showMore ? "Hide fee lines and agreements" : "Show fee lines and agreements"}
@@ -47,7 +47,7 @@ export async function BillingTab({ companyId, showMore = false, sort }: BillingT
         }
       >
         {rows.length === 0 ? (
-          <EmptyState title="No billing yet" description="Fee lines on this company's services make billing occurrences." />
+          <EmptyState title="No billing yet" description="Fee lines on this company's services make billing lines." />
         ) : (
           <DataTable
             columns={COLUMNS}
@@ -55,7 +55,7 @@ export async function BillingTab({ companyId, showMore = false, sort }: BillingT
             sort={{ current: sort, baseHref: "/companies/" + companyId + "?tab=billing" + (showMore ? "&more=1" : "") }}
             rowKey={(row) => row.id}
             totals={{ amountLabel: billingTotalsText(items) }}
-            totalsLabel={billingTotalsLabel(items.length, items.length, counts.all)}
+            totalsLabel={billingTotalsLabel(items.length, items.length, counts.all, items.some((row) => row.status === "WAIVED" || row.status === "CANCELLED"))}
             emptyText="No billing yet"
             rowActions={(row) => (
               row.status === "OPEN" && row.isTiered
