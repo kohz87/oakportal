@@ -594,7 +594,7 @@ src/server/requests/resend-failed-recipients.ts — "send again" only to recipie
 ## Forms and intake (added with the forms and intake build)
 src/server/forms/add-form-field.ts — Adds a question at the end of the form
 src/server/forms/answer-choices-for.ts — The choices a response is read against, taken from the form's questions (own and by key)
-src/server/forms/answer-choices.ts — Type for the choices a response is read against
+src/server/forms/answer-choices.ts — Types for the choices a response is read against
 src/server/forms/answer-length-limit.ts — Most characters a typed answer to this question may have
 src/server/forms/answer-required-message.ts — The line shown when a required question has no answer
 src/server/forms/answer-types.ts — The shape of one field as the answer validator sees it
@@ -626,7 +626,7 @@ src/server/forms/encode-answers.ts — The answers as stored on the submission
 src/server/forms/ensure-unique-field-key.ts — The first answer key not used in this form: base, then base_2, base_3 and so on
 src/server/forms/ensure-unique-form-slug.ts — The first free slug for a form in the workspace: base, then base-2, base-3 and so on
 src/server/forms/extend-draft.ts — gives a saved draft 30 more days
-src/server/forms/field-options.ts — Type of the Json options column of a FormField
+src/server/forms/field-options.ts — The one reader of a FormField's options column: Oakportal's own shape or an imported list
 src/server/forms/find-duplicate-contact-id.ts — True when another live contact in the workspace already holds this ID number (compared by its keyed hash)
 src/server/forms/find-respondent-email.ts — The respondent's email: the first short text question whose label asks for an email
 src/server/forms/generate-form-token.ts — A personal or resume token for a form link: 32 random bytes, URL-safe
@@ -639,7 +639,6 @@ src/server/forms/get-submission.ts — One response with the form's questions
 src/server/forms/has-answer.ts — True when the answer holds something: text with a visible character, or a non-empty list
 src/server/forms/hash-form-token.ts — Only a SHA-256 hash of a form token is used for lookups
 src/server/forms/is-blank-answer.ts — True for an answer with nothing in it: missing, null, blank text or an empty list
-src/server/forms/is-field-visible.ts — A field with a condition shows only when the named earlier answer equals the given value
 src/server/forms/is-id-number-field.test.ts — Tests for ID number question detection
 src/server/forms/is-id-number-field.ts — Tells whether a short text question asks for an ID number, from its label or key
 src/server/forms/list-drafts.ts — Saved drafts that have not expired, most recently saved first, with how far each person has got
@@ -669,7 +668,9 @@ src/server/forms/parse-field-condition.ts — Reads the condition column: { fiel
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
 src/server/forms/public/answer-input-name.ts — Input name for an answer
 src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
-src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices
+src/server/forms/public/apply-field-rules.test.ts — Test: the browser rules hide and disable questions from what is entered
+src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail (runs in the browser)
 src/server/forms/public/as-answer-record.ts — Stored answers as a record
 src/server/forms/public/check-form-post-rate.ts — Per-address and per-form post limit
 src/server/forms/public/clip-answer.ts — Trims and caps a typed answer
@@ -698,7 +699,7 @@ src/server/forms/public/is-contact-link-open.ts — Open check for a personal li
 src/server/forms/public/load-contact-link.ts — Personal link row for a form
 src/server/forms/public/load-draft-uploads.ts — Files kept on a draft
 src/server/forms/public/load-form-draft.ts — Live draft answers
-src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag and choices
+src/server/forms/public/load-form-fields.ts — Questions in order, with ID flag, choices and FAQ blocks
 src/server/forms/public/load-form-row.ts — Form row in the ctx workspace
 src/server/forms/public/make-form-public-ctx.ts — Form-link ctx for public work
 src/server/forms/public/merge-stored-id-answers.test.ts — Tests for keeping a stored ID answer when the field is left blank
@@ -709,6 +710,9 @@ src/server/forms/public/omit-id-number-answers.ts — Drops ID answers before sh
 src/server/forms/public/parse-form-notice.test.ts — Tests for reading the notice code in the page address
 src/server/forms/public/parse-form-notice.ts — Notice code from the query
 src/server/forms/public/public-form-view.ts — Types for a public question
+src/server/forms/public/relax-rule-fields.test.ts — Test: every question is kept and one with a rule is never browser-required
+src/server/forms/public/relax-rule-fields.ts — Every question for a page, with those a rule affects not browser-required
+src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules (runs in the browser)
 src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
 src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
 src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only
@@ -720,22 +724,34 @@ src/server/forms/public/see-other.ts — 303 response helper
 src/server/forms/public/static-field-types.ts — Question types that take no answer
 src/server/forms/public/submit-public-form.ts — Assembles answers and files, calls submitFormAnswers
 src/server/forms/public/save-draft-after-invalid.ts — Save draft after invalid (forms).
-src/server/forms/public/visible-page-fields.test.ts — Tests for visible page fields (forms).
-src/server/forms/public/visible-page-fields.ts — Visible page fields (forms).
 src/server/forms/publish-form.ts — Publishes the form: its public link serves the current questions
 src/server/forms/read-field-mapping.ts — The record field a form field is mapped onto, or null when it is not mapped
-src/server/forms/read-preset-options.ts — The option list of a preset: its plain string entries
+src/server/forms/read-preset-options.ts — The entries of a preset list as stored
 src/server/forms/read-submission-meta.ts — The review stamp kept in FormSubmission.metadata
 src/server/forms/remind-draft.ts — emails the resume link of a saved draft; the audit row is written first as a reservation (throttles count it at once, a certain failure cancels it); a send that may have gone out keeps it and returns maybeSent
 src/server/forms/reservation-key-of.ts — the key tying a failed draft-reminder audit row to its reservation row
 src/server/forms/remove-form-field.ts — Removes a question and closes the gap in the order
+src/server/forms/remove-field-rule.ts — Removes an imported show or hide rule on purpose, with an audit entry
 src/server/forms/reorder-form-fields.ts — Sets the question order to the ids given
+src/server/forms/rules/assert-imported-rule-kept.ts — Refuses a save that would lose an imported rule without Replace
+src/server/forms/rules/classify-field-rule.test.ts — Test: which stored rules can be checked, and the reason when not
+src/server/forms/rules/classify-field-rule.ts — Says whether a show or hide rule is none, supported, or why it cannot be checked
+src/server/forms/rules/describe-field-rule.test.ts — Test: rules in plain words
+src/server/forms/rules/describe-field-rule.ts — A show or hide rule in plain words for the builder
+src/server/forms/rules/evaluate-field-rule.test.ts — Table and property tests for the rule evaluator, both formats
+src/server/forms/rules/evaluate-field-rule.ts — The one evaluator of show or hide rules, as Oakcloud evaluates them
+src/server/forms/rules/is-empty-rule-value.ts — Whether an answer counts as empty for a rule
+src/server/forms/rules/is-imported-rule.ts — True for a rule that is not Oakportal's own simple condition
+src/server/forms/rules/prune-hidden-answers.test.ts — Table and property tests for dropping hidden answers
+src/server/forms/rules/prune-hidden-answers.ts — Drops the answers of hidden questions and says which questions are hidden
+src/server/forms/rules/rule-affected-keys.ts — Keys of the questions a show or hide rule can affect
+src/server/forms/rules/view-hidden-keys.ts — Hidden and unanswered questions to leave out of a staff view
 src/server/forms/save-form-draft.ts — Saves a part-finished response; a new draft gets a resume token
 src/server/forms/save-option-preset.ts — Creates a reusable option list, or renames and rewrites one
 src/server/forms/schemas.ts — Zod schemas for the forms services
 src/server/forms/set-field-mapping.ts — Maps a question onto a record field, or clears the mapping
 src/server/forms/set-field-option-preset.ts — Fills a choice question from a preset list (copying its entries), or detaches the question from its preset
-src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish unsupported conditions
+src/server/forms/set-form-status.ts — Moves a form between draft, published and archived; refuses to publish rules it cannot check
 src/server/forms/slugify.ts — URL-safe slug for a form name, used in the admin link
 src/server/forms/store-form-upload.ts — Keeps one file answered to a file question and ties it to the form, question and draft
 src/server/forms/submit-form-answers.ts — The one path for a finished response: validates, stores the submission, links files and creates the intake proposal
@@ -750,6 +766,7 @@ src/server/forms/to-proposal-field-rows.ts — One proposal field per mapped ans
 src/server/forms/unpublish-form.ts — Takes the form back to draft: the public link stops taking answers
 src/server/forms/update-form-field.ts — Edits a question's wording, help, rules and choices
 src/server/forms/update-form-settings.ts — Changes the name, description and tags of a form
+src/server/forms/validate-draft-answers.test.ts — Test: a hidden question's answer is not checked on a draft
 src/server/forms/validate-draft-answers.ts — Like validateFormAnswers, but a blank answer is accepted anywhere: a draft is saved before it is finished
 src/server/forms/validate-field-answer.ts — Checks one answer against its field
 src/server/forms/validate-form-answers.test.ts — Tests for answer validation
@@ -1685,6 +1702,8 @@ src/server/intake/extraction/pick-configured-model.ts — Picks the connector mo
 src/server/intake/extraction/resolve-bizfile-model.ts — Checks the chosen BizFile AI model against the AI connector and returns its model id
 src/server/forms/public/build-form-view-cookie.ts — Builds the session cookie that marks a browser as already counted for a form.
 src/server/forms/public/check-form-view-rate.ts — Per-address (salted hash) and per-form limit for counted form views.
+src/server/forms/public/default-choice-answers.test.ts — Tests preselected choices and the adding of locked ones to a post
+src/server/forms/public/default-choice-answers.ts — The preselected choices a fresh form page starts with
 src/server/forms/public/form-view-cookie-name.ts — The name of the per-form view cookie.
 src/server/forms/public/form-view-cookie.test.ts — Tests for the view cookie, the pixel and the salted address hash.
 src/server/forms/public/form-view-pixel.ts — The one-pixel GIF answer for a form view, with an optional cookie.
@@ -1873,6 +1892,8 @@ src/server/forms/public/page-field-errors.ts — Which questions a draft's answe
 src/server/forms/public/keep-typed-answers.ts — Writes a wrong answer's typed text back onto the draft (never an ID)
 src/server/forms/public/parse-bad-keys.test.ts — Test
 src/server/forms/public/parse-bad-keys.ts — Checks bad keys against the form's keys
+src/server/forms/public/read-faq-block.test.ts — Tests reading an imported FAQ block
+src/server/forms/public/read-faq-block.ts — The FAQ block an imported paragraph shows on the public form
 src/server/mcp/error-message-for-agent.test.ts — Tests
 src/server/mcp/validation-message-for-agent.ts — Builds the agent's field-by-field message
 src/server/forms/public/stored-id-state.ts — Tells which ID questions a draft holds a stored ID for, and which were cleared
@@ -2028,14 +2049,19 @@ src/server/contacts/contact-list-select.ts — The contact fields a list row nee
 ## src/server/forms
 src/server/forms/answer-plain-text.ts — A typed or chosen text answer as shown: days and stored codes in words
 src/server/forms/answer-row-text.ts — One entry of a repeating group as readable text
+src/server/forms/assert-choices-mappable.ts — Refuses a record mapping while a choice's stored value differs from its wording
 src/server/forms/assert-form-title-free.ts — Refuses a form name another form already has
 src/server/forms/attachment-names.test.ts — test for the attachment names
 src/server/forms/attachment-names.ts — Names a response's attached files after their question, numbering look-alikes
+src/server/forms/choice-editor-label.ts — The text of one choice as one line of the builder's choices box
+src/server/forms/classify-field-options.test.ts — Tests the reason code for each stored options shape
+src/server/forms/classify-field-options.ts — Reason code for the state of a question's stored options
+src/server/forms/field-choice.ts — Type for one stored choice of a question
 src/server/forms/given-company-name.test.ts — test for the typed company name
 src/server/forms/given-company-name.ts — The company name a respondent typed on a response not yet linked to a company
-src/server/forms/has-unsupported-condition.test.ts — Test: imported condition shapes are flagged; empty and supported ones are not
-src/server/forms/has-unsupported-condition.ts — True when a stored condition is one Oakportal cannot apply
-src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one)
+src/server/forms/has-unsupported-condition.test.ts — Test: both imported rule shapes pass; malformed, unknown-operator and missing-question rules are flagged
+src/server/forms/has-unsupported-condition.ts — True when a stored show or hide rule cannot be checked
+src/server/forms/is-answer-required.ts — Whether a question can be required of a client (never a read-only or hidden one, or a choice question with no choices)
 src/server/forms/save-form-field.ts — Saves the whole question panel as one checked change
 src/server/forms/set-form-save-later.ts — Turns clients saving and coming back on or off, keeping the other settings
 src/server/contacts/apply-primary-contact-detail.ts — sets, changes, promotes or removes a contact's main email or phone inside a transaction
@@ -2075,6 +2101,13 @@ src/server/migration-import/upload/is-same-origin-request.bugs.test.ts — Prope
 src/server/templates/partial-reference-name.bugs.test.ts — Property tests for partial reference names: charset, length, no-Latin names (fixed bugs)
 src/server/forms/is-nric-fin-label.bugs.test.ts — Property tests that only whole-word NRIC/FIN/IC labels get the check letter (fixed bugs)
 src/server/forms/is-page-boundary.ts — A page break that starts a page, not a repeat-group marker
+src/server/forms/match-stored-value.ts — Finds the stored choice a posted answer means
+src/server/forms/merge-edited-choices.test.ts — Tests merging edited choice lines and matching stored values
+src/server/forms/merge-edited-choices.ts — Turns the builder's choice lines into stored choices, keeping unchanged entries and reworded values
+src/server/forms/read-stored-choices.test.ts — Tests reading each stored options shape
+src/server/forms/read-stored-choices.ts — Reads the choices from every stored shape of the options column
+src/server/forms/read-stored-list.ts — The untouched list of choice entries in a stored options column
+src/server/forms/stored-choice-answers.test.ts — Tests validating, showing and requiring answers to stored choices
 src/server/esigning/effective-envelope-status.bugs.test.ts — Property test that only live overdue envelopes read Expired (fixed bugs)
 src/server/vault/financial/financial-totals.bugs.test.ts — Property tests for the totals check and for restoring masked ID tokens on save (fixed bugs)
 src/server/esigning/public/certificate-events.bugs.test.ts — Property tests for certificate lines: no staff IP, correct folding (fixed bugs)

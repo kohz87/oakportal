@@ -27,7 +27,7 @@ export async function listDrafts(ctx: Ctx, formId: string): Promise<DraftRow[]> 
       orderBy: { lastSavedAt: "desc" },
       select: { id: true, respondentName: true, respondentEmail: true, companyId: true, answers: true, lastSavedAt: true, expiresAt: true },
     }),
-    scoped.formField.findMany({ where: { formId: form.id }, select: { key: true, type: true } }),
+    scoped.formField.findMany({ where: { formId: form.id }, orderBy: { position: "asc" }, select: { key: true, type: true, inputType: true, condition: true } }),
   ]);
   const companies = await loadCompanyNames(ctx, drafts.flatMap((draft) => (draft.companyId ? [draft.companyId] : [])));
   return drafts.map((draft) => ({

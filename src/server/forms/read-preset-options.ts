@@ -1,5 +1,6 @@
-// The option list of a preset: its plain string entries.
-export function readPresetOptions(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((item): item is string => typeof item === "string" && item.trim() !== "");
+import { readStoredChoices } from "./read-stored-choices";
+
+// The entries of a preset list as stored: plain texts, or the {label, value} objects an imported list holds.
+export function readPresetOptions(raw: unknown): unknown[] {
+  return readStoredChoices(raw).map((choice) => choice.stored);
 }

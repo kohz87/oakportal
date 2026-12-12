@@ -19,7 +19,7 @@ export function pageFieldErrors(
 ): Record<string, string> {
   // An ID number is kept encrypted on the draft ({ masked, encrypted }) and merged back when the form is submitted, so a stored one counts as answered.
   const kept = new Set(fields.filter((field) => !bad.includes(field.key) && field.isIdNumber && typeof answers[field.key] === "object" && answers[field.key] !== null && "encrypted" in (answers[field.key] as object)).map((field) => field.key));
-  const answerFields: AnswerField[] = fields.filter((field) => !kept.has(field.key)).map((field) => ({
+  const answerFields: AnswerField[] = fields.map((field) => ({
     key: field.key,
     type: field.type as FormFieldType,
     label: field.label,
@@ -28,13 +28,14 @@ export function pageFieldErrors(
     mapTo: null,
     isIdNumber: field.isIdNumber,
     condition: field.condition,
+    inputType: field.inputType,
     isReadOnly: field.isReadOnly,
   }));
   const stand: Record<string, unknown> = { ...answers };
   for (const key of fileKeys) stand[key] = ["kept-file"];
   const lines: Record<string, string> = {};
   try {
-    validateFormAnswers(answerFields, stand);
+    validateFormAnswers(answerFields, stand, kept);
   } catch (err) {
     if (!(err instanceof ValidationError)) throw err;
     for (const [key, messages] of Object.entries(err.fieldErrors)) if (messages[0]) lines[key] = messages[0];

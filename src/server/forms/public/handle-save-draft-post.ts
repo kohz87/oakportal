@@ -22,7 +22,7 @@ export async function handleSaveDraftPost(ctx: Ctx, form: FormData, target: Form
   if (rejected.length > 0) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid", rejectedKeys: rejected });
   let saved;
   try {
-    saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers });
+    saved = await saveFormDraft(ctx, { formId: target.formId, draftToken: draftTokenFromForm(form), contactLinkId, answers, fileKeys: uploads.map((upload) => upload.fieldKey) });
   } catch (err) {
     // A wrong answer must not lose the valid ones or the files: same path as a failed submit.
     if (err instanceof ValidationError) return saveDraftAfterInvalid(ctx, form, target, { answers, fields, uploads, contactLinkId, notice: "saved-invalid" });

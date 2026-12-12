@@ -5,6 +5,7 @@ import { sectionLabel } from "../../../../_lib/section-label";
 import { isAnsweredValue } from "../_lib/is-answered-value";
 import { isAnswerable } from "@/server/forms/answerable-types";
 import { isPageBoundary } from "@/server/forms/is-page-boundary";
+import { viewHiddenKeys } from "@/server/forms/rules/view-hidden-keys";
 
 export interface DraftProgressCardProps {
   fields: FormField[];
@@ -15,12 +16,13 @@ export interface DraftProgressCardProps {
 // Progress per step (a page break starts a step; a repeat-group marker does not) with a bar and a percentage, as the mockup shows it.
 export function DraftProgressCard({ fields, answers }: DraftProgressCardProps) {
   const steps: { label: string | null; total: number; done: number }[] = [{ label: null, total: 0, done: 0 }];
+  const hidden = viewHiddenKeys(fields, answers);
   for (const field of fields) {
     if (field.type === "PAGE_BREAK") {
       if (isPageBoundary(field)) steps.push({ label: field.label, total: 0, done: 0 });
       continue;
     }
-    if (!isAnswerable(field.type)) continue;
+    if (!isAnswerable(field.type) || hidden.has(field.key)) continue;
     const step = steps[steps.length - 1];
     if (!step) continue;
     step.total += 1;

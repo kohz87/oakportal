@@ -35,7 +35,7 @@ export function FieldEditDrawer({ open, onClose, formId, field, earlierFields, p
   const tabs: { value: FieldEditTab; label: string }[] = [{ value: "general", label: "General" }, { value: "mapping", label: "Record mapping" }];
   if (hasOptions) tabs.push({ value: "options", label: "Options" });
   // A new key once the saved question changes, so the form starts again from what was saved.
-  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.condition, field.conditionUnsupported]);
+  const formKey = JSON.stringify([field.id, field.label, field.isRequired, field.choices, field.mapTo, field.presetId, field.condition, field.conditionUnsupported, field.hasImportedRule, field.ruleSummary]);
   return (
     <Drawer open={open} onClose={onClose} hideClose label={"Edit " + (field.label ?? "question")}>
       <div className="card-h">

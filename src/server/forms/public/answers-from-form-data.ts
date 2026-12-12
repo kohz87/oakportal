@@ -10,10 +10,13 @@ export function answersFromFormData(form: FormData, fields: readonly PublicFormF
     if (isStaticField(field.type) || field.isReadOnly || field.type === "FILE_UPLOAD") continue;
     const name = answerInputName(field.key);
     if (field.type === "MULTIPLE_CHOICE") {
-      answers[field.key] = form
+      const posted = form
         .getAll(name)
         .flatMap((value) => (typeof value === "string" ? [clipAnswer(value)] : []))
         .filter((value) => value !== "");
+      // A locked box is disabled on the page, so the browser does not post it: it is added here.
+      const locked = field.options.filter((option) => option.requiredSelected && !posted.includes(option.value.trim()));
+      answers[field.key] = [...posted, ...locked.map((option) => option.value)];
       continue;
     }
     const raw = form.get(name);

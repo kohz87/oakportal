@@ -178,6 +178,7 @@ tests/integration/vault-upload.test.ts — upload rules, types, duplicates, perm
 tests/integration/forms-builder.test.ts — Integration tests for the builder services
 tests/integration/forms-public-upload.test.ts — Integration: real multipart upload and submit routes link files to the response
 tests/integration/forms-public.test.ts — Integration: save, resume, submit, rate limit, 404, 403
+tests/integration/forms-imported-rules.test.ts — Integration: imported show or hide rules on submit, draft, page, publish and builder
 tests/integration/forms-seed.test.ts — Seed runs twice without duplicates
 tests/integration/forms-submit.test.ts — Integration tests for submission, drafts, uploads, links and review
 tests/integration/intake-extraction.test.ts — Integration tests, mocked AI provider
@@ -1040,10 +1041,11 @@ tests/integration/sharepoint-filing.test.ts — queueing on completion, orphan r
 tests/integration/sharepoint-picker.test.ts — picker root and scoping, reading a PDF, copying it into an envelope as SHAREPOINT
 tests/helpers/fake-graph/script-fake-calendar.ts — scriptFakeCalendar(): the fake Graph behaves like one mailbox's calendars and events (list, create, tagged event list that honours $filter and $expand, PATCH, DELETE, 404 for a missing event) over plain data a test can read
 tests/integration/firm-calendar-sync.test.ts — Firm calendar service on the demo database and the fake Graph: window, closed statuses, moving a date, take over after a restore, a failed clean-up of the old calendar is retried, foreign events, permission, tasks, job registration
+tests/integration/forms-imported-choices.test.ts — Imported choices: client page, submit, response, PDF, draft, preview and builder saves
 tests/integration/forms-imported-options.test.ts — Saving an imported question keeps its stored options and condition
 tests/integration/forms-read-only-required.test.ts — A required read-only or hidden question never blocks a client, and prefilled values stay
 tests/integration/forms-restore-title.test.ts — Restoring a form from the bin runs the title check
-tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with imported conditions Oakportal cannot apply
+tests/integration/forms-unsupported-conditions.test.ts — Publishing and preview with rules Oakportal cannot check
 tests/integration/partial-draft-wording.test.ts — Partial saves with no wording keep the draft or published wording
 tests/integration/weekend-days-preview.test.ts — Weekend-day preview: matches the real re-dating and writes nothing
 tests/helpers/fake-graph/calendar-of-path.ts — calendarOfPath(): the calendar id in a recorded events path

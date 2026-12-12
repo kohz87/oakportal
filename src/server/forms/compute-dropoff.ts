@@ -1,7 +1,7 @@
-import type { AnswerField, AnswerValue } from "./answer-types";
+import type { AnswerField } from "./answer-types";
 import { isAnswerable } from "./answerable-types";
 import { isAnswered } from "./is-answered";
-import { isFieldVisible } from "./is-field-visible";
+import { pruneHiddenAnswers } from "./rules/prune-hidden-answers";
 
 export interface DropoffRow {
   fieldKey: string;
@@ -20,8 +20,8 @@ export function computeDropoff(fields: readonly AnswerField[], drafts: readonly 
   const stoppedAt = new Map<string, number>();
   const reached = new Array<number>(questions.length).fill(submitted);
   for (const answers of drafts) {
-    const values = answers as Record<string, AnswerValue>;
-    const stop = questions.findIndex((field) => isFieldVisible(field.condition, values) && !isAnswered(answers[field.key]));
+    const { hidden } = pruneHiddenAnswers(fields, answers);
+    const stop = questions.findIndex((field) => !hidden.has(field.key) && !isAnswered(answers[field.key]));
     const last = stop === -1 ? questions.length - 1 : stop;
     for (let index = 0; index <= last; index += 1) reached[index] += 1;
     if (stop !== -1) stoppedAt.set(questions[stop].key, (stoppedAt.get(questions[stop].key) ?? 0) + 1);

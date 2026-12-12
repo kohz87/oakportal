@@ -30,6 +30,7 @@ export async function saveFormFieldAction(_previous: FormActionState, formData: 
       isRequired: formData.get("isRequired") === "on",
       ...(formData.has("choices") ? { choices: readLines(readText(formData, "choices")) } : {}),
       ...(sendCondition ? { condition: conditionKey && conditionValue ? { fieldKey: conditionKey, equals: conditionValue } : null } : {}),
+      ...(formData.get("replaceRule") === "1" ? { replaceRule: true } : {}),
       ...(mappingChanged ? { mapTo: mapTo || null } : {}),
       ...(presetChanged ? { presetId: presetId || null } : {}),
     });

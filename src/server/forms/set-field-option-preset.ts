@@ -9,6 +9,7 @@ import { toFieldOptionsJson } from "./to-field-options-json";
 import { loadFieldOrThrow } from "./load-field-or-throw";
 import { loadFormOrThrow } from "./load-form-or-throw";
 import { readPresetOptions } from "./read-preset-options";
+import { readStoredList } from "./read-stored-list";
 import { setFieldOptionPresetSchema } from "./schemas";
 
 // Fills a choice question from a preset list (copying its entries), or detaches the question from its preset.
@@ -18,11 +19,11 @@ export async function setFieldOptionPreset(ctx: Ctx, input: unknown) {
   const form = await loadFormOrThrow(ctx, data.formId);
   const field = await loadFieldOrThrow(ctx, form.id, data.fieldId);
   const current = readFieldOptions(field.options);
-  let next = { ...current, presetId: null as string | null };
+  let next = { stored: readStoredList(field.options), mapTo: current.mapTo, presetId: null as string | null };
   if (data.presetId) {
     const preset = await getScopedDb(ctx).formOptionPreset.findFirst({ where: { id: data.presetId } });
     if (!preset) throw new NotFoundError("That list was not found.");
-    next = { ...current, presetId: preset.id, choices: readPresetOptions(preset.options) };
+    next = { ...next, presetId: preset.id, stored: readPresetOptions(preset.options) };
   }
   return getScopedDb(ctx).$transaction(async (tx) => {
     const updated = await tx.formField.update({ where: { id: field.id }, data: { options: toFieldOptionsJson(next) } });
