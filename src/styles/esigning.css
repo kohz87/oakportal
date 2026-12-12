@@ -22,11 +22,6 @@
 .esg-card-title::after { content: ""; position: absolute; inset: 0; }
 .esg-card-title:focus-visible { outline: 0; }
 .esg-card-title:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: inherit; }
-.esg-card-action { position: relative; z-index: 1; align-self: flex-start; }
-.esg-row-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Where the table draws as cards there is room to wrap, and no hover to read a cut line. */
-.t-scroll[data-cards] .esg-row-line { white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 900px) { .esg-row-line { white-space: normal; overflow-wrap: anywhere; } }
 .esg-amber { color: var(--amber); }
 .esg-drop-strip .form-error { display: block; overflow-wrap: anywhere; }
 .esg-green { color: var(--green); }
@@ -132,7 +127,6 @@
 .chip.on.esg-signer-on { box-shadow: inset 0 0 0 2px var(--c); }
 .esg-cards { --min: 280px; }
 .esg-muted { color: var(--muted); }
-.esg-bar > span { width: var(--w); }
 .esg-drop-strip { flex-direction: row; justify-content: center; padding: 16px; }
 .esg-drop-strip.over { border-color: var(--ink); background: var(--soft); }
 .esg-views-body { width: min(304px, calc(100vw - 112px)); padding: 6px; }
@@ -146,3 +140,42 @@
 .btn.sm.esg-copy-btn { min-height: 32px; }
 .esg-copy-manual { width: 100%; min-width: 0; }
 .li.esg-link-row > .esg-copy-manual { flex-basis: 100%; }
+/* The envelope list. Ten columns: narrower cell padding, and one font, size and weight in every cell, its button and pill included. */
+.esg-list table.t th, .esg-list table.t td { padding-left: 5px; padding-right: 5px; }
+.esg-list table.t td .btn.sm { padding: 0 8px; }
+.esg-list table.t td .pill { padding: 0 8px; }
+.esg-list table.t td, .esg-list table.t td a.row-link, .esg-list table.t td .btn, .esg-list table.t td .pill { font-size: 14px; font-weight: 400; }
+/* Sits above the row's (or card's) link, so its hover text shows and its button takes the click. */
+.esg-tip { position: relative; z-index: 1; }
+.esg-card-link > .esg-tip { align-self: flex-start; }
+.esg-cell-link, .esg-cell-link:hover { color: inherit; font-weight: inherit; text-decoration: none; }
+.esg-sig { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.esg-sig:hover { text-decoration: underline; }
+.esg-sig .bar { width: 24px; }
+.esg-card-link .esg-sig .bar { width: 120px; }
+.esg-soon { display: inline-flex; vertical-align: bottom; align-items: center; gap: 4px; color: var(--amber); }
+.esg-layer { position: fixed; z-index: 49; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; min-width: 220px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: min(320px, calc(100vh - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--hair); font-size: 14px; overflow-wrap: anywhere; }
+.esg-layer p { margin: 0; }
+.esg-layer-h { font-weight: 600; }
+.esg-layer-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; color: inherit; }
+.esg-layer-item > span:not(.sr-only):not(.esg-muted-small) { flex: 1; min-width: 0; }
+.esg-layer-item > .esg-muted-small { flex-basis: 100%; }
+a.esg-layer-item:hover { background: var(--soft); color: inherit; text-decoration: none; }
+.esg-list-body { position: relative; display: flex; flex-direction: column; gap: 22px; }
+.esg-loading { position: absolute; z-index: 2; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 6px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--hair); white-space: nowrap; }
+/* Empty, it stays in the page (a screen reader only announces a region it already knows) but shows nothing. */
+.esg-loading:empty { padding: 0; background: none; box-shadow: none; }
+.esg-list-body[aria-busy="true"] > :not(.esg-loading) { opacity: .55; }
+/* A card column is wide enough for the "Sent/Completed" label beside "Completed 28 May 26" (270px), and on a phone that date takes a row. */
+/* As cards, the button goes to the foot of its row and the column that only carries the row link takes no room. */
+.esg-list .t-scroll[data-cards] table.t td[data-l="Action"] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+.esg-list .t-scroll[data-cards] table.t td[data-l="Action"]::before, .esg-list .t-scroll[data-cards] table.t td[data-l=""]::before { content: none; }
+.esg-list .t-scroll[data-cards] table.t td[data-l=""] { grid-column: 1 / -1; padding: 0; }
+@media (min-width: 901px) { .esg-list .t-scroll[data-cards] table.t tr { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } }
+@media (max-width: 900px) {
+  .esg-list table.t td[data-l="Action"] { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+  .esg-list table.t td[data-l="Action"]::before, .esg-list table.t td[data-l=""]::before { content: none; }
+  .esg-list table.t td[data-l=""] { grid-column: 1 / -1; padding: 0; }
+}
+/* In two columns on a phone, "Completed 28 Nov 26" needs the whole row to stay on one line. */
+@media (max-width: 640px) { .esg-list table.t td[data-l="Sent/Completed"] { grid-column: 1 / -1; } }

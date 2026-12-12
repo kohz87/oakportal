@@ -468,10 +468,19 @@ src/server/esigning/get-recipient-link.ts — requires a person and `esigning:up
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters
-src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and who is next when asked for
-src/server/esigning/load-envelope-follow-ups.ts — signer names, next signers and latest activity of listed envelopes, with what is known about its mail (kind, in doubt, not emailed, only handed to staff), masked
-src/server/esigning/load-envelope-follow-ups.test.ts — Tests that the latest activity carries what is known about its mail
-src/server/esigning/next-signers.ts — who an open envelope is waiting for
+src/server/esigning/list-envelopes.ts — E-signing: list envelopes, with what a search matched and, for the list screen, signers, documents, dates and reminders
+src/server/esigning/load-envelope-follow-ups.ts — signers, latest activity, stage date, next reminder and documents of listed envelopes, names masked, one query per kind of data
+src/server/esigning/load-envelope-follow-ups.test.ts — Tests what the latest activity says about its mail, the query count and that no token or address is carried
+src/server/esigning/envelope-event-dates.ts — when each envelope was first sent and last declined, from its events
+src/server/esigning/envelope-event-dates.test.ts — tests the first sent and last declined date
+src/server/esigning/envelope-stage-date.ts — the Sent, Completed, Voided, Declined or Expired date that matches a status
+src/server/esigning/envelope-stage-date.test.ts — tests each status and a missing date
+src/server/esigning/envelope-next-reminder.ts — when the daily job will next remind a signer of an envelope, mirroring its skips
+src/server/esigning/envelope-next-reminder.test.ts — tests the skips, the mail-off rule and the expiry reminder
+src/server/esigning/load-envelope-document-list.ts — the documents of listed envelopes, with why one cannot be opened
+src/server/esigning/load-envelope-document-list.test.ts — tests order, access reasons and masked names
+src/server/esigning/load-unsent-reminder-recipients.ts — signers with a reminder recorded while email was not set up
+src/server/esigning/load-unsent-reminder-recipients.test.ts — tests the one query for unsent reminders
 src/server/esigning/get-envelope-closure.ts — who closed a voided, declined or expired envelope, when and why
 src/server/esigning/copy-envelope-as-draft.ts — copies a closed envelope into a new draft (create permission, audited); no links, signatures or events
 src/server/esigning/copy-envelope-source.ts — reads and verifies one source document for the copy, or says why not
