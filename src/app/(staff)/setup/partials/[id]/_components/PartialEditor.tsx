@@ -36,7 +36,7 @@ const INITIAL: TemplateActionState = {};
 // The partial: the wording in the editor card, with a "…" at the end of the format toolbar for its details (reference name, display name, category and description;
 // they travel with the form as hidden fields). The header buttons publish it, or keep it as a draft (the intent field).
 export function PartialEditor({ partial, partials, hasDraft, version, draftSavedAt, children }: PartialEditorProps) {
-  const [state, formAction] = useActionState(savePartialAction, INITIAL);
+  const [state, formAction, pending] = useActionState(savePartialAction, INITIAL);
   const docOf = (value: unknown): JSONContent | null => (isTiptapNode(value) ? value : null);
   const detailsFrom = (source: PartialEditorProps["partial"]): PartialDetails => ({
     name: source.name,
@@ -71,7 +71,8 @@ export function PartialEditor({ partial, partials, hasDraft, version, draftSaved
   return (
     <>
       <section className="card grow tpl-partial-card">
-        <form id="partial-form" action={formAction} className="stack tpl-partial">
+        {/* A second save while one is running would carry the old token and be refused, so it is skipped. */}
+        <form id="partial-form" action={formAction} onSubmit={(event) => { if (pending) event.preventDefault(); }} className="stack tpl-partial">
           <input type="hidden" name="id" value={partial.id} />
           <input type="hidden" id="partial-intent" name="intent" defaultValue="publish" />
           <input type="hidden" name="seenVersion" value={token.version} />

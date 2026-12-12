@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PartialEditor } from "./PartialEditor";
 
 // A useState harness, so the editor can be called as a plain function and re-rendered after a setState during render.
-const store = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, state: {} as Record<string, unknown> }));
+const store = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, state: {} as Record<string, unknown>, pending: false }));
 
 vi.mock("react", async (orig) => ({
   ...(await orig<typeof import("react")>()),
@@ -17,7 +17,7 @@ vi.mock("react", async (orig) => ({
       },
     ];
   },
-  useActionState: () => [store.state, () => undefined],
+  useActionState: () => [store.state, () => undefined, store.pending],
 }));
 
 vi.mock("@/components/editor/RichEditor", async () => {
@@ -128,6 +128,46 @@ describe("PartialEditor", () => {
       renderWith(4, "2026-12-12T01:00:00.000Z", true);
       renderWith(5, null, false);
       expect(fieldValue(renderWith(5, null, false), "seenVersion")).toBe("5");
+    });
+  });
+
+  describe("PartialEditor does not start a second save while one is running", () => {
+    beforeEach(() => {
+      store.slots.length = 0;
+      store.i = 0;
+    });
+
+    // The form element's onSubmit in a rendered tree.
+    function submitHandler(node: unknown): ((event: { preventDefault: () => void }) => void) | undefined {
+      if (Array.isArray(node)) {
+        for (const child of node) {
+          const hit = submitHandler(child);
+          if (hit) return hit;
+        }
+        return undefined;
+      }
+      if (!node || typeof node !== "object" || !("props" in node)) return undefined;
+      const props = (node as { props: Record<string, unknown> }).props;
+      if (typeof props.onSubmit === "function") return props.onSubmit as never;
+      return submitHandler(props.children);
+    }
+
+    function submitWhile(pending: boolean): boolean {
+      store.pending = pending;
+      store.i = 0;
+      const tree = PartialEditor({ partial: partialOf(published), partials: [], hasDraft: false, version: 4, draftSavedAt: null, children: null } as never);
+      let prevented = false;
+      submitHandler(tree)?.({ preventDefault: () => { prevented = true; } });
+      store.pending = false;
+      return prevented;
+    }
+
+    it("blocks a submit while a save is pending", () => {
+      expect(submitWhile(true)).toBe(true);
+    });
+
+    it("lets a submit through when nothing is pending", () => {
+      expect(submitWhile(false)).toBe(false);
     });
   });
 
