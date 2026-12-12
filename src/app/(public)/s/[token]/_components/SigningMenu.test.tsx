@@ -1,0 +1,34 @@
+import type { ReactElement, ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { SigningMenu } from "./SigningMenu";
+
+describe("SigningMenu", () => {
+  // The menu takes its items through a render prop; the test calls it and reads what it would show.
+  function items(documents: { name: string; fileUrl: string }[], onDecline = vi.fn()) {
+    const element = SigningMenu({ documents, onDecline }) as ReactElement<{ children: (close: () => void) => ReactNode }>;
+    return { html: renderToStaticMarkup(<>{element.props.children(() => undefined)}</>), onDecline };
+  }
+
+  it("offers the original as Download the original when there is one document", () => {
+    const { html } = items([{ name: "Share transfer.pdf", fileUrl: "/s/t/documents/d1/file" }]);
+    expect(html).toContain("Download the original");
+    expect(html).toContain('href="/s/t/documents/d1/file"');
+    expect(html).toContain('download="Share transfer.pdf"');
+  });
+
+  it("names each document when there are several", () => {
+    const { html } = items([
+      { name: "Share transfer.pdf", fileUrl: "/a" },
+      { name: "Kopi Lane terms.pdf", fileUrl: "/b" },
+    ]);
+    expect(html).toContain("Download Share transfer.pdf");
+    expect(html).toContain("Download Kopi Lane terms.pdf");
+  });
+
+  it("offers Decline to sign as a plain button", () => {
+    const { html } = items([{ name: "a.pdf", fileUrl: "/a" }]);
+    expect(html).toContain("Decline to sign");
+    expect(html).toContain('type="button"');
+  });
+});

@@ -579,6 +579,9 @@ src/server/esigning/public/is-my-turn.test.ts — Tests for is my turn
 src/server/esigning/public/is-my-turn.ts — E-signing: is my turn
 src/server/esigning/public/load-certificate-view.ts — certificate only for COMPLETED envelopes with an artifact version.
 src/server/esigning/public/load-completion-bundle.ts — Everything the completion pipeline needs, read through the system ctx of the envelope's workspace
+src/server/esigning/public/load-other-signatures.ts — Other signers' signed boxes on this signer's documents, only after the access code.
+src/server/esigning/public/load-other-signature-file.ts — The PNG of one of those boxes, or null.
+src/server/esigning/public/load-signer-sender-name.ts — Who sent the envelope, as the signing page may name them.
 src/server/esigning/public/load-signer-next-steps.ts — What a signer's finished page may promise: sender name, copy, link and decline notice.
 src/server/esigning/public/load-signing-session.ts — documents filtered to the signer's assignments.
 src/server/esigning/public/load-field-boxes.ts — Each placed field's box size in PDF points, with rotation and crop applied.

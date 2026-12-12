@@ -4,6 +4,9 @@ import { NotActiveCard } from "@/components/public/NotActiveCard";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { firstParam } from "@/lib/url/first-param";
+import { logUnexpectedError } from "@/lib/log/log-unexpected-error";
+import { loadOtherSignatures, type OtherSignatureRow } from "@/server/esigning/public/load-other-signatures";
+import { loadSignerSenderName } from "@/server/esigning/public/load-signer-sender-name";
 import { loadSignerNextSteps } from "@/server/esigning/public/load-signer-next-steps";
 import { loadLinkContext } from "./_lib/load-link-context";
 import { SIGNING_NOTICE_TEXT, type SigningNoticeCode } from "./_lib/signing-notice";
@@ -12,7 +15,8 @@ import { SigningPageView } from "./_components/SigningPageView";
 
 export const metadata: Metadata = { title: "Sign a document · Oakportal" };
 
-// The signing page for one recipient. Plain HTML: every action posts to a route handler under this link.
+// The signing page for one recipient. Every write is a plain form posted to a route handler under this link; filling the fields
+// on the document needs JavaScript.
 export default async function SignLinkPage(props: {
   params: Promise<{ token: string }>;
   searchParams: Promise<{ msg?: string | string[]; f?: string | string[] }>;
@@ -38,9 +42,23 @@ export default async function SignLinkPage(props: {
     state === "consent" || state === "code" || state === "sign"
       ? undefined
       : await loadSignerNextSteps(link.ctx, { envelopeId: link.envelopeId, recipientId: link.recipientId, accessVerified: link.accessVerified });
+  // Who sent it and what others have already signed are read only for the signing screen itself, so after the access code.
+  const signing = state === "sign" && link.accessVerified;
+  const senderName = signing
+    ? await loadSignerSenderName(link.ctx, { envelopeId: link.envelopeId, recipientId: link.recipientId, accessVerified: link.accessVerified })
+    : null;
+  // The document can still be signed when these pictures cannot be read.
+  const others = signing
+    ? await loadOtherSignatures(link.ctx, { recipientId: link.recipientId, accessVerified: link.accessVerified, now: link.now }).catch(
+        (err: unknown): OtherSignatureRow[] => {
+          logUnexpectedError("Could not load the other signatures", err);
+          return [];
+        },
+      )
+    : [];
   return (
     <>
-      <SigningPageView token={token} link={link} notice={notice} problems={parseFieldProblems(search.f)} next={next} />
+      <SigningPageView token={token} link={link} notice={notice} problems={parseFieldProblems(search.f)} next={next} senderName={senderName} others={others} />
       <PublicFooter firmName={firm.name} />
     </>
   );

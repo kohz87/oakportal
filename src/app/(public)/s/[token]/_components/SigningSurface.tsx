@@ -1,0 +1,236 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { nextNeededField } from "../_lib/next-needed-field";
+import { primaryAction } from "../_lib/primary-action";
+import { signingProgress } from "../_lib/signing-progress";
+import type { FieldProblemNote, OtherMark, PageSize, SignDocument, SignField, SignatureKind } from "../_lib/signing-model";
+import { DeclineDialog } from "./DeclineDialog";
+import { SignatureDialog } from "./SignatureDialog";
+import { SigningDocuments } from "./SigningDocuments";
+import { SigningHeader } from "./SigningHeader";
+import { SigningMenu } from "./SigningMenu";
+import { SigningProblems } from "./SigningProblems";
+import { TextFieldDialog } from "./TextFieldDialog";
+import { useKeepalive } from "./use-keepalive";
+import { useLeaveWarning } from "./use-leave-warning";
+import { useOnline } from "./use-online";
+import { useSigningAnswers } from "./use-signing-answers";
+import { useStickyOffsets } from "./use-sticky-offsets";
+
+type OpenDialog =
+  | { type: "image"; kind: SignatureKind }
+  | { type: "text"; field: SignField; box: PageSize | null }
+  | { type: "decline" }
+  | null;
+
+// Fields whose answer is not a form input: pictures are posted as signature and initials, and the server writes the date.
+const NOT_IN_FORM = new Set(["SIGNATURE", "INITIALS", "DATE_SIGNED"]);
+
+// The signing page's working surface: the header, the problems, the documents, and the one form the answers post from. The form
+// is always rendered, so every answer reaches the post whichever document is showing. Dialogs sit beside the form, not inside it.
+export function SigningSurface({
+  token,
+  title,
+  from,
+  signerName,
+  initialsSuggestion,
+  documents,
+  marks,
+  problems,
+  focusFieldId,
+  frozen,
+}: {
+  token: string;
+  title: string;
+  from: string;
+  signerName: string;
+  initialsSuggestion: string;
+  documents: SignDocument[];
+  marks: OtherMark[];
+  problems: FieldProblemNote[];
+  focusFieldId: string | null;
+  frozen: boolean;
+}) {
+  const allFields = documents.flatMap((doc) => doc.fields);
+  const store = useSigningAnswers(token, documents, frozen);
+  const { answers } = store;
+  const online = useOnline();
+  const allowLeave = useLeaveWarning(store.dirty);
+  useKeepalive(token, !frozen);
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const appRef = useRef<HTMLDivElement>(null);
+  useStickyOffsets(appRef);
+  const [activeId, setActiveId] = useState(() => allFields.find((field) => field.id === focusFieldId)?.documentId ?? documents[0]?.id ?? "");
+  const [currentId, setCurrentId] = useState<string | null>(focusFieldId);
+  const [jump, setJump] = useState<{ id: string; nonce: number } | null>(focusFieldId ? { id: focusFieldId, nonce: 0 } : null);
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [notes, setNotes] = useState<FieldProblemNote[]>(problems);
+
+  // Coming back to the page (from the back button, after a post) must not leave the button stuck on "Finishing…".
+  useEffect(() => {
+    const reset = () => setSubmitting(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  const progress = signingProgress(allFields, answers);
+  const action = primaryAction(progress, currentId);
+
+  function goTo(field: SignField) {
+    setActiveId(field.documentId);
+    setCurrentId(field.id);
+    setJump((previous) => ({ id: field.id, nonce: (previous?.nonce ?? 0) + 1 }));
+  }
+
+  function onPrimary() {
+    if (action.kind === "finish") {
+      formRef.current?.requestSubmit();
+      return;
+    }
+    const next = nextNeededField(allFields, answers, currentId);
+    if (next) goTo(next);
+  }
+
+  // Any change to an answer drops the problem note on it, so a fixed answer stops being listed.
+  function changeField(id: string, value: string) {
+    store.setField(id, value);
+    setNotes((previous) => previous.filter((note) => note.fieldId !== id));
+  }
+
+  function changePicture(kind: SignatureKind, dataUrl: string) {
+    store.setImage(kind, dataUrl);
+    const type = kind === "signature" ? "SIGNATURE" : "INITIALS";
+    const ids = allFields.filter((field) => field.type === type).map((field) => field.id);
+    setNotes((previous) => previous.filter((note) => !ids.includes(note.fieldId)));
+  }
+
+  function activate(field: SignField, box: PageSize | null) {
+    setCurrentId(field.id);
+    if (field.type === "SIGNATURE" || field.type === "INITIALS") {
+      setDialog({ type: "image", kind: field.type === "SIGNATURE" ? "signature" : "initials" });
+    } else if (field.type === "CHECKBOX") {
+      changeField(field.id, answers.fields[field.id] === "on" ? "" : "on");
+    } else if (field.type !== "DATE_SIGNED") {
+      setDialog({ type: "text", field, box });
+    }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    setError("");
+    if (!online) {
+      // The header already says there is no connection.
+      event.preventDefault();
+      return;
+    }
+    if (allFields.some((field) => field.type === "SIGNATURE") && answers.signature === "") {
+      event.preventDefault();
+      setError("Add your signature before you finish.");
+      return;
+    }
+    if (allFields.some((field) => field.type === "INITIALS") && answers.initials === "") {
+      event.preventDefault();
+      setError("Add your initials before you finish.");
+      return;
+    }
+    store.remember();
+    allowLeave();
+    setSubmitting(true);
+  }
+
+  const hasSignature = allFields.some((field) => field.type === "SIGNATURE");
+  const hasInitials = allFields.some((field) => field.type === "INITIALS");
+
+  return (
+    <div ref={appRef} className="sgn-app">
+      <SigningHeader
+        title={title}
+        from={from}
+        progress={progress}
+        action={action}
+        busy={submitting}
+        onAction={onPrimary}
+        // No reload button: a reload without a connection would only reach the browser's own error page.
+        notice={online ? error : "No connection. Your answers are kept in this tab. Connect again to carry on."}
+        menu={
+          frozen ? undefined : (
+            <SigningMenu documents={documents.map((doc) => ({ name: doc.name, fileUrl: doc.fileUrl }))} onDecline={() => setDialog({ type: "decline" })} />
+          )
+        }
+      />
+      <SigningProblems
+        notes={notes}
+        onShow={(fieldId) => {
+          const field = allFields.find((item) => item.id === fieldId);
+          if (field) goTo(field);
+        }}
+      />
+      <SigningDocuments
+        documents={documents}
+        marks={marks}
+        answers={answers}
+        activeId={activeId}
+        onActive={setActiveId}
+        currentId={currentId}
+        invalidIds={notes.map((note) => note.fieldId)}
+        currentProblem={notes.find((note) => note.fieldId === currentId)?.message}
+        jump={jump}
+        frozen={frozen}
+        onActivate={activate}
+        onReload={() => {
+          // The answers are kept in this tab first, so this reload is meant and raises no warning.
+          store.remember();
+          allowLeave();
+          window.location.reload();
+        }}
+      />
+      <form ref={formRef} method="post" action={"/s/" + encodeURIComponent(token) + "/sign"} noValidate onSubmit={onSubmit}>
+        {allFields
+          .filter((field) => !NOT_IN_FORM.has(field.type))
+          .map((field) => (
+            <input key={field.id} type="hidden" name={"field-" + field.id} value={answers.fields[field.id] ?? ""} />
+          ))}
+        {hasSignature ? <input type="hidden" name="signature" value={answers.signature} /> : null}
+        {hasInitials ? <input type="hidden" name="initials" value={answers.initials} /> : null}
+      </form>
+      {dialog?.type === "image" ? (
+        <SignatureDialog
+          open
+          kind={dialog.kind}
+          current={dialog.kind === "signature" ? answers.signature : answers.initials}
+          count={allFields.filter((field) => field.type === (dialog.kind === "signature" ? "SIGNATURE" : "INITIALS")).length}
+          suggestion={initialsSuggestion}
+          problem={notes.find((note) => allFields.some((field) => field.id === note.fieldId && field.type === (dialog.kind === "signature" ? "SIGNATURE" : "INITIALS")))?.message}
+          onUse={(dataUrl) => {
+            changePicture(dialog.kind, dataUrl);
+            setDialog(null);
+          }}
+          onRemove={() => {
+            changePicture(dialog.kind, "");
+            setDialog(null);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.type === "text" ? (
+        <TextFieldDialog
+          key={dialog.field.id}
+          field={dialog.field}
+          value={answers.fields[dialog.field.id] ?? ""}
+          prefill={dialog.field.type === "NAME" ? signerName : ""}
+          box={dialog.box}
+          problem={notes.find((note) => note.fieldId === dialog.field.id)?.message ?? ""}
+          onSave={(value) => {
+            changeField(dialog.field.id, value);
+            setDialog(null);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog?.type === "decline" ? <DeclineDialog token={token} onClose={() => setDialog(null)} onSubmitting={allowLeave} /> : null}
+    </div>
+  );
+}

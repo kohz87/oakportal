@@ -33,7 +33,6 @@
 .esg-sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .esg-fill { width: 100%; }
 .esg-canvas { display: block; width: 100%; height: auto; }
-.esg-sig-canvas { width: 100%; height: 180px; touch-action: none; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px light-dark(#A1A1AA, #71717A); }
 .esg-check { display: flex; gap: 8px; align-items: center; }
 .esg-lock { display: flex; gap: 4px; align-items: center; }
 .esg-fingerprint { font-size: 12.5px; display: block; }

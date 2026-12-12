@@ -84,6 +84,7 @@ tests/integration/esigning-core.test.ts — covers the email-fix rotation and th
 tests/integration/esigning-discard-draft.test.ts — Discarding a never-sent draft, and refusing to send an empty envelope
 tests/integration/company-uuid-scope.test.ts — A company with a UUID id prefills an envelope and stays picked in the top bar
 tests/integration/esigning-fix-resend.test.ts — Fix email and resend, and the signing link audit: every delivery outcome
+tests/integration/esigning-other-signatures.test.ts — Other signers' signatures and the sender name on the signing page: who may see them and when, and the session-ended redirect
 tests/integration/esigning-flow.test.ts — The signing flow end to end: completion files and recorded mail outcomes, route-level sign, decline before the code, parallel-guess lockout
 tests/integration/esigning-completion-mail.test.ts — Completion mails end to end: attachments, one per address, the sender, large files and a failed combined file
 tests/integration/esigning-completion-retry.test.ts — Try again on a completion run that really failed: files, mail and audit made; refused while a run holds the claim
