@@ -12,6 +12,8 @@ const seen = vi.hoisted(() => ({
   busy: null as string | null,
   steps: [] as readonly StepperStep[],
   uploadFiles: vi.fn(),
+  savingTitle: false,
+  noteBusy: undefined as string | null | undefined,
 }));
 
 // The server renderer skips effects; running them shows what the wizard does when it opens.
@@ -33,7 +35,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./use-wizard-controls", () => ({
   useWizardControls: (input: { backHref?: string }) => {
     seen.input = input;
-    return { state: seen.state, busy: seen.busy, error: null, uploadFiles: seen.uploadFiles };
+    return { state: seen.state, busy: seen.busy, savingTitle: seen.savingTitle, error: null, uploadFiles: seen.uploadFiles };
   },
 }));
 vi.mock("./CancelWizardButton", () => ({
@@ -42,7 +44,12 @@ vi.mock("./CancelWizardButton", () => ({
     return null;
   },
 }));
-vi.mock("./DraftSavedNote", () => ({ DraftSavedNote: () => null }));
+vi.mock("./DraftSavedNote", () => ({
+  DraftSavedNote: (props: { busy: string | null }) => {
+    seen.noteBusy = props.busy;
+    return null;
+  },
+}));
 vi.mock("./StepDocuments", () => ({ StepDocuments: () => null }));
 vi.mock("./StepSigners", () => ({ StepSigners: () => null }));
 vi.mock("./StepFields", () => ({ StepFields: () => null }));
@@ -60,6 +67,17 @@ describe("NewEnvelopeWizard", () => {
     expect(html).toContain(">Company</a>");
     expect(seen.cancel).toBe("/companies/c1?tab=signing");
     expect(seen.input?.backHref).toBe("/companies/c1?tab=signing");
+  });
+
+  it("counts a title save in the header note", () => {
+    const initial = initialWizardState(null, null);
+    seen.state = initial;
+    seen.savingTitle = true;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.noteBusy).toBe("title");
+    seen.savingTitle = false;
+    renderToStaticMarkup(<NewEnvelopeWizard initial={initial} pickers={{} as never} prefill={null} />);
+    expect(seen.noteBusy).toBeNull();
   });
 
   it("says Back when the back address is no known page", () => {

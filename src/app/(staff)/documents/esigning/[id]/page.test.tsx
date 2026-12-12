@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
-const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "" }));
+const world = vi.hoisted(() => ({ envelope: {} as Record<string, unknown>, transport: "smtp", name: "", canCreate: true }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("next/navigation", () => ({
@@ -15,6 +15,14 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1" }) }));
 vi.mock("@/lib/permissions/require-permission", () => ({ requirePermission: vi.fn(async () => undefined) }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => world.canCreate }));
+vi.mock("@/server/esigning/get-envelope-closure", () => ({
+  getEnvelopeClosure: async () => {
+    const status = world.envelope.status as string;
+    return ["VOIDED", "DECLINED", "EXPIRED"].includes(status) ? { kind: status, at: null, actor: null, reason: null } : null;
+  },
+}));
+vi.mock("./_components/CopyAsDraftButton", () => ({ CopyAsDraftButton: ({ envelopeId }: { envelopeId: string }) => <i>copy as new draft of {envelopeId}</i> }));
 vi.mock("@/lib/workspace/get-workspace-firm", () => ({ getWorkspaceFirm: async () => ({ name: "Sample Firm" }) }));
 vi.mock("@/lib/mail/resolve-mail-transport", () => ({ resolveMailTransport: async () => ({ kind: world.transport }) }));
 vi.mock("@/server/sharepoint/filing/list-envelope-filings", () => ({ listEnvelopeFilings: async () => [] }));
@@ -148,6 +156,7 @@ describe("envelope page links into the wizard", () => {
   beforeEach(() => {
     world.transport = "smtp";
     world.name = "";
+    world.canCreate = true;
     world.envelope = { ...draft };
   });
 
@@ -157,17 +166,16 @@ describe("envelope page links into the wizard", () => {
     expect(href).toMatch(/back=%2Fdocuments%2Fesigning%2Fe1$/);
   });
 
-  it("Start a new envelope on an expired envelope keeps its company and returns here", async () => {
-    world.envelope = { ...draft, status: "EXPIRED", companyId: "c1", companyName: "Acme" };
+  it.each(["VOIDED", "DECLINED", "EXPIRED"])("offers a copy, not an empty new envelope, on a %s envelope", async (status) => {
+    world.envelope = { ...draft, status };
     const html = await render();
-    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Start a new envelope/.exec(html)?.[1];
-    expect(href).toBe("/documents/esigning/new?company=c1&amp;back=%2Fdocuments%2Fesigning%2Fe1");
+    expect(html).toContain("copy as new draft of e1");
+    expect(html).not.toContain("/documents/esigning/new");
   });
 
-  it("Start a new envelope on an ad hoc envelope says ad hoc, so the top-bar company is not used", async () => {
-    world.envelope = { ...draft, status: "DECLINED" };
-    const html = await render();
-    const href = /<a [^>]*href="([^"]*)"[^>]*>(?:<[^>]*>)*\s*Start a new envelope/.exec(html)?.[1];
-    expect(href).toBe("/documents/esigning/new?company=none&amp;back=%2Fdocuments%2Fesigning%2Fe1");
+  it("offers no copy to someone who cannot create envelopes", async () => {
+    world.canCreate = false;
+    world.envelope = { ...draft, status: "EXPIRED" };
+    expect(await render()).not.toContain("copy as new draft");
   });
 });

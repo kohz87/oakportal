@@ -11,7 +11,7 @@ export interface TabCounts {
   overdue: number;
   /** Envelopes sent or in progress (E-signing tab). */
   envelopes: number;
-  /** Draft and declined envelopes (counts towards the Documents dock badge). */
+  /** Declined envelopes, the Needs attention tab (drafts have their own tab). */
   envelopeAttention: number;
   /** Form responses still waiting for review (Forms tab). */
   forms: number;

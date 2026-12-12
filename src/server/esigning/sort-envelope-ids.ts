@@ -19,7 +19,7 @@ export async function sortEnvelopeIds(
   const keys = await scoped.esigningEnvelope.findMany({
     where: where as never,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true },
+    select: { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true, completedAt: true },
   });
   const companyIds = [...new Set(keys.map((row) => row.companyId).filter((id): id is string => id !== null))];
   const companies = sort.key === "companyName" && companyIds.length > 0 ? await scoped.company.findMany({ where: { id: { in: companyIds } }, select: { id: true, name: true } }) : [];

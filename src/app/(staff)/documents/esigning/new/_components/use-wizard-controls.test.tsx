@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addDocumentAction } from "../actions/add-document-action";
+import { renameDraftAction } from "../actions/rename-draft-action";
 import { uploadDocumentAction, type UploadOutcome } from "../actions/upload-document-action";
 import { initialWizardState } from "../_lib/initial-wizard-state";
 import { useWizardControls } from "./use-wizard-controls";
@@ -17,7 +18,7 @@ vi.mock("react", async (original) => {
   return {
     ...(await original<typeof import("react")>()),
     useState: (initial: unknown) => {
-      const index = slot(() => initial);
+      const index = slot(() => (typeof initial === "function" ? (initial as () => unknown)() : initial));
       const set = (value: unknown) => {
         hooks.slots[index] = typeof value === "function" ? (value as (previous: unknown) => unknown)(hooks.slots[index]) : value;
       };
@@ -37,6 +38,7 @@ vi.mock("../actions/add-sharepoint-documents-action", () => ({
 }));
 vi.mock("../actions/add-document-action", () => ({ addDocumentAction: vi.fn() }));
 vi.mock("../actions/auto-place-action", () => ({ autoPlaceAction: vi.fn() }));
+vi.mock("../actions/rename-draft-action", () => ({ renameDraftAction: vi.fn(async () => ({ ok: true })) }));
 vi.mock("../actions/remove-document-action", () => ({ removeDocumentAction: vi.fn() }));
 vi.mock("../actions/save-delivery-action", () => ({ saveDeliveryAction: vi.fn() }));
 vi.mock("../actions/set-document-visibility-action", () => ({ setDocumentVisibilityAction: vi.fn() }));
@@ -64,8 +66,16 @@ describe("useWizardControls", () => {
     hooks.slots.length = 0;
     hooks.cleanups.length = 0;
     router.replace.mockClear();
+    vi.mocked(renameDraftAction).mockClear();
     vi.mocked(uploadDocumentAction).mockReset().mockResolvedValue(added);
     vi.mocked(addDocumentAction).mockReset().mockResolvedValue({ ok: true, envelopeId: "e1", envelopeDocumentId: "d9", pageCount: 1 });
+  });
+
+  it("saves a new title on a saved draft", async () => {
+    hooks.next = 0;
+    const ctl = controlsOf({ initial: { ...initial, envelopeId: "e9", title: "Old" }, pickers: {} as never, prefill: null });
+    await ctl.renameTitle(" New ");
+    expect(renameDraftAction).toHaveBeenCalledWith({ envelopeId: "e9", title: "New" });
   });
 
   it("keeps ?back= in the wizard address after the first save", async () => {

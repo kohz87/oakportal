@@ -117,7 +117,7 @@ src/components/ui/SearchField.test.tsx — Tests for the search box: clear butto
 src/components/ui/SearchField.tsx — The one search box: aria-labelled input, spinner, Clear search button that refocuses, and a status line for screen readers
 src/components/ui/column-class.test.ts — Tests for column-class
 src/components/ui/column-class.ts — Class names for a DataTable column (numeric, nowrap, grow)
-src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint)
+src/components/ui/DataTable.tsx — Generic table (sortable headers, totals row, a ScrollBox that shows cards when the columns need more than the box has, hover titles on cut-off cells, long text cut so the row buttons stay in reach, action column pinned in the scroll box): column defs, visible-keys filter, whole-row link (row-link, optional scroll off), secondary line (sub) in the same cell element, row actions, the row tick box in a tap-size label, and the mockup table empty state (icon, bold emptyText, emptyHint); linkKey picks the cell that carries the row link
 src/components/ui/wrap-cell.tsx — wrapCell(): cuts plain text in a table cell at three lines and wraps other content in a limited width
 src/components/ui/wrap-cell.test.tsx — Tests for wrapCell
 src/components/ui/Dialog.tsx — The one modal dialog: X button, and Escape, the X or a click outside ask "Discard what you typed?" when a form inside it was changed
@@ -224,7 +224,7 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line
+src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
 
 ## src/styles (work and filters)

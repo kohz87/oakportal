@@ -6,7 +6,7 @@ export const ENVELOPE_PAGE_SIZE = 50;
 
 // One page of envelope rows: the newest first, or in a column's order when a sort is given. The rows come back in that order.
 export async function loadEnvelopePage(scoped: ReturnType<typeof getScopedDb>, where: object, page: number, sort: SortState | undefined, now: Date) {
-  const select = { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true } as const;
+  const select = { id: true, title: true, status: true, expiresAt: true, companyId: true, createdAt: true, completedAt: true, signingOrder: true } as const;
   if (!sort) {
     return scoped.esigningEnvelope.findMany({
       where: where as never,

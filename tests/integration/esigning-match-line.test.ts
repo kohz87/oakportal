@@ -43,16 +43,16 @@ describe("e-signing search says what it matched", () => {
   it("masks the ID number in a matched file name and keeps the raw number out of the result", async () => {
     const result = await listEnvelopes(staff.ctx, { q: "orchidlease" }, { matchLines: true });
     expect(result.total).toBe(1);
-    expect(result.rows[0]!.matched).toBe("Matched: document orchidlease NRIC_S••••567D.pdf");
+    expect(result.rows[0]!.matched).toBe("Matched document: orchidlease NRIC_S••••567D.pdf");
     const json = JSON.stringify(result);
     expect(json.includes("S1234567D")).toBe(false);
   });
 
   it("names a matched signer and a matched CC recipient", async () => {
     const signer = await listEnvelopes(staff.ctx, { q: "priya" }, { matchLines: true });
-    expect(signer.rows[0]!.matched).toBe("Matched: recipient Priya Nair");
+    expect(signer.rows[0]!.matched).toBe("Matched recipient: Priya Nair");
     const cc = await listEnvelopes(staff.ctx, { q: "harbour" }, { matchLines: true });
-    expect(cc.rows[0]!.matched).toBe("Matched: recipient Harbour Clerk");
+    expect(cc.rows[0]!.matched).toBe("Matched recipient: Harbour Clerk");
   });
 
   it("does not find a removed recipient", async () => {
@@ -87,7 +87,7 @@ describe("e-signing search says what it matched", () => {
     });
     await db.esigningEnvelopeRecipient.create({ data: { workspaceId, envelopeId, type: "SIGNER", name: "Zeta Lim", colorTag: "blue" } });
     const result = await listEnvelopes(ctx, { q: "zeta" }, { matchLines: true });
-    expect(result.rows[0]!.matched).toBe("Matched: document zeta schedule.pdf / recipient Zeta Lim");
+    expect(result.rows[0]!.matched).toBe("Matched document: zeta schedule.pdf · Matched recipient: Zeta Lim");
   });
 
   it("does not search file names for an ID number", async () => {

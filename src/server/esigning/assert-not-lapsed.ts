@@ -5,6 +5,6 @@ import { effectiveEnvelopeStatus } from "./effective-envelope-status";
 // until the esigning-expiry job runs). Voiding stays allowed on purpose: it only closes the envelope. Pass "now" in tests.
 export function assertNotLapsed(envelope: { status: string; expiresAt: Date | null }, now: Date = new Date()): void {
   if (effectiveEnvelopeStatus(envelope, now) === "EXPIRED") {
-    throw new ConflictError("This envelope has expired, so its links no longer work. Start a new envelope.");
+    throw new ConflictError("This envelope has expired, so its links no longer work. Open it to copy it as a new draft.");
   }
 }

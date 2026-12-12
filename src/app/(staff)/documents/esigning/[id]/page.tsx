@@ -10,6 +10,11 @@ import { formatRelativeDate } from "@/lib/time/format";
 import { formatDateTimeSgt } from "@/lib/time/format-date-time-sgt";
 import { NotFoundError } from "@/lib/errors";
 import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
+import { hasPermission } from "@/lib/permissions/has-permission";
+import { getEnvelopeClosure } from "@/server/esigning/get-envelope-closure";
+import { envelopeListBackHref } from "../_lib/envelope-list-back-href";
+import { ClosedNotice } from "./_components/ClosedNotice";
+import { CopyAsDraftButton } from "./_components/CopyAsDraftButton";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
@@ -62,14 +67,14 @@ export default async function Page({ params, searchParams }: PageProps) {
   const live = LIVE_STATUSES.includes(envelope.status);
   const transport = live && envelope.deliveryMethod === "EMAIL" ? await resolveMailTransport(ctx).catch(() => null) : null;
   const { showCard, headerSigner, sendsBy } = envelopeLinkView(envelope, transport?.kind ?? null);
+  // Back to the list as it was left, at this envelope's row; any address but our list falls back to the plain list.
+  const backHref = query.back ? envelopeListBackHref(query.back) + "#row-" + envelope.id : "/documents/esigning";
+  const [closure, canCreate] = await Promise.all([getEnvelopeClosure(ctx, { envelopeId: envelope.id }), hasPermission(ctx, "esigning", "create")]);
   const signedPdf = envelope.artifacts.find((a) => a.kind === "SIGNED_DOCUMENT" || a.kind === "DOCUMENT_WITH_CERTIFICATE" || a.kind === "PACKAGE_DOCUMENTS" || a.kind === "PACKAGE_DOCUMENTS_WITH_CERTIFICATE");
   const certificate = envelope.artifacts.find((a) => a.kind === "CERTIFICATE");
   const artifactHref = (id: string) => "/documents/esigning/" + envelope.id + "/artifacts/" + id + "/file";
-  // Cancel in the wizard returns here; a new envelope after a closed one keeps its company, or stays ad hoc (company=none, so the
-  // company picked in the top bar is not used).
+  // Cancel in the wizard returns here.
   const wizardBack = "back=" + encodeURIComponent("/documents/esigning/" + envelope.id);
-  const newEnvelopeHref =
-    "/documents/esigning/new?company=" + encodeURIComponent(envelope.companyId ?? "none") + "&" + wizardBack;
   const subtitle = [
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
@@ -81,7 +86,7 @@ export default async function Page({ params, searchParams }: PageProps) {
   return (
     <>
       <PageHead
-        breadcrumb={<Link href="/documents/esigning">E-signing</Link>}
+        breadcrumb={<Link href={backHref}>E-signing</Link>}
         title={envelope.displayTitle}
         subtitle={subtitle}
         actions={
@@ -107,11 +112,9 @@ export default async function Page({ params, searchParams }: PageProps) {
               />
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
-            {envelope.status === "DECLINED" || envelope.status === "EXPIRED" ? (
-              // A declined or expired envelope is closed for good (its links no longer work), so the way on is a new envelope.
-              <ButtonLink href={newEnvelopeHref} variant="primary">
-                Start a new envelope
-              </ButtonLink>
+            {closure && canCreate ? (
+              // A closed envelope is closed for good (its links no longer work), so the way on is a copy to review and send.
+              <CopyAsDraftButton envelopeId={envelope.id} />
             ) : null}
             {envelope.status === "COMPLETED" && signedPdf ? (
               <ButtonLink href={artifactHref(signedPdf.id)} prefetch={false} variant="primary">
@@ -148,6 +151,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           </>
         }
       />
+      {closure ? <ClosedNotice closure={closure} /> : null}
       <ScoreWorkingSlot resource="esigning" resourceId={envelope.id} />
       <EmailFailedNotice
         names={envelope.recipients.filter((recipient) => failedIds.includes(recipient.id)).map((recipient) => recipient.name)}
