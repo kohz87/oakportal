@@ -1,14 +1,27 @@
-import { describe, expect, it } from "vitest";
-import { loadEnvelopeFollowUps } from "./load-envelope-follow-ups";
+import { describe, expect, it, vi } from "vitest";
+import { loadEnvelopeFollowUps, type FollowUpContext, type FollowUpEnvelope } from "./load-envelope-follow-ups";
+
+const NOW = new Date("2026-12-12T04:00:00Z");
+
+const envelope = (id: string, changes: Partial<FollowUpEnvelope> = {}): FollowUpEnvelope => ({
+  id, status: "SENT", signingOrder: "PARALLEL", deliveryMethod: "EMAIL", expiresAt: null, completedAt: null, voidedAt: null,
+  reminderFrequencyDays: 3, reminderMaxCount: null, expiryWarningDays: null, ...changes,
+});
+
+const context: FollowUpContext = { now: NOW, documents: new Map(), dates: new Map(), linksAvailable: true, mailOff: true };
+
+// A scoped client that answers with what it is given and counts its calls.
+const fake = (recipients: object[], events: object[]) => {
+  const recipientsFindMany = vi.fn(async () => recipients);
+  const eventsFindMany = vi.fn(async (args: { distinct?: string[] }) => (args.distinct ? events : []));
+  return { scoped: { esigningEnvelopeRecipient: { findMany: recipientsFindMany }, esigningEnvelopeEvent: { findMany: eventsFindMany } }, recipientsFindMany, eventsFindMany };
+};
 
 // The latest event of an open envelope, as the list reads it: what its metadata says about the mail comes along.
 const latestOf = async (metadata: unknown, action = "EMAIL_SENT") => {
   const event = { envelopeId: "e1", action, metadata, recipientId: null, createdAt: new Date("2026-12-12T02:00:00Z") };
-  const scoped = {
-    esigningEnvelopeRecipient: { findMany: async () => [] },
-    esigningEnvelopeEvent: { findMany: async () => [event] },
-  };
-  const result = await loadEnvelopeFollowUps(scoped as never, [{ id: "e1", status: "SENT", signingOrder: "PARALLEL" }]);
+  const { scoped } = fake([], [event]);
+  const result = await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], context);
   return result.get("e1")!.lastActivity;
 };
 
@@ -19,5 +32,46 @@ describe("loadEnvelopeFollowUps", () => {
 
   it("carries that an older resend only gave staff the link", async () => {
     expect(await latestOf({ emailed: false }, "LINK_RESENT")).toMatchObject({ handedOver: true });
+  });
+
+  it("reads each kind of data once for the whole page, not once per envelope", async () => {
+    const { scoped, recipientsFindMany, eventsFindMany } = fake([], []);
+    await loadEnvelopeFollowUps(scoped as never, [envelope("e1"), envelope("e2"), envelope("e3")], context);
+    expect(recipientsFindMany).toHaveBeenCalledTimes(1);
+    // The newest events, the past reminders and the unsent reminders.
+    expect(eventsFindMany).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads no reminder history for a page with nothing open, and still the newest event of each", async () => {
+    const { scoped, eventsFindMany } = fake([], []);
+    await loadEnvelopeFollowUps(scoped as never, [envelope("e1", { status: "COMPLETED" }), envelope("e2", { status: "DRAFT" })], context);
+    expect(eventsFindMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers a reminder only when email is set up", async () => {
+    const signer = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
+    const canRemind = async (mailOff: boolean) => {
+      const { scoped } = fake([signer], []);
+      return (await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], { ...context, mailOff })).get("e1")!.canRemind;
+    };
+    expect(await canRemind(true)).toBe(false);
+    expect(await canRemind(false)).toBe(true);
+  });
+
+  it("offers no reminder when there is no public address to build the signing link from", async () => {
+    const signer = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
+    const { scoped } = fake([signer], []);
+    const result = await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], { ...context, mailOff: false, linksAvailable: false });
+    expect(result.get("e1")!.canRemind).toBe(false);
+  });
+
+  it("never carries a signer's link token or email address", async () => {
+    const signer = { id: "s1", envelopeId: "e1", name: "Ken Lim", status: "NOTIFIED", signingOrder: 1, email: "ken@example.test", lastReminderAt: null, updatedAt: NOW, accessTokenEncrypted: "made-up-secret" };
+    const { scoped } = fake([signer], []);
+    const result = await loadEnvelopeFollowUps(scoped as never, [envelope("e1")], context);
+    const json = JSON.stringify(result.get("e1"));
+    expect(json).toContain("Ken Lim");
+    expect(json).not.toContain("made-up-secret");
+    expect(json).not.toContain("ken@example.test");
   });
 });

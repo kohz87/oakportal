@@ -39,7 +39,8 @@ tests/integration/company-stage-conflict.test.ts — integration tests for the s
 tests/integration/esigning-list-search-counts.test.ts — Integration: the e-signing tab counts follow the search; Drafts and Needs attention agree with the badge
 tests/integration/esigning-match-line.test.ts — Integration: the e-signing search match line is masked and skips removed recipients
 tests/integration/esigning-copy-draft.test.ts — Integration: copy as new draft and why an envelope is closed; declined and expired copies, delivery saved as Never, the button action
-tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Completed on sort
+tests/integration/esigning-follow-up.test.ts — Integration: follow-up details are opt-in; Sent/Completed sort
+tests/integration/esigning-list-screen.test.ts — Integration: the list's reminder date agrees with the daily job, no reminder without email set up, nothing leaks without the option, sorts and blocked documents
 tests/integration/esigning-envelope-page.test.ts — Integration: the envelope page breadcrumb and closed notice, the list notes, renaming a draft, Home on an expired one
 tests/integration/forms-builder-choices-rules.test.ts — Integration: rules keep choice values, mapped questions refuse coded lists, choice problems and publishing, safe question removal
 tests/integration/list-company-scope.test.ts — Integration: e-signing, services, contacts and generated lists follow a company scope

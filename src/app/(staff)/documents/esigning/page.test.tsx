@@ -1,15 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { PermissionError } from "@/lib/errors";
+import { findElement } from "../../../../../tests/helpers/find-element";
+import { EsigningQueueTable } from "./_components/EsigningQueueTable";
 import Page from "./page";
 
-const seen = vi.hoisted(() => ({ newHref: "" }));
+const seen = vi.hoisted(() => ({ newHref: "", fails: null as Error | null, rows: [] as object[], refused: "" }));
 
 vi.mock("@/lib/db/client", () => ({ db: {} }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({}), usePathname: () => "/documents/esigning", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}), unstable_rethrow: () => {}, usePathname: () => "/documents/esigning", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({ workspaceId: "w1", userId: "u1" }) }));
-vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async () => true }));
+vi.mock("@/lib/permissions/has-permission", () => ({ hasPermission: async (_ctx: unknown, area: string) => area !== seen.refused }));
 vi.mock("@/server/esigning/list-envelopes", () => ({
-  listEnvelopes: async () => ({ rows: [], counts: {}, total: 0, pageSize: 25 }),
+  listEnvelopes: async () => {
+    if (seen.fails) throw seen.fails;
+    return { rows: seen.rows, counts: {}, total: seen.rows.length, pageSize: 25 };
+  },
 }));
 vi.mock("../../_shared/read-company-scope", () => ({ readCompanyScope: async () => undefined }));
 vi.mock("../../companies/_lib/load-if-permitted", () => ({ loadIfPermitted: async () => null }));
@@ -32,5 +38,42 @@ describe("the e-signing list's ways into the wizard", () => {
     const href = "/documents/esigning/new?back=%2Fdocuments%2Fesigning%3Fq%3Dloan";
     expect(html).toContain('href="' + href + '"');
     expect(seen.newHref).toBe(href);
+  });
+});
+
+describe("the e-signing list when it cannot be loaded", () => {
+  const open = () => Page({ searchParams: Promise.resolve({}) });
+
+  it("says so and offers Try again", async () => {
+    seen.fails = new Error("database away");
+    const html = renderToStaticMarkup(await open());
+    seen.fails = null;
+    expect(html).toContain("We could not load the envelopes.");
+    expect(html).toContain("Try again");
+  });
+
+  it("leaves a refusal of permission to the app", async () => {
+    seen.fails = new PermissionError();
+    await expect(open()).rejects.toBeInstanceOf(PermissionError);
+    seen.fails = null;
+  });
+});
+
+describe("a draft on the list", () => {
+  // The rows the page hands to the table, for a person refused one permission area.
+  const rowsWithout = async (area: string) => {
+    seen.rows = [{ id: "e1", title: "Lantern pack", status: "DRAFT", documentCount: 0, followUp: null }];
+    seen.refused = area;
+    const tree = await Page({ searchParams: Promise.resolve({}) });
+    seen.rows = [];
+    seen.refused = "";
+    return findElement<{ rows: { opensWizard: boolean; action: string }[] }>(tree, EsigningQueueTable)!.props.rows;
+  };
+
+  it("opens the wizard for someone who can edit and load its pickers, and the envelope page otherwise", async () => {
+    expect((await rowsWithout(""))[0]).toMatchObject({ opensWizard: true, action: "continue" });
+    for (const area of ["esigning", "vault", "generation"]) {
+      expect((await rowsWithout(area))[0]).toMatchObject({ opensWizard: false, action: "view" });
+    }
   });
 });

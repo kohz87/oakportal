@@ -648,8 +648,8 @@ src/app/(staff)/contacts/duplicates/_lib/describe-master-reason.ts — Sentence 
 src/app/(staff)/contacts/new/page.tsx — Add contact page
 
 ## src/app/(staff)/documents/esigning
-src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs (Drafts with Resume), a note when counts are filtered and on Needs attention, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck; New envelope and the drop strip return to this view on Cancel
-src/app/(staff)/documents/esigning/page.test.tsx — Tests that the list's ways into the wizard bring Cancel back to the same view
+src/app/(staff)/documents/esigning/page.tsx — E-signing list page: status tabs, a note when counts are filtered and on Needs attention, saved views, table or cards, search and paging, limited to the header company with its chip; the SharePoint filing list above the tabs when copies are waiting or stuck; New envelope and the drop strip return to this view on Cancel; says when the list cannot be loaded and offers Try again
+src/app/(staff)/documents/esigning/page.test.tsx — Tests that the list's ways into the wizard bring Cancel back to the same view, who a draft opens the wizard for, and what shows when the list cannot be loaded
 
 ## src/app/(staff)/documents/esigning/[id]
 src/app/(staff)/documents/esigning/[id]/page.tsx — One envelope: signers, signing links (every live envelope), delivery rules, who gets what, the files of a completed one with their SharePoint filing, and the audit trail; header downloads only when there is one such file; the header copy button names the one waiting signer; why a closed one is closed, with Copy as new draft; breadcrumb returns to the list as it was left; exact expiry in SGT, a draft shows its send warnings; the wizard links return here
@@ -771,17 +771,41 @@ src/app/(staff)/documents/esigning/[id]/artifacts/[artifactId]/file/route.ts —
 src/app/(staff)/documents/esigning/[id]/documents/[docId]/file/route.ts — Route handler for /documents/esigning/[id]/documents/[docId]/file
 
 ## src/app/(staff)/documents/esigning/_components
-src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes: the title is the link, reference and signers, match line, progress bar (width set through --w), follow-up lines and Resume for drafts
+src/app/(staff)/documents/esigning/_components/EsigningCards.tsx — Card view of envelopes: the title is the link, reference and signers, match line, signature progress, stage date, last activity and the row's button
 src/app/(staff)/documents/esigning/_components/EnvelopeMatchLine.tsx — The line under a card's title saying what the search matched
-src/app/(staff)/documents/esigning/_components/EnvelopeMatchLine.test.tsx — Tests the match line, the title link with its way back and Resume in the cards and table views
+src/app/(staff)/documents/esigning/_components/EnvelopeMatchLine.test.tsx — Tests the table and cards together: the search match, one line per cell, the same pill, count and button, drafts opening the wizard, hidden columns, the 1366 px width and the card column widths
 src/app/(staff)/documents/esigning/_components/EsigningDropStrip.tsx — drop strip above the tabs; dropped or chosen PDFs open New envelope, which adds them all; with no usable PDF it says why, one line per file
 src/app/(staff)/documents/esigning/_components/EsigningDropStrip.test.tsx — Tests that the drop strip takes several files and reports the unusable ones
-src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — The envelope table: the title is the row link; reference and match under it, who is next under Details, Completed on for the Completed tab, Resume for drafts
+src/app/(staff)/documents/esigning/_components/EsigningQueueTable.tsx — The envelope table: its columns and widths, the Columns button, a row that opens the envelope (a draft opens the wizard)
 src/app/(staff)/documents/esigning/_components/EsigningMoreMenu.tsx — the list toolbar's "…": the saved views
 src/app/(staff)/documents/esigning/_components/EsigningSavedViews.tsx — Saved-view chips and the save-this-view form for the envelope list
 src/app/(staff)/documents/esigning/_components/EsigningTabs.tsx — The six tabs of the envelope list with their counts
 src/app/(staff)/documents/esigning/_components/EsigningViewToggle.tsx — Switches the list between the table and the cards
-src/app/(staff)/documents/esigning/_components/envelope-list-row.ts — A listed envelope with its server-written text (dates, identity line, follow-up lines)
+src/app/(staff)/documents/esigning/_components/envelope-list-row.ts — A listed envelope with its server-written text (dates, identity line, signing summary, the row's button)
+src/app/(staff)/documents/esigning/_components/envelope-columns.tsx — The columns of the e-signing table, one line each, and the hidden column that carries the row link when Envelope is hidden
+src/app/(staff)/documents/esigning/_components/envelope-columns.test.tsx — Tests the column order, which sort, no second line, the hover match text and the due-soon mark
+src/app/(staff)/documents/esigning/_components/ListStatusPill.tsx — The list's status pill: Sent and In progress read as one amber "In progress"
+src/app/(staff)/documents/esigning/_components/ListStatusPill.test.tsx — Tests that Sent and In progress look the same and others keep their tone
+src/app/(staff)/documents/esigning/_components/SignatureProgress.tsx — The signature bar and "1/2 signed", with who is still to sign in a layer
+src/app/(staff)/documents/esigning/_components/SignatureProgress.test.tsx — Tests the count, bar width, button name and the no-signers text
+src/app/(staff)/documents/esigning/_components/SigningList.tsx — Who is still to sign, by step or group, inside the signatures layer
+src/app/(staff)/documents/esigning/_components/SigningList.test.tsx — Tests the heading, the group order and the all-signed case
+src/app/(staff)/documents/esigning/_components/DocumentsButton.tsx — "3 documents": a button that opens the envelope's documents
+src/app/(staff)/documents/esigning/_components/DocumentsButton.test.tsx — Tests the button's count wording
+src/app/(staff)/documents/esigning/_components/DocumentList.tsx — The documents in the layer: links that open the file in a new tab, or the reason it cannot be opened
+src/app/(staff)/documents/esigning/_components/DocumentList.test.tsx — Tests the file link and that a blocked document has none
+src/app/(staff)/documents/esigning/_components/AnchoredLayer.tsx — A button and the small layer it opens beside itself; follows the button on scroll, closes on Escape or an outside click and gives focus back
+src/app/(staff)/documents/esigning/_components/AnchoredLayer.test.tsx — Tests the layer: closed button, Escape, outside click, focus return and scrolling
+src/app/(staff)/documents/esigning/_components/RowAction.tsx — The one button of a row: Continue, Remind or View
+src/app/(staff)/documents/esigning/_components/RowAction.test.tsx — Tests each button and where it leads
+src/app/(staff)/documents/esigning/_components/RemindButton.tsx — The list's Remind: preview who is emailed, then send only on confirm
+src/app/(staff)/documents/esigning/_components/RemindButton.test.tsx — Tests that one click never sends and Confirm does
+src/app/(staff)/documents/esigning/_components/CellLink.tsx — A link above the row link, so a cell's hover text shows
+src/app/(staff)/documents/esigning/_components/CellLink.test.tsx — Tests the cell link's title and that it is out of the tab order
+src/app/(staff)/documents/esigning/_components/ListPending.tsx — Says the list is loading after a tab, page, sort or view link
+src/app/(staff)/documents/esigning/_components/ListPending.test.tsx — Tests when the loading note shows and clears
+src/app/(staff)/documents/esigning/_components/ListLoadError.tsx — The list could not be loaded: what to do, and Try again
+src/app/(staff)/documents/esigning/_components/ListLoadError.test.tsx — Tests the error text and Try again
 src/app/(staff)/documents/esigning/_components/FocusReturnedEnvelope.tsx — focuses the row of the envelope just returned from (#row-<id>)
 src/app/(staff)/documents/esigning/_components/FocusReturnedEnvelope.test.tsx — focus lands on the row named in the address
 
@@ -799,14 +823,27 @@ src/app/(staff)/documents/esigning/_lib/read-saved-views.ts — Reads the saved 
 src/app/(staff)/documents/esigning/_lib/saved-view-schema.ts — Zod shape and limits of a saved envelope-list view
 src/app/(staff)/documents/esigning/_lib/saved-views-key.ts — Browser storage key of one person's saved views
 src/app/(staff)/documents/esigning/_lib/write-saved-views.ts — Writes the saved envelope-list views to browser storage
-src/app/(staff)/documents/esigning/_lib/ago-text.ts — "today", "1 day ago", "N days ago" in Singapore days
 src/app/(staff)/documents/esigning/_lib/envelope-identity-line.ts — reference, document count and first signers of an envelope
 src/app/(staff)/documents/esigning/_lib/envelope-list-back-href.ts — the safe return address to the list from an envelope page
-src/app/(staff)/documents/esigning/_lib/follow-up-lines.ts — who is next, latest activity and sent age of an open envelope; never says sent for a link that was shared, handed to staff, failed, in doubt or never emailed
+src/app/(staff)/documents/esigning/_lib/activity-text.ts — an envelope's latest event in plain words
+src/app/(staff)/documents/esigning/_lib/activity-text.test.ts — tests the wording, mail in doubt, failed or only handed to staff included
+src/app/(staff)/documents/esigning/_lib/signing-summary.ts — who has signed and who is still to, by step or group
+src/app/(staff)/documents/esigning/_lib/signing-summary.test.ts — tests parallel, sequential and mixed orders and closed envelopes
+src/app/(staff)/documents/esigning/_lib/envelope-href.ts — where a listed envelope opens: the wizard for a draft this person can edit, else the envelope page
+src/app/(staff)/documents/esigning/_lib/envelope-href.test.ts — tests an editor's draft, a reader's draft and the way back
+src/app/(staff)/documents/esigning/_lib/envelope-row-action.ts — which button a row has
+src/app/(staff)/documents/esigning/_lib/envelope-row-action.test.ts — tests each status with and without the right
+src/app/(staff)/documents/esigning/_lib/short-date.ts — "3 Dec 26" in Singapore time
+src/app/(staff)/documents/esigning/_lib/short-date.test.ts — tests the short date across the Singapore day
+src/app/(staff)/documents/esigning/_lib/is-list-navigation.ts — whether a link loads the list again
+src/app/(staff)/documents/esigning/_lib/is-list-navigation.test.ts — tests which links count
+src/app/(staff)/documents/esigning/_lib/layer-state.ts — when a layer is open: click, hover, focus, dismiss
+src/app/(staff)/documents/esigning/_lib/layer-state.test.ts — tests tap, hover and Escape sequences
+src/app/(staff)/documents/esigning/_lib/layer-position.ts — where a layer goes beside its button, inside the view
+src/app/(staff)/documents/esigning/_lib/layer-position.test.ts — tests below, above and clamped placement
 src/app/(staff)/documents/esigning/_lib/list-notes.ts — notes under the list tools: filtered counts, what Needs attention lists
-src/app/(staff)/documents/esigning/_lib/next-signers-text.ts — "Next: …" or "N still to sign"
 src/app/(staff)/documents/esigning/_lib/returned-row-id.ts — envelope id from a "#row-<id>" hash
-src/app/(staff)/documents/esigning/_lib/envelope-list-follow-up.test.ts — tests the reference, next signers, follow-up lines (mail in doubt, failed or only handed to staff included), notes and return address
+src/app/(staff)/documents/esigning/_lib/envelope-list-follow-up.test.ts — tests the reference, the identity line, list notes and the return address
 
 ## src/app/(staff)/documents/esigning/new
 src/app/(staff)/documents/esigning/new/page.tsx — New envelope wizard page (documents, signers, fields, delivery) that also reopens a draft; starts with ?company= (none means ad hoc) or the top-bar company; ?back= is where Cancel returns
@@ -2127,7 +2164,8 @@ src/app/fonts/mrs-saint-delafield-latin.woff2 — Mrs Saint Delafield signature 
 
 ## src/app/mcp
 src/app/mcp/route.ts — Streamable HTTP endpoint (POST, GET, DELETE) for the MCP server
-src/app/(staff)/documents/esigning/_lib/with-relative-dates.ts — adds the server-written dates, identity line and follow-up lines to listed envelopes, so the client table never computes "today"
+src/app/(staff)/documents/esigning/_lib/with-relative-dates.ts — writes each listed envelope's dates, signing summary and button on the server, so the client table never computes "today"
+src/app/(staff)/documents/esigning/_lib/with-relative-dates.test.ts — tests who opens the wizard, the due-soon rule and the written dates
 src/app/(staff)/documents/intake/actions/accept-and-apply-action.ts — server action: accepts the changes the page showed and applies them in one step
 src/app/(staff)/preview/_components/PreviewCompanySearch.tsx — company search box for the client-link preview, using the shared palette search action
 src/app/(staff)/preview/_components/PreviewFormPages.test.tsx — Test: the page status shows only a real section label
