@@ -182,7 +182,7 @@ describe("one reminder rule per signer (SIGN-11)", () => {
     await expect(remindSigners(staff.ctx, { envelopeId })).rejects.toThrow(/next can be reminded after .* SGT/);
   });
 
-  it("getEnvelope gives each signer nextReminderAt, and no lastReminderAt", async () => {
+  it("getEnvelope gives staff each signer's next and last reminder; an agent gets no last reminder", async () => {
     const { envelopeId, mei } = await sentEnvelope();
     const before = await getEnvelope(staff.ctx, { envelopeId });
     expect(before.recipients.find((r) => r.id === mei)!.nextReminderAt).toBeNull();
@@ -191,7 +191,18 @@ describe("one reminder rule per signer (SIGN-11)", () => {
     const after = await getEnvelope(staff.ctx, { envelopeId });
     const row = after.recipients.find((r) => r.id === mei)!;
     expect(row.nextReminderAt).toEqual(new Date(lastMei.getTime() + HOUR_MS));
-    expect(row).not.toHaveProperty("lastReminderAt");
+    expect(row.lastReminderAt).toEqual(lastMei);
+    const agent = await getEnvelope({ ...staff.ctx, actor: "agent" }, { envelopeId });
+    expect(agent.recipients.find((r) => r.id === mei)!).not.toHaveProperty("lastReminderAt");
+    // The agent tool's output is a fixed list of fields: nothing added for the envelope page reaches it.
+    const out = toAgentEnvelope(after);
+    const keys = (value: object) => Object.keys(value).sort();
+    expect(keys(out)).toEqual(
+      ["companyId", "companyName", "completedAt", "createdAt", "documents", "events", "expiresAt", "expiryDays", "id", "recipients", "sentAt", "signingOrder", "status", "title", "voidReason", "voidedAt"],
+    );
+    expect(keys(out.documents[0]!)).toEqual(["fileName", "id", "pageCount"]);
+    expect(keys(out.recipients[0]!)).toEqual(["declineReason", "declinedAt", "id", "name", "role", "signedAt", "signingOrder", "status", "type", "viewedAt"]);
+    expect(keys(out.events.find((event) => event.action === "SENT")!)).toEqual(["action", "createdAt", "mail", "maybeSent", "recipientId"]);
   });
 
   it("a failed bulk mail leaves the signer's slot as it was, records EMAIL_FAILED, and a retry sends", async () => {

@@ -1,4 +1,5 @@
 import type { MailKind } from "@/server/esigning/event-mail-outcome";
+import { SENT_CHANGE_LABELS } from "@/server/esigning/sent-changes";
 
 // Wording for the audit trail, as the mockup shows it.
 const EVENT_LABELS: Record<string, string> = {
@@ -64,8 +65,8 @@ const NOT_EMAILED_LABELS = {
   decline: "Decline notice not emailed: email is not set up here",
 };
 
-// A CORRECTED event with change "unlocked" is a staff unlock and one with change "email" is a signer's email fixed after
-// sending; neither is a draft edit.
+// A CORRECTED event with a change listed in SENT_CHANGE_LABELS (an unlock, an email fix, a new expiry or new reminder
+// settings) was made after sending and reads as that; it is not a draft edit.
 export function eventLabel(action: string, change?: string | null, mail?: MailKind | null, maybeSent = false, notEmailed = false, invitation = false, noLinks = false, more: { noSender?: boolean; handedOver?: boolean } = {}): string {
   // An older resend row that only gave staff the link: nothing was sent.
   if (action === "LINK_RESENT" && more.handedOver) return "Link given to staff";
@@ -96,7 +97,7 @@ export function eventLabel(action: string, change?: string | null, mail?: MailKi
   if (notEmailed && action === "LINK_RESENT") return NOT_EMAILED_LABELS.resend;
   if (action === "EMAIL_FAILED" && mail && mail !== "decline" && mail !== "completion-no-links") return FAILED_LABELS[mail];
   if (maybeSent && MAYBE_LABELS[action]) return MAYBE_LABELS[action];
-  if (action === "CORRECTED" && change === "unlocked") return "Signer unlocked";
-  if (action === "CORRECTED" && change === "email") return "Signer email corrected";
+  const sentChange = action === "CORRECTED" && change ? SENT_CHANGE_LABELS[change] : undefined;
+  if (sentChange) return sentChange;
   return EVENT_LABELS[action] ?? action;
 }

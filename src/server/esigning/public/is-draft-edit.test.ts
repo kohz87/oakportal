@@ -17,6 +17,8 @@ describe("isDraftEdit", () => {
   it("never counts an unlock, an email fix or another action", () => {
     expect(isDraftEdit("CORRECTED", "unlocked", new Date("2026-11-01T08:00:00Z"), null)).toBe(false);
     expect(isDraftEdit("CORRECTED", "email", new Date("2026-11-01T08:00:00Z"), null)).toBe(false);
+    expect(isDraftEdit("CORRECTED", "expiry_changed", new Date("2026-11-01T08:00:00Z"), null)).toBe(false);
+    expect(isDraftEdit("CORRECTED", "reminders_changed", new Date("2026-11-01T08:00:00Z"), null)).toBe(false);
     expect(isDraftEdit("CREATED", null, new Date("2026-11-01T08:00:00Z"), null)).toBe(false);
   });
 });

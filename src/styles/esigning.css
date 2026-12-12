@@ -3,9 +3,7 @@
 .esg-col { display: flex; flex-direction: column; gap: 20px; }
 /* The wizard's side column fills the row when it wraps under the main card (tablet), as the generate wizard's does. */
 .row>.wiz-side { flex-grow: 1; }
-.esg-signers { gap: 16px; }
 .esg-col-top { align-self: flex-start; }
-.esg-block { display: block; }
 .esg-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* A picker row that cannot be added yet: greyed, with the reason on the row. */
 .esg-blocked { opacity: 0.6; }
@@ -35,9 +33,6 @@
 .esg-soft { background: var(--soft); }
 .esg-bare-list { padding-left: 0; list-style: none; margin: 0; }
 .esg-page-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.esg-signer-end { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.esg-signer-line { display: flex; justify-content: space-between; gap: 8px; padding-top: 5px; font-size: 13.5px; }
-.esg-role { font-weight: 500; color: var(--muted); }
 .esg-declined { color: var(--red); }
 .esg-signer-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .esg-send-big { justify-content: center; height: 46px; }
@@ -137,12 +132,7 @@
 .esg-drop-strip.over { border-color: var(--ink); background: var(--soft); }
 .esg-views-body { width: min(304px, calc(100vw - 112px)); padding: 6px; }
 .esg-views-body .tools { flex-direction: column; align-items: stretch; }
-.esg-preview { flex-direction: column; align-items: flex-start; gap: 8px; }
-.esg-preview-access { font-size: 12.5px; color: var(--muted); }
 /* Signing links: a long signer name wraps the button under the name, and the manual-copy box takes its own full line. */
-.li.esg-link-row { flex-wrap: wrap; }
-.li.esg-link-row > * { max-width: 100%; }
 .btn.esg-copy-btn { height: auto; min-height: 38px; padding-block: 6px; white-space: normal; text-align: left; }
 .btn.sm.esg-copy-btn { min-height: 32px; }
 .esg-copy-manual { width: 100%; min-width: 0; }
-.li.esg-link-row > .esg-copy-manual { flex-basis: 100%; }

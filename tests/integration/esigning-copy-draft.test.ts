@@ -200,7 +200,7 @@ describe("copy as new draft", () => {
   it("refuses a sent envelope and a draft", async () => {
     const sent = await makeEnvelope("Sent pack");
     await setState(sent.envelopeId, { status: "SENT" });
-    await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: sent.envelopeId })).rejects.toThrow("Only a voided, declined or expired envelope can be copied.");
+    await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: sent.envelopeId })).rejects.toThrow("Only a completed, voided, declined or expired envelope can be copied.");
     const draft = await makeEnvelope("Draft pack");
     await expect(copyEnvelopeAsDraft(staff.ctx, { envelopeId: draft.envelopeId })).rejects.toBeInstanceOf(ConflictError);
   });
@@ -243,6 +243,17 @@ describe("copy as new draft", () => {
 });
 
 describe("copying other closed envelopes", () => {
+  it("copies a completed one, changing nothing in the old envelope", async () => {
+    const done = await makeEnvelope("Completed pack");
+    await setState(done.envelopeId, { status: "COMPLETED", completedAt: new Date() });
+    const before = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: done.envelopeId } });
+    const { envelopeId } = await copyEnvelopeAsDraft(staff.ctx, { envelopeId: done.envelopeId });
+    expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } })).toMatchObject({ status: "DRAFT", title: before.title, completedAt: null });
+    expect(await db.esigningEnvelope.findUniqueOrThrow({ where: { id: done.envelopeId } })).toEqual(before);
+    expect(await db.esigningEnvelopeRecipient.count({ where: { envelopeId, status: "QUEUED", accessTokenHash: null } })).toBe(2);
+    expect(await db.esigningIssuedArtifact.count({ where: { envelopeId } })).toBe(0);
+  });
+
   it("copies a declined one with its message and settings, without removed signers", async () => {
     const declined = await makeEnvelope("Declined copy pack");
     const [, second] = await db.esigningEnvelopeRecipient.findMany({ where: { envelopeId: declined.envelopeId }, orderBy: { createdAt: "asc" } });

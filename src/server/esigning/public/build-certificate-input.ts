@@ -1,6 +1,7 @@
 import type { CompletionBundle } from "./load-completion-bundle";
 import { wasNotEmailed } from "./was-not-emailed";
 import { eventMailOutcome } from "../event-mail-outcome";
+import { SENT_CHANGE_LABELS } from "../sent-changes";
 import { restrictedDocumentLabel } from "./restricted-document-label";
 import { eventChange } from "../event-change";
 import { certificateEventLabel } from "./certificate-event-label";
@@ -105,8 +106,8 @@ export function buildCertificateInput(
           ip: e.ipAddress,
           staff: STAFF_ACTIONS.has(e.action),
           to: TO_SIGNER_ACTIONS.has(e.action),
-          // Every correction folds; an unlock or email fix is its own line.
-          correction: e.action === "CORRECTED" && !["unlocked", "email"].includes(eventChange(e.metadata) ?? ""),
+          // Every correction folds; a change made after sending (unlock, email fix, expiry, reminders) is its own line.
+          correction: e.action === "CORRECTED" && !SENT_CHANGE_LABELS[eventChange(e.metadata) ?? ""],
           draft: isDraftEdit(e.action, eventChange(e.metadata), e.createdAt, firstSentAt),
           actor: e.actorUserId,
         })),

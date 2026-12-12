@@ -1,0 +1,17 @@
+/* One envelope's page: the summary card, the certificate ID line, the schedule dialog chips and the document rows. */
+.esg-summary .esg-count { font-size: 28px; font-weight: 700; margin: 0 0 8px; color: var(--ink); }
+.esg-summary .bar { width: 100%; }
+.esg-cert { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; overflow-wrap: anywhere; margin-top: 12px; }
+.esg-cert-label { color: var(--muted); font-size: 13px; }
+.esg-cert-id { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.esg-copy-all { align-items: flex-start; }
+.esg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The crumb holds a Back button; keep its focus ring from being clipped. */
+.head .crumb:has(.btn) { overflow: visible; }
+/* A document row wraps on a phone; the name keeps its own width. */
+.li.esg-file { flex-wrap: wrap; }
+.li.esg-file > .a { flex: 1 1 220px; }
+/* A document's or file's name reads as the row's title, not as the small grey line under it. */
+.li .a span.esg-file-name { font-size: 14.5px; color: var(--ink); }
+/* "Download all" with the reason it last gave no zip beneath it. */
+.esg-download-all { align-items: flex-end; gap: 4px; }

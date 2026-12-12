@@ -67,10 +67,8 @@ describe("the envelope page", () => {
     expect(all(tree, CopyAsDraftButton)[0]!.props.envelopeId).toBe(voidedId);
   });
 
-  it("shows neither on a draft", async () => {
-    const tree = await open(draftId);
-    expect(all(tree, ClosedNotice)).toHaveLength(0);
-    expect(all(tree, CopyAsDraftButton)).toHaveLength(0);
+  it("opens a draft straight in the wizard", async () => {
+    await expect(open(draftId)).rejects.toMatchObject({ digest: expect.stringContaining("/documents/esigning/new?envelope=" + draftId) });
   });
 });
 

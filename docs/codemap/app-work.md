@@ -118,7 +118,8 @@ src/app/(staff)/companies/[id]/_components/NewAgreementForm.tsx — New agreemen
 src/app/(staff)/companies/[id]/_components/NoOfficersNotice.tsx — Shown instead of the new-agreement form when the client has no current officers, with a link to add one
 src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Next deadline shows filing and date ("was due", in red, when overdue), plus the next step when it is not filing; Add service opens in place with this company filled in.
 src/app/(staff)/companies/[id]/_components/ServicesTab.test.tsx — Tests that the Services tab names the next step of an overdue deadline
-src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
+src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card; the envelope's Back returns to the company page
+src/app/(staff)/companies/[id]/_components/SummaryActivityCard.test.tsx — Tests that the latest envelope opens with the company page as the way back
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card; vault files show the vault's status words
 src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.test.tsx — Tests the card's vault status words

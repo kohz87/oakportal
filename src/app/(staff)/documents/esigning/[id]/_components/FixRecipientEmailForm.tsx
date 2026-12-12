@@ -19,11 +19,13 @@ export interface FixRecipientEmailFormProps {
   deliveryMethod: string;
   /** The signer may sign now, so a link goes to them (by email or by hand). */
   waiting: boolean;
+  /** Someone must sign before them; false when a signer who is not waiting simply has had no link. */
+  turnHeld?: boolean;
 }
 
 // A dialog that corrects a waiting signer's email. It says first what will happen, and afterwards what did: the result stays until
 // Done, with a copy button when the link has to be handed over.
-export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, name, currentEmail, deliveryMethod, waiting }: FixRecipientEmailFormProps) {
+export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, name, currentEmail, deliveryMethod, waiting, turnHeld }: FixRecipientEmailFormProps) {
   const { state, blocked, formProps } = useKeptForm(fixRecipientEmailAction, IDLE_ESIGNING_STATE);
   const done = state.ok && state.message ? state : null;
   // Only an error keyed to the email goes under the email box; anything else is the line for the whole form.
@@ -46,7 +48,7 @@ export function FixRecipientEmailForm({ open, onClose, envelopeId, recipientId, 
         <form {...formProps} className="stack">
           <input type="hidden" name="envelopeId" value={envelopeId} />
           <input type="hidden" name="recipientId" value={recipientId} />
-          <p className="foot-note">{fixEmailEffectText(name, deliveryMethod, waiting)}</p>
+          <p className="foot-note">{fixEmailEffectText(name, deliveryMethod, waiting, turnHeld)}</p>
           <Field label="Email">
             <TextInput type="email" name="email" required defaultValue={currentEmail ?? ""} maxLength={254} aria-invalid={emailErrors ? true : undefined} />
             <FieldMessages name="email" messages={emailErrors} />

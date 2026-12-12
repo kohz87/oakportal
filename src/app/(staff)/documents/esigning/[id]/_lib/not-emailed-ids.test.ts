@@ -27,7 +27,7 @@ describe("notEmailedIds", () => {
 
   it("changes the signer line from link sent to link ready to share", () => {
     const recipient = { status: "NOTIFIED" } as unknown as EnvelopeRecipientView;
-    expect(recipientDetailText(recipient)).toBe("Link sent");
-    expect(recipientDetailText(recipient, true)).toBe("Link ready to share");
+    expect(recipientDetailText(recipient, [], "PARALLEL")).toBe("Link sent");
+    expect(recipientDetailText(recipient, [], "PARALLEL", true)).toBe("Link ready to share");
   });
 });

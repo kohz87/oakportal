@@ -224,8 +224,10 @@ src/styles/score.css — Ask Score window (docked from 1700px, side sheet to 901
 src/styles/tokens.css — Design tokens (light-dark colours, radii)
 src/styles/utilities.css — Small shared utility classes (stack, row-center, soft overlay)
 src/styles/touch.css — Touch screens only: 44px minimum size or tap area for every tappable control
-src/styles/esigning.css — `.esg-signer-end`, plain-colour document links, outline thumbnails with room for the selected page outline on phones, wrapping Signing links rows, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
+src/styles/esigning.css — Plain-colour document links, outline thumbnails with room for the selected page outline on phones, drop strip error lines, full screen signature gap line; stretched card title link and the one-line rows under an envelope
 src/styles/esigning-sign.css — Signing page: the signer's documents and the read-only field boxes over each page
+src/styles/esigning-envelope.css — Styles of the envelope page: summary card, certificate line, schedule chips, document rows
+src/styles/esigning-envelope-layout.test.ts — Test: a document name on the envelope page reads as a title, not small grey text
 
 ## src/styles (work and filters)
 src/styles/work.css — Workload rows gap 0 (linked rows look like text), pipeline card header on one line, `.title-btn`

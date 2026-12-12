@@ -12,6 +12,7 @@ import { loadEnvelope } from "./load-envelope";
 import { personUserId } from "./person-user-id";
 import { recipientRefSchema } from "./schemas";
 import { resendToRecipient } from "./resend-to-recipient";
+import { signersAhead } from "./signers-ahead";
 
 // What happened when staff asked for one signer's link to be delivered. Measured, never inferred: the link hash is read before and
 // after, so "the old link no longer works" is true only when the stored hash changed. The link itself is never in this value.
@@ -22,6 +23,7 @@ export type SignerLinkDelivery = {
   email: string | null;
   byEmail: boolean; // envelope is EMAIL and the signer has an address
   mailOff?: boolean; // share and not_waiting: the transport is the local outbox, so no email leaves this computer
+  nobodyAhead?: boolean; // not_waiting only: no one signs before them, so it is not a matter of their turn
   reason?: string; // failed only: a ConflictError's message
   newLink: boolean;
   oldLinkDead: boolean;
@@ -40,7 +42,7 @@ export async function deliverSignerLink(ctx: Ctx, input: unknown): Promise<Signe
   const scoped = getScopedDb(ctx);
   const recipient = await scoped.esigningEnvelopeRecipient.findFirst({
     where: { id: data.recipientId, envelopeId: envelope.id, removedAt: null },
-    select: { name: true, email: true, type: true, status: true, accessTokenEncrypted: true, accessTokenHash: true },
+    select: { name: true, email: true, type: true, status: true, signingOrder: true, signingGroup: true, accessTokenEncrypted: true, accessTokenHash: true },
   });
   if (!recipient) throw new NotFoundError("Signer not found.");
   if (recipient.type !== "SIGNER") throw new ConflictError("Only signers get signing links.");
@@ -51,8 +53,14 @@ export async function deliverSignerLink(ctx: Ctx, input: unknown): Promise<Signe
   let kind: SignerLinkDelivery["kind"];
   let mailOff = false;
   let reason: string | undefined;
+  let nobodyAhead = false;
   if (recipient.status === "QUEUED") {
     kind = "not_waiting";
+    const others = await scoped.esigningEnvelopeRecipient.findMany({
+      where: { envelopeId: envelope.id, removedAt: null },
+      select: { id: true, type: true, status: true, signingOrder: true, signingGroup: true },
+    });
+    nobodyAhead = signersAhead({ ...recipient, id: data.recipientId }, others, envelope.signingOrder).length === 0;
     // Must not throw: after an email fix that would report a saved address as a failure.
     if (byEmail) mailOff = (await resolveMailTransport(ctx).catch(() => null))?.kind === "outbox";
   } else if (!byEmail && recipient.accessTokenEncrypted) {
@@ -99,6 +107,7 @@ export async function deliverSignerLink(ctx: Ctx, input: unknown): Promise<Signe
     email: recipient.email,
     byEmail,
     ...(mailOff ? { mailOff: true } : {}),
+    ...(nobodyAhead ? { nobodyAhead: true } : {}),
     ...(reason !== undefined ? { reason } : {}),
     newLink: afterHash !== beforeHash,
     oldLinkDead: beforeHash !== null && afterHash !== beforeHash,

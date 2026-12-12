@@ -31,7 +31,7 @@ export async function OverviewTab({ companyId, view, ctx }: OverviewTabProps) {
         <SummaryServicesCard data={data} />
         <SummaryTasksCard companyId={companyId} data={data} canCreate={await hasPermission(ctx, "tasks", "create")} />
         <SummaryDocumentsCard data={data} />
-        <SummaryActivityCard data={data} />
+        <SummaryActivityCard companyId={companyId} data={data} />
       </StatRow>
     </>
   );
