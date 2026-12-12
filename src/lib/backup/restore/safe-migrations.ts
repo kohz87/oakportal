@@ -1,7 +1,7 @@
 // Migrations a restore may cross: a backup made before one of these still restores, because the migration only adds schema (a
 // table or a column with a default, nullable or filled by the restore's upgrade) and changes no existing rows. A migration that
 // updates, inserts or deletes rows of a workspace-backup model, or reshapes data, is NOT safe: rows restored from before it would
-// silently miss that change. So a backup from before any migration missing from this list is refused, naming it.
+// silently miss that change, unless the restore makes the same change (replay-migration-row-fixes.ts). So a backup from before any migration missing from this list is refused, naming it.
 // EVERY NEW MIGRATION MUST BE ADDED HERE if it is additive (see docs/CONTRACTS.md, restore section). Migrations up to and
 // including 20261129110000_pipeline_stage_types are not listed: a backup from before them is not restorable.
 // OakcloudImport and BackupSettings are not workspace-backup models, so data fixes to them (oakcloud_import_creators) do not matter.
@@ -23,6 +23,7 @@ export const SAFE_TO_CROSS: readonly string[] = [
   "20261208100000_microsoft_365",
   "20261208110000_generated_document_filing",
   "20261212150000_esigning_expiry_days",
+  "20261212230000_esigning_review",
 ];
 
 // The first applied migration after the backup's (up to the current one) that is not on the safe list, or null when all are.

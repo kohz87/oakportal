@@ -1078,6 +1078,8 @@ src/lib/backup/restore/build-row-upgrade.ts — Per-model columns to insert, ref
 src/lib/backup/restore/prepare-row-upgrade.ts — Works out the row upgrade for an older backup from the live tables
 src/lib/backup/restore/read-table-columns.ts — Live columns (nullable, default) from `information_schema`
 src/lib/backup/restore/pick-insert-columns.ts — Works out the insert columns from the rows at insert time
+src/lib/backup/restore/replay-migration-row-fixes.ts — Makes a migration's row changes on the rows of an older backup
+src/lib/backup/restore/replay-migration-row-fixes.test.ts — Test of the e-signing expiry reminder row change
 src/lib/backup/restore/safe-migrations.ts — Allowlist of additive migrations a restore may cross, plus `firstUnsafeMigration`
 src/lib/backup/restore/safe-migrations.test.ts — Test that the migration is listed
 src/lib/http/content-disposition.test.ts — Tests for that helper.
