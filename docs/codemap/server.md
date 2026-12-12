@@ -8,7 +8,8 @@ src/server/acra/get-acra-sync-state.ts — Service: reads the workspace's ACRA s
 src/server/acra/has-acra-data.ts — Service: whether the workspace holds any ACRA data (needs acra:read)
 src/server/acra/schemas.test.ts — tests for the ACRA search schema
 src/server/acra/schemas.ts — Zod schema for ACRA search input
-src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix
+src/server/acra/search-acra-entities.ts — Service: searches the ACRA mirror by name or UEN prefix; returns one row past the 50 limit so the page can say there are more
+src/server/acra/search-acra-entities.test.ts — Tests the search asks for 51 rows and refuses people without ACRA read access
 
 ## src/server/audit-history
 src/server/audit-history/audit-kind-rules.ts — History kinds and the channel and action prefixes that define them

@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         subtitle="Emails matched to companies, and the calls, meetings and notes your team logged"
         actions={
           <>
-            <LogCommunicationButton companies={companyOptions ?? undefined} />
+            <LogCommunicationButton size="md" companies={companyOptions ?? undefined} />
             {canSync ? <SyncMailboxButton reason={mailbox.configured ? undefined : "Turn on Read the mailbox into Communication and set the shared mailbox in Setup › Connectors"} /> : null}
           </>
         }

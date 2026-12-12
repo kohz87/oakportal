@@ -5,7 +5,7 @@ import { firstParam } from "@/lib/url/first-param";
 import { findClientCompanyIds } from "@/server/acra/find-client-company-ids";
 import { getAcraSyncState } from "@/server/acra/get-acra-sync-state";
 import { hasAcraData } from "@/server/acra/has-acra-data";
-import { searchAcraEntities } from "@/server/acra/search-acra-entities";
+import { ACRA_SEARCH_LIMIT, searchAcraEntities } from "@/server/acra/search-acra-entities";
 import { AcraProspectDialog } from "./_components/AcraProspectDialog";
 import { AcraTable, type AcraRow } from "./_components/AcraTable";
 import { describeAcraSync } from "./_lib/describe-acra-sync";
@@ -23,7 +23,9 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const adding = (firstParam(raw.add) ?? "").trim().slice(0, 40);
   const ctx = await requireCtx();
   const syncState = await getAcraSyncState(ctx);
-  const found = await searchAcraEntities(ctx, { query });
+  const fetched = await searchAcraEntities(ctx, { query });
+  const more = fetched.length > ACRA_SEARCH_LIMIT;
+  const found = more ? fetched.slice(0, ACRA_SEARCH_LIMIT) : fetched;
   const clientIds = await findClientCompanyIds(ctx, found.map((row) => row.uen));
   const listHref = "/acra" + (query ? "?q=" + encodeURIComponent(query) : "");
   const rows: AcraRow[] = found.map((row) => {
@@ -62,6 +64,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           emptyText={!hasData ? "No ACRA data in Oakportal yet; sync comes after launch" : query ? "No ACRA entities match" : "No ACRA entities yet"}
           emptyHint={hasData && query ? "Try part of the name or the first digits of the UEN." : undefined}
         />
+        {more ? <p className="foot-note">Showing the first {ACRA_SEARCH_LIMIT} by name. Search by name or UEN to find others.</p> : null}
       </section>
       {prospect ? (
         <AcraProspectDialog
