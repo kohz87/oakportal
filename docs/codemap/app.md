@@ -358,7 +358,8 @@ src/app/(staff)/companies/[id]/_components/documents/category-label.test.ts — 
 src/app/(staff)/companies/[id]/_components/documents/category-label.ts — enum to label
 src/app/(staff)/companies/[id]/_components/documents/load-company-generated.ts — lists a company's generated documents by company name
 src/app/(staff)/companies/[id]/_components/documents/request-item-options.ts — checklist options and default message
-src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.ts — vault rows for the table, status in the vault's words (Approved, Split) with its pill tone
+src/app/(staff)/companies/[id]/_components/documents/to-vault-rows.test.ts — Tests that vault rows use the vault's status words
 src/app/(staff)/companies/[id]/_components/documents/RequestDocumentsForm.test.tsx — Checks Request documents with no contact links to adding one and says why Send is off
 src/app/(staff)/companies/[id]/_components/documents/due-date-example.test.ts — Checks the Due box example is two weeks after today
 src/app/(staff)/companies/[id]/_components/documents/due-date-example.ts — The example date shown in the Request documents Due box: a real future day, two weeks ahead

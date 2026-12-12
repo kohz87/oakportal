@@ -10,6 +10,7 @@ describe("auditActionTone", () => {
     expect(auditActionTone("COMPANY_UPDATED", "change")).toBe("blue");
     expect(auditActionTone("CONTACT_LINKED", "agent")).toBe("violet");
     expect(auditActionTone("SIGNED", "sign")).toBe("green");
+    expect(auditActionTone("ESIGNING_ENVELOPE_VOIDED", "sign")).toBe("grey");
     expect(auditActionTone("ENVELOPE_SENT", "sign")).toBe("violet");
     expect(auditActionTone("FORM_SUBMITTED", "change")).toBe("violet");
   });
