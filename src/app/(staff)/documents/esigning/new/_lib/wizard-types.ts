@@ -45,6 +45,10 @@ export interface WizardField {
   signerId: string;
   kind: FieldKind;
   rect: FieldRect;
+  // A checkbox must be ticked, or a text answer filled in, before the signer can sign.
+  required: boolean;
+  // The name the sender gave the field; empty means the name of its type.
+  label: string;
 }
 
 export interface WizardDelivery {

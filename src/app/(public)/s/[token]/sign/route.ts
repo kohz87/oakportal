@@ -1,4 +1,5 @@
 import { readCappedForm } from "@/lib/http/read-capped-form";
+import { FieldProblemsError } from "@/server/esigning/public/field-problems-error";
 import { submitSignature } from "@/server/esigning/public/submit-signature";
 import { allowLinkPost } from "../_lib/allow-link-post";
 import { clientInfo } from "../_lib/client-info";
@@ -39,6 +40,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     return redirectToLink(token, "signed");
   } catch (err) {
     // A failed attempt keeps the code session alive; the answers are kept in the browser (SignForm).
-    return redirectToLink(token, noticeForError(err), refreshedAccessHeaders(token, link));
+    const problems = err instanceof FieldProblemsError ? err.problems : [];
+    return redirectToLink(token, noticeForError(err), refreshedAccessHeaders(token, link), problems);
   }
 }

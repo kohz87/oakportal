@@ -46,6 +46,8 @@ export async function loadEnvelopeView(ctx: Ctx, envelopeId: string): Promise<En
       width: field.widthPercent,
       height: field.heightPercent,
       type: field.type,
+      required: field.required,
+      label: field.label,
     })),
     delivery: {
       deliveryMethod: view.deliveryMethod,

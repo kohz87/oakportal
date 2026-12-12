@@ -1,4 +1,5 @@
 import { PDFDocument, degrees, rgb } from "pdf-lib";
+import { fitTextBox } from "@/lib/esigning-fields/fit-text-box";
 import { createPdfFontSet, type FontReport } from "@/lib/pdf-fonts";
 import { mapViewToPage } from "./map-view-to-page";
 import { sanitizePdfText } from "./sanitize-pdf-text";
@@ -42,11 +43,12 @@ export async function stampSignedPdf(original: Uint8Array, placements: StampPlac
       page.drawImage(img, { x: at.x, y: at.y, width: w, height: h, rotate: turn });
       continue;
     }
-    const text = sanitizePdfText(p.text);
-    let size = Math.min(12, boxH * 0.6);
-    while (size > 6 && fonts.measure(text, size) > boxW - 4) size -= 0.5;
-    const at = view.toPage(left + 2, top + boxH - ((boxH - size) / 2 + size * 0.2));
-    fonts.draw(page, text, { x: at.x, y: at.y, size, color: rgb(0.05, 0.05, 0.2), rotate: turn });
+    // Wrapped and shrunk to the box. Text that cannot fit (saved before the signing check) still prints in full.
+    const layout = fitTextBox({ text: sanitizePdfText(p.text), width: boxW, height: boxH, measure: (t, s) => fonts.measure(t, s) });
+    for (const line of layout.lines) {
+      const at = view.toPage(left + line.x, top + line.baseline);
+      fonts.draw(page, line.text, { x: at.x, y: at.y, size: layout.size, color: rgb(0.05, 0.05, 0.2), rotate: turn });
+    }
   }
   return pdf.save();
 }

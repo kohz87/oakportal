@@ -13,5 +13,7 @@ export function fieldInputs(fields: readonly WizardField[]) {
     y: field.rect.y,
     width: field.rect.width,
     height: field.rect.height,
+    required: field.required,
+    label: field.label,
   }));
 }

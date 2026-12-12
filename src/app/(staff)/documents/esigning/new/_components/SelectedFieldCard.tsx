@@ -1,20 +1,27 @@
 "use client";
 
 import { Button, Card, Field, SelectInput } from "@/components/ui";
+import { signFieldLabel } from "@/app/(public)/s/[token]/_lib/sign-field-label";
 import { FIELD_PRESETS } from "../_lib/field-presets";
 import type { FieldKind, WizardField, WizardSigner } from "../_lib/wizard-types";
+import { FieldNameInput } from "./FieldNameInput";
+import { ToggleRow } from "./ToggleRow";
 
 export interface SelectedFieldCardProps {
   field: WizardField;
   signers: WizardSigner[];
   onSigner: (signerId: string) => void;
   onKind: (kind: FieldKind) => void;
+  // Typing changes the wizard's copy; commit saves it (on leaving the box or Enter).
+  onName: (label: string) => void;
+  onNameCommit: () => void;
+  onRequired: (required: boolean) => void;
   onDelete: () => void;
   onDone: () => void;
 }
 
-// The field that is selected: who it belongs to and what type it is, with delete and done.
-export function SelectedFieldCard({ field, signers, onSigner, onKind, onDelete, onDone }: SelectedFieldCardProps) {
+// The field that is selected: who it belongs to, its type, its name and (a checkbox) whether it must be ticked.
+export function SelectedFieldCard({ field, signers, onSigner, onKind, onName, onNameCommit, onRequired, onDelete, onDone }: SelectedFieldCardProps) {
   return (
     <Card title="Selected field">
       <Field label="Belongs to">
@@ -33,6 +40,10 @@ export function SelectedFieldCard({ field, signers, onSigner, onKind, onDelete, 
           options={FIELD_PRESETS.map((preset) => ({ value: preset.kind, label: preset.label }))}
         />
       </Field>
+      <Field label="Name">
+        <FieldNameInput key={field.key} value={field.label} placeholder={signFieldLabel(field.kind, null)} onName={onName} onCommit={onNameCommit} />
+      </Field>
+      {field.kind === "CHECKBOX" ? <ToggleRow checked={field.required} label="Must be ticked" onChange={onRequired} /> : null}
       <div className="acts">
         <Button variant="danger" size="sm" onClick={onDelete}>
           Delete field

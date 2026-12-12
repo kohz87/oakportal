@@ -11,13 +11,23 @@ export interface PlannedWrite {
   usesSignature: boolean;
 }
 
-export type FieldPlan = { ok: true; writes: PlannedWrite[] } | { ok: false; fieldErrors: Record<string, string[]> };
+export type FieldProblemWhy = "required" | "long" | "tick" | "signature" | "fit";
+
+export interface FieldProblem {
+  fieldId: string;
+  why: FieldProblemWhy;
+}
+
+export type FieldPlan =
+  | { ok: true; writes: PlannedWrite[] }
+  | { ok: false; fieldErrors: Record<string, string[]>; problems: FieldProblem[] };
 
 const MAX_TEXT = 500;
 const SIGNATURE_TYPES = new Set(["SIGNATURE", "INITIALS"]);
 
 // Turns the signer's inputs into one write per field. Signature and initials use the drawn image (usesSignature);
 // date-signed is set to today's date in Singapore format; text fields come from the form, and required ones must be filled.
+// A required checkbox must be ticked. A failed plan lists each wrong field with the reason.
 export function planFieldValues(
   fields: PlanField[],
   inputs: Record<string, string>,
@@ -26,9 +36,14 @@ export function planFieldValues(
 ): FieldPlan {
   const writes: PlannedWrite[] = [];
   const fieldErrors: Record<string, string[]> = {};
+  const problems: FieldProblem[] = [];
+  const refuse = (fieldId: string, why: FieldProblemWhy, message: string) => {
+    fieldErrors[fieldId] = [message];
+    problems.push({ fieldId, why });
+  };
   for (const field of fields) {
     if (SIGNATURE_TYPES.has(field.type)) {
-      if (!hasSignatureImage) fieldErrors[field.id] = ["Draw or type your signature."];
+      if (!hasSignatureImage) refuse(field.id, "signature", "Draw or type your signature.");
       writes.push({ fieldId: field.id, value: null, usesSignature: true });
       continue;
     }
@@ -38,19 +53,20 @@ export function planFieldValues(
     }
     const raw = (inputs[field.id] ?? "").trim();
     if (field.type === "CHECKBOX") {
-      writes.push({ fieldId: field.id, value: raw === "on" ? "on" : "", usesSignature: false });
+      if (field.required && raw !== "on") refuse(field.id, "tick", "Tick " + (field.label ?? "this box") + " to sign.");
+      else writes.push({ fieldId: field.id, value: raw === "on" ? "on" : "", usesSignature: false });
       continue;
     }
     if (raw.length > MAX_TEXT) {
-      fieldErrors[field.id] = ["Keep this under " + MAX_TEXT + " characters."];
+      refuse(field.id, "long", "Use up to " + MAX_TEXT + " characters.");
       continue;
     }
     if (field.required && raw === "") {
-      fieldErrors[field.id] = [(field.label ?? "This field") + " is required."];
+      refuse(field.id, "required", (field.label ?? "This field") + " is required.");
       continue;
     }
     writes.push({ fieldId: field.id, value: raw, usesSignature: false });
   }
-  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors, problems };
   return { ok: true, writes };
 }

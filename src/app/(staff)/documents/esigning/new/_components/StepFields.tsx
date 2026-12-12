@@ -5,7 +5,7 @@ import { Button } from "@/components/ui";
 import { envelopeFileUrl } from "../_lib/envelope-file-url";
 import { fieldPresetFor } from "../_lib/field-preset-for";
 import { placeField } from "../_lib/place-field";
-import { clampRect } from "../_lib/clamp-rect";
+import { changeFieldKind } from "../_lib/change-field-kind";
 import { fieldSummary } from "../_lib/field-summary";
 import { replaceField } from "../_lib/replace-field";
 import { signersForDocument } from "../_lib/signers-for-document";
@@ -83,6 +83,9 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
         onSigner={(signerId) => patchSelected({ signerId }, true)}
         onDelete={deleteSelected}
         onDone={() => ctl.update({ selectedFieldKey: null })}
+        kind={selected.kind}
+        required={selected.required}
+        onRequired={(required) => patchSelected({ required }, true)}
       />
     ) : null;
 
@@ -165,11 +168,10 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
             field={selected}
             signers={docSigners}
             onSigner={(signerId) => patchSelected({ signerId }, true)}
-            onKind={(kind) => {
-              const preset = fieldPresetFor(kind);
-              const rect = clampRect({ ...selected.rect, width: preset.width, height: preset.height }, preset.width, preset.height);
-              patchSelected({ kind, rect }, true);
-            }}
+            onKind={(kind) => patchSelected(changeFieldKind(selected, kind), true)}
+            onName={(label) => patchSelected({ label }, false)}
+            onNameCommit={() => setFields(state.fields, true)}
+            onRequired={(required) => patchSelected({ required }, true)}
             onDelete={deleteSelected}
             onDone={() => ctl.update({ selectedFieldKey: null })}
           />

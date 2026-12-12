@@ -9,6 +9,9 @@ describe("signFieldLabel", () => {
     expect(signFieldLabel("SIGNATURE", null)).toBe("Signature");
     expect(signFieldLabel("DATE_SIGNED", "  ")).toBe("Date signed");
   });
+  it("calls an unnamed tick box a confirmation", () => {
+    expect(signFieldLabel("CHECKBOX", null)).toBe("Confirmation");
+  });
   it("falls back to Field for an unknown kind", () => {
     expect(signFieldLabel("SOMETHING", null)).toBe("Field");
   });
