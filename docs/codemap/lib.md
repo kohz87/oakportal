@@ -437,7 +437,7 @@ src/middleware.ts — See Middleware
 
 ## src/lib/labels
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
-src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history)
+src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history); a voided envelope is grey
 src/lib/labels/audit-action-word.test.ts — tests for it
 src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label

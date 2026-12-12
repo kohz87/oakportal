@@ -15,22 +15,22 @@ const base: HomeItem = {
   dayKey: "2026-06-30",
   pill: null,
   scoreDrafted: false,
-  filing: { rule: "Annual general meeting (AGM)", periodKey: "FY2025", ruleCode: "SG_AGM" },
+  filing: { rule: "Annual general meeting (AGM)", periodKey: "FY2025", ruleCode: "SG_AGM_DUE" },
 };
 
 // The filing first, then for whom and when it is due, on the Home deadline rows and the Need a fix row.
 describe("deadlineRowText", () => {
   it("puts a late filing first, then for whom and when it was due", () => {
-    expect(deadlineRowText(base)).toEqual({ title: "Annual general meeting (AGM), FY 2025", context: "Kopi Lane Holdings · was due 30 Jun 2026" });
+    expect(deadlineRowText(base)).toEqual({ title: "AGM, FY 2025", context: "Was due 30 Jun 2026 · Kopi Lane Holdings" });
   });
 
   it("says Due for a filing this week", () => {
-    expect(deadlineRowText({ ...base, source: "week-deadline", dayKey: "2026-12-14" })!.context).toBe("Kopi Lane Holdings · due 14 Dec 2026");
+    expect(deadlineRowText({ ...base, source: "week-deadline", dayKey: "2026-12-14" })!.context).toBe("Due 14 Dec 2026 · Kopi Lane Holdings");
   });
 
   it("drops the period when there is none, and the company when there is none", () => {
-    const row = deadlineRowText({ ...base, companyName: null, filing: { rule: "Annual general meeting (AGM)", periodKey: null, ruleCode: "SG_AGM" } });
-    expect(row).toEqual({ title: "Annual general meeting (AGM)", context: "Was due 30 Jun 2026" });
+    const row = deadlineRowText({ ...base, companyName: null, filing: { rule: "Annual general meeting (AGM)", periodKey: null, ruleCode: "SG_AGM_DUE" } });
+    expect(row).toEqual({ title: "AGM", context: "Was due 30 Jun 2026" });
   });
 
   it("has no text for the folded Form C row or a row without a filing", () => {
@@ -41,7 +41,7 @@ describe("deadlineRowText", () => {
 
 describe("needAFixRow", () => {
   it("opens a late filing with the filing-first lines", () => {
-    expect(needAFixRow(base)).toEqual({ action: "Open", title: "Annual general meeting (AGM), FY 2025", context: "Kopi Lane Holdings · was due 30 Jun 2026" });
+    expect(needAFixRow(base)).toEqual({ action: "Open", title: "AGM, FY 2025", context: "Was due 30 Jun 2026 · Kopi Lane Holdings" });
   });
 
   it("fixes anything else with its own lines", () => {

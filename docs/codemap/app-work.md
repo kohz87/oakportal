@@ -10,7 +10,7 @@ src/app/(staff)/_home/HomeDayGroups.tsx — due-this-week rows, earliest day fir
 src/app/(staff)/_home/HomeGreeting.tsx — greeting heading and subtitle
 src/app/(staff)/_home/HomeItemRow.tsx — one card row: company mark, title and context (either can be overridden), Score tag, action link
 src/app/(staff)/_home/need-a-fix-row.ts — action label and the two lines of a More-that-need-a-fix row
-src/app/(staff)/_home/deadline-row-text.ts — the two lines of a deadline card row: the filing, then for whom and when it is due
+src/app/(staff)/_home/deadline-row-text.ts — the two lines of a deadline card row: the short filing name and period, then the date (Was due / Due) before the short company name
 src/app/(staff)/_home/deadline-card-rows.test.tsx — Tests that the Home cards render a deadline row filing first
 src/app/(staff)/_home/deadline-row-text.test.ts — Tests the filing-first lines of Home deadline rows and the Need a fix row
 src/app/(staff)/_home/HomeScoreOffStrip.tsx — Score is not connected strip with a link to Setup
@@ -117,7 +117,8 @@ src/app/(staff)/companies/[id]/_components/ServicesTab.tsx — Services tab; Nex
 src/app/(staff)/companies/[id]/_components/ServicesTab.test.tsx — Tests that the Services tab names the next step of an overdue deadline
 src/app/(staff)/companies/[id]/_components/SummaryActivityCard.tsx — overview Activity card
 src/app/(staff)/companies/[id]/_components/SummaryComplianceCard.tsx — Overview Compliance card; titles use short filing and period labels.
-src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card
+src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.tsx — overview Documents card; vault files show the vault's status words
+src/app/(staff)/companies/[id]/_components/SummaryDocumentsCard.test.tsx — Tests the card's vault status words
 src/app/(staff)/companies/[id]/_components/SummaryPeopleCard.tsx — overview People card
 src/app/(staff)/companies/[id]/_components/SummaryServicesCard.tsx — Overview Services card; sub reads cadence · next filing and its next step, the next filing in red when overdue.
 src/app/(staff)/companies/[id]/_components/next-deadline-text.ts — One service's next deadline in a line ("was due" when overdue), with the next step when it is not the filing

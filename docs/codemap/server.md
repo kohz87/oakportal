@@ -1075,7 +1075,10 @@ src/server/home/readable-file-title.test.ts — Tests for readableFileTitle
 src/server/home/load-home-data.ts — orchestrates the shared Home loading
 src/server/home/load-overdue-deadline-items.ts — overdue open deadlines (Start here), each with its next step and a link that opens it in the overdue list
 src/server/home/load-overdue-request-items.ts — overdue document requests as Home items
-src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here)
+src/server/home/load-overdue-task-items.test.ts — Tests the overdue task row's date-first line
+src/server/home/load-overdue-task-items.ts — my tasks due today or earlier (Start here), with a date-first line
+src/server/home/task-row-context.test.ts — Tests the task row's second line
+src/server/home/task-row-context.ts — second line of an overdue task row: Was due date · short company name
 src/server/home/load-pending-proposals.ts — proposals waiting for approval (Start here and For approval)
 src/server/home/load-week-deadline-items.ts — deadlines due this week, for my companies or all
 src/server/home/deadline-item-filing.test.ts — Tests that Home deadline rows carry their filing and keep the company-first title

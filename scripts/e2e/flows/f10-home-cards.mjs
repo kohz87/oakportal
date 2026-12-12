@@ -10,6 +10,6 @@ export async function f10HomeCards(page) {
   check(/For your approval/.test(text), "the For your approval card");
   check(/Due this week/.test(text), "the Due this week card");
   check(/Start here/.test(text), "the Start here card");
-  check(/Annual general meeting/.test(text), "a filing named under Need a fix");
+  check(/\bAGM, FY \d{4}/.test(text), "a filing named under Need a fix (short name and period)");
   return "Home cards present";
 }
