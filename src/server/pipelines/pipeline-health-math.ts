@@ -1,5 +1,6 @@
 import type { TaskStageStatus, TaskStatus } from "@/generated/prisma/client";
 import { MS_PER_DAY } from "@/lib/time/format-constants";
+import { pickCurrentStage } from "@/server/tasks/pick-current-stage";
 import { stageLimitKey } from "./stage-limit-key";
 import { toStoredDate } from "@/lib/deadlines/to-stored-date";
 
@@ -44,6 +45,17 @@ export function computePipelineHealth(input: {
   const open = new Map(input.tasks.filter((task) => !CLOSED_TASK.includes(task.status)).map((task) => [task.id, task]));
   const overdueTasks = [...open.values()].filter((task) => task.dueDate !== null && task.dueDate.getTime() < today).length;
   const groups = new Map<string, { name: string; position: number; taskIds: Set<string>; durations: number[] }>();
+  // A task counts once, at its current stage (the first one still open), as on the task board.
+  const byTask = new Map<string, { position: number; name: string; status: TaskStageStatus }[]>();
+  for (const stage of input.stages) {
+    if (!open.has(stage.taskId)) continue;
+    byTask.set(stage.taskId, [...(byTask.get(stage.taskId) ?? []), stage]);
+  }
+  const current = new Map<string, { position: number; name: string }>();
+  for (const [taskId, list] of byTask) {
+    const pick = pickCurrentStage(list);
+    if (pick && OPEN_STAGE.includes(pick.status)) current.set(taskId, pick);
+  }
   for (const stage of [...(input.groups ?? []).map((g) => ({ ...g, taskId: "", status: "SKIPPED" as TaskStageStatus, startedAt: null, completedAt: null })), ...input.stages]) {
     const key = stageLimitKey(stage.position, stage.name);
     let group = groups.get(key);
@@ -51,7 +63,8 @@ export function computePipelineHealth(input: {
       group = { name: stage.name, position: stage.position, taskIds: new Set<string>(), durations: [] };
       groups.set(key, group);
     }
-    if (open.has(stage.taskId) && OPEN_STAGE.includes(stage.status)) group.taskIds.add(stage.taskId);
+    const now = current.get(stage.taskId);
+    if (now && now.position === stage.position && now.name === stage.name) group.taskIds.add(stage.taskId);
     const { startedAt, completedAt } = stage;
     if (stage.status === "COMPLETED" && startedAt && completedAt && completedAt.getTime() >= windowStart) {
       group.durations.push((completedAt.getTime() - startedAt.getTime()) / MS_PER_DAY);

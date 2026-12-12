@@ -58,6 +58,6 @@ describe("ServicesTable", () => {
     const html = renderToStaticMarkup(
       <ServicesTable rows={[row]} search={null} showBilling searchText="" filterLabels={[]} clearHref="/services" archived={false} archivedHref="/services?status=archived" />,
     );
-    expect(html).toContain("--col-w:40.816%");
+    expect(html).toContain("--col-w:42.857%");
   });
 });

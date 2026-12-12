@@ -42,7 +42,7 @@ const COLUMNS: DataColumn<DeadlineTableRow>[] = [
 // The deadline table (mockup tools:false: no tools row, no column chooser).
 export function DeadlineTable({ rows, sort, empty, clearHref }: { rows: DeadlineTableRow[]; sort: DataTableSort; empty: EmptyDescription; clearHref: string }) {
   return (
-    <section className="card">
+    <section className="card dl-table">
       <DataTable
         columns={COLUMNS}
         rows={rows}

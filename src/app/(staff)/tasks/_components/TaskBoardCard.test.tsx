@@ -43,7 +43,9 @@ describe("TaskBoardCard", () => {
   });
 
   it("marks late work with a red Overdue pill", () => {
-    expect(renderCard(makeRow({ overdue: true }))).toContain("Overdue · 31 Oct 2026");
+    const html = renderCard(makeRow({ overdue: true }));
+    expect(html).toContain(">Overdue<");
+    expect(html).toContain("</span></span><span>31 Oct 2026</span>");
   });
 
   it("does not mark work that is not late", () => {

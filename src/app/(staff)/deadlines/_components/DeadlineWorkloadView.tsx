@@ -27,12 +27,12 @@ export function DeadlineWorkloadView({ data, search, empty, clearHref }: { data:
           // The table of this owner's open deadlines. The workload ignores status and dates, so the link sets Open and drops the dates.
           const href = deadlineHref(search, { view: "table", status: "OPEN", ownerId: owner.ownerId ?? NO_OWNER, from: undefined, to: undefined, page: 1, deadline: undefined });
           return (
-            <Link key={owner.ownerId ?? "unassigned"} href={href} className="wl-row" aria-label={"Show open deadlines: " + owner.ownerName + ", " + counts}>
+            <Link key={owner.ownerId ?? "unassigned"} href={href} className="wl-row">
               <span className="wl-head">
-                <b>{owner.ownerName}</b>
+                <b>{owner.ownerName}</b>{" "}
                 <span className="wl-count">{counts}</span>
               </span>
-              <div className="bar" role="img" aria-label={owner.ownerName + ": " + String(owner.open) + " open" + (overdue > 0 ? ", " + String(overdue) + " overdue" : "")}>
+              <div className="bar" aria-hidden="true">
                 <span className="wl-split" style={{ width: width + "%" }}>
                   {overdue > 0 ? <span className="wl-red" style={{ flexGrow: overdue }} /> : null}
                   {owner.open - overdue > 0 ? <span className="wl-rest" style={{ flexGrow: owner.open - overdue }} /> : null}
