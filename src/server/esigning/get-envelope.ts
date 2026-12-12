@@ -36,7 +36,7 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
       where: { envelopeId: envelope.id, removedAt: null },
       select: {
         id: true, name: true, email: true, address: true, contactId: true, officerId: true, role: true, type: true, signingOrder: true, signingGroup: true,
-        status: true, requiresAccessCode: true, accessCodeAttempts: true, accessMode: true, colorTag: true, accessTokenEncrypted: true,
+        status: true, requiresAccessCode: true, accessCodeAttempts: true, accessMode: true, colorTag: true, accessTokenEncrypted: true, sessionVersion: true,
         viewedAt: true, signedAt: true, declinedAt: true, declineReason: true,
       },
       orderBy: { createdAt: "asc" },

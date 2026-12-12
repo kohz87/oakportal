@@ -439,7 +439,7 @@ src/middleware.ts — See Middleware
 src/lib/labels/audit-action-tone.test.ts — Tests for audit-action-tone
 src/lib/labels/audit-action-tone.ts — Pill colour for an audit action (shared by company and contact history); a voided envelope is grey
 src/lib/labels/audit-action-word.test.ts — tests for it
-src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed")
+src/lib/labels/audit-action-word.ts — one-word audit pill verb in plain words with a capital ("Added", "Viewed"; a shown signing link reads "Shown")
 src/lib/labels/audit-channel-label.test.ts — Tests for audit-channel-label
 src/lib/labels/audit-channel-label.ts — Readable name for the channel an audit entry came through (the E-signing or Forms area names only a portal change)
 src/lib/labels/channel-label.test.ts — Tests for channel-label
@@ -468,7 +468,7 @@ src/lib/labels/stage-tone.test.ts — Tests for stage-tone
 src/lib/labels/stage-tone.ts — Pill colour for a company lifecycle stage
 src/lib/labels/dead-link-text.ts — One title and one sentence for every dead client link
 src/lib/labels/plain-audit-summary.test.ts — Tests for it
-src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them
+src/lib/labels/plain-audit-summary.ts — Turns audit summaries like "2 field(s)" and "to SHARE_LINK" into plain English, and rewrites old codes only in the fixed places services wrote them; an old "Copied the signing link" reads as shown to staff
 src/lib/labels/code-in-sentence.ts — A code as words inside a sentence (lower case, acronyms kept)
 src/lib/labels/code-label-map.ts — Plain words for codes humanizeEnum would read wrongly, and stored single-word codes
 src/lib/labels/code-label.test.ts — Tests for codeLabel, including every database enum value

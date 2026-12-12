@@ -14,6 +14,9 @@ describe("auditActionWord", () => {
     expect(auditActionWord("SAVE")).toBe("Saved");
     expect(auditActionWord("CHANGED")).toBe("Changed");
   });
+  it("calls a signing link shown to staff Shown, not Copied", () => {
+    expect(auditActionWord("ESIGNING_LINK_COPIED")).toBe("Shown");
+  });
   it("copes with an empty key", () => {
     expect(auditActionWord("")).toBe("");
   });

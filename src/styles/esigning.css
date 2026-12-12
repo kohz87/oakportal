@@ -125,3 +125,10 @@
 .esg-views-body .tools { flex-direction: column; align-items: stretch; }
 .esg-preview { flex-direction: column; align-items: flex-start; gap: 8px; }
 .esg-preview-access { font-size: 12.5px; color: var(--muted); }
+/* Signing links: a long signer name wraps the button under the name, and the manual-copy box takes its own full line. */
+.li.esg-link-row { flex-wrap: wrap; }
+.li.esg-link-row > * { max-width: 100%; }
+.btn.esg-copy-btn { height: auto; min-height: 38px; padding-block: 6px; white-space: normal; text-align: left; }
+.btn.sm.esg-copy-btn { min-height: 32px; }
+.esg-copy-manual { width: 100%; min-width: 0; }
+.li.esg-link-row > .esg-copy-manual { flex-basis: 100%; }

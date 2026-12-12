@@ -19,6 +19,8 @@ export interface MenuSigner {
 
 export interface EnvelopeMoreMenuProps {
   envelopeId: string;
+  /** How a link reaches a signer: "EMAIL" sends it, anything else is copied by staff. */
+  deliveryMethod: string;
   /** Every issued file (signed copy or certificate), with its version. */
   items: IssuedMenuItem[];
   /** The signers who have not signed yet; each gets its own items, labelled with the signer's name. */
@@ -27,7 +29,7 @@ export interface EnvelopeMoreMenuProps {
 
 // The one "…" in the envelope header: the issued files, and for each signer still to sign: send the reminder, fix the
 // email and resend, or unlock a signer who typed the access code wrong too many times (a resend does not lift that lock).
-export function EnvelopeMoreMenu({ envelopeId, items, signers }: EnvelopeMoreMenuProps) {
+export function EnvelopeMoreMenu({ envelopeId, deliveryMethod, items, signers }: EnvelopeMoreMenuProps) {
   const [remindState, remind] = useActionState(resendRecipientAction, IDLE_ESIGNING_STATE);
   const [unlockState, unlock] = useActionState(unlockRecipientAction, IDLE_ESIGNING_STATE);
   const [fixing, setFixing] = useState<MenuSigner | null>(null);
@@ -56,7 +58,8 @@ export function EnvelopeMoreMenu({ envelopeId, items, signers }: EnvelopeMoreMen
                   </button>
                 ) : null}
                 <button type="button" onClick={() => { close(); setFixing(signer); }}>
-                  Fix email and resend for {signer.name}
+                  {deliveryMethod === "EMAIL" && signer.canRemind ? "Fix email and resend for " : "Fix email for "}
+                  {signer.name}
                 </button>
                 {signer.locked ? (
                   <button type="button" onClick={() => { close(); run(unlock, signer.id); }}>
@@ -76,7 +79,10 @@ export function EnvelopeMoreMenu({ envelopeId, items, signers }: EnvelopeMoreMen
           onClose={() => setFixing(null)}
           envelopeId={envelopeId}
           recipientId={fixing.id}
+          name={fixing.name}
           currentEmail={fixing.email}
+          deliveryMethod={deliveryMethod}
+          waiting={fixing.canRemind}
         />
       ) : null}
     </>

@@ -9,6 +9,7 @@ import { getWorkspaceFirm } from "@/lib/workspace/get-workspace-firm";
 import { formatRelativeDate } from "@/lib/time/format";
 import { formatExpiryDate } from "@/app/(staff)/documents/forms/_lib/format-expiry-date";
 import { NotFoundError } from "@/lib/errors";
+import { resolveMailTransport } from "@/lib/mail/resolve-mail-transport";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
 import { LIVE_STATUSES } from "@/server/esigning/live-statuses";
@@ -27,6 +28,7 @@ import { SignersCard } from "./_components/SignersCard";
 import { SigningLinksCard } from "./_components/SigningLinksCard";
 import { VoidEnvelopeForm } from "./_components/VoidEnvelopeForm";
 import { draftSendBlock } from "./_lib/draft-send-block";
+import { envelopeLinkView } from "./_lib/envelope-link-view";
 import { issuedMenuItems } from "./_lib/issued-menu-items";
 import { signingOrderLabel } from "./_lib/signing-order-label";
 
@@ -53,9 +55,8 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
   const [firm, filings, sharePoint] = await Promise.all([getWorkspaceFirm(ctx.workspaceId), listEnvelopeFilings(ctx, envelope.id), loadSharePointConnector(ctx)]);
   const live = LIVE_STATUSES.includes(envelope.status);
-  const firstWaiting = envelope.recipients.find(
-    (recipient) => recipient.type === "SIGNER" && recipient.status !== "SIGNED" && recipient.status !== "DECLINED",
-  );
+  const transport = live && envelope.deliveryMethod === "EMAIL" ? await resolveMailTransport(ctx).catch(() => null) : null;
+  const { showCard, headerSigner, sendsBy } = envelopeLinkView(envelope, transport?.kind ?? null);
   const signedPdf = envelope.artifacts.find((a) => a.kind === "SIGNED_DOCUMENT" || a.kind === "DOCUMENT_WITH_CERTIFICATE" || a.kind === "PACKAGE_DOCUMENTS" || a.kind === "PACKAGE_DOCUMENTS_WITH_CERTIFICATE");
   const certificate = envelope.artifacts.find((a) => a.kind === "CERTIFICATE");
   const artifactHref = (id: string) => "/documents/esigning/" + envelope.id + "/artifacts/" + id + "/file";
@@ -86,8 +87,14 @@ export default async function Page({ params, searchParams }: PageProps) {
               </>
             ) : null}
             {live ? <SendReminderButton envelopeId={envelope.id} /> : null}
-            {live && firstWaiting ? (
-              <CopyLinkButton envelopeId={envelope.id} recipientId={firstWaiting.id} label="Copy signer link" size="md" />
+            {headerSigner ? (
+              <CopyLinkButton
+                key={headerSigner.id + ":" + headerSigner.sessionVersion}
+                envelopeId={envelope.id}
+                recipientId={headerSigner.id}
+                name={headerSigner.name}
+                size="md"
+              />
             ) : null}
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
             {envelope.status === "DECLINED" || envelope.status === "EXPIRED" ? (
@@ -108,6 +115,7 @@ export default async function Page({ params, searchParams }: PageProps) {
             ) : null}
             <EnvelopeMoreMenu
               envelopeId={envelope.id}
+              deliveryMethod={sendsBy}
               items={issuedMenuItems(envelope)}
               signers={
                 live
@@ -142,7 +150,7 @@ export default async function Page({ params, searchParams }: PageProps) {
           <DeliveryRulesCard envelope={envelope} filings={filings} sharePointOn={sharePoint !== null} />
         </div>
         <aside className="side-col">
-          {envelope.deliveryMethod === "SHARE_LINK" && live ? <SigningLinksCard envelope={envelope} /> : null}
+          {showCard ? <SigningLinksCard envelope={envelope} deliveryMethod={sendsBy} /> : null}
           <SignerPreviewCard envelope={envelope} firmName={firm.name || "Your firm"} />
           <AuditTrailCard envelope={envelope} />
         </aside>

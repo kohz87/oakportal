@@ -16,6 +16,9 @@ describe("auditActionLabel", () => {
   it("spells Finalized as the app does", () => {
     expect(auditActionLabel("DOCUMENT_FINALISED")).toBe("Finalized");
   });
+  it("calls a signing link shown to staff Shown, not Copied", () => {
+    expect(auditActionLabel("ESIGNING_LINK_COPIED")).toBe("Shown");
+  });
   it("falls back to the last word", () => {
     expect(auditActionLabel("SOMETHING_ODD")).toBe("Odd");
   });

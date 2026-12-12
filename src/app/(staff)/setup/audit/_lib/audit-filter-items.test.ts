@@ -31,6 +31,11 @@ describe("auditFilterItems", () => {
     ]);
   });
 
+  it("words a shown signing link as shown, not copied", () => {
+    const items = auditFilterItems(auditFilterSchema.parse({ action: "ESIGNING_LINK_COPIED" }));
+    expect(items.map((item) => item.label)).toEqual(["Action: Signing link shown to staff"]);
+  });
+
   it("drops only its own filter and the page from a chip's link", () => {
     const filter = auditFilterSchema.parse({
       actor: "Mei Ling",

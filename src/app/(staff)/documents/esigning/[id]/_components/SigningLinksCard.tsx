@@ -1,23 +1,35 @@
-import { Card, EmptyState, ListRow } from "@/components/ui";
+import { Card, EmptyState } from "@/components/ui";
 import type { EnvelopeView } from "../_lib/envelope-types";
-import { signingLinksEmptyText } from "../_lib/signing-links-empty-text";
-import { CopyLinkButton } from "./CopyLinkButton";
+import { signingLinkRowState } from "../_lib/signing-link-row-state";
+import { SigningLinkRow } from "./SigningLinkRow";
 
-// One Copy button per signer with a live link. Links are fetched only when copied.
-export function SigningLinksCard({ envelope }: { envelope: EnvelopeView }) {
-  const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER" && recipient.linkAvailable);
+// One row per signer, always, with what is true for each now. Links are fetched only when copied.
+export function SigningLinksCard({
+  envelope,
+  deliveryMethod,
+}: {
+  envelope: EnvelopeView;
+  /** How a link reaches a signer from this install (shown-delivery-method.ts). */
+  deliveryMethod: string;
+}) {
+  const signers = envelope.recipients.filter((recipient) => recipient.type === "SIGNER");
+  const subtitle =
+    deliveryMethod === "EMAIL"
+      ? "Signers get their link by email. Copy one to send it yourself"
+      : "Copy each link into WhatsApp, Teams, SMS or any chat";
   return (
-    <Card title="Signing links" subtitle="Copy each link into WhatsApp, Teams, SMS or any chat">
+    <Card title="Signing links" subtitle={subtitle}>
       {signers.length === 0 ? (
-        <EmptyState {...signingLinksEmptyText(envelope.recipients)} />
+        <EmptyState title="No signers" description="This envelope has no signers." />
       ) : (
         <div className="list">
           {signers.map((recipient) => (
-            <ListRow
+            <SigningLinkRow
               key={recipient.id}
-              title={recipient.name}
-              subtitle={recipient.role ?? "Signer"}
-              right={<CopyLinkButton envelopeId={envelope.id} recipientId={recipient.id} />}
+              envelopeId={envelope.id}
+              signer={{ id: recipient.id, name: recipient.name, role: recipient.role, sessionVersion: recipient.sessionVersion }}
+              row={signingLinkRowState(recipient, envelope.recipients, envelope.signingOrder)}
+              emailsLink={deliveryMethod === "EMAIL" && recipient.email !== null}
             />
           ))}
         </div>

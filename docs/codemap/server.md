@@ -426,6 +426,7 @@ src/server/esigning/build-signing-mail.ts — E-signing: build signing mail
 src/server/esigning/count-by-tab.ts — Counts for the five tabs from counts by status
 src/server/esigning/count-envelope-badges.ts — Envelopes waiting on a signer and envelopes needing attention, for the tab and dock badges
 src/server/esigning/create-envelope-draft.ts — E-signing: create envelope draft; a person or the prepare_envelope act
+src/server/esigning/deliver-signer-link.ts — Delivers one waiting signer's link and reports what really happened (emailed, maybe sent, failed, to share, not waiting)
 src/server/esigning/ensure-pdf-upload.ts — E-signing: ensure pdf upload
 src/server/esigning/envelope-draft-digest.ts — Fingerprint of everything a send depends on, to refuse an approved send of a changed draft
 src/server/esigning/envelope-status-label.ts — Wording of each envelope status, as the mockup shows it
@@ -437,13 +438,14 @@ src/server/esigning/find-send-problems.test.ts — test for the new problem.
 src/server/esigning/find-send-problems.ts — adds the ACCESS_CODE_EMAIL_REQUIRED problem.
 src/server/esigning/first-active-signers.test.ts — Tests for first active signers
 src/server/esigning/first-active-signers.ts — E-signing: first active signers
+src/server/esigning/fix-email-and-resend.ts — Corrects a signer's email then delivers the link; says whether the old link still works
 src/server/esigning/fix-recipient-email.ts — rotates the token, clears the access code and bumps the session version.
 src/server/esigning/generate-certificate-id.test.ts — Tests for generate certificate id
 src/server/esigning/generate-certificate-id.ts — Letters and digits without the look-alikes (0, O, 1, I, L)
 src/server/esigning/get-envelope-document-file.ts — The original PDF of one envelope document
-src/server/esigning/get-envelope.ts — each recipient carries accessCodeLocked
+src/server/esigning/get-envelope.ts — each recipient carries accessCodeLocked, linkAvailable and sessionVersion (never the link)
 src/server/esigning/get-issued-artifact-file.ts — The bytes of an issued artifact (signed PDF, certificate, package) for download
-src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`.
+src/server/esigning/get-recipient-link.ts — requires a person and `esigning:update`. Audits that the link was shown to staff.
 src/server/esigning/hash-signing-token.ts — SHA-256 hex of a link token: the only form used to look a link up
 src/server/esigning/is-envelope-tab.ts — E-signing: is envelope tab
 src/server/esigning/kept-text.ts — Trimmed text up to max characters

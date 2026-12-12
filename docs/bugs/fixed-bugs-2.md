@@ -28,7 +28,7 @@ How "already covered" was judged: the test was added in the fix commit or later,
 | 7 | Deadline tiles (Overdue, To be confirmed, Pending filing) did not equal the lists they open, and a row could show two statuses | 6c5344ac (76) | tests/integration/deadline-tiles-agree.test.ts ; src/app/(staff)/deadlines/_lib/deadline-status-view.test.ts ; src/lib/deadlines/deadline-needs-check.test.ts |
 | 8 | Home headline did not count every item that needs a fix | 6c5344ac (76) | src/server/home/need-fix-total.test.ts |
 | 9 | Vault files with no processing record were not counted and not shown as Pending review everywhere | 6c5344ac (76) | tests/integration/vault-status-agree.test.ts |
-| 10 | The signing links card disagreed with the signer state | 6c5344ac (76) | src/app/(staff)/documents/esigning/[id]/_lib/signing-links-empty-text.test.ts |
+| 10 | The signing links card disagreed with the signer state | 6c5344ac (76) | src/app/(staff)/documents/esigning/[id]/_lib/signing-link-row-state.test.ts |
 | 11 | Agreements worded the effective date in two ways | 6c5344ac (76) | src/app/(staff)/money/agreements/_lib/agreement-effective-text.test.ts |
 | 12 | Undo of a company stage change overwrote a newer change | dbfb8e78 (77) | tests/integration/company-stage-conflict.test.ts |
 | 13 | A task could be cancelled without a reason, and a cancelled task could not be reopened | dbfb8e78 (77) | tests/integration/task-cancel-reopen.test.ts ; src/server/tasks/task-transitions.test.ts |
