@@ -1,4 +1,5 @@
 import { answerInputName } from "./answer-input-name";
+import { clipAnswer } from "./clip-answer";
 import { fileInputName } from "./file-input-name";
 
 export interface RuleControl {
@@ -25,12 +26,12 @@ export function readRuleAnswers(
     if (named.length > 0) {
       let value: unknown;
       if (field.type === "MULTIPLE_CHOICE" && named.some((control) => control.type === "checkbox")) {
-        value = named.filter((control) => control.type === "checkbox" && control.checked).map((control) => control.value);
+        value = named.filter((control) => control.type === "checkbox" && control.checked).map((control) => clipAnswer(control.value));
       } else if (named.some((control) => control.type === "radio")) {
         const checked = named.find((control) => control.type === "radio" && control.checked);
-        value = checked ? checked.value : "";
+        value = checked ? clipAnswer(checked.value) : "";
       } else {
-        value = named[0].value;
+        value = clipAnswer(named[0].value);
       }
       const blank = value === "" || (Array.isArray(value) && value.length === 0);
       if (!(blank && kept.has(field.key))) answers[field.key] = value;

@@ -669,7 +669,7 @@ src/server/forms/parse-field-condition.ts — Reads the condition column: { fiel
 src/server/forms/pick-respondent.ts — The name of the respondent from the answers mapped to a name (or the company), and the email found from the questions
 src/server/forms/public/answer-input-name.ts — Input name for an answer
 src/server/forms/public/answers-from-form-data.test.ts — Tests for reading answers from a posted form
-src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices
+src/server/forms/public/answers-from-form-data.ts — Reads answers for the form's own questions, adding the always-ticked choices (trimmed like posted ones)
 src/server/forms/public/apply-field-rules.test.ts — Test: the browser rules hide and disable questions from what is entered
 src/server/forms/public/apply-field-rules.ts — Hides and disables the public form's questions whose rules fail (runs in the browser)
 src/server/forms/public/as-answer-record.ts — Stored answers as a record
@@ -713,7 +713,8 @@ src/server/forms/public/parse-form-notice.ts — Notice code from the query
 src/server/forms/public/public-form-view.ts — Types for a public question
 src/server/forms/public/relax-rule-fields.test.ts — Test: every question is kept and one with a rule is never browser-required
 src/server/forms/public/relax-rule-fields.ts — Every question for a page, with those a rule affects not browser-required
-src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules (runs in the browser)
+src/server/forms/public/read-rule-answers.ts — Reads the answers from the rendered controls for the rules, trimmed like the server (runs in the browser)
+src/server/forms/public/read-rule-answers.test.ts — Test: typed text is trimmed like the server before rules run
 src/server/forms/public/read-attached-uploads.ts — Reads files attached to a post
 src/server/forms/public/resolve-contact-link-token.ts — RAW read: contact link by token hash, ids only
 src/server/forms/public/resolve-draft-token.ts — RAW read: draft by token hash, ids only

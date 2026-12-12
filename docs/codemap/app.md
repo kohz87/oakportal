@@ -999,8 +999,8 @@ src/app/(staff)/documents/forms/[id]/responses/[rid]/pdf/route.ts — GET: PDF o
 
 ## src/app/(staff)/documents/forms/_components
 src/app/(staff)/documents/forms/_components/CopyLinkButton.tsx — Copies a link to the clipboard and says so on the button for a moment
-src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts, description, and when it was made and last changed
-src/app/(staff)/documents/forms/_components/FormListCard.test.tsx — Test: the "N new" pill, the description and the created date
+src/app/(staff)/documents/forms/_components/FormListCard.tsx — One form in the forms list: status, counts (completion only once there are responses), description, and when it was made and last changed
+src/app/(staff)/documents/forms/_components/FormListCard.test.tsx — Test: the "N new" pill, the description, the created date and no completion pill for 0 responses
 src/app/(staff)/documents/forms/_components/FormStatusTabs.tsx — The All / Draft / Published / Archived switch above the forms list
 src/app/(staff)/documents/forms/_components/FormTabNav.tsx — The tab row on a form page
 src/app/(staff)/documents/forms/_components/FormsSideColumn.test.tsx — Test: both side cards say they cover all forms
@@ -1031,7 +1031,7 @@ src/app/(staff)/documents/forms/_lib/read-lines.ts — One choice per line
 src/app/(staff)/documents/forms/_lib/read-tab.ts — Tab from the URL
 src/app/(staff)/documents/forms/_lib/read-text.ts — Trimmed form text
 src/app/(staff)/documents/forms/_lib/response-company-label.test.ts — test for the response company cell
-src/app/(staff)/documents/forms/_lib/response-company-label.ts — Company cell of a response: linked, typed but not on file, or not linked yet
+src/app/(staff)/documents/forms/_lib/response-company-label.ts — Company cell of a response: linked, typed but not linked to a company, or not linked yet
 src/app/(staff)/documents/forms/_lib/response-status-tone.ts — Response status tones
 src/app/(staff)/documents/forms/_lib/revalidate-forms.ts — Revalidates forms paths
 src/app/(staff)/documents/forms/_lib/format-expiry-date.ts — formats link expiry as "15 Dec 2026"
