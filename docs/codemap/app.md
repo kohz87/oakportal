@@ -1317,7 +1317,7 @@ src/app/(staff)/documents/vault/upload/_components/UploadChoiceChips.tsx — mer
 src/app/(staff)/documents/vault/upload/_components/VaultDropZone.tsx — drop zone and file picker
 src/app/(staff)/documents/vault/upload/_components/VaultFileRow.tsx — one file with progress and outcome
 src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.tsx — files send on pick; opens on the given company; Reading menu on the Extraction card
-src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.test.tsx — Tests that the panel opens on the given company
+src/app/(staff)/documents/vault/upload/_components/VaultUploadPanel.test.tsx — Tests that the panel opens on the given company and offers the no-AI box only with a model
 src/app/(staff)/documents/vault/upload/_components/UploadReadingMenu.tsx — "…" menu on the Extraction card with the Reading select
 
 ## src/app/(staff)/documents/vault/upload/_lib

@@ -19,4 +19,11 @@ describe("VaultUploadPanel", () => {
     expect(html).toContain('name="companyId" value="c1"');
     expect(html).toContain('value="Kopi Lane Holdings Pte. Ltd."');
   });
+
+  it("offers Upload without AI extraction only when a model is set up", () => {
+    const render = (models: unknown[]) =>
+      renderToStaticMarkup(<VaultUploadPanel companies={[]} categories={[]} models={{ models } as never} />);
+    expect(render(["model-one"])).toContain("Upload without AI extraction");
+    expect(render([])).not.toContain("Upload without AI extraction");
+  });
 });
