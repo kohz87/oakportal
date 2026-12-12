@@ -37,7 +37,7 @@ describe("ScheduleCard", () => {
 
   it("says links shared by hand get no reminder emails, with no reminder rows", () => {
     const html = renderToStaticMarkup(<ScheduleCard {...base} shared every={null} before={null} />);
-    expect(html).toContain("Links you share get no reminder emails.");
+    expect(html).toContain("Manual link: no reminder emails are sent.");
     expect(html).not.toContain("Next reminder");
     expect(html).not.toContain("Last reminder");
   });

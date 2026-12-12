@@ -75,7 +75,7 @@ export async function prepareAgentEnvelope(ctx: Ctx, input: unknown): Promise<Pr
           contactId: recipient.contactId,
           role: "Signer",
           order: index + 1,
-          requiresAccessCode: true,
+          requiresAccessCode: false,
           documentIds,
         })),
         // The list replaces every recipient, so the CC copies the draft started with are passed on.

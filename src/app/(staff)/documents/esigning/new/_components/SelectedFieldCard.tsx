@@ -17,11 +17,14 @@ export interface SelectedFieldCardProps {
   onNameCommit: () => void;
   onRequired: (required: boolean) => void;
   onDelete: () => void;
+  onDuplicate: () => void;
+  // Given when the document has more than one page.
+  onCopyToAll?: () => void;
   onDone: () => void;
 }
 
 // The field that is selected: who it belongs to, its type, its name and (a checkbox) whether it must be ticked.
-export function SelectedFieldCard({ field, signers, onSigner, onKind, onName, onNameCommit, onRequired, onDelete, onDone }: SelectedFieldCardProps) {
+export function SelectedFieldCard({ field, signers, onSigner, onKind, onName, onNameCommit, onRequired, onDelete, onDuplicate, onCopyToAll, onDone }: SelectedFieldCardProps) {
   return (
     <Card title="Selected field">
       <Field label="Belongs to">
@@ -44,6 +47,16 @@ export function SelectedFieldCard({ field, signers, onSigner, onKind, onName, on
         <FieldNameInput key={field.key} value={field.label} placeholder={signFieldLabel(field.kind, null)} onName={onName} onCommit={onNameCommit} />
       </Field>
       {field.kind === "CHECKBOX" ? <ToggleRow checked={field.required} label="Must be ticked" onChange={onRequired} /> : null}
+      <div className="acts">
+        <Button size="sm" title="Duplicate (Ctrl+D)" onClick={onDuplicate}>
+          Duplicate
+        </Button>
+        {onCopyToAll ? (
+          <Button size="sm" onClick={onCopyToAll}>
+            Copy to all pages
+          </Button>
+        ) : null}
+      </div>
       <div className="acts">
         <Button variant="danger" size="sm" onClick={onDelete}>
           Delete field

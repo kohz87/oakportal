@@ -1,6 +1,7 @@
 import { getEncryptionKey } from "@/lib/crypto/encryption-key";
 import { getScopedDb } from "@/lib/db/scoped";
 import { readStoredFile } from "@/lib/storage/read-file";
+import { loadCompletedFiles } from "../load-completed-files";
 import { checkDownloadSignature } from "./check-download-signature";
 import { certificateCtx } from "./public-ctx-for-certificate";
 import { resolveCertificateById } from "./resolve-certificate-by-id";
@@ -25,7 +26,10 @@ export async function readSignedDownload(input: {
   if (!link) return null;
   const ctx = certificateCtx(link.workspaceId, link.envelopeId);
   const scoped = getScopedDb(ctx);
-  const envelope = await scoped.esigningEnvelope.findFirst({ where: { id: link.envelopeId }, select: { currentArtifactVersion: true } });
+  const envelope = await scoped.esigningEnvelope.findFirst({
+    where: { id: link.envelopeId },
+    select: { id: true, certificateId: true, currentArtifactVersion: true, pdfGenerationStatus: true },
+  });
   if (!envelope || envelope.currentArtifactVersion === null) return null;
   const artifact = await scoped.esigningIssuedArtifact.findFirst({
     where: { id: input.artifactId, envelopeId: link.envelopeId, version: envelope.currentArtifactVersion },
@@ -33,5 +37,8 @@ export async function readSignedDownload(input: {
   });
   if (!artifact) return null;
   const { file, bytes } = await readStoredFile(ctx, artifact.storedFileId);
-  return { name: file.name, type: file.mimeType, bytes };
+  // Under the name the mail, the envelope page and the zip give it, so two files with one name stay apart.
+  const listed = await loadCompletedFiles(ctx, envelope);
+  const match = [...listed.documents, ...(listed.certificate ? [listed.certificate] : []), ...listed.others].find((entry) => entry.artifactId === input.artifactId);
+  return { name: match?.name ?? file.name, type: file.mimeType, bytes };
 }

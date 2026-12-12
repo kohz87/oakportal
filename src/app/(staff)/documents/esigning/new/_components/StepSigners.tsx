@@ -1,5 +1,6 @@
 "use client";
 
+import { countNoun } from "@/lib/labels/count-noun";
 import { useState } from "react";
 import { Card, ConfirmDialog } from "@/components/ui";
 import type { SignerInput } from "../_lib/add-signer";
@@ -47,7 +48,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
   return (
     <div className="row">
       <div className="grow esg-col">
-        <Card title="Signers" subtitle={state.signers.length + " added"}>
+        <Card id="wizard-signers" title="Signers" subtitle={state.signers.length + " added"}>
           <SignerOrderControl value={state.order} onChange={(order) => ctl.update({ order })} />
           <SignerList
             signers={state.signers}
@@ -101,7 +102,7 @@ export function StepSigners({ ctl }: { ctl: WizardControls }) {
           setRemoving(null);
         }}
       >
-        <p className="mut">{(count === 1 ? "The field placed for this signer is" : "The " + count + " fields placed for this signer are") + " removed too."}</p>
+        <p className="mut">{(count === 1 ? "The field placed for this signer is" : "The " + countNoun(count, "field") + " placed for this signer are") + " removed too."}</p>
       </ConfirmDialog>
     </div>
   );

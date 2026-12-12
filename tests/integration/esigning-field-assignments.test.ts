@@ -220,6 +220,17 @@ describe("signers and their fields", () => {
     expect(await rowsFor(draft.envelopeId, draft.ravi)).toEqual([draft.docA, draft.docB].sort());
   });
 
+  // In the wizard every signer stays on every document: what a signer happens to have a field on never narrows auto-place.
+  it("auto-place adds every signer to every document, also one who had a field on one document only", async () => {
+    const draft = await makeDraft();
+    await setEnvelopeFields(ctx, { envelopeId: draft.envelopeId, fields: [field(draft.mei, draft.docA)] });
+    expect(await rowsFor(draft.envelopeId, draft.mei)).toEqual([draft.docA]);
+    await autoPlaceSignatureFields(ctx, { envelopeId: draft.envelopeId });
+    for (const recipientId of [draft.mei, draft.ravi]) {
+      expect(await rowsFor(draft.envelopeId, recipientId)).toEqual([draft.docA, draft.docB].sort());
+    }
+  });
+
   it("a signer with only a date field on one document can sign it, and the envelope completes", async () => {
     const draft = await makeDraft();
     // Signing in any order, so both links exist at once.

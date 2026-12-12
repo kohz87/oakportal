@@ -9,7 +9,7 @@ import { DeliveryMethodCard } from "./DeliveryMethodCard";
 import { RemindersCard } from "./RemindersCard";
 import type { WizardControls } from "./wizard-controls";
 
-// Step 4: how signers get the envelope, access and expiry, reminders, and completion options.
+// Step 4: how signers get the envelope, access and expiry, reminders, who gets each document, and completion options. The CC list is edited on step 2.
 export function StepDelivery({ ctl }: { ctl: WizardControls }) {
   const { state, pickers } = ctl;
   const delivery = state.delivery;

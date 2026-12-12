@@ -45,13 +45,12 @@ export interface EnvelopeViewDelivery {
   emailMessage: string | null;
   expiryDays: number | null;
   expiresAt: Date | null;
-  remindBeforeExpiry: boolean;
+  remindBeforeDays: number | null;
   remindersEnabled: boolean;
   reminderEveryDays: number | null;
   reminderMaxCount: number | null;
   notifySignersOnCompletion: boolean;
   copyCcOnCompletion: boolean;
-  attachCertificate: boolean;
   saveToSharePoint: boolean;
 }
 

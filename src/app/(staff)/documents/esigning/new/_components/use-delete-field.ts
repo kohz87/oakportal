@@ -13,11 +13,11 @@ export function useDeleteField(ctl: WizardControls): () => void {
     latest.current = ctl;
   });
   return () => {
-    const { state } = latest.current;
-    const index = state.fields.findIndex((field) => field.key === state.selectedFieldKey);
-    const removed = state.fields[index];
+    const fields = latest.current.latestFields();
+    const index = fields.findIndex((field) => field.key === latest.current.state.selectedFieldKey);
+    const removed = fields[index];
     if (!removed) return;
-    ctl.setFields(removeField(state.fields, removed.key), true);
+    ctl.setFields(removeField(fields, removed.key), true);
     ctl.update({ selectedFieldKey: null });
     toast("Field deleted", {
       key: "wizard-field-deleted",

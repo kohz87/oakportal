@@ -17,11 +17,17 @@ import { signedCopyName } from "./signed-copy-name";
 // what signing adds to the document. An estimate: the mail itself is sized from the real files.
 export const CERTIFICATE_PAGES_ALLOWANCE_BYTES = 128 * 1024;
 
+/** One thing a person gets; documents are listed one to a line under it. */
+export interface OutboundLine {
+  text: string;
+  documents?: string[];
+}
+
 export interface OutboundPerson {
   key: string;
   name: string;
   address: string;
-  receives: string[];
+  receives: OutboundLine[];
   previews: { label: string; subject: string; text: string }[];
 }
 
@@ -120,23 +126,23 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     const linked = buildCompletionMail({ ...wording, attached: [], links, tooLarge, linksUnavailable, linksExpireDays: DOWNLOAD_DAYS, isSender: copy.isSender });
     return { mail: linked, tooLarge };
   };
-  const completionLines = (copy: CompletionCopy | undefined): string[] => {
-    if (!copy) return ["Nothing on completion"];
-    const lines: string[] = [];
+  const completionLines = (copy: CompletionCopy | undefined): OutboundLine[] => {
+    if (!copy) return [{ text: "Nothing on completion" }];
+    const lines: OutboundLine[] = [];
     const names = namesOf(copy.documentIds);
-    if (names.length > 0) lines.push("On completion: " + names.join(", "));
+    if (names.length > 0) lines.push({ text: "On completion", documents: names });
     const { tooLarge } = completionMail(copy);
     const certificate =
       names.length === 0 ? "Certificate of completion" : "Certificate of completion as the last pages" + (names.length === 1 ? "" : " of each");
-    lines.push(tooLarge ? certificate : certificate + ", attached");
+    lines.push({ text: tooLarge ? certificate : certificate + ", attached" });
     if (tooLarge) {
-      lines.push(
-        linksUnavailable
+      lines.push({
+        text: linksUnavailable
           ? "Too large to attach, and no links can be made: no public address is set up"
           : "Too large to attach: sent as download links",
-      );
+      });
     }
-    if (copy.isSender) lines.push("As the sender: every document");
+    if (copy.isSender) lines.push({ text: "As the sender: every document" });
     return lines;
   };
 
@@ -150,44 +156,58 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
     return [{ label: "Completion", subject: mail.subject, text: mail.text }];
   };
 
-  const people: OutboundPerson[] = active.map((recipient) => {
-    const isSigner = recipient.type === "SIGNER";
+  // What a signer gets before completion, and the invitation that carries it.
+  const signerPart = (recipient: (typeof active)[number]): { receives: OutboundLine[]; previews: OutboundPerson["previews"] } => {
     const email = recipient.email?.trim() ?? "";
     const hasEmail = email !== "";
-    const missing = emailed ? "No email address: add one before sending" : "Link you share";
-    const address = hasEmail ? email : isSigner ? missing : "No email address";
-    const receives: string[] = [];
+    const now = firstIds.has(recipient.id);
+    const receives: OutboundLine[] = [];
     const previews: OutboundPerson["previews"] = [];
-    if (isSigner) {
-      const now = firstIds.has(recipient.id);
-      if (emailed && hasEmail) receives.push(now ? "Invitation email now" : "Invitation email when it is their turn");
-      else if (!emailed) receives.push(now ? "Link you share, now" : "Link you share, when it is their turn");
-      if (recipient.requiresAccessCode && hasEmail) receives.push("One-time code by email when they open the link");
-      const signs = namesOf(input.assignments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId));
-      if (signs.length > 0) receives.push("Signs: " + signs.join(", "));
-      if (emailed && hasEmail) {
-        const mail = {
-          title: envelope.title,
-          recipientName: recipient.name,
-          link: PLACEHOLDER_LINK,
-          expiresAt: envelope.expiresAt,
-          sender,
-          subject: envelope.emailSubject,
-          message: envelope.message,
-        };
-        const invite = now ? buildInvitationMail(mail) : buildYourTurnMail(mail);
-        previews.push({ label: now ? "Invitation" : "Your turn", subject: invite.subject, text: invite.text });
-      }
+    if (emailed && hasEmail) receives.push({ text: now ? "Invitation email now" : "Invitation email when it is their turn" });
+    else if (!emailed) receives.push({ text: now ? "Manual link, now" : "Manual link, when it is their turn" });
+    if (recipient.requiresAccessCode && hasEmail) receives.push({ text: "One-time code by email when they open the link" });
+    const signs = namesOf(input.assignments.filter((row) => row.recipientId === recipient.id).map((row) => row.documentId));
+    if (signs.length > 0) receives.push({ text: "Signs", documents: signs });
+    if (emailed && hasEmail) {
+      const mail = {
+        title: envelope.title,
+        recipientName: recipient.name,
+        link: PLACEHOLDER_LINK,
+        expiresAt: envelope.expiresAt,
+        sender,
+        subject: envelope.emailSubject,
+        message: envelope.message,
+      };
+      const invite = now ? buildInvitationMail(mail) : buildYourTurnMail(mail);
+      previews.push({ label: now ? "Invitation" : "Your turn", subject: invite.subject, text: invite.text });
     }
-    const copy = copyFor(recipient.email);
-    receives.push(...completionLines(copy));
+    return { receives, previews };
+  };
+
+  // One row for each address: a person who is a signer, in CC and the sender is listed once, as the signer.
+  const byAddress = new Map<string, typeof active>();
+  for (const recipient of active) {
+    const key = recipient.email?.trim() ? keyOf(recipient.email) : "id:" + recipient.id;
+    byAddress.set(key, [...(byAddress.get(key) ?? []), recipient]);
+  }
+
+  const people: OutboundPerson[] = [...byAddress.values()].map((members) => {
+    const ordered = [...members].sort((a, b) => Number(b.type === "SIGNER") - Number(a.type === "SIGNER"));
+    const main = ordered[0]!;
+    const email = main.email?.trim() ?? "";
+    const missing = emailed ? "No email address: add one before sending" : "Manual link";
+    const address = email !== "" ? email : main.type === "SIGNER" ? missing : "No email address";
+    const parts = ordered.filter((recipient) => recipient.type === "SIGNER").map(signerPart);
+    const copy = copyFor(main.email);
+    const lines = [...parts.flatMap((part) => part.receives), ...completionLines(copy)];
     const names = copy?.names ?? [];
     if (names.length > 1) {
       const joined = names.length === 2 ? names.join(" and ") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
-      receives.push("One email for " + joined + (names.length === 2 ? ", with both sets of documents" : ", with all of their documents"));
+      lines.push({ text: "One email for " + joined + (names.length === 2 ? ", with both sets of documents" : ", with all of their documents") });
     }
-    if (copy) previews.push(...completionPreview(copy));
-    return { key: recipient.id, name: recipient.name, address, receives, previews };
+    const receives = [...new Map(lines.map((line) => [JSON.stringify(line), line])).values()];
+    const previews = [...parts.flatMap((part) => part.previews), ...(copy ? completionPreview(copy) : [])];
+    return { key: main.id, name: [...new Set(ordered.map((recipient) => recipient.name))].join(" and "), address, receives, previews };
   });
 
   // Extra completion addresses and a sender who belong to nobody on the envelope get a row of their own.
@@ -201,6 +221,10 @@ export function buildOutboundPlan(input: OutboundPlanInput): OutboundPerson[] {
       receives: completionLines(copy),
       previews: completionPreview(copy),
     });
+  }
+  // The sender is always listed, also when there is no address to send their copy to.
+  if (!input.senderPerson) {
+    people.push({ key: "sender", name: "You, the sender", address: "No usable email address", receives: [{ text: "No copy by email" }], previews: [] });
   }
   return people;
 }

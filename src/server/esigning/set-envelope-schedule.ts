@@ -44,7 +44,7 @@ export async function setEnvelopeSchedule(ctx: Ctx, input: unknown): Promise<{ o
   const before = expiryChanged && newExpiry === null && emailed ? null : kept;
   const beforeChanged = before !== envelope.expiryWarningDays;
   if ((everyChanged || beforeChanged) && !emailed) {
-    throw new ValidationError("Links you share get no reminder emails.");
+    throw new ValidationError("Manual link: no reminder emails are sent.");
   }
   const remindersChanged = everyChanged || beforeChanged;
   if (!expiryChanged && !remindersChanged) return { ok: true, changed: false };

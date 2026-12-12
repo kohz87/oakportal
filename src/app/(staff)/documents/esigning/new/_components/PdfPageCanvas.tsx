@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { renderPdfPage } from "./render-pdf-page";
 
+// Zoomed pages are drawn up to this width, so they stay sharp.
+const MAX_DRAW_WIDTH = 1600;
+
 export interface PdfPageCanvasProps {
   src: string;
   pageNumber: number;
@@ -20,6 +23,8 @@ export function PdfPageCanvas({ src, pageNumber, onPageSize }: PdfPageCanvasProp
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // The page drawn last, so another page shows that it is loading.
+  const [drawn, setDrawn] = useState<string | null>(null);
 
   useEffect(() => {
     const element = wrapRef.current;
@@ -35,15 +40,18 @@ export function PdfPageCanvas({ src, pageNumber, onPageSize }: PdfPageCanvasProp
     const canvas = canvasRef.current;
     if (!canvas || width <= 0) return;
     let active = true;
-    const job = renderPdfPage(src, pageNumber, canvas, Math.min(width, 900));
+    const job = renderPdfPage(src, pageNumber, canvas, Math.min(width, MAX_DRAW_WIDTH));
     job.done.then(
       (size) => {
         if (!active) return;
         setError(null);
+        setDrawn(src + " " + pageNumber);
         if (size) sizeRef.current?.(size);
       },
       () => {
-        if (active) setError("This page could not be drawn. Download the PDF instead.");
+        if (!active) return;
+        setError("This page could not be drawn. Download the PDF instead.");
+        setDrawn(src + " " + pageNumber);
       },
     );
     return () => {
@@ -53,8 +61,9 @@ export function PdfPageCanvas({ src, pageNumber, onPageSize }: PdfPageCanvasProp
   }, [src, pageNumber, width]);
 
   return (
-    <div ref={wrapRef} className="esg-fill">
-      {error ? <p role="alert" className="form-error full">{error}</p> : null}
+    <div ref={wrapRef} className="esg-fill esg-pdf">
+      {error && drawn === src + " " + pageNumber ? <p role="alert" className="form-error esg-draw-error">{error}</p> : null}
+      {drawn !== src + " " + pageNumber ? <p role="status" className="esg-drawing">Drawing the page…</p> : null}
       <canvas ref={canvasRef} aria-label={"Page " + pageNumber} className="esg-canvas" />
     </div>
   );

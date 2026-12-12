@@ -1,6 +1,8 @@
 "use client";
 
 import { Card, Field, SelectInput } from "@/components/ui";
+import { REMIND_BEFORE_DAYS, REMIND_EVERY_DAYS } from "@/server/esigning/reminder-day-choices";
+import { scheduleDayOptions } from "../../[id]/_lib/schedule-day-options";
 import type { WizardDelivery } from "../_lib/wizard-types";
 import { ToggleRow } from "./ToggleRow";
 
@@ -9,68 +11,65 @@ export interface RemindersCardProps {
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
-// Optional reminders, off by default. They go by email to signers who have not signed yet.
+// The days offered when the reminder before expiry is switched on.
+const FIRST_BEFORE_DAYS = 2;
+
+// Two optional reminders, both off by default and independent of each other: regular ones, and one before the link
+// expires. Both go by email to signers who have not signed yet.
 export function RemindersCard({ delivery, onChange }: RemindersCardProps) {
+  const neverExpires = delivery.expiryDays === 0;
+  const before = neverExpires ? null : delivery.remindBeforeDays;
   return (
-    <Card title="Automatic reminders" subtitle="Optional">
+    <Card title="Reminders" subtitle="Optional. By email to signers who have not signed yet">
+      {delivery.method === "link" ? <p className="foot-note esg-amber">Manual link: no reminder emails are sent.</p> : null}
       <ToggleRow
         checked={delivery.remindersOn}
         label="Send reminders automatically"
-        detail={
-          delivery.method === "link"
-            ? "Links you share yourself get no reminder emails."
-            : "By email to signers who have not signed yet. Stops when they sign or decline"
-        }
+        detail="Stops when they sign or decline"
         onChange={(remindersOn) => onChange({ remindersOn })}
       />
       {delivery.remindersOn ? (
-        <>
-          <div className="grid esg-gap-12">
-            <Field label="Remind every">
-              <SelectInput
-                value={String(delivery.everyDays)}
-                onChange={(event) => onChange({ everyDays: Number(event.currentTarget.value) })}
-                options={[
-                  { value: "1", label: "1 day" },
-                  { value: "2", label: "2 days" },
-                  { value: "3", label: "3 days" },
-                  { value: "7", label: "7 days" },
-                ]}
-              />
-            </Field>
-            <Field label="Stop after">
-              <SelectInput
-                value={String(delivery.maxReminders)}
-                onChange={(event) => onChange({ maxReminders: Number(event.currentTarget.value) })}
-                options={[
-                  { value: "3", label: "3 reminders" },
-                  { value: "5", label: "5 reminders" },
-                  { value: "10", label: "10 reminders" },
-                ]}
-              />
-            </Field>
-          </div>
-          <ToggleRow
-            checked={delivery.remindBeforeExpiry}
-            label="Also remind 2 days before the link expires"
-            detail={
-              delivery.method === "link"
-                ? "Links you share yourself get no reminder emails, so this sends nothing."
-                : delivery.expiryDays === 0
-                  ? "No expiry is set, so this sends nothing."
-                  : "Only with automatic reminders on and an expiry set. One per signer, even after the limit is reached."
-            }
-            onChange={(remindBeforeExpiry) => onChange({ remindBeforeExpiry })}
+        <div className="grid esg-gap-12">
+          <Field label="Remind every">
+            <SelectInput
+              value={String(delivery.everyDays)}
+              onChange={(event) => onChange({ everyDays: Number(event.currentTarget.value) })}
+              // Without the "Off" choice: the switch above turns it off.
+              options={scheduleDayOptions(REMIND_EVERY_DAYS, delivery.everyDays).slice(1)}
+            />
+          </Field>
+          <Field label="Stop after">
+            <SelectInput
+              value={String(delivery.maxReminders)}
+              onChange={(event) => onChange({ maxReminders: Number(event.currentTarget.value) })}
+              options={[
+                { value: "3", label: "3 reminders" },
+                { value: "5", label: "5 reminders" },
+                { value: "10", label: "10 reminders" },
+              ]}
+            />
+          </Field>
+        </div>
+      ) : null}
+      <ToggleRow
+        checked={before !== null}
+        disabled={neverExpires}
+        label="Remind before the link expires"
+        detail={neverExpires ? "These links never expire, so there is nothing to remind before." : "One email to each signer, even after the limit is reached"}
+        onChange={(on) => onChange({ remindBeforeDays: on ? FIRST_BEFORE_DAYS : null })}
+      />
+      {before !== null ? (
+        <Field label="How long before">
+          <SelectInput
+            value={String(before)}
+            onChange={(event) => onChange({ remindBeforeDays: Number(event.currentTarget.value) })}
+            options={scheduleDayOptions(REMIND_BEFORE_DAYS, before).slice(1)}
           />
-          <p className="foot-note">A signer is emailed at most once an hour. Reminders you send yourself do not count towards the limit, and put off the next automatic one.</p>
-        </>
-      ) : (
-        <p className="foot-note">
-          {delivery.method === "link"
-            ? "Off. Links you share get no reminder emails."
-            : "Off: none are sent automatically. You can send one from the envelope, at most once an hour to each signer."}
-        </p>
-      )}
+        </Field>
+      ) : null}
+      <p className="foot-note">
+        A signer is emailed at most once an hour. You can also send one from the envelope; it does not count towards the limit, and puts off the next automatic one.
+      </p>
     </Card>
   );
 }

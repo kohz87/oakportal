@@ -26,7 +26,7 @@ export const sendEnvelopeProposalTool = defineMcpTool({
     assertDraftEnvelope(envelope);
     // Approving a share-link send would flip the status without telling anyone, so only email envelopes can be proposed.
     if (envelope.deliveryMethod !== "EMAIL") {
-      throw new ConflictError("This envelope uses share links; a person sends it from the envelope page.");
+      throw new ConflictError("This envelope uses a manual link; a person sends it from the envelope page.");
     }
     const snapshot = await loadSendSnapshot(ctx, envelope);
     const problems = findSendProblems(snapshot);

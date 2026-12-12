@@ -17,8 +17,6 @@ import { envelopeOnlySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 const MAX_ATTEMPTS = 3;
-// The wizard's default number of days to expire, used when the old envelope had only a fixed date.
-const WIZARD_DEFAULT_EXPIRY_DAYS = 14;
 
 // Copies a completed, voided, declined or expired envelope into a new draft for review: its title, company, documents, signers, fields,
 // order and delivery settings. Never copied: link tokens, codes, signatures, events, issued files, the old expiry date,
@@ -62,8 +60,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
     where: { envelopeId: source.id },
     orderBy: { sortOrder: "asc" },
   })).filter((field) => keptIds.has(field.recipientId));
-  // Expiry: the same number of days, or the wizard default when the old envelope had only a date. The date is worked out on send.
-  const expiryDays = source.expiryDays ?? (source.expiresAt ? WIZARD_DEFAULT_EXPIRY_DAYS : null);
+  // Expiry: the same number of days. An old envelope with only a date is copied with the wizard default, which is no expiry.
+  const expiryDays = source.expiryDays;
 
   const alwaysCc = await getEsigningCcEmails(ctx.workspaceId);
 
@@ -94,7 +92,8 @@ export async function copyEnvelopeAsDraft(ctx: Ctx, input: unknown): Promise<{ e
                 deliveryMethod: source.deliveryMethod,
                 reminderStartDays: source.reminderStartDays,
                 reminderFrequencyDays: source.reminderFrequencyDays,
-                expiryWarningDays: source.expiryWarningDays,
+                // No expiry, so nothing to remind before.
+                expiryWarningDays: expiryDays === null ? null : source.expiryWarningDays,
                 reminderMaxCount: source.reminderMaxCount,
                 notifySignersOnCompletion: source.notifySignersOnCompletion,
                 copyCcOnCompletion: source.copyCcOnCompletion,

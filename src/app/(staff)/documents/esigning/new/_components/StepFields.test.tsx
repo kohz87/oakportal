@@ -8,6 +8,7 @@ vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./FieldCanvas", () => ({ FieldCanvas: () => null }));
 vi.mock("./use-delete-field", () => ({ useDeleteField: () => () => {} }));
 vi.mock("./PageThumbs", () => ({ PageThumbs: () => null }));
+vi.mock("@/components/ui", async (original) => ({ ...(await original<typeof import("@/components/ui")>()), useToast: () => ({ toast: () => {} }) }));
 vi.mock("./CompanyPicker", () => ({ CompanyPicker: () => null }));
 vi.mock("./DocumentSourcePanel", () => ({ DocumentSourcePanel: () => null }));
 vi.mock("./EnvelopeDocsCard", () => ({ EnvelopeDocsCard: () => null }));
@@ -41,6 +42,13 @@ describe("the wizard's documents", () => {
     const html = renderToStaticMarkup(<StepFields ctl={controls("e1", ["Lease.pdf", "Lease.pdf"])} />);
     expect(html).toContain('aria-label="Lease.pdf (1)"');
     expect(html).toContain('aria-label="Lease.pdf (2)"');
+  });
+
+  it("takes no clicks while signature blocks are being placed", () => {
+    const busy = (value: string | null) => renderToStaticMarkup(<StepFields ctl={{ ...(controls("e1") as object), busy: value } as never} />);
+    expect(busy("auto")).toContain('inert=""');
+    expect(busy("auto")).toContain("Placing…");
+    expect(busy(null)).not.toContain('inert=""');
   });
 
   it("lets the title be typed before the draft exists and edited once it does", () => {

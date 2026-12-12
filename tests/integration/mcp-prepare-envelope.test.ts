@@ -112,6 +112,24 @@ describe("prepare_envelope", () => {
     expect(await db.esigningEnvelopeEvent.count({ where: { envelopeId: out.envelopeId, action: "SENT" } })).toBe(0);
   });
 
+  // The agent names no documents per signer, so nobody is kept from a document: every signer signs each one. The draft
+  // takes the wizard's defaults: no expiry and no one-time code.
+  it("gives every signer a signature on every document, with no expiry and no one-time code", async () => {
+    const documents = [
+      { kind: "vault", id: await vaultDoc(staff.company.id, "Lease.pdf") },
+      { kind: "vault", id: await vaultDoc(staff.company.id, "Annex.pdf") },
+    ];
+    const signerContactIds = [await person("Ho Mei Fen", "mei.fen@kopi.example"), await person("Yeo Kian Boon", "kian.boon@kopi.example")];
+    const out = await prepare({ companyId: staff.company.id, documents, signerContactIds }, "token-every-document");
+    const signatures = await db.esigningDocumentFieldDefinition.findMany({ where: { envelopeId: out.envelopeId, type: "SIGNATURE" } });
+    expect(new Set(signatures.map((field) => field.recipientId + "|" + field.documentId)).size).toBe(4);
+    expect(await db.esigningRecipientDocument.count({ where: { envelopeId: out.envelopeId } })).toBe(4);
+    const envelope = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: out.envelopeId } });
+    expect([envelope.expiryDays, envelope.expiresAt, envelope.expiryWarningDays]).toEqual([null, null, null]);
+    const recipients = await db.esigningEnvelopeRecipient.findMany({ where: { envelopeId: out.envelopeId, type: "SIGNER" } });
+    expect(recipients.map((row) => row.requiresAccessCode)).toEqual([false, false]);
+  });
+
   it("replays the same envelope for a repeated idempotency key", async () => {
     const before = await envelopeCount();
     const docId = await vaultDoc(staff.company.id, "Replay.pdf");

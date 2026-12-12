@@ -246,22 +246,38 @@ describe("expiry policy", () => {
     expect(await envelopeDraftDigest(staff.ctx, envelopeId)).not.toBe(seven);
   });
 
-  it("an agent proposal's draft gets fourteen days, with no cutoff stored yet", async () => {
-    const envelopeId = await readyDraft({ expiryDays: 0 });
+  it("an agent proposal's draft never expires, like a new envelope in the wizard", async () => {
+    const envelopeId = await readyDraft({ expiryDays: 14 });
     await setEnvelopeDelivery(staff.ctx, { envelopeId, ...agentEnvelopeDelivery() });
     const draft = await stored(envelopeId);
-    expect(draft.expiryDays).toBe(14);
+    expect(draft.expiryDays).toBeNull();
     expect(draft.expiresAt).toBeNull();
   });
 
-  it("the expiry reminder switch round-trips through save and resume", async () => {
-    const envelopeId = await readyDraft({ expiryDays: 7, remindersOn: true, everyDays: 3, remindBeforeExpiry: true });
-    expect((await stored(envelopeId)).expiryWarningDays).toBe(2);
+  it("the days of the reminder before expiry round-trip through save and resume", async () => {
+    const envelopeId = await readyDraft({ expiryDays: 14, remindersOn: true, everyDays: 3, remindBeforeDays: 5 });
+    expect((await stored(envelopeId)).expiryWarningDays).toBe(5);
     const on = toWizardState(await loadEnvelopeView(staff.ctx, envelopeId));
-    expect(on.delivery.remindBeforeExpiry).toBe(true);
-    await setEnvelopeDelivery(staff.ctx, { envelopeId, ...deliveryInput({ ...on.delivery, remindBeforeExpiry: false }) });
+    expect(on.delivery.remindBeforeDays).toBe(5);
+    await setEnvelopeDelivery(staff.ctx, { envelopeId, ...deliveryInput({ ...on.delivery, remindBeforeDays: null }) });
     expect((await stored(envelopeId)).expiryWarningDays).toBeNull();
     const off = toWizardState(await loadEnvelopeView(staff.ctx, envelopeId));
-    expect(off.delivery.remindBeforeExpiry).toBe(false);
+    expect(off.delivery.remindBeforeDays).toBeNull();
+  });
+
+  it("keeps the reminder before expiry with the regular reminders off", async () => {
+    const envelopeId = await readyDraft({ expiryDays: 14, remindersOn: false, remindBeforeDays: 7 });
+    expect(await stored(envelopeId)).toMatchObject({ reminderFrequencyDays: null, expiryWarningDays: 7 });
+  });
+
+  it("still takes the older on/off input as 2 days, and stores none when there is no expiry", async () => {
+    const envelopeId = await readyDraft({ expiryDays: 14 });
+    const older = { envelopeId, deliveryMethod: "EMAIL" as const, remindersEnabled: false, notifySignersOnCompletion: true, copyCcOnCompletion: true };
+    await setEnvelopeDelivery(staff.ctx, { ...older, expiryDays: 14, remindBeforeExpiry: true });
+    expect((await stored(envelopeId)).expiryWarningDays).toBe(2);
+    await setEnvelopeDelivery(staff.ctx, { ...older, expiryDays: 14, remindBeforeExpiry: false });
+    expect((await stored(envelopeId)).expiryWarningDays).toBeNull();
+    await setEnvelopeDelivery(staff.ctx, { ...older, expiryDays: null, remindBeforeDays: 3 });
+    expect((await stored(envelopeId)).expiryWarningDays).toBeNull();
   });
 });

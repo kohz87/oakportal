@@ -220,7 +220,7 @@ describe("send_envelope_proposal", () => {
   it("refuses to propose a send for a share-link envelope", async () => {
     const envelopeId = await readyDraft();
     await db.esigningEnvelope.update({ where: { id: envelopeId }, data: { deliveryMethod: "SHARE_LINK" } });
-    await expect(sendEnvelopeProposalTool.run(agent, { envelopeId })).rejects.toThrow("This envelope uses share links; a person sends it from the envelope page.");
+    await expect(sendEnvelopeProposalTool.run(agent, { envelopeId })).rejects.toThrow("This envelope uses a manual link; a person sends it from the envelope page.");
   });
 
   it("refuses an approver who may not update e-signing, and sends nothing", async () => {

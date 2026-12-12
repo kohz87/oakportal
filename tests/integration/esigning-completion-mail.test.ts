@@ -20,6 +20,7 @@ import { setEnvelopeDelivery } from "@/server/esigning/set-envelope-delivery";
 import { setEnvelopeRecipients } from "@/server/esigning/set-envelope-recipients";
 import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { readSignedDownload } from "@/server/esigning/public/read-signed-download";
+import { loadCompletedFiles } from "@/server/esigning/load-completed-files";
 import { recordConsent } from "@/server/esigning/public/record-consent";
 import { resolveSigningToken } from "@/server/esigning/public/resolve-signing-token";
 import { submitSignature } from "@/server/esigning/public/submit-signature";
@@ -93,7 +94,7 @@ afterAll(async () => {
 
 // Sends an envelope to Ravi (signer), and the given CC and extra addresses, then has Ravi sign so it completes.
 // The sender is the staff user (created by makeVaultUser).
-async function completeEnvelope(options: { signer?: { name: string; email: string }; cc?: string[]; extra?: string[]; beforeSign?: () => Promise<void> } = {}) {
+async function completeEnvelope(options: { twice?: boolean; signer?: { name: string; email: string }; cc?: string[]; extra?: string[]; beforeSign?: () => Promise<void> } = {}) {
   const signer = options.signer ?? RAVI;
   const { envelopeId } = await createEnvelopeDraft(staff.ctx, { title: "Share transfer", companyId: staff.company.id });
   const added = await addEnvelopeDocument(staff.ctx, {
@@ -102,6 +103,14 @@ async function completeEnvelope(options: { signer?: { name: string; email: strin
     visibility: "EVERYONE",
   });
   const documentIds = [added.envelopeDocumentId];
+  if (options.twice) {
+    const second = await addEnvelopeDocument(staff.ctx, {
+      envelopeId,
+      source: { kind: "UPLOAD", file: { name: "share transfer.pdf", bytes: await makePdfBytes(["Another made-up text"]) } },
+      visibility: "EVERYONE",
+    });
+    documentIds.push(second.envelopeDocumentId);
+  }
   await setEnvelopeRecipients(staff.ctx, {
     envelopeId,
     signingOrder: "SEQUENTIAL",
@@ -212,6 +221,24 @@ describe("completion mail", () => {
     const got = await readSignedDownload({ certificateId, artifactId: query.get("a") ?? "", expiresAt: query.get("x") ?? "", signature: query.get("s") ?? "", now: new Date() });
     const combined = await db.esigningIssuedArtifact.findFirstOrThrow({ where: { envelopeId, kind: "DOCUMENT_WITH_CERTIFICATE" } });
     expect(got !== null && createHash("sha256").update(got.bytes).digest("hex") === combined.sha256).toBe(true);
+  });
+
+  it("numbers two documents of one name the same in the mail, behind its links and on the envelope page", async () => {
+    state.forceLarge = true;
+    const { envelopeId } = await completeEnvelope({ twice: true });
+    const envelope = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: envelopeId } });
+    const listed = (await loadCompletedFiles(staff.ctx, envelope)).documents.map((file) => file.name);
+    expect(listed).toEqual(["Share transfer (signed).pdf", "share transfer (signed) (2).pdf"]);
+
+    const signerRow = (await outboxRows()).filter((row) => row.to.map(key).includes(key(RAVI.email))).at(-1)!;
+    for (const name of listed) expect(signerRow.textBody).toContain(name);
+    const downloaded: string[] = [];
+    for (const [url] of signerRow.textBody.matchAll(/https:\/\/sign\.kopi\.example\/verify\/[^\s]+\/download\S+/g)) {
+      const query = new URL(url).searchParams;
+      const got = await readSignedDownload({ certificateId: envelope.certificateId, artifactId: query.get("a") ?? "", expiresAt: query.get("x") ?? "", signature: query.get("s") ?? "", now: new Date() });
+      downloaded.push(got!.name);
+    }
+    expect(downloaded).toEqual(listed);
   });
 
   it("says links could not be made when no public address is set, and records noLinks", async () => {

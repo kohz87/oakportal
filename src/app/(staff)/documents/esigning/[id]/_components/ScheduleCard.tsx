@@ -51,7 +51,7 @@ export function ScheduleCard(props: ScheduleCardProps) {
       }
     >
       <KeyValue pairs={pairs} />
-      {shared ? <p className="foot-note">Links you share get no reminder emails.</p> : null}
+      {shared ? <p className="foot-note">Manual link: no reminder emails are sent.</p> : null}
       {!shared && mailOff ? <p className="foot-note">Email is not set up here, so no reminder emails are sent.</p> : null}
       {canUpdate ? <p className="foot-note">Changing this sends no email. Emails already sent show the old date.</p> : null}
       {open ? (

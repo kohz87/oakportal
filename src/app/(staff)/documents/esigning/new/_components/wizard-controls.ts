@@ -55,6 +55,13 @@ export interface WizardControls {
   setFields: (fields: WizardField[], save: boolean) => void;
   // Undo after Delete. False when the field can no longer be put back (the person moved on, or its document or signer went).
   restoreDeleted: (field: WizardField, index: number) => boolean;
+  /** The fields as the last edit left them, for handlers that run before the next render. */
+  latestFields: () => WizardField[];
+  // Undo and redo of field edits on step 3; the history empties when the step changes.
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   autoPlace: () => Promise<void>;
   nextFromFields: () => Promise<void>;
   nextFromDelivery: () => Promise<void>;

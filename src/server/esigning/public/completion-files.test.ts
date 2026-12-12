@@ -59,7 +59,15 @@ describe("completionFiles", () => {
     expect(out.certificateInside).toBe(true);
   });
 
-  it("numbers names that repeat, ignoring case, and leaves different names alone", () => {
+  it("gives a file the same number also to a person who does not get the first of that name", () => {
+    const input = issued([
+      { id: "d1", name: "Lease (signed).pdf", combined: true },
+      { id: "d2", name: "lease (signed).pdf", combined: true },
+    ]);
+    expect(completionFiles(["d2"], input).files.map((file) => file.name)).toEqual(["lease (signed) (2).pdf"]);
+  });
+
+  it("numbers names that repeat as the envelope page does, ignoring case, and leaves different names alone", () => {
     const input = issued([
       { id: "d1", name: "A (signed).pdf", combined: true },
       { id: "d2", name: "a (SIGNED).PDF", combined: true },
@@ -69,9 +77,9 @@ describe("completionFiles", () => {
     ]);
     const out = completionFiles(["d1", "d2", "d3", "d4", "d5"], input);
     expect(out.files.map((file) => file.name)).toEqual([
-      "A (signed) (1).pdf",
+      "A (signed).pdf",
       "a (SIGNED) (2).PDF",
-      "Notes (1)",
+      "Notes",
       "Notes (2)",
       "Other.pdf",
     ]);

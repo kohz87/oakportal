@@ -103,8 +103,6 @@ export async function getEnvelope(ctx: Ctx, input: unknown) {
     reminderMaxCount: envelope.reminderMaxCount,
     notifySignersOnCompletion: envelope.notifySignersOnCompletion,
     copyCcOnCompletion: envelope.copyCcOnCompletion,
-    // Not used by the server; kept until the wizard drops the field.
-    attachCertificate: true,
     saveToSharePoint: envelope.saveToSharePoint,
     voidedAt: envelope.voidedAt,
     voidReason: envelope.voidReason,

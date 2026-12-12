@@ -64,11 +64,10 @@ export interface WizardDelivery {
   remindersOn: boolean;
   everyDays: number;
   maxReminders: number;
-  // One reminder 2 days before the links expire. It only sends with automatic reminders on and an expiry set.
-  remindBeforeExpiry: boolean;
+  // One reminder this many days before the links expire; null is off. It needs an expiry, not the regular reminders.
+  remindBeforeDays: number | null;
   notifySignersOnCompletion: boolean;
   copyCcOnCompletion: boolean;
-  attachCertificate: boolean;
   saveToSharePoint: boolean;
 }
 
@@ -86,7 +85,8 @@ export interface WizardState {
   delivery: WizardDelivery;
   documentIndex: number;
   page: number;
-  tool: FieldKind;
+  // The field the next click places; null when nothing is armed.
+  tool: FieldKind | null;
   activeSignerId: string | null;
   selectedFieldKey: string | null;
 }

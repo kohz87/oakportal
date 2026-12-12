@@ -164,17 +164,19 @@ describe("copy as new draft", () => {
     expect(after.status).toBe("VOIDED");
   });
 
-  it("keeps the old expiry in days, or uses the wizard default when the old envelope had only a date", async () => {
-    expect(initialWizardState(null, null).delivery.expiryDays).toBe(14);
+  it("keeps the old expiry in days, or uses the wizard default (never) when the old envelope had only a date", async () => {
+    expect(initialWizardState(null, null).delivery.expiryDays).toBe(0);
 
     const dated = await makeEnvelope("Dated pack");
-    await setState(dated.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiresAt: PAST, expiryDays: null });
+    await setState(dated.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiresAt: PAST, expiryDays: null, expiryWarningDays: 2 });
     const fromDate = await copyEnvelopeAsDraft(staff.ctx, { envelopeId: dated.envelopeId });
     const datedCopy = await db.esigningEnvelope.findUniqueOrThrow({ where: { id: fromDate.envelopeId } });
-    expect(datedCopy.expiryDays).toBe(14);
+    expect(datedCopy.expiryDays).toBeNull();
     expect(datedCopy.expiresAt).toBeNull();
+    // Nothing to remind before without an expiry.
+    expect(datedCopy.expiryWarningDays).toBeNull();
     const wizardDays = async (id: string) => toWizardState(await loadEnvelopeView(staff.ctx, id)).delivery.expiryDays;
-    expect(await wizardDays(fromDate.envelopeId)).toBe(14);
+    expect(await wizardDays(fromDate.envelopeId)).toBe(0);
 
     const days = await makeEnvelope("Days pack");
     await setState(days.envelopeId, { status: "VOIDED", voidedAt: new Date(), expiryDays: 7, expiresAt: PAST });

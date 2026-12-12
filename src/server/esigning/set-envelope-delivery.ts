@@ -12,6 +12,7 @@ import { setEnvelopeDeliverySchema } from "./schemas";
 import { writeEnvelopeEvent } from "./write-envelope-event";
 
 const DEFAULT_REMINDER_DAYS = 3;
+// The days meant by the older on/off input.
 const EXPIRY_WARNING_DAYS = 2;
 
 // Delivery and completion rules of a draft. Reminders are off when remindersEnabled is false (frequency stored as null).
@@ -23,6 +24,7 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
   const envelope = await loadEnvelope(ctx, data.envelopeId);
   assertDraftEnvelope(envelope);
   const scoped = getScopedDb(ctx);
+  const beforeDays = data.remindBeforeDays !== undefined ? data.remindBeforeDays : data.remindBeforeExpiry ? EXPIRY_WARNING_DAYS : null;
   const recipients = await scoped.esigningEnvelopeRecipient.findMany({
     where: { envelopeId: envelope.id, removedAt: null },
     select: { id: true, requiresAccessCode: true },
@@ -36,7 +38,8 @@ export async function setEnvelopeDelivery(ctx: Ctx, input: unknown): Promise<{ o
         message: data.emailMessage,
         expiryDays: data.expiryDays,
         expiresAt: data.expiryDays ? null : data.expiresAt,
-        expiryWarningDays: data.remindBeforeExpiry ? EXPIRY_WARNING_DAYS : null,
+        // There is nothing to remind before when the links never expire.
+        expiryWarningDays: data.expiryDays || data.expiresAt ? beforeDays : null,
         reminderFrequencyDays: data.remindersEnabled ? (data.reminderEveryDays ?? DEFAULT_REMINDER_DAYS) : null,
         reminderMaxCount: data.remindersEnabled ? data.reminderMaxCount : null,
         notifySignersOnCompletion: data.notifySignersOnCompletion,

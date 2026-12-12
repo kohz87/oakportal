@@ -48,7 +48,7 @@ describe("plainAuditSummary", () => {
 
   it("writes delivery codes as plain words", () => {
     expect(plainAuditSummary("Set delivery for Engagement letter to EMAIL")).toBe("Set delivery for Engagement letter to email");
-    expect(plainAuditSummary("Set delivery for Engagement letter to SHARE_LINK")).toBe("Set delivery for Engagement letter to share link");
+    expect(plainAuditSummary("Set delivery for Engagement letter to SHARE_LINK")).toBe("Set delivery for Engagement letter to manual link");
   });
 
   it("writes the codes older entries hold in the fixed places as plain words", () => {

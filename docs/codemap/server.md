@@ -515,7 +515,9 @@ src/server/esigning/schemas.ts — E-signing: schemas (an envelope document sour
 src/server/esigning/send-envelope.ts — Sends a draft: records who signs what from the fields, sets the expiry date from its days, links the first signers, mails them and records failed, doubtful or unsent mail
 src/server/esigning/send-problems-message.ts — The main line of a refused send, saying a lapsed expiry date outright
 src/server/esigning/send-signing-email.ts — Emails one signer the invitation, "your turn" or reminder with their link, and returns what the mail module did
-src/server/esigning/set-envelope-delivery.ts — E-signing: set a draft's delivery; expiry is a number of days (the date is set on send) or an older fixed date; a person or the prepare_envelope act
+src/server/esigning/set-envelope-delivery.ts — E-signing: set a draft's delivery and reminder days; expiry is a number of days (the date is set on send) or an older fixed date; a person or the prepare_envelope act
+src/server/esigning/reminder-day-choices.ts — the day choices for "Remind every" and "Remind before expiry", shared by the wizard, the envelope page and the server
+src/server/esigning/reminder-day-choices.test.ts — Tests the reminder day choices and that the schedule schema takes them
 src/server/esigning/set-envelope-document-order.ts — saves the order of a draft's documents in one transaction, audited
 src/server/esigning/set-envelope-document-visibility.ts — Says who gets the signed copy of one document: everyone on the envelope, or only the signers of that document
 src/server/esigning/set-envelope-fields.ts — Replaces every field of a draft, for signers only, and updates who signs which document
@@ -600,7 +602,7 @@ src/server/esigning/public/plan-field-values.test.ts — Tests for plan field va
 src/server/esigning/public/plan-field-values.ts — one write per field, or each wrong field with its reason (required, too long, unticked, no signature, no initials).
 src/server/esigning/public/public-ctx-for-certificate.ts — The ctx for the public certificate page: a client-link ctx whose linkId is the envelope id
 src/server/esigning/public/public-signing-ctx.ts — The ctx for one signer on a signing link: a client-link ctx whose linkId is the recipient id
-src/server/esigning/public/read-signed-download.ts — E-signing: read signed download
+src/server/esigning/public/read-signed-download.ts — E-signing: the file behind a signed download link, under the name the envelope page lists it by
 src/server/esigning/public/read-source-document.ts — The original PDF bytes of one envelope document (uploads and SharePoint copies are stored files)
 src/server/esigning/public/record-consent.ts — Records that the signer agreed to the electronic-signature consent, with the time, IP and browser
 src/server/esigning/public/request-access-code.ts — refuses new codes while locked; no longer resets attempts.
@@ -626,7 +628,7 @@ src/server/esigning/public/append-certificate-pages.ts — Appends the certifica
 src/server/esigning/public/append-certificate-pages.test.ts — Tests the appended pages, sizes and rotation
 src/server/esigning/public/make-documents-with-certificate.ts — Makes and stores each signed copy with the certificate, one at a time, never failing the completion
 src/server/esigning/public/make-documents-with-certificate.test.ts — Tests making the copies with the certificate and their failures
-src/server/esigning/public/completion-files.ts — Which files one completion mail carries, with repeated names numbered
+src/server/esigning/public/completion-files.ts — Which files one completion mail carries, named as the envelope page names them
 src/server/esigning/public/completion-files.test.ts — Tests the files a completion mail carries
 src/server/esigning/public/submit-signature.ts — checks the answers and their fit before storing the normalised signature and initials PNGs, then signs; completion mails go after the response.
 src/server/esigning/public/verify-access-code.ts — atomic attempt counting before comparing the code.
@@ -2246,7 +2248,7 @@ src/server/esigning/find-email-problems.ts — The "needs an email address" rule
 src/server/esigning/reminder-eligibility.ts — Who a manual reminder emails and who it skips, with the reason and next time
 src/server/esigning/reminder-eligibility.test.ts — Tests for who a reminder emails and skips
 src/server/esigning/preview-reminders.ts — Read-only preview of who a reminder would email (and who would get the invitation) and skip
-src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, decided by the sending rules, with mail previews
+src/server/esigning/build-outbound-plan.ts — What each person on an envelope receives and when, one row per address and the sender always listed, decided by the sending rules, with mail previews
 src/server/esigning/build-outbound-plan.test.ts — Tests for who gets what on an envelope
 src/server/esigning/load-signing-mail-kinds.ts — For each signer, whether their next link mail is a reminder, the invitation or "your turn"
 src/server/esigning/build-signing-link-mail.ts — Builds the invitation, "your turn" or reminder that carries a signer's link

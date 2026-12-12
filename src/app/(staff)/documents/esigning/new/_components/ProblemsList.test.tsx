@@ -16,4 +16,22 @@ describe("ProblemsList warnings", () => {
   it("shows no warning card when there is nothing to warn about", () => {
     expect(renderToStaticMarkup(<ProblemsList problems={[]} checked />)).not.toContain("Check before sending");
   });
+
+  it("makes a problem with a place to fix it a button, and leaves the others as text", () => {
+    const problems = [
+      { code: "SIGNATURE_MISSING", message: "Mei Ling needs a signature field.", recipientId: "r1" },
+      { code: "NOT_DRAFT", message: "This envelope is not a draft." },
+    ];
+    const html = renderToStaticMarkup(<ProblemsList problems={problems} checked onFix={() => {}} />);
+    expect(html).toMatch(/<button[^>]*><span>Mei Ling needs a signature field\.<\/span><b>Fix<\/b><\/button>/);
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toContain("This envelope is not a draft.");
+  });
+
+  it("shows overlapping fields beside Ready to send, without blocking it", () => {
+    const html = renderToStaticMarkup(<ProblemsList problems={[]} checked overlaps={[{ documentIndex: 0, page: 2, message: "Lease, page 2: some fields overlap." }]} />);
+    expect(html).toContain("Ready to send");
+    expect(html).toContain("Lease, page 2: some fields overlap.");
+    expect(html).toContain("You can still send");
+  });
 });

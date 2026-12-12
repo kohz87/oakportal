@@ -14,7 +14,7 @@ export interface DeliveryMethodCardProps {
   onChange: (patch: Partial<WizardDelivery>) => void;
 }
 
-// How signers get the envelope: links you share yourself (the default), or email from the system.
+// How signers get the envelope: a manual link you send yourself (the default), or email from the system.
 export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed, onChange }: DeliveryMethodCardProps) {
   const signersWithoutEmail = signers.filter((signer) => !signer.email.trim()).map((signer) => signer.name);
   const stillSent = linkModeEmails({
@@ -32,7 +32,7 @@ export function DeliveryMethodCard({ delivery, signers, copyCount, senderMailed,
         value={delivery.method}
         onChange={(value) => onChange({ method: value as DeliveryChoice })}
         items={[
-          { value: "link", label: "I'll share the links myself" },
+          { value: "link", label: "Manual link" },
           { value: "email", label: "Email the signers" },
         ]}
       />
