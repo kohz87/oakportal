@@ -8,6 +8,11 @@
 - Create task no longer needs a title: an empty one becomes "Pipeline - Company". The audit tile Failed logins counts today, like the list it opens.
 - Screens reviewed from screenshots at desktop, tablet and phone width: cut-off names and notices, wrong plurals, misleading empty states and labels fixed across Home, companies, contacts, tasks, deadlines, vault, billing and Setup. Approved vault files no longer count as pending review. Overdue tasks are marked.
 - Setup: weekend days change only after Save, with a count of the deadlines that will move; saving or publishing a partial no longer loses its wording.
+- Form builder: a show/hide rule on a choice question is picked from its choices, so the rule matches what clients answer; a question another rule depends on can't be removed; choices that can't work are flagged, and duplicate choice values block publishing.
+- Agreements: a letter unlocked and edited after signing no longer counts as signed, so activating it needs a reason.
+- Partials: publishing from an old tab no longer overwrites a colleague's wording, and an empty partial can't be published.
+- Pipelines: "Where tasks pile up" counts each task once, at its current stage. Company page: approved vault files say Approved, and the SharePoint card's counts match the documents table.
+- Contacts: Merge shows only to people allowed to merge. ACRA records says when it shows only the first 50.
 - Touch screens: buttons, chips, tabs and tick boxes are at least 44 px. The header search has a correct accessible name.
 - Fixes from an outside QA report: picking a company in the top bar now works for companies imported from Oakcloud, and E-signing, Services, Contacts, Generated documents and Agreements follow it; starting signing from a company keeps the company and Cancel returns there; the New menu opens the real create and upload pages.
 - Deadlines: an overdue deadline whose financial period is unconfirmed says "Check the financial period" (with a link to it) instead of "File it"; unknown filing status and client-filed deadlines say so; the Work badge opens the late list; filters clear one at a time, empty lists say why, and there is a No owner filter.
