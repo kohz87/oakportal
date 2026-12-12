@@ -59,6 +59,11 @@ export default async function Page({ params, searchParams }: PageProps) {
   const signedPdf = envelope.artifacts.find((a) => a.kind === "SIGNED_DOCUMENT" || a.kind === "DOCUMENT_WITH_CERTIFICATE" || a.kind === "PACKAGE_DOCUMENTS" || a.kind === "PACKAGE_DOCUMENTS_WITH_CERTIFICATE");
   const certificate = envelope.artifacts.find((a) => a.kind === "CERTIFICATE");
   const artifactHref = (id: string) => "/documents/esigning/" + envelope.id + "/artifacts/" + id + "/file";
+  // Cancel in the wizard returns here; a new envelope after a closed one keeps its company, or stays ad hoc (company=none, so the
+  // company picked in the top bar is not used).
+  const wizardBack = "back=" + encodeURIComponent("/documents/esigning/" + envelope.id);
+  const newEnvelopeHref =
+    "/documents/esigning/new?company=" + encodeURIComponent(envelope.companyId ?? "none") + "&" + wizardBack;
   const subtitle = [
     envelope.companyName ?? "Ad hoc, no company",
     signingOrderLabel(envelope.signingOrder) + " signing",
@@ -78,7 +83,7 @@ export default async function Page({ params, searchParams }: PageProps) {
             <StatusPill status={envelope.status} />
             {envelope.status === "DRAFT" ? (
               <>
-                <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id} icon="pen">
+                <ButtonLink href={"/documents/esigning/new?envelope=" + envelope.id + "&" + wizardBack} icon="pen">
                   Continue editing
                 </ButtonLink>
                 <SendEnvelopeButton envelopeId={envelope.id} blockedReason={draftSendBlock(envelope)} />
@@ -92,7 +97,7 @@ export default async function Page({ params, searchParams }: PageProps) {
             {live ? <VoidEnvelopeForm envelopeId={envelope.id} /> : null}
             {envelope.status === "DECLINED" || envelope.status === "EXPIRED" ? (
               // A declined or expired envelope is closed for good (its links no longer work), so the way on is a new envelope.
-              <ButtonLink href="/documents/esigning/new" variant="primary">
+              <ButtonLink href={newEnvelopeHref} variant="primary">
                 Start a new envelope
               </ButtonLink>
             ) : null}

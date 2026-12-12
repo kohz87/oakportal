@@ -620,7 +620,7 @@ src/app/(staff)/tasks/[id]/_lib/outcome-kind.ts — The record a stage outcome l
 src/app/(staff)/tasks/[id]/_lib/outcome-label.ts — The name of the outcome shown in the complete-stage form
 src/app/(staff)/tasks/[id]/_lib/record-label.ts — The label of the field that takes the linked record ("E-signing envelope ID" only when it has to be typed)
 src/app/(staff)/tasks/[id]/_lib/record-label.test.ts — Tests for recordLabel
-src/app/(staff)/tasks/[id]/_lib/load-envelope-stage-choices.ts — The E-signing stage's envelope picker, or why the ID is typed, and the link to start an envelope
+src/app/(staff)/tasks/[id]/_lib/load-envelope-stage-choices.ts — The E-signing stage's envelope picker, or why the ID is typed, and the link to start an envelope (Cancel returns to the task)
 src/app/(staff)/tasks/[id]/_lib/load-envelope-stage-choices.test.ts — Tests for it
 src/app/(staff)/tasks/[id]/_lib/envelope-typed-hint.ts — The line under the typed envelope ID, worded by reason
 src/app/(staff)/tasks/[id]/_lib/envelope-typed-hint.test.ts — Tests for it

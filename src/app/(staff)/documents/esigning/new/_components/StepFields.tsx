@@ -202,6 +202,7 @@ export function StepFields({ ctl }: { ctl: WizardControls }) {
               signers={docSigners}
               activeSignerId={active?.id ?? null}
               onActive={changeActive}
+              gaps={gaps}
             />
           }
           actions={actionBar(true)}

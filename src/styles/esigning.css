@@ -18,6 +18,7 @@
 .esg-muted-small { font-size: 13px; color: var(--muted); }
 .esg-card-link { color: inherit; }
 .esg-amber { color: var(--amber); }
+.esg-drop-strip .form-error { display: block; overflow-wrap: anywhere; }
 .esg-green { color: var(--green); }
 .esg-plain { font-weight: 400; }
 .esg-doc-name { font-size: 14px; }
@@ -105,6 +106,7 @@
 .fs-bottom { display: flex; flex-direction: column; gap: 8px; }
 .fs-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fs-tools select { min-height: 44px; min-width: 0; }
+.fs-tools .fs-gaps { grid-column: 1 / -1; max-height: 4.5em; overflow-y: auto; overflow-wrap: anywhere; }
 .esg-fs .sfab, .esg-fs .spanel { display: none; }
 .esg-fs .toast-wrap { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 @media (pointer: coarse) {

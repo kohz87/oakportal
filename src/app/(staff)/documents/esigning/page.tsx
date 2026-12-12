@@ -52,6 +52,8 @@ export default async function Page({ searchParams }: PageProps) {
     filters: [...(companyLabel ? [companyLabel] : []), ...envelopeFilterLabels(params.tab)],
     firstRun: { title: "No envelopes to show", hint: "Start a new envelope to send a document for signature." },
   });
+  // Cancel in the wizard returns to this view of the list (its tab, search and page).
+  const newHref = "/documents/esigning/new?back=" + encodeURIComponent(buildEnvelopeListHref(params));
   const clearHref = buildEnvelopeListHref(params, { tab: "all", q: "" });
   const clear = <EmptyClear empty={empty} href={companyId ? clearCompanyScopeHref(clearHref) : clearHref} />;
   const search = (
@@ -65,12 +67,12 @@ export default async function Page({ searchParams }: PageProps) {
         title="E-signing"
         subtitle="Prepare, send and track documents for signature; signers use a link, no account needed"
         actions={
-          <ButtonLink href="/documents/esigning/new" variant="primary" icon="plus">
+          <ButtonLink href={newHref} variant="primary" icon="plus">
             New envelope
           </ButtonLink>
         }
       />
-      <EsigningDropStrip />
+      <EsigningDropStrip newHref={newHref} />
       <SharePointFilingCard rows={filings ?? []} canEdit={canEditFilings} more={moreFilings ?? 0} />
       {companyId && companyLabel ? <CompanyScopeChip label={companyLabel} next={buildEnvelopeListHref(params, { page: 1 })} /> : null}
       <div className="tools">

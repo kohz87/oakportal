@@ -16,12 +16,14 @@ export interface EnvelopeStageChoices {
 
 // What the E-signing stage's form offers: the picker of the task company's envelopes, or the reason the ID is typed, and the link to start an
 // envelope (for the task company, only for a person who may create envelopes).
-export async function loadEnvelopeStageChoices(ctx: Ctx, company: { id: string } | null): Promise<EnvelopeStageChoices> {
+export async function loadEnvelopeStageChoices(ctx: Ctx, company: { id: string } | null, taskId?: string): Promise<EnvelopeStageChoices> {
   if (!company) return { envelopes: null, typedReason: "internal", startHref: undefined };
   if (!(await hasPermission(ctx, "esigning", "read"))) return { envelopes: null, typedReason: "no-access", startHref: undefined };
   const list = await listCompanyEnvelopeChoices(ctx, { companyId: company.id }).catch(() => null);
   if (!list) return { envelopes: null, typedReason: "error", startHref: undefined };
   const envelopes = list.map((envelope) => ({ value: envelope.id, label: envelope.title + " · " + envelope.status }));
   const canStart = envelopes.length === 0 && (await hasPermission(ctx, "esigning", "create"));
-  return { envelopes, typedReason: null, startHref: canStart ? "/documents/esigning/new?company=" + encodeURIComponent(company.id) : undefined };
+  // Cancel in the wizard returns to the task it was opened from.
+  const back = taskId ? "&back=" + encodeURIComponent("/tasks/" + taskId) : "";
+  return { envelopes, typedReason: null, startHref: canStart ? "/documents/esigning/new?company=" + encodeURIComponent(company.id) + back : undefined };
 }

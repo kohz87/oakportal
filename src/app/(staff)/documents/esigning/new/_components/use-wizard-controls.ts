@@ -13,7 +13,6 @@ import { updateDraftCompanyAction } from "../actions/update-draft-company-action
 import { saveFieldsAction } from "../actions/save-fields-action";
 import { sendEnvelopeAction } from "../actions/send-envelope-action";
 import type { SendProblem } from "../actions/send-problem";
-import { MAX_UPLOAD_BYTES } from "../actions/upload-limits";
 import { uploadDocumentAction } from "../actions/upload-document-action";
 import { validateEnvelopeAction } from "../actions/validate-envelope-action";
 import { applySavedRecipientIds } from "../_lib/apply-saved-recipient-ids";
@@ -26,6 +25,7 @@ import { restoreDeletedField } from "../_lib/restore-deleted-field";
 import type { DocumentPickers, PickerCompany, PrefillSource } from "../_lib/picker-types";
 import type { PickedDocument } from "../_lib/picked-document";
 import { stripExtension } from "../_lib/strip-extension";
+import { uploadFilesInTurn } from "../_lib/upload-files-in-turn";
 import { wizardResumeHref } from "../_lib/wizard-resume-href";
 import type { CopyVisibility, WizardDocument, WizardField, WizardState, WizardStepNumber } from "../_lib/wizard-types";
 import { saveSignersStep } from "./save-signers-step";
@@ -47,6 +47,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   const [error, setError] = useState<string | null>(notice);
   const [problems, setProblems] = useState<SendProblem[]>([]);
   const [checked, setChecked] = useState(false);
+  const [uploadFailures, setUploadFailures] = useState<string[]>([]);
 
   // The newest state, for callbacks that outlive a render (the Undo toast).
   const latest = useRef(state);
@@ -56,9 +57,21 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
 
   const update = (patch: Partial<WizardState>) => setState((previous) => ({ ...previous, ...patch }));
 
-  // Resume through the URL once a draft exists, so a refresh reopens it.
+  // Set once the person has left the wizard, so work still running does not pull them back.
+  const left = useRef(false);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
+
+  // Resume through the URL once a draft exists, so a refresh reopens it. Written once per draft: several uploads share one.
+  const resumed = useRef(initial.envelopeId);
   function resumeWith(envelopeId: string) {
-    if (!state.envelopeId) router.replace(wizardResumeHref(envelopeId, backHref), { scroll: false });
+    if (left.current || resumed.current === envelopeId) return;
+    resumed.current = envelopeId;
+    router.replace(wizardResumeHref(envelopeId, backHref), { scroll: false });
   }
 
   function adopt(envelopeId: string, document: WizardDocument, companyId: string | null, companyName: string | null, name: string) {
@@ -80,6 +93,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
   async function addPicked(pick: PickedDocument, adoptCompany = false): Promise<boolean> {
     setBusy("add");
     setError(null);
+    setUploadFailures([]);
     const companyId = adoptCompany && pick.companyId ? pick.companyId : state.companyId;
     const companyName = adoptCompany && pick.companyId ? pick.companyName : state.companyName;
     const result = await addDocumentAction({
@@ -112,52 +126,41 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     return true;
   }
 
-  async function uploadFile(file: File): Promise<boolean> {
+  async function uploadFiles(files: File[]): Promise<void> {
     setError(null);
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setError("That file is over 25 MB. Choose a smaller PDF.");
-      return false;
-    }
+    setUploadFailures([]);
     setBusy("upload");
-    const form = new FormData();
-    form.set("file", file);
-    form.set("envelopeId", state.envelopeId ?? "");
-    form.set("companyId", state.companyId ?? "");
-    let result: Awaited<ReturnType<typeof uploadDocumentAction>>;
-    try {
-      result = await uploadDocumentAction(form);
-    } catch {
-      // The server refused the request outright (for example it was over the body limit); busy must not stay on.
-      setBusy(null);
-      setError("The file could not be uploaded. Check that it is a PDF under 25 MB and try again.");
-      return false;
-    }
+    const failures = await uploadFilesInTurn({
+      files,
+      envelopeId: state.envelopeId,
+      companyId: state.companyId,
+      upload: uploadDocumentAction,
+      onDraft: resumeWith,
+      stopped: () => left.current,
+      onAdded: (added) =>
+        adopt(
+          added.envelopeId,
+          {
+            envelopeDocumentId: added.envelopeDocumentId,
+            name: stripExtension(added.name),
+            pageCount: added.pageCount,
+            sourceLabel: "Upload",
+            sourceId: null,
+            visibility: "EVERYONE",
+          },
+          state.companyId,
+          state.companyName,
+          added.name,
+        ),
+    });
+    setUploadFailures(failures);
     setBusy(null);
-    if (!result.ok) {
-      setError(result.error);
-      if (result.envelopeId) resumeWith(result.envelopeId);
-      return false;
-    }
-    adopt(
-      result.envelopeId,
-      {
-        envelopeDocumentId: result.envelopeDocumentId,
-        name: stripExtension(result.name),
-        pageCount: result.pageCount,
-        sourceLabel: "Upload",
-        sourceId: null,
-        visibility: "EVERYONE",
-      },
-      state.companyId,
-      state.companyName,
-      result.name,
-    );
-    return true;
   }
 
   async function addFromSharePoint(items: { id: string; name: string }[]): Promise<void> {
     setBusy("add");
     setError(null);
+    setUploadFailures([]);
     const result = await addSharePointDocumentsAction({ envelopeId: state.envelopeId, companyId: state.companyId, itemIds: items.map((item) => item.id) });
     setBusy(null);
     if (!result.ok) {
@@ -228,6 +231,7 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
 
   function goTo(step: WizardStepNumber) {
     setError(null);
+    setUploadFailures([]);
     update({ step });
     window.scrollTo(0, 0);
     if (step === 3 && state.envelopeId) void validateNow(state.envelopeId);
@@ -235,7 +239,8 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
 
   // The stepper. Moving back is free; moving forward runs the save of the step being left.
   async function stepTo(target: WizardStepNumber): Promise<void> {
-    if (target === state.step) return;
+    // Not while files are being added or a step is saving: the person would leave work that is not finished.
+    if (busy !== null || target === state.step) return;
     if (target < state.step) return goTo(target);
     if (target !== state.step + 1) return;
     if (state.step === 1) return goTo(2);
@@ -363,7 +368,8 @@ export function useWizardControls({ initial, pickers, prefill, notice = null, ba
     update,
     setError,
     addPicked,
-    uploadFile,
+    uploadFiles,
+    uploadFailures,
     addFromSharePoint,
     removeDocument,
     changeCompany,

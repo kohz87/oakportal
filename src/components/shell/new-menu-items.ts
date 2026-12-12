@@ -15,7 +15,7 @@ const ACTIONS: ReadonlyArray<{ pageId: string; label: string; needs: NewMenuItem
   { pageId: "contactnew", label: "Add a contact", needs: [["contacts", "create"]] },
   { pageId: "tasks", label: "Start a task", needs: [["tasks", "create"]] },
   { pageId: "generate", label: "Generate a document", needs: [["generation", "create"]] },
-  { pageId: "envnew", label: "Send for e-signature", needs: [["esigning", "create"]] },
+  { pageId: "envnew", label: "Prepare an e-sign envelope", needs: [["esigning", "create"]] },
   { pageId: "agreementnew", label: "Start a service agreement", needs: [["billing", "create"]] },
   { pageId: "vaultupload", label: "Upload to the vault", needs: [["vault", "create"]] },
   // The upload stores the file, files it as a BizFile and puts what was read in the intake inbox.

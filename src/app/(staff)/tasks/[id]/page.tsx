@@ -63,7 +63,7 @@ export default async function Page({ params }: PageProps) {
       : null;
   // The E-signing stage picks from the task company's envelopes (an internal task, or a person who may not read them, types the ID).
   const envelopeChoices =
-    current?.actionType === "ESIGNING" && OPEN_STATUSES.includes(task.status) ? await loadEnvelopeStageChoices(ctx, task.company) : null;
+    current?.actionType === "ESIGNING" && OPEN_STATUSES.includes(task.status) ? await loadEnvelopeStageChoices(ctx, task.company, task.id) : null;
   // An empty picker points to the wizard, for a person who may generate.
   const canGenerate = documents !== null && documents.length === 0 && (await hasPermission(ctx, "generation", "create"));
   const ownerOptions = withCurrentOption(

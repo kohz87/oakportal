@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
+const scope = vi.hoisted(() => ({ companyId: undefined as string | undefined }));
+
 vi.mock("@/lib/auth/require-ctx", () => ({ requireCtx: async () => ({}) }));
 vi.mock("@/lib/db/client", () => ({ db: {} }));
 vi.mock("./_data/load-document-pickers", () => ({ loadDocumentPickers: async () => ({}) }));
-vi.mock("./_data/load-prefill-company", () => ({ loadPrefillCompany: async () => null }));
+vi.mock("./_data/load-prefill-company", () => ({ loadPrefillCompany: async (_ctx: unknown, id: string | undefined) => (id ? { id, name: id } : null) }));
+vi.mock("../../../_shared/read-company-scope", () => ({ readCompanyScope: async () => scope.companyId }));
 vi.mock("./_lib/find-prefill", () => ({ findPrefill: () => null }));
 vi.mock("./_lib/prefill-blocked-reason", () => ({ prefillBlockedReason: () => null }));
 vi.mock("./_data/load-envelope-view", () => ({ loadEnvelopeView: async () => ({ status: "DRAFT" }) }));
@@ -30,4 +33,16 @@ describe("New envelope page", () => {
       expect(el.props.backHref).toBe("/documents/esigning");
     },
   );
+
+  it.each([
+    [{}, "top"],
+    [{ company: "asked" }, "asked"],
+    [{ doc: "d1" }, null],
+    [{ generated: "g1" }, null],
+  ])("starts %j with the company %s when one is picked in the top bar", async (query, expected) => {
+    scope.companyId = "top";
+    const el = await Page({ searchParams: Promise.resolve(query) });
+    scope.companyId = undefined;
+    expect(el.props.initial.companyId).toBe(expected);
+  });
 });
