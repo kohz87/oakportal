@@ -1,6 +1,6 @@
 // Wraps one line of certificate text to the page width, the way drawLine does, and returns the rows.
 import type { PdfFontSet } from "@/lib/pdf-fonts";
-import { bidiClass } from "@/lib/pdf-fonts/bidi-class";
+import { directionMark } from "./direction-mark";
 import { A4, MARGIN } from "./certificate-cursor";
 import { sanitizePdfText } from "./sanitize-pdf-text";
 
@@ -33,10 +33,7 @@ export function wrapLine(fonts: PdfFontSet, text: string, size: number, bold?: b
 
   // A user's value is isolated (U+2068 to U+2069) and may wrap. Each row closes it and the next reopens it with the value's
   // own direction (U+200F or U+200E), or a right-to-left value would be laid out as English from its second row on.
-  const marks = clean.split("\u2068").slice(1).map((part) => {
-    const strong = Array.from(part.split("\u2069")[0]).map(bidiClass).find((c) => c === "L" || c === "R" || c === "AL");
-    return strong && strong !== "L" ? "\u200F" : "\u200E";
-  });
+  const marks = clean.split("\u2068").slice(1).map((part) => directionMark(part.split("\u2069")[0]));
   let next = 0;
   let open: string | null = null;
   return rows.map((r) => {

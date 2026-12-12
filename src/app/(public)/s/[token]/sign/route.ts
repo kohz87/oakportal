@@ -11,10 +11,12 @@ import { refused } from "../_lib/refused";
 import { tooLarge } from "../_lib/too-large";
 
 const FIELD_PREFIX = "field-";
-// The signature PNG is at most 512 KB as bytes, about 700 KB as a data URL; answers add little. 2 MB is the cap.
+// The signature and initials PNGs are each at most 512 KB as bytes, about 700 KB as a data URL; answers add little.
+// 2 MB is the cap and still holds both.
 const SIGN_BODY_BYTES = 2 * 1024 * 1024;
 
-// The signing post. The signature is a PNG data URL from the canvas, sent as a plain form field with the field answers.
+// The signing post. The signature and the initials are PNG data URLs from their canvases, sent as plain form fields with
+// the field answers.
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }): Promise<Response> {
   const { token } = await params;
   const link = await loadLinkContext(token, request.headers.get("cookie"));
@@ -23,6 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const body = await readCappedForm(request, SIGN_BODY_BYTES);
   if (!body.ok) return body.status === 413 ? tooLarge() : refused(body.status);
   const signatureRaw = body.form.get("signature");
+  const initialsRaw = body.form.get("initials");
   const inputs: Record<string, string> = {};
   for (const [key, value] of body.form.entries()) {
     if (key.startsWith(FIELD_PREFIX) && typeof value === "string") inputs[key.slice(FIELD_PREFIX.length)] = value;
@@ -32,6 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       envelopeId: link.envelopeId,
       recipientId: link.recipientId,
       signatureDataUrl: typeof signatureRaw === "string" && signatureRaw !== "" ? signatureRaw : null,
+      initialsDataUrl: typeof initialsRaw === "string" && initialsRaw !== "" ? initialsRaw : null,
       inputs,
       accessVerified: link.accessVerified,
       now: link.now,

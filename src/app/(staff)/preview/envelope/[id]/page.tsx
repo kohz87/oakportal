@@ -8,6 +8,7 @@ import { requireCtx } from "@/lib/auth/require-ctx";
 import { NotFoundError } from "@/lib/errors";
 import { firstParam } from "@/lib/url/first-param";
 import { getEnvelope } from "@/server/esigning/get-envelope";
+import { loadSignerNextSteps } from "@/server/esigning/public/load-signer-next-steps";
 import { loadSigningSession } from "@/server/esigning/public/load-signing-session";
 import { publicSigningCtx } from "@/server/esigning/public/public-signing-ctx";
 import { SigningPageView } from "@/app/(public)/s/[token]/_components/SigningPageView";
@@ -54,6 +55,7 @@ export default async function Page({
   // The one-time agreement and code come first for a real signer. Staff are not asked for them: the preview opens on the document
   // itself (frozen), so the file and the fields to fill in can be checked.
   const shown = session.state === "consent" || session.state === "code" ? { ...session, state: "sign" as const } : session;
+  const next = await loadSignerNextSteps(link, { envelopeId: id, recipientId: chosen.id, accessVerified: true });
   return (
     <>
       {header}
@@ -85,6 +87,7 @@ export default async function Page({
             link={{ ctx: link, envelopeId: id, recipientId: chosen.id, accessVerified: true, session: shown, now }}
             notice={null}
             preview={{ envelopeId: id }}
+            next={next}
           />
         </div>
       </div>

@@ -1,6 +1,6 @@
-export type MailKind = "invite" | "reminder" | "resend";
+export type MailKind = "invite" | "reminder" | "resend" | "decline" | "completion-no-links";
 
-const MAIL_KINDS: readonly string[] = ["invite", "reminder", "resend"];
+const MAIL_KINDS: readonly string[] = ["invite", "reminder", "resend", "decline", "completion-no-links"];
 
 // Reads the mail fields a signing event may carry in its metadata. mail is the kind of mail, when it is one we know.
 // maybeSent is true only for a mail that may have gone out even though it reported a failure.

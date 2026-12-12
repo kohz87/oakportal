@@ -116,20 +116,23 @@ src/app/(public)/s/[token]/page.tsx — Signing link page: the signer's document
 ## src/app/(public)/s/[token]/_components
 src/app/(public)/s/[token]/_components/CodePanel.tsx — Two plain forms: ask for a code by email, then type the code
 src/app/(public)/s/[token]/_components/ConsentPanel.tsx — Component: consent panel
-src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Component: decline panel
-src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card; certificate link only when completed.
+src/app/(public)/s/[token]/_components/DeclinePanel.tsx — Decline with a reason, after saying it stops the whole envelope and who sees the reason.
+src/app/(public)/s/[token]/_components/FinishedPanel.tsx — finished-state card with what this signer may be promised; certificate link only when completed.
 src/app/(public)/s/[token]/_components/SignDocumentFields.tsx — one document's answers, each with name, page, jump link, limit and any problem.
 src/app/(public)/s/[token]/_components/SignDocumentFields.test.tsx — Tests each field's name, page, jump link, required mark, limit and error message.
 src/app/(public)/s/[token]/_components/SignDocumentPages.tsx — read-only page view with the signer's field boxes, typed answers shown inside them, and an Open PDF link.
 src/app/(public)/s/[token]/_components/FieldPreviewText.tsx — The typed answer drawn inside its box, laid out as the signed PDF will be.
-src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature and Sign.
-src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type signature, with pointer scaling to bitmap pixels.
-src/app/(public)/s/[token]/_components/SignerHeader.tsx — Component: signer header
+src/app/(public)/s/[token]/_components/SignPanel.tsx — signing screen: document pages with field boxes, then one form holding answers, signature, initials and Sign.
+src/app/(public)/s/[token]/_components/SignatureCanvas.tsx — draw or type a signature or initials (two kinds of the same pad), with pointer scaling to bitmap pixels.
+src/app/(public)/s/[token]/_components/SignatureCanvas.test.tsx — Tests each pad's field name, its own restore and the typed initials suggestion.
+src/app/(public)/s/[token]/_components/SignerHeader.tsx — Signing page header; names nothing for a code-protected link and asks for the code only on the code page.
 src/app/(public)/s/[token]/_components/SigningNoticeBanner.tsx — Component: signing notice banner
 src/app/(public)/s/[token]/_components/SigningPageView.tsx — Chooses the one panel the signer needs right now
 src/app/(public)/s/[token]/_components/ClearSavedAnswers.tsx — Clears kept answers when signing is finished
-src/app/(public)/s/[token]/_components/SignForm.tsx — Client form: blocks empty signature, keeps and restores answers, focuses the first wrong field, keepalive
-src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests that the panel asks for focus on the first wrong field and names its box link.
+src/app/(public)/s/[token]/_components/SignForm.tsx — Client form: blocks an empty signature or initials, keeps and restores answers and both images, focuses the first wrong field, keepalive
+src/app/(public)/s/[token]/_components/SignForm.test.tsx — Tests that empty initials stop the post and both images are kept and put back.
+src/app/(public)/s/[token]/_components/SignPanel.test.tsx — Tests the focus on the first wrong field and which signature and initials pads are shown.
+src/app/(public)/s/[token]/_components/SigningPageView.test.tsx — Tests what the finished pages say to a signer and when the header asks for the code.
 src/app/(public)/s/[token]/_components/use-typed-answers.ts — The typed answers on the sign page, kept in step with the inputs.
 
 ## src/app/(public)/s/[token]/_lib
@@ -145,12 +148,16 @@ src/app/(public)/s/[token]/_lib/redirect-to-link.test.ts — Tests that the addr
 src/app/(public)/s/[token]/_lib/refused.ts — empty response with a status
 src/app/(public)/s/[token]/_lib/signing-notice.ts — Signing notice
 src/app/(public)/s/[token]/_lib/field-problem-text.ts — Plain-words message for one field's problem, with its name and page.
+src/app/(public)/s/[token]/_lib/finished-text.ts — Title and sentence of a signer's finished page, promising only what is planned.
+src/app/(public)/s/[token]/_lib/finished-text.test.ts — Tests the finished page wording and the decline, header and download-link pages.
 src/app/(public)/s/[token]/_lib/order-signer-fields.ts — The signer's fields in reading order, with name, document and page.
 src/app/(public)/s/[token]/_lib/order-signer-fields.test.ts — Tests the reading order and the numbering of same-named fields.
 src/app/(public)/s/[token]/_lib/parse-field-problems.ts — Reads the wrong-field ids and reason codes from the sign page's address.
 src/app/(public)/s/[token]/_lib/parse-field-problems.test.ts — Tests that only well-formed ids and known reasons are kept.
-src/app/(public)/s/[token]/_lib/problem-focus-id.ts — The element to focus after a refused sign attempt.
+src/app/(public)/s/[token]/_lib/problem-focus-id.ts — The element to focus after a refused sign attempt: a pad's area or an answer.
 src/app/(public)/s/[token]/_lib/problem-focus-id.test.ts — Tests which field gets the focus.
+src/app/(public)/s/[token]/_lib/suggest-initials.ts — The suggested typed initials from a signer's name.
+src/app/(public)/s/[token]/_lib/suggest-initials.test.ts — Tests the initials suggestion.
 src/app/(public)/s/[token]/_lib/show-problem-field.ts — Focuses the wrong field and keeps it in view while the pages are drawn.
 src/app/(public)/s/[token]/_lib/show-problem-field.test.ts — Tests the focus, scrolling and when it stops.
 src/app/(public)/s/[token]/_lib/preview-lines.ts — The typed answer as lines placed inside its box.
@@ -172,7 +179,7 @@ src/app/(public)/s/[token]/decline/route.ts — Route handler for /s/[token]/dec
 src/app/(public)/s/[token]/documents/[docId]/file/route.ts — GET route that serves one signer document inline.
 
 ## src/app/(public)/s/[token]/sign
-src/app/(public)/s/[token]/sign/route.ts — Route handler for /s/[token]/sign
+src/app/(public)/s/[token]/sign/route.ts — The signing post: answers with the signature and initials images.
 
 ## src/app/(public)/s/[token]/verify-code
 src/app/(public)/s/[token]/verify-code/route.ts — Route handler for /s/[token]/verify-code
@@ -199,14 +206,18 @@ src/app/(public)/verify/[id]/check/route.ts — PDF hash check (25 MB cap)
 src/app/(public)/verify/[id]/check/_lib/allow-check-post.ts — Allow check post
 
 ## src/app/(public)/verify/[id]/download
-src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and 404-on-throw.
-src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; 404 if reading it fails.
+src/app/(public)/verify/[id]/download/route.test.ts — Tests for the download route's rate keys, no-IP case and its one identical refusal.
+src/app/(public)/verify/[id]/download/route.ts — GET route that serves the signed PDF for a signed completion link; every refused link goes to the same explaining page.
 
 ## src/app/(public)/verify/[id]/download/_lib
 src/app/(public)/verify/[id]/download/_lib/allow-download-get.ts — Per-IP and per-certificate rate limit for signed-copy downloads; no shared unknown bucket.
 src/app/(public)/verify/[id]/download/_lib/download-headers.ts — Headers for the signed PDF download: attachment, nosniff, no cache, no referrer.
+src/app/(public)/verify/[id]/download/_lib/link-not-working.ts — The one redirect every refused download link gets.
 src/app/(public)/verify/[id]/download/_lib/parse-download-query.ts — Parses the a, x and s parameters of a completion link, or null when malformed.
 src/app/(public)/verify/[id]/download/_lib/plain-text.ts — Short no-store plain-text response for the download route's refusals.
+
+## src/app/(public)/verify/link-not-working
+src/app/(public)/verify/link-not-working/page.tsx — Page for a download link that does not work, saying how to get a fresh copy.
 
 ## src/app/(public)/verify/lookup
 src/app/(public)/verify/lookup/route.ts — GET redirect from the lookup form

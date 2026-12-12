@@ -1,7 +1,7 @@
 import { makeSystemCtx } from "@/lib/ctx/system-ctx";
 import { formatDate } from "@/lib/time/format";
 import type { Ctx } from "@/lib/ctx/types";
-import { ConflictError } from "@/lib/errors";
+import { ConflictError, ValidationError } from "@/lib/errors";
 import { sortSignerFields } from "@/lib/esigning-fields/sort-signer-fields";
 import { storeFile } from "@/lib/storage/store-file";
 import { decodeSignaturePng } from "./decode-signature-png";
@@ -21,6 +21,8 @@ export interface SubmitSignatureInput {
   envelopeId: string;
   recipientId: string;
   signatureDataUrl: string | null;
+  /** The separate initials image; only read when the signer has Initials fields. */
+  initialsDataUrl?: string | null;
   inputs: Record<string, string>;
   accessVerified: boolean;
   ip: string | null;
@@ -49,13 +51,28 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
   const fields: PlanField[] = session.documents.flatMap((d) =>
     d.fields.map((f) => ({ id: f.id, type: f.type, required: f.required, label: f.label })),
   );
-  const needsSignature = fields.some((f) => f.type === "SIGNATURE" || f.type === "INITIALS");
+  const needsSignature = fields.some((f) => f.type === "SIGNATURE");
+  const firstInitials = session.documents.flatMap((d) => sortSignerFields(d.fields)).find((f) => f.type === "INITIALS");
   let signatureBytes: Uint8Array | null = null;
   if (needsSignature && input.signatureDataUrl) {
     signatureBytes = normaliseSignaturePng(decodeSignaturePng(input.signatureDataUrl));
     rejectBlankSignature(signatureBytes);
   }
-  const plan = planFieldValues(fields, input.inputs, formatDate(input.now), signatureBytes !== null);
+  let initialsBytes: Uint8Array | null = null;
+  if (firstInitials && input.initialsDataUrl) {
+    try {
+      initialsBytes = normaliseSignaturePng(decodeSignaturePng(input.initialsDataUrl));
+      rejectBlankSignature(initialsBytes);
+    } catch (err) {
+      // Named as a problem with the initials, so the page points at that pad and not at the signature.
+      if (!(err instanceof ValidationError)) throw err;
+      throw new FieldProblemsError([{ fieldId: firstInitials.id, why: "initials" }], { [firstInitials.id]: ["Draw or type your initials."] });
+    }
+  }
+  const plan = planFieldValues(fields, input.inputs, formatDate(input.now), {
+    signature: signatureBytes !== null,
+    initials: initialsBytes !== null,
+  });
   const unfit = await findUnfitAnswers(sctx, session.documents, input.inputs);
   if (!plan.ok || unfit.length > 0) {
     // Listed in the order the signer reads the fields. Nothing is stored or recorded for a refused attempt.
@@ -70,11 +87,17 @@ export async function submitSignature(ctx: Ctx, input: SubmitSignatureInput): Pr
     const stored = await storeFile(sctx, { name: "signature.png", mimeType: "image/png", bytes: signatureBytes });
     signatureFileId = stored.id;
   }
+  let initialsFileId: string | null = null;
+  if (initialsBytes) {
+    const stored = await storeFile(sctx, { name: "initials.png", mimeType: "image/png", bytes: initialsBytes });
+    initialsFileId = stored.id;
+  }
   const outcome = await signUnderLock(sctx, {
     envelopeId: input.envelopeId,
     recipientId: input.recipientId,
     writes: plan.writes,
     signatureFileId,
+    initialsFileId,
     now: input.now,
     ip: input.ip,
     userAgent: input.userAgent,
