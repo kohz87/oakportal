@@ -32,6 +32,11 @@ describe("createUploadGuard", () => {
     await expect(pass(["NOTBACKUPFILE"])).rejects.toMatchObject({ reason: "magic" });
   });
 
+  it("names an Oakportal backup, also when its magic is split across chunks", async () => {
+    await expect(pass(["OAKBKLK1payload"])).rejects.toMatchObject({ reason: "oakportal-backup" });
+    await expect(pass(["OAKB", "KLK1payload"])).rejects.toMatchObject({ reason: "oakportal-backup" });
+  });
+
   it("refuses a body shorter than the magic", async () => {
     await expect(pass(["OAK"])).rejects.toBeInstanceOf(UploadRefusedError);
     await expect(pass(["OAK"])).rejects.toMatchObject({ reason: "magic" });

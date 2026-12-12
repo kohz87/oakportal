@@ -472,7 +472,7 @@ src/app/(staff)/setup/catalog/actions/save-fee-template-action.ts — save defau
 src/app/(staff)/setup/catalog/actions/save-variant-action.ts — Creates a variant under a family, or updates it when the form carries a variantId
 
 ## src/app/(staff)/setup/rules
-src/app/(staff)/setup/rules/page.tsx — Deadline rules: the rules table and the new-rule button
+src/app/(staff)/setup/rules/page.tsx — Deadline rules: the rules table and the new-rule button; the due rule is described from the stored milestones
 
 ## src/app/(staff)/setup/rules/[id]
 src/app/(staff)/setup/rules/[id]/page.tsx — One deadline rule: its summary, version history, the open draft or the published milestones, and Preview dates
@@ -494,9 +494,10 @@ src/app/(staff)/setup/rules/_components/PreviewDatesCard.tsx — Card that previ
 src/app/(staff)/setup/rules/_components/PreviewResults.tsx — The dates the preview produced, one block per cycle
 src/app/(staff)/setup/rules/_components/PublishRuleButton.tsx — Button that publishes a rule draft
 src/app/(staff)/setup/rules/_components/RecurrenceFields.tsx — How often the rule repeats
-src/app/(staff)/setup/rules/_components/RuleDetail.tsx — right-hand rule detail card: authority, due date, how often, applies to, with Edit and Preview impact
+src/app/(staff)/setup/rules/_components/RuleDetail.tsx — right-hand rule detail card: authority, due date, how often, applies to, with Edit and Preview impact (facts from the published version)
 src/app/(staff)/setup/rules/_components/RuleList.tsx — left rule list with published and draft pills
-src/app/(staff)/setup/rules/_components/RulePageBody.tsx — Body of the rule page: published version, draft and history
+src/app/(staff)/setup/rules/_components/RulePageBody.tsx — Body of the rule page: published version, draft and history (facts from the published version)
+src/app/(staff)/setup/rules/_components/RulePageBody.test.tsx — Test: the rule facts show the published version, and no rule code
 src/app/(staff)/setup/rules/_components/RuleSummaryCard.tsx — The facts about a rule that do not change with each draft
 src/app/(staff)/setup/rules/_components/StartDraftButton.tsx — Opens a draft of the published version so it can be edited
 src/app/(staff)/setup/rules/_components/VersionHistoryCard.tsx — Every version of the rule, newest first
@@ -512,8 +513,8 @@ src/app/(staff)/setup/rules/_lib/build-simple-expression.test.ts — Tests for b
 src/app/(staff)/setup/rules/_lib/build-simple-expression.ts — The stored date rule for the simple fields, or null when a number is missing or out of range
 src/app/(staff)/setup/rules/_lib/describe-applicability.test.ts — Tests for describeApplicability
 src/app/(staff)/setup/rules/_lib/describe-applicability.ts — Who a rule applies to
-src/app/(staff)/setup/rules/_lib/describe-expression.test.ts — Tests for describeExpression
-src/app/(staff)/setup/rules/_lib/describe-expression.ts — A plain sentence for a stored date rule, for read-only views
+src/app/(staff)/setup/rules/_lib/describe-expression.test.ts — Tests for describeExpression, including the period end
+src/app/(staff)/setup/rules/_lib/describe-expression.ts — A plain sentence for a stored date rule, for read-only views (a preset's period end reads as "Period end")
 src/app/(staff)/setup/rules/_lib/describe-recurrence.ts — A short label such as "Annually" or "Every 3 months"
 src/app/(staff)/setup/rules/_lib/errors-under.test.ts — Tests for errorsUnder
 src/app/(staff)/setup/rules/_lib/errors-under.ts — The messages for field keys that start with the prefix
@@ -536,6 +537,8 @@ src/app/(staff)/setup/rules/_lib/parameter-to-definition.ts — One parameter in
 src/app/(staff)/setup/rules/_lib/parse-expression-json.ts — Parses the JSON editor text
 src/app/(staff)/setup/rules/_lib/parse-whole-number.test.ts — Tests for parseWholeNumber
 src/app/(staff)/setup/rules/_lib/parse-whole-number.ts — A whole number from typed text, or null when it is not a whole number within [min, max]
+src/app/(staff)/setup/rules/_lib/plain-rule-of.test.ts — Tests for plainRuleOf
+src/app/(staff)/setup/rules/_lib/plain-rule-of.ts — The plain sentence for a rule's dates: the preset's while its milestones are unedited, else described from the stored milestones
 src/app/(staff)/setup/rules/_lib/pick-option.ts — The option whose value matches the raw text, or the fallback when none does
 src/app/(staff)/setup/rules/_lib/preset-round-trip.test.ts — Tests for draft editor round trip
 src/app/(staff)/setup/rules/_lib/preview-cycle.ts — Types for the previewed cycles and milestone dates
@@ -543,8 +546,8 @@ src/app/(staff)/setup/rules/_lib/recurrence-draft-of.test.ts — Tests for recur
 src/app/(staff)/setup/rules/_lib/recurrence-draft-of.ts — The editor draft for a stored recurrence
 src/app/(staff)/setup/rules/_lib/recurrence-draft.ts — Types and kind options for a recurrence draft
 src/app/(staff)/setup/rules/_lib/rule-authority.test.ts — Tests for ruleAuthority
-src/app/(staff)/setup/rules/_lib/rule-authority.ts — The authority of a rule, from its reviewed preset
-src/app/(staff)/setup/rules/_lib/rule-list-row.ts — One row of the deadline rules list, as plain data for the client table
+src/app/(staff)/setup/rules/_lib/rule-authority.ts — The authority of a rule, from its reviewed preset; PresetSummary also carries the preset's milestones
+src/app/(staff)/setup/rules/_lib/rule-list-row.ts — One row of the deadline rules list, as plain data for the client table (the due rule is never the code)
 src/app/(staff)/setup/rules/_lib/simple-expression-draft.ts — Text as typed
 src/app/(staff)/setup/rules/_lib/simple-expression-from.test.ts — Tests for simpleExpressionFrom
 src/app/(staff)/setup/rules/_lib/simple-expression-from.ts — The simple fields that show a stored date rule exactly
@@ -552,7 +555,7 @@ src/app/(staff)/setup/rules/_lib/simple-source-from.ts — The simple source a s
 src/app/(staff)/setup/rules/_lib/switch-expression-mode.test.ts — Tests for switchExpressionMode
 src/app/(staff)/setup/rules/_lib/switch-expression-mode.ts — Moves a milestone between the simple fields and the JSON editor, keeping the rule where it can
 src/app/(staff)/setup/rules/_lib/to-date-source.ts — The stored date source for a simple source choice
-src/app/(staff)/setup/rules/_lib/to-preset-summaries.ts — The reviewed presets as the plain fields the pages and forms need
+src/app/(staff)/setup/rules/_lib/to-preset-summaries.ts — The reviewed presets as the plain fields (with milestones) the pages and forms need
 src/app/(staff)/setup/rules/_lib/use-milestone-drafts.ts — The milestone rows in the draft editor: add, change and remove, keeping the order
 src/app/(staff)/setup/rules/_lib/use-parameter-drafts.ts — The parameter rows in the draft editor: add, change and remove, keeping the order
 

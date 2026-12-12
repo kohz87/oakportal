@@ -11,4 +11,13 @@ describe("toAuditRowView", () => {
     expect(view.time).toBe(formatDateTime(at));
     expect(view.time).toBe("12 Dec 2026, 00:17");
   });
+
+  it("names the source the same way the drawer does for portal, client link and agent entries", () => {
+    const at = new Date("2026-12-11T16:17:00Z");
+    const of = (channel: string, resource: string) =>
+      toAuditRowView({ id: "a1", at, actorName: "Mei Ling Tan", channel, resource, action: "X", summary: "x" } as never, readAuditSearch({}));
+    expect(of("PORTAL", "esigning").source).toBe("E-signing");
+    expect(of("CLIENT_LINK", "esigning").source).toBe("Client link");
+    expect(of("MCP", "forms")).toMatchObject({ source: "Agent (MCP)", viaMcp: true });
+  });
 });

@@ -63,7 +63,7 @@ src/components/shell/save-theme.ts — Applies and remembers a theme choice and 
 src/components/shell/new-menu-items.ts — New-menu entries resolved against nav map, each with the permissions it needs
 src/components/shell/new-menu-items.test.ts — Tests the New menu targets and permissions
 src/components/shell/page-badge.ts — Live badge count for a nav page
-src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip
+src/components/shell/priority-scroll-left.ts — priorityScrollLeft(): the scrollLeft that brings a tab fully into view in a sideways-scrolling strip, clear of the scroll arrows by an inset
 src/components/shell/priority-scroll-left.test.ts — Test: sideways tab scrolling moves the least needed
 src/components/shell/priority-scroll-edges.ts — priorityScrollEdges(): which sides of a sideways-scrolling tab strip still hide tabs
 src/components/shell/priority-scroll-edges.test.ts — Test: the left and right scroll cues
@@ -343,7 +343,8 @@ src/components/shell/ScorePanel.test.tsx — Tests for the Ask Score window (Set
 src/components/shell/balance-found-items.test.ts — Tests for sharing the palette room between kinds
 src/components/shell/balance-found-items.ts — Shares the palette room between the kinds of result so documents and forms still show
 src/components/shell/use-priority-fit.ts — Hook that measures the strip and returns the indexes that belong in the More menu.
-src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view when a tab strip scrolls sideways (phones)
+src/components/shell/use-priority-scroll-active.ts — Hook that keeps the current tab in view, clear of the scroll arrows, when a tab strip scrolls sideways (phones)
+src/components/shell/use-priority-scroll-active.test.ts — Test: the current tab is kept 44px clear of the scroll arrow
 src/components/shell/use-priority-scroll-cue.ts — Hook that marks a scrolling tab strip with data-more-l / data-more-r so nav.css draws a fade and arrow
 src/components/shell/focus-after-more.ts — Moves focus after a pick from the More menu (active tab, More button, or main heading).
 src/components/shell/palette-items.test.ts — Tests for the palette result list (every kind shows, second line kept)

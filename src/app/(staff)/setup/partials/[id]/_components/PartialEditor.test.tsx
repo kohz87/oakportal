@@ -22,7 +22,7 @@ vi.mock("react", async (orig) => ({
 
 vi.mock("@/components/editor/RichEditor", async () => {
   const { createElement } = await import("react");
-  return { RichEditor: () => createElement("div") };
+  return { RichEditor: () => createElement("div", { "data-editor": "" }) };
 });
 vi.mock("../actions/save-partial-action", () => ({ savePartialAction: async () => ({}) }));
 
@@ -37,6 +37,20 @@ describe("PartialEditor", () => {
     description: null,
     category: "AGREEMENT",
     contentJson,
+  });
+
+  describe("PartialEditor puts the save result where it is seen", () => {
+    it("shows the status line before the editor, so it is not hidden behind the bottom bar", () => {
+      const html = renderToStaticMarkup(<PartialEditor partial={partialOf(published)} partials={[]} hasDraft={false} />);
+      expect(html.indexOf('role="status"')).toBeGreaterThan(-1);
+      expect(html.indexOf('role="status"')).toBeLessThan(html.indexOf("data-editor"));
+    });
+
+    it("takes no room for the status before a save, and keeps it ready to announce", () => {
+      const html = renderToStaticMarkup(<PartialEditor partial={partialOf(published)} partials={[]} hasDraft={false} />);
+      expect(html).not.toContain("tpl-save-row");
+      expect(html).toMatch(/class="sr-only"><span class="tpl-status" role="status">/);
+    });
   });
 
   describe("PartialEditor starts from the wording it holds", () => {

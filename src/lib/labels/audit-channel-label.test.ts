@@ -11,6 +11,10 @@ describe("auditChannelLabel", () => {
     expect(auditChannelLabel("PORTAL", "ESIGNING_ENVELOPE")).toBe("E-signing");
     expect(auditChannelLabel("PORTAL", "forms")).toBe("Forms");
   });
+  it("keeps the channel's own name when the entry did not come from the portal", () => {
+    expect(auditChannelLabel("CLIENT_LINK", "esigning")).toBe("Client link");
+    expect(auditChannelLabel("MCP", "forms")).toBe("Agent (MCP)");
+  });
   it("shows an unknown channel as it came", () => {
     expect(auditChannelLabel("FUTURE_CHANNEL")).toBe("FUTURE_CHANNEL");
   });

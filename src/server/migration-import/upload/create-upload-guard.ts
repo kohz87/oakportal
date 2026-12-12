@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { Transform, type TransformCallback } from "node:stream";
 import { OAKBACKUP_MAGIC, startsWithOakbackupMagic } from "./oakbackup-magic";
 import { UploadRefusedError } from "./upload-refused-error";
+import { wrongMagicReason } from "./wrong-magic-reason";
 
 export type UploadGuard = {
   transform: Transform;
@@ -14,7 +15,6 @@ export function createUploadGuard(maxBytes: number): UploadGuard {
   const hash = createHash("sha256");
   let sizeBytes = 0;
   let head = Buffer.alloc(0);
-
   const transform = new Transform({
     transform(chunk: Buffer, _encoding: BufferEncoding, callback: TransformCallback) {
       sizeBytes += chunk.byteLength;
@@ -22,7 +22,7 @@ export function createUploadGuard(maxBytes: number): UploadGuard {
       if (head.byteLength < OAKBACKUP_MAGIC.byteLength) {
         head = Buffer.concat([head, chunk]).subarray(0, OAKBACKUP_MAGIC.byteLength);
         if (head.byteLength === OAKBACKUP_MAGIC.byteLength && !startsWithOakbackupMagic(head)) {
-          return callback(new UploadRefusedError("magic"));
+          return callback(new UploadRefusedError(wrongMagicReason(head)));
         }
       }
       hash.update(chunk);
@@ -30,7 +30,7 @@ export function createUploadGuard(maxBytes: number): UploadGuard {
     },
     flush(callback: TransformCallback) {
       if (sizeBytes === 0) return callback(new UploadRefusedError("empty"));
-      if (!startsWithOakbackupMagic(head)) return callback(new UploadRefusedError("magic"));
+      if (!startsWithOakbackupMagic(head)) return callback(new UploadRefusedError(wrongMagicReason(head)));
       callback();
     },
   });
