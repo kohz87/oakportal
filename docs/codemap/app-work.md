@@ -18,6 +18,7 @@ src/app/(staff)/_home/HomeScoreStrip.tsx — Score is working on strip: the Scor
 src/app/(staff)/_home/HomeScoreTag.tsx — small Score tag for rows with an open Score job or a pending draft
 src/app/(staff)/_home/HomeSummaryCard.tsx — shared card shell: count, title, rows or empty line, footer
 src/app/(staff)/_home/NeedAFixCard.tsx — Need a fix card; footer adds a Billing link
+src/app/(staff)/_home/NeedAFixCard.test.tsx — Test: the card is a region named by its title (Need a fix, or More that need a fix when Start here shows an item)
 src/app/(staff)/_home/StartHereCard.tsx — hero card for the top item with its Score box, or the plain no-late line
 src/app/(staff)/_home/given-name-of.test.ts — unit test for it
 src/app/(staff)/_home/given-name-of.ts — greeting given name: all words but the last when there are 3 or more, else the first word
@@ -105,7 +106,8 @@ src/app/(staff)/_shared/show-hidden-field-errors.ts — Shows again the messages
 
 ## src/app/(staff)/companies/[id]/_components
 src/app/(staff)/companies/[id]/_components/AgreementsCard.tsx — Agreements card component of the agreements screen.
-src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: via MCP pill, E-signing, Documents or Manual.
+src/app/(staff)/companies/[id]/_components/AuditThrough.tsx — Through cell: Agent (MCP) pill, E-signing, Documents or Manual.
+src/app/(staff)/companies/[id]/_components/AuditThrough.test.tsx — Test: the Through cell per channel (MCP shows the shared audit channel label in violet, portal entries by area or Manual, client link)
 src/app/(staff)/companies/[id]/_components/BillingTab.tsx — Billing tab; fee lines and agreements show only with `?more=1`, from a labelled button that scrolls to them; the total says when it leaves out waived and cancelled lines.
 src/app/(staff)/companies/[id]/_components/BillingTab.test.tsx — Test: the total's label and the card's plain wording
 src/app/(staff)/companies/[id]/_components/CapitalSummaryCard.tsx — Compliance and capital card with a labelled button that shows or hides the registers.
@@ -477,6 +479,7 @@ src/app/(staff)/setup/catalog/actions/save-variant-action.ts — Creates a varia
 
 ## src/app/(staff)/setup/rules
 src/app/(staff)/setup/rules/page.tsx — Deadline rules: the rules table and the new-rule button; the due rule is described from the stored milestones
+src/app/(staff)/setup/rules/page.test.tsx — Test: the rules list describes a from-scratch rule in plain words, never its code; an edited AGM rule loses the preset's sentence
 
 ## src/app/(staff)/setup/rules/[id]
 src/app/(staff)/setup/rules/[id]/page.tsx — One deadline rule: its summary, version history, the open draft or the published milestones, and Preview dates

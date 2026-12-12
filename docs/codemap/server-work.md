@@ -241,7 +241,7 @@ src/server/tasks/update-task.ts — Changes task details: title, description, co
 src/server/tasks/upsert-stage-outcome.ts — Stores the one outcome of a stage
 src/server/tasks/ensure-task-owner-member.ts — Checks a task owner is a member of the workspace
 src/server/agreements/activate-agreement.ts — Activate agreement (service agreements); a hand activation of a letter finalised only for signing (no completed envelope) also queues the letter's SharePoint filing, after the activation has committed, with its own audit entry (logged if that fails). A hand activation after a completed envelope (the retry when activation after signing failed) counts as signed. A hand activation with no completed envelope needs a reason, recorded with the person.
-src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed, the letter already has a filing for this version, or anything fails; never throws)
+src/server/agreements/plan-letter-filing-on-activation.ts — planLetterFilingOnActivation(): the SharePoint filing for a finalised letter activated by hand that has none (null when SharePoint is off, an envelope with the letter completed after its last unlock, the letter already has a filing for this version, or anything fails; never throws)
 src/server/agreements/activation-grants.ts — Activation grants (service agreements).
 src/server/agreements/agreement-master-values.ts — Agreement master values (service agreements).
 src/server/agreements/agreement-problems.ts — Agreement problems (service agreements).
